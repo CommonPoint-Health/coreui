@@ -1,0 +1,142 @@
+# Phase 1 widget inventory
+
+Every Adwaita widget Adwaita Clinical provides, where its look comes from, and
+where its behaviour comes from. Work through the milestones in order; inside a
+milestone, order is a suggestion.
+
+Columns:
+
+- **Angular** – class name and selector. Native-element widgets are attribute
+  directives/components on the native element so the browser keeps its
+  semantics (`<button adw-button>`). Composite widgets are elements
+  (`<adw-action-row>`).
+- **Entry point** – secondary entry point under `adwaita-clinical/…`.
+- **Style source** – file(s) in `reference/libadwaita-main/src/stylesheet/widgets/`.
+  Port the rules for the listed selectors only; anything else in the file is
+  out of scope unless listed.
+- **Behaviour source** – C sources (and their `.ui` templates) in
+  `reference/libadwaita-main/src/` (`adw-*.c`) or `reference/gtk-main/gtk/` (`gtk*.c`), plus the
+  WAI-ARIA APG pattern. Where they
+  disagree, the APG pattern wins for keyboard and ARIA; GTK wins for visuals
+  and interaction details that the APG leaves open.
+
+---
+
+## M0 – Foundation (no widgets ship before this is done)
+
+| Item | Notes | Source |
+|---|---|---|
+| Workspace, library, Storybook, Vitest, Playwright | See CLAUDE.md "Repository layout" | – |
+| Design values | `tools/extract-adw-tokens.mjs` → `styles/tokens/*.generated.scss` (re-run against the workspace stylesheet first); hand-written `_accent`, `_typography`, `_density`, `_forced-colors` | `reference/libadwaita-main/src/stylesheet/` `_palette`, `_colors`, `_common` |
+| `ThemeService` | color scheme (system / light / dark), contrast (system / normal / more); sets `data-ac-color-scheme` / `data-ac-contrast` on `<html>` | `adw-style-manager.c` |
+| `AccentService` | runtime accent from the `--accent-<name>` presets or any colour (runs the same AA policy at runtime) | `adw-style-manager.c`, `adw-accent-color.c` |
+| `DensityService` | regular / compact; `data-ac-density`; localStorage by default; `DENSITY_STORAGE` injection token for server sync | Terra `terra-theme-provider` (density) |
+| `FontService` | `adwaita` / `opendyslexic`; `data-ac-font`; localStorage by default; same storage token pattern as density | – (see CLAUDE.md §8a) |
+| Typography classes | `.title-1…4`, `.heading`, `.body`, `.caption`, `.caption-heading`, `.monospace`, `.numeric`, `.dimmed`, `.accent`, `.document` as global utility classes | `_labels.scss` |
+| Drawing mixins | `focus-ring`, `undershoot`/`overshoot` (CSS-only), `background-shadow` | `_drawing.scss`, `_common.scss` |
+| Icon font + `AdwIcon` | `<adw-icon name="…">`; layered glyphs for multi-colour symbolic icons (see CLAUDE.md §8) | `reference/adwaita-icon-theme-master/Adwaita/symbolic/`, `reference/libadwaita-main/src/icons/`, `reference/gtk-main/gtk/icons/` |
+| Web fonts | Adwaita Sans / Mono and OpenDyslexic as WOFF2 + `@font-face` (see CLAUDE.md §8a) | `reference/adwaita-fonts-main/`, `reference/opendyslexic-0/` |
+| `adwLinked` directive | `.linked` groups for buttons/entries | `_linked.scss` |
+| Breakpoints | `BreakpointService` + `adwBreakpoint` structural directive; conditions in CSS px | `adw-breakpoint.c` |
+| Reference screenshot harness | Fedora container building `reference/gtk-main` + `reference/libadwaita-main` with their demos, Broadway backend, Playwright captures (see CLAUDE.md §10) | `reference/gtk-main/demos/widget-factory/`, `reference/libadwaita-main/demo/` |
+
+## M1 – Controls
+
+| Widget | Angular | Entry point | Style source | Behaviour source |
+|---|---|---|---|---|
+| Button | `AdwButton` `button[adw-button], a[adw-button]` inputs: `variant` (`default`/`suggested`/`destructive`), `flat`, `pill`, `circular`, `raised`, `osd`, `opaque` | `button` | `_buttons.scss` (`button`, `%button`) | `gtkbutton.c`, `adw-button-content.c`; APG Button |
+| Button content | `AdwButtonContent` `adw-button-content` (icon + label) | `button` | `_buttons.scss` (`buttoncontent`) | `adw-button-content.c` |
+| Toggle button | `AdwToggleButton` `button[adw-toggle-button]` | `button` | `_buttons.scss` (`:checked`) | `gtktogglebutton.c`; APG Button (toggle) |
+| Menu button | `AdwMenuButton` `button[adw-menu-button]` | `menu` | `_buttons.scss` (`menubutton`) | `gtkmenubutton.c`; APG Menu Button |
+| Split button | `AdwSplitButton` `adw-split-button` | `button` | `_buttons.scss` (`splitbutton`) | `adw-split-button.c` |
+| Link | `AdwLink` `a[adw-link], button[adw-link]` | `link` | `_links.scss` | `gtklinkbutton.c` |
+| Toggle group | `AdwToggleGroup`, `AdwToggle` | `toggle-group` | `_toggle-group.scss` | `adw-toggle-group.c`; APG Radio Group / Toolbar |
+| Check / radio | `AdwCheck` `input[type=checkbox][adw-check]`, `input[type=radio][adw-check]`; `selection-mode` variant | `check` | `_checks.scss`; `assets/check.svg`, `bullet.svg`, `dash.svg` (inline as data URIs or masks) | `gtkcheckbutton.c`; APG Checkbox, Radio Group |
+| Switch | `AdwSwitch` `button[adw-switch][role=switch]` | `switch` | `_switch.scss` | `gtkswitch.c`; APG Switch |
+| Entry | `AdwEntry` `input[adw-entry]`; `AdwEntryWrapper` `adw-entry` for icons/progress | `entry` | `_entries.scss` | `gtkentry.c`, `gtktext.c` |
+| Password entry | `AdwPasswordEntry` (peek toggle, caps-lock hint) | `entry` | `_entries.scss` | `gtkpasswordentry.c` |
+| Search entry | `AdwSearchEntry` (clear button, debounce `search-changed`) | `entry` | `_entries.scss` | `gtksearchentry.c` |
+| Text area | `AdwTextArea` `textarea[adw-text-area]` (styled from entry + `textview`) | `entry` | `_entries.scss`, `_views.scss` (`textview` only) | – |
+| Spin button | `AdwSpinButton` | `spin-button` | `_spin-button.scss` | `gtkspinbutton.c`; APG Spinbutton |
+| Dropdown | `AdwDropdown` (CDK listbox in a popover) | `dropdown` | `_dropdowns.scss` | `gtkdropdown.c`; APG Select-only Combobox |
+| Scale | `AdwScale` `input[type=range][adw-scale]` + marks | `scale` | `_scale.scss` | `gtkscale.c`, `gtkrange.c`; APG Slider |
+| Level bar | `AdwLevelBar` `adw-level-bar` (`role=meter`) | `level-bar` | `_level-bar.scss` | `gtklevelbar.c`; APG Meter |
+| Progress bar | `AdwProgressBar` | `progress-bar` | `_progress-bar.scss` | `gtkprogressbar.c` |
+| Spinner | `AdwSpinner` (respects `prefers-reduced-motion`) | `spinner` | `_spinner.scss` | `adw-spinner.c`, `adw-spinner-paintable.c` |
+| Avatar | `AdwAvatar` (initials, colour from name hash, image) | `avatar` | `_avatar.scss` | `adw-avatar.c` |
+| Tooltip | `adwTooltip` directive (CDK overlay) | `tooltip` | `_tooltip.scss` | `gtktooltip.c`; APG Tooltip |
+
+## M2 – Lists and containers
+
+| Widget | Angular | Entry point | Style source | Behaviour source |
+|---|---|---|---|---|
+| Card / frame / separator | `.card` class + `AdwCard` (activatable), `AdwFrame`, `AdwSeparator` | `card` | `_misc.scss` (`.card`, `frame`, `.frame`, `separator`) | – |
+| Boxed list | `AdwBoxedList` (`list.boxed-list`, `-separate` variant), `AdwListBox` for plain lists | `list` | `_lists.scss` | `gtklistbox.c`; APG Listbox (selectable) or plain list |
+| Action row | `AdwActionRow` (title, subtitle, prefix/suffix slots, activatable) | `list` | `_lists.scss` (`row`, `row.property`) | `adw-action-row.c`, `adw-preferences-row.c` |
+| Button row | `AdwButtonRow` | `list` | `_lists.scss` (`row.button`) | `adw-button-row.c` |
+| Entry row / password entry row | `AdwEntryRow`, `AdwPasswordEntryRow` (ControlValueAccessor) | `list` | `_lists.scss` (`row.entry`) | `adw-entry-row.c`, `adw-password-entry-row.c` |
+| Switch row | `AdwSwitchRow` (CVA) | `list` | `_lists.scss` | `adw-switch-row.c` |
+| Combo row | `AdwComboRow` (CVA) | `list` | `_lists.scss` (`row.combo`) | `adw-combo-row.c` |
+| Spin row | `AdwSpinRow` (CVA) | `list` | `_lists.scss` (`row.spin`) | `adw-spin-row.c` |
+| Expander row | `AdwExpanderRow` | `list` | `_lists.scss` (`row.expander`) | `adw-expander-row.c`; APG Disclosure |
+| Preferences page / group | `AdwPreferencesPage`, `AdwPreferencesGroup` (title, description, header suffix) | `preferences` | `_preferences.scss` | `adw-preferences-page.c`, `adw-preferences-group.c` |
+| Expander | `AdwExpander` | `expander` | `_expanders.scss` | `gtkexpander.c`; APG Disclosure |
+| Column view (table) | `AdwColumnView` built on CDK table: sortable headers, selection, row activation, `.data-table` variant, compact density, tree expander | `column-view` | `_column-view.scss`, `_views.scss` (`%view`, `.view`) | `gtkcolumnview.c`, `gtktreeexpander.c`; APG Grid / Table |
+| Status page | `AdwStatusPage` | `status-page` | `_misc.scss` (`statuspage`) | `adw-status-page.c` |
+| Banner | `AdwBanner` | `banner` | `_toolbars.scss` (`banner`) | `adw-banner.c` |
+| Flow box / grid view | `AdwFlowBox` (responsive wrap), only if Phase 2 needs it | `layout` | `_views.scss` (`flowbox`, `gridview`) | `gtkflowbox.c` |
+
+## M3 – Overlays, feedback and choosers
+
+| Widget | Angular | Entry point | Style source | Behaviour source |
+|---|---|---|---|---|
+| Popover | `AdwPopover` + `adwPopoverTrigger` (CDK overlay, arrow) | `popover` | `_popovers.scss` | `gtkpopover.c`; APG Dialog (non-modal) |
+| Popover menu | `AdwPopoverMenu`, `AdwMenuItem`, sections, submenus, check/radio items | `menu` | `_menus.scss` (`popover.menu`) | `gtkpopovermenu.c`, `gtkmodelbutton.c`; APG Menu |
+| Menu bar | `AdwMenuBar` (low priority) | `menu` | `_menus.scss` (`menubar`) | `gtkpopovermenubar.c`; APG Menubar |
+| Dialog | `AdwDialogService.open()` + `AdwDialog` (floating; becomes bottom sheet below the breakpoint, as libadwaita does) | `dialog` | `_dialogs.scss` (`dialog-host > dialog…`, `floating-sheet`, `dialog.bottom-sheet`) | `adw-dialog.c`, `adw-floating-sheet.c`; APG Dialog (Modal) |
+| Alert dialog | `AdwAlertDialog` (heading, body, responses with appearance) | `dialog` | `_message-dialog.scss` (`dialog.alert` only) | `adw-alert-dialog.c`; APG Alert Dialog |
+| Toast | `AdwToastService`, `AdwToastOverlay` (queue, action button, timeout, `aria-live`) | `toast` | `_misc.scss` (`toast`) | `adw-toast.c`, `adw-toast-overlay.c` |
+| Shortcuts dialog | `AdwShortcutsDialog` fed by a shortcut registry service | `shortcuts` | `_shortcuts-dialog.scss` | `adw-shortcuts-dialog.c`, `adw-shortcut-label.c` |
+| Color chooser | `AdwColorChooser` (swatch palette + custom editor), `AdwColorButton` (`button.color`) | `color-chooser` | `_color-chooser.scss`, `_buttons.scss` (`button.color`) | `gtkcolorchooserwidget.c`, `gtkcolorswatch.c`, `gtkcolorplane.c`, `gtkcolordialogbutton.c` |
+| Calendar | `AdwCalendar` (date-fns, `Intl` names, locale week start; CVA) | `calendar` | `_calendar.scss` | `gtkcalendar.c`; APG Date Picker Dialog grid |
+
+## M4 – Layout and navigation
+
+| Widget | Angular | Entry point | Style source | Behaviour source |
+|---|---|---|---|---|
+| Header bar | `AdwHeaderBar` (start/end/title slots, `AdwWindowTitle`); no window controls | `header-bar` | `_header-bar.scss` (`headerbar`, `windowtitle`) | `adw-header-bar.c`, `adw-window-title.c` |
+| Toolbar view | `AdwToolbarView` (top/bottom bars, raised/flat styles, scroll undershoot) | `toolbar-view` | `_toolbars.scss` (`toolbarview`) | `adw-toolbar-view.c` |
+| Toolbar / action bar / search bar | `AdwToolbar`, `AdwActionBar`, `AdwSearchBar` | `toolbar-view` | `_toolbars.scss` | `gtkactionbar.c`, `gtksearchbar.c` |
+| Sidebar | `AdwSidebar`, `.navigation-sidebar` list style | `sidebar` | `_sidebars.scss` | `adw-sidebar.c`, `gtkstacksidebar.c` |
+| View stack + switchers | `AdwViewStack`, `AdwViewSwitcher`, `AdwViewSwitcherBar`, `AdwInlineViewSwitcher`, `AdwViewSwitcherSidebar` (router-aware option) | `view-stack` | `_view-switcher.scss`, `_toggle-group.scss` (`inline-view-switcher`), `_sidebars.scss` | `adw-view-stack.c`, `adw-view-switcher*.c`, `adw-inline-view-switcher.c`; APG Tabs |
+| Tab view / tab bar | `AdwTabView`, `AdwTabBar` (basic: no overview, thumbnails, tab grid or drag-and-drop) | `tab-view` | `_tab-view.scss` (`tabbar`, `tabbox`, `tab` only) | `adw-tab-view.c`, `adw-tab-bar.c`; APG Tabs |
+| Navigation view | `AdwNavigationView`, `AdwNavigationPage` (push/pop, router integration) | `navigation` | `_misc.scss` (`navigation-view`) | `adw-navigation-view.c` |
+| Navigation split view | `AdwNavigationSplitView` (collapses at breakpoint) | `navigation` | `_sidebars.scss` (`.sidebar-pane`) | `adw-navigation-split-view.c` |
+| Overlay split view | `AdwOverlaySplitView` (sidebar overlays content when collapsed) | `navigation` | `_misc.scss` (`overlay-split-view`), `_sidebars.scss` (`.overlay-pane`) | `adw-overlay-split-view.c` |
+| Paned | `AdwPaned` (draggable divider, keyboard resizable, `role=separator` with `aria-valuenow`) | `paned` | `_paned.scss` | `gtkpaned.c`; APG Window Splitter |
+| Clamp | `AdwClamp` (max width + tightening threshold) | `layout` | – (layout only) | `adw-clamp.c`, `adw-clamp-layout.c` |
+| Bottom sheet | `AdwBottomSheet` | `bottom-sheet` | `_bottom-sheet.scss` | `adw-bottom-sheet.c` |
+
+---
+
+## Excluded (do not port)
+
+| Source | Reason |
+|---|---|
+| `_inspector.scss` | GTK Inspector; browser devtools cover it |
+| `_file-chooser.scss` | browsers use the OS file picker; a drop zone can be built from card + button |
+| `_emoji-chooser.scss` | provided by the OS / browser |
+| `_deprecated.scss` | superseded widgets (leaflet, flap, infobar, treeview, statusbar…) |
+| `_window.scss` | window frame/decorations; the root surface comes from `.background` in `_common.scss` |
+| `_message-dialog.scss` legacy selectors | only `dialog.alert` is used (see Alert dialog) |
+| `_text-selection.scss` | browser draws touch handles and magnifier; `selection` colour becomes a `::selection` rule in `styles/_utilities.scss` |
+| `_notebook.scss` | duplicates tab view / view switcher |
+| `_misc.scss`: `dialog.about`, `window.about`, `video` | GNOME About dialog and video player |
+| `_tab-view.scss`: overview, thumbnails, tab grid, drag-and-drop | not needed |
+| `_views.scss`: `rubberband` | not needed |
+| `_scrolling.scss` overlay scrollbars | use native scrollbars with `scrollbar-color`/`scrollbar-width` |
+| `_header-bar.scss`/`_buttons.scss`: `windowcontrols`, `.titlebar`, CSD rules, `window.devel` | no window chrome in a browser |
+| `_compat-colors.scss` | GTK3-era public colour names |
+| `gtk4/` (GTK Default theme) | superseded by libadwaita's stylesheet; not in the reference bundle |
+| `:backdrop` everywhere | unfocused-window state has no web equivalent; drop those rules |
+| `:drop(active)` | only where a widget actually supports dropping; otherwise drop |

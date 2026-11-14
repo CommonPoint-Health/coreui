@@ -1,0 +1,480 @@
+# Adwaita Clinical
+
+Angular UI toolkit with GNOME Adwaita's look and behaviour, plus the clinical and
+data-heavy components of Cerner's Terra UI, for all CommonPoint web apps.
+
+Read this whole file before writing code. Then read `docs/spec/widget-inventory.md`
+(Phase 1) or `docs/spec/terra-mapping.md` (Phase 2) for the work itself, and
+`docs/status.md` for where things stand.
+
+---
+
+## 1. What we are building
+
+Two phases, one library:
+
+1. **Phase 1 – Adwaita for Angular.** Port the libadwaita stylesheet and the
+   GTK/libadwaita widgets to Angular components for the web. The result must be
+   usable on its own.
+2. **Phase 2 – Terra for Angular.** Port Terra's clinical, form and data
+   components, **built only from Phase 1 widgets, design values and mixins**.
+   Where Terra and Adwaita both have a component, the Adwaita one is used and
+   Terra's is not ported. Terra never contributes styles.
+
+Phase 2 does not start until every Phase 1 milestone (M0–M4) is done.
+
+### Reference sources (read-only)
+
+Full source trees of the upstream projects sit in `reference/` at the
+repository root. The folder is listed in `.gitignore`; **never modify anything
+in it**.
+
+| Folder | What | Use it for |
+|---|---|---|
+| `reference/libadwaita-main/src/stylesheet/` | libadwaita stylesheet (SCSS + GTK CSS) | all visuals |
+| `reference/libadwaita-main/src/` (`adw-*.c`, `*.ui`) | libadwaita widgets | behaviour, states, keyboard, ARIA roles |
+| `reference/libadwaita-main/src/icons/` | libadwaita's internal icons (`adw-*.svg`) | icon font (widget-internal icons) |
+| `reference/libadwaita-main/demo/` | Adwaita demo app | how widgets are meant to be used; screenshot source |
+| `reference/gtk-main/gtk/` (`gtk*.c`, `ui/*.ui`) | GTK 4 widgets | behaviour of GTK widgets |
+| `reference/gtk-main/gtk/icons/` | GTK's internal symbolic icons | icon font (widget-internal icons) |
+| `reference/gtk-main/demos/widget-factory/` | GTK widget factory | screenshot source |
+| `reference/adwaita-icon-theme-master/Adwaita/symbolic/` | Adwaita symbolic icons | icon font |
+| `reference/adwaita-fonts-main/` | Adwaita Sans (variable) and Adwaita Mono | bundled web fonts (default) |
+| `reference/opendyslexic-0/` | OpenDyslexic Regular, Italic, Bold, Bold Italic (`.otf`) | bundled web fonts (accessibility alternative, §8a) |
+| `reference/terra-core-main/`, `reference/terra-framework-main/`, `reference/terra-clinical-main/` | Terra (React 16) | Phase 2 API shape, behaviour, a11y, translation strings. Read `packages/*/src`, `translations/`, READMEs and the docs examples in `src/terra-dev-site/`; ignore `tests/` (wdio screenshots and Jest snapshots) |
+| `reference/carbon-graphs-main/` | Cerner charting library | later, not in Phase 1 or 2 |
+
+Versions: these are `main`/`master` snapshots taken 2026-11-14; details in
+`docs/reference-versions.md`. If a needed file is missing, stop and say which
+one; never fetch a different version from the network.
+
+Not sources: GTK's own Default theme (`reference/gtk-main/gtk/theme/`) – superseded by
+libadwaita's stylesheet; do not use it.
+
+---
+
+## 2. Decisions already made
+
+Do not revisit these without the maintainer.
+
+| Topic | Decision |
+|---|---|
+| Name / repo | Adwaita Clinical, its own repository |
+| License | LGPL-3.0-or-later for the whole project (see §3) |
+| Publishing | Do not publish to any registry. Consumed from the repo / local builds |
+| Angular | Latest stable at project setup; record the version in `docs/decisions/0001-angular-version.md` |
+| Workspace | Angular CLI workspace, **one** library package `adwaita-clinical` with secondary entry points |
+| Headless help | Angular CDK (overlay, a11y, portal, listbox, table, scrolling, bidi, layout) |
+| Forms | Angular forms; every input component implements `ControlValueAccessor` |
+| i18n | `$localize`; Terra's locales |
+| Dates | date-fns (+ `@date-fns/tz` where time zones matter) and the browser `Intl` API. No moment |
+| Docs / tests | Storybook, Vitest, Playwright |
+| Accessibility | WCAG 2.2 AA; `forced-colors` (Windows High Contrast) supported |
+| Browsers | Current evergreen only. OKLab relative colours (`oklab(from …)`), `color-mix()`, `:dir()`, cascade layers are all allowed |
+| Colour scheme | Follows the OS (`prefers-color-scheme`, `prefers-contrast`); apps can pin it |
+| Accent | SCSS variables set the default; GNOME's 9 accents are presets; orgs can add/override presets; runtime override allowed; build-time WCAG check |
+| Density | Adwaita's (regular) by default; compact from Terra; user-selectable; saved to localStorage; apps can sync it to a server |
+| Fonts | Adwaita Sans and Adwaita Mono by default, bundled as WOFF2 (§8a). OpenDyslexic is bundled as a user-selectable alternative for readability. OS fonts only as fallback |
+| Icons | Full Adwaita symbolic set (plus libadwaita's and GTK's internal widget icons) as an icon font; recolourable, including multi-colour parts. Cerner/Terra icons are out of scope for now |
+| Buttons | Terra emphasis → `suggested`, ghost / de-emphasis → `flat`, neutral → default; `destructive` added; utility and action dropped |
+| API style | Adwaita's names and concepts, Angular-style API (signal inputs, outputs, CVA). Adwaita CSS class names are kept as a documented styling hook |
+| Names | Adwaita's names kept: selectors `adw-*`, classes `Adw*`, CSS variables exactly as libadwaita names them (`--accent-bg-color`) |
+| RTL | Required (Terra's locales include Arabic) |
+| SSR | Not planned, but components must be SSR-safe (§7) so it stays possible |
+| Charts | Terra's carbon-graphs: later, not in Phase 1 or 2 |
+
+---
+
+## 3. Licensing rules
+
+- Project license: **LGPL-3.0-or-later**. The root `LICENSE` (already in the
+  workspace) must be the LGPL-3.0 text; add `COPYING` with the GPL-3.0 text
+  (LGPL-3 is written as additions to GPL-3). Check `LICENSE` and tell the
+  maintainer if it is anything else.
+- Every source file starts with an SPDX line:
+  `// SPDX-License-Identifier: LGPL-3.0-or-later`
+- Files that port libadwaita/GTK code or styles also carry, below the SPDX line:
+  `// Derived from libadwaita <file> (LGPL-2.1-or-later), used under LGPL-3.0-or-later.`
+- Files derived from Terra keep Cerner's notice:
+  `// Derived from Terra <package>/<file>. Copyright 2017 - 2024 Cerner Innovation, Inc. Apache-2.0.`
+- `NOTICE` lists: Terra (Apache-2.0, with Terra's NOTICE text), libadwaita and
+  GTK (LGPL-2.1-or-later), the Adwaita icon theme (used under its LGPL option,
+  `reference/adwaita-icon-theme-master/COPYING_LGPL`; also cite `COPYING`), and Adwaita
+  Sans / Mono (`reference/adwaita-fonts-main/LICENSE`) and OpenDyslexic (SIL Open
+  Font License). The fonts are bundled into the application; no separate license
+  file ships with them (see §8a for the embedded notices).
+- Never call the project, a package or a component "Terra". Never present it as
+  an official GNOME or Adwaita product; "Adwaita-styled" is fine.
+
+---
+
+## 4. Repository layout
+
+The workspace root is the repository. The upstream source trees from §1 live
+in `reference/`, which is git-ignored.
+
+```
+Adwaita Clinical Web/                   # repository root
+├── CLAUDE.md  LICENSE  COPYING  NOTICE  README.md  .gitignore
+├── reference/                          # upstream sources (§1), read-only, git-ignored
+│   ├── libadwaita-main/  gtk-main/  adwaita-icon-theme-master/
+│   ├── adwaita-fonts-main/  opendyslexic-0/
+│   └── terra-core-main/  terra-framework-main/  terra-clinical-main/  carbon-graphs-main/
+├── angular.json  package.json  tsconfig.json
+├── .storybook/
+├── projects/adwaita-clinical/          # the library (ng-packagr)
+│   ├── package.json  ng-package.json
+│   ├── src/public-api.ts               # root entry: services (theme, accent, density, font, breakpoint), tokens
+│   ├── styles/                         # Sass entry `adwaita-clinical/styles`
+│   │   ├── _index.scss  _accent.scss  _typography.scss  _density.scss  _forced-colors.scss
+│   │   ├── _mixins.scss                # scheme/contrast/density/rtl/motion mixins (§6)
+│   │   ├── _utilities.scss             # typography classes, .visually-hidden, .card …
+│   │   └── tokens/*.generated.scss     # from tools/extract-adw-tokens.mjs – never edit
+│   ├── icon/                           # AdwIcon + generated font, codepoints, IconName type
+│   ├── fonts/                          # generated WOFF2 (Adwaita Sans/Mono, OpenDyslexic) (§8a)
+│   ├── button/                         # one secondary entry point per inventory row group
+│   │   ├── index.ts  public-api.ts  ng-package.json
+│   │   ├── button.ts  button.scss  button.spec.ts  button.stories.ts
+│   │   └── testing/button-harness.ts   # CDK component harness, exported as adwaita-clinical/button/testing
+│   ├── …
+│   └── clinical/<name>/                # Phase 2 clinical entry points
+├── tools/
+│   ├── extract-adw-tokens.mjs          # libadwaita SCSS → design values (already written)
+│   ├── build-icon-font.mjs             # icon theme → font (M0)
+│   └── build-fonts.mjs                 # Adwaita + OpenDyslexic fonts → WOFF2 (M0)
+├── containers/gtk-reference/           # Containerfile + capture script (§10)
+├── e2e/                                # Playwright: visual, a11y, gtk-reference
+└── docs/
+    ├── reference-versions.md           # snapshot dates / commits of the reference trees
+    ├── spec/widget-inventory.md  spec/terra-mapping.md
+    ├── decisions/NNNN-title.md         # one file per decision you make
+    └── status.md                       # per-widget checklist (§11)
+```
+
+Secondary entry point names are listed in the inventory's "Entry point" column.
+
+---
+
+## 5. Angular conventions
+
+- Standalone components only. No NgModules.
+- Signals: `input()`, `input.required()`, `output()`, `model()`, `computed()`,
+  `linkedSignal()`; no `@Input()`/`@Output()` decorators.
+- `ChangeDetectionStrategy.OnPush` everywhere; the library must work in zoneless apps.
+- Built-in control flow (`@if`, `@for`, `@switch`); `inject()` instead of constructor injection.
+- Host bindings in the `host` metadata object, not `@HostBinding`/`@HostListener`.
+- File names follow the current Angular style guide (`button.ts`, not `button.component.ts`).
+- Class names `Adw<Name>`; selectors `adw-<name>` (element) or `[adw-<name>]`
+  (attribute on a native element). Use attribute selectors whenever a native
+  element exists (`button`, `a`, `input`, `textarea`, `table`) so native
+  semantics and form behaviour are kept.
+- Boolean inputs use `booleanAttribute`; numeric inputs use `numberAttribute`.
+- Every form control implements `ControlValueAccessor`, supports `disabled`
+  from forms, and reflects validity with `aria-invalid`.
+- Every component ships a CDK component harness under `<entry>/testing`.
+- No `any`. Strict TypeScript and strict templates.
+- Public API is only what `public-api.ts` exports. Everything else is internal.
+- Services that apps configure use `InjectionToken`s with `provide…()` helper
+  functions (e.g. `provideAdwaitaClinical({ density: { storage } })`).
+
+---
+
+## 6. Styling: turning libadwaita's GTK CSS into web CSS
+
+The libadwaita stylesheet is GTK CSS, not web CSS. It cannot be compiled as is.
+Port it **by hand, one widget at a time**, following these rules.
+
+### 6.1 Design values
+
+- Colours, palette, radii and motion come from `styles/tokens/*.generated.scss`,
+  produced by `node tools/extract-adw-tokens.mjs reference/libadwaita-main/src/stylesheet
+  projects/adwaita-clinical/styles/tokens`. Re-run it when the reference
+  stylesheet changes; never edit the output. **First task in M0:** re-run it
+  against `reference/libadwaita-main/src/stylesheet` (the committed output was generated
+  from an earlier copy of the stylesheet), review the diff and commit it.
+- Component styles use only CSS custom properties and the Sass variables from the
+  generated files. **No literal colours in component styles.**
+- Values libadwaita fills in at runtime (`--accent-bg-color`, `--accent-fg-color`,
+  `--document-font-*`, `--monospace-font-*`) are provided by `_accent.scss` and
+  `_typography.scss`.
+- Variables we add that libadwaita does not have use the `--ac-` prefix
+  (`--ac-control-min-height`). Attributes we add use `data-ac-`
+  (`data-ac-color-scheme`, `data-ac-contrast`, `data-ac-density`, `data-ac-font`).
+- Sizes that should change with density (`min-height`, row heights, control
+  padding, gaps) use the `--ac-*` density properties from `_density.scss`.
+  Border widths, radii and icon sizes stay in px as libadwaita has them.
+
+### 6.2 Translation table
+
+| GTK CSS | Web CSS |
+|---|---|
+| node names (`button`, `row`, `headerbar`, `list.boxed-list`) | the component's host plus Adwaita class names: `.adw-button`, `.boxed-list`. Keep libadwaita's style classes (`.suggested-action`, `.flat`, `.pill`, `.boxed-list`, `.navigation-sidebar`…) as public classes, set by inputs |
+| `@extend %placeholder` | Sass `@mixin` (or `%placeholder` within one file) |
+| `:checked` | `[aria-checked='true']`, `[aria-pressed='true']` or `:checked` on native inputs |
+| `:selected` | `[aria-selected='true']` |
+| `:disabled` | `:disabled`, `[aria-disabled='true']` |
+| `:focus:focus-visible` | `:focus-visible` via the `focus-ring` mixin |
+| `:hover`, `:active` | same; wrap hover in `@media (hover: hover)` |
+| `:backdrop` | delete the rule |
+| `:drop(active)` | `[data-drop-active]`, only on widgets that accept drops |
+| `:dir(ltr)` / `:dir(rtl)` | prefer logical properties; keep `:dir()` only where direction itself matters |
+| `margin-left/right`, `padding-left/right`, `left/right` | logical properties (`margin-inline-start` …). Physical left/right is not allowed |
+| `min-height` / `min-width` on widgets | `min-block-size` / `min-inline-size` from density properties |
+| `-gtk-icon-source`, `-gtk-icontheme(…)` | an `<adw-icon>` in the template, or a CSS mask using the generated icon assets |
+| `-gtk-recolor(url(assets/x.svg))` | `mask-image` with the SVG inlined; colour from `background-color: currentColor` |
+| `-gtk-icon-size`, `-gtk-icon-weight` | `--ac-icon-size` and the icon font's size; ignore weight |
+| `-gtk-icon-shadow`, `-gtk-icon-transform` | `filter: drop-shadow()`, `transform` |
+| `-gtk-icon-palette` | `--ac-icon-<part>-color` properties (§8) |
+| `@media (prefers-color-scheme: dark)` inside a widget | `@include dark { … }` from `_mixins.scss` (respects the app's pinned scheme) |
+| `@media (prefers-contrast: more)` | `@include high-contrast { … }` |
+| GTK `transition` | same, inside `@media (prefers-reduced-motion: no-preference)` or via the `motion` mixin |
+| `box-shadow` used as border | keep; also add a real `outline`/`border` under `forced-colors` |
+
+### 6.3 Scoping and layers
+
+- Component styles live in the component's `.scss`, compiled with
+  `ViewEncapsulation.None`, and every rule is scoped under the component's host
+  class (`.adw-button { … }`) so the Adwaita classes stay a usable hook.
+- All library CSS is in cascade layers, declared once in `adw.core`:
+  `@layer adw.tokens, adw.base, adw.components, adw.utilities;`
+  App styles are unlayered and therefore always win.
+- `_mixins.scss` provides: `dark`, `high-contrast`, `forced-colors`,
+  `compact`, `motion`, `focus-ring`, `undershoot`/`overshoot` (CSS-only). The
+  `dark` and `high-contrast` mixins must emit both the media query (guarded by
+  `:not([data-ac-color-scheme='light'])` / `:not([data-ac-contrast='normal'])`)
+  and the pinned attribute selector, matching how `_colors.generated.scss` does it.
+
+### 6.4 Traceability
+
+Above each ported block, cite its origin:
+`// adw: widgets/_buttons.scss  button.suggested-action (L120–148)`.
+When you deliberately differ from libadwaita, say why in one line and, if it is
+a pattern, record it in `docs/decisions/`.
+
+### 6.5 Accent and contrast
+
+- Apps configure: `@use 'adwaita-clinical/styles' as adw with ($accent: 'teal', $accent-presets: (…));`
+  then `@include adw.core;`.
+- `$accent-aa-policy: 'darken-fill'` (default) lowers a fill's OKLab lightness
+  until white text reaches 4.5:1. The stock GNOME accents need this: with white
+  text they reach only 3.0–4.4:1 (purple is the exception). Keep this
+  behaviour; `AccentService` must apply the same rule to colours set at runtime.
+- The build warns for any preset below AA; CI builds with
+  `$accent-contrast-strict: true` for the library's own Storybook.
+
+---
+
+## 7. SSR-safety rules
+
+Even though apps don't use SSR yet:
+
+- No `window`, `document`, `localStorage`, `matchMedia` or element measurement
+  in constructors, field initialisers or `computed()`.
+- DOM work goes in `afterNextRender` / `afterRenderEffect`, or behind
+  `isPlatformBrowser` checks. Inject `DOCUMENT` instead of using the global.
+
+---
+
+## 8. Icons
+
+- Inputs, all built into one font:
+  - `reference/adwaita-icon-theme-master/Adwaita/symbolic/**` – every symbolic icon
+    (about 590, including `legacy/`). Icon names are the file names without
+    `.svg`, exactly as GTK uses them (`go-previous-symbolic`).
+  - `reference/libadwaita-main/src/icons/` and `reference/gtk-main/gtk/icons/` – the icons the
+    widgets themselves draw (entry apply, tab overflow, caps-lock …). Keep their
+    upstream names; when a name exists in more than one source, the icon theme
+    wins over GTK, and libadwaita wins over GTK (that is GTK's lookup order with
+    libadwaita loaded – confirm in `reference/gtk-main/gtk/gtkicontheme.c`).
+  - Ignore the coloured PNG/full-colour folders (`Adwaita/16x16` … `scalable`
+    non-symbolic).
+- `tools/build-icon-font.mjs` builds a WOFF2 font, a codepoint map and a
+  TypeScript `IconName` union type. Use Private Use Area codepoints, not ligatures.
+- **Multi-colour icons.** Symbolic SVGs mark coloured parts with the classes
+  `success`, `warning`, `error` and `accent` (GTK fills them from
+  `-gtk-icon-palette`). Split each such icon into layered glyphs: the base glyph
+  plus one glyph per coloured class. `AdwIcon` stacks the layers and colours them
+  with `currentColor` (base) and `--ac-icon-success-color`,
+  `--ac-icon-warning-color`, `--ac-icon-error-color`, `--ac-icon-accent-color`
+  (defaults: `var(--success-color)` etc.). Everything stays recolourable from CSS.
+- `<adw-icon name="…">` is decorative (`aria-hidden="true"`) unless given a
+  `label`, which makes it `role="img"` with `aria-label`.
+- RTL: upstream ships both naming forms (`application-exit-rtl-symbolic.svg`
+  and `application-exit-symbolic-rtl.svg`; libadwaita uses `adw-…-rtl.svg`).
+  Resolve RTL variants the way `gtkicontheme.c` does and record the mapping in
+  the generated codepoint map, so `AdwIcon` picks the RTL glyph automatically
+  when the document direction is RTL.
+- `forced-colors`: icons follow `color`; set it explicitly in forced-colors rules.
+- Cerner/Terra icons are out of scope until the maintainer says otherwise.
+
+## 8a. Fonts
+
+Two font families ship with the library. Nothing is loaded from a CDN.
+
+| Family | Source | Role |
+|---|---|---|
+| Adwaita Sans | `reference/adwaita-fonts-main/sans/AdwaitaSans-{Regular,Italic}.ttf` (variable) | default UI and document font |
+| Adwaita Mono | `reference/adwaita-fonts-main/mono/AdwaitaMono-{Regular,Italic,Bold,BoldItalic}.ttf` | monospace in every mode |
+| OpenDyslexic | `reference/opendyslexic-0/OpenDyslexic-{Regular,Italic,Bold,BoldItalic}.otf` | user-selectable alternative to Adwaita Sans, for readers who find it easier |
+
+**Build**
+- `tools/build-fonts.mjs` converts all of them to WOFF2 in
+  `projects/adwaita-clinical/fonts/` and writes `fonts/_fonts.generated.scss`
+  (the `$font-faces` list: family, file, weight, style). The fonts are bundled
+  into the application; no license file is copied alongside them.
+- The conversion must keep each font's `name` table intact, in particular the
+  copyright (ID 0), license description (ID 13) and license URL (ID 14) records,
+  which carry the license notice inside the font. The script checks that these
+  records are present in every output file and fails if a conversion drops them.
+  If a source font lacks them, the script reports it and continues;
+  record it in `docs/decisions/`.
+- Adwaita Sans is a variable font: read the weight axis range from its `fvar`
+  table and use it as the `font-weight` range; do not guess it. The Mono and
+  OpenDyslexic files are static: one `@font-face` each, weight 400 or 700.
+- Keep the family names ("Adwaita Sans", "Adwaita Mono", "OpenDyslexic").
+  Converting the format is fine; do not subset, rename or modify glyphs without
+  a decision record. Check each license before changing anything.
+- `styles/_typography.scss` emits the `@font-face` rules (`font-display: swap`)
+  from `$font-path`, which apps can override if they serve the files elsewhere.
+- The library's `ng-package.json` ships `fonts/` as assets; the README explains
+  how an app copies them (an `assets` entry in `angular.json`).
+
+**Choosing the font (OpenDyslexic)**
+- A `FontService` works like `DensityService`: the user picks `adwaita`
+  (default) or `opendyslexic`; the service sets `data-ac-font` on `<html>`,
+  saves the choice to localStorage, and accepts the same kind of storage
+  provider so apps can sync it to the user's server-side profile. Expose it in
+  the same settings UI as density and colour scheme.
+- `[data-ac-font='opendyslexic']` swaps `--document-font-family` to
+  OpenDyslexic, keeping Adwaita Sans and the OS fonts as fallbacks.
+  `--monospace-font-family` stays Adwaita Mono (OpenDyslexic has no monospace
+  face here); code, IDs and tabular numbers keep their alignment.
+- Components get all text from `--document-font-family` /
+  `--monospace-font-family`; never name a font family in component styles.
+- OpenDyslexic is wider and taller than Adwaita Sans. Every component must
+  stay usable with it: no clipped labels, no fixed-width text containers, and
+  truncation (with the full text available to assistive tech and on hover)
+  only where Adwaita itself truncates. Height must come from content plus the
+  density properties, never fixed pixel heights around text.
+- This mode does not change letter, word or line spacing on its own. All
+  components must still survive the WCAG 1.4.12 text-spacing overrides in both
+  fonts (tested in §10).
+
+---
+
+## 9. Internationalisation, dates, accessibility
+
+**i18n**
+- All user-visible library strings use `$localize` with stable IDs:
+  ```ts
+  $localize`:@@adw.dialog.close:Close`
+  ```
+- Locales (from Terra): `ar, de, en, en-AU, en-CA, en-GB, en-US, es, es-ES,
+  es-US, fi-FI, fr, fr-FR, nl, nl-BE, pt, pt-BR, sv, sv-SE`. Seed translations
+  from Terra's `translations/*.json` where a string matches; mark the rest for
+  translation.
+- RTL: logical properties only; CDK `Directionality` for behaviour (arrow keys,
+  overlay positions, slide directions).
+
+**Dates**
+- date-fns for arithmetic, `Intl.DateTimeFormat` for display and for
+  locale data (month/day names, week start, 12/24 h). Time zones via
+  `@date-fns/tz`; never assume the browser's zone is the patient's or facility's.
+
+**Accessibility**
+- WCAG 2.2 AA. Follow the WAI-ARIA APG pattern named in the inventory.
+- Target size ≥ 24×24 CSS px in both densities (2.5.8).
+- Visible focus via the `focus-ring` mixin; never remove outlines.
+- `prefers-reduced-motion` disables non-essential animation.
+- `forced-colors: active` must leave every state (checked, selected, focus,
+  disabled, current page) distinguishable. Use system colours (`Highlight`,
+  `CanvasText`, `GrayText`, `ButtonText`, `LinkText`).
+- Announcements (toasts, async results) go through CDK `LiveAnnouncer` or
+  `aria-live` regions.
+
+---
+
+## 10. Testing and reference screenshots
+
+**Unit (Vitest):** behaviour, keyboard, ARIA attributes, CVA integration,
+harness methods. Test through the harness.
+
+**Storybook:** one `*.stories.ts` per component covering every variant and state.
+Global toolbar controls: colour scheme, contrast, density, font (Adwaita /
+OpenDyslexic), accent, direction, locale. Stories are the source of truth for visual tests.
+
+**Playwright:**
+- `e2e/visual`: screenshot every story in light, dark, high contrast, compact,
+  RTL, OpenDyslexic and `forced-colors`; diff against committed baselines.
+- `e2e/text-spacing`: every story with the WCAG 1.4.12 overrides (line height
+  1.5, paragraph spacing 2em, letter spacing 0.12em, word spacing 0.16em), in
+  both fonts; fail on clipped or overlapping text.
+- `e2e/a11y`: `@axe-core/playwright` on every story in the same modes; zero
+  violations.
+- `e2e/gtk-reference`: side-by-side pages pairing our story with the GTK
+  reference screenshot. Reviewed by eye, not pixel-diffed (fonts differ).
+
+**GTK reference screenshots** (the maintainer develops on macOS, so these come
+from a container):
+- `containers/gtk-reference/Containerfile`: a Fedora image that **builds GTK
+  and libadwaita from the `reference/` trees** (`reference/gtk-main/`, `reference/libadwaita-main/`,
+  mounted read-only), so the screenshots match the exact stylesheet we port.
+  Distribution packages are a different version; don't use them for GTK or
+  libadwaita. Install the build dependencies (`dnf builddep gtk4 libadwaita`,
+  meson, ninja, sassc), build GTK with its demos (widget factory), then
+  libadwaita with its demo, against that GTK. Take option names from
+  `reference/gtk-main/meson.options` and `reference/libadwaita-main/meson_options.txt`; don't guess.
+  Put build output in a named volume so it is built once.
+- Install `reference/adwaita-fonts-main/` and `reference/adwaita-icon-theme-master/` into the image
+  so GTK renders with the same fonts and icons the web library uses.
+- Run them on GTK's **Broadway** backend (`gtk4-broadwayd`, `GDK_BACKEND=broadway`)
+  so they render in a browser, and capture with Playwright. Use libadwaita's
+  debug variables to switch modes: `ADW_DEBUG_COLOR_SCHEME=prefer-dark`,
+  `ADW_DEBUG_HIGH_CONTRAST=1`, `ADW_DEBUG_ACCENT_COLOR=<name>`.
+- Must run with Podman (`podman build`, `podman run`); no Docker-only features.
+- Output goes to `e2e/gtk-reference/screens/` and is committed.
+
+---
+
+## 11. How to work
+
+- Work milestone by milestone (M0 → M4, then Phase 2), one widget per commit or
+  small group of commits. Do not start a widget whose dependencies are unfinished.
+- For each widget, before writing code: read its style source, its C sources
+  and the APG pattern; write a short plan as a comment in `docs/status.md`.
+- **Definition of done** for a widget (tick in `docs/status.md`):
+  - [ ] styles ported with traceability comments; no literal colours
+  - [ ] light, dark, high contrast, forced-colors, compact, RTL, OpenDyslexic all correct
+  - [ ] keyboard and ARIA per the APG pattern; axe clean
+  - [ ] CVA (if an input), harness, unit tests
+  - [ ] stories for every variant and state; visual baselines committed
+  - [ ] compared against the GTK reference screenshot
+  - [ ] strings localised; public API exported and documented in the story
+- When something in this file is unclear or wrong, stop and ask the maintainer
+  instead of guessing. Record answers in `docs/decisions/`.
+
+---
+
+## 12. Don't
+
+- Don't port anything on the "Excluded" list in the inventory.
+- Don't copy Terra's SCSS, themes or Cerner icons.
+- Don't hand-edit `*.generated.scss`, the icon font or the codepoint map.
+- Don't add runtime dependencies beyond Angular, the CDK, date-fns and
+  `@date-fns/tz` without a decision record.
+- Don't use physical left/right properties, literal colours, `::ng-deep`,
+  NgModules, `@Input()`/`@Output()`, or `any`.
+- Don't publish packages or push tags.
+- Don't fetch reference sources from the network or modify anything in `reference/`.
+
+---
+
+## 13. Open items (maintainer)
+
+- [x] Reference source trees, icon theme and fonts added to `reference/` (2026-11-14).
+- [x] OpenDyslexic added to `reference/opendyslexic-0/` (2026-11-14).
+- [ ] Record commit hashes or download dates in `docs/reference-versions.md`
+      if available.
+- [ ] Review Terra's `orion-fusion` and `clinical-lowlight` themes for anything
+      worth keeping (before Phase 2).
+- [ ] Decide which Cerner/Terra icons to redraw (later).

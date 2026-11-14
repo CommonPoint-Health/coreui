@@ -1,0 +1,49 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+//
+// Density. Adwaita has a single, touch-friendly density ("regular"). The
+// compact density comes from Terra and is for data-heavy screens.
+//
+// Selected by the user at runtime: DensityService sets data-ac-density on <html>
+// (or on any container, for a compact region) and saves the choice to
+// localStorage. Apps can supply a DensityStorage to sync it with a server.
+//
+// Components must size themselves from these properties, never from
+// hard-coded pixel heights, so both densities work everywhere.
+//
+// Regular values are libadwaita's own measurements. Compact values are the
+// starting point; tune them in Phase 1 and keep this file the only source.
+
+$regular: (
+  'spacing': 6px,             // libadwaita's base unit ($menu_margin); layouts use multiples
+  'control-min-height': 34px, // button / entry / dropdown (24px + 2×5px padding)
+  'control-padding-inline': 10px,
+  'row-min-height': 50px,     // boxed-list rows (ActionRow etc.)
+  'row-padding-inline': 12px,
+  'headerbar-min-height': 47px,
+  'table-row-min-height': 36px,
+) !default;
+
+$compact: (
+  'spacing': 4px,
+  'control-min-height': 28px,
+  'control-padding-inline': 8px,
+  'row-min-height': 38px,
+  'row-padding-inline': 10px,
+  'headerbar-min-height': 40px,
+  'table-row-min-height': 28px,
+) !default;
+
+@mixin _props($map) {
+  @each $k, $v in $map { --ac-#{$k}: #{$v}; }
+}
+
+@mixin density-tokens {
+  :root,
+  [data-ac-density='regular'] {
+    @include _props($regular);
+  }
+
+  [data-ac-density='compact'] {
+    @include _props($compact);
+  }
+}
