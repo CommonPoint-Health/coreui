@@ -32,3 +32,18 @@ yarn-error.log*
 
 # macOS
 .DS_Store
+
+# Workspace extras
+/bazel-out
+.sass-cache/
+/storybook-static/
+/e2e/playwright-report/
+/e2e/test-results/
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+.idea/
+
+*storybook.log

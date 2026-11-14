@@ -1,0 +1,56 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+//
+// WCAG 1.4.12 text spacing: apply the overrides in both fonts and fail on
+// clipped or overlapping text.
+import { expect, test } from '@playwright/test';
+import { loadStories, MODES, openStory } from '../support/stories';
+
+const OVERRIDES = `
+  * { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; }
+  p { margin-block-end: 2em !important; }
+`;
+
+const fonts = MODES.filter((m) => m.name === 'light' || m.name === 'opendyslexic');
+
+for (const story of loadStories()) {
+  for (const mode of fonts) {
+    test(`${story.id} [${mode.name}]`, async ({ page }) => {
+      await openStory(page, story, mode);
+      await page.addStyleTag({ content: OVERRIDES });
+      await page.evaluate(() => document.fonts.ready);
+      const problems = await page.evaluate(() => {
+        const out: string[] = [];
+        const root = document.querySelector('#storybook-root');
+        if (!root) return ['no #storybook-root'];
+        const describe = (el: Element) =>
+          `${el.tagName.toLowerCase()}${el.className ? '.' + String(el.className).split(' ').join('.') : ''}`;
+        // Clipped: an element that hides overflow but whose content is larger.
+        for (const el of root.querySelectorAll<HTMLElement>('*')) {
+          const cs = getComputedStyle(el);
+          if (!el.textContent?.trim() || cs.display === 'none') continue;
+          const hides = (v: string) => v === 'hidden' || v === 'clip';
+          // Adwaita truncation with an ellipsis is allowed where the full text is exposed (title attribute or aria-label).
+          const ellipsis = cs.textOverflow === 'ellipsis' && (el.title || el.getAttribute('aria-label'));
+          if (ellipsis) continue;
+          if (hides(cs.overflowX) && el.scrollWidth > el.clientWidth + 1) out.push(`clipped-x ${describe(el)}`);
+          if (hides(cs.overflowY) && el.scrollHeight > el.clientHeight + 1) out.push(`clipped-y ${describe(el)}`);
+        }
+        // Overlapping: text-bearing leaf elements whose boxes intersect.
+        const leaves = [...root.querySelectorAll<HTMLElement>('*')].filter(
+          (el) => el.children.length === 0 && el.textContent?.trim() && getComputedStyle(el).visibility !== 'hidden',
+        );
+        const rects = leaves.map((el) => el.getBoundingClientRect());
+        for (let i = 0; i < rects.length; i++) {
+          for (let j = i + 1; j < rects.length; j++) {
+            const a = rects[i]!, b = rects[j]!;
+            const overlap = a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+            const nested = leaves[i]!.contains(leaves[j]!) || leaves[j]!.contains(leaves[i]!);
+            if (overlap && !nested) out.push(`overlap ${describe(leaves[i]!)} / ${describe(leaves[j]!)}`);
+          }
+        }
+        return out;
+      });
+      expect(problems).toEqual([]);
+    });
+  }
+}

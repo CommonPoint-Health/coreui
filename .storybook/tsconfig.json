@@ -1,0 +1,23 @@
+{
+  "extends": "../projects/adwaita-clinical/tsconfig.lib.json",
+  "compilerOptions": {
+    "types": [
+      "node",
+      "@angular/localize"
+    ],
+    "allowSyntheticDefaultImports": true,
+    "resolveJsonModule": true,
+    "rootDir": ".."
+  },
+  "include": [
+    "../projects/adwaita-clinical/**/*.ts",
+    "./*.ts"
+  ],
+  "exclude": [
+    "../projects/adwaita-clinical/**/*.spec.ts",
+    "../projects/adwaita-clinical/test-setup.ts"
+  ],
+  "files": [
+    "./typings.d.ts"
+  ]
+}

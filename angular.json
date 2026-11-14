@@ -1,0 +1,76 @@
+{
+  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+  "version": 1,
+  "cli": {
+    "packageManager": "npm",
+    "analytics": false
+  },
+  "newProjectRoot": "projects",
+  "projects": {
+    "adwaita-clinical": {
+      "projectType": "library",
+      "root": "projects/adwaita-clinical",
+      "sourceRoot": "projects/adwaita-clinical/src",
+      "prefix": "adw",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:ng-packagr",
+          "configurations": {
+            "production": {
+              "tsConfig": "projects/adwaita-clinical/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "projects/adwaita-clinical/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "projects/adwaita-clinical/tsconfig.spec.json",
+            "include": [
+              "**/*.spec.ts"
+            ],
+            "setupFiles": [
+              "projects/adwaita-clinical/test-setup.ts"
+            ]
+          }
+        },
+        "storybook": {
+          "builder": "@storybook/angular-vite:start-storybook",
+          "options": {
+            "configDir": ".storybook",
+            "browserTarget": "adwaita-clinical:build",
+            "port": 6006,
+            "tsConfig": ".storybook/tsconfig.json",
+            "styles": [
+              ".storybook/storybook.scss"
+            ],
+            "compodoc": false
+          }
+        },
+        "build-storybook": {
+          "builder": "@storybook/angular-vite:build-storybook",
+          "options": {
+            "configDir": ".storybook",
+            "browserTarget": "adwaita-clinical:build",
+            "outputDir": "dist/storybook",
+            "tsConfig": ".storybook/tsconfig.json",
+            "styles": [
+              ".storybook/storybook.scss"
+            ],
+            "compodoc": false
+          }
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "changeDetection": "OnPush",
+          "viewEncapsulation": "None",
+          "style": "scss"
+        }
+      }
+    }
+  }
+}
