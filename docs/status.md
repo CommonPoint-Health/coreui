@@ -7,7 +7,7 @@ Planning notes for the widget in progress go under its line.
 
 ### M0 – Foundation
 - [x] Design value extraction script (`tools/extract-adw-tokens.mjs`)
-- [ ] Re-run extraction against `reference/libadwaita-main/src/stylesheet` and commit the diff
+- [x] Re-run extraction against `reference/libadwaita-main/src/stylesheet` and commit the diff
 - [x] Accent configuration with WCAG check (`styles/_accent.scss`)
 - [x] Typography, density, forced-colors design values (`styles/_typography.scss`, `_density.scss`, `_forced-colors.scss`)
 - [ ] Workspace, library, Storybook, Vitest, Playwright

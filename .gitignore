@@ -26,3 +26,9 @@
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# Upstream reference sources (CLAUDE.md §1): read-only, never committed
+/reference/
+
+# macOS
+.DS_Store
