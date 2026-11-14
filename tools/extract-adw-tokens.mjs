@@ -190,6 +190,47 @@ const sassVarLines = sassVars
   .map(([n, v]) => `$${n}: ${webValue(v, 'light')};`)
   .join('\n');
 
+// Build-time values per scheme, for contrast checks in hand-written partials
+// (styles/_contrast.scss). Only values that resolve to a plain colour or
+// percentage are included: palette references and var() chains are followed;
+// anything computed at runtime (color-mix, oklab(from …), Sass interpolation)
+// is left out.
+const paletteByProp = new Map([...palette].map(([k, v]) => [`--${cssName(k)}`, v]));
+const isPlain = (v) =>
+  /^#[0-9a-f]{3,8}$/i.test(v) || /^(white|black|transparent)$/.test(v) ||
+  /^rgba?\([^()]*\)$/.test(v) || /^\d+(\.\d+)?%$/.test(v);
+function resolveValue(v, chain, depth = 0) {
+  if (depth > 8) return null;
+  if (isPlain(v)) return v;
+  const ref = v.match(/^var\(\s*(--[a-z0-9-]+)\s*\)$/);
+  if (!ref) return null;
+  if (paletteByProp.has(ref[1])) return paletteByProp.get(ref[1]);
+  for (const scope of chain) {
+    if (scope.has(ref[1])) return resolveValue(scope.get(ref[1]), chain, depth + 1);
+  }
+  return null;
+}
+function resolvedMap(chain) {
+  const keys = new Set(chain.flatMap((m) => [...m.keys()]));
+  const out = [];
+  for (const k of keys) {
+    const owner = chain.find((m) => m.has(k));
+    const r = resolveValue(owner.get(k), chain);
+    if (r !== null) out.push([k.slice(2), r]);
+  }
+  return out.sort(([a], [b]) => a.localeCompare(b));
+}
+const sassMap = (entries) => `(\n${entries.map(([k, v]) => `    '${k}': ${v},`).join('\n')}\n  )`;
+const schemeValues = {
+  light: resolvedMap([light]),
+  dark: resolvedMap([dark, light]),
+  'light-hc': resolvedMap([hc, light]),
+  'dark-hc': resolvedMap([hc, dark, light]),
+};
+const schemeValuesOut = `$scheme-values: (\n${Object.entries(schemeValues)
+  .map(([s, e]) => `  '${s}': ${sassMap(e)},`)
+  .join('\n')}\n);`;
+
 const colorsOut = `${HEADER('_colors.scss')}
 // Scheme selection
 // ----------------
@@ -205,6 +246,11 @@ const colorsOut = `${HEADER('_colors.scss')}
 // Derived Sass colours used by widget styles (hover, active, borders, troughs…).
 // They are already web-valid: color-mix() over currentColor or custom properties.
 ${sassVarLines}
+
+// Build-time values per scheme (light, dark, light-hc, dark-hc), resolved to
+// plain colours where possible. For contrast checks only; components use the
+// custom properties.
+${schemeValuesOut}
 
 @mixin light-scheme {
 ${block(light)}

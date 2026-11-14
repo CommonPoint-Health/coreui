@@ -10,7 +10,7 @@
     "adwaita-clinical": {
       "projectType": "library",
       "root": "projects/adwaita-clinical",
-      "sourceRoot": "projects/adwaita-clinical/src",
+      "sourceRoot": "projects/adwaita-clinical",
       "prefix": "adw",
       "architect": {
         "build": {

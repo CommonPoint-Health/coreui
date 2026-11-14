@@ -44,8 +44,11 @@ export const MODES: Mode[] = [
 
 export async function openStory(page: Page, story: StoryEntry, mode: Mode): Promise<void> {
   await page.emulateMedia({ forcedColors: mode.forcedColors ? 'active' : 'none', reducedMotion: 'reduce' });
-  const globals = Object.entries(mode.globals).map(([k, v]) => `${k}:${v}`).join(';');
+  // a11y.manual stops Storybook's own axe run in the preview, which would
+  // collide with the e2e axe run ("Axe is already running").
+  const globals = [...Object.entries(mode.globals).map(([k, v]) => `${k}:${v}`), 'a11y.manual:!true'].join(';');
   await page.goto(`/iframe.html?id=${story.id}&viewMode=story&globals=${encodeURIComponent(globals)}`);
   await page.locator('#storybook-root').waitFor();
   await page.evaluate(() => document.fonts.ready);
+  await page.waitForFunction(() => !(window as unknown as { axe?: { _running?: boolean } }).axe?._running);
 }

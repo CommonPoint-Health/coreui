@@ -1,0 +1,362 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Derived from libadwaita src/stylesheet/_drawing.scss and _common.scss (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
+//
+// Mixins for component styles (CLAUDE.md §6.3). Use them inside a rule that
+// is scoped to the component's host class:
+//
+//   .adw-button {
+//     @include focus-ring;
+//     @include dark { … }
+//     @include high-contrast { … }
+//     @include forced-colors { … }
+//     @include motion { transition: … }
+//   }
+
+@use 'sass:list';
+@use 'tokens/colors.generated' as c;
+@use 'tokens/shape.generated' as s;
+
+// OSD design values (adw: _common.scss %osd L45–47).
+$osd-accent-bg-color: rgb(255 255 255 / 75%) !default;
+$osd-accent-fg-color: rgb(0 0 0 / 75%) !default;
+$osd-scrollbar-outline-color: rgb(0 0 0 / 50%) !default;
+
+// libadwaita draws the focus ring at 50 % (80 % in high contrast) of the accent
+// colour. Apps that need a stronger ring can override these.
+$focus-ring-color: c.$focus_border_color !default;
+$focus-ring-color-hc: c.$focus_border_color_hc !default;
+
+// ---------------------------------------------------------------- environment
+
+// Requires a parent selector: these wrap the current rule in an ancestor
+// condition on <html>.
+@function _parent() {
+  @if not & {
+    @error 'This mixin must be used inside a style rule (e.g. `.adw-button { @include dark { … } }`).';
+  }
+  @return &;
+}
+
+// Dark scheme: the OS preference unless the app pins light, or the app pins dark.
+// Same shape as tokens/_colors.generated.scss.
+@mixin dark {
+  $p: _parent();
+  @media (prefers-color-scheme: dark) {
+    @at-root :root:not([data-ac-color-scheme='light']) #{$p} {
+      @content;
+    }
+  }
+  @at-root :root[data-ac-color-scheme='dark'] #{$p} {
+    @content;
+  }
+}
+
+// Light scheme (the default): rarely needed; for rules that must not leak into dark.
+@mixin light {
+  $p: _parent();
+  @media not (prefers-color-scheme: dark) {
+    @at-root :root:not([data-ac-color-scheme='dark']) #{$p} {
+      @content;
+    }
+  }
+  @at-root :root[data-ac-color-scheme='light'] #{$p} {
+    @content;
+  }
+}
+
+// High contrast: the OS preference unless the app pins normal, or the app pins more.
+// adw: @media (prefers-contrast: more) inside widgets.
+@mixin high-contrast {
+  $p: _parent();
+  @media (prefers-contrast: more) {
+    @at-root :root:not([data-ac-contrast='normal']) #{$p} {
+      @content;
+    }
+  }
+  @at-root :root[data-ac-contrast='more'] #{$p} {
+    @content;
+  }
+}
+
+// Windows High Contrast / forced colors. Use system colours inside
+// (Highlight, HighlightText, CanvasText, GrayText, ButtonText, LinkText).
+@mixin forced-colors {
+  @media (forced-colors: active) {
+    @content;
+  }
+}
+
+// Compact density. data-ac-density can sit on <html> or on any container.
+// Prefer the --ac-* density properties; use this only for structural changes.
+// Limitation: a regular region nested inside a compact one still matches.
+@mixin compact {
+  $p: _parent();
+  @at-root :where([data-ac-density='compact']) #{$p} {
+    @content;
+  }
+}
+
+// Non-essential motion (transitions, animations). Nothing inside runs when
+// the user asks for reduced motion.
+@mixin motion {
+  @media (prefers-reduced-motion: no-preference) {
+    @content;
+  }
+}
+
+// Right-to-left only, for the few rules where direction itself matters
+// (mirrored glyphs, background positions). Use logical properties otherwise.
+@mixin rtl {
+  &:dir(rtl) {
+    @content;
+  }
+}
+
+// ---------------------------------------------------------------- focus ring
+
+// adw: _drawing.scss  focus-ring (L12–28)
+// $target: apply the ring to a descendant instead of the element itself.
+// $outer: the ring extends outward (otherwise inward).
+// $focus-state: GTK's ':focus:focus-visible' becomes ':focus-visible'
+//   (use ':focus-within' for composite widgets).
+@mixin focus-ring(
+  $target: null,
+  $width: 2px,
+  $offset: -$width,
+  $outer: false,
+  $focus-state: ':focus-visible',
+  $transition: null
+) {
+  $rest-offset: $offset + $width + 4px;
+  @if $outer {
+    $rest-offset: $offset + 4px;
+  }
+
+  & #{$target} {
+    outline: 0 solid transparent;
+    outline-offset: $rest-offset;
+
+    @include motion {
+      @if $transition {
+        transition: s.$focus_transition, $transition;
+      } @else {
+        transition: s.$focus_transition;
+      }
+    }
+  }
+
+  &#{$focus-state} #{$target} {
+    outline-color: $focus-ring-color;
+    outline-width: $width;
+    outline-offset: $offset;
+  }
+
+  @include high-contrast {
+    &#{$focus-state} #{$target} {
+      outline-color: $focus-ring-color-hc;
+    }
+  }
+
+  // Forced colors: the ring must be a solid system colour (CLAUDE.md §9).
+  @include forced-colors {
+    &#{$focus-state} #{$target} {
+      outline: $width solid Highlight;
+    }
+  }
+}
+
+// ---------------------------------------------------------------- undershoot
+
+// adw: _drawing.scss  undershoot (L30–71)
+// GTK draws undershoot as child nodes shown while content is scrolled past an
+// edge. CSS-only port for a scroll container: a shade layer fixed to the
+// viewport edge (background-attachment: scroll) is covered by a layer in the
+// container's own background that scrolls with the content (local), so the
+// shade only shows once content has scrolled away from that edge.
+//
+// $positions: any of top, bottom, start, end. $bg: the container background.
+//   .adw-toolbar-view-content { @include undershoot(top bottom, var(--view-bg-color)); }
+@function _undershoot-layers($positions, $bg, $hc: false) {
+  $cover: ();
+  $shade: ();
+  $shade-color: color-mix(in srgb, var(--shade-color) 75%, transparent);
+  @each $p in $positions {
+    $edge: $p;
+    $dir: null;
+    $size: 100% 4px;
+    @if $p == top {
+      $dir: to bottom;
+    } @else if $p == bottom {
+      $dir: to top;
+    } @else if $p == left {
+      $dir: to right;
+      $size: 4px 100%;
+    } @else if $p == right {
+      $dir: to left;
+      $size: 4px 100%;
+    } @else {
+      @error 'Unknown undershoot position #{$p}';
+    }
+    $cover: list.append($cover, linear-gradient($bg, $bg) $edge / $size no-repeat local, comma);
+    @if $hc {
+      $line: 100% 1px;
+      @if $p == left or $p == right {
+        $line: 1px 100%;
+      }
+      $shade: list.append($shade, linear-gradient(c.$border_color, c.$border_color) $edge / $line no-repeat scroll, comma);
+    } @else {
+      $shade: list.append($shade, linear-gradient($dir, $shade-color, transparent 4px) $edge / $size no-repeat scroll, comma);
+    }
+  }
+  @return list.join($cover, $shade, comma);
+}
+
+// start / end → left / right for the given direction; other values unchanged.
+@function _side($p, $rtl) {
+  @if ($p == start and not $rtl) or ($p == end and $rtl) {
+    @return left;
+  }
+  @if ($p == end and not $rtl) or ($p == start and $rtl) {
+    @return right;
+  }
+  @return $p;
+}
+
+@function _physical($positions, $rtl) {
+  $out: ();
+  @each $p in $positions {
+    $out: list.append($out, _side($p, $rtl), space);
+  }
+  @return $out;
+}
+
+// The opposite gradient direction for a physical side: the shadow falls away from it.
+@function _toward($side) {
+  @if $side == left {
+    @return to right;
+  }
+  @return to left;
+}
+
+@mixin undershoot($positions, $bg: var(--view-bg-color)) {
+  $ltr: _physical($positions, false);
+  $rtl: _physical($positions, true);
+  background: _undershoot-layers($ltr, $bg), $bg;
+
+  @if $ltr != $rtl {
+    &:dir(rtl) {
+      background: _undershoot-layers($rtl, $bg), $bg;
+    }
+  }
+
+  @include high-contrast {
+    background: _undershoot-layers($ltr, $bg, $hc: true), $bg;
+
+    @if $ltr != $rtl {
+      &:dir(rtl) {
+        background: _undershoot-layers($rtl, $bg, $hc: true), $bg;
+      }
+    }
+  }
+}
+
+// ---------------------------------------------------------------- overshoot
+
+// adw: _drawing.scss  overshoot (L73–111)
+// The glow GTK draws at an edge. $p: top, bottom, start or end.
+@mixin _overshoot-at($p) {
+  $small: 3%;
+  $big: 50%;
+  $small-size: 100% $small;
+  $big-size: 100% $big;
+  @if $p == right or $p == left {
+    $small-size: $small 100%;
+    $big-size: $big 100%;
+  }
+  background-image:
+    radial-gradient(farthest-side at $p, color-mix(in srgb, currentColor 12%, transparent) 85%, rgb(from currentColor r g b / 0)),
+    radial-gradient(farthest-side at $p, color-mix(in srgb, currentColor 5%, transparent), rgb(from currentColor r g b / 0));
+  background-size: $small-size, $big-size;
+  background-position: $p;
+}
+
+@mixin overshoot($p) {
+  @if $p == start or $p == end {
+    @include _overshoot-at(_side($p, false));
+    &:dir(rtl) {
+      @include _overshoot-at(_side($p, true));
+    }
+  } @else {
+    @include _overshoot-at($p);
+  }
+  background-repeat: no-repeat;
+  background-color: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+// ---------------------------------------------------------------- background shadow
+
+// adw: _drawing.scss  background-shadow (L113–123)
+// $direction: a gradient direction (to bottom, to top) or start / end (the
+// shadow falls toward the inline end / start, mirrored in RTL).
+@function _background-shadow($direction) {
+  @return linear-gradient(
+      $direction,
+      color-mix(in srgb, var(--shade-color) 70%, transparent),
+      color-mix(in srgb, var(--shade-color) 14%, transparent) 40px,
+      rgb(from var(--shade-color) r g b / 0) 56px
+    ),
+    linear-gradient(
+      $direction,
+      color-mix(in srgb, var(--shade-color) 40%, transparent),
+      color-mix(in srgb, var(--shade-color) 14%, transparent) 7px,
+      rgb(from var(--shade-color) r g b / 0) 24px
+    );
+}
+
+@mixin background-shadow($direction) {
+  @if $direction == start or $direction == end {
+    // The shadow is cast from the given edge toward the inside.
+    background-image: _background-shadow(_toward(_side($direction, false)));
+    &:dir(rtl) {
+      background-image: _background-shadow(_toward(_side($direction, true)));
+    }
+  } @else {
+    background-image: _background-shadow($direction);
+  }
+}
+
+// ---------------------------------------------------------------- OSD
+
+// adw: _common.scss  %osd (L43–60)
+@mixin osd {
+  --accent-bg-color: #{$osd-accent-bg-color};
+  --accent-fg-color: #{$osd-accent-fg-color};
+  --scrollbar-outline-color: #{$osd-scrollbar-outline-color};
+  --standalone-color-oklab: #{c.$standalone-color-oklab-dark};
+  --accent-color: oklab(from var(--accent-bg-color) var(--standalone-color-oklab));
+  --destructive-color: oklab(from var(--destructive-bg-color) var(--standalone-color-oklab));
+  --success-color: oklab(from var(--success-bg-color) var(--standalone-color-oklab));
+  --warning-color: oklab(from var(--warning-bg-color) var(--standalone-color-oklab));
+  --error-color: oklab(from var(--error-bg-color) var(--standalone-color-oklab));
+
+  color: c.$osd_fg_color;
+  border: none;
+  background-color: c.$osd_bg_color;
+  background-clip: padding-box;
+}
+
+// ---------------------------------------------------------------- visually hidden
+
+@mixin visually-hidden {
+  position: absolute !important;
+  inline-size: 1px !important;
+  block-size: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}

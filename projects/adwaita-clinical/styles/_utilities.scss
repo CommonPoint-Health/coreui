@@ -1,0 +1,188 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Derived from libadwaita src/stylesheet/_common.scss, widgets/_labels.scss,
+// widgets/_misc.scss and widgets/_text-selection.scss (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
+//
+// Global base rules and utility classes. Emitted by `core` into the
+// adw.base and adw.utilities layers; never emitted by components.
+
+@use 'mixins' as *;
+@use 'tokens/colors.generated' as c;
+@use 'tokens/shape.generated' as s;
+
+// Card elevation design values (adw: widgets/_misc.scss .card L203–212).
+$card-shadow:
+  0 0 0 1px rgb(0 0 6 / 3%),
+  0 1px 3px 1px rgb(0 0 6 / 7%),
+  0 2px 6px 2px rgb(0 0 6 / 3%) !default;
+$card-shadow-hc:
+  0 0 0 1px c.$border_color,
+  0 1px 3px 1px rgb(0 0 6 / 7%),
+  0 2px 6px 2px rgb(0 0 6 / 3%) !default;
+
+// ---------------------------------------------------------------- adw.base
+
+@mixin base {
+  // The page surface. adw: _common.scss  .background (L25–28); GTK's window
+  // root has it, so the document body does here.
+  body {
+    margin: 0;
+    color: var(--window-fg-color);
+    background-color: var(--window-bg-color);
+    font-family: var(--document-font-family);
+    font-size: var(--document-font-size);
+    caret-color: currentColor; // adw: _labels.scss label (L2)
+    -webkit-font-smoothing: antialiased;
+  }
+
+  // Native scrollbars instead of GTK's overlay scrollbars (inventory: Excluded,
+  // _scrolling.scss). Colours from adw: widgets/_scrolling.scss slider (L23, L30).
+  :root {
+    scrollbar-color: color-mix(in srgb, var(--window-fg-color) 20%, transparent) transparent;
+  }
+
+  :root:not([data-ac-contrast='normal']) {
+    @media (prefers-contrast: more) {
+      scrollbar-color: color-mix(in srgb, var(--window-fg-color) 40%, transparent) transparent;
+    }
+  }
+
+  :root[data-ac-contrast='more'] {
+    scrollbar-color: color-mix(in srgb, var(--window-fg-color) 40%, transparent) transparent;
+  }
+
+  // adw: widgets/_text-selection.scss  selection:focus-within (L5–7).
+  // The browser draws the selection; text keeps its colour as in GTK.
+  ::selection {
+    background-color: color-mix(in srgb, var(--accent-bg-color) 30%, transparent);
+  }
+
+  @include forced-colors {
+    ::selection {
+      background-color: Highlight;
+      color: HighlightText;
+    }
+  }
+}
+
+// ---------------------------------------------------------------- adw.utilities
+
+@mixin utilities {
+  // adw: _common.scss  .background (L25–28)
+  .background {
+    color: var(--window-fg-color);
+    background-color: var(--window-bg-color);
+  }
+
+  // adw: _common.scss  .osd (L43–60). Widgets with their own .osd variant
+  // (button, progress bar, menu/split button, inline view switcher) style it themselves.
+  .osd:not(.adw-progress-bar, .adw-button, .adw-menu-button, .adw-split-button, .adw-inline-view-switcher) {
+    @include osd;
+  }
+
+  // adw: widgets/_labels.scss  .dimmed (L13–15)
+  .dimmed {
+    opacity: var(--dim-opacity);
+  }
+
+  // adw: widgets/_labels.scss  .accent, .error/.warning/.success (L17–29)
+  .accent {
+    color: var(--accent-color);
+  }
+
+  @each $type in error, warning, success {
+    .#{$type} {
+      color: var(--accent-color);
+      --accent-bg-color: var(--#{$type}-bg-color);
+      --accent-fg-color: var(--#{$type}-fg-color);
+      --accent-color: var(--#{$type}-color);
+    }
+  }
+
+  // adw: widgets/_labels.scss  General Typography (L35–88)
+  .title-1 {
+    font-weight: 800;
+    font-size: 181%;
+  }
+
+  .title-2 {
+    font-weight: 800;
+    font-size: 136%;
+  }
+
+  .title-3 {
+    font-weight: 700;
+    font-size: 136%;
+  }
+
+  .title-4 {
+    font-weight: 700;
+    font-size: 118%;
+  }
+
+  .heading {
+    font-weight: 700;
+  }
+
+  .body {
+    font-weight: 400;
+    line-height: 140%;
+  }
+
+  .caption-heading {
+    font-weight: 700;
+    font-size: 82%;
+  }
+
+  .caption {
+    font-weight: 400;
+    font-size: 82%;
+    line-height: 140%;
+  }
+
+  .document {
+    font-family: var(--document-font-family);
+    font-size: var(--document-font-size);
+    line-height: 140%;
+  }
+
+  .monospace {
+    font-family: var(--monospace-font-family);
+    font-size: var(--monospace-font-size);
+  }
+
+  .numeric {
+    font-variant-numeric: tabular-nums;
+  }
+
+  // adw: widgets/_misc.scss  .card (L201–228), static part only. The
+  // activatable card (AdwCard) lives in the `card` entry point (M2).
+  .card {
+    background-color: var(--card-bg-color);
+    color: var(--card-fg-color);
+    border-radius: s.$card_radius;
+    box-shadow: $card-shadow;
+
+    @include high-contrast {
+      box-shadow: $card-shadow-hc;
+    }
+
+    @include forced-colors {
+      border: 1px solid CanvasText;
+    }
+
+    .osd &,
+    &.osd {
+      background-color: color-mix(in srgb, currentColor 10%, transparent);
+      color: c.$osd_fg_color;
+      box-shadow: none;
+
+      @include high-contrast {
+        box-shadow: 0 0 0 1px c.$border_color;
+      }
+    }
+  }
+
+  .visually-hidden {
+    @include visually-hidden;
+  }
+}

@@ -13,7 +13,10 @@ for (const story of loadStories()) {
         .include('#storybook-root')
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
         .analyze();
-      expect(results.violations).toEqual([]);
+      const summary = results.violations.flatMap((v) =>
+        v.nodes.map((n) => `${v.id}: ${n.target.join(' ')} – ${n.any[0]?.message ?? n.failureSummary ?? ''}`),
+      );
+      expect(summary).toEqual([]);
     });
   }
 }
