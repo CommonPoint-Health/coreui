@@ -16,7 +16,12 @@ Planning notes for the widget in progress go under its line.
   - AA fixes for success fill and `.dimmed` (decision 0002, `styles/_contrast.scss`).
   - `adwLinked` story waits for `AdwButton` (M1); harness + unit tests done.
   - Undershoot is CSS-only (background-attachment local/scroll), no JS.
-- [ ] ThemeService, AccentService, DensityService, FontService, BreakpointService
+- [x] ThemeService, AccentService, DensityService, FontService, BreakpointService
+  - `provideAdwaitaClinical()` restores saved density/font in an app initializer (async storage supported).
+  - AccentService ports the Sass AA maths (OKLab + CSS Color 4 gamut mapping); unit tests prove parity with the Sass presets.
+  - Breakpoints: libadwaita condition syntax → media queries (sp → em, so they follow text size); `*adwBreakpoint` with `else`.
+  - Media queries go through CDK `BreakpointObserver` (SSR-safe: no match on the server).
+  - The user-facing settings UI (scheme, density, font) needs M1 widgets (switch, toggle group); built then.
 - [ ] Icon font build + AdwIcon
 - [ ] Web font build: Adwaita Sans/Mono, OpenDyslexic (`tools/build-fonts.mjs` → `fonts/`, `_fonts.generated.scss`)
 - [ ] GTK reference screenshot container
