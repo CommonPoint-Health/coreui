@@ -1,0 +1,98 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Derived from libadwaita src/stylesheet/widgets/_misc.scss (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
+//
+// AdwStatusPage (`.adw-status-page`): statuspage > scrolledwindow > viewport
+// > box > clamp > box (icon, box(title, description), child).
+
+@use '../styles/mixins' as *;
+
+@mixin _sizes($margin, $gap, $icon) {
+  > .scrolled-window > .toplevel {
+    padding-block: $margin; // padding: the margin is auto, to centre it
+    gap: $margin;
+
+    > .clamp > .box {
+      gap: $gap;
+
+      > adw-icon.icon {
+        --ac-icon-size: #{$icon};
+      }
+    }
+  }
+}
+
+@layer adw.components {
+  .adw-status-page {
+    display: flex;
+    flex-direction: column;
+    min-block-size: 0;
+
+    > .scrolled-window {
+      flex: 1 1 auto;
+      min-block-size: 0;
+      overflow-x: hidden;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+
+      // adw: statuspage > … > box (L127–129): centred vertically when there is room.
+      > .toplevel {
+        display: flex;
+        flex-direction: column;
+        margin-block: auto;
+        margin-inline: 12px;
+
+        // AdwClamp maximum-size 400 (adw-status-page.ui).
+        > .clamp {
+          inline-size: 100%;
+          max-inline-size: 400px;
+          margin-inline: auto;
+
+          > .box {
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+
+            // adw: > .icon (L134–142)
+            > .icon {
+              align-self: center;
+              color: color-mix(in srgb, currentColor var(--dim-opacity), transparent);
+            }
+
+            // adw: > box (L144–150)
+            > .labels {
+              display: flex;
+              flex-direction: column;
+              gap: 12px;
+              text-align: center;
+
+              > .title,
+              > .description {
+                margin: 0;
+                overflow-wrap: anywhere;
+              }
+            }
+          }
+        }
+      }
+    }
+
+    @include _sizes(36px, 36px, 128px);
+
+    // adw: statuspage.compact (L154–171)
+    &.compact {
+      @include _sizes(24px, 24px, 96px);
+    }
+
+    // adw: statuspage.spinner (L173–190)
+    &.spinner {
+      @include _sizes(24px, 24px, 64px);
+    }
+
+    @include forced-colors {
+      > .scrolled-window > .toplevel > .clamp > .box > .icon {
+        color: CanvasText;
+      }
+    }
+  }
+}

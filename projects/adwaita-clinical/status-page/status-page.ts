@@ -1,0 +1,89 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Behaviour modelled on libadwaita src/adw-status-page.c (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ViewEncapsulation,
+  booleanAttribute,
+  input,
+  numberAttribute,
+} from '@angular/core';
+import { AdwIcon, type IconName } from 'adwaita-clinical/icon';
+import { ɵuniqueId as uniqueId } from 'adwaita-clinical/list';
+import { AdwSpinner } from 'adwaita-clinical/spinner';
+
+/**
+ * A page for empty, error or loading states (AdwStatusPage): a large dimmed
+ * icon, a title, a description and optional content (buttons, links) below,
+ * centred and clamped to 400px. It scrolls when it does not fit.
+ *
+ * ```html
+ * <adw-status-page iconName="patient-search-symbolic" title="No Patients Found"
+ *                  description="Try a different name or medical record number.">
+ *   <button adw-button pill variant="suggested">New Search</button>
+ * </adw-status-page>
+ * ```
+ *
+ * `compact` uses smaller sizes (`.compact`); `spinner` shows a spinner in
+ * place of the icon (`.spinner`). The title is a heading (`headingLevel`).
+ */
+@Component({
+  selector: 'adw-status-page',
+  exportAs: 'adwStatusPage',
+  imports: [AdwIcon, AdwSpinner],
+  template: `
+    <div class="scrolled-window">
+      <div class="toplevel">
+        <div class="clamp">
+          <div class="box">
+            @if (spinner()) {
+              <adw-spinner class="icon" [size]="64" decorative />
+            } @else if (iconName(); as icon) {
+              <adw-icon class="icon" [name]="icon" />
+            }
+            @if (title() || description()) {
+              <div class="labels">
+                @if (title()) {
+                  <div class="title" role="heading" [attr.aria-level]="headingLevel()"
+                       [class.title-1]="!compact() && !spinner()" [class.title-2]="compact() || spinner()"
+                       [id]="titleId">{{ title() }}</div>
+                }
+                @if (description()) {
+                  <p class="description body">{{ description() }}</p>
+                }
+              </div>
+            }
+            <ng-content />
+          </div>
+        </div>
+      </div>
+    </div>
+  `,
+  styleUrl: './status-page.scss',
+  encapsulation: ViewEncapsulation.None,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    class: 'adw-status-page',
+    role: 'group',
+    '[class.compact]': 'compact()',
+    '[class.spinner]': 'spinner()',
+    '[attr.aria-labelledby]': 'title() ? titleId : null',
+    '[attr.aria-busy]': 'spinner() ? "true" : null',
+  },
+})
+export class AdwStatusPage {
+  protected readonly titleId = uniqueId('adw-status-page-title');
+
+  /** The large icon (AdwStatusPage:icon-name). */
+  readonly iconName = input<IconName | null>(null);
+  /** The title, shown as a heading. */
+  readonly title = input<string>('');
+  /** Text below the title. */
+  readonly description = input<string>('');
+  /** Heading level of the title (1–6). */
+  readonly headingLevel = input(2, { transform: numberAttribute });
+  /** Smaller sizes, for status pages in small spaces (`.compact`). */
+  readonly compact = input(false, { transform: booleanAttribute });
+  /** A spinner in place of the icon, for loading states (`.spinner`); sets aria-busy. */
+  readonly spinner = input(false, { transform: booleanAttribute });
+}

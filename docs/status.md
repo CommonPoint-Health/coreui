@@ -366,12 +366,20 @@ Scope (decision 0010): Combo row waits for the M3 popover, with Dropdown; Flow b
   aria-controls) with the pan-end / pan-down arrow (pan-end-symbolic-rtl in RTL; 70 % opacity, 100 % on hover)
   and the label (`label` input or `[adwExpanderLabel]`); content hidden when collapsed (GtkExpander does not
   animate). Focus ring on the title (6px radius). `[(expanded)]`. -->
-- [ ] Status page (`status-page` entry point)
+- [x] Status page (`status-page` entry point)
+  - `adw-status-page`: scrolls, centred vertically when there is room, clamped to 400px; 128 / 96 / 64px icon at
+    --dim-opacity; title `.title-1` (`.title-2` when compact or spinner) with role heading (`headingLevel`,
+    default 2) naming the page group; `spinner` shows a decorative 64px AdwSpinner and sets aria-busy.
   <!-- Plan: widgets/_misc.scss statuspage, adw-status-page.ui/.c. Scrolls; 36px 12px margins / 36px gaps
   (compact: 24px); content clamped to 400px; icon 128px (compact 96px) at --dim-opacity, `spinner` style shows a
   64px AdwSpinner; title .title-1 (compact / spinner .title-2) as role heading (`headingLevel`, default 2);
   description centred .body; child content below. Role group named by the title. -->
-- [ ] Banner (`banner` entry point)
+- [x] Banner (`banner` entry point)
+  - `adw-banner`: `--banner-color` (libadwaita's #7d7d83 as the Sass default `$banner-color` in _mixins.scss)
+    at 30 % over the window; centred `.heading` title, 3 lines max with ellipsis (full text in `title`);
+    button (default / suggested) beside the title or wrapped below it by flex-wrap. GTK centres the title on
+    the whole width with the button at the end; here it is centred in the space left of the button.
+    Revealer as the expander row's (250ms ease-out-cubic); while hidden the content is inert and aria-hidden.
   <!-- Plan: widgets/_toolbars.scss banner, adw-banner.ui/.c. `--banner-color` (libadwaita's #7d7d83, a Sass default)
   at 30 % over the window colour; title .heading centred, up to 3 lines with ellipsis (full text in `title`);
   optional button (`buttonLabel`, `buttonStyle` default | suggested, `buttonClicked`) beside the title or
