@@ -27,58 +27,32 @@ export class AdwRowSuffix {}
 @Directive({ selector: '[adwRowBody]', host: { class: 'adw-row-body' } })
 export class AdwRowBody {}
 
+/** Prefixes, icon and title / subtitle of an action row's header. Internal. */
+export const ROW_TITLE = `
+  <div class="prefixes"><ng-content select="[adwRowPrefix]" /></div>
+  @if (iconName(); as icon) {
+    <adw-icon class="icon" [name]="icon" />
+  }
+  <div class="title">
+    @if (title()) {
+      <span class="title" [class.clamped]="titleLines() > 0"
+            [style.-webkit-line-clamp]="titleLines() || null"
+            [attr.title]="titleLines() > 0 ? title() : null" [id]="titleId">{{ title() }}</span>
+    }
+    @if (subtitle()) {
+      <span class="subtitle" [class.clamped]="subtitleLines() > 0"
+            [class.selectable]="subtitleSelectable()"
+            [style.-webkit-line-clamp]="subtitleLines() || null"
+            [attr.title]="subtitleLines() > 0 ? subtitle() : null" [id]="subtitleId">{{ subtitle() }}</span>
+    }
+  </div>
+`;
+
 /**
- * A row with a title, optional subtitle and icon, and widgets before and
- * after them (AdwActionRow), usually in an `adw-boxed-list`.
- *
- * ```html
- * <adw-boxed-list>
- *   <adw-action-row title="Allergies" subtitle="Penicillin" activatable (activated)="open()">
- *     <adw-icon adwRowSuffix name="go-next-symbolic" />
- *   </adw-action-row>
- *   <adw-action-row title="Notify on critical results">
- *     <button adw-switch adwRowSuffix adwActivatableWidget [(active)]="notify"></button>
- *   </adw-action-row>
- * </adw-boxed-list>
- * ```
- *
- * Unactivatable by default. `activatable` puts an activator over the row
- * (named by the title, described by the subtitle) that emits `activated`;
- * `href` makes it a link. A control marked `adwActivatableWidget` makes the
- * whole row click it instead. Controls in the prefix / suffix stay usable.
+ * Title, subtitle, icon and styles shared by the action row and the rows
+ * built on it (AdwActionRow's properties). Internal.
  */
-@Component({
-  selector: 'adw-action-row',
-  exportAs: 'adwActionRow',
-  imports: [AdwIcon],
-  template: `${ROW_ACTIVATOR}
-    <div class="content">
-      <div class="header">
-        <div class="prefixes"><ng-content select="[adwRowPrefix]" /></div>
-        @if (iconName(); as icon) {
-          <adw-icon class="icon" [name]="icon" />
-        }
-        <div class="title">
-          @if (title()) {
-            <span class="title" [class.clamped]="titleLines() > 0"
-                  [style.-webkit-line-clamp]="titleLines() || null"
-                  [attr.title]="titleLines() > 0 ? title() : null" [id]="titleId">{{ title() }}</span>
-          }
-          @if (subtitle()) {
-            <span class="subtitle" [class.clamped]="subtitleLines() > 0"
-                  [class.selectable]="subtitleSelectable()"
-                  [style.-webkit-line-clamp]="subtitleLines() || null"
-                  [attr.title]="subtitleLines() > 0 ? subtitle() : null" [id]="subtitleId">{{ subtitle() }}</span>
-          }
-        </div>
-        <div class="suffixes"><ng-content select="[adwRowSuffix]" /></div>
-      </div>
-      <ng-content select="[adwRowBody]" />
-    </div>`,
-  styleUrls: ['./list.scss', './action-row.scss'],
-  encapsulation: ViewEncapsulation.None,
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [{ provide: ADW_LIST_ROW, useExisting: forwardRef(() => AdwActionRow) }],
+@Directive({
   host: {
     class: 'adw-action-row',
     '[class.property]': 'property()',
@@ -88,7 +62,7 @@ export class AdwRowBody {}
     // the title alone would drop visible text (WCAG 2.5.3).
   },
 })
-export class AdwActionRow extends AdwListRowBase {
+export abstract class AdwActionRowBase extends AdwListRowBase {
   protected readonly titleId = uniqueId('adw-row-title');
   protected readonly subtitleId = uniqueId('adw-row-subtitle');
 
@@ -120,5 +94,51 @@ export class AdwActionRow extends AdwListRowBase {
 
   descriptionId(): string | null {
     return this.hasSubtitle() ? this.subtitleId : null;
+  }
+}
+
+/**
+ * A row with a title, optional subtitle and icon, and widgets before and
+ * after them (AdwActionRow), usually in an `adw-boxed-list`.
+ *
+ * ```html
+ * <adw-boxed-list>
+ *   <adw-action-row title="Allergies" subtitle="Penicillin" activatable (activated)="open()">
+ *     <adw-icon adwRowSuffix name="go-next-symbolic" />
+ *   </adw-action-row>
+ *   <adw-action-row title="Notify on critical results">
+ *     <button adw-switch adwRowSuffix adwActivatableWidget [(active)]="notify"></button>
+ *   </adw-action-row>
+ * </adw-boxed-list>
+ * ```
+ *
+ * Unactivatable by default. `activatable` puts an activator over the row
+ * (named by the title, described by the subtitle) that emits `activated`;
+ * `href` makes it a link. A control marked `adwActivatableWidget` makes the
+ * whole row click it instead. Controls in the prefix / suffix stay usable.
+ */
+@Component({
+  selector: 'adw-action-row',
+  exportAs: 'adwActionRow',
+  imports: [AdwIcon],
+  template: `${ROW_ACTIVATOR}
+    <div class="content">
+      <div class="header">
+        ${ROW_TITLE}
+        <div class="suffixes"><ng-content select="[adwRowSuffix]" /></div>
+      </div>
+      <ng-content select="[adwRowBody]" />
+    </div>`,
+  styleUrls: ['./list.scss', './action-row.scss'],
+  encapsulation: ViewEncapsulation.None,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [{ provide: ADW_LIST_ROW, useExisting: forwardRef(() => AdwActionRow) }],
+})
+export class AdwActionRow extends AdwActionRowBase {
+  /** The row's value in a selectable list (defaults to the row itself). */
+  readonly value = input<unknown>(undefined);
+
+  protected override rowValue(): unknown {
+    return this.value();
   }
 }

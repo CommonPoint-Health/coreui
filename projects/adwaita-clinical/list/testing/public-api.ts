@@ -2,3 +2,11 @@
 export { AdwActionRowHarness, type ActionRowHarnessFilters } from './action-row-harness';
 export { AdwListBoxHarness, type ListBoxHarnessFilters } from './list-harness';
 export { AdwListBoxRowHarness, type ListBoxRowHarnessFilters } from './row-harness';
+export {
+  AdwButtonRowHarness,
+  AdwEntryRowHarness,
+  AdwExpanderRowHarness,
+  AdwSpinRowHarness,
+  AdwSwitchRowHarness,
+  type TitledRowHarnessFilters,
+} from './rows-harness';

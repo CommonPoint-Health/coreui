@@ -12,6 +12,15 @@
         <target>Avatar of <ph id="0" equiv="name"/></target>
       </segment>
     </unit>
+    <unit id="adw.entry-row.apply">
+      <notes>
+        <note category="location">list/entry-row.ts</note>
+      </notes>
+      <segment state="final">
+        <source>Apply</source>
+        <target>Apply</target>
+      </segment>
+    </unit>
     <unit id="adw.entry.progress">
       <notes>
         <note category="location">entry/entry-wrapper.ts</note>
@@ -24,6 +33,7 @@
     <unit id="adw.password-entry.caps-lock">
       <notes>
         <note category="location">entry/password-entry.ts</note>
+        <note category="location">list/entry-row.ts</note>
       </notes>
       <segment state="final">
         <source>Caps Lock is on</source>
@@ -33,6 +43,7 @@
     <unit id="adw.password-entry.show">
       <notes>
         <note category="location">entry/password-entry.ts</note>
+        <note category="location">list/entry-row.ts</note>
       </notes>
       <segment state="final">
         <source>Show Text</source>

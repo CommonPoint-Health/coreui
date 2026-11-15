@@ -19,6 +19,8 @@ import {
   model,
   output,
   signal,
+  type Signal,
+  type WritableSignal,
 } from '@angular/core';
 import { ControlValueAccessor, NgControl } from '@angular/forms';
 
@@ -29,8 +31,20 @@ import { ControlValueAccessor, NgControl } from '@angular/forms';
  */
 export type ListSelectionMode = 'none' | 'single' | 'browse' | 'multiple';
 
+/**
+ * What a row needs from the list it is in: AdwListBox / AdwBoxedList, or an
+ * expander row's nested list. Internal.
+ */
+export interface AdwListHost {
+  readonly selectionMode: Signal<ListSelectionMode>;
+  readonly isDisabled: Signal<boolean>;
+  readonly tabStop: Signal<AdwListRowBase | null>;
+  isSelected(row: AdwListRowBase): boolean;
+  rowClicked(row: AdwListRowBase, event: MouseEvent): void;
+}
+
 /** The list a row belongs to. Internal. */
-export const ADW_LIST = new InjectionToken<AdwListBase>('ADW_LIST');
+export const ADW_LIST = new InjectionToken<AdwListHost>('ADW_LIST');
 /** A row, for lists and activatable widgets to find. Internal. */
 export const ADW_LIST_ROW = new InjectionToken<AdwListRowBase>('ADW_LIST_ROW');
 
@@ -94,8 +108,6 @@ export abstract class AdwListRowBase {
   readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   readonly list = inject(ADW_LIST, { optional: true, skipSelf: true });
 
-  /** The row's value in a selectable list (defaults to the row itself). */
-  readonly value = input<unknown>(undefined);
   /** Clicking the row, or its activator, emits `activated` (GtkListBoxRow:activatable). */
   readonly activatable = input(false, { transform: booleanAttribute });
   /** Whether the row can be selected in a selectable list (GtkListBoxRow:selectable). */
@@ -108,23 +120,50 @@ export abstract class AdwListRowBase {
   /** The row was activated: click, Enter, or the activatable widget (AdwActionRow::activated). */
   readonly activated = output<void>();
 
-  /** The control marked `adwActivatableWidget` inside the row, if any. */
-  protected readonly widget = contentChild(AdwActivatableWidget, { descendants: true });
+  /** The control marked `adwActivatableWidget` inside the row's content, if any. */
+  private readonly contentWidget = contentChild(AdwActivatableWidget, { descendants: true });
+  /** A row's own activatable widget, from its view (switch row). Overridden by such rows. */
+  protected readonly ownWidget: Signal<AdwActivatableWidget | undefined> = signal(undefined);
+  protected readonly widget = computed(() => this.contentWidget() ?? this.ownWidget());
+  /** Always activatable, with an activator (button row). Overridden by such rows. */
+  protected readonly alwaysActivatable: boolean = false;
+
+  /**
+   * The row's own control that takes focus, if it has one (entry and spin
+   * rows): it is the row's keyboard stop, and a click elsewhere on the row
+   * focuses it (GTK pressed_cb). Overridden by such rows.
+   */
+  protected ownControl(): HTMLElement | null {
+    return null;
+  }
+
+  /** Disabled by Angular forms (rows that are form controls). */
+  protected readonly formDisabled = signal(false);
 
   readonly isOption = computed(() => !!this.list && this.list.selectionMode() !== 'none');
-  readonly isDisabled = computed(() => this.disabled() || (this.list?.isDisabled() ?? false));
+  readonly isDisabled = computed(() => this.disabled() || this.formDisabled() || (this.list?.isDisabled() ?? false));
   readonly selected = computed(() => this.list?.isSelected(this) ?? false);
   protected readonly isTabStop = computed(() => this.list?.tabStop() === this);
   /** A stretched activator covers the row: activatable, no widget, not an option. */
-  protected readonly showActivator = computed(() => !this.isOption() && this.activatable() && !this.widget());
+  protected readonly showActivator = computed(
+    () => !this.isOption() && (this.activatable() || this.alwaysActivatable) && !this.widget() && !this.ownControl(),
+  );
   readonly isActivatable = computed(() => {
     if (this.isDisabled()) return false;
     if (this.isOption()) return this.selectable();
-    return this.activatable() || !!this.widget();
+    return this.activatable() || this.alwaysActivatable || !!this.widget() || !!this.ownControl();
   });
 
-  /** The selection value: `value`, or the row itself. */
-  readonly selectionValue = computed(() => (this.value() === undefined ? this : this.value()));
+  /** The row's value in a selectable list; rows with a `value` input override it. */
+  protected rowValue(): unknown {
+    return undefined;
+  }
+
+  /** The selection value: the row's `value`, or the row itself. */
+  readonly selectionValue: Signal<unknown> = computed(() => {
+    const value = this.rowValue();
+    return value === undefined ? this : value;
+  });
 
   /** Id of the element that names the row's activator / widget. */
   abstract labelId(): string | null;
@@ -145,7 +184,7 @@ export abstract class AdwListRowBase {
     if (this.isOption()) return this.element;
     const widget = this.widget();
     if (widget) return widget.element;
-    return this.element.querySelector<HTMLElement>(':scope > .adw-row-activator');
+    return this.ownControl() ?? this.element.querySelector<HTMLElement>(':scope > .adw-row-activator');
   }
 
   protected onActivatorClick(event: MouseEvent): void {
@@ -163,13 +202,54 @@ export abstract class AdwListRowBase {
       return;
     }
     const widget = this.widget();
-    if (!widget) return;
+    const own = this.ownControl();
+    if (!widget && !own) return;
     // A click on another control in the row (or on the widget itself) is its own.
     const target = event.target as Element | null;
     const control = target?.closest(INTERACTIVE);
     if (control && this.element.contains(control) && control !== this.element) return;
-    widget.element.click();
+    if (widget) widget.element.click();
+    else own?.focus();
   }
+}
+
+/**
+ * Keeps `invalid` in step with the form control bound to the component
+ * (invalid and touched or changed). Call from ngOnInit. Internal.
+ */
+export function trackInvalid(injector: Injector, destroyRef: DestroyRef, invalid: WritableSignal<boolean>): void {
+  // Looked up, not injected: NgControl depends on the component's accessor.
+  const control = injector.get(NgControl, null, { self: true, optional: true })?.control;
+  if (!control) return;
+  const update = () => invalid.set(control.invalid && (control.touched || control.dirty));
+  update();
+  const sub = control.events.subscribe(update);
+  destroyRef.onDestroy(() => sub.unsubscribe());
+}
+
+/**
+ * Plain lists: Up / Down / Home / End move between the rows' keyboard stops
+ * (gtklistbox.c move_cursor). Controls that use the arrows keep them. Internal.
+ */
+export function moveBetweenRows(event: KeyboardEvent, rows: readonly AdwListRowBase[]): void {
+  const keys = ['ArrowUp', 'ArrowDown', 'Home', 'End'];
+  if (!keys.includes(event.key) || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  const targets = rows.map((r) => r.focusTarget()).filter((t): t is HTMLElement => !!t);
+  const index = targets.indexOf(event.target as HTMLElement);
+  if (index < 0) return;
+  const t = event.target as HTMLElement;
+  if (t instanceof HTMLInputElement && t.type !== 'checkbox') return;
+  if (t instanceof HTMLTextAreaElement || t instanceof HTMLSelectElement) return;
+  if (t.getAttribute('role') === 'spinbutton') return;
+  const next =
+    event.key === 'Home' ? 0
+    : event.key === 'End' ? targets.length - 1
+    : event.key === 'ArrowUp' ? index - 1
+    : index + 1;
+  const target = targets[next];
+  if (!target) return;
+  event.preventDefault();
+  target.focus();
 }
 
 /**
@@ -188,7 +268,7 @@ export abstract class AdwListRowBase {
     '(focusout)': 'onFocusout($event)',
   },
 })
-export abstract class AdwListBase implements ControlValueAccessor, OnInit {
+export abstract class AdwListBase implements AdwListHost, ControlValueAccessor, OnInit {
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
@@ -205,10 +285,10 @@ export abstract class AdwListBase implements ControlValueAccessor, OnInit {
 
   private readonly allRows = contentChildren(ADW_LIST_ROW, { descendants: true });
   /** This list's rows, in order (not those of nested lists). */
-  readonly rows = computed(() => this.allRows().filter((r) => r.list === this));
+  readonly rows: Signal<readonly AdwListRowBase[]> = computed(() => this.allRows().filter((r) => r.list === this));
 
   private readonly formDisabled = signal(false);
-  readonly isDisabled = computed(() => this.disabled() || this.formDisabled());
+  readonly isDisabled: Signal<boolean> = computed(() => this.disabled() || this.formDisabled());
   /** The bound form control is invalid and has been touched or changed. */
   protected readonly invalid = signal(false);
 
@@ -223,7 +303,7 @@ export abstract class AdwListBase implements ControlValueAccessor, OnInit {
   });
 
   /** The option that takes Tab (roving tabindex): focused, else first selected, else first. */
-  readonly tabStop = computed<AdwListRowBase | null>(() => {
+  readonly tabStop: Signal<AdwListRowBase | null> = computed(() => {
     const options = this.rows().filter((r) => !r.isDisabled());
     const focused = this.focused();
     if (focused && options.includes(focused)) return focused;
@@ -297,28 +377,8 @@ export abstract class AdwListBase implements ControlValueAccessor, OnInit {
     else this.listboxKeydown(event);
   }
 
-  /** Plain list: arrows move between the rows' activators / widgets (gtklistbox.c move_cursor). */
   private plainKeydown(event: KeyboardEvent): void {
-    const keys = ['ArrowUp', 'ArrowDown', 'Home', 'End'];
-    if (!keys.includes(event.key) || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-    const targets = this.rows()
-      .map((r) => r.focusTarget())
-      .filter((t): t is HTMLElement => !!t);
-    const index = targets.indexOf(event.target as HTMLElement);
-    if (index < 0) return;
-    // Controls that use the arrows themselves keep them.
-    const t = event.target as HTMLElement;
-    if (t instanceof HTMLInputElement && t.type !== 'checkbox') return;
-    if (t instanceof HTMLTextAreaElement || t instanceof HTMLSelectElement) return;
-    const next =
-      event.key === 'Home' ? 0
-      : event.key === 'End' ? targets.length - 1
-      : event.key === 'ArrowUp' ? index - 1
-      : index + 1;
-    const target = targets[next];
-    if (!target) return;
-    event.preventDefault();
-    target.focus();
+    moveBetweenRows(event, this.rows());
   }
 
   /** APG Listbox keyboard; selection follows focus in single / browse (GTK). */

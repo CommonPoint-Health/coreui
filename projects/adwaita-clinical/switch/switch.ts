@@ -52,7 +52,7 @@ import { AdwIcon } from 'adwaita-clinical/icon';
     type: 'button',
     '[attr.aria-checked]': 'active() ? "true" : "false"',
     '[attr.disabled]': 'isDisabled() ? "" : null',
-    '[attr.aria-invalid]': 'invalid() ? "true" : null',
+    '[attr.aria-invalid]': 'isInvalid() ? "true" : null',
     '(click)': 'toggle()',
     '(blur)': 'onTouched()',
   },
@@ -70,7 +70,13 @@ export class AdwSwitch implements ControlValueAccessor, OnInit {
   protected readonly isDisabled = computed(() => this.disabled() || this.formDisabled());
 
   /** The bound form control is invalid and has been touched or changed. */
-  protected readonly invalid = signal(false);
+  private readonly controlInvalid = signal(false);
+  /**
+   * Shows the control as invalid regardless of its own form control: for
+   * components that wrap it, such as the switch and spin rows.
+   */
+  readonly invalid = input(false, { transform: booleanAttribute });
+  protected readonly isInvalid = computed(() => this.invalid() || this.controlInvalid());
 
   private onChange: (value: boolean) => void = () => {};
   protected onTouched: () => void = () => {};
@@ -79,7 +85,7 @@ export class AdwSwitch implements ControlValueAccessor, OnInit {
     // Looked up here, not injected: NgControl depends on this accessor.
     const control = this.injector.get(NgControl, null, { self: true, optional: true })?.control;
     if (!control) return;
-    const update = () => this.invalid.set(control.invalid && (control.touched || control.dirty));
+    const update = () => this.controlInvalid.set(control.invalid && (control.touched || control.dirty));
     update();
     const sub = control.events.subscribe(update);
     this.destroyRef.onDestroy(() => sub.unsubscribe());

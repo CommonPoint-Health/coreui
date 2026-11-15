@@ -287,6 +287,61 @@ Scope (decision 0010): Combo row waits for the M3 popover, with Dropdown; Flow b
     aria-describedby from title / subtitle (GTK's relations). Otherwise `activatable` uses the
     list row's activator and emits `activated`. -->
 - Combo row: waits for the M3 popover (decision 0010).
+- [x] Button row, Entry / password entry row, Switch row, Spin row, Expander row (`list` entry point)
+  - Row base hooks: always-activatable rows (button row), rows whose own control is the keyboard stop (entry,
+    spin: a click elsewhere on the row focuses it), and a widget from the row's own view (switch row). The
+    selection `value` input moved to the rows that can be options (`adw-list-box-row`, `adw-action-row`), so
+    value rows can use GTK's names: entry rows `[(text)]`, spin rows `[(value)]`, switch rows `[(active)]`.
+  - `adw-button-row`: listitem + activator button named by the title; centred icons / heading title (ellipsized,
+    full text in `title`); `variant` suggested (accent fill, outer ring) / destructive (red text).
+  - `adw-switch-row`: its AdwSwitch is the activatable widget (named / described by title / subtitle). CVA.
+  - `adw-entry-row` / `adw-password-entry-row`: own `<input>` labelled by the title `<label>`; empty state as
+    update_empty (title large and centred, field invisible but focusable), title font-size animated 150ms
+    (ADW_EASE, motion only). Edit icon, apply button (`showApplyButton`, Enter applies, `apply` /
+    `entryActivated`), `.focused` ring, `editable` (read-only), `monospace`, invalid → aria-invalid + `.error`.
+    Password: peek toggle (aria-pressed) and Caps Lock indicator (announced), reusing AdwPasswordEntry's strings.
+    New string `adw.entry-row.apply` ("Apply"; not in Terra, state initial).
+  - `adw-spin-row`: AdwSpinButton in the suffix, labelled by the title and described by the subtitle (a unit
+    such as "mg"); row.spin look (no box, 30px round buttons). CVA. AdwSwitch and AdwSpinButton gained an
+    `invalid` input (for wrapping rows); AdwSpinButton passes `aria-describedby` to its text field.
+  - `adw-expander-row`: header with a disclosure button (aria-expanded / aria-controls), arrow turned 0.5 turn
+    when collapsed (mirrored in RTL), accent when expanded; nested rows in a `role=list` revealed with GtkRevealer's
+    250ms ease-out-cubic (grid rows 0fr → 1fr; hidden content is `visibility: hidden`). The expander row is
+    the nested rows' list (arrow keys move between them). `showEnableSwitch` / `[(enableExpansion)]`.
+  - Row labels take their direction from their text (`unicode-bidi: plaintext`, as Pango) and stay aligned to
+    the row's start: "72 bpm" no longer reads "bpm 72" in RTL. The first group's RTL baselines were updated.
+  - text-spacing check: content hidden with `visibility: hidden` (a collapsed expander row) is skipped like
+    `display: none`.
+  - All modes checked by eye on the baselines; keyboard and focus rings checked in Storybook. Compared with
+    the demo's Boxed Lists page scrolled down (new scenes `lists-rows-1` / `-2`: entry, password, spin, switch,
+    toggleable expander rows). The demo's button rows are below where Broadway scrolls, so they have no
+    reference screen. capture.mjs: a scene may only scroll, and `wheel` takes a repeat count (Broadway
+    scrolls one fixed step per wheel event).
+  <!-- Plan (2026-11-14)
+  Sources: widgets/_lists.scss row.entry (L194–251), row.spin (L260–293), row.entry/row.spin (L295–317),
+  row.expander (L387–444), row.button (L478–538), boxed-list expander rules (L540–575, L640–654);
+  adw-button-row.ui/.c, adw-entry-row.ui/.c, adw-password-entry-row.c, adw-switch-row.c, adw-spin-row.c,
+  adw-expander-row.ui/.c; APG Button, Switch, Spinbutton, Disclosure.
+  - Row base gains hooks: rows that are always activatable (button row: stretched activator) and rows whose
+    own control is the focus stop (entry / spin: a click elsewhere on the row focuses it, GTK pressed_cb).
+    The activatable widget can also come from the row's own view (switch row).
+  - adw-button-row: centred start icon / title (heading, ellipsized with title attr) / end icon, 40px min
+    height; `variant` suggested | destructive. Activator button labelled by the title (GTK role button).
+  - adw-switch-row: action row with its own AdwSwitch as the activatable widget; `[(active)]` + CVA.
+  - adw-entry-row: owns its <input> (CVA, `[(value)]`), title is the <label>: large and dimmed while empty
+    and unfocused, small above the text otherwise (GTK's empty animation, 150ms, motion only). Inputs type,
+    autocomplete, inputmode, maxLength, editable, monospace, showApplyButton; outputs apply, entryActivated.
+    Edit icon while not editing; apply button (suggested, circular) after a change while editing; Enter
+    applies or emits entryActivated. `.focused` draws the row's focus ring. Invalid → aria-invalid + .error.
+  - adw-password-entry-row: entry row with the peek toggle (flat suffix) and the Caps Lock indicator
+    (announced), reusing the password entry's strings.
+  - adw-spin-row: action row with its own AdwSpinButton (row.spin look: no box, circular 30px buttons),
+    labelled by the title; inputs forwarded; `[(value)]` + CVA.
+  - adw-expander-row: header (title, subtitle, icon, prefix / suffix, arrow adw-expander-arrow-symbolic) with
+    a disclosure button (aria-expanded / aria-controls); `[(expanded)]`, `showEnableSwitch` +
+    `[(enableExpansion)]`; nested rows in list.nested (role list), revealed with a 250ms ease-out-cubic
+    height transition (GtkRevealer), `.empty` without rows. It is the nested rows' list.
+  - AdwSwitch / AdwSpinButton get an `invalid` input so a row can pass its form state on. -->
 ### M3 – Overlays, feedback and choosers
 ### M4 – Layout and navigation
 
