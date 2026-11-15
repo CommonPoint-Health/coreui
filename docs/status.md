@@ -815,6 +815,30 @@ sidebar, view stack, tab view and navigation entry points; the hooks between the
     `undershoot` mixin on the content area (CSS-only: background-attachment local / scroll).
   - adw-toolbar, adw-action-bar, adw-search-bar as separate components in the same entry point; tab bar and
     view switcher bar inline / shrunk rules come with M4b. -->
+- [ ] Paned (`paned` entry point)
+  - `adw-paned`: `adwPanedStart` / `adwPanedEnd` children and a divider; `[(position)]` (px; null until set, then
+    from the children's minimum sizes), `orientation`, `wideHandle`, `resizeStartChild` / `resizeEndChild`,
+    `shrinkStartChild` / `shrinkEndChild`, `minPosition` / `maxPosition` signals. gtk_paned_compute_position is
+    ported as is (`panedComputePosition`): a ResizeObserver re-runs it, keeping the offset or the ratio by which
+    children resize; minimum sizes are the panes' min-content. A child at size 0 is hidden.
+  - APG Window Splitter: the divider is `role=separator`, a tab stop, `aria-valuenow` = the start pane's share
+    (0–100, with px in `aria-valuetext`), `aria-controls` the start pane, named by `label` or "Resize Panes" (new
+    string `adw.paned.handle`). Keys as gtk_paned_move_handle: arrows 1px, Ctrl+arrows and Page Up / Down 75px
+    (mirrored in RTL), Home / End to the limits, Escape back to where it was when focused; F8 in a child jumps to
+    the divider and Enter / Space / Escape return (cycle-handle-focus, accept / cancel-position). Drag with a
+    pointer (captured).
+  - Pointer area 24px across (GTK: the handle plus 6px each side), for WCAG 2.5.8. WCAG 2.5.7 (dragging
+    alternative): the keyboard and the `position` model are the alternatives; apps that need a single-pointer
+    one add a control that sets `position`.
+  - Forced colors: the line is a CanvasText border (box-shadows are not drawn).
+  <!-- Plan (2026-11-15)
+  Sources: widgets/_paned.scss (L1–36), gtkpaned.c (compute_position, move_handle STEP 1 / PAGE 75,
+  HANDLE_EXTRA_SIZE 6, F6 / F8 / Escape / Enter / Space bindings, accessible range: value min 0, max, now);
+  APG Window Splitter.
+  - adw-paned: flex row / column; start pane flex-basis = position px; separator 1px (5px wide) with the inset
+    box-shadow line; end pane flex 1. Position model in px; aria-valuenow as a percentage (APG), px in the
+    value text. Drag with pointer capture; RTL measures from the right. Not ported: F6 (cycle child focus),
+    Tab bindings between children (browser tab order). -->
 
 ## Phase 2
 Not started.

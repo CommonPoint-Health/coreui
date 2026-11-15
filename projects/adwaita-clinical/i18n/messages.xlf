@@ -707,6 +707,14 @@
         <source>Tab</source>
       </segment>
     </unit>
+    <unit id="adw.paned.handle">
+      <notes>
+        <note category="location">paned/paned.ts</note>
+      </notes>
+      <segment>
+        <source>Resize Panes</source>
+      </segment>
+    </unit>
     <unit id="adw.password-entry.caps-lock">
       <notes>
         <note category="location">entry/password-entry.ts</note>
