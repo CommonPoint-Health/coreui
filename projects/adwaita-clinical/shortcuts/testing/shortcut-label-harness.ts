@@ -26,6 +26,6 @@ export class AdwShortcutLabelHarness extends ComponentHarness {
   async getText(): Promise<string> {
     const hidden = await this.locatorForOptional('.visually-hidden')();
     if (hidden) return (await hidden.text()).trim();
-    return (await (await this.locatorFor('.dimmed')()).text()).trim();
+    return (await (await this.locatorFor('.separator')()).text()).trim();
   }
 }

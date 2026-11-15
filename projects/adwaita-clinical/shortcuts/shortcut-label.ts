@@ -166,12 +166,12 @@ export function parseAccelerator(accelerator: string, options: { rtl?: boolean; 
     @if (parsed().parts.length) {
       <span class="keys" aria-hidden="true">
         @for (p of parsed().parts; track $index) {
-          <span [class]="p.kind === 'key' ? 'keycap' : 'dimmed'">{{ p.text }}</span>
+          <span [class]="p.kind === 'key' ? 'keycap' : 'separator'">{{ p.text }}</span>
         }
       </span>
       <span class="visually-hidden">{{ parsed().label }}</span>
     } @else {
-      <span class="dimmed">{{ disabledText() }}</span>
+      <span class="separator">{{ disabledText() }}</span>
     }
   `,
 })

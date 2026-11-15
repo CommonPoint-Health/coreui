@@ -696,6 +696,15 @@ Second pass (rest of M3): Dialog → Alert dialog → Toast → Shortcuts dialog
   mirrored), Home / End (week), Page Up / Down (month), Shift+Page (year). Value Date | null via date-fns, `min` /
   `max`, `markedDays`. CVA. -->
 
+- Second pass, all modes: visual baselines committed for the new stories, axe clean (the shortcut label's own
+  separator class no longer collides with the `.dimmed` utility, which dimmed it twice), text spacing passes. GTK
+  reference: new scene `widget-factory-color-dialog` (GtkColorDialog from the colour button), paired with the colour
+  chooser. Not captured: widget factory page 2 (the calendar) is caught mid page transition in Broadway, and the
+  demo's Toasts and Dialogs pages are below where the sidebar scene can click reliably; the dialog, alert dialog,
+  toast and calendar were compared with libadwaita's styles and the demo by eye instead.
+
+M3 is complete.
+
 ### M4 – Layout and navigation
 - Clamp: once AdwClamp exists, use it in AdwPreferencesPage and AdwStatusPage (deferred from M2, above).
 

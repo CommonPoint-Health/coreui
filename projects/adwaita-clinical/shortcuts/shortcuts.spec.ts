@@ -42,7 +42,7 @@ describe('AdwShortcutLabel', () => {
     expect(el.querySelector('.visually-hidden')!.textContent).toMatch(/(Ctrl|⌘)\+S/);
     f.componentInstance.accel.set('');
     f.detectChanges();
-    expect(el.querySelector('.dimmed')!.textContent).toBe('Disabled');
+    expect(el.querySelector('.separator')!.textContent).toBe('Disabled');
   });
 });
 
