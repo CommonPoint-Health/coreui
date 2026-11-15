@@ -706,13 +706,15 @@ M3 is complete.
 
 Deferred from M3 (not done yet; each needs its own plan before it is built). Items marked *after M4* depend on M4
 widgets and are done once those land.
-- [ ] Dialog: a header bar with the title and a close button (AdwDialog shows them through AdwHeaderBar /
-  AdwToolbarView). Today dialogs have no title bar of their own; content brings its own heading and buttons.
-  *After M4* (header bar, toolbar view).
-- [ ] Shortcuts dialog: move the title and search entry into an AdwHeaderBar (the search entry is its title widget in
-  adw-shortcuts-dialog.ui); use AdwClamp for the 600px column. *After M4* (header bar, clamp).
-- [ ] Color dialog (colour button): GtkColorDialog's header bar with title and close button instead of the heading.
-  *After M4* (header bar).
+- [x] Dialog: a header bar with the title and a close button. Done after M4: dialogs (`open()` and `adw-dialog`)
+  provide `ADW_HEADER_BAR_CONTEXT`, so an `adw-header-bar` in the content shows the dialog's `title` and a close
+  button (decision 0019: a flat circular image button, not GTK's window control; "Close", `adw.dialog.close`; calls
+  `tryClose()`, so it emits `closeAttempt` when the dialog cannot close). `.view` dialogs set `--ac-toolbar-view-bg`.
+  As in GTK's focus chain, the close button is the first focusable, so it gets focus unless `focus` says otherwise.
+- [x] Shortcuts dialog: a toolbar view whose header bar has the search entry (in a 400px AdwClamp) as its title widget
+  and the close button; contents in a 600px AdwClamp. The dialog is named by its title (no visible heading, as GTK).
+- [x] Color dialog (colour button): a header bar with "Pick a Color" and the close button (closing = Cancel); Cancel /
+  Select stay below the chooser, as in GTK.
 - [ ] Dialog: AdwDialog's own breakpoints for its content (adw_dialog_add_breakpoint) on top of `.narrow` / `.short`.
   *After M4* only if the breakpoint work there needs it.
 - [ ] Bottom sheet dialogs: swipe down to close and the drag handle (AdwBottomSheet gestures); comes with the M4
@@ -747,9 +749,11 @@ M4a (layout) and M4b (navigation) were built in parallel and merged; the integra
   %viewswitcherbar-shrunk). A view switcher as the header bar's title widget needs only `adwHeaderBarTitle`.
 - [x] Stories use real header bars and toolbar views (navigation, view stack, new "Tab view in a toolbar view");
   baselines updated, axe and text spacing pass.
-- [ ] Dialog header bars (dialog, shortcuts dialog, colour dialog) and bottom-sheet dialogs reusing AdwBottomSheet:
-  waiting on a maintainer decision about the dialog close button's look (GTK draws it with `windowcontrols`, which
-  the inventory excludes).
+- [x] Dialog header bars (dialog, shortcuts dialog, colour dialog): see the M3 deferred items above; close button per
+  decision 0019 (maintainer: flat circular button).
+- [ ] Bottom-sheet dialogs reusing AdwBottomSheet's drag handle and swipe to close (M3 deferred item, still open).
+- [x] Text-spacing e2e waits for finite animations before measuring: the bottom sheet's Keyboard story (M4a) was
+  measured mid crossfade after its play function closed the sheet and failed in OpenDyslexic.
 - [ ] GTK reference captures for the new M4 scenes (not run yet; coordinates unverified).
 
 #### M4a – Layout

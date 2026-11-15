@@ -21,3 +21,4 @@ One file per decision (CLAUDE.md §11). Ask the maintainer before revisiting one
 | [0015](0015-paned-separator-accessibility.md) | Paned divider: percentage value, 24px pointer area, GTK's key steps | accepted |
 | [0017](0017-m4-navigation-scope-and-router.md) | M4 navigation: `@angular/router` peer dependency, per-page `link`s, app-owned pages and items, what is not ported | proposed |
 | [0018](0018-badge-contrast.md) | View switcher badges and dots at 70 % with background-coloured numbers (AA) | proposed |
+| [0019](0019-dialog-close-button.md) | Dialog close button in header bars: a flat circular image button, not GTK's window control | accepted (maintainer) |

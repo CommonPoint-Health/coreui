@@ -28,6 +28,16 @@ for (const story of loadStories()) {
             requestAnimationFrame(tick);
           }),
       );
+      // And let transitions finish (a play function may have just closed a sheet).
+      // Finite ones only: spinners run for ever.
+      await page.evaluate(() =>
+        Promise.all(
+          document
+            .getAnimations()
+            .filter((a) => a.effect?.getTiming().iterations !== Infinity)
+            .map((a) => a.finished.catch(() => undefined)),
+        ),
+      );
       const problems = await page.evaluate(() => {
         const out: string[] = [];
         const root = document.querySelector('#storybook-root');

@@ -539,6 +539,14 @@
         <source>Yellow</source>
       </segment>
     </unit>
+    <unit id="adw.dialog.close">
+      <notes>
+        <note category="location">dialog/dialog-container.ts</note>
+      </notes>
+      <segment>
+        <source>Close</source>
+      </segment>
+    </unit>
     <unit id="adw.dropdown.none">
       <notes>
         <note category="location">dropdown/dropdown.ts</note>

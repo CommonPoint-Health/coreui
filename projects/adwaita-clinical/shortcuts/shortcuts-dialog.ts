@@ -14,9 +14,12 @@ import {
 import { AdwToggleButton } from 'adwaita-clinical/button';
 import { ADW_DIALOG_DATA, AdwDialogRef, AdwDialogService } from 'adwaita-clinical/dialog';
 import { AdwEntry, AdwSearchEntry } from 'adwaita-clinical/entry';
+import { AdwHeaderBar, AdwHeaderBarTitle } from 'adwaita-clinical/header-bar';
+import { AdwClamp } from 'adwaita-clinical/layout';
 import { AdwActionRow, AdwBoxedList, AdwRowSuffix } from 'adwaita-clinical/list';
 import { AdwPreferencesGroup } from 'adwaita-clinical/preferences';
 import { AdwStatusPage } from 'adwaita-clinical/status-page';
+import { AdwToolbarView, AdwTopBar } from 'adwaita-clinical/toolbar-view';
 import { AdwShortcutLabel } from './shortcut-label';
 
 /** A shortcut (AdwShortcutsItem). */
@@ -71,55 +74,64 @@ const EMPTY_DESCRIPTION = $localize`:@@adw.shortcuts-dialog.empty-description:Tr
     AdwRowSuffix,
     AdwStatusPage,
     AdwShortcutLabel,
+    AdwToolbarView,
+    AdwTopBar,
+    AdwHeaderBar,
+    AdwHeaderBarTitle,
+    AdwClamp,
   ],
   styleUrl: './shortcuts.scss',
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'adw-shortcuts-dialog' },
   template: `
-    <div class="top-bar">
-      <h2 class="heading" [id]="titleId">{{ title }}</h2>
-      <adw-search-entry class="search" (searchChanged)="search.set($event)">
-        <input adw-entry type="search" [attr.aria-label]="searchLabel" [placeholder]="searchLabel" />
-      </adw-search-entry>
-    </div>
-    <div class="page">
-      @if (!searching()) {
-        @if (titled().length > 1) {
-          <div class="navigation-box" role="group" [attr.aria-label]="title">
-            @for (s of titled(); track s) {
-              <button adw-toggle-button [active]="selected() === s" (click)="toggle(s)">{{ s.title }}</button>
-            }
-          </div>
-        }
-        @for (group of shownGroups(); track group) {
-          <adw-preferences-group [title]="group.title ?? ''">
-            @for (item of group.items; track item) {
+    <!-- adw-shortcuts-dialog.ui: a toolbar view; the header bar's title widget is the search entry in a
+         400px clamp, next to the dialog's close button. The dialog's title names it. -->
+    <adw-toolbar-view>
+      <adw-header-bar adwTopBar>
+        <adw-clamp adwHeaderBarTitle class="search" [maximumSize]="400">
+          <adw-search-entry (searchChanged)="search.set($event)">
+            <input adw-entry type="search" [attr.aria-label]="searchLabel" [placeholder]="searchLabel" />
+          </adw-search-entry>
+        </adw-clamp>
+      </adw-header-bar>
+      <adw-clamp class="page">
+        @if (!searching()) {
+          @if (titled().length > 1) {
+            <div class="navigation-box" role="group" [attr.aria-label]="title">
+              @for (s of titled(); track s) {
+                <button adw-toggle-button [active]="selected() === s" (click)="toggle(s)">{{ s.title }}</button>
+              }
+            </div>
+          }
+          @for (group of shownGroups(); track group) {
+            <adw-preferences-group [title]="group.title ?? ''">
+              @for (item of group.items; track item) {
+                <adw-action-row class="shortcut-row" [title]="item.title" [subtitle]="item.subtitle ?? ''">
+                  <adw-shortcut-label adwRowSuffix [accelerator]="item.accelerator" />
+                </adw-action-row>
+              }
+            </adw-preferences-group>
+          }
+        } @else if (results().length) {
+          <adw-boxed-list>
+            @for (item of results(); track item) {
               <adw-action-row class="shortcut-row" [title]="item.title" [subtitle]="item.subtitle ?? ''">
                 <adw-shortcut-label adwRowSuffix [accelerator]="item.accelerator" />
               </adw-action-row>
             }
-          </adw-preferences-group>
+          </adw-boxed-list>
+        } @else {
+          <adw-status-page iconName="edit-find-symbolic" [title]="emptyTitle" [description]="emptyDescription" compact />
         }
-      } @else if (results().length) {
-        <adw-boxed-list>
-          @for (item of results(); track item) {
-            <adw-action-row class="shortcut-row" [title]="item.title" [subtitle]="item.subtitle ?? ''">
-              <adw-shortcut-label adwRowSuffix [accelerator]="item.accelerator" />
-            </adw-action-row>
-          }
-        </adw-boxed-list>
-      } @else {
-        <adw-status-page iconName="edit-find-symbolic" [title]="emptyTitle" [description]="emptyDescription" compact />
-      }
-    </div>
+      </adw-clamp>
+    </adw-toolbar-view>
   `,
 })
 export class AdwShortcutsDialogContent {
-  private readonly data = inject(ADW_DIALOG_DATA) as { sections: () => readonly ShortcutsSection[]; titleId: string };
+  private readonly data = inject(ADW_DIALOG_DATA) as { sections: () => readonly ShortcutsSection[] };
   protected readonly ref = inject(AdwDialogRef);
   protected readonly title = TITLE;
-  protected readonly titleId = this.data.titleId;
   protected readonly searchLabel = SEARCH;
   protected readonly emptyTitle = EMPTY_TITLE;
   protected readonly emptyDescription = EMPTY_DESCRIPTION;
@@ -154,7 +166,6 @@ export class AdwShortcutsDialogContent {
   }
 }
 
-let nextId = 0;
 
 /**
  * Opens the shortcuts dialog (AdwShortcutsDialog) with the registry's
@@ -172,12 +183,11 @@ export class AdwShortcutsDialogService {
   private readonly registry = inject(AdwShortcutRegistry);
 
   open(sections?: ShortcutsSection[], injector?: Injector): AdwDialogRef<void> {
-    const titleId = `adw-shortcuts-title-${nextId++}`;
     return this.dialogs.open<void>(AdwShortcutsDialogContent, {
-      ariaLabelledBy: titleId,
+      title: TITLE,
       contentWidth: 600,
       contentHeight: 640,
-      data: { sections: sections ? () => sections : this.registry.sections, titleId },
+      data: { sections: sections ? () => sections : this.registry.sections },
       sheetClass: 'shortcuts',
       focus: 'input[type=search]',
       injector,

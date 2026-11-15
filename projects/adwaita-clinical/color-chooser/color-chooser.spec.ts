@@ -95,7 +95,10 @@ describe('AdwColorButton', () => {
     button.click();
     await fixture.whenStable();
     const host = document.querySelector('.adw-dialog-host')!;
-    expect(document.getElementById(host.getAttribute('aria-labelledby')!)!.textContent).toBe('Pick a Color');
+    // Named by the dialog title, which its header bar shows next to the close button.
+    expect(host.getAttribute('aria-label')).toBe('Pick a Color');
+    expect(host.querySelector('.adw-header-bar .end button.close')!.getAttribute('aria-label')).toBe('Close');
+    expect(host.querySelector('.adw-header-bar .center .title')!.textContent).toBe('Pick a Color');
     host.querySelector<HTMLElement>('[aria-label="Color: Purple"]')!.click();
     await fixture.whenStable();
     [...host.querySelectorAll<HTMLButtonElement>('.buttons > button')].find((b) => b.textContent!.includes('Select'))!.click();

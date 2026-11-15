@@ -17,6 +17,8 @@ import {
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { AdwButton, ɵAdwButtonBase } from 'adwaita-clinical/button';
 import { ADW_DIALOG_DATA, AdwDialogDefault, AdwDialogRef, AdwDialogService } from 'adwaita-clinical/dialog';
+import { AdwHeaderBar } from 'adwaita-clinical/header-bar';
+import { AdwToolbarView, AdwTopBar } from 'adwaita-clinical/toolbar-view';
 import { describeColor, isLight, parseHex, toHex } from './color';
 import { AdwColorChooser } from './color-chooser';
 
@@ -28,30 +30,33 @@ interface ColorDialogData {
   value: string | null;
   useAlpha: boolean;
   customColors: string[];
-  titleId: string;
 }
 
 /** GtkColorDialog's window: the chooser with Cancel / Select. Internal. */
 @Component({
   selector: 'adw-color-dialog',
-  imports: [AdwColorChooser, AdwButton, AdwDialogDefault],
+  imports: [AdwColorChooser, AdwButton, AdwDialogDefault, AdwToolbarView, AdwTopBar, AdwHeaderBar],
   styleUrl: './color-chooser.scss',
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'adw-color-dialog' },
   template: `
-    <h2 class="heading" [id]="data.titleId">{{ title }}</h2>
-    <adw-color-chooser [(value)]="value" [(editing)]="editing" [(customColors)]="custom" [useAlpha]="data.useAlpha" />
-    <div class="buttons">
-      <button adw-button (click)="cancel()">{{ cancelLabel }}</button>
-      <button adw-button variant="suggested" adwDialogDefault [disabled]="!value()" (click)="select()">{{ selectLabel }}</button>
-    </div>
+    <!-- GtkColorDialog: a header bar with the title and the close button; Cancel / Select below the chooser. -->
+    <adw-toolbar-view>
+      <adw-header-bar adwTopBar />
+      <div class="body">
+        <adw-color-chooser [(value)]="value" [(editing)]="editing" [(customColors)]="custom" [useAlpha]="data.useAlpha" />
+        <div class="buttons">
+          <button adw-button (click)="cancel()">{{ cancelLabel }}</button>
+          <button adw-button variant="suggested" adwDialogDefault [disabled]="!value()" (click)="select()">{{ selectLabel }}</button>
+        </div>
+      </div>
+    </adw-toolbar-view>
   `,
 })
 export class AdwColorDialogContent {
   protected readonly data = inject(ADW_DIALOG_DATA) as ColorDialogData;
   private readonly ref = inject(AdwDialogRef) as AdwDialogRef<{ value: string; customColors: string[] }>;
-  protected readonly title = TITLE;
   protected readonly cancelLabel = CANCEL;
   protected readonly selectLabel = SELECT;
   protected readonly value = signal(this.data.value);
@@ -132,10 +137,9 @@ export class AdwColorButton extends ɵAdwButtonBase implements ControlValueAcces
   /** Opens the colour dialog (gtk_color_dialog_choose_rgba). */
   open(): void {
     if (this.isDisabled()) return;
-    const titleId = `adw-color-dialog-title-${nextId++}`;
     const ref = this.dialogs.open<{ value: string; customColors: string[] }>(AdwColorDialogContent, {
-      ariaLabelledBy: titleId,
-      data: { value: this.value(), useAlpha: this.useAlpha(), customColors: this.customColors(), titleId },
+      title: TITLE,
+      data: { value: this.value(), useAlpha: this.useAlpha(), customColors: this.customColors() },
       injector: this.injector,
     });
     ref.closed.subscribe((result) => {
