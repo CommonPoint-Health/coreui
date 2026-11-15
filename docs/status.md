@@ -736,5 +736,73 @@ widgets and are done once those land.
 - Bottom sheet: once AdwBottomSheet exists, reuse it for bottom-sheet dialogs (drag handle, swipe to close; deferred
   from M3, above).
 
+#### M4b – Navigation
+Scope and router decisions: decision 0017.
+- [ ] Sidebar (`sidebar` entry point)
+  <!-- Plan (2026-11-15)
+  Sources: widgets/_sidebars.scss (.navigation-sidebar L113–205, sidebar L211–251, .sidebar-pane L1–40),
+  adw-sidebar.c (create_row L1393, create_header L1517, create_boxed_row L1708, mode switch L2186–2266),
+  adw-sidebar-item.c, adw-sidebar-section.c, gtkstacksidebar.c; APG Listbox.
+  - Items are data, as in GTK: `adw-sidebar-section` (title) holding `adw-sidebar-item` (title, subtitle,
+    iconName, tooltip, enabled, visible; suffix as an `ng-template adwSidebarItemSuffix`). AdwSidebar builds
+    the rows from them.
+  - mode 'sidebar': `.navigation-sidebar` listbox (single selection, roving tabindex, GTK_LIST_TAB_ITEM: one tab
+    stop). Sections are role group named by their heading; untitled sections after the first get a separator.
+    Arrows / Home / End move and select (GtkListBox single mode), Enter / Space / click activate (`activated`).
+  - mode 'page': AdwPreferencesPage of AdwPreferencesGroups with activatable AdwActionRows and a go-next arrow
+    (create_boxed_row); activating selects and emits `activated`.
+  - `[(selected)]` index (-1 = none, GTK_INVALID_LIST_POSITION), `filter` predicate, placeholder slot shown when no
+    item is visible (`.empty`), prefix / suffix slots. Not ported: context menus, drop targets.
+  - `.sidebar-pane` (sidebar colours, inner border at the end edge) as a utility hook for split views. -->
+- [ ] View stack + switchers (`view-stack` entry point)
+  <!-- Plan (2026-11-15)
+  Sources: widgets/_view-switcher.scss (viewswitcher L1–33, viewswitcherbar L39–48, indicatorbin L83–123),
+  _toggle-group.scss inline-view-switcher (L227–258), _sidebars.scss view-switcher-sidebar (L257–283),
+  adw-view-stack.c, adw-view-switcher.c / -button.c / -bar.c, adw-inline-view-switcher.c,
+  adw-view-switcher-sidebar.c, adw-indicator-bin.c; APG Tabs (automatic activation).
+  - AdwViewStack `adw-view-stack [(visibleChildName)]` with `adw-view-stack-page` (name, title, iconName,
+    badgeNumber, needsAttention, visible) as tab panels; hidden pages stay alive (GTK keeps children), or lazy
+    with `*adwViewStackPageContent`.
+  - Switchers take `[stack]`: AdwViewSwitcher (tablist of flat toggles; `policy` wide / narrow), AdwViewSwitcherBar
+    (bottom bar with a narrow switcher, `reveal`), AdwInlineViewSwitcher (toggle-group look; display-mode labels /
+    icons / both), AdwViewSwitcherSidebar (AdwSidebar items from the pages, badge indicator).
+  - Badges as AdwIndicatorBin: number (999+), needs-attention dot; described with libadwaita's strings.
+  - Router-aware: pages with `link` (router commands); the stack follows the active route and switching navigates
+    (decision 0017). -->
+- [ ] Tab view / tab bar (`tab-view` entry point)
+  <!-- Plan (2026-11-15)
+  Sources: widgets/_tab-view.scss (tabbar L1–108, tab L155–181), adw-tab-view.c (pages, shortcuts L2195–2250),
+  adw-tab-bar.c / .ui, adw-tab-box.c (keys L3740–3756), adw-tab.c / adw-tab.ui; APG Tabs.
+  - AdwTabView `adw-tab-view [(selectedPage)]` with `adw-tab-page` (title, iconName, loading, needsAttention,
+    pinned, tooltip, closable); `closePage` / `close-page` veto as an output with confirm.
+  - AdwTabBar `adw-tab-bar [view]`: tablist, tab = title + close button (not focusable, as GTK can-focus false;
+    Delete closes, APG), autohide, inline style, start / end action slots. Pinned tabs first, icon only.
+  - Keys: Left / Right / Home / End in the tab bar (APG, mirrored in RTL); Ctrl+Page Up / Down, Ctrl+Tab,
+    Alt+1…9 in the view (adw-tab-view.c). No overview, thumbnails, tab grid, drag and drop. -->
+- [ ] Navigation view (`navigation` entry point)
+  <!-- Plan (2026-11-15)
+  Sources: widgets/_misc.scss navigation-view (L244–247), _drawing.scss transition-shadows (L125–147),
+  adw-navigation-view.c (push / pop / replace / pop_to_tag, shortcuts L2120–2130).
+  - `adw-navigation-view` holding `adw-navigation-page` (tag, title, canPop). Pages are templates instantiated
+    on push (`*adwNavigationPage` or `<ng-template adwNavigationPage>`); the first page is the root.
+  - push(tag) / pop() / popToTag / replace(tags); `pushed` / `popped` outputs; Escape (popOnEscape), Alt+Left /
+    Alt+Right (mirrored), browser Back keys. Slide transition with dimming and shadow (reduced motion: none).
+  - Router integration: `adwNavigationRouter` makes the stack follow the router (each page tag a route child).
+  - Focus moves to the new page; title announced. -->
+- [ ] Navigation split view (`navigation` entry point)
+  <!-- Plan (2026-11-15)
+  Sources: _sidebars.scss .sidebar-pane / .content-pane (L1–88), adw-navigation-split-view.c.
+  - `adw-navigation-split-view [collapsed] [(showContent)]`: sidebar + content AdwNavigationPages side by side
+    (width fraction 0.25, 180–280sp); collapsed: an AdwNavigationView with the content pushed. `collapsed` from
+    the app or `collapseAt` (a breakpoint condition through BreakpointService). -->
+- [ ] Overlay split view (`navigation` entry point)
+  <!-- Plan (2026-11-15)
+  Sources: _misc.scss overlay-split-view, _sidebars.scss .overlay-pane (L90–93), adw-overlay-split-view.c.
+  - `adw-overlay-split-view [collapsed] [(showSidebar)] [pinSidebar] [sidebarPosition]`: side by side when wide;
+    collapsed: the sidebar slides over the content with a dimming shield; click on the shield or Escape hides it
+    and returns focus. Inert content while it overlays (modal-like). -->
+
+Convergence hooks (for the M4a header bar / toolbar view): see the end of this subsection.
+
 ## Phase 2
 Not started.
