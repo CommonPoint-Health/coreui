@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 import { Component, signal } from '@angular/core';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
 import { AdwSwitch } from './switch';
@@ -12,12 +12,14 @@ import { AdwSwitchHarness } from './testing/switch-harness';
     <label for="wifi">Wi-Fi</label>
     <button adw-switch id="wifi" [(active)]="wifi" [disabled]="disabled()"></button>
     <button adw-switch aria-label="Bluetooth" [formControl]="bluetooth"></button>
+    <button adw-switch aria-label="Consent" [formControl]="consent"></button>
   `,
 })
 class Host {
   readonly wifi = signal(false);
   readonly disabled = signal(false);
   readonly bluetooth = new FormControl(true, { nonNullable: true });
+  readonly consent = new FormControl(false, { nonNullable: true, validators: Validators.requiredTrue });
 }
 
 describe('AdwSwitch', () => {
@@ -70,5 +72,16 @@ describe('AdwSwitch', () => {
     host.bluetooth.enable();
     host.bluetooth.setValue(true);
     expect(await bt.isActive()).toBe(true);
+  });
+
+  it('sets aria-invalid once an invalid control is touched', async () => {
+    const { loader } = setup();
+    const consent = await loader.getHarness(AdwSwitchHarness.with({ label: 'Consent' }));
+    expect(await consent.isInvalid()).toBe(false);
+    await consent.focus();
+    await consent.blur();
+    expect(await consent.isInvalid()).toBe(true);
+    await consent.toggle();
+    expect(await consent.isInvalid()).toBe(false);
   });
 });

@@ -28,6 +28,11 @@ export class AdwSwitchHarness extends ComponentHarness {
     return (await (await this.host()).getProperty<boolean>('disabled')) === true;
   }
 
+  /** Whether `aria-invalid="true"` is set. */
+  async isInvalid(): Promise<boolean> {
+    return (await (await this.host()).getAttribute('aria-invalid')) === 'true';
+  }
+
   async getAriaLabel(): Promise<string | null> {
     return (await this.host()).getAttribute('aria-label');
   }

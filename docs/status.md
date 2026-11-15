@@ -94,6 +94,7 @@ M0 is complete.
     without reduced motion; mirrored in RTL.
   - GTK's status shapes (`switch-on/off-symbolic`, off by default in GTK behind gtk-show-status-shapes)
     show in high contrast and forced colors, so colour never carries the state alone.
+  - Invalid form controls (touched or dirty) set `aria-invalid` (role switch supports it).
   - Not ported: dragging the slider (gtkswitch.c pan gesture); clicks, Space and Enter toggle.
   - High contrast: checked keeps the accent fill on hover/active (the :root specificity of the
     high-contrast trough rules would otherwise win). Forced colors drawn with system colours.

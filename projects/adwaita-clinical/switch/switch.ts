@@ -3,15 +3,19 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
+  Injector,
+  OnInit,
   ViewEncapsulation,
   booleanAttribute,
   computed,
   forwardRef,
+  inject,
   input,
   model,
   signal,
 } from '@angular/core';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { ControlValueAccessor, NG_VALUE_ACCESSOR, NgControl } from '@angular/forms';
 import { AdwIcon } from 'adwaita-clinical/icon';
 
 /**
@@ -26,7 +30,8 @@ import { AdwIcon } from 'adwaita-clinical/icon';
  *
  * Give it an accessible name: a `<label for>`, `aria-label` or
  * `aria-labelledby`. The on/off shapes inside (GTK's status shapes) show in
- * high contrast and forced colors.
+ * high contrast and forced colors. An invalid form control (touched or
+ * changed) sets `aria-invalid`.
  */
 @Component({
   selector: 'button[adw-switch]',
@@ -47,11 +52,15 @@ import { AdwIcon } from 'adwaita-clinical/icon';
     type: 'button',
     '[attr.aria-checked]': 'active() ? "true" : "false"',
     '[attr.disabled]': 'isDisabled() ? "" : null',
+    '[attr.aria-invalid]': 'invalid() ? "true" : null',
     '(click)': 'toggle()',
     '(blur)': 'onTouched()',
   },
 })
-export class AdwSwitch implements ControlValueAccessor {
+export class AdwSwitch implements ControlValueAccessor, OnInit {
+  private readonly injector = inject(Injector);
+  private readonly destroyRef = inject(DestroyRef);
+
   /** Whether the switch is on (GtkSwitch:active). */
   readonly active = model(false);
   /** Disables the switch. */
@@ -60,8 +69,21 @@ export class AdwSwitch implements ControlValueAccessor {
   private readonly formDisabled = signal(false);
   protected readonly isDisabled = computed(() => this.disabled() || this.formDisabled());
 
+  /** The bound form control is invalid and has been touched or changed. */
+  protected readonly invalid = signal(false);
+
   private onChange: (value: boolean) => void = () => {};
   protected onTouched: () => void = () => {};
+
+  ngOnInit(): void {
+    // Looked up here, not injected: NgControl depends on this accessor.
+    const control = this.injector.get(NgControl, null, { self: true, optional: true })?.control;
+    if (!control) return;
+    const update = () => this.invalid.set(control.invalid && (control.touched || control.dirty));
+    update();
+    const sub = control.events.subscribe(update);
+    this.destroyRef.onDestroy(() => sub.unsubscribe());
+  }
 
   /** Flips the state, as a click does. */
   toggle(): void {
