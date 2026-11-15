@@ -402,7 +402,26 @@ Scope (decision 0010): Combo row waits for the M3 popover, with Dropdown; Flow b
   modes, listbox roles, and 2-D keys (Left / Right in reading order, Up / Down to the nearest child in the
   line above / below). Default selection mode none (GTK: single), since the web uses it mostly for layout.
   GtkGridView's virtualization is not ported. -->
-- [ ] Column view (`column-view` entry point)
+- [x] Column view (`column-view` entry point)
+  - `table[adw-column-view]` extends CdkTable (CdkTable / CDK_TABLE provided; the CDK's column, cell, row and
+    sticky machinery unchanged). Read-only: role table, cells `cell`. With `selectionMode`, `activatableRows`
+    or `tree` it sets role treegrid in ngOnInit, before the CDK creates cells (they read the role once), so
+    the mode is fixed at start. `tr[adwRow]` registers with the table: roving tabindex (focused row, else the
+    first selected value's row, else the first row; no DOM queries per row), aria-selected, aria-level /
+    aria-expanded for trees, click / Ctrl / Shift selection (clicks on controls in cells are theirs),
+    double click and Enter activate (`rowActivated`).
+  - Keys as GtkListView plus APG treegrid: Up / Down / Home / End, Page Up / Down by the scroll container's
+    visible rows, Space (Ctrl / multiple toggle), Shift extends, Ctrl+A; Right / Left expand, collapse, go to
+    the first child / the parent (mirrored in RTL). Selection follows focus in single.
+  - `th[adwSortHeader]`: header button, pan-up / pan-down indicator, aria-sort; same column flips, a new
+    one starts ascending (GtkColumnViewSorter); the table's `[(sortColumn)]` / `[(sortDirection)]` /
+    `sortChange`, the app sorts. `adw-tree-expander`: 16px indents per level, pan-end / pan-down arrow
+    (click toggles without selecting); cells are not in the row's injector, so it finds its row via the DOM.
+  - Header text at --dim-opacity, not 40 % (decision 0011). `.data-table` and compact density: 2px cell
+    padding; row height from --ac-table-row-min-height. Forced colors: Highlight rows, header rule, the
+    spacing borders painted Canvas (forced colors would draw them).
+  - Not ported: the undershoot under the sticky header (the table is not its own scroll container),
+    editable labels, drag and drop, column resizing / reordering.
   <!-- Plan: widgets/_column-view.scss, _views.scss (.view), gtkcolumnview.c (role tree grid), gtktreeexpander.c;
   APG Table / Treegrid. table[adw-column-view] extends CdkTable (columns, rows, sticky header from the CDK).
   No selection and no activation: a native table. Otherwise role treegrid with focusable rows (GTK focuses
@@ -415,6 +434,8 @@ Scope (decision 0010): Combo row waits for the M3 popover, with Dropdown; Flow b
   Header text: libadwaita's 40 % currentColor fails AA, so it uses --dim-opacity (AA by construction,
   decision 0011); hover / active full colour. Row height from --ac-table-row-min-height; compact density uses
   the data-table padding. Undershoot below the sticky header. -->
+
+M2 is complete except Combo row, which opens a popover and waits for M3 (decision 0010).
 
 ### M3 – Overlays, feedback and choosers
 ### M4 – Layout and navigation

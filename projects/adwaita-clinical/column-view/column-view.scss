@@ -1,0 +1,213 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Derived from libadwaita src/stylesheet/widgets/_column-view.scss, widgets/_views.scss,
+// widgets/_lists.scss and widgets/_expanders.scss (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
+//
+// AdwColumnView (`table.adw-column-view`, GTK's `columnview`): header cells
+// are GTK's `header > button`, data rows `listview > row`, cells `cell`.
+
+@use '../styles/mixins' as *;
+@use '../styles/tokens/colors.generated' as c;
+@use '../styles/tokens/shape.generated' as s;
+
+$selected: '[aria-selected="true"]';
+
+@layer adw.components {
+  .adw-column-view {
+    // adw: .view (_views.scss L1–6)
+    color: var(--view-fg-color);
+    background-color: var(--view-bg-color);
+    inline-size: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+
+    // ---------------------------------------------------------- header
+
+    // adw: columnview > header > button (L12–58). Text at --dim-opacity, not
+    // libadwaita's 40 % (below 4.5:1; decision 0011).
+    > thead > tr > th {
+      padding-block: 3px;
+      padding-inline: 6px;
+      border-inline-start: 1px solid transparent;
+      font-weight: 700;
+      font-size: 82%; // .caption-heading
+      line-height: 100%;
+      text-align: start;
+      vertical-align: middle;
+      color: color-mix(in srgb, currentColor var(--dim-opacity), transparent);
+      background-color: var(--view-bg-color); // opaque for a sticky header
+
+      &:first-child {
+        border-inline-start-width: 0;
+      }
+
+      // The sortable header's button fills the cell.
+      &.adw-sort-header {
+        padding: 0;
+      }
+
+      > .adw-sort-header-button {
+        appearance: none;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        inline-size: 100%;
+        margin: 0;
+        padding-block: 3px;
+        padding-inline: 6px;
+        border: none;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        line-height: inherit;
+        text-align: inherit;
+        @include focus-ring;
+
+        > .adw-sort-header-label {
+          flex: 1 1 auto;
+          min-inline-size: 0;
+        }
+
+        > .sort-indicator {
+          flex: none;
+        }
+      }
+
+      &.adw-sort-header {
+        @media (hover: hover) {
+          &:hover {
+            color: color-mix(in srgb, currentColor calc((var(--dim-opacity) + 100%) / 2), transparent);
+          }
+        }
+
+        &:active {
+          color: currentColor;
+        }
+      }
+    }
+
+    // ---------------------------------------------------------- rows and cells
+
+    // adw: > listview > row > cell (L76–88): the padding is on the cells.
+    > tbody > tr {
+      block-size: var(--ac-table-row-min-height);
+      background-clip: padding-box;
+
+      > td {
+        padding-block: 8px;
+        padding-inline: 6px;
+        border-inline-start: 1px solid transparent;
+        vertical-align: middle;
+
+        &:first-child {
+          border-inline-start-width: 0;
+        }
+      }
+    }
+
+    // adw: &.data-table > listview > row > cell (L103–107); compact density too.
+    &.data-table > tbody > tr > td {
+      padding-block: 2px;
+    }
+
+    @include compact {
+      > tbody > tr > td {
+        padding-block: 2px;
+      }
+    }
+
+    // adw: &.column-separators (L91–96)
+    &.column-separators {
+      > thead > tr > th,
+      > tbody > tr > td {
+        border-inline-start-color: c.$border_color;
+      }
+
+      > thead > tr > th:first-child,
+      > tbody > tr > td:first-child {
+        border-inline-start-color: transparent;
+      }
+    }
+
+    // adw: > listview.separators > row (L98–101)
+    &.row-separators > tbody > tr > td {
+      border-block-start: 1px solid c.$border_color;
+    }
+
+    // adw: row (_lists.scss L47–101), interactive tables only.
+    &.interactive > tbody > tr.adw-column-view-row {
+      @include focus-ring;
+
+      &.activatable {
+        @media (hover: hover) {
+          &:hover {
+            background-color: c.$view_hover_color;
+          }
+        }
+
+        &:active {
+          background-color: c.$view_active_color;
+        }
+
+        &#{$selected} {
+          @media (hover: hover) {
+            &:hover {
+              background-color: c.$view_selected_hover_color;
+            }
+          }
+
+          &:active {
+            background-color: c.$view_selected_active_color;
+          }
+        }
+      }
+
+      &#{$selected} {
+        background-color: c.$view_selected_color;
+      }
+    }
+
+    @include forced-colors {
+      > thead > tr > th {
+        color: CanvasText;
+        border-block-end: 1px solid CanvasText;
+      }
+
+      // Forced colors paint transparent borders; the spacing borders stay invisible
+      // unless column separators are on.
+      &:not(.column-separators) {
+        > thead > tr > th,
+        > tbody > tr > td {
+          border-inline-start-color: Canvas;
+        }
+      }
+
+      &.interactive > tbody > tr.adw-column-view-row#{$selected} {
+        forced-color-adjust: none;
+        background-color: Highlight;
+        color: HighlightText;
+      }
+    }
+  }
+
+  // adw: treeexpander (_column-view.scss L127–129), expander (_expanders.scss L1–10)
+  .adw-tree-expander {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+
+    > .indent {
+      flex: none;
+      inline-size: 16px;
+    }
+
+    > .expander {
+      flex: none;
+      cursor: default;
+    }
+
+    > .adw-tree-expander-child {
+      flex: 1 1 auto;
+      min-inline-size: 0;
+    }
+  }
+}
