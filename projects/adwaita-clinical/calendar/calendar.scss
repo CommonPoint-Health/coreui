@@ -1,0 +1,158 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Derived from libadwaita src/stylesheet/widgets/_calendar.scss (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
+
+@use '../styles/mixins' as *;
+@use '../styles/tokens/colors.generated' as c;
+@use '../styles/tokens/shape.generated' as s;
+
+@layer adw.components {
+  // adw: calendar (L1–9); the .view utility gives the view colours.
+  .adw-calendar {
+    display: inline-flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    border: 1px solid c.$border_color;
+    border-radius: s.$card_radius;
+    overflow: hidden;
+    background-clip: padding-box;
+    color: var(--view-fg-color);
+    font-variant-numeric: tabular-nums;
+
+    @include forced-colors {
+      border-color: CanvasText;
+    }
+
+    // adw: > header (L11–18): flat square buttons.
+    > .header {
+      display: flex;
+      align-items: center;
+      border-block-end: 1px solid c.$border_color;
+
+      > .month,
+      > .year {
+        padding-inline: 6px;
+        white-space: nowrap;
+      }
+
+      // gtkcalendar.c: the next-month arrow expands, pushing the year to the end.
+      > .next-month {
+        margin-inline-end: auto;
+      }
+    }
+
+    > .grid {
+      border-collapse: separate;
+      border-spacing: 0;
+      // adw: > grid padding (L20–23), labels' 3px margins (L33–36).
+      margin-block-end: 3px;
+      margin-inline-start: 3px;
+
+      th,
+      td {
+        box-sizing: border-box;
+        min-inline-size: 24px;
+        min-block-size: 24px;
+        padding: 3px;
+        text-align: center;
+        font-weight: normal;
+      }
+
+      th {
+        padding-block-start: 6px;
+      }
+
+      .day-name {
+        font-weight: bold;
+        font-size: 82%;
+      }
+
+      .week-number {
+        color: color-mix(in srgb, currentColor var(--dim-opacity), transparent);
+      }
+
+      // The cells' 3px gaps (GTK label margins) drawn as a transparent border.
+      td {
+        border-block-start: 3px solid transparent;
+        border-inline-end: 3px solid transparent;
+        background-clip: padding-box;
+        border-radius: s.$button_radius + 3px;
+        cursor: default;
+        outline-offset: -3px;
+
+        @include focus-ring($focus-state: ':focus-visible', $offset: -5px);
+      }
+    }
+
+    // adw: label.today (L25–31)
+    .day-number.today {
+      box-shadow: inset 0 -2px c.$border_color;
+    }
+
+    // adw: .day-number.other-month (L56–58); disabled days too.
+    .day-number.other-month,
+    .day-number[aria-disabled='true'] {
+      color: color-mix(in srgb, currentColor 30%, transparent);
+    }
+
+    // adw: .day-number:checked (L41–44): marked days.
+    .day-number.marked {
+      background-color: color-mix(in srgb, var(--accent-bg-color) 30%, transparent);
+    }
+
+    // adw: .day-number:selected (L46–52)
+    .day-number[aria-selected='true'] {
+      background-color: var(--accent-bg-color);
+      color: var(--accent-fg-color);
+      box-shadow: none;
+
+      @include forced-colors {
+        forced-color-adjust: none;
+        background-color: Highlight;
+        color: HighlightText;
+      }
+    }
+
+    @include forced-colors {
+      .day-number.today {
+        text-decoration: underline;
+      }
+
+      .day-number.marked:not([aria-selected='true']) {
+        outline: 1px dashed CanvasText;
+        outline-offset: -4px;
+      }
+    }
+
+    &.disabled {
+      filter: opacity(var(--disabled-opacity));
+    }
+  }
+
+  // adw: > header > button (L14–17): %button_basic_flat with square corners.
+  .adw-calendar-arrow {
+    appearance: none;
+    display: inline-grid;
+    place-items: center;
+    box-sizing: border-box;
+    min-inline-size: 34px;
+    min-block-size: 34px;
+    margin: 0;
+    padding: 5px;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+
+    @include focus-ring;
+
+    @media (hover: hover) {
+      &:not(:disabled):hover {
+        background-color: color-mix(in srgb, currentColor 7%, transparent);
+      }
+    }
+
+    &:not(:disabled):active {
+      background-color: color-mix(in srgb, currentColor 16%, transparent);
+    }
+  }
+}

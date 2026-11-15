@@ -676,7 +676,19 @@ Second pass (rest of M3): Dialog → Alert dialog → Toast → Shortcuts dialog
   colours, "+" opens the editor: plane (saturation / value, 2-D slider with keys), hue scale, alpha scale (optional),
   hex entry. CVA (string, CSS colour). button[adw-color-button] shows the swatch and opens the chooser in an
   AdwDialog (GtkColorDialog). -->
-- [ ] Calendar (`calendar` entry point)
+- [x] Calendar (`calendar` entry point)
+  - `adw-calendar [(value)]` (Date, local day; CVA): header as gtkcalendar.c (‹ month › ‹ year ›, flat square buttons
+    "Previous Month" … as labels and tooltips; the month / year announced through a polite visually hidden heading),
+    a `table role=grid` of six weeks with Intl weekday names (short shown, long as `abbr` / hidden text) from the
+    locale's first weekday (Intl.Locale week info; Monday when unknown; `weekStart` overrides), `showWeekNumbers`
+    (ISO, by each row's Thursday), dimmed other-month days that can still be chosen (and show their month).
+  - APG date picker grid keys: one tab stop; arrows by day / week (mirrored in RTL), Home / End of week, Page Up /
+    Down by month, Shift by year; Enter / Space / click choose. `min` / `max` disable days and stop the tab stop;
+    `markedDays` (dates or a predicate) as GTK's marked days (accent 30 %); today underlined (aria-current=date).
+  - `today` input: the facility's / patient's today when its zone differs from the browser's (CLAUDE.md §9); stories
+    pass fixed dates so screenshots do not change with the real date.
+  - Cells are at least 24px (target size). Forced colors: Highlight selection, dashed outline for marked days,
+    underline for today.
   <!-- Plan: _calendar.scss, gtkcalendar.c; APG Date Picker Dialog grid. adw-calendar: header with month / year
   spinners (prev / next buttons), grid role grid of days (week numbers optional), Intl weekday / month names,
   locale week start (Intl.Locale weekInfo, fallback by region), other-month days dimmed. Keys: arrows (RTL

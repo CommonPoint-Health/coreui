@@ -11,6 +11,46 @@
         <source>Avatar of <ph id="0" equiv="name"/></source>
       </segment>
     </unit>
+    <unit id="adw.calendar.next-month">
+      <notes>
+        <note category="location">calendar/calendar.ts</note>
+      </notes>
+      <segment>
+        <source>Next Month</source>
+      </segment>
+    </unit>
+    <unit id="adw.calendar.next-year">
+      <notes>
+        <note category="location">calendar/calendar.ts</note>
+      </notes>
+      <segment>
+        <source>Next Year</source>
+      </segment>
+    </unit>
+    <unit id="adw.calendar.previous-month">
+      <notes>
+        <note category="location">calendar/calendar.ts</note>
+      </notes>
+      <segment>
+        <source>Previous Month</source>
+      </segment>
+    </unit>
+    <unit id="adw.calendar.previous-year">
+      <notes>
+        <note category="location">calendar/calendar.ts</note>
+      </notes>
+      <segment>
+        <source>Previous Year</source>
+      </segment>
+    </unit>
+    <unit id="adw.calendar.week">
+      <notes>
+        <note category="location">calendar/calendar.ts</note>
+      </notes>
+      <segment>
+        <source>Week</source>
+      </segment>
+    </unit>
     <unit id="adw.color-chooser.add">
       <notes>
         <note category="location">color-chooser/color-chooser.ts</note>
