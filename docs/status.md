@@ -139,8 +139,17 @@ M0 is complete.
   - `.linked` now joins entry wrappers too. All modes checked by eye, plus focus rings (normal, error,
     wrapper). Compared with the widget factory's entries.
   - First `$localize` strings: `adw.entry.progress`, `adw.password-entry.show`, `adw.password-entry.caps-lock`,
-    `adw.search-entry.clear` ("Clear", Terra.searchField.clear). Open: there is no translation catalogue
-    yet; it should be seeded from Terra's `translations/*.json` (CLAUDE.md §9).
+    `adw.search-entry.clear` ("Clear", Terra.searchField.clear).
+- Translation catalogue (decision 0009): XLIFF 2.0 in `projects/adwaita-clinical/i18n/`, `messages.xlf`
+  plus one `messages.<locale>.xlf` per Terra locale (19), shipped with the package. `npm run i18n`
+  updates it from the `$localize` strings; `npm run i18n:check` (also in `npm run test:tools`) fails on
+  missing or orphaned IDs. Terra seeds via `tools/i18n-terra-seeds.json`: `adw.search-entry.clear` is
+  translated in 15 locales (not `ar`, `fi-FI`, which Terra lacks); `en`/`en-US` are the source. Everything
+  else is `initial` (needs translation). Storybook's locale toolbar loads the locale's translations
+  (reloads the preview iframe on change).
+  - After the merge into `m1-button`: `adw.spin-button.*`, `adw.spinner.label` and `adw.avatar.label` added
+    (state `initial`). `adw.spinner.label` ("Loading") is not seeded from Terra's "Loading..."
+    (`Terra.Overlay.loading`): not the same string, and screen readers may read the dots.
 - [x] Spin button (`spin-button` entry point)
   - `adw-spin-button`: entry box with its own text field (role spinbutton, aria-valuenow/min/max/valuetext)
     and decrease / increase buttons (GTK's value-*-symbolic). Value `number | null`: `[(value)]` + CVA,
@@ -152,7 +161,7 @@ M0 is complete.
     gtk_spin_button_real_spin); hold to repeat (500 ms, then 50 ms); not tab stops; keep focus in the text.
     32px wide (GTK's 22px + image-button padding).
   - `vertical` variant. `.linked` joins it. All modes checked by eye; compared with the widget factory.
-  - New strings: `adw.spin-button.decrease`, `adw.spin-button.increase` (for the i18n catalogue).
+  - New strings: `adw.spin-button.decrease`, `adw.spin-button.increase` (in the catalogue; no Terra match).
   - Not ported: GTK's middle-click page step and right-click jump to a limit (the web has a context menu there).
 - [x] Scale (`scale` entry point)
   - `input[type=range][adw-scale]`: native slider (role, keys, Angular's range accessor, decision 0008);

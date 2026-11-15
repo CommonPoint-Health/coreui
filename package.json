@@ -16,6 +16,8 @@
     "fonts": "node tools/build-fonts.mjs",
     "icons": "node tools/build-icon-font.mjs",
     "test:tools": "node --test \"tools/*.test.mjs\"",
+    "i18n": "node tools/i18n.mjs extract",
+    "i18n:check": "node tools/i18n.mjs check",
     "gtk-reference:build": "node containers/gtk-reference/capture.mjs build",
     "gtk-reference:capture": "node containers/gtk-reference/capture.mjs capture"
   },

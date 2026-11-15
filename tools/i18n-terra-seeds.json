@@ -1,0 +1,7 @@
+{
+  "$comment": "Library message ID → the Terra string whose translations seed it (decision 0009). Only map a key when Terra uses the string for the same thing. `npm run i18n` lists candidates.",
+  "adw.search-entry.clear": {
+    "package": "terra-core-main/packages/terra-search-field",
+    "key": "Terra.searchField.clear"
+  }
+}

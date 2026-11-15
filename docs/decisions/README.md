@@ -12,3 +12,4 @@ One file per decision (CLAUDE.md §11). Ask the maintainer before revisiting one
 | [0006](0006-adwaita-clinical-icon-set.md) | Adwaita Clinical icon set is the only icon source; upstream names as aliases; browser paint rules | accepted (maintainer) |
 | [0007](0007-disabled-buttons-neutral.md) | Disabled buttons look like flat disabled ones (no fill, neutral text); red only for usable destructive actions | accepted (maintainer) |
 | [0008](0008-native-input-value-accessors.md) | Native inputs keep Angular's built-in value accessors; `aria-invalid` from the element's `NgControl` | accepted |
+| [0009](0009-translation-catalogue.md) | Translation catalogue: XLIFF 2.0 per Terra locale, kept and checked by `tools/i18n.mjs`; Terra seeds by explicit key | accepted |
