@@ -1,0 +1,38 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Behaviour modelled on GTK gtk/gtklistbox.c (GtkListBoxRow) (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
+import { ChangeDetectionStrategy, Component, ViewEncapsulation, forwardRef } from '@angular/core';
+import { ADW_LIST_ROW, AdwListRowBase, ROW_ACTIVATOR, uniqueId } from './list-base';
+
+/**
+ * A row with any content (GtkListBoxRow), for lists whose rows are not
+ * action rows. Inputs: `value`, `activatable`, `selectable`, `disabled`,
+ * `href`; output `activated`. An activatable row is named by its content.
+ *
+ * ```html
+ * <adw-list-box selectionMode="single" [(value)]="ward">
+ *   @for (w of wards; track w.id) {
+ *     <adw-list-box-row [value]="w.id">{{ w.name }}</adw-list-box-row>
+ *   }
+ * </adw-list-box>
+ * ```
+ */
+@Component({
+  selector: 'adw-list-box-row',
+  exportAs: 'adwListBoxRow',
+  template: `${ROW_ACTIVATOR}<div class="adw-row-content" [id]="contentId"><ng-content /></div>`,
+  styleUrl: './list.scss',
+  encapsulation: ViewEncapsulation.None,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [{ provide: ADW_LIST_ROW, useExisting: forwardRef(() => AdwListBoxRow) }],
+})
+export class AdwListBoxRow extends AdwListRowBase {
+  protected readonly contentId = uniqueId('adw-row-content');
+
+  labelId(): string | null {
+    return this.contentId;
+  }
+
+  descriptionId(): string | null {
+    return null;
+  }
+}

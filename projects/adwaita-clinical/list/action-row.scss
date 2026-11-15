@@ -1,0 +1,137 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Derived from libadwaita src/stylesheet/widgets/_lists.scss (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
+//
+// AdwActionRow (`.adw-action-row`): GTK's box.content > box.header >
+// (.prefixes, .icon, box.title, .suffixes). Boxes are flex containers;
+// GTK's border-spacing is `gap`.
+
+@use '../styles/mixins' as *;
+
+@layer adw.components {
+  .adw-action-row {
+    // adw: _lists.scss  row label.subtitle (L124–127). `.dimmed` is drawn
+    // here, not with the utility class (a later layer), so the rules below
+    // can lift it.
+    .header > .title > .subtitle {
+      font-size: smaller;
+      opacity: var(--dim-opacity);
+    }
+
+    // Not in libadwaita: dimmed text on the accent-tinted selected row falls
+    // below 4.5:1 (4.4 with the default accent, lower with others), so it is
+    // not dimmed there; the smaller size keeps the hierarchy (decision 0002).
+    &[aria-selected='true'] > .content > .header > .title > :is(.title, .subtitle) {
+      opacity: 1;
+    }
+
+    // adw: _lists.scss  row > box.content (L129–171)
+    > .content {
+      display: flex;
+      flex-direction: column;
+      margin-inline: var(--ac-row-padding-inline);
+
+      > .header {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        min-block-size: var(--ac-row-min-height);
+        // GtkBox children vexpand: the header fills the row's height.
+        flex: 1 1 auto;
+
+        > .title {
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          flex: 1 1 auto;
+          min-inline-size: 0;
+          margin-block: 6px;
+          gap: 3px;
+          padding: 0;
+
+          > .title,
+          > .subtitle {
+            padding: 0;
+            font-weight: inherit;
+            // GtkLabel wrap-mode word-char.
+            overflow-wrap: anywhere;
+          }
+
+          // GtkLabel lines + ellipsize end; the full text is in `title`.
+          > .clamped {
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            text-overflow: ellipsis;
+          }
+
+          > .selectable {
+            user-select: text;
+          }
+        }
+
+        > .prefixes,
+        > .suffixes {
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          flex: none;
+
+          &:empty {
+            display: none;
+          }
+        }
+
+        // GTK puts 6px more after the icon / prefixes (12px in all).
+        > .icon,
+        > .prefixes {
+          margin-inline-end: 6px;
+        }
+
+        > .icon {
+          flex: none;
+        }
+      }
+    }
+
+    // adw: _lists.scss  row.has-body (L173–191)
+    &.has-body > .content {
+      min-block-size: var(--ac-row-min-height);
+      margin-block: 9px 12px;
+      gap: 9px;
+
+      > .header {
+        min-block-size: 0;
+
+        > .title {
+          margin-block: 0;
+        }
+      }
+    }
+
+    // adw: _lists.scss  row.property (L446–476)
+    &.property > .content > .header > .title {
+      > .title {
+        font-size: smaller;
+        opacity: var(--dim-opacity);
+      }
+
+      > .subtitle {
+        font-size: inherit;
+        opacity: 1;
+      }
+    }
+
+    // The row carries libadwaita's `.monospace` class, which the global
+    // utility (a later layer) applies to the whole row; GTK resets the row
+    // to the inherited font (L462–464). The content restores the document font.
+    &.monospace > .content {
+      font-family: var(--document-font-family);
+      font-size: var(--document-font-size);
+    }
+
+    &.property.monospace > .content > .header > .title > .subtitle {
+      font-family: var(--monospace-font-family);
+      font-size: var(--monospace-font-size);
+    }
+  }
+}

@@ -27,6 +27,11 @@ Destructive, error and warning fills pass, and so does high contrast.
    overview). Light: 55 % → 69 %. Dark stays 55 %, and high contrast stays 90 %.
 3. Every `*-fg-color` / `*-bg-color` pair is checked at build time and
    reported (`@error` with `$accent-contrast-strict`).
+4. **Selected rows are not dimmed** (added 2026-11-14, M2). A selected list row
+   is tinted with 25 % of the accent (`$view_selected_color`); dimmed text on
+   it reaches only 4.4:1 with the default accent, and the accent can change at
+   runtime. Dimmed text inside a selected row (action-row subtitles, property
+   titles) is drawn at full opacity; its smaller size keeps the hierarchy.
 
 ## How
 

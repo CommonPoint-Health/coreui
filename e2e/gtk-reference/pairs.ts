@@ -36,4 +36,8 @@ export const PAIRS: Record<string, string[]> = {
   'controls-spinner--sizes': ['adwaita-demo-spinner-{mode}.png'],
   'controls-avatar--sizes': ['adwaita-demo-avatar-{mode}.png'],
   'controls-avatar--colours': ['adwaita-demo-avatar-{mode}.png'],
+  // libadwaita demo › Boxed Lists: action rows (switch, icons, property), entry / spin / combo rows
+  // (later M2 widgets), selectable list.
+  'lists-boxed-list--boxed-list': ['adwaita-demo-lists-{mode}.png'],
+  'lists-boxed-list--action-rows': ['adwaita-demo-lists-{mode}.png'],
 };

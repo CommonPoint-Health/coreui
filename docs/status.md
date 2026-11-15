@@ -242,7 +242,18 @@ Scope (decision 0010): Combo row waits for the M3 popover, with Dropdown; Flow b
     `.frame` (border only) becomes a utility class.
   - AdwSeparator `hr[adw-separator]`: native separator; orientation (aria-orientation), spacer
     (role none, 12px). -->
-- [ ] Boxed list, list box (`list` entry point)
+- [x] Boxed list, list box (`list` entry point)
+  - `adw-list-box` (plain: `separators`, `richList`) and `adw-boxed-list` (`separate`) share one base. Selection
+    mode none: role list / listitem; Up / Down / Home / End move between the rows' activators and activatable
+    widgets (radios, text fields and other arrow-using controls keep their keys). single / browse / multiple:
+    APG listbox, options with roving tabindex; selection follows focus in single / browse (GTK), multiple has
+    GTK's click (replace), Ctrl+click (toggle), Shift+click (range from the last toggled row), and APG's Space
+    (toggle), Shift+arrows, Ctrl+A. `[(value)]` + CVA, `aria-invalid`. Dev-mode warning when an option holds
+    a control.
+  - Activatable rows: a stretched `button` (or `a` with `href`) under the row's content; the content passes
+    clicks through except on controls. Focus ring on the row via `:has()`. `adw-list-box-row` for any content.
+  - Forced colors: borders around the card and between rows, Highlight / HighlightText on selected rows
+    (`!important`, the boxed-list fills are more specific), GrayText when disabled.
   <!-- Plan (2026-11-14)
   Sources: widgets/_lists.scss (list, row L5–101, .rich-list L103–120, %boxed_list_row L363–385,
   list.boxed-list L540–575, list.boxed-list-separate L576–), gtklistbox.c (roles list / list item,
@@ -254,7 +265,18 @@ Scope (decision 0010): Combo row waits for the M3 popover, with Dropdown; Flow b
   - Activatable rows: a stretched activator button over the row, under prefix/suffix controls
     (keeps listitem semantics, no nested interactive content); focus ring on the row via :has().
   - AdwListBoxRow `adw-list-box-row` for arbitrary content. -->
-- [ ] Action row (`list` entry point)
+- [x] Action row (`list` entry point)
+  - `adw-action-row`: title, subtitle, `iconName`, `titleLines` / `subtitleLines` (line clamp, ellipsis, full
+    text in `title`), `subtitleSelectable`, `property`, `monospace`; `adwRowPrefix` / `adwRowSuffix` /
+    `adwRowBody` (`.has-body`). `adwActivatableWidget` marks the control a row click activates; it is labelled
+    by the title and described by the subtitle (GTK's relations) unless it has its own label.
+  - Options are named by their content (title + subtitle): naming them by the title alone fails axe's
+    label-content-name-mismatch.
+  - Dimming is drawn in the row styles, not with `.dimmed` (a later layer): selected rows are not dimmed
+    (4.4:1 on the accent tint; decision 0002, point 4). `.monospace` on the row is libadwaita's hook; the
+    content restores the document font so only the property value is monospace.
+  - Both: all modes checked by eye on the baselines, keyboard checked in Storybook (incl. RTL); compared
+    with the libadwaita demo's Boxed Lists page (new `lists` scene).
   <!-- Plan (2026-11-14)
   Sources: adw-action-row.ui / .c, adw-preferences-row.c, widgets/_lists.scss row (L123–190),
   row.property (L446–476).
