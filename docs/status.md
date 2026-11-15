@@ -784,6 +784,37 @@ sidebar, view stack, tab view and navigation entry points; the hooks between the
     back button, start / end title buttons and hiding the title, with showBackButton / showStart- /
     showEndTitleButtons inputs: the hooks for navigation views, split views, dialogs and bottom sheets.
   - adw-window-title: two single-line labels. -->
+- [ ] Toolbar view; toolbar, action bar, search bar (`toolbar-view` entry point)
+  - `adw-toolbar-view` (role group): grid of top bars (`adwTopBar`), content (scrolls; its child fills it, so
+    pages that scroll themselves shrink to fit) and bottom bars (`adwBottomBar`). `topBarStyle` /
+    `bottomBarStyle` flat | raised | raised-border, `revealTopBars` / `revealBottomBars` (GtkRevealer slide
+    down / up, 250ms ease-out-cubic; hidden bars inert and aria-hidden), `extendContentToTopEdge` / `…BottomEdge`
+    (the content's grid area runs under the bars), `topBarHeight` / `bottomBarHeight` signals.
+  - Bars inside are inline (header, search, action and menu bars lose their fill and rule) and, when more than one
+    is stacked, shrunk (libadwaita's `.collapse-spacing`; `:has(> * + *)` here). The undershoot shows on the
+    content area, and on `.scrolled-window`s inside it (preferences page, status page), when the bars are flat,
+    present and the content does not extend under them (update_undershoots; `:has()` instead of the
+    `.undershoot-*` classes). It is the CSS-only `undershoot` mixin, drawn over `--ac-toolbar-view-bg` (default
+    the window colour): containers with another page colour set it.
+  - `adw-toolbar` (`.toolbar`): 6px padding and gap, flat image buttons, `osd` (12px, 15px radius; colours from
+    the `.osd` utility), `label` names it (role group). Not an APG toolbar: every control is a tab stop, as in GTK.
+  - `adw-action-bar` (GtkActionBar): start / centre / end, `revealed` (slide up), headerbar colours, top rule.
+  - `adw-search-bar` (GtkSearchBar, role search): `[(searchModeEnabled)]`, `showCloseButton` (window-close,
+    "Close Search", new string `adw.search-bar.close`, not in Terra), `keyCaptureWidget`. Opening focuses the first
+    text field (not on first render); Escape closes; closing clears the field (input event, so forms follow) and
+    returns focus to where it was. Key capture: a printable key without Ctrl / Alt / Meta outside a text field
+    opens it and is typed into the field (GTK forwards the key event).
+  - Forced colors: revealed bars get a CanvasText rule against the content; raised shadows and the undershoot do
+    not show there.
+  <!-- Plan (2026-11-15)
+  Sources: widgets/_toolbars.scss (%toolbar L1–97, .toolbar L99–115, searchbar L117–193, actionbar L195–246,
+  toolbarview L272–363), _header-bar.scss (%headerbar-flat / -inline / -shrunk L112–165), _menus.scss
+  (%menubar-inline), adw-toolbar-view.c (update_undershoots, update_collapse_style, revealers, role group),
+  gtkactionbar.c, gtksearchbar.c (role search, close button, key capture, Escape, entry focus / clearing).
+  - adw-toolbar-view: top revealer / content / bottom revealer in a grid; bars by attribute. Undershoot with the
+    `undershoot` mixin on the content area (CSS-only: background-attachment local / scroll).
+  - adw-toolbar, adw-action-bar, adw-search-bar as separate components in the same entry point; tab bar and
+    view switcher bar inline / shrunk rules come with M4b. -->
 
 ## Phase 2
 Not started.

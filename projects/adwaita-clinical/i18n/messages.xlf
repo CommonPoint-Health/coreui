@@ -725,6 +725,14 @@
         <source>Show Text</source>
       </segment>
     </unit>
+    <unit id="adw.search-bar.close">
+      <notes>
+        <note category="location">toolbar-view/search-bar.ts</note>
+      </notes>
+      <segment>
+        <source>Close Search</source>
+      </segment>
+    </unit>
     <unit id="adw.search-entry.clear">
       <notes>
         <note category="location">entry/search-entry.ts</note>
