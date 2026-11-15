@@ -1,0 +1,6750 @@
+{
+ "generatedBy": "tools/build-icon-font.mjs",
+ "family": "Adwaita Clinical Icons",
+ "file": "AdwaitaClinicalIcons.woff2",
+ "icons": {
+  "ac-adapter-symbolic": {
+   "source": "adwaita-icon-theme/devices/ac-adapter-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57344,
+     "part": "foreground"
+    }
+   ]
+  },
+  "accessories-calculator-symbolic": {
+   "source": "adwaita-icon-theme/legacy/accessories-calculator-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57345,
+     "part": "foreground"
+    }
+   ]
+  },
+  "accessories-character-map-symbolic": {
+   "source": "adwaita-icon-theme/legacy/accessories-character-map-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57346,
+     "part": "foreground"
+    }
+   ]
+  },
+  "accessories-dictionary-symbolic": {
+   "source": "adwaita-icon-theme/legacy/accessories-dictionary-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57347,
+     "part": "foreground"
+    }
+   ]
+  },
+  "accessories-text-editor-symbolic": {
+   "source": "adwaita-icon-theme/legacy/accessories-text-editor-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57348,
+     "part": "foreground"
+    }
+   ]
+  },
+  "action-unavailable-symbolic": {
+   "source": "adwaita-icon-theme/actions/action-unavailable-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57349,
+     "part": "foreground"
+    }
+   ]
+  },
+  "address-book-new-symbolic": {
+   "source": "adwaita-icon-theme/actions/address-book-new-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57350,
+     "part": "foreground"
+    }
+   ]
+  },
+  "adw-adaptive-preview": {
+   "source": "libadwaita/adw-adaptive-preview.svg",
+   "layers": [
+    {
+     "cp": 57351,
+     "part": "foreground"
+    }
+   ]
+  },
+  "adw-application-exit": {
+   "source": "libadwaita/adw-application-exit.svg",
+   "layers": [
+    {
+     "cp": 57352,
+     "part": "foreground"
+    }
+   ]
+  },
+  "adw-application-exit-rtl": {
+   "source": "libadwaita/adw-application-exit-rtl.svg",
+   "layers": [
+    {
+     "cp": 57353,
+     "part": "foreground"
+    }
+   ]
+  },
+  "adw-avatar-default": {
+   "source": "libadwaita/adw-avatar-default.svg",
+   "layers": [
+    {
+     "cp": 57354,
+     "part": "foreground"
+    }
+   ]
+  },
+  "adw-entry-apply": {
+   "source": "libadwaita/adw-entry-apply.svg",
+   "layers": [
+    {
+     "cp": 57355,
+     "part": "foreground"
+    }
+   ]
+  },
+  "adw-entry-edit": {
+   "source": "libadwaita/adw-entry-edit.svg",
+   "layers": [
+    {
+     "cp": 57356,
+     "part": "foreground"
+    }
+   ]
+  },
+  "adw-expander-arrow": {
+   "source": "libadwaita/adw-expander-arrow.svg",
+   "layers": [
+    {
+     "cp": 57357,
+     "part": "foreground"
+    }
+   ]
+  },
+  "adw-external-link": {
+   "source": "libadwaita/adw-external-link.svg",
+   "layers": [
+    {
+     "cp": 57358,
+     "part": "foreground"
+    }
+   ]
+  },
+  "adw-mail-send": {
+   "source": "libadwaita/adw-mail-send.svg",
+   "layers": [
+    {
+     "cp": 57359,
+     "part": "foreground"
+    }
+   ]
+  },
+  "adw-rotate-acw": {
+   "source": "libadwaita/adw-rotate-acw.svg",
+   "layers": [
+    {
+     "cp": 57360,
+     "part": "foreground"
+    }
+   ]
+  },
+  "adw-rotate-cw": {
+   "source": "libadwaita/adw-rotate-cw.svg",
+   "layers": [
+    {
+     "cp": 57361,
+     "part": "foreground"
+    }
+   ]
+  },
+  "adw-screenshot": {
+   "source": "libadwaita/adw-screenshot.svg",
+   "layers": [
+    {
+     "cp": 57362,
+     "part": "foreground"
+    }
+   ]
+  },
+  "adw-sidebar": {
+   "source": "libadwaita/adw-sidebar.svg",
+   "layers": [
+    {
+     "cp": 57363,
+     "part": "foreground"
+    },
+    {
+     "cp": 57364,
+     "part": "foreground",
+     "opacity": 0.2
+    }
+   ]
+  },
+  "adw-sidebar-rtl": {
+   "source": "libadwaita/adw-sidebar-rtl.svg",
+   "layers": [
+    {
+     "cp": 57365,
+     "part": "foreground"
+    },
+    {
+     "cp": 57366,
+     "part": "foreground",
+     "opacity": 0.2
+    }
+   ]
+  },
+  "adw-tab-counter": {
+   "source": "libadwaita/adw-tab-counter.svg",
+   "layers": [
+    {
+     "cp": 57367,
+     "part": "foreground"
+    }
+   ]
+  },
+  "adw-tab-icon-missing": {
+   "source": "libadwaita/adw-tab-icon-missing.svg",
+   "layers": [
+    {
+     "cp": 57368,
+     "part": "foreground"
+    }
+   ]
+  },
+  "adw-tab-new": {
+   "source": "libadwaita/adw-tab-new.svg",
+   "layers": [
+    {
+     "cp": 57369,
+     "part": "foreground"
+    }
+   ]
+  },
+  "adw-tab-overflow": {
+   "source": "libadwaita/adw-tab-overflow.svg",
+   "layers": [
+    {
+     "cp": 57370,
+     "part": "foreground"
+    }
+   ]
+  },
+  "adw-tab-unpin": {
+   "source": "libadwaita/adw-tab-unpin.svg",
+   "layers": [
+    {
+     "cp": 57371,
+     "part": "foreground"
+    }
+   ]
+  },
+  "airplane-mode-disabled-symbolic": {
+   "source": "adwaita-icon-theme/status/airplane-mode-disabled-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57372,
+     "part": "foreground"
+    }
+   ]
+  },
+  "airplane-mode-symbolic": {
+   "source": "adwaita-icon-theme/status/airplane-mode-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57373,
+     "part": "foreground"
+    }
+   ]
+  },
+  "alarm-symbolic": {
+   "source": "adwaita-icon-theme/status/alarm-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57374,
+     "part": "foreground"
+    }
+   ]
+  },
+  "applets-screenshooter-symbolic": {
+   "source": "adwaita-icon-theme/legacy/applets-screenshooter-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57375,
+     "part": "foreground"
+    }
+   ]
+  },
+  "application-certificate-symbolic": {
+   "source": "adwaita-icon-theme/mimetypes/application-certificate-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57376,
+     "part": "foreground"
+    }
+   ]
+  },
+  "application-exit-rtl-symbolic": {
+   "source": "adwaita-icon-theme/actions/application-exit-rtl-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57377,
+     "part": "foreground"
+    }
+   ]
+  },
+  "application-exit-symbolic": {
+   "source": "adwaita-icon-theme/actions/application-exit-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57378,
+     "part": "foreground"
+    }
+   ]
+  },
+  "application-exit-symbolic-rtl": {
+   "source": "adwaita-icon-theme/actions/application-exit-symbolic-rtl.svg",
+   "layers": [
+    {
+     "cp": 57379,
+     "part": "foreground"
+    }
+   ]
+  },
+  "application-rss+xml-symbolic": {
+   "source": "adwaita-icon-theme/mimetypes/application-rss+xml-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57380,
+     "part": "foreground"
+    }
+   ]
+  },
+  "application-x-addon-symbolic": {
+   "source": "adwaita-icon-theme/mimetypes/application-x-addon-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57381,
+     "part": "foreground"
+    }
+   ]
+  },
+  "application-x-appliance-symbolic": {
+   "source": "adwaita-icon-theme/mimetypes/application-x-appliance-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57382,
+     "part": "foreground"
+    }
+   ]
+  },
+  "application-x-executable-symbolic": {
+   "source": "adwaita-icon-theme/mimetypes/application-x-executable-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57383,
+     "part": "foreground"
+    }
+   ]
+  },
+  "application-x-firmware-symbolic": {
+   "source": "adwaita-icon-theme/mimetypes/application-x-firmware-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57384,
+     "part": "foreground"
+    }
+   ]
+  },
+  "application-x-sharedlib-symbolic": {
+   "source": "adwaita-icon-theme/mimetypes/application-x-sharedlib-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57385,
+     "part": "foreground"
+    }
+   ]
+  },
+  "applications-engineering-symbolic": {
+   "source": "adwaita-icon-theme/categories/applications-engineering-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57386,
+     "part": "foreground"
+    }
+   ]
+  },
+  "applications-games-symbolic": {
+   "source": "adwaita-icon-theme/categories/applications-games-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57387,
+     "part": "foreground"
+    }
+   ]
+  },
+  "applications-graphics-symbolic": {
+   "source": "adwaita-icon-theme/categories/applications-graphics-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57388,
+     "part": "foreground"
+    }
+   ]
+  },
+  "applications-multimedia-symbolic": {
+   "source": "adwaita-icon-theme/categories/applications-multimedia-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57389,
+     "part": "foreground"
+    }
+   ]
+  },
+  "applications-science-symbolic": {
+   "source": "adwaita-icon-theme/categories/applications-science-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57390,
+     "part": "foreground"
+    },
+    {
+     "cp": 57391,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "applications-system-symbolic": {
+   "source": "adwaita-icon-theme/categories/applications-system-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57392,
+     "part": "foreground"
+    }
+   ]
+  },
+  "applications-utilities-symbolic": {
+   "source": "adwaita-icon-theme/categories/applications-utilities-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57393,
+     "part": "foreground"
+    }
+   ]
+  },
+  "appointment-missed-symbolic": {
+   "source": "adwaita-icon-theme/status/appointment-missed-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57394,
+     "part": "foreground",
+     "opacity": 0.35
+    },
+    {
+     "cp": 57395,
+     "part": "error"
+    }
+   ]
+  },
+  "appointment-new-symbolic": {
+   "source": "adwaita-icon-theme/actions/appointment-new-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57396,
+     "part": "foreground"
+    }
+   ]
+  },
+  "appointment-soon-symbolic": {
+   "source": "adwaita-icon-theme/status/appointment-soon-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57397,
+     "part": "foreground"
+    },
+    {
+     "cp": 57398,
+     "part": "warning"
+    }
+   ]
+  },
+  "audio-card-symbolic": {
+   "source": "adwaita-icon-theme/devices/audio-card-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57399,
+     "part": "foreground"
+    }
+   ]
+  },
+  "audio-headphones-symbolic": {
+   "source": "adwaita-icon-theme/devices/audio-headphones-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57400,
+     "part": "foreground"
+    }
+   ]
+  },
+  "audio-headset-symbolic": {
+   "source": "adwaita-icon-theme/devices/audio-headset-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57401,
+     "part": "foreground"
+    }
+   ]
+  },
+  "audio-input-microphone-symbolic": {
+   "source": "adwaita-icon-theme/devices/audio-input-microphone-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57402,
+     "part": "foreground"
+    }
+   ]
+  },
+  "audio-speakers-rtl-symbolic": {
+   "source": "adwaita-icon-theme/devices/audio-speakers-rtl-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57403,
+     "part": "foreground"
+    }
+   ]
+  },
+  "audio-speakers-symbolic": {
+   "source": "adwaita-icon-theme/devices/audio-speakers-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57404,
+     "part": "foreground"
+    }
+   ]
+  },
+  "audio-speakers-symbolic-rtl": {
+   "source": "adwaita-icon-theme/devices/audio-speakers-symbolic-rtl.svg",
+   "layers": [
+    {
+     "cp": 57405,
+     "part": "foreground"
+    }
+   ]
+  },
+  "audio-volume-high-rtl-symbolic": {
+   "source": "adwaita-icon-theme/status/audio-volume-high-rtl-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57406,
+     "part": "foreground"
+    }
+   ]
+  },
+  "audio-volume-high-symbolic": {
+   "source": "adwaita-icon-theme/status/audio-volume-high-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57407,
+     "part": "foreground"
+    }
+   ]
+  },
+  "audio-volume-high-symbolic-rtl": {
+   "source": "adwaita-icon-theme/status/audio-volume-high-symbolic-rtl.svg",
+   "layers": [
+    {
+     "cp": 57408,
+     "part": "foreground"
+    }
+   ]
+  },
+  "audio-volume-low-rtl-symbolic": {
+   "source": "adwaita-icon-theme/status/audio-volume-low-rtl-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57409,
+     "part": "foreground"
+    }
+   ]
+  },
+  "audio-volume-low-symbolic": {
+   "source": "adwaita-icon-theme/status/audio-volume-low-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57410,
+     "part": "foreground"
+    }
+   ]
+  },
+  "audio-volume-low-symbolic-rtl": {
+   "source": "adwaita-icon-theme/status/audio-volume-low-symbolic-rtl.svg",
+   "layers": [
+    {
+     "cp": 57411,
+     "part": "foreground"
+    }
+   ]
+  },
+  "audio-volume-medium-rtl-symbolic": {
+   "source": "adwaita-icon-theme/status/audio-volume-medium-rtl-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57412,
+     "part": "foreground"
+    },
+    {
+     "cp": 57413,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "audio-volume-medium-symbolic": {
+   "source": "adwaita-icon-theme/status/audio-volume-medium-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57414,
+     "part": "foreground"
+    },
+    {
+     "cp": 57415,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "audio-volume-medium-symbolic-rtl": {
+   "source": "adwaita-icon-theme/status/audio-volume-medium-symbolic-rtl.svg",
+   "layers": [
+    {
+     "cp": 57416,
+     "part": "foreground"
+    },
+    {
+     "cp": 57417,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "audio-volume-muted-rtl-symbolic": {
+   "source": "adwaita-icon-theme/status/audio-volume-muted-rtl-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57418,
+     "part": "foreground"
+    }
+   ]
+  },
+  "audio-volume-muted-symbolic": {
+   "source": "adwaita-icon-theme/status/audio-volume-muted-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57419,
+     "part": "foreground"
+    }
+   ]
+  },
+  "audio-volume-muted-symbolic-rtl": {
+   "source": "adwaita-icon-theme/status/audio-volume-muted-symbolic-rtl.svg",
+   "layers": [
+    {
+     "cp": 57420,
+     "part": "foreground"
+    }
+   ]
+  },
+  "audio-volume-overamplified-rtl-symbolic": {
+   "source": "adwaita-icon-theme/status/audio-volume-overamplified-rtl-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57421,
+     "part": "foreground"
+    }
+   ]
+  },
+  "audio-volume-overamplified-symbolic": {
+   "source": "adwaita-icon-theme/status/audio-volume-overamplified-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57422,
+     "part": "foreground"
+    }
+   ]
+  },
+  "audio-volume-overamplified-symbolic-rtl": {
+   "source": "adwaita-icon-theme/status/audio-volume-overamplified-symbolic-rtl.svg",
+   "layers": [
+    {
+     "cp": 57423,
+     "part": "foreground"
+    }
+   ]
+  },
+  "audio-x-generic-symbolic": {
+   "source": "adwaita-icon-theme/mimetypes/audio-x-generic-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57424,
+     "part": "foreground"
+    }
+   ]
+  },
+  "auth-face-symbolic": {
+   "source": "adwaita-icon-theme/devices/auth-face-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57425,
+     "part": "foreground"
+    }
+   ]
+  },
+  "auth-fingerprint-symbolic": {
+   "source": "adwaita-icon-theme/devices/auth-fingerprint-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57426,
+     "part": "foreground"
+    }
+   ]
+  },
+  "auth-sim-locked-symbolic": {
+   "source": "adwaita-icon-theme/status/auth-sim-locked-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57427,
+     "part": "foreground"
+    },
+    {
+     "cp": 57428,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "auth-sim-missing-symbolic": {
+   "source": "adwaita-icon-theme/status/auth-sim-missing-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57429,
+     "part": "foreground"
+    },
+    {
+     "cp": 57430,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "auth-sim-symbolic": {
+   "source": "adwaita-icon-theme/devices/auth-sim-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57431,
+     "part": "foreground"
+    }
+   ]
+  },
+  "auth-smartcard-symbolic": {
+   "source": "adwaita-icon-theme/devices/auth-smartcard-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57432,
+     "part": "foreground"
+    }
+   ]
+  },
+  "avatar-default-symbolic": {
+   "source": "adwaita-icon-theme/status/avatar-default-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57433,
+     "part": "foreground"
+    }
+   ]
+  },
+  "battery-action-symbolic": {
+   "source": "adwaita-icon-theme/status/battery-action-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57434,
+     "part": "foreground"
+    }
+   ]
+  },
+  "battery-caution-charging-symbolic": {
+   "source": "adwaita-icon-theme/legacy/battery-caution-charging-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57435,
+     "part": "foreground"
+    },
+    {
+     "cp": 57436,
+     "part": "success"
+    }
+   ]
+  },
+  "battery-caution-symbolic": {
+   "source": "adwaita-icon-theme/status/battery-caution-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57437,
+     "part": "foreground"
+    }
+   ]
+  },
+  "battery-empty-charging-symbolic": {
+   "source": "adwaita-icon-theme/legacy/battery-empty-charging-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57438,
+     "part": "foreground"
+    }
+   ]
+  },
+  "battery-empty-symbolic": {
+   "source": "adwaita-icon-theme/legacy/battery-empty-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57439,
+     "part": "error"
+    }
+   ]
+  },
+  "battery-full-charged-symbolic": {
+   "source": "adwaita-icon-theme/legacy/battery-full-charged-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57440,
+     "part": "foreground"
+    },
+    {
+     "cp": 57441,
+     "part": "foreground",
+     "opacity": 0.35
+    }
+   ]
+  },
+  "battery-full-charging-symbolic": {
+   "source": "adwaita-icon-theme/legacy/battery-full-charging-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57442,
+     "part": "foreground"
+    }
+   ]
+  },
+  "battery-full-symbolic": {
+   "source": "adwaita-icon-theme/legacy/battery-full-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57443,
+     "part": "foreground"
+    }
+   ]
+  },
+  "battery-good-charging-symbolic": {
+   "source": "adwaita-icon-theme/legacy/battery-good-charging-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57444,
+     "part": "foreground"
+    },
+    {
+     "cp": 57445,
+     "part": "success"
+    }
+   ]
+  },
+  "battery-good-symbolic": {
+   "source": "adwaita-icon-theme/legacy/battery-good-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57446,
+     "part": "foreground"
+    }
+   ]
+  },
+  "battery-level-0-charging-symbolic": {
+   "source": "adwaita-icon-theme/status/battery-level-0-charging-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57447,
+     "part": "foreground"
+    }
+   ]
+  },
+  "battery-level-0-plugged-in-symbolic": {
+   "source": "adwaita-icon-theme/status/battery-level-0-plugged-in-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57448,
+     "part": "foreground"
+    }
+   ]
+  },
+  "battery-level-0-symbolic": {
+   "source": "adwaita-icon-theme/status/battery-level-0-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57449,
+     "part": "error"
+    }
+   ]
+  },
+  "battery-level-10-charging-symbolic": {
+   "source": "adwaita-icon-theme/status/battery-level-10-charging-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57450,
+     "part": "foreground"
+    },
+    {
+     "cp": 57451,
+     "part": "success"
+    }
+   ]
+  },
+  "battery-level-10-plugged-in-symbolic": {
+   "source": "adwaita-icon-theme/status/battery-level-10-plugged-in-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57452,
+     "part": "foreground"
+    },
+    {
+     "cp": 57453,
+     "part": "success"
+    }
+   ]
+  },
+  "battery-level-10-symbolic": {
+   "source": "adwaita-icon-theme/status/battery-level-10-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57454,
+     "part": "foreground"
+    },
+    {
+     "cp": 57455,
+     "part": "error"
+    },
+    {
+     "cp": 57456,
+     "part": "warning"
+    }
+   ]
+  },
+  "battery-level-100-charged-symbolic": {
+   "source": "adwaita-icon-theme/status/battery-level-100-charged-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57457,
+     "part": "foreground"
+    }
+   ]
+  },
+  "battery-level-100-plugged-in-symbolic": {
+   "source": "adwaita-icon-theme/status/battery-level-100-plugged-in-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57458,
+     "part": "foreground"
+    },
+    {
+     "cp": 57459,
+     "part": "success"
+    }
+   ]
+  },
+  "battery-level-100-symbolic": {
+   "source": "adwaita-icon-theme/status/battery-level-100-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57460,
+     "part": "foreground"
+    }
+   ]
+  },
+  "battery-level-20-charging-symbolic": {
+   "source": "adwaita-icon-theme/status/battery-level-20-charging-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57461,
+     "part": "foreground"
+    },
+    {
+     "cp": 57462,
+     "part": "success"
+    }
+   ]
+  },
+  "battery-level-20-plugged-in-symbolic": {
+   "source": "adwaita-icon-theme/status/battery-level-20-plugged-in-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57463,
+     "part": "foreground"
+    },
+    {
+     "cp": 57464,
+     "part": "success"
+    }
+   ]
+  },
+  "battery-level-20-symbolic": {
+   "source": "adwaita-icon-theme/status/battery-level-20-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57465,
+     "part": "foreground"
+    },
+    {
+     "cp": 57466,
+     "part": "warning"
+    }
+   ]
+  },
+  "battery-level-30-charging-symbolic": {
+   "source": "adwaita-icon-theme/status/battery-level-30-charging-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57467,
+     "part": "foreground"
+    },
+    {
+     "cp": 57468,
+     "part": "success"
+    }
+   ]
+  },
+  "battery-level-30-plugged-in-symbolic": {
+   "source": "adwaita-icon-theme/status/battery-level-30-plugged-in-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57469,
+     "part": "foreground"
+    },
+    {
+     "cp": 57470,
+     "part": "success"
+    }
+   ]
+  },
+  "battery-level-30-symbolic": {
+   "source": "adwaita-icon-theme/status/battery-level-30-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57471,
+     "part": "foreground"
+    }
+   ]
+  },
+  "battery-level-40-charging-symbolic": {
+   "source": "adwaita-icon-theme/status/battery-level-40-charging-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57472,
+     "part": "foreground"
+    },
+    {
+     "cp": 57473,
+     "part": "success"
+    }
+   ]
+  },
+  "battery-level-40-plugged-in-symbolic": {
+   "source": "adwaita-icon-theme/status/battery-level-40-plugged-in-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57474,
+     "part": "foreground"
+    },
+    {
+     "cp": 57475,
+     "part": "success"
+    }
+   ]
+  },
+  "battery-level-40-symbolic": {
+   "source": "adwaita-icon-theme/status/battery-level-40-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57476,
+     "part": "foreground"
+    }
+   ]
+  },
+  "battery-level-50-charging-symbolic": {
+   "source": "adwaita-icon-theme/status/battery-level-50-charging-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57477,
+     "part": "foreground"
+    },
+    {
+     "cp": 57478,
+     "part": "success"
+    }
+   ]
+  },
+  "battery-level-50-plugged-in-symbolic": {
+   "source": "adwaita-icon-theme/status/battery-level-50-plugged-in-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57479,
+     "part": "foreground"
+    },
+    {
+     "cp": 57480,
+     "part": "success"
+    }
+   ]
+  },
+  "battery-level-50-symbolic": {
+   "source": "adwaita-icon-theme/status/battery-level-50-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57481,
+     "part": "foreground"
+    }
+   ]
+  },
+  "battery-level-60-charging-symbolic": {
+   "source": "adwaita-icon-theme/status/battery-level-60-charging-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57482,
+     "part": "foreground"
+    },
+    {
+     "cp": 57483,
+     "part": "success"
+    }
+   ]
+  },
+  "battery-level-60-plugged-in-symbolic": {
+   "source": "adwaita-icon-theme/status/battery-level-60-plugged-in-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57484,
+     "part": "foreground"
+    },
+    {
+     "cp": 57485,
+     "part": "success"
+    }
+   ]
+  },
+  "battery-level-60-symbolic": {
+   "source": "adwaita-icon-theme/status/battery-level-60-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57486,
+     "part": "foreground"
+    }
+   ]
+  },
+  "battery-level-70-charging-symbolic": {
+   "source": "adwaita-icon-theme/status/battery-level-70-charging-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57487,
+     "part": "foreground"
+    },
+    {
+     "cp": 57488,
+     "part": "success"
+    }
+   ]
+  },
+  "battery-level-70-plugged-in-symbolic": {
+   "source": "adwaita-icon-theme/status/battery-level-70-plugged-in-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57489,
+     "part": "foreground"
+    },
+    {
+     "cp": 57490,
+     "part": "success"
+    }
+   ]
+  },
+  "battery-level-70-symbolic": {
+   "source": "adwaita-icon-theme/status/battery-level-70-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57491,
+     "part": "foreground"
+    }
+   ]
+  },
+  "battery-level-80-charging-symbolic": {
+   "source": "adwaita-icon-theme/status/battery-level-80-charging-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57492,
+     "part": "foreground"
+    },
+    {
+     "cp": 57493,
+     "part": "success"
+    }
+   ]
+  },
+  "battery-level-80-plugged-in-symbolic": {
+   "source": "adwaita-icon-theme/status/battery-level-80-plugged-in-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57494,
+     "part": "foreground"
+    },
+    {
+     "cp": 57495,
+     "part": "success"
+    }
+   ]
+  },
+  "battery-level-80-symbolic": {
+   "source": "adwaita-icon-theme/status/battery-level-80-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57496,
+     "part": "foreground"
+    }
+   ]
+  },
+  "battery-level-90-charging-symbolic": {
+   "source": "adwaita-icon-theme/status/battery-level-90-charging-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57497,
+     "part": "foreground"
+    },
+    {
+     "cp": 57498,
+     "part": "success"
+    }
+   ]
+  },
+  "battery-level-90-plugged-in-symbolic": {
+   "source": "adwaita-icon-theme/status/battery-level-90-plugged-in-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57499,
+     "part": "foreground"
+    },
+    {
+     "cp": 57500,
+     "part": "success"
+    }
+   ]
+  },
+  "battery-level-90-symbolic": {
+   "source": "adwaita-icon-theme/status/battery-level-90-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57501,
+     "part": "foreground"
+    }
+   ]
+  },
+  "battery-low-charging-symbolic": {
+   "source": "adwaita-icon-theme/legacy/battery-low-charging-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57502,
+     "part": "foreground"
+    },
+    {
+     "cp": 57503,
+     "part": "success"
+    }
+   ]
+  },
+  "battery-low-symbolic": {
+   "source": "adwaita-icon-theme/status/battery-low-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57504,
+     "part": "foreground"
+    }
+   ]
+  },
+  "battery-missing-symbolic": {
+   "source": "adwaita-icon-theme/status/battery-missing-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57505,
+     "part": "foreground"
+    },
+    {
+     "cp": 57506,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "battery-symbolic": {
+   "source": "adwaita-icon-theme/devices/battery-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57507,
+     "part": "foreground"
+    }
+   ]
+  },
+  "bluetooth-acquiring-symbolic": {
+   "source": "adwaita-icon-theme/status/bluetooth-acquiring-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57508,
+     "part": "foreground"
+    },
+    {
+     "cp": 57509,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "bluetooth-active-symbolic": {
+   "source": "adwaita-icon-theme/status/bluetooth-active-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57510,
+     "part": "foreground"
+    }
+   ]
+  },
+  "bluetooth-disabled-symbolic": {
+   "source": "adwaita-icon-theme/status/bluetooth-disabled-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57511,
+     "part": "foreground"
+    }
+   ]
+  },
+  "bluetooth-disconnected-symbolic": {
+   "source": "adwaita-icon-theme/status/bluetooth-disconnected-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57512,
+     "part": "foreground"
+    },
+    {
+     "cp": 57513,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "bluetooth-hardware-disabled-symbolic": {
+   "source": "adwaita-icon-theme/status/bluetooth-hardware-disabled-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57514,
+     "part": "foreground"
+    },
+    {
+     "cp": 57515,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "bluetooth-symbolic": {
+   "source": "adwaita-icon-theme/devices/bluetooth-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57516,
+     "part": "foreground"
+    }
+   ]
+  },
+  "bookmark-new-symbolic": {
+   "source": "adwaita-icon-theme/actions/bookmark-new-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57517,
+     "part": "foreground"
+    }
+   ]
+  },
+  "call-incoming-symbolic": {
+   "source": "adwaita-icon-theme/status/call-incoming-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57518,
+     "part": "foreground"
+    }
+   ]
+  },
+  "call-missed-symbolic": {
+   "source": "adwaita-icon-theme/status/call-missed-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57519,
+     "part": "foreground"
+    },
+    {
+     "cp": 57520,
+     "part": "error"
+    }
+   ]
+  },
+  "call-outgoing-symbolic": {
+   "source": "adwaita-icon-theme/status/call-outgoing-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57521,
+     "part": "foreground"
+    }
+   ]
+  },
+  "call-start-symbolic": {
+   "source": "adwaita-icon-theme/actions/call-start-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57522,
+     "part": "foreground"
+    }
+   ]
+  },
+  "call-stop-symbolic": {
+   "source": "adwaita-icon-theme/actions/call-stop-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57523,
+     "part": "foreground"
+    }
+   ]
+  },
+  "camera-disabled-symbolic": {
+   "source": "adwaita-icon-theme/status/camera-disabled-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57524,
+     "part": "foreground"
+    }
+   ]
+  },
+  "camera-hardware-disabled-symbolic": {
+   "source": "adwaita-icon-theme/status/camera-hardware-disabled-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57525,
+     "part": "foreground"
+    },
+    {
+     "cp": 57526,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "camera-photo-symbolic": {
+   "source": "adwaita-icon-theme/devices/camera-photo-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57527,
+     "part": "foreground"
+    }
+   ]
+  },
+  "camera-switch-symbolic": {
+   "source": "adwaita-icon-theme/actions/camera-switch-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57528,
+     "part": "foreground"
+    },
+    {
+     "cp": 57529,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "camera-video-symbolic": {
+   "source": "adwaita-icon-theme/devices/camera-video-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57530,
+     "part": "foreground"
+    }
+   ]
+  },
+  "camera-web-symbolic": {
+   "source": "adwaita-icon-theme/devices/camera-web-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57531,
+     "part": "foreground"
+    }
+   ]
+  },
+  "caps-lock-symbolic": {
+   "source": "gtk/caps-lock-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57532,
+     "part": "foreground"
+    }
+   ]
+  },
+  "changes-allow-symbolic": {
+   "source": "adwaita-icon-theme/status/changes-allow-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57533,
+     "part": "foreground"
+    }
+   ]
+  },
+  "changes-prevent-symbolic": {
+   "source": "adwaita-icon-theme/status/changes-prevent-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57534,
+     "part": "foreground"
+    }
+   ]
+  },
+  "channel-insecure-symbolic": {
+   "source": "adwaita-icon-theme/status/channel-insecure-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57535,
+     "part": "foreground"
+    },
+    {
+     "cp": 57536,
+     "part": "warning"
+    }
+   ]
+  },
+  "channel-secure-symbolic": {
+   "source": "adwaita-icon-theme/status/channel-secure-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57537,
+     "part": "foreground"
+    }
+   ]
+  },
+  "chat-message-new-symbolic": {
+   "source": "adwaita-icon-theme/actions/chat-message-new-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57538,
+     "part": "foreground"
+    }
+   ]
+  },
+  "checkbox-checked-symbolic": {
+   "source": "adwaita-icon-theme/ui/checkbox-checked-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57539,
+     "part": "foreground"
+    }
+   ]
+  },
+  "checkbox-mixed-symbolic": {
+   "source": "adwaita-icon-theme/ui/checkbox-mixed-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57540,
+     "part": "foreground"
+    }
+   ]
+  },
+  "checkbox-symbolic": {
+   "source": "adwaita-icon-theme/ui/checkbox-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57541,
+     "part": "foreground",
+     "opacity": 0.961
+    }
+   ]
+  },
+  "color-select-symbolic": {
+   "source": "adwaita-icon-theme/actions/color-select-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57542,
+     "part": "foreground"
+    }
+   ]
+  },
+  "colorimeter-colorhug-symbolic": {
+   "source": "adwaita-icon-theme/devices/colorimeter-colorhug-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57543,
+     "part": "foreground"
+    }
+   ]
+  },
+  "computer-apple-ipad-symbolic": {
+   "source": "adwaita-icon-theme/devices/computer-apple-ipad-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57544,
+     "part": "foreground"
+    }
+   ]
+  },
+  "computer-fail-symbolic": {
+   "source": "adwaita-icon-theme/status/computer-fail-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57545,
+     "part": "foreground"
+    }
+   ]
+  },
+  "computer-symbolic": {
+   "source": "adwaita-icon-theme/devices/computer-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57546,
+     "part": "foreground"
+    }
+   ]
+  },
+  "contact-new-symbolic": {
+   "source": "adwaita-icon-theme/actions/contact-new-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57547,
+     "part": "foreground"
+    }
+   ]
+  },
+  "content-loading-symbolic": {
+   "source": "adwaita-icon-theme/status/content-loading-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57548,
+     "part": "foreground"
+    }
+   ]
+  },
+  "daytime-sunrise-symbolic": {
+   "source": "adwaita-icon-theme/status/daytime-sunrise-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57549,
+     "part": "foreground"
+    }
+   ]
+  },
+  "daytime-sunset-symbolic": {
+   "source": "adwaita-icon-theme/status/daytime-sunset-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57550,
+     "part": "foreground"
+    }
+   ]
+  },
+  "dialog-error-symbolic": {
+   "source": "adwaita-icon-theme/status/dialog-error-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57551,
+     "part": "foreground"
+    }
+   ]
+  },
+  "dialog-information-symbolic": {
+   "source": "adwaita-icon-theme/status/dialog-information-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57552,
+     "part": "foreground"
+    },
+    {
+     "cp": 57553,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "dialog-password-symbolic": {
+   "source": "adwaita-icon-theme/status/dialog-password-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57554,
+     "part": "foreground"
+    }
+   ]
+  },
+  "dialog-question-symbolic": {
+   "source": "adwaita-icon-theme/status/dialog-question-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57555,
+     "part": "foreground"
+    }
+   ]
+  },
+  "dialog-warning-symbolic": {
+   "source": "adwaita-icon-theme/status/dialog-warning-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57556,
+     "part": "foreground"
+    }
+   ]
+  },
+  "display-brightness-symbolic": {
+   "source": "adwaita-icon-theme/status/display-brightness-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57557,
+     "part": "foreground"
+    }
+   ]
+  },
+  "display-projector-symbolic": {
+   "source": "adwaita-icon-theme/devices/display-projector-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57558,
+     "part": "foreground"
+    }
+   ]
+  },
+  "document-edit-symbolic": {
+   "source": "adwaita-icon-theme/actions/document-edit-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57559,
+     "part": "foreground"
+    }
+   ]
+  },
+  "document-new-symbolic": {
+   "source": "adwaita-icon-theme/actions/document-new-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57560,
+     "part": "foreground"
+    }
+   ]
+  },
+  "document-open-recent-symbolic": {
+   "source": "adwaita-icon-theme/actions/document-open-recent-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57561,
+     "part": "foreground"
+    }
+   ]
+  },
+  "document-open-symbolic": {
+   "source": "adwaita-icon-theme/actions/document-open-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57562,
+     "part": "foreground"
+    }
+   ]
+  },
+  "document-page-setup-symbolic": {
+   "source": "adwaita-icon-theme/actions/document-page-setup-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57563,
+     "part": "foreground"
+    }
+   ]
+  },
+  "document-print-preview-symbolic": {
+   "source": "adwaita-icon-theme/actions/document-print-preview-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57564,
+     "part": "foreground"
+    }
+   ]
+  },
+  "document-print-symbolic": {
+   "source": "adwaita-icon-theme/actions/document-print-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57565,
+     "part": "foreground"
+    }
+   ]
+  },
+  "document-properties-symbolic": {
+   "source": "adwaita-icon-theme/actions/document-properties-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57566,
+     "part": "foreground"
+    }
+   ]
+  },
+  "document-revert-rtl-symbolic": {
+   "source": "adwaita-icon-theme/actions/document-revert-rtl-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57567,
+     "part": "foreground"
+    }
+   ]
+  },
+  "document-revert-symbolic": {
+   "source": "adwaita-icon-theme/actions/document-revert-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57568,
+     "part": "foreground"
+    }
+   ]
+  },
+  "document-revert-symbolic-rtl": {
+   "source": "adwaita-icon-theme/actions/document-revert-symbolic-rtl.svg",
+   "layers": [
+    {
+     "cp": 57569,
+     "part": "foreground"
+    }
+   ]
+  },
+  "document-save-as-symbolic": {
+   "source": "adwaita-icon-theme/actions/document-save-as-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57570,
+     "part": "foreground"
+    }
+   ]
+  },
+  "document-save-symbolic": {
+   "source": "adwaita-icon-theme/actions/document-save-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57571,
+     "part": "foreground"
+    }
+   ]
+  },
+  "document-send-symbolic": {
+   "source": "adwaita-icon-theme/actions/document-send-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57572,
+     "part": "foreground"
+    }
+   ]
+  },
+  "drive-harddisk-ieee1394-symbolic": {
+   "source": "adwaita-icon-theme/devices/drive-harddisk-ieee1394-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57573,
+     "part": "foreground"
+    }
+   ]
+  },
+  "drive-harddisk-solidstate-symbolic": {
+   "source": "adwaita-icon-theme/devices/drive-harddisk-solidstate-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57574,
+     "part": "foreground"
+    }
+   ]
+  },
+  "drive-harddisk-symbolic": {
+   "source": "adwaita-icon-theme/devices/drive-harddisk-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57575,
+     "part": "foreground"
+    }
+   ]
+  },
+  "drive-harddisk-system-symbolic": {
+   "source": "adwaita-icon-theme/devices/drive-harddisk-system-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57576,
+     "part": "foreground"
+    }
+   ]
+  },
+  "drive-harddisk-usb-symbolic": {
+   "source": "adwaita-icon-theme/devices/drive-harddisk-usb-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57577,
+     "part": "foreground"
+    }
+   ]
+  },
+  "drive-multidisk-symbolic": {
+   "source": "adwaita-icon-theme/devices/drive-multidisk-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57578,
+     "part": "foreground"
+    }
+   ]
+  },
+  "drive-optical-symbolic": {
+   "source": "adwaita-icon-theme/devices/drive-optical-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57579,
+     "part": "foreground"
+    }
+   ]
+  },
+  "drive-removable-media-symbolic": {
+   "source": "adwaita-icon-theme/devices/drive-removable-media-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57580,
+     "part": "foreground"
+    }
+   ]
+  },
+  "edit-clear-all-symbolic": {
+   "source": "adwaita-icon-theme/actions/edit-clear-all-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57581,
+     "part": "foreground"
+    }
+   ]
+  },
+  "edit-clear-rtl-symbolic": {
+   "source": "adwaita-icon-theme/actions/edit-clear-rtl-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57582,
+     "part": "foreground"
+    }
+   ]
+  },
+  "edit-clear-symbolic": {
+   "source": "adwaita-icon-theme/actions/edit-clear-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57583,
+     "part": "foreground"
+    }
+   ]
+  },
+  "edit-clear-symbolic-rtl": {
+   "source": "adwaita-icon-theme/actions/edit-clear-symbolic-rtl.svg",
+   "layers": [
+    {
+     "cp": 57584,
+     "part": "foreground"
+    }
+   ]
+  },
+  "edit-copy-symbolic": {
+   "source": "adwaita-icon-theme/actions/edit-copy-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57585,
+     "part": "foreground"
+    }
+   ]
+  },
+  "edit-cut-symbolic": {
+   "source": "adwaita-icon-theme/actions/edit-cut-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57586,
+     "part": "foreground"
+    }
+   ]
+  },
+  "edit-delete-symbolic": {
+   "source": "adwaita-icon-theme/actions/edit-delete-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57587,
+     "part": "foreground"
+    }
+   ]
+  },
+  "edit-find-replace-symbolic": {
+   "source": "adwaita-icon-theme/actions/edit-find-replace-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57588,
+     "part": "foreground"
+    }
+   ]
+  },
+  "edit-find-symbolic": {
+   "source": "adwaita-icon-theme/actions/edit-find-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57589,
+     "part": "foreground"
+    }
+   ]
+  },
+  "edit-paste-symbolic": {
+   "source": "adwaita-icon-theme/actions/edit-paste-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57590,
+     "part": "foreground"
+    }
+   ]
+  },
+  "edit-redo-symbolic": {
+   "source": "adwaita-icon-theme/actions/edit-redo-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57591,
+     "part": "foreground"
+    }
+   ]
+  },
+  "edit-redo-symbolic-rtl": {
+   "source": "adwaita-icon-theme/actions/edit-redo-symbolic-rtl.svg",
+   "layers": [
+    {
+     "cp": 57592,
+     "part": "foreground"
+    }
+   ]
+  },
+  "edit-select-all-symbolic": {
+   "source": "adwaita-icon-theme/actions/edit-select-all-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57593,
+     "part": "foreground"
+    },
+    {
+     "cp": 57594,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "edit-select-symbolic": {
+   "source": "adwaita-icon-theme/actions/edit-select-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57595,
+     "part": "foreground"
+    }
+   ]
+  },
+  "edit-undo-symbolic": {
+   "source": "adwaita-icon-theme/actions/edit-undo-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57596,
+     "part": "foreground"
+    }
+   ]
+  },
+  "edit-undo-symbolic-rtl": {
+   "source": "adwaita-icon-theme/actions/edit-undo-symbolic-rtl.svg",
+   "layers": [
+    {
+     "cp": 57597,
+     "part": "foreground"
+    }
+   ]
+  },
+  "emblem-important-symbolic": {
+   "source": "adwaita-icon-theme/legacy/emblem-important-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57598,
+     "part": "foreground"
+    }
+   ]
+  },
+  "emblem-system-symbolic": {
+   "source": "adwaita-icon-theme/legacy/emblem-system-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57599,
+     "part": "foreground"
+    }
+   ]
+  },
+  "emoji-activities-symbolic": {
+   "source": "adwaita-icon-theme/categories/emoji-activities-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57600,
+     "part": "foreground"
+    }
+   ]
+  },
+  "emoji-body-symbolic": {
+   "source": "adwaita-icon-theme/categories/emoji-body-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57601,
+     "part": "foreground"
+    }
+   ]
+  },
+  "emoji-flags-symbolic": {
+   "source": "adwaita-icon-theme/categories/emoji-flags-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57602,
+     "part": "foreground"
+    }
+   ]
+  },
+  "emoji-food-symbolic": {
+   "source": "adwaita-icon-theme/categories/emoji-food-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57603,
+     "part": "foreground"
+    }
+   ]
+  },
+  "emoji-nature-symbolic": {
+   "source": "adwaita-icon-theme/categories/emoji-nature-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57604,
+     "part": "foreground"
+    }
+   ]
+  },
+  "emoji-objects-symbolic": {
+   "source": "adwaita-icon-theme/categories/emoji-objects-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57605,
+     "part": "foreground"
+    },
+    {
+     "cp": 57606,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "emoji-people-symbolic": {
+   "source": "adwaita-icon-theme/categories/emoji-people-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57607,
+     "part": "foreground"
+    }
+   ]
+  },
+  "emoji-recent-symbolic": {
+   "source": "adwaita-icon-theme/categories/emoji-recent-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57608,
+     "part": "foreground"
+    }
+   ]
+  },
+  "emoji-symbols-symbolic": {
+   "source": "adwaita-icon-theme/categories/emoji-symbols-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57609,
+     "part": "foreground"
+    }
+   ]
+  },
+  "emoji-travel-symbolic": {
+   "source": "adwaita-icon-theme/categories/emoji-travel-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57610,
+     "part": "foreground"
+    }
+   ]
+  },
+  "emote-love-symbolic": {
+   "source": "adwaita-icon-theme/emotes/emote-love-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57611,
+     "part": "foreground"
+    }
+   ]
+  },
+  "error-correct-symbolic": {
+   "source": "adwaita-icon-theme/actions/error-correct-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57612,
+     "part": "foreground"
+    }
+   ]
+  },
+  "face-angel-symbolic": {
+   "source": "adwaita-icon-theme/emotes/face-angel-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57613,
+     "part": "foreground"
+    }
+   ]
+  },
+  "face-angry-symbolic": {
+   "source": "adwaita-icon-theme/emotes/face-angry-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57614,
+     "part": "foreground"
+    }
+   ]
+  },
+  "face-confused-symbolic": {
+   "source": "adwaita-icon-theme/emotes/face-confused-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57615,
+     "part": "foreground"
+    }
+   ]
+  },
+  "face-cool-symbolic": {
+   "source": "adwaita-icon-theme/emotes/face-cool-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57616,
+     "part": "foreground"
+    }
+   ]
+  },
+  "face-crying-symbolic": {
+   "source": "adwaita-icon-theme/emotes/face-crying-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57617,
+     "part": "foreground"
+    }
+   ]
+  },
+  "face-devilish-symbolic": {
+   "source": "adwaita-icon-theme/emotes/face-devilish-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57618,
+     "part": "foreground"
+    }
+   ]
+  },
+  "face-embarrassed-symbolic": {
+   "source": "adwaita-icon-theme/emotes/face-embarrassed-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57619,
+     "part": "foreground"
+    }
+   ]
+  },
+  "face-glasses-symbolic": {
+   "source": "adwaita-icon-theme/emotes/face-glasses-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57620,
+     "part": "foreground"
+    }
+   ]
+  },
+  "face-kiss-symbolic": {
+   "source": "adwaita-icon-theme/emotes/face-kiss-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57621,
+     "part": "foreground"
+    }
+   ]
+  },
+  "face-laugh-symbolic": {
+   "source": "adwaita-icon-theme/emotes/face-laugh-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57622,
+     "part": "foreground"
+    }
+   ]
+  },
+  "face-monkey-symbolic": {
+   "source": "adwaita-icon-theme/emotes/face-monkey-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57623,
+     "part": "foreground"
+    }
+   ]
+  },
+  "face-plain-symbolic": {
+   "source": "adwaita-icon-theme/emotes/face-plain-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57624,
+     "part": "foreground"
+    }
+   ]
+  },
+  "face-raspberry-symbolic": {
+   "source": "adwaita-icon-theme/emotes/face-raspberry-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57625,
+     "part": "foreground"
+    }
+   ]
+  },
+  "face-sad-symbolic": {
+   "source": "adwaita-icon-theme/emotes/face-sad-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57626,
+     "part": "foreground"
+    }
+   ]
+  },
+  "face-shutmouth-symbolic": {
+   "source": "adwaita-icon-theme/emotes/face-shutmouth-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57627,
+     "part": "foreground"
+    }
+   ]
+  },
+  "face-sick-symbolic": {
+   "source": "adwaita-icon-theme/emotes/face-sick-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57628,
+     "part": "foreground"
+    }
+   ]
+  },
+  "face-smile-big-symbolic": {
+   "source": "adwaita-icon-theme/emotes/face-smile-big-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57629,
+     "part": "foreground"
+    }
+   ]
+  },
+  "face-smile-symbolic": {
+   "source": "adwaita-icon-theme/emotes/face-smile-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57630,
+     "part": "foreground"
+    }
+   ]
+  },
+  "face-smirk-symbolic": {
+   "source": "adwaita-icon-theme/emotes/face-smirk-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57631,
+     "part": "foreground"
+    }
+   ]
+  },
+  "face-surprise-symbolic": {
+   "source": "adwaita-icon-theme/emotes/face-surprise-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57632,
+     "part": "foreground"
+    }
+   ]
+  },
+  "face-tired-symbolic": {
+   "source": "adwaita-icon-theme/emotes/face-tired-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57633,
+     "part": "foreground"
+    }
+   ]
+  },
+  "face-uncertain-symbolic": {
+   "source": "adwaita-icon-theme/emotes/face-uncertain-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57634,
+     "part": "foreground"
+    }
+   ]
+  },
+  "face-wink-symbolic": {
+   "source": "adwaita-icon-theme/emotes/face-wink-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57635,
+     "part": "foreground"
+    }
+   ]
+  },
+  "face-worried-symbolic": {
+   "source": "adwaita-icon-theme/emotes/face-worried-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57636,
+     "part": "foreground"
+    }
+   ]
+  },
+  "face-yawn-symbolic": {
+   "source": "adwaita-icon-theme/emotes/face-yawn-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57637,
+     "part": "foreground"
+    }
+   ]
+  },
+  "find-location-symbolic": {
+   "source": "adwaita-icon-theme/actions/find-location-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57638,
+     "part": "foreground"
+    }
+   ]
+  },
+  "focus-legacy-systray-symbolic": {
+   "source": "adwaita-icon-theme/ui/focus-legacy-systray-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57639,
+     "part": "foreground"
+    }
+   ]
+  },
+  "focus-top-bar-symbolic": {
+   "source": "adwaita-icon-theme/ui/focus-top-bar-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57640,
+     "part": "foreground"
+    }
+   ]
+  },
+  "focus-windows-symbolic": {
+   "source": "adwaita-icon-theme/ui/focus-windows-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57641,
+     "part": "foreground"
+    }
+   ]
+  },
+  "folder-documents-symbolic": {
+   "source": "adwaita-icon-theme/places/folder-documents-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57642,
+     "part": "foreground"
+    }
+   ]
+  },
+  "folder-download-symbolic": {
+   "source": "adwaita-icon-theme/places/folder-download-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57643,
+     "part": "foreground"
+    }
+   ]
+  },
+  "folder-drag-accept-symbolic": {
+   "source": "adwaita-icon-theme/places/folder-drag-accept-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57644,
+     "part": "foreground"
+    }
+   ]
+  },
+  "folder-music-symbolic": {
+   "source": "adwaita-icon-theme/places/folder-music-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57645,
+     "part": "foreground"
+    }
+   ]
+  },
+  "folder-new-symbolic": {
+   "source": "adwaita-icon-theme/actions/folder-new-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57646,
+     "part": "foreground"
+    }
+   ]
+  },
+  "folder-open-symbolic": {
+   "source": "adwaita-icon-theme/status/folder-open-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57647,
+     "part": "foreground"
+    }
+   ]
+  },
+  "folder-pictures-symbolic": {
+   "source": "adwaita-icon-theme/places/folder-pictures-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57648,
+     "part": "foreground"
+    }
+   ]
+  },
+  "folder-projects-symbolic": {
+   "source": "adwaita-icon-theme/places/folder-projects-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57649,
+     "part": "foreground"
+    }
+   ]
+  },
+  "folder-publicshare-symbolic": {
+   "source": "adwaita-icon-theme/places/folder-publicshare-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57650,
+     "part": "foreground"
+    }
+   ]
+  },
+  "folder-remote-symbolic": {
+   "source": "adwaita-icon-theme/places/folder-remote-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57651,
+     "part": "foreground"
+    }
+   ]
+  },
+  "folder-saved-search-symbolic": {
+   "source": "adwaita-icon-theme/places/folder-saved-search-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57652,
+     "part": "foreground"
+    }
+   ]
+  },
+  "folder-symbolic": {
+   "source": "adwaita-icon-theme/places/folder-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57653,
+     "part": "foreground"
+    }
+   ]
+  },
+  "folder-templates-symbolic": {
+   "source": "adwaita-icon-theme/places/folder-templates-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57654,
+     "part": "foreground"
+    }
+   ]
+  },
+  "folder-videos-symbolic": {
+   "source": "adwaita-icon-theme/places/folder-videos-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57655,
+     "part": "foreground"
+    }
+   ]
+  },
+  "folder-visiting-symbolic": {
+   "source": "adwaita-icon-theme/status/folder-visiting-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57656,
+     "part": "foreground"
+    }
+   ]
+  },
+  "font-select-symbolic": {
+   "source": "adwaita-icon-theme/actions/font-select-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57657,
+     "part": "foreground"
+    }
+   ]
+  },
+  "font-x-generic-symbolic": {
+   "source": "adwaita-icon-theme/mimetypes/font-x-generic-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57658,
+     "part": "foreground"
+    }
+   ]
+  },
+  "format-indent-less-rtl-symbolic": {
+   "source": "adwaita-icon-theme/actions/format-indent-less-rtl-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57659,
+     "part": "foreground"
+    }
+   ]
+  },
+  "format-indent-less-symbolic": {
+   "source": "adwaita-icon-theme/actions/format-indent-less-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57660,
+     "part": "foreground"
+    }
+   ]
+  },
+  "format-indent-less-symbolic-rtl": {
+   "source": "adwaita-icon-theme/actions/format-indent-less-symbolic-rtl.svg",
+   "layers": [
+    {
+     "cp": 57661,
+     "part": "foreground"
+    }
+   ]
+  },
+  "format-indent-more-rtl-symbolic": {
+   "source": "adwaita-icon-theme/actions/format-indent-more-rtl-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57662,
+     "part": "foreground"
+    }
+   ]
+  },
+  "format-indent-more-symbolic": {
+   "source": "adwaita-icon-theme/actions/format-indent-more-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57663,
+     "part": "foreground"
+    }
+   ]
+  },
+  "format-indent-more-symbolic-rtl": {
+   "source": "adwaita-icon-theme/actions/format-indent-more-symbolic-rtl.svg",
+   "layers": [
+    {
+     "cp": 57664,
+     "part": "foreground"
+    }
+   ]
+  },
+  "format-justify-center-symbolic": {
+   "source": "adwaita-icon-theme/actions/format-justify-center-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57665,
+     "part": "foreground"
+    }
+   ]
+  },
+  "format-justify-fill-symbolic": {
+   "source": "adwaita-icon-theme/actions/format-justify-fill-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57666,
+     "part": "foreground"
+    }
+   ]
+  },
+  "format-justify-left-symbolic": {
+   "source": "adwaita-icon-theme/actions/format-justify-left-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57667,
+     "part": "foreground"
+    }
+   ]
+  },
+  "format-justify-right-symbolic": {
+   "source": "adwaita-icon-theme/actions/format-justify-right-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57668,
+     "part": "foreground"
+    }
+   ]
+  },
+  "format-text-bold-symbolic": {
+   "source": "adwaita-icon-theme/actions/format-text-bold-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57669,
+     "part": "foreground"
+    }
+   ]
+  },
+  "format-text-direction-ltr-symbolic": {
+   "source": "adwaita-icon-theme/actions/format-text-direction-ltr-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57670,
+     "part": "foreground"
+    }
+   ]
+  },
+  "format-text-direction-rtl-symbolic": {
+   "source": "adwaita-icon-theme/actions/format-text-direction-rtl-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57671,
+     "part": "foreground"
+    }
+   ]
+  },
+  "format-text-direction-symbolic": {
+   "source": "adwaita-icon-theme/actions/format-text-direction-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57672,
+     "part": "foreground"
+    }
+   ]
+  },
+  "format-text-direction-symbolic-rtl": {
+   "source": "adwaita-icon-theme/actions/format-text-direction-symbolic-rtl.svg",
+   "layers": [
+    {
+     "cp": 57673,
+     "part": "foreground"
+    }
+   ]
+  },
+  "format-text-italic-symbolic": {
+   "source": "adwaita-icon-theme/actions/format-text-italic-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57674,
+     "part": "foreground"
+    }
+   ]
+  },
+  "format-text-plaintext-symbolic": {
+   "source": "adwaita-icon-theme/actions/format-text-plaintext-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57675,
+     "part": "foreground"
+    }
+   ]
+  },
+  "format-text-rich-symbolic": {
+   "source": "adwaita-icon-theme/actions/format-text-rich-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57676,
+     "part": "foreground"
+    }
+   ]
+  },
+  "format-text-strikethrough-symbolic": {
+   "source": "adwaita-icon-theme/actions/format-text-strikethrough-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57677,
+     "part": "foreground"
+    }
+   ]
+  },
+  "format-text-underline-symbolic": {
+   "source": "adwaita-icon-theme/actions/format-text-underline-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57678,
+     "part": "foreground"
+    }
+   ]
+  },
+  "function-linear-symbolic": {
+   "source": "gtk/function-linear-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57679,
+     "part": "foreground"
+    }
+   ]
+  },
+  "gesture-pinch-symbolic": {
+   "source": "gtk/gesture-pinch-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57680,
+     "part": "foreground"
+    }
+   ]
+  },
+  "gesture-rotate-anticlockwise-symbolic": {
+   "source": "gtk/gesture-rotate-anticlockwise-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57681,
+     "part": "foreground"
+    }
+   ]
+  },
+  "gesture-rotate-clockwise-symbolic": {
+   "source": "gtk/gesture-rotate-clockwise-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57682,
+     "part": "foreground"
+    }
+   ]
+  },
+  "gesture-stretch-symbolic": {
+   "source": "gtk/gesture-stretch-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57683,
+     "part": "foreground"
+    }
+   ]
+  },
+  "gesture-swipe-left-symbolic": {
+   "source": "gtk/gesture-swipe-left-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57684,
+     "part": "foreground"
+    }
+   ]
+  },
+  "gesture-swipe-right-symbolic": {
+   "source": "gtk/gesture-swipe-right-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57685,
+     "part": "foreground"
+    }
+   ]
+  },
+  "gesture-two-finger-swipe-left-symbolic": {
+   "source": "gtk/gesture-two-finger-swipe-left-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57686,
+     "part": "foreground"
+    }
+   ]
+  },
+  "gesture-two-finger-swipe-right-symbolic": {
+   "source": "gtk/gesture-two-finger-swipe-right-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57687,
+     "part": "foreground"
+    }
+   ]
+  },
+  "gnome-power-manager-symbolic": {
+   "source": "adwaita-icon-theme/legacy/gnome-power-manager-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57688,
+     "part": "foreground"
+    }
+   ]
+  },
+  "go-bottom-symbolic": {
+   "source": "adwaita-icon-theme/actions/go-bottom-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57689,
+     "part": "foreground"
+    }
+   ]
+  },
+  "go-down-symbolic": {
+   "source": "adwaita-icon-theme/actions/go-down-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57690,
+     "part": "foreground"
+    }
+   ]
+  },
+  "go-first-symbolic": {
+   "source": "adwaita-icon-theme/actions/go-first-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57691,
+     "part": "foreground"
+    }
+   ]
+  },
+  "go-first-symbolic-rtl": {
+   "source": "adwaita-icon-theme/actions/go-first-symbolic-rtl.svg",
+   "layers": [
+    {
+     "cp": 57692,
+     "part": "foreground"
+    }
+   ]
+  },
+  "go-home-symbolic": {
+   "source": "adwaita-icon-theme/actions/go-home-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57693,
+     "part": "foreground"
+    }
+   ]
+  },
+  "go-jump-rtl-symbolic": {
+   "source": "adwaita-icon-theme/actions/go-jump-rtl-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57694,
+     "part": "foreground"
+    }
+   ]
+  },
+  "go-jump-symbolic": {
+   "source": "adwaita-icon-theme/actions/go-jump-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57695,
+     "part": "foreground"
+    }
+   ]
+  },
+  "go-jump-symbolic-rtl": {
+   "source": "adwaita-icon-theme/actions/go-jump-symbolic-rtl.svg",
+   "layers": [
+    {
+     "cp": 57696,
+     "part": "foreground"
+    }
+   ]
+  },
+  "go-last-symbolic": {
+   "source": "adwaita-icon-theme/actions/go-last-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57697,
+     "part": "foreground"
+    }
+   ]
+  },
+  "go-last-symbolic-rtl": {
+   "source": "adwaita-icon-theme/actions/go-last-symbolic-rtl.svg",
+   "layers": [
+    {
+     "cp": 57698,
+     "part": "foreground"
+    }
+   ]
+  },
+  "go-next-symbolic": {
+   "source": "adwaita-icon-theme/actions/go-next-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57699,
+     "part": "foreground"
+    }
+   ]
+  },
+  "go-next-symbolic-rtl": {
+   "source": "adwaita-icon-theme/actions/go-next-symbolic-rtl.svg",
+   "layers": [
+    {
+     "cp": 57700,
+     "part": "foreground"
+    }
+   ]
+  },
+  "go-previous-symbolic": {
+   "source": "adwaita-icon-theme/actions/go-previous-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57701,
+     "part": "foreground"
+    }
+   ]
+  },
+  "go-previous-symbolic-rtl": {
+   "source": "adwaita-icon-theme/actions/go-previous-symbolic-rtl.svg",
+   "layers": [
+    {
+     "cp": 57702,
+     "part": "foreground"
+    }
+   ]
+  },
+  "go-top-symbolic": {
+   "source": "adwaita-icon-theme/actions/go-top-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57703,
+     "part": "foreground"
+    }
+   ]
+  },
+  "go-up-symbolic": {
+   "source": "adwaita-icon-theme/actions/go-up-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57704,
+     "part": "foreground"
+    }
+   ]
+  },
+  "goa-panel-symbolic": {
+   "source": "adwaita-icon-theme/legacy/goa-panel-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57705,
+     "part": "foreground"
+    }
+   ]
+  },
+  "help-about-symbolic": {
+   "source": "adwaita-icon-theme/actions/help-about-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57706,
+     "part": "foreground"
+    }
+   ]
+  },
+  "help-browser-symbolic": {
+   "source": "adwaita-icon-theme/legacy/help-browser-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57707,
+     "part": "foreground"
+    }
+   ]
+  },
+  "help-contents-symbolic": {
+   "source": "adwaita-icon-theme/legacy/help-contents-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57708,
+     "part": "foreground"
+    }
+   ]
+  },
+  "help-faq-symbolic": {
+   "source": "adwaita-icon-theme/legacy/help-faq-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57709,
+     "part": "foreground"
+    }
+   ]
+  },
+  "image-loading-symbolic": {
+   "source": "adwaita-icon-theme/status/image-loading-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57710,
+     "part": "foreground"
+    }
+   ]
+  },
+  "image-missing-symbolic": {
+   "source": "adwaita-icon-theme/status/image-missing-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57711,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "image-x-generic-symbolic": {
+   "source": "adwaita-icon-theme/mimetypes/image-x-generic-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57712,
+     "part": "foreground"
+    }
+   ]
+  },
+  "info-outline-symbolic": {
+   "source": "gtk/info-outline-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57713,
+     "part": "foreground"
+    }
+   ]
+  },
+  "inode-directory-symbolic": {
+   "source": "adwaita-icon-theme/mimetypes/inode-directory-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57714,
+     "part": "foreground"
+    }
+   ]
+  },
+  "input-dialpad-symbolic": {
+   "source": "adwaita-icon-theme/devices/input-dialpad-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57715,
+     "part": "foreground"
+    }
+   ]
+  },
+  "input-gaming-symbolic": {
+   "source": "adwaita-icon-theme/devices/input-gaming-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57716,
+     "part": "foreground"
+    }
+   ]
+  },
+  "input-keyboard-symbolic": {
+   "source": "adwaita-icon-theme/devices/input-keyboard-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57717,
+     "part": "foreground"
+    }
+   ]
+  },
+  "input-mouse-symbolic": {
+   "source": "adwaita-icon-theme/devices/input-mouse-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57718,
+     "part": "foreground"
+    }
+   ]
+  },
+  "input-tablet-symbolic": {
+   "source": "adwaita-icon-theme/devices/input-tablet-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57719,
+     "part": "foreground"
+    }
+   ]
+  },
+  "input-touchpad-symbolic": {
+   "source": "adwaita-icon-theme/devices/input-touchpad-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57720,
+     "part": "foreground"
+    }
+   ]
+  },
+  "insert-image-symbolic": {
+   "source": "adwaita-icon-theme/actions/insert-image-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57721,
+     "part": "foreground"
+    }
+   ]
+  },
+  "insert-link-symbolic": {
+   "source": "adwaita-icon-theme/actions/insert-link-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57722,
+     "part": "foreground"
+    }
+   ]
+  },
+  "insert-object-symbolic": {
+   "source": "adwaita-icon-theme/actions/insert-object-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57723,
+     "part": "foreground"
+    }
+   ]
+  },
+  "insert-text-symbolic": {
+   "source": "adwaita-icon-theme/actions/insert-text-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57724,
+     "part": "foreground"
+    }
+   ]
+  },
+  "keyboard-brightness-symbolic": {
+   "source": "adwaita-icon-theme/status/keyboard-brightness-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57725,
+     "part": "foreground"
+    }
+   ]
+  },
+  "list-add-symbolic": {
+   "source": "adwaita-icon-theme/actions/list-add-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57726,
+     "part": "foreground"
+    }
+   ]
+  },
+  "list-drag-handle-symbolic": {
+   "source": "adwaita-icon-theme/ui/list-drag-handle-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57727,
+     "part": "foreground"
+    }
+   ]
+  },
+  "list-remove-all-symbolic": {
+   "source": "adwaita-icon-theme/actions/list-remove-all-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57728,
+     "part": "foreground"
+    }
+   ]
+  },
+  "list-remove-symbolic": {
+   "source": "adwaita-icon-theme/actions/list-remove-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57729,
+     "part": "foreground"
+    }
+   ]
+  },
+  "location-services-active-symbolic": {
+   "source": "adwaita-icon-theme/status/location-services-active-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57730,
+     "part": "foreground"
+    }
+   ]
+  },
+  "location-services-disabled-symbolic": {
+   "source": "adwaita-icon-theme/status/location-services-disabled-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57731,
+     "part": "foreground"
+    }
+   ]
+  },
+  "mail-attachment-symbolic": {
+   "source": "adwaita-icon-theme/status/mail-attachment-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57732,
+     "part": "foreground"
+    }
+   ]
+  },
+  "mail-forward-symbolic": {
+   "source": "adwaita-icon-theme/actions/mail-forward-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57733,
+     "part": "foreground"
+    }
+   ]
+  },
+  "mail-forward-symbolic-rtl": {
+   "source": "adwaita-icon-theme/actions/mail-forward-symbolic-rtl.svg",
+   "layers": [
+    {
+     "cp": 57734,
+     "part": "foreground"
+    }
+   ]
+  },
+  "mail-mark-important-symbolic": {
+   "source": "adwaita-icon-theme/actions/mail-mark-important-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57735,
+     "part": "foreground"
+    },
+    {
+     "cp": 57736,
+     "part": "warning"
+    }
+   ]
+  },
+  "mail-mark-junk-symbolic": {
+   "source": "adwaita-icon-theme/actions/mail-mark-junk-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57737,
+     "part": "foreground"
+    }
+   ]
+  },
+  "mail-mark-notjunk-symbolic": {
+   "source": "adwaita-icon-theme/actions/mail-mark-notjunk-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57738,
+     "part": "foreground"
+    }
+   ]
+  },
+  "mail-message-new-symbolic": {
+   "source": "adwaita-icon-theme/actions/mail-message-new-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57739,
+     "part": "foreground"
+    }
+   ]
+  },
+  "mail-read-symbolic": {
+   "source": "adwaita-icon-theme/status/mail-read-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57740,
+     "part": "foreground",
+     "opacity": 0.502
+    }
+   ]
+  },
+  "mail-replied-rtl-symbolic": {
+   "source": "adwaita-icon-theme/status/mail-replied-rtl-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57741,
+     "part": "foreground"
+    },
+    {
+     "cp": 57742,
+     "part": "foreground",
+     "opacity": 0.502
+    }
+   ]
+  },
+  "mail-replied-symbolic": {
+   "source": "adwaita-icon-theme/status/mail-replied-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57743,
+     "part": "foreground"
+    },
+    {
+     "cp": 57744,
+     "part": "foreground",
+     "opacity": 0.502
+    }
+   ]
+  },
+  "mail-replied-symbolic-rtl": {
+   "source": "adwaita-icon-theme/status/mail-replied-symbolic-rtl.svg",
+   "layers": [
+    {
+     "cp": 57745,
+     "part": "foreground"
+    },
+    {
+     "cp": 57746,
+     "part": "foreground",
+     "opacity": 0.502
+    }
+   ]
+  },
+  "mail-reply-all-rtl-symbolic": {
+   "source": "adwaita-icon-theme/actions/mail-reply-all-rtl-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57747,
+     "part": "foreground"
+    }
+   ]
+  },
+  "mail-reply-all-symbolic": {
+   "source": "adwaita-icon-theme/actions/mail-reply-all-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57748,
+     "part": "foreground"
+    }
+   ]
+  },
+  "mail-reply-all-symbolic-rtl": {
+   "source": "adwaita-icon-theme/actions/mail-reply-all-symbolic-rtl.svg",
+   "layers": [
+    {
+     "cp": 57749,
+     "part": "foreground"
+    }
+   ]
+  },
+  "mail-reply-sender-symbolic": {
+   "source": "adwaita-icon-theme/actions/mail-reply-sender-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57750,
+     "part": "foreground"
+    }
+   ]
+  },
+  "mail-reply-sender-symbolic-rtl": {
+   "source": "adwaita-icon-theme/actions/mail-reply-sender-symbolic-rtl.svg",
+   "layers": [
+    {
+     "cp": 57751,
+     "part": "foreground"
+    }
+   ]
+  },
+  "mail-send-receive-symbolic": {
+   "source": "adwaita-icon-theme/actions/mail-send-receive-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57752,
+     "part": "foreground"
+    }
+   ]
+  },
+  "mail-send-symbolic": {
+   "source": "adwaita-icon-theme/actions/mail-send-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57753,
+     "part": "foreground"
+    }
+   ]
+  },
+  "mail-unread-symbolic": {
+   "source": "adwaita-icon-theme/status/mail-unread-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57754,
+     "part": "foreground"
+    }
+   ]
+  },
+  "mark-location-symbolic": {
+   "source": "adwaita-icon-theme/actions/mark-location-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57755,
+     "part": "foreground"
+    }
+   ]
+  },
+  "media-eject-symbolic": {
+   "source": "adwaita-icon-theme/actions/media-eject-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57756,
+     "part": "foreground"
+    }
+   ]
+  },
+  "media-flash-symbolic": {
+   "source": "adwaita-icon-theme/devices/media-flash-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57757,
+     "part": "foreground"
+    }
+   ]
+  },
+  "media-floppy-symbolic": {
+   "source": "adwaita-icon-theme/devices/media-floppy-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57758,
+     "part": "foreground"
+    }
+   ]
+  },
+  "media-optical-bd-symbolic": {
+   "source": "adwaita-icon-theme/devices/media-optical-bd-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57759,
+     "part": "foreground"
+    }
+   ]
+  },
+  "media-optical-cd-audio-symbolic": {
+   "source": "adwaita-icon-theme/devices/media-optical-cd-audio-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57760,
+     "part": "foreground"
+    }
+   ]
+  },
+  "media-optical-cd-symbolic": {
+   "source": "adwaita-icon-theme/devices/media-optical-cd-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57761,
+     "part": "foreground"
+    }
+   ]
+  },
+  "media-optical-dvd-symbolic": {
+   "source": "adwaita-icon-theme/devices/media-optical-dvd-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57762,
+     "part": "foreground"
+    }
+   ]
+  },
+  "media-optical-symbolic": {
+   "source": "adwaita-icon-theme/devices/media-optical-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57763,
+     "part": "foreground"
+    }
+   ]
+  },
+  "media-playback-pause-symbolic": {
+   "source": "adwaita-icon-theme/actions/media-playback-pause-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57764,
+     "part": "foreground"
+    }
+   ]
+  },
+  "media-playback-start-symbolic": {
+   "source": "adwaita-icon-theme/actions/media-playback-start-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57765,
+     "part": "foreground"
+    }
+   ]
+  },
+  "media-playback-stop-symbolic": {
+   "source": "adwaita-icon-theme/actions/media-playback-stop-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57766,
+     "part": "foreground"
+    }
+   ]
+  },
+  "media-playlist-consecutive-symbolic": {
+   "source": "adwaita-icon-theme/status/media-playlist-consecutive-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57767,
+     "part": "foreground"
+    }
+   ]
+  },
+  "media-playlist-repeat-song-symbolic": {
+   "source": "adwaita-icon-theme/status/media-playlist-repeat-song-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57768,
+     "part": "foreground"
+    }
+   ]
+  },
+  "media-playlist-repeat-symbolic": {
+   "source": "adwaita-icon-theme/status/media-playlist-repeat-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57769,
+     "part": "foreground"
+    }
+   ]
+  },
+  "media-playlist-shuffle-symbolic": {
+   "source": "adwaita-icon-theme/status/media-playlist-shuffle-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57770,
+     "part": "foreground"
+    }
+   ]
+  },
+  "media-record-symbolic": {
+   "source": "adwaita-icon-theme/actions/media-record-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57771,
+     "part": "foreground"
+    }
+   ]
+  },
+  "media-removable-symbolic": {
+   "source": "adwaita-icon-theme/devices/media-removable-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57772,
+     "part": "foreground"
+    }
+   ]
+  },
+  "media-seek-backward-symbolic": {
+   "source": "adwaita-icon-theme/actions/media-seek-backward-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57773,
+     "part": "foreground"
+    }
+   ]
+  },
+  "media-seek-backward-symbolic-rtl": {
+   "source": "adwaita-icon-theme/actions/media-seek-backward-symbolic-rtl.svg",
+   "layers": [
+    {
+     "cp": 57774,
+     "part": "foreground"
+    }
+   ]
+  },
+  "media-seek-forward-symbolic": {
+   "source": "adwaita-icon-theme/actions/media-seek-forward-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57775,
+     "part": "foreground"
+    }
+   ]
+  },
+  "media-seek-forward-symbolic-rtl": {
+   "source": "adwaita-icon-theme/actions/media-seek-forward-symbolic-rtl.svg",
+   "layers": [
+    {
+     "cp": 57776,
+     "part": "foreground"
+    }
+   ]
+  },
+  "media-skip-backward-symbolic": {
+   "source": "adwaita-icon-theme/actions/media-skip-backward-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57777,
+     "part": "foreground"
+    }
+   ]
+  },
+  "media-skip-backward-symbolic-rtl": {
+   "source": "adwaita-icon-theme/actions/media-skip-backward-symbolic-rtl.svg",
+   "layers": [
+    {
+     "cp": 57778,
+     "part": "foreground"
+    }
+   ]
+  },
+  "media-skip-forward-symbolic": {
+   "source": "adwaita-icon-theme/actions/media-skip-forward-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57779,
+     "part": "foreground"
+    }
+   ]
+  },
+  "media-skip-forward-symbolic-rtl": {
+   "source": "adwaita-icon-theme/actions/media-skip-forward-symbolic-rtl.svg",
+   "layers": [
+    {
+     "cp": 57780,
+     "part": "foreground"
+    }
+   ]
+  },
+  "media-tape-symbolic": {
+   "source": "adwaita-icon-theme/devices/media-tape-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57781,
+     "part": "foreground"
+    }
+   ]
+  },
+  "media-view-subtitles-symbolic": {
+   "source": "adwaita-icon-theme/actions/media-view-subtitles-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57782,
+     "part": "foreground"
+    }
+   ]
+  },
+  "media-zip-symbolic": {
+   "source": "adwaita-icon-theme/devices/media-zip-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57783,
+     "part": "foreground"
+    }
+   ]
+  },
+  "microphone-disabled-symbolic": {
+   "source": "adwaita-icon-theme/status/microphone-disabled-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57784,
+     "part": "foreground"
+    }
+   ]
+  },
+  "microphone-hardware-disabled-symbolic": {
+   "source": "adwaita-icon-theme/status/microphone-hardware-disabled-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57785,
+     "part": "foreground"
+    },
+    {
+     "cp": 57786,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "microphone-sensitivity-high-symbolic": {
+   "source": "adwaita-icon-theme/status/microphone-sensitivity-high-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57787,
+     "part": "foreground"
+    }
+   ]
+  },
+  "microphone-sensitivity-low-symbolic": {
+   "source": "adwaita-icon-theme/status/microphone-sensitivity-low-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57788,
+     "part": "foreground"
+    },
+    {
+     "cp": 57789,
+     "part": "foreground",
+     "opacity": 0.671
+    }
+   ]
+  },
+  "microphone-sensitivity-medium-symbolic": {
+   "source": "adwaita-icon-theme/status/microphone-sensitivity-medium-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57790,
+     "part": "foreground"
+    },
+    {
+     "cp": 57791,
+     "part": "foreground",
+     "opacity": 0.671
+    }
+   ]
+  },
+  "microphone-sensitivity-muted-symbolic": {
+   "source": "adwaita-icon-theme/status/microphone-sensitivity-muted-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57792,
+     "part": "foreground"
+    },
+    {
+     "cp": 57793,
+     "part": "foreground",
+     "opacity": 0.671
+    }
+   ]
+  },
+  "modem-symbolic": {
+   "source": "adwaita-icon-theme/devices/modem-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57794,
+     "part": "foreground"
+    }
+   ]
+  },
+  "mouse-primary-click-symbolic": {
+   "source": "gtk/mouse-primary-click-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57795,
+     "part": "foreground"
+    },
+    {
+     "cp": 57796,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "mouse-secondary-click-symbolic": {
+   "source": "gtk/mouse-secondary-click-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57797,
+     "part": "foreground"
+    },
+    {
+     "cp": 57798,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "multimedia-player-apple-ipod-touch-symbolic": {
+   "source": "adwaita-icon-theme/devices/multimedia-player-apple-ipod-touch-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57799,
+     "part": "foreground"
+    }
+   ]
+  },
+  "multimedia-player-symbolic": {
+   "source": "adwaita-icon-theme/devices/multimedia-player-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57800,
+     "part": "foreground"
+    }
+   ]
+  },
+  "multimedia-volume-control-symbolic": {
+   "source": "adwaita-icon-theme/legacy/multimedia-volume-control-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57801,
+     "part": "foreground"
+    }
+   ]
+  },
+  "network-cellular-2g-symbolic": {
+   "source": "adwaita-icon-theme/status/network-cellular-2g-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57802,
+     "part": "foreground"
+    }
+   ]
+  },
+  "network-cellular-3g-symbolic": {
+   "source": "adwaita-icon-theme/status/network-cellular-3g-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57803,
+     "part": "foreground"
+    }
+   ]
+  },
+  "network-cellular-4g-symbolic": {
+   "source": "adwaita-icon-theme/status/network-cellular-4g-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57804,
+     "part": "foreground"
+    }
+   ]
+  },
+  "network-cellular-5g-symbolic": {
+   "source": "adwaita-icon-theme/status/network-cellular-5g-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57805,
+     "part": "foreground"
+    }
+   ]
+  },
+  "network-cellular-acquiring-rtl-symbolic": {
+   "source": "adwaita-icon-theme/status/network-cellular-acquiring-rtl-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57806,
+     "part": "foreground"
+    },
+    {
+     "cp": 57807,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "network-cellular-acquiring-symbolic": {
+   "source": "adwaita-icon-theme/status/network-cellular-acquiring-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57808,
+     "part": "foreground"
+    },
+    {
+     "cp": 57809,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "network-cellular-acquiring-symbolic-rtl": {
+   "source": "adwaita-icon-theme/status/network-cellular-acquiring-symbolic-rtl.svg",
+   "layers": [
+    {
+     "cp": 57810,
+     "part": "foreground"
+    },
+    {
+     "cp": 57811,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "network-cellular-connected-symbolic": {
+   "source": "adwaita-icon-theme/status/network-cellular-connected-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57812,
+     "part": "foreground"
+    }
+   ]
+  },
+  "network-cellular-disabled-rtl-symbolic": {
+   "source": "adwaita-icon-theme/status/network-cellular-disabled-rtl-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57813,
+     "part": "foreground"
+    }
+   ]
+  },
+  "network-cellular-disabled-symbolic": {
+   "source": "adwaita-icon-theme/status/network-cellular-disabled-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57814,
+     "part": "foreground"
+    }
+   ]
+  },
+  "network-cellular-disabled-symbolic-rtl": {
+   "source": "adwaita-icon-theme/status/network-cellular-disabled-symbolic-rtl.svg",
+   "layers": [
+    {
+     "cp": 57815,
+     "part": "foreground"
+    }
+   ]
+  },
+  "network-cellular-edge-symbolic": {
+   "source": "adwaita-icon-theme/status/network-cellular-edge-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57816,
+     "part": "foreground"
+    }
+   ]
+  },
+  "network-cellular-gprs-symbolic": {
+   "source": "adwaita-icon-theme/status/network-cellular-gprs-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57817,
+     "part": "foreground"
+    }
+   ]
+  },
+  "network-cellular-hardware-disabled-rtl-symbolic": {
+   "source": "adwaita-icon-theme/status/network-cellular-hardware-disabled-rtl-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57818,
+     "part": "foreground"
+    },
+    {
+     "cp": 57819,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "network-cellular-hardware-disabled-symbolic": {
+   "source": "adwaita-icon-theme/status/network-cellular-hardware-disabled-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57820,
+     "part": "foreground"
+    },
+    {
+     "cp": 57821,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "network-cellular-hardware-disabled-symbolic-rtl": {
+   "source": "adwaita-icon-theme/status/network-cellular-hardware-disabled-symbolic-rtl.svg",
+   "layers": [
+    {
+     "cp": 57822,
+     "part": "foreground"
+    },
+    {
+     "cp": 57823,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "network-cellular-hspa-symbolic": {
+   "source": "adwaita-icon-theme/status/network-cellular-hspa-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57824,
+     "part": "foreground"
+    }
+   ]
+  },
+  "network-cellular-no-route-rtl-symbolic": {
+   "source": "adwaita-icon-theme/status/network-cellular-no-route-rtl-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57825,
+     "part": "foreground"
+    },
+    {
+     "cp": 57826,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "network-cellular-no-route-symbolic": {
+   "source": "adwaita-icon-theme/status/network-cellular-no-route-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57827,
+     "part": "foreground"
+    },
+    {
+     "cp": 57828,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "network-cellular-no-route-symbolic-rtl": {
+   "source": "adwaita-icon-theme/status/network-cellular-no-route-symbolic-rtl.svg",
+   "layers": [
+    {
+     "cp": 57829,
+     "part": "foreground"
+    },
+    {
+     "cp": 57830,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "network-cellular-offline-rtl-symbolic": {
+   "source": "adwaita-icon-theme/status/network-cellular-offline-rtl-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57831,
+     "part": "foreground"
+    },
+    {
+     "cp": 57832,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "network-cellular-offline-symbolic": {
+   "source": "adwaita-icon-theme/status/network-cellular-offline-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57833,
+     "part": "foreground"
+    },
+    {
+     "cp": 57834,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "network-cellular-offline-symbolic-rtl": {
+   "source": "adwaita-icon-theme/status/network-cellular-offline-symbolic-rtl.svg",
+   "layers": [
+    {
+     "cp": 57835,
+     "part": "foreground"
+    },
+    {
+     "cp": 57836,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "network-cellular-signal-excellent-rtl-symbolic": {
+   "source": "adwaita-icon-theme/status/network-cellular-signal-excellent-rtl-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57837,
+     "part": "foreground"
+    }
+   ]
+  },
+  "network-cellular-signal-excellent-symbolic": {
+   "source": "adwaita-icon-theme/status/network-cellular-signal-excellent-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57838,
+     "part": "foreground"
+    }
+   ]
+  },
+  "network-cellular-signal-excellent-symbolic-rtl": {
+   "source": "adwaita-icon-theme/status/network-cellular-signal-excellent-symbolic-rtl.svg",
+   "layers": [
+    {
+     "cp": 57839,
+     "part": "foreground"
+    }
+   ]
+  },
+  "network-cellular-signal-good-rtl-symbolic": {
+   "source": "adwaita-icon-theme/status/network-cellular-signal-good-rtl-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57840,
+     "part": "foreground"
+    },
+    {
+     "cp": 57841,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "network-cellular-signal-good-symbolic": {
+   "source": "adwaita-icon-theme/status/network-cellular-signal-good-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57842,
+     "part": "foreground"
+    },
+    {
+     "cp": 57843,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "network-cellular-signal-good-symbolic-rtl": {
+   "source": "adwaita-icon-theme/status/network-cellular-signal-good-symbolic-rtl.svg",
+   "layers": [
+    {
+     "cp": 57844,
+     "part": "foreground"
+    },
+    {
+     "cp": 57845,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "network-cellular-signal-none-rtl-symbolic": {
+   "source": "adwaita-icon-theme/status/network-cellular-signal-none-rtl-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57846,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "network-cellular-signal-none-symbolic": {
+   "source": "adwaita-icon-theme/status/network-cellular-signal-none-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57847,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "network-cellular-signal-none-symbolic-rtl": {
+   "source": "adwaita-icon-theme/status/network-cellular-signal-none-symbolic-rtl.svg",
+   "layers": [
+    {
+     "cp": 57848,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "network-cellular-signal-ok-rtl-symbolic": {
+   "source": "adwaita-icon-theme/status/network-cellular-signal-ok-rtl-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57849,
+     "part": "foreground"
+    },
+    {
+     "cp": 57850,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "network-cellular-signal-ok-symbolic": {
+   "source": "adwaita-icon-theme/status/network-cellular-signal-ok-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57851,
+     "part": "foreground"
+    },
+    {
+     "cp": 57852,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "network-cellular-signal-ok-symbolic-rtl": {
+   "source": "adwaita-icon-theme/status/network-cellular-signal-ok-symbolic-rtl.svg",
+   "layers": [
+    {
+     "cp": 57853,
+     "part": "foreground"
+    },
+    {
+     "cp": 57854,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "network-cellular-signal-weak-rtl-symbolic": {
+   "source": "adwaita-icon-theme/status/network-cellular-signal-weak-rtl-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57855,
+     "part": "foreground"
+    },
+    {
+     "cp": 57856,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "network-cellular-signal-weak-symbolic": {
+   "source": "adwaita-icon-theme/status/network-cellular-signal-weak-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57857,
+     "part": "foreground"
+    },
+    {
+     "cp": 57858,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "network-cellular-signal-weak-symbolic-rtl": {
+   "source": "adwaita-icon-theme/status/network-cellular-signal-weak-symbolic-rtl.svg",
+   "layers": [
+    {
+     "cp": 57859,
+     "part": "foreground"
+    },
+    {
+     "cp": 57860,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "network-cellular-symbolic": {
+   "source": "adwaita-icon-theme/devices/network-cellular-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57861,
+     "part": "foreground"
+    }
+   ]
+  },
+  "network-error-symbolic": {
+   "source": "adwaita-icon-theme/status/network-error-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57862,
+     "part": "foreground",
+     "opacity": 0.35
+    },
+    {
+     "cp": 57863,
+     "part": "error"
+    }
+   ]
+  },
+  "network-idle-symbolic": {
+   "source": "adwaita-icon-theme/status/network-idle-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57864,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "network-no-route-symbolic": {
+   "source": "adwaita-icon-theme/status/network-no-route-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57865,
+     "part": "foreground"
+    },
+    {
+     "cp": 57866,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "network-offline-symbolic": {
+   "source": "adwaita-icon-theme/status/network-offline-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57867,
+     "part": "foreground"
+    },
+    {
+     "cp": 57868,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "network-receive-symbolic": {
+   "source": "adwaita-icon-theme/status/network-receive-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57869,
+     "part": "foreground"
+    },
+    {
+     "cp": 57870,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "network-receive-symbolic-rtl": {
+   "source": "adwaita-icon-theme/status/network-receive-symbolic-rtl.svg",
+   "layers": [
+    {
+     "cp": 57871,
+     "part": "foreground"
+    },
+    {
+     "cp": 57872,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "network-server-symbolic": {
+   "source": "adwaita-icon-theme/places/network-server-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57873,
+     "part": "foreground"
+    }
+   ]
+  },
+  "network-transmit-receive-symbolic": {
+   "source": "adwaita-icon-theme/status/network-transmit-receive-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57874,
+     "part": "foreground"
+    }
+   ]
+  },
+  "network-transmit-symbolic": {
+   "source": "adwaita-icon-theme/status/network-transmit-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57875,
+     "part": "foreground"
+    },
+    {
+     "cp": 57876,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "network-transmit-symbolic-rtl": {
+   "source": "adwaita-icon-theme/status/network-transmit-symbolic-rtl.svg",
+   "layers": [
+    {
+     "cp": 57877,
+     "part": "foreground"
+    },
+    {
+     "cp": 57878,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "network-vpn-acquiring-symbolic": {
+   "source": "adwaita-icon-theme/status/network-vpn-acquiring-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57879,
+     "part": "foreground"
+    },
+    {
+     "cp": 57880,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "network-vpn-disabled-symbolic": {
+   "source": "adwaita-icon-theme/status/network-vpn-disabled-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57881,
+     "part": "foreground"
+    }
+   ]
+  },
+  "network-vpn-disconnected-symbolic": {
+   "source": "adwaita-icon-theme/status/network-vpn-disconnected-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57882,
+     "part": "foreground"
+    }
+   ]
+  },
+  "network-vpn-no-route-symbolic": {
+   "source": "adwaita-icon-theme/status/network-vpn-no-route-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57883,
+     "part": "foreground"
+    },
+    {
+     "cp": 57884,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "network-vpn-symbolic": {
+   "source": "adwaita-icon-theme/status/network-vpn-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57885,
+     "part": "foreground"
+    }
+   ]
+  },
+  "network-wired-acquiring-symbolic": {
+   "source": "adwaita-icon-theme/status/network-wired-acquiring-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57886,
+     "part": "foreground"
+    },
+    {
+     "cp": 57887,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "network-wired-disconnected-symbolic": {
+   "source": "adwaita-icon-theme/status/network-wired-disconnected-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57888,
+     "part": "foreground"
+    },
+    {
+     "cp": 57889,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "network-wired-no-route-symbolic": {
+   "source": "adwaita-icon-theme/status/network-wired-no-route-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57890,
+     "part": "foreground"
+    },
+    {
+     "cp": 57891,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "network-wired-symbolic": {
+   "source": "adwaita-icon-theme/devices/network-wired-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57892,
+     "part": "foreground"
+    }
+   ]
+  },
+  "network-wireless-acquiring-symbolic": {
+   "source": "adwaita-icon-theme/status/network-wireless-acquiring-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57893,
+     "part": "foreground"
+    },
+    {
+     "cp": 57894,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "network-wireless-connected-symbolic": {
+   "source": "adwaita-icon-theme/status/network-wireless-connected-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57895,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "network-wireless-disabled-symbolic": {
+   "source": "adwaita-icon-theme/status/network-wireless-disabled-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57896,
+     "part": "foreground"
+    }
+   ]
+  },
+  "network-wireless-encrypted-symbolic": {
+   "source": "adwaita-icon-theme/status/network-wireless-encrypted-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57897,
+     "part": "foreground"
+    }
+   ]
+  },
+  "network-wireless-hardware-disabled-symbolic": {
+   "source": "adwaita-icon-theme/status/network-wireless-hardware-disabled-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57898,
+     "part": "foreground"
+    },
+    {
+     "cp": 57899,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "network-wireless-hotspot-symbolic": {
+   "source": "adwaita-icon-theme/status/network-wireless-hotspot-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57900,
+     "part": "foreground"
+    }
+   ]
+  },
+  "network-wireless-no-route-symbolic": {
+   "source": "adwaita-icon-theme/status/network-wireless-no-route-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57901,
+     "part": "foreground"
+    },
+    {
+     "cp": 57902,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "network-wireless-offline-symbolic": {
+   "source": "adwaita-icon-theme/status/network-wireless-offline-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57903,
+     "part": "foreground"
+    },
+    {
+     "cp": 57904,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "network-wireless-signal-excellent-symbolic": {
+   "source": "adwaita-icon-theme/status/network-wireless-signal-excellent-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57905,
+     "part": "foreground"
+    }
+   ]
+  },
+  "network-wireless-signal-good-symbolic": {
+   "source": "adwaita-icon-theme/status/network-wireless-signal-good-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57906,
+     "part": "foreground"
+    }
+   ]
+  },
+  "network-wireless-signal-none-symbolic": {
+   "source": "adwaita-icon-theme/status/network-wireless-signal-none-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57907,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "network-wireless-signal-ok-symbolic": {
+   "source": "adwaita-icon-theme/status/network-wireless-signal-ok-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57908,
+     "part": "foreground"
+    },
+    {
+     "cp": 57909,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "network-wireless-signal-weak-symbolic": {
+   "source": "adwaita-icon-theme/status/network-wireless-signal-weak-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57910,
+     "part": "foreground"
+    },
+    {
+     "cp": 57911,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "network-wireless-symbolic": {
+   "source": "adwaita-icon-theme/devices/network-wireless-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57912,
+     "part": "foreground"
+    }
+   ]
+  },
+  "network-workgroup-symbolic": {
+   "source": "adwaita-icon-theme/places/network-workgroup-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57913,
+     "part": "foreground"
+    }
+   ]
+  },
+  "night-light-disabled-symbolic": {
+   "source": "adwaita-icon-theme/status/night-light-disabled-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57914,
+     "part": "foreground"
+    }
+   ]
+  },
+  "night-light-symbolic": {
+   "source": "adwaita-icon-theme/status/night-light-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57915,
+     "part": "foreground"
+    }
+   ]
+  },
+  "non-starred-symbolic": {
+   "source": "adwaita-icon-theme/status/non-starred-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57916,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "notifications-disabled-symbolic": {
+   "source": "adwaita-icon-theme/status/notifications-disabled-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57917,
+     "part": "foreground"
+    }
+   ]
+  },
+  "object-flip-horizontal-symbolic": {
+   "source": "adwaita-icon-theme/actions/object-flip-horizontal-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57918,
+     "part": "foreground"
+    }
+   ]
+  },
+  "object-flip-vertical-symbolic": {
+   "source": "adwaita-icon-theme/actions/object-flip-vertical-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57919,
+     "part": "foreground"
+    }
+   ]
+  },
+  "object-rotate-left-symbolic": {
+   "source": "adwaita-icon-theme/actions/object-rotate-left-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57920,
+     "part": "foreground"
+    }
+   ]
+  },
+  "object-rotate-right-symbolic": {
+   "source": "adwaita-icon-theme/actions/object-rotate-right-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57921,
+     "part": "foreground"
+    }
+   ]
+  },
+  "object-select-symbolic": {
+   "source": "adwaita-icon-theme/actions/object-select-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57922,
+     "part": "foreground"
+    }
+   ]
+  },
+  "open-menu-symbolic": {
+   "source": "adwaita-icon-theme/actions/open-menu-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57923,
+     "part": "foreground"
+    }
+   ]
+  },
+  "orientation-landscape-inverse-symbolic": {
+   "source": "adwaita-icon-theme/status/orientation-landscape-inverse-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57924,
+     "part": "foreground"
+    }
+   ]
+  },
+  "orientation-landscape-symbolic": {
+   "source": "adwaita-icon-theme/status/orientation-landscape-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57925,
+     "part": "foreground"
+    }
+   ]
+  },
+  "orientation-portrait-inverse-symbolic": {
+   "source": "gtk/orientation-portrait-inverse-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57926,
+     "part": "foreground"
+    }
+   ]
+  },
+  "orientation-portrait-left-symbolic": {
+   "source": "adwaita-icon-theme/status/orientation-portrait-left-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57927,
+     "part": "foreground"
+    }
+   ]
+  },
+  "orientation-portrait-left-symbolic-rtl": {
+   "source": "adwaita-icon-theme/status/orientation-portrait-left-symbolic-rtl.svg",
+   "layers": [
+    {
+     "cp": 57928,
+     "part": "foreground"
+    }
+   ]
+  },
+  "orientation-portrait-right-symbolic": {
+   "source": "adwaita-icon-theme/status/orientation-portrait-right-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57929,
+     "part": "foreground"
+    }
+   ]
+  },
+  "orientation-portrait-right-symbolic-rtl": {
+   "source": "adwaita-icon-theme/status/orientation-portrait-right-symbolic-rtl.svg",
+   "layers": [
+    {
+     "cp": 57930,
+     "part": "foreground"
+    }
+   ]
+  },
+  "orientation-portrait-symbolic": {
+   "source": "gtk/orientation-portrait-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57931,
+     "part": "foreground"
+    }
+   ]
+  },
+  "package-x-generic-symbolic": {
+   "source": "adwaita-icon-theme/mimetypes/package-x-generic-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57932,
+     "part": "foreground"
+    }
+   ]
+  },
+  "pan-down-symbolic": {
+   "source": "adwaita-icon-theme/ui/pan-down-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57933,
+     "part": "foreground"
+    }
+   ]
+  },
+  "pan-end-symbolic": {
+   "source": "adwaita-icon-theme/ui/pan-end-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57934,
+     "part": "foreground"
+    }
+   ]
+  },
+  "pan-end-symbolic-rtl": {
+   "source": "adwaita-icon-theme/ui/pan-end-symbolic-rtl.svg",
+   "layers": [
+    {
+     "cp": 57935,
+     "part": "foreground"
+    }
+   ]
+  },
+  "pan-start-symbolic": {
+   "source": "adwaita-icon-theme/ui/pan-start-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57936,
+     "part": "foreground"
+    }
+   ]
+  },
+  "pan-start-symbolic-rtl": {
+   "source": "adwaita-icon-theme/ui/pan-start-symbolic-rtl.svg",
+   "layers": [
+    {
+     "cp": 57937,
+     "part": "foreground"
+    }
+   ]
+  },
+  "pan-up-symbolic": {
+   "source": "adwaita-icon-theme/ui/pan-up-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57938,
+     "part": "foreground"
+    }
+   ]
+  },
+  "pda-symbolic": {
+   "source": "adwaita-icon-theme/devices/pda-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57939,
+     "part": "foreground"
+    }
+   ]
+  },
+  "phone-apple-iphone-symbolic": {
+   "source": "adwaita-icon-theme/devices/phone-apple-iphone-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57940,
+     "part": "foreground"
+    }
+   ]
+  },
+  "phone-old-symbolic": {
+   "source": "adwaita-icon-theme/devices/phone-old-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57941,
+     "part": "foreground"
+    }
+   ]
+  },
+  "phone-symbolic": {
+   "source": "adwaita-icon-theme/devices/phone-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57942,
+     "part": "foreground"
+    },
+    {
+     "cp": 57943,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "power-profile-balanced-symbolic": {
+   "source": "adwaita-icon-theme/status/power-profile-balanced-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57944,
+     "part": "foreground"
+    }
+   ]
+  },
+  "power-profile-performance-symbolic": {
+   "source": "adwaita-icon-theme/status/power-profile-performance-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57945,
+     "part": "foreground"
+    }
+   ]
+  },
+  "power-profile-power-saver-symbolic": {
+   "source": "adwaita-icon-theme/status/power-profile-power-saver-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57946,
+     "part": "foreground"
+    }
+   ]
+  },
+  "preferences-color-symbolic": {
+   "source": "adwaita-icon-theme/legacy/preferences-color-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57947,
+     "part": "foreground"
+    },
+    {
+     "cp": 57948,
+     "part": "foreground",
+     "opacity": 0.5
+    }
+   ]
+  },
+  "preferences-desktop-accessibility-symbolic": {
+   "source": "adwaita-icon-theme/legacy/preferences-desktop-accessibility-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57949,
+     "part": "foreground"
+    }
+   ]
+  },
+  "preferences-desktop-appearance-symbolic": {
+   "source": "adwaita-icon-theme/legacy/preferences-desktop-appearance-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57950,
+     "part": "foreground"
+    }
+   ]
+  },
+  "preferences-desktop-apps-symbolic": {
+   "source": "adwaita-icon-theme/legacy/preferences-desktop-apps-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57951,
+     "part": "foreground"
+    }
+   ]
+  },
+  "preferences-desktop-display-symbolic": {
+   "source": "adwaita-icon-theme/legacy/preferences-desktop-display-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57952,
+     "part": "foreground"
+    }
+   ]
+  },
+  "preferences-desktop-font-symbolic": {
+   "source": "adwaita-icon-theme/legacy/preferences-desktop-font-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57953,
+     "part": "foreground"
+    }
+   ]
+  },
+  "preferences-desktop-keyboard-shortcuts-symbolic": {
+   "source": "adwaita-icon-theme/legacy/preferences-desktop-keyboard-shortcuts-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57954,
+     "part": "foreground"
+    }
+   ]
+  },
+  "preferences-desktop-keyboard-symbolic": {
+   "source": "adwaita-icon-theme/legacy/preferences-desktop-keyboard-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57955,
+     "part": "foreground"
+    }
+   ]
+  },
+  "preferences-desktop-locale-symbolic": {
+   "source": "adwaita-icon-theme/legacy/preferences-desktop-locale-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57956,
+     "part": "foreground"
+    }
+   ]
+  },
+  "preferences-desktop-multitasking-symbolic": {
+   "source": "adwaita-icon-theme/legacy/preferences-desktop-multitasking-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57957,
+     "part": "foreground"
+    }
+   ]
+  },
+  "preferences-desktop-remote-desktop-symbolic": {
+   "source": "adwaita-icon-theme/legacy/preferences-desktop-remote-desktop-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57958,
+     "part": "foreground"
+    }
+   ]
+  },
+  "preferences-desktop-screensaver-symbolic": {
+   "source": "adwaita-icon-theme/legacy/preferences-desktop-screensaver-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57959,
+     "part": "foreground"
+    }
+   ]
+  },
+  "preferences-desktop-wallpaper-symbolic": {
+   "source": "adwaita-icon-theme/legacy/preferences-desktop-wallpaper-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57960,
+     "part": "foreground"
+    }
+   ]
+  },
+  "preferences-other-symbolic": {
+   "source": "adwaita-icon-theme/categories/preferences-other-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57961,
+     "part": "foreground"
+    }
+   ]
+  },
+  "preferences-system-details-symbolic": {
+   "source": "adwaita-icon-theme/legacy/preferences-system-details-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57962,
+     "part": "foreground"
+    }
+   ]
+  },
+  "preferences-system-devices-symbolic": {
+   "source": "adwaita-icon-theme/legacy/preferences-system-devices-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57963,
+     "part": "foreground"
+    }
+   ]
+  },
+  "preferences-system-network-proxy-symbolic": {
+   "source": "adwaita-icon-theme/legacy/preferences-system-network-proxy-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57964,
+     "part": "foreground"
+    }
+   ]
+  },
+  "preferences-system-network-symbolic": {
+   "source": "adwaita-icon-theme/legacy/preferences-system-network-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57965,
+     "part": "foreground"
+    }
+   ]
+  },
+  "preferences-system-notifications-symbolic": {
+   "source": "adwaita-icon-theme/legacy/preferences-system-notifications-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57966,
+     "part": "foreground"
+    }
+   ]
+  },
+  "preferences-system-parental-controls-symbolic": {
+   "source": "adwaita-icon-theme/legacy/preferences-system-parental-controls-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57967,
+     "part": "foreground"
+    }
+   ]
+  },
+  "preferences-system-privacy-symbolic": {
+   "source": "adwaita-icon-theme/legacy/preferences-system-privacy-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57968,
+     "part": "foreground"
+    }
+   ]
+  },
+  "preferences-system-search-symbolic": {
+   "source": "adwaita-icon-theme/legacy/preferences-system-search-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57969,
+     "part": "foreground"
+    }
+   ]
+  },
+  "preferences-system-sharing-symbolic": {
+   "source": "adwaita-icon-theme/legacy/preferences-system-sharing-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57970,
+     "part": "foreground"
+    }
+   ]
+  },
+  "preferences-system-symbolic": {
+   "source": "adwaita-icon-theme/categories/preferences-system-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57971,
+     "part": "foreground"
+    }
+   ]
+  },
+  "preferences-system-time-symbolic": {
+   "source": "adwaita-icon-theme/legacy/preferences-system-time-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57972,
+     "part": "foreground"
+    }
+   ]
+  },
+  "printer-error-symbolic": {
+   "source": "adwaita-icon-theme/status/printer-error-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57973,
+     "part": "foreground"
+    },
+    {
+     "cp": 57974,
+     "part": "error"
+    }
+   ]
+  },
+  "printer-network-symbolic": {
+   "source": "adwaita-icon-theme/devices/printer-network-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57975,
+     "part": "foreground"
+    }
+   ]
+  },
+  "printer-printing-symbolic": {
+   "source": "adwaita-icon-theme/status/printer-printing-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57976,
+     "part": "foreground"
+    }
+   ]
+  },
+  "printer-symbolic": {
+   "source": "adwaita-icon-theme/devices/printer-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57977,
+     "part": "foreground"
+    }
+   ]
+  },
+  "printer-warning-symbolic": {
+   "source": "adwaita-icon-theme/status/printer-warning-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57978,
+     "part": "foreground"
+    },
+    {
+     "cp": 57979,
+     "part": "warning"
+    }
+   ]
+  },
+  "process-stop-symbolic": {
+   "source": "adwaita-icon-theme/actions/process-stop-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57980,
+     "part": "foreground"
+    }
+   ]
+  },
+  "process-working-symbolic": {
+   "source": "gtk/process-working-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57981,
+     "part": "foreground"
+    },
+    {
+     "cp": 57982,
+     "part": "foreground",
+     "opacity": 0.2
+    }
+   ]
+  },
+  "radio-checked-symbolic": {
+   "source": "adwaita-icon-theme/ui/radio-checked-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57983,
+     "part": "foreground"
+    }
+   ]
+  },
+  "radio-mixed-symbolic": {
+   "source": "adwaita-icon-theme/ui/radio-mixed-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57984,
+     "part": "foreground"
+    }
+   ]
+  },
+  "radio-symbolic": {
+   "source": "adwaita-icon-theme/ui/radio-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57985,
+     "part": "foreground"
+    }
+   ]
+  },
+  "rotation-allowed-symbolic": {
+   "source": "adwaita-icon-theme/status/rotation-allowed-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57986,
+     "part": "foreground"
+    }
+   ]
+  },
+  "rotation-locked-symbolic": {
+   "source": "adwaita-icon-theme/status/rotation-locked-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57987,
+     "part": "foreground"
+    },
+    {
+     "cp": 57988,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "sand-watch": {
+   "source": "gtk/sand-watch.svg",
+   "layers": [
+    {
+     "cp": 57989,
+     "part": "foreground"
+    }
+   ]
+  },
+  "scanner-symbolic": {
+   "source": "adwaita-icon-theme/devices/scanner-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57990,
+     "part": "foreground"
+    },
+    {
+     "cp": 57991,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "screen-shared-symbolic": {
+   "source": "adwaita-icon-theme/status/screen-shared-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57992,
+     "part": "foreground"
+    },
+    {
+     "cp": 57993,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "security-high-symbolic": {
+   "source": "adwaita-icon-theme/status/security-high-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57994,
+     "part": "foreground"
+    }
+   ]
+  },
+  "security-low-symbolic": {
+   "source": "adwaita-icon-theme/status/security-low-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57995,
+     "part": "foreground"
+    }
+   ]
+  },
+  "security-medium-rtl-symbolic": {
+   "source": "adwaita-icon-theme/status/security-medium-rtl-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57996,
+     "part": "foreground"
+    }
+   ]
+  },
+  "security-medium-symbolic": {
+   "source": "adwaita-icon-theme/status/security-medium-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57997,
+     "part": "foreground"
+    }
+   ]
+  },
+  "security-medium-symbolic-rtl": {
+   "source": "adwaita-icon-theme/status/security-medium-symbolic-rtl.svg",
+   "layers": [
+    {
+     "cp": 57998,
+     "part": "foreground"
+    }
+   ]
+  },
+  "selection-end-symbolic": {
+   "source": "adwaita-icon-theme/ui/selection-end-symbolic.svg",
+   "layers": [
+    {
+     "cp": 57999,
+     "part": "foreground"
+    }
+   ]
+  },
+  "selection-end-symbolic-rtl": {
+   "source": "adwaita-icon-theme/ui/selection-end-symbolic-rtl.svg",
+   "layers": [
+    {
+     "cp": 58000,
+     "part": "foreground"
+    }
+   ]
+  },
+  "selection-mode-symbolic": {
+   "source": "adwaita-icon-theme/actions/selection-mode-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58001,
+     "part": "foreground"
+    }
+   ]
+  },
+  "selection-start-symbolic": {
+   "source": "adwaita-icon-theme/ui/selection-start-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58002,
+     "part": "foreground"
+    }
+   ]
+  },
+  "selection-start-symbolic-rtl": {
+   "source": "adwaita-icon-theme/ui/selection-start-symbolic-rtl.svg",
+   "layers": [
+    {
+     "cp": 58003,
+     "part": "foreground"
+    }
+   ]
+  },
+  "semi-starred-rtl-symbolic": {
+   "source": "adwaita-icon-theme/status/semi-starred-rtl-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58004,
+     "part": "foreground"
+    },
+    {
+     "cp": 58005,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "semi-starred-symbolic": {
+   "source": "adwaita-icon-theme/status/semi-starred-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58006,
+     "part": "foreground"
+    },
+    {
+     "cp": 58007,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "semi-starred-symbolic-rtl": {
+   "source": "adwaita-icon-theme/status/semi-starred-symbolic-rtl.svg",
+   "layers": [
+    {
+     "cp": 58008,
+     "part": "foreground"
+    },
+    {
+     "cp": 58009,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "send-to-symbolic": {
+   "source": "adwaita-icon-theme/actions/send-to-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58010,
+     "part": "foreground"
+    }
+   ]
+  },
+  "sidebar-show-right-symbolic": {
+   "source": "adwaita-icon-theme/actions/sidebar-show-right-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58011,
+     "part": "foreground"
+    },
+    {
+     "cp": 58012,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "sidebar-show-right-symbolic-rtl": {
+   "source": "adwaita-icon-theme/actions/sidebar-show-right-symbolic-rtl.svg",
+   "layers": [
+    {
+     "cp": 58013,
+     "part": "foreground"
+    },
+    {
+     "cp": 58014,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "sidebar-show-symbolic": {
+   "source": "adwaita-icon-theme/actions/sidebar-show-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58015,
+     "part": "foreground"
+    },
+    {
+     "cp": 58016,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "sidebar-show-symbolic-rtl": {
+   "source": "adwaita-icon-theme/actions/sidebar-show-symbolic-rtl.svg",
+   "layers": [
+    {
+     "cp": 58017,
+     "part": "foreground"
+    },
+    {
+     "cp": 58018,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "software-update-available-symbolic": {
+   "source": "adwaita-icon-theme/status/software-update-available-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58019,
+     "part": "foreground"
+    }
+   ]
+  },
+  "software-update-urgent-symbolic": {
+   "source": "adwaita-icon-theme/status/software-update-urgent-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58020,
+     "part": "warning"
+    }
+   ]
+  },
+  "star-new-symbolic": {
+   "source": "adwaita-icon-theme/actions/star-new-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58021,
+     "part": "foreground"
+    }
+   ]
+  },
+  "starred-symbolic": {
+   "source": "adwaita-icon-theme/status/starred-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58022,
+     "part": "foreground"
+    }
+   ]
+  },
+  "start-here-symbolic": {
+   "source": "adwaita-icon-theme/places/start-here-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58023,
+     "part": "foreground"
+    }
+   ]
+  },
+  "switch-off-symbolic": {
+   "source": "gtk/switch-off-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58024,
+     "part": "foreground"
+    }
+   ]
+  },
+  "switch-on-symbolic": {
+   "source": "gtk/switch-on-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58025,
+     "part": "foreground"
+    }
+   ]
+  },
+  "system-file-manager-symbolic": {
+   "source": "adwaita-icon-theme/legacy/system-file-manager-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58026,
+     "part": "foreground"
+    }
+   ]
+  },
+  "system-help-symbolic": {
+   "source": "adwaita-icon-theme/categories/system-help-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58027,
+     "part": "foreground"
+    }
+   ]
+  },
+  "system-lock-screen-symbolic": {
+   "source": "adwaita-icon-theme/status/system-lock-screen-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58028,
+     "part": "foreground"
+    }
+   ]
+  },
+  "system-log-out-rtl-symbolic": {
+   "source": "adwaita-icon-theme/actions/system-log-out-rtl-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58029,
+     "part": "foreground"
+    }
+   ]
+  },
+  "system-log-out-symbolic": {
+   "source": "adwaita-icon-theme/actions/system-log-out-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58030,
+     "part": "foreground"
+    }
+   ]
+  },
+  "system-log-out-symbolic-rtl": {
+   "source": "adwaita-icon-theme/actions/system-log-out-symbolic-rtl.svg",
+   "layers": [
+    {
+     "cp": 58031,
+     "part": "foreground"
+    }
+   ]
+  },
+  "system-reboot-symbolic": {
+   "source": "adwaita-icon-theme/actions/system-reboot-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58032,
+     "part": "foreground"
+    }
+   ]
+  },
+  "system-run-symbolic": {
+   "source": "adwaita-icon-theme/actions/system-run-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58033,
+     "part": "foreground"
+    }
+   ]
+  },
+  "system-search-symbolic": {
+   "source": "adwaita-icon-theme/actions/system-search-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58034,
+     "part": "foreground"
+    }
+   ]
+  },
+  "system-shutdown-symbolic": {
+   "source": "adwaita-icon-theme/actions/system-shutdown-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58035,
+     "part": "foreground"
+    }
+   ]
+  },
+  "system-software-install-symbolic": {
+   "source": "adwaita-icon-theme/legacy/system-software-install-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58036,
+     "part": "foreground"
+    }
+   ]
+  },
+  "system-switch-user-rtl-symbolic": {
+   "source": "adwaita-icon-theme/actions/system-switch-user-rtl-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58037,
+     "part": "foreground"
+    }
+   ]
+  },
+  "system-switch-user-symbolic": {
+   "source": "adwaita-icon-theme/actions/system-switch-user-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58038,
+     "part": "foreground"
+    }
+   ]
+  },
+  "system-switch-user-symbolic-rtl": {
+   "source": "adwaita-icon-theme/actions/system-switch-user-symbolic-rtl.svg",
+   "layers": [
+    {
+     "cp": 58039,
+     "part": "foreground"
+    }
+   ]
+  },
+  "system-users-symbolic": {
+   "source": "adwaita-icon-theme/legacy/system-users-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58040,
+     "part": "foreground"
+    }
+   ]
+  },
+  "tab-new-symbolic": {
+   "source": "adwaita-icon-theme/actions/tab-new-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58041,
+     "part": "foreground"
+    }
+   ]
+  },
+  "tablet-symbolic": {
+   "source": "adwaita-icon-theme/devices/tablet-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58042,
+     "part": "foreground"
+    }
+   ]
+  },
+  "task-due-symbolic": {
+   "source": "adwaita-icon-theme/status/task-due-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58043,
+     "part": "foreground"
+    },
+    {
+     "cp": 58044,
+     "part": "warning"
+    }
+   ]
+  },
+  "task-past-due-symbolic": {
+   "source": "adwaita-icon-theme/status/task-past-due-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58045,
+     "part": "error"
+    },
+    {
+     "cp": 58046,
+     "part": "foreground",
+     "opacity": 0.35
+    }
+   ]
+  },
+  "text-editor-symbolic": {
+   "source": "adwaita-icon-theme/legacy/text-editor-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58047,
+     "part": "foreground"
+    }
+   ]
+  },
+  "text-x-generic-symbolic": {
+   "source": "adwaita-icon-theme/mimetypes/text-x-generic-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58048,
+     "part": "foreground"
+    }
+   ]
+  },
+  "thunderbolt-acquiring-symbolic": {
+   "source": "adwaita-icon-theme/status/thunderbolt-acquiring-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58049,
+     "part": "foreground"
+    },
+    {
+     "cp": 58050,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "thunderbolt-symbolic": {
+   "source": "adwaita-icon-theme/devices/thunderbolt-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58051,
+     "part": "foreground"
+    }
+   ]
+  },
+  "tools-check-spelling-symbolic": {
+   "source": "adwaita-icon-theme/actions/tools-check-spelling-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58052,
+     "part": "foreground"
+    }
+   ]
+  },
+  "touch-disabled-symbolic": {
+   "source": "adwaita-icon-theme/status/touch-disabled-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58053,
+     "part": "foreground"
+    }
+   ]
+  },
+  "touchpad-disabled-symbolic": {
+   "source": "adwaita-icon-theme/status/touchpad-disabled-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58054,
+     "part": "foreground"
+    }
+   ]
+  },
+  "tv-symbolic": {
+   "source": "adwaita-icon-theme/devices/tv-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58055,
+     "part": "foreground"
+    }
+   ]
+  },
+  "uninterruptible-power-supply-symbolic": {
+   "source": "adwaita-icon-theme/devices/uninterruptible-power-supply-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58056,
+     "part": "foreground"
+    }
+   ]
+  },
+  "user-available-symbolic": {
+   "source": "adwaita-icon-theme/status/user-available-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58057,
+     "part": "foreground"
+    }
+   ]
+  },
+  "user-away-symbolic": {
+   "source": "adwaita-icon-theme/status/user-away-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58058,
+     "part": "foreground"
+    }
+   ]
+  },
+  "user-bookmarks-symbolic": {
+   "source": "adwaita-icon-theme/places/user-bookmarks-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58059,
+     "part": "foreground"
+    }
+   ]
+  },
+  "user-busy-symbolic": {
+   "source": "adwaita-icon-theme/status/user-busy-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58060,
+     "part": "foreground"
+    }
+   ]
+  },
+  "user-desktop-symbolic": {
+   "source": "adwaita-icon-theme/places/user-desktop-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58061,
+     "part": "foreground"
+    }
+   ]
+  },
+  "user-home-symbolic": {
+   "source": "adwaita-icon-theme/places/user-home-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58062,
+     "part": "foreground"
+    }
+   ]
+  },
+  "user-idle-symbolic": {
+   "source": "adwaita-icon-theme/status/user-idle-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58063,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "user-info-symbolic": {
+   "source": "adwaita-icon-theme/legacy/user-info-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58064,
+     "part": "foreground"
+    }
+   ]
+  },
+  "user-invisible-symbolic": {
+   "source": "adwaita-icon-theme/status/user-invisible-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58065,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "user-not-tracked-symbolic": {
+   "source": "adwaita-icon-theme/status/user-not-tracked-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58066,
+     "part": "foreground"
+    }
+   ]
+  },
+  "user-offline-symbolic": {
+   "source": "adwaita-icon-theme/status/user-offline-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58067,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "user-status-pending-symbolic": {
+   "source": "adwaita-icon-theme/status/user-status-pending-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58068,
+     "part": "foreground"
+    },
+    {
+     "cp": 58069,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "user-trash-full-symbolic": {
+   "source": "adwaita-icon-theme/status/user-trash-full-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58070,
+     "part": "foreground"
+    }
+   ]
+  },
+  "user-trash-symbolic": {
+   "source": "adwaita-icon-theme/places/user-trash-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58071,
+     "part": "foreground"
+    }
+   ]
+  },
+  "utilities-terminal-symbolic": {
+   "source": "adwaita-icon-theme/legacy/utilities-terminal-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58072,
+     "part": "foreground"
+    }
+   ]
+  },
+  "value-decrease-symbolic": {
+   "source": "adwaita-icon-theme/actions/value-decrease-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58073,
+     "part": "foreground"
+    }
+   ]
+  },
+  "value-increase-symbolic": {
+   "source": "adwaita-icon-theme/actions/value-increase-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58074,
+     "part": "foreground"
+    }
+   ]
+  },
+  "video-display-symbolic": {
+   "source": "adwaita-icon-theme/devices/video-display-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58075,
+     "part": "foreground"
+    }
+   ]
+  },
+  "video-joined-displays-symbolic": {
+   "source": "adwaita-icon-theme/devices/video-joined-displays-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58076,
+     "part": "foreground"
+    }
+   ]
+  },
+  "video-single-display-symbolic": {
+   "source": "adwaita-icon-theme/devices/video-single-display-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58077,
+     "part": "foreground"
+    }
+   ]
+  },
+  "video-x-generic-symbolic": {
+   "source": "adwaita-icon-theme/mimetypes/video-x-generic-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58078,
+     "part": "foreground"
+    }
+   ]
+  },
+  "view-app-grid-symbolic": {
+   "source": "adwaita-icon-theme/actions/view-app-grid-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58079,
+     "part": "foreground"
+    }
+   ]
+  },
+  "view-conceal-symbolic": {
+   "source": "adwaita-icon-theme/actions/view-conceal-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58080,
+     "part": "foreground"
+    }
+   ]
+  },
+  "view-continuous-symbolic": {
+   "source": "adwaita-icon-theme/actions/view-continuous-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58081,
+     "part": "foreground"
+    },
+    {
+     "cp": 58082,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "view-dual-symbolic": {
+   "source": "adwaita-icon-theme/actions/view-dual-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58083,
+     "part": "foreground"
+    },
+    {
+     "cp": 58084,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "view-fullscreen-symbolic": {
+   "source": "adwaita-icon-theme/actions/view-fullscreen-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58085,
+     "part": "foreground"
+    }
+   ]
+  },
+  "view-grid-symbolic": {
+   "source": "adwaita-icon-theme/actions/view-grid-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58086,
+     "part": "foreground"
+    }
+   ]
+  },
+  "view-list-bullet-rtl-symbolic": {
+   "source": "adwaita-icon-theme/actions/view-list-bullet-rtl-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58087,
+     "part": "foreground"
+    }
+   ]
+  },
+  "view-list-bullet-symbolic": {
+   "source": "adwaita-icon-theme/actions/view-list-bullet-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58088,
+     "part": "foreground"
+    }
+   ]
+  },
+  "view-list-bullet-symbolic-rtl": {
+   "source": "adwaita-icon-theme/actions/view-list-bullet-symbolic-rtl.svg",
+   "layers": [
+    {
+     "cp": 58089,
+     "part": "foreground"
+    }
+   ]
+  },
+  "view-list-ordered-rtl-symbolic": {
+   "source": "adwaita-icon-theme/actions/view-list-ordered-rtl-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58090,
+     "part": "foreground"
+    }
+   ]
+  },
+  "view-list-ordered-symbolic": {
+   "source": "adwaita-icon-theme/actions/view-list-ordered-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58091,
+     "part": "foreground"
+    }
+   ]
+  },
+  "view-list-ordered-symbolic-rtl": {
+   "source": "adwaita-icon-theme/actions/view-list-ordered-symbolic-rtl.svg",
+   "layers": [
+    {
+     "cp": 58092,
+     "part": "foreground"
+    }
+   ]
+  },
+  "view-list-rtl-symbolic": {
+   "source": "adwaita-icon-theme/actions/view-list-rtl-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58093,
+     "part": "foreground"
+    }
+   ]
+  },
+  "view-list-symbolic": {
+   "source": "adwaita-icon-theme/actions/view-list-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58094,
+     "part": "foreground"
+    }
+   ]
+  },
+  "view-list-symbolic-rtl": {
+   "source": "adwaita-icon-theme/actions/view-list-symbolic-rtl.svg",
+   "layers": [
+    {
+     "cp": 58095,
+     "part": "foreground"
+    }
+   ]
+  },
+  "view-mirror-symbolic": {
+   "source": "adwaita-icon-theme/actions/view-mirror-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58096,
+     "part": "foreground"
+    },
+    {
+     "cp": 58097,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "view-more-horizontal-symbolic": {
+   "source": "adwaita-icon-theme/actions/view-more-horizontal-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58098,
+     "part": "foreground"
+    }
+   ]
+  },
+  "view-more-symbolic": {
+   "source": "adwaita-icon-theme/actions/view-more-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58099,
+     "part": "foreground"
+    }
+   ]
+  },
+  "view-paged-rtl-symbolic": {
+   "source": "adwaita-icon-theme/actions/view-paged-rtl-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58100,
+     "part": "foreground"
+    },
+    {
+     "cp": 58101,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "view-paged-symbolic": {
+   "source": "adwaita-icon-theme/actions/view-paged-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58102,
+     "part": "foreground"
+    },
+    {
+     "cp": 58103,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "view-paged-symbolic-rtl": {
+   "source": "adwaita-icon-theme/actions/view-paged-symbolic-rtl.svg",
+   "layers": [
+    {
+     "cp": 58104,
+     "part": "foreground"
+    },
+    {
+     "cp": 58105,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "view-pin-symbolic": {
+   "source": "adwaita-icon-theme/actions/view-pin-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58106,
+     "part": "foreground"
+    }
+   ]
+  },
+  "view-refresh-symbolic": {
+   "source": "adwaita-icon-theme/actions/view-refresh-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58107,
+     "part": "foreground"
+    }
+   ]
+  },
+  "view-restore-symbolic": {
+   "source": "adwaita-icon-theme/actions/view-restore-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58108,
+     "part": "foreground"
+    }
+   ]
+  },
+  "view-reveal-symbolic": {
+   "source": "adwaita-icon-theme/actions/view-reveal-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58109,
+     "part": "foreground"
+    }
+   ]
+  },
+  "view-sort-ascending-rtl-symbolic": {
+   "source": "adwaita-icon-theme/actions/view-sort-ascending-rtl-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58110,
+     "part": "foreground"
+    }
+   ]
+  },
+  "view-sort-ascending-symbolic": {
+   "source": "adwaita-icon-theme/actions/view-sort-ascending-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58111,
+     "part": "foreground"
+    }
+   ]
+  },
+  "view-sort-ascending-symbolic-rtl": {
+   "source": "adwaita-icon-theme/actions/view-sort-ascending-symbolic-rtl.svg",
+   "layers": [
+    {
+     "cp": 58112,
+     "part": "foreground"
+    }
+   ]
+  },
+  "view-sort-descending-rtl-symbolic": {
+   "source": "adwaita-icon-theme/actions/view-sort-descending-rtl-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58113,
+     "part": "foreground"
+    }
+   ]
+  },
+  "view-sort-descending-symbolic": {
+   "source": "adwaita-icon-theme/actions/view-sort-descending-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58114,
+     "part": "foreground"
+    }
+   ]
+  },
+  "view-sort-descending-symbolic-rtl": {
+   "source": "adwaita-icon-theme/actions/view-sort-descending-symbolic-rtl.svg",
+   "layers": [
+    {
+     "cp": 58115,
+     "part": "foreground"
+    }
+   ]
+  },
+  "view-wrapped-rtl-symbolic": {
+   "source": "adwaita-icon-theme/status/view-wrapped-rtl-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58116,
+     "part": "foreground"
+    }
+   ]
+  },
+  "view-wrapped-symbolic": {
+   "source": "adwaita-icon-theme/status/view-wrapped-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58117,
+     "part": "foreground"
+    }
+   ]
+  },
+  "view-wrapped-symbolic-rtl": {
+   "source": "adwaita-icon-theme/status/view-wrapped-symbolic-rtl.svg",
+   "layers": [
+    {
+     "cp": 58118,
+     "part": "foreground"
+    }
+   ]
+  },
+  "weather-clear-night-symbolic": {
+   "source": "adwaita-icon-theme/status/weather-clear-night-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58119,
+     "part": "foreground"
+    }
+   ]
+  },
+  "weather-clear-symbolic": {
+   "source": "adwaita-icon-theme/status/weather-clear-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58120,
+     "part": "foreground"
+    }
+   ]
+  },
+  "weather-few-clouds-night-symbolic": {
+   "source": "adwaita-icon-theme/status/weather-few-clouds-night-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58121,
+     "part": "foreground"
+    }
+   ]
+  },
+  "weather-few-clouds-symbolic": {
+   "source": "adwaita-icon-theme/status/weather-few-clouds-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58122,
+     "part": "foreground"
+    }
+   ]
+  },
+  "weather-fog-symbolic": {
+   "source": "adwaita-icon-theme/status/weather-fog-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58123,
+     "part": "foreground",
+     "opacity": 0.349
+    }
+   ]
+  },
+  "weather-overcast-symbolic": {
+   "source": "adwaita-icon-theme/status/weather-overcast-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58124,
+     "part": "foreground"
+    }
+   ]
+  },
+  "weather-severe-alert-symbolic": {
+   "source": "adwaita-icon-theme/status/weather-severe-alert-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58125,
+     "part": "foreground"
+    },
+    {
+     "cp": 58126,
+     "part": "warning"
+    }
+   ]
+  },
+  "weather-showers-scattered-symbolic": {
+   "source": "adwaita-icon-theme/status/weather-showers-scattered-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58127,
+     "part": "foreground"
+    }
+   ]
+  },
+  "weather-showers-symbolic": {
+   "source": "adwaita-icon-theme/status/weather-showers-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58128,
+     "part": "foreground"
+    }
+   ]
+  },
+  "weather-snow-symbolic": {
+   "source": "adwaita-icon-theme/status/weather-snow-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58129,
+     "part": "foreground"
+    }
+   ]
+  },
+  "weather-storm-symbolic": {
+   "source": "adwaita-icon-theme/status/weather-storm-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58130,
+     "part": "foreground"
+    }
+   ]
+  },
+  "weather-tornado-symbolic": {
+   "source": "adwaita-icon-theme/status/weather-tornado-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58131,
+     "part": "foreground"
+    }
+   ]
+  },
+  "weather-windy-symbolic": {
+   "source": "adwaita-icon-theme/status/weather-windy-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58132,
+     "part": "foreground"
+    }
+   ]
+  },
+  "web-browser-symbolic": {
+   "source": "adwaita-icon-theme/legacy/web-browser-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58133,
+     "part": "foreground"
+    },
+    {
+     "cp": 58134,
+     "part": "foreground",
+     "opacity": 0.3
+    }
+   ]
+  },
+  "window-close-symbolic": {
+   "source": "adwaita-icon-theme/ui/window-close-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58135,
+     "part": "foreground"
+    }
+   ]
+  },
+  "window-maximize-symbolic": {
+   "source": "adwaita-icon-theme/ui/window-maximize-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58136,
+     "part": "foreground"
+    }
+   ]
+  },
+  "window-minimize-symbolic": {
+   "source": "adwaita-icon-theme/ui/window-minimize-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58137,
+     "part": "foreground"
+    }
+   ]
+  },
+  "window-new-symbolic": {
+   "source": "adwaita-icon-theme/ui/window-new-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58138,
+     "part": "foreground"
+    }
+   ]
+  },
+  "window-restore-symbolic": {
+   "source": "adwaita-icon-theme/ui/window-restore-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58139,
+     "part": "foreground"
+    }
+   ]
+  },
+  "x-office-address-book-symbolic": {
+   "source": "adwaita-icon-theme/mimetypes/x-office-address-book-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58140,
+     "part": "foreground"
+    }
+   ]
+  },
+  "x-office-calendar-symbolic": {
+   "source": "adwaita-icon-theme/mimetypes/x-office-calendar-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58141,
+     "part": "foreground"
+    }
+   ]
+  },
+  "x-office-document-symbolic": {
+   "source": "adwaita-icon-theme/mimetypes/x-office-document-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58142,
+     "part": "foreground"
+    }
+   ]
+  },
+  "x-office-drawing-symbolic": {
+   "source": "adwaita-icon-theme/mimetypes/x-office-drawing-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58143,
+     "part": "foreground"
+    }
+   ]
+  },
+  "x-office-presentation-symbolic": {
+   "source": "adwaita-icon-theme/mimetypes/x-office-presentation-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58144,
+     "part": "foreground"
+    }
+   ]
+  },
+  "x-office-spreadsheet-symbolic": {
+   "source": "adwaita-icon-theme/mimetypes/x-office-spreadsheet-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58145,
+     "part": "foreground"
+    }
+   ]
+  },
+  "zoom-fit-best-symbolic": {
+   "source": "adwaita-icon-theme/actions/zoom-fit-best-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58146,
+     "part": "foreground"
+    }
+   ]
+  },
+  "zoom-in-symbolic": {
+   "source": "adwaita-icon-theme/actions/zoom-in-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58147,
+     "part": "foreground"
+    }
+   ]
+  },
+  "zoom-original-symbolic": {
+   "source": "adwaita-icon-theme/actions/zoom-original-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58148,
+     "part": "foreground"
+    }
+   ]
+  },
+  "zoom-out-symbolic": {
+   "source": "adwaita-icon-theme/actions/zoom-out-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58149,
+     "part": "foreground"
+    }
+   ]
+  }
+ }
+}

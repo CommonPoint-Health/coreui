@@ -32,6 +32,7 @@
 @use 'contrast';
 @use 'utilities';
 @use 'linked';
+@use 'icons';
 @use 'tokens/palette.generated' as palette;
 @use 'tokens/colors.generated' as colors;
 
@@ -46,6 +47,7 @@
     @include colors.color-tokens;
     @include contrast.contrast-tokens;
     @include typography.typography-tokens;
+    @include icons.icon-font-face;
     @include density.density-tokens;
     @include forced-colors.forced-colors-tokens;
   }
@@ -61,5 +63,6 @@
 
   @layer adw.utilities {
     @include utilities.utilities;
+    @include icons.icon-utilities;
   }
 }

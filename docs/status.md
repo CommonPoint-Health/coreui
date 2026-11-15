@@ -22,7 +22,9 @@ Planning notes for the widget in progress go under its line.
   - Breakpoints: libadwaita condition syntax → media queries (sp → em, so they follow text size); `*adwBreakpoint` with `else`.
   - Media queries go through CDK `BreakpointObserver` (SSR-safe: no match on the server).
   - The user-facing settings UI (scheme, density, font) needs M1 widgets (switch, toggle group); built then.
-- [ ] Icon font build + AdwIcon
+- [x] Icon font build + AdwIcon (`icon` entry point, harness, stories)
+  - 683 icons / 806 glyphs, GTK rendering rules, layered multi-colour + dimmed parts (decision 0004).
+  - Verified against the source SVGs on a contact sheet; forced-colors, dark, RTL checked in Chromium.
 - [x] Web font build: Adwaita Sans/Mono, OpenDyslexic (`tools/build-fonts.mjs` → `fonts/`, `_fonts.generated.scss`)
   - Null-transform WOFF2, byte-identical tables verified (decision 0003). Loads in Chromium; Firefox/Safari not yet tested.
 - [ ] GTK reference screenshot container

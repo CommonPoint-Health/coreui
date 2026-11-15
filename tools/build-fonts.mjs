@@ -258,7 +258,9 @@ export function compareTables(src, decoded) {
 
 function main() {
   mkdirSync(OUT, { recursive: true });
-  for (const f of readdirSync(OUT)) if (f.endsWith('.woff2')) rmSync(join(OUT, f));
+  // Remove only this script's outputs (the icon font lives here too).
+  const ours = new Set(SOURCES.map(([, rel]) => basename(rel).replace(/\.(ttf|otf)$/, '.woff2')));
+  for (const f of readdirSync(OUT)) if (ours.has(f)) rmSync(join(OUT, f));
 
   const faces = [];
   const missingNames = [];
