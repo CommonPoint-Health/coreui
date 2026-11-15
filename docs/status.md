@@ -27,7 +27,10 @@ Planning notes for the widget in progress go under its line.
   - Verified against the source SVGs on a contact sheet; forced-colors, dark, RTL checked in Chromium.
 - [x] Web font build: Adwaita Sans/Mono, OpenDyslexic (`tools/build-fonts.mjs` → `fonts/`, `_fonts.generated.scss`)
   - Null-transform WOFF2, byte-identical tables verified (decision 0003). Loads in Chromium; Firefox/Safari not yet tested.
-- [ ] GTK reference screenshot container
+- [ ] GTK reference screenshot container: files written (`containers/gtk-reference/`), **not yet built**
+  - Podman machine has 1.1 GB free; the build needs ~6 GB. Enlarge the VM disk, then run
+    `npm run gtk-reference:build` and `npm run gtk-reference:capture`, and commit `e2e/gtk-reference/screens/`.
+  - Widget factory gets libadwaita's stylesheet through an LD_PRELOAD shim calling `adw_init()`.
 
 ### M1 – Controls
 ### M2 – Lists and containers

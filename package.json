@@ -15,7 +15,9 @@
     "tokens": "node tools/extract-adw-tokens.mjs reference/libadwaita-main/src/stylesheet projects/adwaita-clinical/styles/tokens",
     "fonts": "node tools/build-fonts.mjs",
     "icons": "node tools/build-icon-font.mjs",
-    "test:tools": "node --test \"tools/*.test.mjs\""
+    "test:tools": "node --test \"tools/*.test.mjs\"",
+    "gtk-reference:build": "node containers/gtk-reference/capture.mjs build",
+    "gtk-reference:capture": "node containers/gtk-reference/capture.mjs capture"
   },
   "private": true,
   "packageManager": "npm@11.13.0",

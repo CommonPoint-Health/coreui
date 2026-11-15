@@ -1,0 +1,92 @@
+#!/usr/bin/env node
+// SPDX-License-Identifier: LGPL-3.0-or-later
+//
+// Builds the GTK reference image and screenshots, with Podman only.
+//
+//   node containers/gtk-reference/capture.mjs build     # image + GTK/libadwaita build (once)
+//   node containers/gtk-reference/capture.mjs capture   # screenshots → e2e/gtk-reference/screens/
+//
+// Each app × mode runs in its own container on GTK's Broadway backend; a
+// Playwright Chromium on the host opens the Broadway page and takes the
+// screenshot. Screens are named <app>-<mode>.png.
+import { execFileSync, spawnSync } from 'node:child_process';
+import { mkdirSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const root = resolve(here, '../..');
+const ref = join(root, 'reference');
+const IMAGE = 'localhost/adw-gtk-reference';
+const VOLUME = 'adw-gtk-reference-build';
+const PORT = 8085;
+const OUT = join(root, 'e2e/gtk-reference/screens');
+
+const APPS = ['widget-factory', 'adwaita-demo'];
+const MODES = ['light', 'dark', 'hc', 'hc-dark', 'accent-teal'];
+
+const mounts = [
+  '-v', `${join(ref, 'gtk-main')}:/src/gtk:ro`,
+  '-v', `${join(ref, 'libadwaita-main')}:/src/libadwaita:ro`,
+  '-v', `${join(ref, 'adwaita-fonts-main')}:/src/fonts:ro`,
+  '-v', `${join(ref, 'adwaita-icon-theme-master')}:/src/icons:ro`,
+];
+
+const podman = (args, opts = {}) => {
+  const r = spawnSync('podman', args, { stdio: 'inherit', ...opts });
+  if (r.status !== 0) throw new Error(`podman ${args.join(' ')} failed (${r.status})`);
+};
+
+async function waitForBroadway(page) {
+  for (let i = 0; i < 60; i++) {
+    try {
+      await page.goto(`http://127.0.0.1:${PORT}/`, { timeout: 2000 });
+      return;
+    } catch {
+      await new Promise((r) => setTimeout(r, 1000));
+    }
+  }
+  throw new Error('Broadway did not come up');
+}
+
+async function capture() {
+  mkdirSync(OUT, { recursive: true });
+  const browser = await chromium.launch();
+  try {
+    for (const app of APPS) {
+      for (const mode of MODES) {
+        const name = `adw-gtk-ref-${app}-${mode}`;
+        spawnSync('podman', ['rm', '-f', name], { stdio: 'ignore' });
+        podman(['run', '-d', '--rm', '--name', name, '-p', `127.0.0.1:${PORT}:${PORT}`,
+          '-v', `${VOLUME}:/build:ro`, ...mounts.slice(4), IMAGE, 'run.sh', app, mode]);
+        const page = await browser.newPage({ viewport: { width: 1400, height: 1000 }, deviceScaleFactor: 1 });
+        try {
+          await waitForBroadway(page);
+          await page.waitForTimeout(4000); // first frame, fonts, icons
+          await page.screenshot({ path: join(OUT, `${app}-${mode}.png`) });
+          console.log(`✓ ${app}-${mode}.png`);
+        } finally {
+          await page.close();
+          spawnSync('podman', ['rm', '-f', name], { stdio: 'ignore' });
+        }
+      }
+    }
+  } finally {
+    await browser.close();
+  }
+}
+
+const cmd = process.argv[2];
+if (cmd === 'build') {
+  podman(['build', '-t', IMAGE, '-f', join(here, 'Containerfile'), here]);
+  spawnSync('podman', ['volume', 'create', VOLUME], { stdio: 'ignore' });
+  podman(['run', '--rm', '-v', `${VOLUME}:/build`, ...mounts, IMAGE, 'build.sh']);
+  const digest = execFileSync('podman', ['image', 'inspect', '--format', '{{.Digest}}', IMAGE]).toString().trim();
+  console.log(`image ${IMAGE} ${digest}`);
+} else if (cmd === 'capture') {
+  await capture();
+} else {
+  console.error('usage: capture.mjs build|capture');
+  process.exit(2);
+}
