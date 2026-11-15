@@ -178,6 +178,20 @@ M0 is complete.
     (also aria-valuetext), `inverted`, `vertical`, `osd`. GTK's `pulse()` stepping is not ported: the
     indeterminate animation runs by itself.
   - Both: all modes checked by eye; compared with the widget factory.
+- [x] Spinner (`spinner` entry point)
+  - `adw-spinner`: SVG ring (15 %) + arc, stroke = size / 8, in currentColor; 16–64px (`size` /
+    `--ac-spinner-size`). The arc follows adw-spinner-paintable.c exactly: a 1.2s linear rotation plus the
+    arc ends from get_arc_start / get_arc_end over the 2.65π cycle (1.59s), sampled into 80 keyframes by
+    Sass. Reduced motion: libadwaita's resting frame (libadwaita itself keeps spinning; the inventory asks
+    for reduced motion to be respected). Busy `progressbar` named "Loading" (`label`), or `decorative`.
+- [x] Avatar (`avatar` entry point)
+  - `adw-avatar`: image (`src`, falls back on error) → initials (`showInitials`, GTK default off) → icon
+    (`iconName`, adw-avatar-default-symbolic). Colour = g_str_hash(text) % 14 + 1, checked against GLib's
+    own g_str_hash in the reference container; initials and "Avatar of %s" as adw-avatar.c; `.contrasted`
+    under 25px; initials fitted with update_font_size's formula, re-fitted on resize (fonts, user text
+    spacing). Palette in `styles/_avatar-colors.scss`. No text: decorative, gray (libadwaita: random colour).
+  - Both: all modes checked by eye, spinner animation frames checked with motion on; compared with the
+    libadwaita demo's Spinner and Avatar pages (new scenes, reached by scrolling the demo sidebar).
 - Split button, Dropdown: still in the M1 inventory but both open a popover; done after the M3 popover
   (ask the maintainer to move them in the inventory).
 
