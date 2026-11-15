@@ -23,7 +23,8 @@ npm run gtk-reference:capture -- adwaita-demo   # one app only
   draws the same icons the web library bundles. GTK animations and cursor
   blinking are off for stable captures.
 - Per-widget scenes (`SCENES` in `capture.mjs`): after an app's first screen,
-  a click on a fixed point opens a page (the libadwaita demo's sidebar), saved
+  a hover on a fixed point (for a tooltip), or an optional wheel scroll and a
+  click on a fixed point that opens a page (the libadwaita demo's sidebar), saved
   as `<app>-<scene>-<mode>.png`. Broadway draws on a canvas, so the clicks are
   coordinates; re-check them when `reference/` changes.
 - The widget factory is a plain GTK app. `adw-preload.c` (LD_PRELOAD) calls

@@ -25,13 +25,16 @@ const OUT = join(root, 'e2e/gtk-reference/screens');
 
 const APPS = ['widget-factory', 'adwaita-demo'];
 
-// Per-widget scenes: after the app's first screen, optionally scroll the wheel
+// Per-widget scenes: after the app's first screen, hover a point (for a
+// tooltip), or optionally scroll the wheel
 // at (x, y) by dy, click (x, y) in the Broadway page (the app is drawn on a
 // canvas, so there is no DOM to query) and capture <app>-<scene>-<mode>.png.
 // Scenes run in order in the same app, so a scroll stays for later scenes. Coordinates are for the pinned
 // reference build at 1400 × 1000; re-check them when reference/ changes.
 const SCENES = {
   'adwaita-demo': [
+    // Hover the main menu button until its tooltip ("Main Menu") shows.
+    { scene: 'tooltip', hover: [252, 48] },
     { scene: 'buttons', click: [99, 578] },
     { scene: 'toggles', click: [124, 534] },
     // The sidebar scrolled to the bottom (wheel at the sidebar), then the later pages.
@@ -86,14 +89,22 @@ async function capture(only) {
           await page.waitForTimeout(4000); // first frame, fonts, icons
           await page.screenshot({ path: join(OUT, `${app}-${mode}.png`) });
           console.log(`✓ ${app}-${mode}.png`);
-          for (const { scene, click, wheel } of SCENES[app] ?? []) {
+          for (const { scene, click, wheel, hover } of SCENES[app] ?? []) {
             if (wheel) {
               await page.mouse.move(wheel[0], wheel[1]);
               await page.mouse.wheel(0, wheel[2]);
               await page.waitForTimeout(1500);
             }
-            await page.mouse.click(click[0], click[1]);
-            await page.waitForTimeout(2000); // page switch (animations are off), icons
+            if (hover) {
+              // Approach from nearby so GTK sees the pointer enter, then wait past HOVER_TIMEOUT.
+              await page.mouse.move(hover[0] - 12, hover[1] - 8);
+              await page.waitForTimeout(300);
+              await page.mouse.move(hover[0], hover[1]);
+              await page.waitForTimeout(3000);
+            } else {
+              await page.mouse.click(click[0], click[1]);
+              await page.waitForTimeout(2000); // page switch (animations are off), icons
+            }
             await page.screenshot({ path: join(OUT, `${app}-${scene}-${mode}.png`) });
             console.log(`✓ ${app}-${scene}-${mode}.png`);
           }
