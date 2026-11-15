@@ -57,6 +57,10 @@ $sheet-shadow:
   0 0 5px 2px rgb(0 0 6 / 10%) !default;
 $sheet-outline-color: rgb(0 0 0 / 5%) !default;
 $sheet-outline-color-hc: rgb(0 0 0 / 80%) !default;
+// adw: widgets/_misc.scss  toast box-shadow (L41–42)
+$toast-shadow:
+  0 1px 3px 1px rgb(0 0 6 / 7%),
+  0 2px 6px 2px rgb(0 0 6 / 3%) !default;
 // adw: widgets/_toolbars.scss  banner --banner-color (L252)
 $banner-color: #7d7d83 !default;
 

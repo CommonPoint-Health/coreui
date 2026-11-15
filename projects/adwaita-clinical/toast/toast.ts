@@ -1,0 +1,376 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Behaviour modelled on libadwaita src/adw-toast.c, src/adw-toast-overlay.c and src/adw-toast-widget.c
+// (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
+import {
+  ApplicationRef,
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  EnvironmentInjector,
+  Injectable,
+  ViewEncapsulation,
+  afterNextRender,
+  createComponent,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
+import { DOCUMENT } from '@angular/common';
+import { LiveAnnouncer } from '@angular/cdk/a11y';
+import { Observable, Subject } from 'rxjs';
+import { AdwButton } from 'adwaita-clinical/button';
+import { AdwIcon } from 'adwaita-clinical/icon';
+
+/** AdwToastPriority: high toasts show at once, putting the current one back in the queue. */
+export type ToastPriority = 'normal' | 'high';
+
+export interface ToastOptions {
+  /** The text (AdwToast:title). */
+  title: string;
+  /** A button's label (AdwToast:button-label). */
+  buttonLabel?: string;
+  /** Seconds before it hides; 0 = until dismissed (AdwToast:timeout, default 5). */
+  timeout?: number;
+  priority?: ToastPriority;
+}
+
+// adw-toast-overlay.c
+const SHOW_DURATION = 300;
+const HIDE_DURATION = 300;
+const REPLACE_DURATION = 500;
+
+const CLOSE = $localize`:@@adw.toast.dismiss:Dismiss`;
+const appeared = (title: string, button: string | undefined) =>
+  title && button
+    ? $localize`:@@adw.toast.appeared-title-button:A toast appeared: ${title}:title:, has a button: ${button}:button:`
+    : title
+      ? $localize`:@@adw.toast.appeared-title:A toast appeared: ${title}:title:`
+      : button
+        ? $localize`:@@adw.toast.appeared-button:A toast appeared, has a button: ${button}:button:`
+        : $localize`:@@adw.toast.appeared:A toast appeared`;
+
+/**
+ * A toast (AdwToast): a short message with an optional button, shown at the
+ * bottom of a toast overlay. Create it with `AdwToastService.add()` or
+ * `new AdwToast({...})` and `overlay.add(toast)`.
+ */
+export class AdwToast {
+  readonly title = signal('');
+  readonly buttonLabel = signal<string | undefined>(undefined);
+  readonly timeout: number;
+  readonly priority: ToastPriority;
+  private readonly dismissedSubject = new Subject<void>();
+  private readonly clickedSubject = new Subject<void>();
+  /** Internal: the overlay showing or queueing it. */
+  ɵoverlay: AdwToastOverlay | null = null;
+
+  /** Emitted once it is dismissed: timeout, close button, Escape or `dismiss()` (AdwToast::dismissed). */
+  readonly dismissed: Observable<void> = this.dismissedSubject.asObservable();
+  /** Emitted when its button is clicked (AdwToast::button-clicked); the toast is dismissed too. */
+  readonly buttonClicked: Observable<void> = this.clickedSubject.asObservable();
+
+  constructor(options: ToastOptions) {
+    this.title.set(options.title);
+    this.buttonLabel.set(options.buttonLabel);
+    this.timeout = options.timeout ?? 5;
+    this.priority = options.priority ?? 'normal';
+  }
+
+  /** Hides it, or takes it out of the queue (adw_toast_dismiss). */
+  dismiss(): void {
+    this.ɵoverlay?.ɵdismissed(this);
+    this.ɵoverlay = null;
+    this.dismissedSubject.next();
+    this.dismissedSubject.complete();
+    this.clickedSubject.complete();
+  }
+
+  /** Internal. */
+  ɵclick(): void {
+    this.clickedSubject.next();
+    this.dismiss();
+  }
+}
+
+/** One toast on screen (AdwToastWidget). Internal. */
+@Component({
+  selector: 'adw-toast-widget',
+  imports: [AdwButton, AdwIcon],
+  encapsulation: ViewEncapsulation.None,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    class: 'adw-toast',
+    '[class.has-button]': '!!toast().buttonLabel()',
+    '[class.showing]': 'state() === "showing"',
+    '[class.replacing]': 'state() === "replacing"',
+    '[class.hiding]': 'state() === "hiding"',
+    '[attr.inert]': 'state() === "hiding" ? "" : null',
+    '(pointerenter)': 'inhibit("hover", true)',
+    '(pointerleave)': 'inhibit("hover", false)',
+    '(pointerdown)': 'inhibit("press", true)',
+    '(pointerup)': 'inhibit("press", false)',
+    '(focusin)': 'inhibit("focus", true)',
+    '(focusout)': 'inhibit("focus", false)',
+  },
+  template: `
+    <span class="heading title" [attr.title]="toast().title()">{{ toast().title() }}</span>
+    @if (toast().buttonLabel(); as label) {
+      <button adw-button (click)="onButton()">{{ label }}</button>
+    }
+    <button adw-button circular flat [attr.aria-label]="closeLabel" [attr.title]="closeLabel" (click)="toast().dismiss()">
+      <adw-icon name="window-close-symbolic" />
+    </button>
+  `,
+})
+export class AdwToastWidget {
+  readonly toast = input.required<AdwToast>();
+  readonly state = input<'showing' | 'replacing' | 'shown' | 'hiding'>('showing');
+  protected readonly closeLabel = CLOSE;
+  private readonly inhibitors = new Set<string>();
+  /** Whether hover, focus or a press holds the timeout (inhibit_hide / uninhibit_hide). */
+  readonly inhibitChange = output<boolean>();
+
+  protected onButton(): void {
+    this.toast().ɵclick();
+  }
+
+  protected inhibit(reason: string, on: boolean): void {
+    if (on) this.inhibitors.add(reason);
+    else this.inhibitors.delete(reason);
+    this.inhibitChange.emit(this.inhibitors.size > 0);
+  }
+}
+
+interface Shown {
+  toast: AdwToast;
+  state: 'showing' | 'replacing' | 'shown' | 'hiding';
+  key: number;
+}
+
+let nextKey = 0;
+
+/**
+ * Shows toasts over its content, at the bottom (AdwToastOverlay). Role group.
+ *
+ * ```html
+ * <adw-toast-overlay #toasts>…the page…</adw-toast-overlay>
+ * ```
+ *
+ * One toast at a time: others queue (high priority ones go first and put the
+ * shown one back in the queue). A toast hides after its timeout, which waits
+ * while it is hovered, focused or pressed and while the page is hidden.
+ * Escape inside the overlay dismisses the shown toast. Each toast is announced.
+ * Without an `adw-toast-overlay`, `AdwToastService` uses one at the bottom of the page.
+ */
+@Component({
+  selector: 'adw-toast-overlay',
+  exportAs: 'adwToastOverlay',
+  imports: [AdwToastWidget],
+  styleUrl: './toast.scss',
+  encapsulation: ViewEncapsulation.None,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    class: 'adw-toast-overlay',
+    role: 'group',
+    '(keydown.escape)': 'onEscape($event)',
+  },
+  template: `
+    <ng-content />
+    <div class="toasts">
+      @for (s of shown(); track s.key) {
+        <adw-toast-widget [toast]="s.toast" [state]="s.state" (inhibitChange)="onInhibit(s, $event)"
+                          (animationend)="onAnimationEnd(s, $event)" />
+      }
+    </div>
+  `,
+})
+export class AdwToastOverlay {
+  private readonly announcer = inject(LiveAnnouncer);
+  private readonly document = inject(DOCUMENT);
+  private readonly service = inject(AdwToastService);
+
+  protected readonly shown = signal<Shown[]>([]);
+  private queue: AdwToast[] = [];
+  private current: Shown | null = null;
+  private timer: ReturnType<typeof setTimeout> | undefined;
+  private remaining = 0;
+  private startedAt = 0;
+  private inhibited = false;
+
+  constructor() {
+    this.service.ɵregister(this);
+    const destroyRef = inject(DestroyRef);
+    destroyRef.onDestroy(() => {
+      this.service.ɵunregister(this);
+      clearTimeout(this.timer);
+    });
+    afterNextRender(() => {
+      // GTK stops the timeout while the window is not shown.
+      const onVisibility = () => this.updateTimer();
+      this.document.addEventListener('visibilitychange', onVisibility);
+      destroyRef.onDestroy(() => this.document.removeEventListener('visibilitychange', onVisibility));
+    });
+  }
+
+  /** Shows `toast`, or queues it (adw_toast_overlay_add_toast). Adding the shown toast again restarts its timeout. */
+  add(toast: AdwToast): void {
+    if (toast.ɵoverlay === this) {
+      if (this.current?.toast === toast) this.restartTimer();
+      else this.bump(toast);
+      return;
+    }
+    if (toast.ɵoverlay) throw new Error(`adw-toast-overlay: "${toast.title()}" was already added to another overlay.`);
+    toast.ɵoverlay = this;
+    if (!this.current) {
+      this.show(toast, false);
+    } else if (toast.priority === 'high') {
+      this.queue.unshift(this.current.toast);
+      this.hideCurrent();
+      this.show(toast, true);
+    } else {
+      this.queue.push(toast);
+    }
+  }
+
+  /** Dismisses the shown toast and empties the queue (adw_toast_overlay_dismiss_all). */
+  dismissAll(): void {
+    for (const t of this.queue.splice(0)) t.dismiss();
+    this.current?.toast.dismiss();
+  }
+
+  /** Internal: a toast was dismissed. */
+  ɵdismissed(toast: AdwToast): void {
+    this.queue = this.queue.filter((t) => t !== toast);
+    if (this.current?.toast !== toast) return;
+    this.hideCurrent();
+    const next = this.queue.shift();
+    if (next) this.show(next, true);
+  }
+
+  protected onEscape(event: Event): void {
+    if (!this.current) return;
+    event.stopPropagation();
+    this.current.toast.dismiss();
+  }
+
+  protected onAnimationEnd(s: Shown, event: AnimationEvent): void {
+    if (event.target !== event.currentTarget) return;
+    if (s.state === 'hiding') {
+      this.shown.update((list) => list.filter((x) => x !== s));
+    } else if (s.state === 'showing' || s.state === 'replacing') {
+      this.setState(s, 'shown');
+    }
+  }
+
+  private show(toast: AdwToast, replacing: boolean): void {
+    const s: Shown = { toast, state: replacing ? 'replacing' : 'showing', key: nextKey++ };
+    this.current = s;
+    this.shown.update((list) => [...list, s]);
+    this.inhibited = false;
+    this.restartTimer();
+    this.announcer.announce(appeared(toast.title(), toast.buttonLabel()), 'polite');
+    // Without motion no animation ends: settle at once.
+    if (this.reducedMotion()) queueMicrotask(() => this.setState(s, 'shown'));
+  }
+
+  private hideCurrent(): void {
+    const s = this.current;
+    this.current = null;
+    clearTimeout(this.timer);
+    if (!s) return;
+    if (this.reducedMotion()) this.shown.update((list) => list.filter((x) => x !== s));
+    else this.setState(s, 'hiding');
+  }
+
+  private bump(toast: AdwToast): void {
+    this.queue = this.queue.filter((t) => t !== toast);
+    if (toast.priority === 'high') this.queue.unshift(toast);
+    else {
+      // bump_sort_func: ahead of the normal ones, after the high ones.
+      const i = this.queue.findIndex((t) => t.priority !== 'high');
+      this.queue.splice(i < 0 ? this.queue.length : i, 0, toast);
+    }
+  }
+
+  private setState(s: Shown, state: Shown['state']): void {
+    s.state = state;
+    this.shown.update((list) => [...list]);
+  }
+
+  protected onInhibit(s: Shown, inhibited: boolean): void {
+    if (s !== this.current) return;
+    this.inhibited = inhibited;
+    this.updateTimer();
+  }
+
+  private restartTimer(): void {
+    this.remaining = (this.current?.toast.timeout ?? 0) * 1000;
+    this.updateTimer();
+  }
+
+  private updateTimer(): void {
+    if (this.timer !== undefined) {
+      clearTimeout(this.timer);
+      this.timer = undefined;
+      this.remaining -= performance.now() - this.startedAt;
+    }
+    const toast = this.current?.toast;
+    if (!toast || toast.timeout === 0 || this.inhibited || this.document.visibilityState === 'hidden') return;
+    this.startedAt = performance.now();
+    this.timer = setTimeout(() => toast.dismiss(), Math.max(0, this.remaining));
+  }
+
+  private reducedMotion(): boolean {
+    return !!this.document.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  }
+}
+
+/**
+ * Shows toasts (AdwToastOverlay.add_toast) in the most recently created
+ * `adw-toast-overlay`, or in one at the bottom of the page.
+ *
+ * ```ts
+ * const toast = inject(AdwToastService).add({ title: 'Order signed', buttonLabel: 'Undo' });
+ * toast.buttonClicked.subscribe(() => undo());
+ * ```
+ */
+@Injectable({ providedIn: 'root' })
+export class AdwToastService {
+  private readonly appRef = inject(ApplicationRef);
+  private readonly envInjector = inject(EnvironmentInjector);
+  private readonly document = inject(DOCUMENT);
+  private readonly overlays: AdwToastOverlay[] = [];
+  private pageOverlay: AdwToastOverlay | null = null;
+
+  /** Creates a toast and shows it. */
+  add(options: ToastOptions | AdwToast): AdwToast {
+    const toast = options instanceof AdwToast ? options : new AdwToast(options);
+    (this.overlays.at(-1) ?? this.ensurePageOverlay()).add(toast);
+    return toast;
+  }
+
+  /** Internal. */
+  ɵregister(overlay: AdwToastOverlay): void {
+    if (overlay !== this.pageOverlay) this.overlays.push(overlay);
+  }
+
+  /** Internal. */
+  ɵunregister(overlay: AdwToastOverlay): void {
+    const i = this.overlays.indexOf(overlay);
+    if (i >= 0) this.overlays.splice(i, 1);
+  }
+
+  private ensurePageOverlay(): AdwToastOverlay {
+    if (!this.pageOverlay) {
+      const host = this.document.createElement('div');
+      host.className = 'adw-toast-page';
+      this.document.body.append(host);
+      const ref = createComponent(AdwToastOverlay, { environmentInjector: this.envInjector, hostElement: host });
+      this.pageOverlay = ref.instance;
+      this.ɵunregister(ref.instance);
+      this.appRef.attachView(ref.hostView);
+    }
+    return this.pageOverlay;
+  }
+}

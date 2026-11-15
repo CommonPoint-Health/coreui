@@ -105,5 +105,45 @@
         <target>Fler alternativ</target>
       </segment>
     </unit>
+    <unit id="adw.toast.appeared">
+      <notes>
+        <note category="location">toast/toast.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>A toast appeared</source>
+      </segment>
+    </unit>
+    <unit id="adw.toast.appeared-button">
+      <notes>
+        <note category="location">toast/toast.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>A toast appeared, has a button: <ph id="0" equiv="button"/></source>
+      </segment>
+    </unit>
+    <unit id="adw.toast.appeared-title">
+      <notes>
+        <note category="location">toast/toast.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>A toast appeared: <ph id="0" equiv="title"/></source>
+      </segment>
+    </unit>
+    <unit id="adw.toast.appeared-title-button">
+      <notes>
+        <note category="location">toast/toast.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>A toast appeared: <ph id="0" equiv="title"/>, has a button: <ph id="1" equiv="button"/></source>
+      </segment>
+    </unit>
+    <unit id="adw.toast.dismiss">
+      <notes>
+        <note category="location">toast/toast.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Dismiss</source>
+      </segment>
+    </unit>
   </file>
 </xliff>

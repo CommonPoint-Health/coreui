@@ -606,7 +606,21 @@ Second pass (rest of M3): Dialog → Alert dialog → Toast → Shortcuts dialog
   canClose false without one). role alertdialog. Responses side by side, stacked vertically when they do not fit
   (adw-alert-dialog.c measures; here a container query on the response area), `.short` sizes at 360px max height.
   $alert_radius 18px, dialog colours. Result: the response id. -->
-- [ ] Toast (`toast` entry point)
+- [x] Toast (`toast` entry point)
+  - `AdwToastService.add({title, buttonLabel, timeout, priority})` → `AdwToast` (`dismiss()`, `dismissed`,
+    `buttonClicked`); `adw-toast-overlay` (role group) shows them at the bottom of its content, the latest one created
+    is used; without one, the service makes a page-wide overlay. Queue as adw-toast-overlay.c: one at a time, normal
+    toasts queue at the back, high priority ones show at once and put the shown one back at the front; re-adding the
+    shown toast restarts its timeout, a queued one is bumped.
+  - Timeout 5s (0 = until dismissed), paused while hovered, focused or pressed (inhibit_hide) and while the page is
+    hidden. Escape in the overlay dismisses. Announced with LiveAnnouncer (polite) using libadwaita's four strings;
+    close button "Dismiss" (`adw.toast.*`, no Terra match).
+  - Look: _misc.scss toast (pill, #505053, OSD-style standalone colours, shadow, high-contrast border); title `.heading`
+    on one line, ellipsized with the full text in `title`; toasts with a button at least 450px (NATURAL_WIDTH).
+    Motion: slide up by its height 300ms (500ms replacing), hide = scale 0.95 + fade 300ms, ADW_EASE; none with
+    reduced motion.
+  - `adw.core` now also emits the CDK's `.cdk-visually-hidden` (the LiveAnnouncer region showed as text otherwise).
+  - Not ported: custom title widgets and markup in titles; GTK's action names (use `buttonClicked`).
   <!-- Plan: _misc.scss toast, adw-toast.c, adw-toast-overlay.c. AdwToastService.add({title, buttonLabel, action,
   timeout (5s, 0 = until dismissed), priority normal | high, customTitle}) → AdwToast (dismiss(), dismissed,
   buttonClicked). `adw-toast-overlay` hosts them (bottom centre); app-wide host if none. Queue: one at a time, high

@@ -55,8 +55,10 @@
 
   @layer adw.base {
     @include utilities.base;
-    // Structural styles for CDK overlays (tooltips, later popovers and dialogs).
+    // Structural styles for CDK overlays (tooltips, popovers, dialogs) and the CDK's
+    // visually hidden live region (LiveAnnouncer: toasts, Caps Lock, spin buttons).
     @include cdk.overlay;
+    @include cdk.a11y-visually-hidden;
   }
 
   // Global rules for directives that have no template of their own.

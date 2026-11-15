@@ -115,5 +115,50 @@
         <target>More Options</target>
       </segment>
     </unit>
+    <unit id="adw.toast.appeared">
+      <notes>
+        <note category="location">toast/toast.ts</note>
+      </notes>
+      <segment state="final">
+        <source>A toast appeared</source>
+        <target>A toast appeared</target>
+      </segment>
+    </unit>
+    <unit id="adw.toast.appeared-button">
+      <notes>
+        <note category="location">toast/toast.ts</note>
+      </notes>
+      <segment state="final">
+        <source>A toast appeared, has a button: <ph id="0" equiv="button"/></source>
+        <target>A toast appeared, has a button: <ph id="0" equiv="button"/></target>
+      </segment>
+    </unit>
+    <unit id="adw.toast.appeared-title">
+      <notes>
+        <note category="location">toast/toast.ts</note>
+      </notes>
+      <segment state="final">
+        <source>A toast appeared: <ph id="0" equiv="title"/></source>
+        <target>A toast appeared: <ph id="0" equiv="title"/></target>
+      </segment>
+    </unit>
+    <unit id="adw.toast.appeared-title-button">
+      <notes>
+        <note category="location">toast/toast.ts</note>
+      </notes>
+      <segment state="final">
+        <source>A toast appeared: <ph id="0" equiv="title"/>, has a button: <ph id="1" equiv="button"/></source>
+        <target>A toast appeared: <ph id="0" equiv="title"/>, has a button: <ph id="1" equiv="button"/></target>
+      </segment>
+    </unit>
+    <unit id="adw.toast.dismiss">
+      <notes>
+        <note category="location">toast/toast.ts</note>
+      </notes>
+      <segment state="final">
+        <source>Dismiss</source>
+        <target>Dismiss</target>
+      </segment>
+    </unit>
   </file>
 </xliff>
