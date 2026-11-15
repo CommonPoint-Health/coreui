@@ -446,7 +446,7 @@ Scope (decision 0010): Combo row waits for the M3 popover, with Dropdown; Flow b
 
 M2 is complete. Combo row moved to M3 (decisions 0010, 0012).
 
-Deferred from M2 (not ported yet; each needs its own plan before it is built):
+Deferred from M2 (not ported yet; each needs its own plan before it is built). All open ones are scheduled in M5, domain F:
 - [ ] Column view: the undershoot (scroll shadow) under a sticky header. The table is not its own scroll
   container, so it needs a scroll wrapper (or the M4 toolbar view's undershoot) to attach to.
 - [ ] Column view: editable cells (GTK's `editablelabel` in cells, `_column-view.scss` L117–125).
@@ -704,7 +704,7 @@ Second pass (rest of M3): Dialog → Alert dialog → Toast → Shortcuts dialog
 
 M3 is complete.
 
-Deferred from M3 (not done yet; each needs its own plan before it is built). Items marked *after M4* depend on M4
+Deferred from M3 (not done yet; each needs its own plan before it is built; open ones except dialog breakpoints and calendar day details are scheduled in M5, domains D, F, G). Items marked *after M4* depend on M4
 widgets and are done once those land.
 - [x] Dialog: a header bar with the title and a close button. Done after M4: dialogs (`open()` and `adw-dialog`)
   provide `ADW_HEADER_BAR_CONTEXT`, so an `adw-header-bar` in the content shows the dialog's `title` and a close
@@ -1084,5 +1084,87 @@ Convergence hooks (for the M4a header bar / toolbar view). Internal tokens, expo
   host it as a bottom bar). `ɵAdwIndicatorBin` / `ɵbadgeDescription` are exported for reuse.
 - Escape / Alt+Left handling lives on the views (keydown on the host), so a header bar needs no shortcuts.
 
+### M5 – Phase 1 gap closure
+Plan and details: `docs/spec/phase-1-gap-closure.md` (accepted 2026-11-15). Each new widget gets its inventory
+row (already added under M5) and a plan comment here before it is built. Order: A (with C's two bugs) → B, C, D1, D2
+in parallel → E → F → G → H.
+
+Domain A – Repo hygiene and docs
+- [ ] Drop the `COPYING` requirement (NOTICE, README, CLAUDE.md §3)
+- [ ] Renumber decisions 0017→0016, 0018→0017, 0019→0018 and every reference to them
+- [ ] Remove hard-coded `reference/` paths: tools and container take the source location as an argument / env var;
+  delete `docs/reference-versions.md`; keep the `// adw:` comments
+- [ ] Remove the Terra theme review and commit-hash items from CLAUDE.md §14
+- [ ] SPDX headers written by the three generators; `vitest.shims.d.ts`, `.storybook/typings.d.ts`
+- [ ] README: install, peer dependencies, services, entry-point imports, icon font asset, settings component
+- [ ] Maintainer: icon-set provenance for NOTICE
+
+Domain B – Theming services and settings component
+- [ ] ThemeService follows `prefers-color-scheme` / `prefers-contrast` live; `color-scheme` on `:root`; prefer-light /
+  prefer-dark
+- [ ] `THEME_STORAGE` / `ACCENT_STORAGE`, restored in `provideAdwaitaClinical()`
+- [ ] System accent through CSS `AccentColor` (feature check, AA policy kept)
+- [ ] `AdwAppearanceSettings` (`settings` entry point)
+- [ ] Storybook toolbar goes through the services
+
+Domain C – Style rules and utilities
+- [ ] Bug: global `.view` utility (calendar background)
+- [ ] Bug: split buttons flat in toolbars and header bars
+- [ ] `.icon-dropshadow`, `.lowres-icon`
+- [ ] `button.card:checked` and states; `menubutton.card`
+- [ ] `AdwTextArea` `inline` variant
+- [ ] List section headers
+- [ ] `adwScrolledWindow` scroll-area hook
+- [ ] Spinner disabled opacity; popover `.adw-toolbar` reset; `.navigation-sidebar` flow-box children; empty
+  sidebar status page `.compact`
+- [ ] Stack switcher / stack sidebar; view switcher title; font button; tab button (with E's tab overview);
+  scale `.fine-tune` (each added or skipped with a decision)
+
+Domain D – API completeness
+- [ ] D1: alert dialog response `enabled` / label while open; `AdwDialogRef.canClose` signal; `followsContentSize`
+- [ ] D1: spin button / spin row custom parse and format
+- [ ] D1: status page image slot; rows `titleSelectable`; `AdwLinkRow`
+- [ ] D2: view stack `hhomogeneous` / `vhomogeneous`
+- [ ] D2: navigation view `replaced`, page `showing` / `hiding`, forward navigation
+- [ ] D2: tab view context menu, close others / before / after, reorder + `pageReordered`
+- [ ] Popover menu `inline-buttons` / `circular-buttons` sections (M3 deferred item)
+- [ ] Toast custom title as a template slot (M3 deferred item; no markup)
+
+Domain E – New widgets
+- [ ] `AdwPreferencesDialog`
+- [ ] `AdwBreakpointBin`; apply / unapply outputs on `adwBreakpoint`
+- [ ] Keyboard shortcut binding and dispatch; Ctrl+? opens the shortcuts dialog
+- [ ] `AdwWrapBox`
+- [ ] `AdwMultiLayoutView` / `AdwLayout` / `AdwLayoutSlot` (or a skip decision)
+- [ ] `AdwEditableLabel`
+- [ ] Animation API (Web Animations; CSS stays the default)
+- [ ] Shared swipe tracker; swipe-back in navigation and split views
+- [ ] `AdwCarousel` + indicator dots / lines
+- [ ] Tab overview + `AdwTabButton`
+- [ ] `AdwFadingLabel`
+- [ ] `AdwBin` (or a skip decision)
+- [ ] Adaptive preview as a Storybook addon / decorator
+
+Domain F – Drag and drop and data views
+- [ ] Decision: `@angular/cdk/drag-drop`; keyboard alternatives (WCAG 2.5.7)
+- [ ] Drag and drop: column view rows, tab bar reorder, colour swatches, list and sidebar rows, column headers
+- [ ] Column view: sticky-header undershoot, resizing and reordering, editable cells (M2 deferred items)
+- [ ] Grid view virtual scrolling (M2 deferred item)
+- [ ] Colour chooser checkerboard and "Customize" context menu (M3 deferred item)
+
+Domain G – GTK reference screenshots
+- [ ] Capture `bottom-sheet`, `navigation-view`, `split-views`, `view-switcher`, `tab-view` (closes the open M4 boxes)
+- [ ] Scene support for scrolling the demo sidebar and page transitions; dialog, alert dialog, toast, shortcuts
+  dialog, calendar, paned, expander (M3 deferred item)
+- [ ] Pairs for preferences, flow box, clamp, card, menu bar, search / action bar, and every M5 widget
+- [ ] `compare.spec.ts` fails on missing screens
+
+Domain H – CI, browsers, i18n
+- [ ] GitHub Actions workflow (`npm install`; lint, unit, stories, build, strict-contrast Storybook, e2e in a container)
+- [ ] Linux visual baselines
+- [ ] Firefox and WebKit Playwright projects (a11y, fonts / icon-font smoke test)
+- [ ] Non-default accent in the e2e modes
+- [ ] `i18n:check` reports completeness; seed remaining strings from Terra; mark the rest for translation
+
 ## Phase 2
-Not started.
+Not started (waits for M5).

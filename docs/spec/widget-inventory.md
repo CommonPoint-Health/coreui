@@ -121,6 +121,36 @@ Combo row opens a popover; it moved to M3 (decision 0012).
 | Clamp | `AdwClamp` (max width + tightening threshold); then use it in `AdwPreferencesPage` and `AdwStatusPage`, which use a plain max width until then | `layout` | – (layout only) | `adw-clamp.c`, `adw-clamp-layout.c` |
 | Bottom sheet | `AdwBottomSheet` | `bottom-sheet` | `_bottom-sheet.scss` | `adw-bottom-sheet.c` |
 
+## M5 – Phase 1 gap closure
+
+The full plan, grouped into domains A–H, is in `phase-1-gap-closure.md`. The rows below are the new
+widgets and services from it; API and style additions to existing widgets are listed there only.
+Entry points marked "?" are proposals: confirm them in the widget's plan comment in `status.md`.
+When an item conflicts with Angular's own navigation, routing or component model, record why in a
+decision and skip it.
+
+| Widget | Angular | Entry point | Style source | Behaviour source |
+|---|---|---|---|---|
+| Appearance settings | `AdwAppearanceSettings` (scheme, contrast, density, font, accent rows; wired to the services) | `settings` | – (built from M1/M2 widgets) | `adw-style-manager.c`; CLAUDE.md §8a |
+| Scrolled window | `adwScrolledWindow` directive (undershoot / overshoot classes) | `layout` ? | `_scrolling.scss` (non-overlay part, L129–166) | `gtkscrolledwindow.c` |
+| Stack switcher / stack sidebar | `AdwStackSwitcher`, `AdwStackSidebar` for `AdwViewStack` | `view-stack` | `_buttons.scss` (`stackswitcher`), `_sidebars.scss` (`stacksidebar`), `_common.scss` (`%needs_attention`) | `gtkstackswitcher.c`, `gtkstacksidebar.c` |
+| View switcher title | `AdwViewSwitcherTitle` (deprecated upstream; may be skipped as redundant) | `view-stack` | `_view-switcher.scss` (`viewswitchertitle`) | `adw-view-switcher-title.c` |
+| Font button | `AdwFontButton` (`button.font`) | `button` ? | `_buttons.scss` (`button.font`) | `gtkfontdialogbutton.c` |
+| Link row | `AdwLinkRow` | `list` | `_lists.scss` | `adw-link-row.c` |
+| Preferences dialog | `AdwPreferencesDialog` (pages, search) | `preferences` | `_preferences.scss`, `_dialogs.scss` | `adw-preferences-dialog.c`; APG Dialog (Modal) |
+| Breakpoint bin | `AdwBreakpointBin` (container-size breakpoints); apply / unapply outputs on `adwBreakpoint` | `layout` | – | `adw-breakpoint-bin.c`, `adw-breakpoint.c` |
+| Keyboard shortcuts | `AdwShortcutRegistry` binds and dispatches keys; Ctrl+? opens the shortcuts dialog | `shortcuts` | – | `adw-application.c` |
+| Wrap box | `AdwWrapBox` (justify, last-line justify, natural line length, wrap-reverse) | `layout` | – | `adw-wrap-box.c`, `adw-wrap-layout.c` |
+| Multi-layout view | `AdwMultiLayoutView`, `AdwLayout`, `AdwLayoutSlot` (children moved, not re-created) | `layout` | – | `adw-multi-layout-view.c`, `adw-layout.c`, `adw-layout-slot.c` |
+| Editable label | `AdwEditableLabel` (CVA) | `entry` ? | `_labels.scss` (`editablelabel`) | `gtkeditablelabel.c` |
+| Animations | `AdwTimedAnimation`, `AdwSpringAnimation`, easings (Web Animations API; CSS stays the default) | root (`adwaita-clinical`) ? | `_spring.scss` (ours) | `adw-timed-animation.c`, `adw-spring-animation.c`, `adw-easing.c` |
+| Swipe tracker | shared swipe engine generalised from `ɵSheetSwipe`; swipe-back in navigation and split views | `bottom-sheet` → own entry ? | – | `adw-swipe-tracker.c` |
+| Carousel | `AdwCarousel`, `AdwCarouselIndicatorDots`, `AdwCarouselIndicatorLines` | `carousel` | – (drawn in C) | `adw-carousel.c`, `adw-carousel-indicator-*.c`; APG Carousel |
+| Tab overview / tab button | `AdwTabOverview`, `AdwTabButton` | `tab-view` | `_tab-view.scss` (overview, thumbnails, tab grid), `_buttons.scss` (`tabbutton`) | `adw-tab-overview.c`, `adw-tab-grid.c`, `adw-tab-thumbnail.c`, `adw-tab-button.c` |
+| Fading label | `AdwFadingLabel` (mask fade, alongside ellipsis) | `layout` ? | – | `adw-fading-label.c` |
+| Bin | `AdwBin` (only if meaningful beside `ng-content`) | `layout` ? | – | `adw-bin.c` |
+| Adaptive preview | Storybook addon / decorator (device frames and sizes), not a library export | – | – | `adw-adaptive-preview.c` |
+
 ---
 
 ## Excluded (do not port)
@@ -136,11 +166,12 @@ Combo row opens a popover; it moved to M3 (decision 0012).
 | `_text-selection.scss` | browser draws touch handles and magnifier; `selection` colour becomes a `::selection` rule in `styles/_utilities.scss` |
 | `_notebook.scss` | duplicates tab view / view switcher |
 | `_misc.scss`: `dialog.about`, `window.about`, `video` | GNOME About dialog and video player |
-| `_tab-view.scss`: overview, thumbnails, tab grid, drag-and-drop | not needed |
+| ~~`_tab-view.scss`: overview, thumbnails, tab grid, drag-and-drop~~ | back in scope in M5 (tab overview, tab bar reorder) |
 | `_views.scss`: `rubberband` | not needed |
 | `_scrolling.scss` overlay scrollbars | use native scrollbars with `scrollbar-color`/`scrollbar-width` |
 | `_header-bar.scss`/`_buttons.scss`: `windowcontrols`, `.titlebar`, CSD rules, `window.devel` | no window chrome in a browser |
 | `_compat-colors.scss` | GTK3-era public colour names |
 | `gtk4/` (GTK Default theme) | superseded by libadwaita's stylesheet; not in the reference bundle |
 | `:backdrop` everywhere | unfocused-window state has no web equivalent; drop those rules |
-| `:drop(active)` | only where a widget actually supports dropping; otherwise drop |
+| `:drop(active)` | only where a widget actually supports dropping; otherwise drop. M5 adds drag and drop wherever upstream supports it (`[data-drop-active]`) |
+| `use-markup`, `use-underline` (mnemonics) | HTML-injection risk; templates cover rich content (M5 review) |
