@@ -47,7 +47,6 @@ Columns:
 | Button | `AdwButton` `button[adw-button], a[adw-button]` inputs: `variant` (`default`/`suggested`/`destructive`), `flat`, `pill`, `circular`, `raised`, `osd`, `opaque` | `button` | `_buttons.scss` (`button`, `%button`) | `gtkbutton.c`, `adw-button-content.c`; APG Button |
 | Button content | `AdwButtonContent` `adw-button-content` (icon + label) | `button` | `_buttons.scss` (`buttoncontent`) | `adw-button-content.c` |
 | Toggle button | `AdwToggleButton` `button[adw-toggle-button]` | `button` | `_buttons.scss` (`:checked`) | `gtktogglebutton.c`; APG Button (toggle) |
-| Menu button | `AdwMenuButton` `button[adw-menu-button]` | `menu` | `_buttons.scss` (`menubutton`) | `gtkmenubutton.c`; APG Menu Button |
 | Split button | `AdwSplitButton` `adw-split-button` | `button` | `_buttons.scss` (`splitbutton`) | `adw-split-button.c` |
 | Link | `AdwLink` `a[adw-link], button[adw-link]` | `link` | `_links.scss` | `gtklinkbutton.c` |
 | Toggle group | `AdwToggleGroup`, `AdwToggle` | `toggle-group` | `_toggle-group.scss` | `adw-toggle-group.c`; APG Radio Group / Toolbar |
@@ -92,6 +91,7 @@ Columns:
 |---|---|---|---|---|
 | Popover | `AdwPopover` + `adwPopoverTrigger` (CDK overlay, arrow) | `popover` | `_popovers.scss` | `gtkpopover.c`; APG Dialog (non-modal) |
 | Popover menu | `AdwPopoverMenu`, `AdwMenuItem`, sections, submenus, check/radio items | `menu` | `_menus.scss` (`popover.menu`) | `gtkpopovermenu.c`, `gtkmodelbutton.c`; APG Menu |
+| Menu button | `AdwMenuButton` `button[adw-menu-button]` | `menu` | `_buttons.scss` (`menubutton`) | `gtkmenubutton.c`; APG Menu Button |
 | Menu bar | `AdwMenuBar` (low priority) | `menu` | `_menus.scss` (`menubar`) | `gtkpopovermenubar.c`; APG Menubar |
 | Dialog | `AdwDialogService.open()` + `AdwDialog` (floating; becomes bottom sheet below the breakpoint, as libadwaita does) | `dialog` | `_dialogs.scss` (`dialog-host > dialog…`, `floating-sheet`, `dialog.bottom-sheet`) | `adw-dialog.c`, `adw-floating-sheet.c`; APG Dialog (Modal) |
 | Alert dialog | `AdwAlertDialog` (heading, body, responses with appearance) | `dialog` | `_message-dialog.scss` (`dialog.alert` only) | `adw-alert-dialog.c`; APG Alert Dialog |
