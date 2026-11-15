@@ -13,6 +13,7 @@
 //   }
 
 @use 'sass:list';
+@use 'sass:selector';
 @use 'tokens/colors.generated' as c;
 @use 'tokens/shape.generated' as s;
 
@@ -37,7 +38,8 @@ $focus-ring-color-hc: c.$focus_border_color_hc !default;
 // ---------------------------------------------------------------- environment
 
 // Requires a parent selector: these wrap the current rule in an ancestor
-// condition on <html>.
+// condition on <html>. selector.nest applies the condition to every selector
+// of a list (`&.a, &.b`), not only the first.
 @function _parent() {
   @if not & {
     @error 'This mixin must be used inside a style rule (e.g. `.adw-button { @include dark { … } }`).';
@@ -50,11 +52,11 @@ $focus-ring-color-hc: c.$focus_border_color_hc !default;
 @mixin dark {
   $p: _parent();
   @media (prefers-color-scheme: dark) {
-    @at-root :root:not([data-ac-color-scheme='light']) #{$p} {
+    @at-root #{selector.nest(":root:not([data-ac-color-scheme='light'])", $p)} {
       @content;
     }
   }
-  @at-root :root[data-ac-color-scheme='dark'] #{$p} {
+  @at-root #{selector.nest(":root[data-ac-color-scheme='dark']", $p)} {
     @content;
   }
 }
@@ -63,11 +65,11 @@ $focus-ring-color-hc: c.$focus_border_color_hc !default;
 @mixin light {
   $p: _parent();
   @media not (prefers-color-scheme: dark) {
-    @at-root :root:not([data-ac-color-scheme='dark']) #{$p} {
+    @at-root #{selector.nest(":root:not([data-ac-color-scheme='dark'])", $p)} {
       @content;
     }
   }
-  @at-root :root[data-ac-color-scheme='light'] #{$p} {
+  @at-root #{selector.nest(":root[data-ac-color-scheme='light']", $p)} {
     @content;
   }
 }
@@ -77,11 +79,11 @@ $focus-ring-color-hc: c.$focus_border_color_hc !default;
 @mixin high-contrast {
   $p: _parent();
   @media (prefers-contrast: more) {
-    @at-root :root:not([data-ac-contrast='normal']) #{$p} {
+    @at-root #{selector.nest(":root:not([data-ac-contrast='normal'])", $p)} {
       @content;
     }
   }
-  @at-root :root[data-ac-contrast='more'] #{$p} {
+  @at-root #{selector.nest(":root[data-ac-contrast='more']", $p)} {
     @content;
   }
 }
@@ -99,7 +101,7 @@ $focus-ring-color-hc: c.$focus_border_color_hc !default;
 // Limitation: a regular region nested inside a compact one still matches.
 @mixin compact {
   $p: _parent();
-  @at-root :where([data-ac-density='compact']) #{$p} {
+  @at-root #{selector.nest(":where([data-ac-density='compact'])", $p)} {
     @content;
   }
 }

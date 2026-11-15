@@ -51,6 +51,12 @@ M0 is complete.
   - All 8 modes checked by eye; forced-colors: real border, Highlight when pressed, GrayText when disabled.
   - Differs from libadwaita: flat + suggested uses accent-coloured text (libadwaita leaves accent-fg
     on no fill, 1:1 contrast).
+  - Disabled buttons look like flat disabled ones, in every variant (decision 0007).
+  - Fixed in `_mixins.scss`: `dark` / `light` / `high-contrast` / `compact` put the `:root` condition only on
+    the first selector of a list (`&.a, &.b`); the rest leaked into every mode (seen on `.card.osd` and the
+    suggested button's high-contrast outline and focus ring).
+  - Visual suite blind spot: Playwright's default per-pixel `threshold` (0.2) passed a stale dark baseline
+    whose fills had changed. Button baselines were regenerated from scratch.
   - Harnesses (`button/testing`), unit tests incl. CVA; stories Variants, Content, States, Toggle, Linked
     (closes the `adwLinked` story from M0); baselines committed; compared with the widget factory's togglebuttons.
   - Storybook's Vite now resolves `adwaita-clinical/<entry>` imports (`.storybook/main.ts`).

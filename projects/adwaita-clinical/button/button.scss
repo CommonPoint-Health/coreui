@@ -189,6 +189,12 @@ $disabled: ':is(:disabled, [aria-disabled="true"])';
     &.suggested-action {
       box-shadow: none;
 
+      // The high-contrast mixin adds :root specificity that GTK's @media does
+      // not; repeat the reset so the variant still wins, as in libadwaita.
+      @include high-contrast {
+        box-shadow: none;
+      }
+
       @include focus-ring($outer: true, $offset: 1px, $transition: s.$button_transition);
 
       @include _states(
@@ -240,6 +246,11 @@ $disabled: ':is(:disabled, [aria-disabled="true"])';
       background: transparent;
       box-shadow: none;
 
+      // As for .opaque: keep the reset ahead of the base high-contrast outline.
+      @include high-contrast {
+        box-shadow: none;
+      }
+
       @include focus-ring($transition: s.$button_transition);
 
       @include high-contrast {
@@ -273,6 +284,25 @@ $disabled: ':is(:disabled, [aria-disabled="true"])';
       // flat destructive: accent-coloured text.
       &.suggested-action {
         color: var(--accent-color);
+      }
+    }
+
+    // Not in libadwaita (decision 0007): every disabled button looks like a
+    // flat disabled one, without its variant's colour, so red stays reserved
+    // for destructive actions that can be used. A pressed toggle keeps a
+    // neutral fill so its state still shows. OSD buttons keep their dark
+    // fill: they sit over images, where the text needs it.
+    &#{$disabled}:not(.osd) {
+      color: inherit;
+      box-shadow: none;
+
+      &:not(#{$checked}) {
+        background: transparent;
+        filter: opacity(c.$strong_disabled_opacity);
+      }
+
+      &#{$checked} {
+        background: c.$selected_color;
       }
     }
 
