@@ -550,8 +550,6 @@ First group in this pass: Popover → Popover menu + Menu button → Split butto
   `widget-factory-gear-menu`, `adwaita-demo-buttons-menu` (a split button's menu) and `adwaita-demo-main-menu`
   (capture.mjs scenes may press a key first, e.g. Escape to close the previous popup), paired in pairs.ts;
   compared by eye. GTK selects a menu's first item on open by click: menu buttons now focus it too.
-- Known flaky, not from this group: text spacing `controls-avatar--sizes [opendyslexic]` fails in most runs on
-  main as well (avatar initials re-fit after the font loads).
 
 ### M4 – Layout and navigation
 - Clamp: once AdwClamp exists, use it in AdwPreferencesPage and AdwStatusPage (deferred from M2, above).
