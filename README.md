@@ -16,6 +16,33 @@ Contributors: read [CLAUDE.md](CLAUDE.md), then
 The package is not published to a registry. Apps consume it from this
 repository or a local build.
 
+## Using it in an app
+
+Global stylesheet:
+
+```scss
+@use 'adwaita-clinical/styles' as adw with ($accent: 'teal');
+@include adw.core;
+```
+
+Fonts (Adwaita Sans, Adwaita Mono, OpenDyslexic) ship as WOFF2 in the
+package's `fonts/` folder. Copy them into the app with an `assets` entry in
+`angular.json`:
+
+```json
+{ "glob": "**/*.woff2", "input": "node_modules/adwaita-clinical/fonts", "output": "assets/adwaita-clinical/fonts" }
+```
+
+They are served from `/assets/adwaita-clinical/fonts` by default. If you serve
+them elsewhere, set `$font-path` in the `@use … with (…)` above. Nothing is
+loaded from a CDN.
+
+Providers:
+
+```ts
+bootstrapApplication(App, { providers: [provideAdwaitaClinical()] });
+```
+
 ## License
 
 LGPL-3.0-or-later ([LICENSE](LICENSE), with the GPL-3.0 text in `COPYING`).

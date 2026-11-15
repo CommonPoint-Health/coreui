@@ -23,7 +23,8 @@ Planning notes for the widget in progress go under its line.
   - Media queries go through CDK `BreakpointObserver` (SSR-safe: no match on the server).
   - The user-facing settings UI (scheme, density, font) needs M1 widgets (switch, toggle group); built then.
 - [ ] Icon font build + AdwIcon
-- [ ] Web font build: Adwaita Sans/Mono, OpenDyslexic (`tools/build-fonts.mjs` → `fonts/`, `_fonts.generated.scss`)
+- [x] Web font build: Adwaita Sans/Mono, OpenDyslexic (`tools/build-fonts.mjs` → `fonts/`, `_fonts.generated.scss`)
+  - Null-transform WOFF2, byte-identical tables verified (decision 0003). Loads in Chromium; Firefox/Safari not yet tested.
 - [ ] GTK reference screenshot container
 
 ### M1 – Controls
