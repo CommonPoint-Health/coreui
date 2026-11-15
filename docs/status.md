@@ -88,6 +88,16 @@ M0 is complete.
     factory's link button.
   - text-spacing check fixed: it compared bounding boxes, so a wrapped inline link "overlapped" its
     neighbours; it now compares line fragments at the line height.
+- [x] Switch (`switch` entry point)
+  - `button[adw-switch]` with `role="switch"`, `aria-checked`; `[(active)]` + CVA. GTK's fixed 46 × 26
+    geometry in both densities (meets 24 px). Slider animates 100 ms ease-out-cubic (gtkswitch.c), only
+    without reduced motion; mirrored in RTL.
+  - GTK's status shapes (`switch-on/off-symbolic`, off by default in GTK behind gtk-show-status-shapes)
+    show in high contrast and forced colors, so colour never carries the state alone.
+  - Not ported: dragging the slider (gtkswitch.c pan gesture); clicks, Space and Enter toggle.
+  - High contrast: checked keeps the accent fill on hover/active (the :root specificity of the
+    high-contrast trough rules would otherwise win). Forced colors drawn with system colours.
+  - All modes checked by eye; compared with the widget factory's switches.
 - Split button, Dropdown: still in the M1 inventory but both open a popover; done after the M3 popover
   (ask the maintainer to move them in the inventory).
 

@@ -8,4 +8,6 @@ export const PAIRS: Record<string, string[]> = {
   'controls-button--states': ['widget-factory-{mode}.png'],
   // Widget factory page 1: "link button" under the togglebuttons.
   'controls-link--standalone': ['widget-factory-{mode}.png'],
+  // Widget factory page 1: the two switches under the link button.
+  'controls-switch--states': ['widget-factory-{mode}.png'],
 };
