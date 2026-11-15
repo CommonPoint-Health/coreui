@@ -1,0 +1,30 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Derived from libadwaita src/stylesheet/widgets/_toolbars.scss (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
+//
+// libadwaita's %toolbar: buttons in header bars, toolbars, search bars and
+// action bars are flat unless they ask otherwise. Include inside the bar's
+// rule. Shared by the header-bar and toolbar-view entry points.
+
+@use '../button/button-states' as b;
+
+// Buttons that keep their own look: GTK's :not(.raised):not(.suggested-action)…
+$_keep: '.raised, .suggested-action, .destructive-action, .opaque, .flat, .osd';
+
+// adw: %toolbar (L1–97)
+@mixin toolbar {
+  // adw: button.arrow-button / .image-button / .image-text-button (L2–8); menu buttons are
+  // AdwButtons here (L10–18). Linked buttons stay raised (L20–26).
+  .adw-button:is(.image-button, .image-text-button, .arrow-button):not(#{$_keep}):not(.linked > *) {
+    @include b.flat;
+  }
+
+  // adw: dropdown:not(.raised) > button (L68–70)
+  .adw-dropdown:not(.raised) > .adw-button:not(.flat) {
+    @include b.flat;
+  }
+
+  // adw: switch (L72–75)
+  .adw-switch {
+    margin-block: 4px;
+  }
+}

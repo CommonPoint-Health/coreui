@@ -59,6 +59,9 @@ const SCENES = {
     { scene: 'avatar', click: [95, 720] },
     // The main menu (primary menu button in the sidebar header).
     { scene: 'main-menu', click: [252, 48] },
+    // M4a: close the menu, scroll the sidebar back to the top, open "Bottom Sheet" (its bottom bar shows).
+    // Coordinates from the first screen; not captured yet (pending a container run after M4 merges).
+    { scene: 'bottom-sheet', key: 'Escape', wheel: [150, 400, -100, 20], click: [120, 360] },
   ],
 };
 const MODES = ['light', 'dark', 'hc', 'hc-dark', 'accent-teal'];

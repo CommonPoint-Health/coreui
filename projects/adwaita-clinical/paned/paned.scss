@@ -1,0 +1,155 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Derived from libadwaita src/stylesheet/widgets/_paned.scss (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
+//
+// AdwPaned (`.adw-paned`, GTK's `paned`): paned > (start child, separator,
+// end child) is host > (.start-child, .separator, .end-child).
+
+@use '../styles/mixins' as *;
+@use '../styles/tokens/colors.generated' as c;
+
+@layer adw.components {
+  .adw-paned {
+    display: flex;
+    min-inline-size: 0;
+    min-block-size: 0;
+    overflow: hidden;
+
+    &.vertical {
+      flex-direction: column;
+    }
+
+    > .start-child,
+    > .end-child {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      min-inline-size: 0;
+      min-block-size: 0;
+      overflow: hidden;
+
+      > * {
+        flex: 1 1 auto;
+        min-block-size: 0;
+      }
+
+      // A child at size 0 is not drawn (gtk_widget_set_child_visible).
+      &.hidden {
+        visibility: hidden;
+      }
+    }
+
+    > .start-child {
+      flex-grow: 0;
+      flex-shrink: 0;
+    }
+
+    > .end-child {
+      flex: 1 1 0;
+    }
+
+    // adw: paned > separator (L2–12)
+    > .separator {
+      position: relative;
+      flex: none;
+      box-sizing: border-box;
+      min-inline-size: 1px;
+      min-block-size: 1px;
+      background: none;
+      touch-action: none;
+      outline-offset: 2px;
+
+      &.wide {
+        min-inline-size: 5px;
+        min-block-size: 5px;
+      }
+
+      // The pointer area: GTK adds HANDLE_EXTRA_SIZE (6px) around a thin
+      // handle; here it is 24px across in all, the minimum target size (WCAG 2.5.8).
+      &::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+      }
+
+      @include focus-ring($outer: true, $offset: 1px);
+    }
+
+    &.horizontal > .separator {
+      cursor: col-resize;
+
+      &::before {
+        inset-inline: calc((24px - 100%) / -2);
+      }
+
+      // adw: &.horizontal > separator (L14–26): the line on the start side.
+      box-shadow: inset 1px 0 c.$border_color;
+
+      @include rtl {
+        box-shadow: inset -1px 0 c.$border_color;
+      }
+
+      &.wide {
+        box-shadow:
+          inset 1px 0 c.$border_color,
+          inset -1px 0 c.$border_color;
+      }
+    }
+
+    // adw: &.vertical > separator (L28–35)
+    &.vertical > .separator {
+      cursor: row-resize;
+
+      &::before {
+        inset-block: calc((24px - 100%) / -2);
+      }
+
+      box-shadow: inset 0 1px c.$border_color;
+
+      &.wide {
+        box-shadow:
+          inset 0 1px c.$border_color,
+          inset 0 -1px c.$border_color;
+      }
+    }
+
+    // While dragging, the cursor stays and text is not selected.
+    &.dragging {
+      user-select: none;
+
+      &.horizontal {
+        cursor: col-resize;
+      }
+
+      &.vertical {
+        cursor: row-resize;
+      }
+    }
+
+    // Forced colors: box-shadows are not drawn, so the line is a border.
+    @include forced-colors {
+      > .separator {
+        box-shadow: none;
+        border-color: CanvasText;
+        border-style: solid;
+        border-width: 0;
+      }
+
+      &.horizontal > .separator {
+        border-inline-start-width: 1px;
+
+        &.wide {
+          border-inline-width: 1px;
+        }
+      }
+
+      &.vertical > .separator {
+        border-block-start-width: 1px;
+
+        &.wide {
+          border-block-width: 1px;
+        }
+      }
+    }
+  }
+}

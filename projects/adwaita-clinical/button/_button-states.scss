@@ -1,0 +1,89 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Derived from libadwaita src/stylesheet/widgets/_buttons.scss (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
+//
+// Button state selectors and the flat button look, shared by AdwButton
+// (button.scss) and the toolbars that make their image buttons flat
+// (_toolbars.scss %toolbar: header bar, toolbar, action bar, search bar).
+
+@use '../styles/mixins' as *;
+@use '../styles/tokens/colors.generated' as c;
+@use '../styles/tokens/shape.generated' as s;
+
+// GTK widgets get no hover or active state while insensitive. :where() keeps
+// the guard out of the specificity, so the rule order still decides.
+$enabled: ':where(:not(:disabled, [aria-disabled="true"]))';
+$checked: ':is([aria-pressed="true"], [data-ac-open])';
+$disabled: ':is(:disabled, [aria-disabled="true"])';
+
+// adw: %button_basic_raised states (L35–55), also used by .flat etc. with other values.
+@mixin states($hover, $active, $checked-bg, $checked-hover, $checked-active, $prop: background-color) {
+  @media (hover: hover) {
+    &#{$enabled}:hover {
+      #{$prop}: $hover;
+    }
+  }
+
+  &#{$enabled}:active {
+    #{$prop}: $active;
+  }
+
+  &#{$checked} {
+    #{$prop}: $checked-bg;
+
+    @media (hover: hover) {
+      &#{$enabled}:hover {
+        #{$prop}: $checked-hover;
+      }
+    }
+
+    &#{$enabled}:active {
+      #{$prop}: $checked-active;
+    }
+  }
+}
+
+// adw: %button_basic_flat (L234–280). Include inside the button's rule.
+@mixin flat {
+  background: transparent;
+  box-shadow: none;
+
+  // As for .opaque: keep the reset ahead of the base high-contrast outline.
+  @include high-contrast {
+    box-shadow: none;
+  }
+
+  @include focus-ring($transition: s.$button_transition);
+
+  @include high-contrast {
+    @media (hover: hover) {
+      &#{$enabled}:hover {
+        box-shadow: inset 0 0 0 1px c.$border_color;
+      }
+    }
+
+    &#{$enabled}:active,
+    &#{$checked} {
+      box-shadow: inset 0 0 0 1px c.$border_color;
+    }
+  }
+
+  @include states(
+    c.$hover_color,
+    c.$active_color,
+    c.$selected_color,
+    c.$selected_hover_color,
+    c.$selected_active_color,
+    $prop: background
+  );
+
+  &#{$disabled}:not(#{$checked}) {
+    filter: opacity(c.$strong_disabled_opacity);
+  }
+
+  // Not in libadwaita, where flat + suggested leaves accent-fg text on no
+  // fill (unreadable). Our inputs allow the combination, so it reads like
+  // flat destructive: accent-coloured text.
+  &.suggested-action {
+    color: var(--accent-color);
+  }
+}

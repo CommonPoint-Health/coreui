@@ -11,6 +11,14 @@
         <source>Avatar of <ph id="0" equiv="name"/></source>
       </segment>
     </unit>
+    <unit id="adw.bottom-sheet.label">
+      <notes>
+        <note category="location">bottom-sheet/bottom-sheet.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Bottom Sheet</source>
+      </segment>
+    </unit>
     <unit id="adw.calendar.next-month">
       <notes>
         <note category="location">calendar/calendar.ts</note>
@@ -707,6 +715,14 @@
         <source>Tab</source>
       </segment>
     </unit>
+    <unit id="adw.paned.handle">
+      <notes>
+        <note category="location">paned/paned.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Resize Panes</source>
+      </segment>
+    </unit>
     <unit id="adw.password-entry.caps-lock">
       <notes>
         <note category="location">entry/password-entry.ts</note>
@@ -723,6 +739,14 @@
       </notes>
       <segment state="initial">
         <source>Show Text</source>
+      </segment>
+    </unit>
+    <unit id="adw.search-bar.close">
+      <notes>
+        <note category="location">toolbar-view/search-bar.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Close Search</source>
       </segment>
     </unit>
     <unit id="adw.search-entry.clear">

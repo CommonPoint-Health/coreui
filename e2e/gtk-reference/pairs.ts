@@ -68,4 +68,10 @@ export const PAIRS: Record<string, string[]> = {
   // Widget factory page 1: the colour button's GtkColorDialog (palette, custom row, Cancel / Select).
   'controls-color-chooser--palette': ['widget-factory-color-dialog-{mode}.png'],
   'controls-color-chooser--buttons': ['widget-factory-{mode}.png'],
+  // M4a. libadwaita demo: flat header bars in toolbar views (sidebar and content panes); widget factory:
+  // the header bar with a flat menu button (the titlebar look differs: no window controls here).
+  'layout-header-bar--default': ['adwaita-demo-{mode}.png', 'widget-factory-{mode}.png'],
+  'layout-toolbar-view--flat': ['adwaita-demo-{mode}.png'],
+  // libadwaita demo › Bottom Sheet (scene added, screens pending).
+  'layout-bottom-sheet--bottom-bar': ['adwaita-demo-bottom-sheet-{mode}.png'],
 };

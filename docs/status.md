@@ -454,9 +454,8 @@ Deferred from M2 (not ported yet; each needs its own plan before it is built):
 - [ ] Column view: resizing and reordering columns (GtkColumnViewColumn:resizable, header drag).
 - [ ] Grid view: virtual scrolling, rendering only the visible items (GtkGridView is a list-model view;
   the homogeneous flow box gives its look but renders every child; decision 0010).
-- [ ] Preferences page and status page: the full AdwClamp behaviour (tightening threshold, `.small` /
-  `.medium` / `.large` classes). Both use a plain max width now (600px / 400px); switch them to AdwClamp
-  when it lands in M4.
+- [x] Preferences page and status page: the full AdwClamp behaviour (tightening threshold, `.small` /
+  `.medium` / `.large` classes). Both use AdwClamp since M4 (600 / 400 and 400 / 400, as their .ui files).
 
 ### M3 – Overlays, feedback and choosers
 Scope (decision 0012): CDK menu and dialog may be used; Split button, Dropdown and Combo row moved here.
@@ -735,6 +734,184 @@ widgets and are done once those land.
   bars (deferred from M3, above).
 - Bottom sheet: once AdwBottomSheet exists, reuse it for bottom-sheet dialogs (drag handle, swipe to close; deferred
   from M3, above).
+
+#### M4a – Layout
+Header bar, toolbar view and bars, paned, clamp, bottom sheet. Built alongside M4b (navigation), which owns the
+sidebar, view stack, tab view and navigation entry points; the hooks between the two are listed at the end.
+
+- [x] Clamp (`layout` entry point)
+  - `adw-clamp`: `maximumSize` (600), `tighteningThreshold` (400), `unit` px | pt | sp (default sp: 1sp = the root
+    font size / 16, pt × 4/3, as adw-length-unit.c), `orientation`. A ResizeObserver runs child_size_from_clamp
+    (all of it up to the threshold, then ease-out-cubic up to the maximum at threshold + 3 × (max − threshold))
+    and sets the children's size; each element child gets `.small` / `.medium` / `.large` (`sizeClass` reads it).
+    Before measuring (SSR, first frame) the children are capped at the maximum in the same unit.
+  - Not ported: the child's own minimum size raising the threshold (GTK measures it; CSS min-content still keeps a
+    child from shrinking below its content). The clamp draws nothing, so it has no scheme, contrast or
+    forced-colors rules.
+  - AdwPreferencesPage and AdwStatusPage now use it (M2 deferred item ticked); the preferences box's 12px inline
+    margin became padding, since GTK's margin lies inside the size the clamp gives the box.
+  <!-- Plan (2026-11-15)
+  Sources: adw-clamp.c, adw-clamp-layout.c (measure / allocate, child_size_from_clamp), adw-length-unit.c;
+  adw-preferences-page.ui, adw-status-page.ui (maximum-size 400). No stylesheet rules (the stylesheet only
+  styles `clamp > box` of its users).
+  - adw-clamp (element; no native element fits): inputs maximumSize, tighteningThreshold, unit, orientation.
+    Children projected directly, each sized to the clamped size and centred (margin-inline auto). Size from
+    a ResizeObserver on the host (afterNextRender, SSR-safe); fallback max-inline-size in the unit.
+  - Size classes on each element child (GTK adds them to the child widget), re-applied when children change.
+  - Then AdwPreferencesPage and AdwStatusPage switch from their plain max widths to adw-clamp. -->
+- [x] Header bar, window title (`header-bar` entry point)
+  - `adw-header-bar` (role group, named by the title shown): `adwHeaderBarStart` / `adwHeaderBarEnd` content, the
+    title from `title` or the container (`ADW_HEADER_BAR_CONTEXT`), replaced by an `adw-window-title` or an
+    `adwHeaderBarTitle` element; `showTitle`, `headingLevel` (none by default, as GTK's label). Loose centring
+    is flex (both sides grow from 0, never below their natural width; the title shrinks first); strict measures
+    both sides and gives each the wider one's width (GTK's size group).
+  - `adw-window-title`: `title`, `subtitle` (smaller, dimmed), each one line with ellipsis and the full text as a
+    tooltip, hidden while empty; `headingLevel`.
+  - libadwaita's %toolbar (image / image-text / arrow buttons and dropdowns flat unless raised, suggested,
+    destructive, opaque or linked; switches 4px block margin) is a mixin (`header-bar/_toolbar.scss`) shared with
+    the toolbar-view bars. AdwButton's flat look moved into `button/_button-states.scss` so the toolbars can apply
+    it (button.scss compiles to the same CSS). Split buttons in bars still need `flat` set (no %flat_split_button).
+  - Density: min height `--ac-headerbar-min-height`, block padding `--ac-spacing` (+1px below). Differences: no
+    1px side borders or -1px margins (GTK's window-edge trick would overflow a page); no window controls; the
+    title is not taken from the window (`title` or the container instead).
+  <!-- Plan (2026-11-15)
+  Sources: widgets/_header-bar.scss (headerbar L1–39, windowtitle L209–233; windowcontrols, .titlebar,
+  .default-decoration, window.devel excluded), _toolbars.scss %toolbar (L1–97), adw-header-bar.c (title
+  resolution, centering policy = size group, MIN_TITLE_CHARS 5, show-back-button / title buttons),
+  adw-window-title.c / .ui. No APG pattern (GTK: role group).
+  - adw-header-bar: start / center / end boxes; slots by attribute; contentChild(AdwWindowTitle /
+    AdwHeaderBarTitle) decides whether the default title shows. Context token for the container's title,
+    back button, start / end title buttons and hiding the title, with showBackButton / showStart- /
+    showEndTitleButtons inputs: the hooks for navigation views, split views, dialogs and bottom sheets.
+  - adw-window-title: two single-line labels. -->
+- [x] Toolbar view; toolbar, action bar, search bar (`toolbar-view` entry point)
+  - `adw-toolbar-view` (role group): grid of top bars (`adwTopBar`), content (scrolls; its child fills it, so
+    pages that scroll themselves shrink to fit) and bottom bars (`adwBottomBar`). `topBarStyle` /
+    `bottomBarStyle` flat | raised | raised-border, `revealTopBars` / `revealBottomBars` (GtkRevealer slide
+    down / up, 250ms ease-out-cubic; hidden bars inert and aria-hidden), `extendContentToTopEdge` / `…BottomEdge`
+    (the content's grid area runs under the bars), `topBarHeight` / `bottomBarHeight` signals.
+  - Bars inside are inline (header, search, action and menu bars lose their fill and rule) and, when more than one
+    is stacked, shrunk (libadwaita's `.collapse-spacing`; `:has(> * + *)` here). The undershoot shows on the
+    content area, and on `.scrolled-window`s inside it (preferences page, status page), when the bars are flat,
+    present and the content does not extend under them (update_undershoots; `:has()` instead of the
+    `.undershoot-*` classes). It is the CSS-only `undershoot` mixin, drawn over `--ac-toolbar-view-bg` (default
+    the window colour): containers with another page colour set it.
+  - `adw-toolbar` (`.toolbar`): 6px padding and gap, flat image buttons, `osd` (12px, 15px radius; colours from
+    the `.osd` utility), `label` names it (role group). Not an APG toolbar: every control is a tab stop, as in GTK.
+  - `adw-action-bar` (GtkActionBar): start / centre / end, `revealed` (slide up), headerbar colours, top rule.
+  - `adw-search-bar` (GtkSearchBar, role search): `[(searchModeEnabled)]`, `showCloseButton` (window-close,
+    "Close Search", new string `adw.search-bar.close`, not in Terra), `keyCaptureWidget`. Opening focuses the first
+    text field (not on first render); Escape closes; closing clears the field (input event, so forms follow) and
+    returns focus to where it was. Key capture: a printable key without Ctrl / Alt / Meta outside a text field
+    opens it and is typed into the field (GTK forwards the key event).
+  - Forced colors: revealed bars get a CanvasText rule against the content; raised shadows and the undershoot do
+    not show there.
+  <!-- Plan (2026-11-15)
+  Sources: widgets/_toolbars.scss (%toolbar L1–97, .toolbar L99–115, searchbar L117–193, actionbar L195–246,
+  toolbarview L272–363), _header-bar.scss (%headerbar-flat / -inline / -shrunk L112–165), _menus.scss
+  (%menubar-inline), adw-toolbar-view.c (update_undershoots, update_collapse_style, revealers, role group),
+  gtkactionbar.c, gtksearchbar.c (role search, close button, key capture, Escape, entry focus / clearing).
+  - adw-toolbar-view: top revealer / content / bottom revealer in a grid; bars by attribute. Undershoot with the
+    `undershoot` mixin on the content area (CSS-only: background-attachment local / scroll).
+  - adw-toolbar, adw-action-bar, adw-search-bar as separate components in the same entry point; tab bar and
+    view switcher bar inline / shrunk rules come with M4b. -->
+- [x] Paned (`paned` entry point)
+  - `adw-paned`: `adwPanedStart` / `adwPanedEnd` children and a divider; `[(position)]` (px; null until set, then
+    from the children's minimum sizes), `orientation`, `wideHandle`, `resizeStartChild` / `resizeEndChild`,
+    `shrinkStartChild` / `shrinkEndChild`, `minPosition` / `maxPosition` signals. gtk_paned_compute_position is
+    ported as is (`panedComputePosition`): a ResizeObserver re-runs it, keeping the offset or the ratio by which
+    children resize; minimum sizes are the panes' min-content. A child at size 0 is hidden.
+  - APG Window Splitter: the divider is `role=separator`, a tab stop, `aria-valuenow` = the start pane's share
+    (0–100, with px in `aria-valuetext`), `aria-controls` the start pane, named by `label` or "Resize Panes" (new
+    string `adw.paned.handle`). Keys as gtk_paned_move_handle: arrows 1px, Ctrl+arrows and Page Up / Down 75px
+    (mirrored in RTL), Home / End to the limits, Escape back to where it was when focused; F8 in a child jumps to
+    the divider and Enter / Space / Escape return (cycle-handle-focus, accept / cancel-position). Drag with a
+    pointer (captured).
+  - Pointer area 24px across (GTK: the handle plus 6px each side), for WCAG 2.5.8. WCAG 2.5.7 (dragging
+    alternative): the keyboard and the `position` model are the alternatives; apps that need a single-pointer
+    one add a control that sets `position`.
+  - Forced colors: the line is a CanvasText border (box-shadows are not drawn).
+  <!-- Plan (2026-11-15)
+  Sources: widgets/_paned.scss (L1–36), gtkpaned.c (compute_position, move_handle STEP 1 / PAGE 75,
+  HANDLE_EXTRA_SIZE 6, F6 / F8 / Escape / Enter / Space bindings, accessible range: value min 0, max, now);
+  APG Window Splitter.
+  - adw-paned: flex row / column; start pane flex-basis = position px; separator 1px (5px wide) with the inset
+    box-shadow line; end pane flex 1. Position model in px; aria-valuenow as a percentage (APG), px in the
+    value text. Drag with pointer capture; RTL measures from the right. Not ported: F6 (cycle child focus),
+    Tab bindings between children (browser tab order). -->
+- [x] Bottom sheet (`bottom-sheet` entry point)
+  - `adw-bottom-sheet`: content, a sheet (`adwBottomSheetSheet`) and an optional bottom bar (`adwBottomSheetBar`).
+    `[(open)]`, `fullWidth`, `align` (0 start … 1 end, mirrored in RTL), `showDragHandle`, `modal`, `canOpen`,
+    `canClose` + `closeAttempt`, `revealBottomBar`, `label`; `sheetHeight` / `bottomBarHeight` signals.
+  - Layout as adw_bottom_sheet_size_allocate: the sheet at its natural height up to the bottom sheet's height minus
+    the top padding (30px, growing past a 720px height); closed with a bar it sits translated so only the bar's
+    height shows, and the stack crossfades (100ms) between the sheet and the bar. Spring 0.8 / 400 (as the dialogs;
+    no movement with reduced motion).
+  - Modal: the content is dimmed and inert; the open sheet is `role=dialog` `aria-modal`, named by `label` or
+    "Bottom Sheet" (new string `adw.bottom-sheet.label`). Escape and the dimming close it (or fire `closeAttempt`).
+    Focus moves to the first tabbable element in the sheet (adw_widget_grab_focus_child_or_self) and back on close
+    (to the bottom bar when it was opened from there).
+  - The bottom bar is a stretched button under the bar's content (named by it, `aria-expanded=false`,
+    `aria-controls` the sheet); controls in the bar stay usable, as list rows do. No button when `canOpen` is false.
+  - Drag handle: decorative, with an 84 × 36px pointer area; dragging it down follows the pointer and closes past
+    half the sheet's height or on a quick flick. Header bars in the sheet hide their default title while it shows
+    (through ADW_HEADER_BAR_CONTEXT, decision 0014), and toolbar views in it keep 36px top bars.
+  - Differences: GTK swipes the whole sheet (and the bar up to open); here only the handle drags, downwards, without
+    the overshoot. GTK's flush-left / flush-right are logical `.flush-start` / `.flush-end`. The outline is a
+    border (logical sides) instead of inset shadows. Shadow values for the bar state were added to `_mixins.scss`
+    (`$bottom-bar-sheet-shadow`, `$bottom-bar-sheet-outline-color-hc`; additive).
+  <!-- Plan (2026-11-15)
+  Sources: widgets/_bottom-sheet.scss (L1–162), adw-bottom-sheet.c (size_allocate, TOP_PADDING_*, springs,
+  modal dimming, Escape / close-attempt, bottom bar button, drag handle, can-open / can-close, align / full-width,
+  flush classes), adw-header-bar.c (find_sheet: no default title with a drag handle). APG Dialog (Modal) for the
+  open modal sheet.
+  - adw-bottom-sheet: content (absolute fill), dimming, sheet (absolute at the bottom, translate by state); the
+    sheet holds the sheet page and the bottom bar page in one place, crossfading. Heights measured with a
+    ResizeObserver for the closed translation and the public height signals.
+  - AdwBottomSheetSheet directive provides the header bar context (hide the default title with the drag handle).
+  - Standalone only: dialogs presented as bottom sheets keep their own implementation until the M3 follow-up. -->
+
+- Verification for the group: unit tests through the harnesses; story play functions check the clamp's sizes, the
+  search bar (Escape, key capture), the paned keys and F8, and the bottom sheet's focus handling in Chromium.
+  Visual baselines committed for every new story (all eight modes, checked by eye on a sample: light, dark, high
+  contrast, forced colors, compact, RTL, OpenDyslexic) and refreshed for the preferences page (the clamp now
+  tightens it: 588px instead of 600px at the 800px viewport); status page baselines unchanged. axe and text
+  spacing pass for the new stories and the preferences / status pages.
+- Toolbar view content that scrolls becomes a tab stop (axe scrollable-region-focusable; GTK's scrolled windows
+  take focus too). Revealed bars use `visibility: inherit` so bars inside a hidden container stay hidden.
+- Text-spacing check (`e2e/text-spacing`): text fragments are now cut to the boxes of ancestors that clip them, so
+  rows scrolled under a toolbar view's bars no longer count as overlapping the bars (shared test, additive).
+- GTK reference: the header bar and toolbar view stories are paired with the demo's first screen (flat header
+  bars in toolbar views) and the widget factory's header bar; compared by eye. Pending captures (not run here, to
+  avoid clashing with M4b's run): the new `bottom-sheet` demo scene (appended to SCENES, coordinates from the first
+  screen), the demo's Clamp page (no scene yet; the clamp draws nothing of its own) and the widget factory's paned
+  frames (page 2, captured mid-transition, as the M3 calendar).
+
+##### Convergence hooks (M4a ↔ M4b, M3 follow-ups)
+For the navigation half (M4b):
+- Navigation page / navigation view: provide `ADW_HEADER_BAR_CONTEXT` with `title` (the page's title) and
+  `backButton` (a template with the back button, its label and the pop action); header bars inside then show both.
+  `showBackButton` on a header bar opts out (decision 0014).
+- Navigation / overlay split views: hide title buttons away from the window edges by providing
+  `startTitleButtons` / `endTitleButtons` only on the outer panes (or apps set `showStartTitleButtons` /
+  `showEndTitleButtons`). Split-view panes put an `adw-toolbar-view` with an `adw-header-bar` in each pane; the
+  `.sidebar-pane` / `.overlay-pane` colours can set `--ac-toolbar-view-bg` so the undershoot matches the pane.
+- View switcher as the header bar's title: mark it `adwHeaderBarTitle` (or extend the projection selector in
+  `header-bar.ts` if the switcher should be recognised without the attribute); `centeringPolicy="strict"` for wide
+  switchers.
+- Tab bar and view switcher bar as toolbar-view bars: add their `%tabbar-inline` / `%tabbar-shrunk` /
+  `%viewswitcherbar-shrunk` rules next to the header / search / action bar rules in `toolbar-view.scss`
+  (`> .top-bar, > .bottom-bar` and the `:has(> * + *)` shrunk block).
+- Sidebar: the `.navigation-sidebar` list style is M4b's; AdwPaned and the split views are independent.
+For the M3 follow-ups (after both halves merge):
+- Dialog / shortcuts dialog / colour dialog header bars: the dialog provides `ADW_HEADER_BAR_CONTEXT` with `title`
+  (the dialog's title) and `endTitleButtons` (its close button); its content becomes an `adw-toolbar-view` with an
+  `adw-header-bar adwTopBar`. Use `--ac-toolbar-view-bg: var(--dialog-bg-color)` for the undershoot. The
+  shortcuts dialog's search entry goes in as `adwHeaderBarTitle` and its 600px column in `adw-clamp`.
+- Bottom-sheet dialogs: AdwBottomSheet's drag handle and swipe-to-close (handle pointer area, CLOSE_DISTANCE /
+  CLOSE_VELOCITY) can be reused or shared; the dialog keeps its own host until then.
+- Column view undershoot (M2 deferred): a column view inside an `adw-toolbar-view` content area scrolls there and
+  gets the top undershoot under flat bars; the sticky header's own undershoot is still open.
 
 ## Phase 2
 Not started.

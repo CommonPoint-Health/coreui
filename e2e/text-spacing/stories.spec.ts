@@ -61,14 +61,32 @@ for (const story of loadStories()) {
         // wide as its paragraph, which would "overlap" its neighbours. Inline
         // fragments are measured at the line height: a font's content area
         // (OpenDyslexic's is tall) may exceed it without any glyph overlapping.
+        // Text scrolled out of a scroll container (e.g. under a toolbar view's bars) is not shown
+        // there: each fragment is cut to the boxes of the ancestors that clip it.
+        const clipTo = (el: HTMLElement, r: DOMRect): DOMRect | null => {
+          let { left, top, right, bottom } = r;
+          for (let a = el.parentElement; a && a !== root.parentElement; a = a.parentElement) {
+            const acs = getComputedStyle(a);
+            if (acs.overflowX === 'visible' && acs.overflowY === 'visible') continue;
+            const c = a.getBoundingClientRect();
+            left = Math.max(left, c.left);
+            top = Math.max(top, c.top);
+            right = Math.min(right, c.right);
+            bottom = Math.min(bottom, c.bottom);
+          }
+          return right > left && bottom > top ? new DOMRect(left, top, right - left, bottom - top) : null;
+        };
         const rects = leaves.map((el) => {
           const cs = getComputedStyle(el);
           const lh = parseFloat(cs.lineHeight);
-          return [...el.getClientRects()].map((r) => {
-            if (cs.display !== 'inline' || !(lh < r.height)) return r;
-            const mid = (r.top + r.bottom) / 2;
-            return new DOMRect(r.left, mid - lh / 2, r.width, lh);
-          });
+          return [...el.getClientRects()]
+            .map((r) => {
+              if (cs.display !== 'inline' || !(lh < r.height)) return r;
+              const mid = (r.top + r.bottom) / 2;
+              return new DOMRect(r.left, mid - lh / 2, r.width, lh);
+            })
+            .map((r) => clipTo(el, r))
+            .filter((r): r is DOMRect => r !== null);
         });
         const hit = (a: DOMRect, b: DOMRect) =>
           a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
