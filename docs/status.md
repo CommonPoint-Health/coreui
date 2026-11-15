@@ -109,6 +109,18 @@ M0 is complete.
   - All modes checked by eye; forced colors drawn with system colours. Compared with the widget factory.
   - Found while doing this: a page-relative pixel allowance hid a wrong baseline (see the Button notes);
     the visual suite now allows 0 differing pixels.
+- [x] Toggle group (`toggle-group` entry point)
+  - `adw-toggle-group` (radiogroup) + `button[adw-toggle]` (radio, `name`). Value = active toggle's name:
+    `[(active)]` + CVA, `aria-invalid`. Roving tab stop; arrows move and activate (APG / native radios;
+    libadwaita's arrows only move focus), mirrored in RTL, skip disabled toggles, wrap.
+  - Separators are `::before` on each toggle after the first, hidden next to a hovered, checked or
+    focus-visible toggle (adw-toggle-group.c should_hide_separators) by sibling selectors.
+  - Variants: vertical, homogeneous, flat, round, osd, disabled (group or toggle). Content classes as GTK.
+  - Forced colors: system colours with `!important` (flat's fills out-specify the block otherwise).
+  - All modes checked by eye; compared with the libadwaita demo's Toggle Groups page (new scene).
+  - GTK reference container: `reference/adwaita-icon-theme-master/` was removed (decision 0006), so the
+    capture failed. GTK now uses `icons/` as its icon theme (with aliases); demo front pages re-captured.
+    Per-widget scenes added (`adwaita-demo-buttons`, `adwaita-demo-toggles`).
 - Split button, Dropdown: still in the M1 inventory but both open a popover; done after the M3 popover
   (ask the maintainer to move them in the inventory).
 

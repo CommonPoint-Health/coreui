@@ -31,6 +31,12 @@ $osd-button-hover-fg-color: white !default;
 $opaque-button-shade: rgb(0 0 6) !default;
 // adw: widgets/_switch.scss  .osd switch:checked (L57–61)
 $osd-switch-checked-color: rgb(255 255 255 / 60%) !default;
+// adw: widgets/_toggle-group.scss  .osd toggle-group (L102–135)
+$osd-active-toggle-bg-color: white !default;
+$osd-active-toggle-fg-color: rgb(0 0 0 / 80%) !default;
+$osd-active-toggle-accent-bg-color: rgb(0 0 0 / 75%) !default;
+$osd-active-toggle-accent-fg-color: white !default;
+$osd-active-toggle-focus-color: rgb(255 255 255 / 75%) !default;
 
 // libadwaita draws the focus ring at 50 % (80 % in high contrast) of the accent
 // colour. Apps that need a stronger ring can override these.
