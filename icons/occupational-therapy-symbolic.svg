@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" role="img" aria-label="occupational therapy">
+  <g fill="none" stroke="currentColor" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Hand grasping a cup: fine motor and daily-living activity -->
+    <path d="M2.1 9.2c.55-.65 1.05-.95 1.55-.9l1.2.15 1.05-1.55c.25-.35.75-.45 1.05-.15.25.25.2.6.05.85l-.65 1.05 1.05-.75c.35-.25.8-.15.95.15.15.3.05.6-.25.85l-.9.7 1.05-.3c.4-.1.7.1.75.4.05.3-.15.55-.5.7l-1.65.75c-.65.3-1.35.35-2.05.2l-1.25-.3-1.15.55"/>
+    <path d="M9.1 4.1h3.6v4.1c0 1.05-.8 1.85-1.8 1.85h0c-1 0-1.8-.8-1.8-1.85Z"/>
+    <path d="M12.7 5.1h.65c.65 0 1.05.45 1.05 1.05s-.4 1.05-1.05 1.05h-.65M9.7 2.7h2.4"/>
+  </g>
+</svg>
