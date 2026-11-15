@@ -2,4 +2,8 @@
 //
 // Story id → GTK reference screenshot(s) in ./screens. Add a pair when a
 // widget lands; the files come from containers/gtk-reference/capture.
-export const PAIRS: Record<string, string[]> = {};
+export const PAIRS: Record<string, string[]> = {
+  // Widget factory page 1: togglebutton column (normal, disabled, pressed, pressed + disabled).
+  'controls-button--toggle': ['widget-factory-{mode}.png'],
+  'controls-button--states': ['widget-factory-{mode}.png'],
+};

@@ -17,7 +17,7 @@ Planning notes for the widget in progress go under its line.
 - [x] `_mixins.scss`, `_utilities.scss`, `adwLinked` (`styles/_linked.scss`)
   - Typography/colour foundation stories; axe clean in all modes.
   - AA fixes for success fill and `.dimmed` (decision 0002, `styles/_contrast.scss`).
-  - `adwLinked` story waits for `AdwButton` (M1); harness + unit tests done.
+  - `adwLinked` story: Controls/Button › Linked (M1); harness + unit tests done.
   - Undershoot is CSS-only (background-attachment local/scroll), no JS.
 - [x] ThemeService, AccentService, DensityService, FontService, BreakpointService
   - `provideAdwaitaClinical()` restores saved density/font in an app initializer (async storage supported).
@@ -45,6 +45,37 @@ Planning notes for the widget in progress go under its line.
 M0 is complete.
 
 ### M1 – Controls
+- [x] Button, Button content, Toggle button (`button` entry point)
+  - Styles ported in libadwaita's rule order (equal-specificity rules depend on it); no literal colours
+    (OSD/opaque shades are Sass values in `_mixins.scss`). Density sizes, logical properties.
+  - All 8 modes checked by eye; forced-colors: real border, Highlight when pressed, GrayText when disabled.
+  - Differs from libadwaita: flat + suggested uses accent-coloured text (libadwaita leaves accent-fg
+    on no fill, 1:1 contrast).
+  - Harnesses (`button/testing`), unit tests incl. CVA; stories Variants, Content, States, Toggle, Linked
+    (closes the `adwLinked` story from M0); baselines committed; compared with the widget factory's togglebuttons.
+  - Storybook's Vite now resolves `adwaita-clinical/<entry>` imports (`.storybook/main.ts`).
+  <!-- Plan (2026-11-14)
+  Sources: widgets/_buttons.scss (button, %button, buttoncontent), gtkbutton.c,
+  gtktogglebutton.c, adw-button-content.c; APG Button (incl. toggle).
+  - AdwButton = component on button[adw-button] / a[adw-button]; native
+    semantics kept. Inputs map to libadwaita classes: variant → .suggested-action
+    / .destructive-action, flat, pill, circular, raised, osd, opaque.
+  - GTK's .text-button / .image-button / .image-text-button come from the child
+    type; here from content queries (AdwButtonContent → image-text, a lone
+    AdwIcon → image, otherwise text).
+  - :checked → [aria-pressed='true']; :disabled → :disabled, [aria-disabled='true'].
+    a[adw-button] cannot be natively disabled: aria-disabled + tabindex -1 + click blocked.
+  - .keyboard-activating dropped: browsers already apply :active on Space/Enter.
+  - Sizes from density: min-block-size --ac-control-min-height, inline padding
+    from --ac-control-padding-inline (text-button +7px as GTK's 17 vs 10).
+  - AdwToggleButton shares the base; `active` model + CVA, aria-pressed.
+  - AdwButtonContent: icon + label, `canShrink` ellipsizes (title keeps full text).
+  - Deferred: button.card (with AdwCard, M2), button.color (M3), stackswitcher /
+    font / tabbutton (not ported or later widgets). Menu and split button wait
+    for the popover (see below). -->
+- [ ] Menu button, Split button
+  - Need a popover/menu to open; the popover is M3. Ask the maintainer whether to
+    pull AdwPopover forward or build these on CDK menu with a temporary surface.
 ### M2 – Lists and containers
 ### M3 – Overlays, feedback and choosers
 ### M4 – Layout and navigation
