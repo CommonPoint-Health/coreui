@@ -11,6 +11,14 @@
         <source>Avatar of <ph id="0" equiv="name"/></source>
       </segment>
     </unit>
+    <unit id="adw.bottom-sheet.label">
+      <notes>
+        <note category="location">bottom-sheet/bottom-sheet.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Bottom Sheet</source>
+      </segment>
+    </unit>
     <unit id="adw.calendar.next-month">
       <notes>
         <note category="location">calendar/calendar.ts</note>

@@ -839,6 +839,63 @@ sidebar, view stack, tab view and navigation entry points; the hooks between the
     box-shadow line; end pane flex 1. Position model in px; aria-valuenow as a percentage (APG), px in the
     value text. Drag with pointer capture; RTL measures from the right. Not ported: F6 (cycle child focus),
     Tab bindings between children (browser tab order). -->
+- [ ] Bottom sheet (`bottom-sheet` entry point)
+  - `adw-bottom-sheet`: content, a sheet (`adwBottomSheetSheet`) and an optional bottom bar (`adwBottomSheetBar`).
+    `[(open)]`, `fullWidth`, `align` (0 start … 1 end, mirrored in RTL), `showDragHandle`, `modal`, `canOpen`,
+    `canClose` + `closeAttempt`, `revealBottomBar`, `label`; `sheetHeight` / `bottomBarHeight` signals.
+  - Layout as adw_bottom_sheet_size_allocate: the sheet at its natural height up to the bottom sheet's height minus
+    the top padding (30px, growing past a 720px height); closed with a bar it sits translated so only the bar's
+    height shows, and the stack crossfades (100ms) between the sheet and the bar. Spring 0.8 / 400 (as the dialogs;
+    no movement with reduced motion).
+  - Modal: the content is dimmed and inert; the open sheet is `role=dialog` `aria-modal`, named by `label` or
+    "Bottom Sheet" (new string `adw.bottom-sheet.label`). Escape and the dimming close it (or fire `closeAttempt`).
+    Focus moves to the first tabbable element in the sheet (adw_widget_grab_focus_child_or_self) and back on close
+    (to the bottom bar when it was opened from there).
+  - The bottom bar is a stretched button under the bar's content (named by it, `aria-expanded=false`,
+    `aria-controls` the sheet); controls in the bar stay usable, as list rows do. No button when `canOpen` is false.
+  - Drag handle: decorative, with an 84 × 36px pointer area; dragging it down follows the pointer and closes past
+    half the sheet's height or on a quick flick. Header bars in the sheet hide their default title while it shows
+    (through ADW_HEADER_BAR_CONTEXT, decision 0014), and toolbar views in it keep 36px top bars.
+  - Differences: GTK swipes the whole sheet (and the bar up to open); here only the handle drags, downwards, without
+    the overshoot. GTK's flush-left / flush-right are logical `.flush-start` / `.flush-end`. The outline is a
+    border (logical sides) instead of inset shadows. Shadow values for the bar state were added to `_mixins.scss`
+    (`$bottom-bar-sheet-shadow`, `$bottom-bar-sheet-outline-color-hc`; additive).
+  <!-- Plan (2026-11-15)
+  Sources: widgets/_bottom-sheet.scss (L1–162), adw-bottom-sheet.c (size_allocate, TOP_PADDING_*, springs,
+  modal dimming, Escape / close-attempt, bottom bar button, drag handle, can-open / can-close, align / full-width,
+  flush classes), adw-header-bar.c (find_sheet: no default title with a drag handle). APG Dialog (Modal) for the
+  open modal sheet.
+  - adw-bottom-sheet: content (absolute fill), dimming, sheet (absolute at the bottom, translate by state); the
+    sheet holds the sheet page and the bottom bar page in one place, crossfading. Heights measured with a
+    ResizeObserver for the closed translation and the public height signals.
+  - AdwBottomSheetSheet directive provides the header bar context (hide the default title with the drag handle).
+  - Standalone only: dialogs presented as bottom sheets keep their own implementation until the M3 follow-up. -->
+
+##### Convergence hooks (M4a ↔ M4b, M3 follow-ups)
+For the navigation half (M4b):
+- Navigation page / navigation view: provide `ADW_HEADER_BAR_CONTEXT` with `title` (the page's title) and
+  `backButton` (a template with the back button, its label and the pop action); header bars inside then show both.
+  `showBackButton` on a header bar opts out (decision 0014).
+- Navigation / overlay split views: hide title buttons away from the window edges by providing
+  `startTitleButtons` / `endTitleButtons` only on the outer panes (or apps set `showStartTitleButtons` /
+  `showEndTitleButtons`). Split-view panes put an `adw-toolbar-view` with an `adw-header-bar` in each pane; the
+  `.sidebar-pane` / `.overlay-pane` colours can set `--ac-toolbar-view-bg` so the undershoot matches the pane.
+- View switcher as the header bar's title: mark it `adwHeaderBarTitle` (or extend the projection selector in
+  `header-bar.ts` if the switcher should be recognised without the attribute); `centeringPolicy="strict"` for wide
+  switchers.
+- Tab bar and view switcher bar as toolbar-view bars: add their `%tabbar-inline` / `%tabbar-shrunk` /
+  `%viewswitcherbar-shrunk` rules next to the header / search / action bar rules in `toolbar-view.scss`
+  (`> .top-bar, > .bottom-bar` and the `:has(> * + *)` shrunk block).
+- Sidebar: the `.navigation-sidebar` list style is M4b's; AdwPaned and the split views are independent.
+For the M3 follow-ups (after both halves merge):
+- Dialog / shortcuts dialog / colour dialog header bars: the dialog provides `ADW_HEADER_BAR_CONTEXT` with `title`
+  (the dialog's title) and `endTitleButtons` (its close button); its content becomes an `adw-toolbar-view` with an
+  `adw-header-bar adwTopBar`. Use `--ac-toolbar-view-bg: var(--dialog-bg-color)` for the undershoot. The
+  shortcuts dialog's search entry goes in as `adwHeaderBarTitle` and its 600px column in `adw-clamp`.
+- Bottom-sheet dialogs: AdwBottomSheet's drag handle and swipe-to-close (handle pointer area, CLOSE_DISTANCE /
+  CLOSE_VELOCITY) can be reused or shared; the dialog keeps its own host until then.
+- Column view undershoot (M2 deferred): a column view inside an `adw-toolbar-view` content area scrolls there and
+  gets the top undershoot under flat bars; the sticky header's own undershoot is still open.
 
 ## Phase 2
 Not started.

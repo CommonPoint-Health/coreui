@@ -17,3 +17,5 @@ One file per decision (CLAUDE.md §11). Ask the maintainer before revisiting one
 | [0011](0011-column-view-header-contrast.md) | Column view header text at `--dim-opacity` (AA) instead of libadwaita's 40 % | accepted |
 | [0012](0012-m3-scope-and-cdk-modules.md) | M3: CDK menu and dialog allowed; split button, dropdown and combo row move into M3 | accepted (maintainer) |
 | [0013](0013-dim-opacity-for-usable-text.md) | Usable text that libadwaita dims below AA (e.g. other-month calendar days) uses `--dim-opacity` | accepted |
+| [0014](0014-header-bar-context-and-bar-styles.md) | Header bars learn about their container through `ADW_HEADER_BAR_CONTEXT`; toolbar view states via `:has()`; `%toolbar` as a mixin | accepted |
+| [0015](0015-paned-separator-accessibility.md) | Paned divider: percentage value, 24px pointer area, GTK's key steps | accepted |

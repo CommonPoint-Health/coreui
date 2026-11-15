@@ -57,6 +57,12 @@ $sheet-shadow:
   0 0 5px 2px rgb(0 0 6 / 10%) !default;
 $sheet-outline-color: rgb(0 0 0 / 5%) !default;
 $sheet-outline-color-hc: rgb(0 0 0 / 80%) !default;
+// adw: widgets/_bottom-sheet.scss  sheet.bottom-bar box-shadow (L105–116), after its first (outline) layer.
+$bottom-bar-sheet-shadow:
+  0 2px 8px 2px var(--shade-color),
+  0 3px 20px 10px rgb(0 0 6 / 5%),
+  0 6px 32px 16px rgb(0 0 6 / 2%) !default;
+$bottom-bar-sheet-outline-color-hc: rgb(0 0 6 / 80%) !default;
 // adw: widgets/_misc.scss  toast box-shadow (L41–42)
 $toast-shadow:
   0 1px 3px 1px rgb(0 0 6 / 7%),
