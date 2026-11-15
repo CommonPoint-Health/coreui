@@ -590,7 +590,16 @@ Second pass (rest of M3): Dialog → Alert dialog → Toast → Shortcuts dialog
     damping 0.8, stiffness 400) sampled into CSS linear() by Sass; reduced motion: fade only (use_fade). Close
     animates before the CDK detaches.
   - Default widget: Enter in a text field activates `[adwDialogDefault]` (gtk default widget). -->
-- [ ] Alert dialog (`dialog` entry point)
+- [x] Alert dialog (`dialog` entry point)
+  - `AdwAlertDialogService.choose(options)` → the chosen response id (`open()` gives the ref); `<adw-alert-dialog
+    [(open)] (response)>` with an optional `ng-template adwAlertExtraChild`. Heading (`.title-2`, `.title-4` when
+    short) names it, body describes it; role alertdialog; the default response has focus; Escape / dimming give the
+    close response (default "close"). Responses `{id, label, appearance, enabled}` as AdwButtons.
+  - Layout as adw-alert-dialog.c: width between 300px and 372sp (600sp with `preferWideLayout`), responses share the
+    width equally (allocate_responses) or stack, first at the bottom, when n × the widest + spacing + 48px padding
+    does not fit; wide layout grows the dialog to keep them side by side when that fits. Measured after render with
+    layout sizes (the opening animation scales the sheet). Message area scrolls; responses stay.
+  - $alert_radius 18px, dialog colours, no outline in high contrast; `.short` sizes. The bottom sheet too.
   <!-- Plan: _message-dialog.scss (dialog.alert), adw-alert-dialog.c; APG Alert Dialog. AdwAlertDialogService.choose()
   / `adw-alert-dialog`: heading (.title-2, names it), body (describes it), extra child, responses {id, label,
   appearance default | suggested | destructive, enabled}, defaultResponse (focused, Enter), closeResponse (Escape;

@@ -1,0 +1,281 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Behaviour modelled on libadwaita src/adw-alert-dialog.c (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  Directive,
+  ElementRef,
+  Injectable,
+  Injector,
+  TemplateRef,
+  ViewEncapsulation,
+  afterRenderEffect,
+  booleanAttribute,
+  contentChild,
+  effect,
+  inject,
+  input,
+  model,
+  output,
+  signal,
+  untracked,
+  viewChild,
+} from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { AdwButton } from 'adwaita-clinical/button';
+import { ADW_DIALOG_DATA, AdwDialogRef, AdwDialogService } from './dialog';
+
+/** How a response button looks (AdwResponseAppearance). */
+export type ResponseAppearance = 'default' | 'suggested' | 'destructive';
+
+/** A response of an alert dialog (adw_alert_dialog_add_response). */
+export interface AlertResponse {
+  id: string;
+  label: string;
+  appearance?: ResponseAppearance;
+  /** Disabled responses cannot be chosen (adw_alert_dialog_set_response_enabled). */
+  enabled?: boolean;
+}
+
+/** What an alert dialog shows (AdwAlertDialog's properties). */
+export interface AlertDialogOptions {
+  heading?: string;
+  body?: string;
+  responses: AlertResponse[];
+  /** Focused when it opens; Enter in a text field of the extra child chooses it (AdwAlertDialog:default-response). */
+  defaultResponse?: string;
+  /** The result of Escape / the dimming (AdwAlertDialog:close-response, default "close"). */
+  closeResponse?: string;
+  /** Lay responses side by side up to 600px before stacking them (AdwAlertDialog:prefer-wide-layout). */
+  preferWideLayout?: boolean;
+  /** Extra content below the body (AdwAlertDialog:extra-child). */
+  extraChild?: TemplateRef<unknown>;
+}
+
+// adw-alert-dialog.c
+const BUTTON_SPACING = 12;
+const RESPONSE_HORZ_PADDING = 48;
+const RESPONSE_HORZ_PADDING_SHORT = 36;
+/** DIALOG_MAX_WIDE_WIDTH, 600sp, in rem (alert-dialog.scss). */
+const MAX_WIDE_WIDTH_REM = 37.5;
+
+let nextId = 0;
+
+/** The alert's contents inside the dialog sheet (GtkWindowHandle box). Internal. */
+@Component({
+  selector: 'adw-alert-dialog-content',
+  imports: [AdwButton, NgTemplateOutlet],
+  styleUrl: './alert-dialog.scss',
+  encapsulation: ViewEncapsulation.None,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    class: 'adw-alert-dialog',
+    '[class.wide]': 'options.preferWideLayout',
+    '[class.short]': 'short()',
+  },
+  template: `
+    <div class="message-area" [class.has-heading]="!!options.heading" [class.has-body]="!!options.body">
+      @if (options.heading) {
+        <h2 class="heading" [class.title-2]="!short()" [class.title-4]="short()" [id]="headingId">{{ options.heading }}</h2>
+      }
+      @if (options.body) {
+        <p class="body" [id]="bodyId">{{ options.body }}</p>
+      }
+      @if (options.extraChild) {
+        <div class="child"><ng-container [ngTemplateOutlet]="options.extraChild" /></div>
+      }
+    </div>
+    <div #area class="response-area" [class.compact]="vertical()">
+      @for (r of options.responses; track r.id) {
+        <button
+          adw-button
+          [variant]="r.appearance ?? 'default'"
+          [disabled]="r.enabled === false"
+          [attr.data-response]="r.id"
+          [class.default]="r.id === options.defaultResponse"
+          (click)="respond(r.id)"
+        >
+          {{ r.label }}
+        </button>
+      }
+    </div>
+  `,
+})
+export class AdwAlertDialogContent {
+  protected readonly options = inject(ADW_DIALOG_DATA) as AlertDialogOptions & { headingId: string; bodyId: string };
+  private readonly ref = inject(AdwDialogRef) as AdwDialogRef<string>;
+  private readonly el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+
+  protected readonly headingId = this.options.headingId;
+  protected readonly bodyId = this.options.bodyId;
+  protected readonly short = this.ref.short;
+  /** Responses stacked (`.compact`): they do not fit side by side (allocate_responses). */
+  protected readonly vertical = signal(false);
+  private readonly area = viewChild.required<ElementRef<HTMLElement>>('area');
+
+  constructor() {
+    // Measure the buttons' natural widths: side by side they share the width
+    // equally, so they need n × the widest plus the spacing and padding.
+    let observer: ResizeObserver | undefined;
+    inject(DestroyRef).onDestroy(() => observer?.disconnect());
+    afterRenderEffect(() => {
+      this.short();
+      const area = this.area().nativeElement;
+      const update = () => this.vertical.set(this.needsVertical(area));
+      update();
+      if (!observer && typeof ResizeObserver !== 'undefined') {
+        observer = new ResizeObserver(update);
+        observer.observe(this.el);
+      }
+    });
+  }
+
+  protected respond(id: string): void {
+    this.ref.close(id);
+  }
+
+  private needsVertical(area: HTMLElement): boolean {
+    const buttons = [...area.querySelectorAll<HTMLElement>(':scope > button')];
+    if (buttons.length < 2 || this.short()) return false;
+    area.classList.add('measuring');
+    // offsetWidth: layout sizes, not scaled by the opening animation.
+    const widest = Math.max(...buttons.map((b) => b.offsetWidth));
+    area.classList.remove('measuring');
+    const padding = this.short() ? RESPONSE_HORZ_PADDING_SHORT : RESPONSE_HORZ_PADDING;
+    const wide = Math.ceil(widest * buttons.length + BUTTON_SPACING * (buttons.length - 1) + padding);
+    // measure_child: with prefer-wide-layout (or when short) the dialog grows up to
+    // DIALOG_MAX_WIDE_WIDTH to keep the responses side by side, if they fit.
+    this.el.style.minInlineSize = '';
+    if (this.options.preferWideLayout || this.short()) {
+      const rem = parseFloat(getComputedStyle(this.el.ownerDocument.documentElement).fontSize) || 16;
+      // The room the dialog host leaves for the sheet (its content box).
+      const host = this.el.closest<HTMLElement>('.adw-dialog-host');
+      const cs = host ? getComputedStyle(host) : null;
+      const room = host && cs ? host.clientWidth - parseFloat(cs.paddingInlineStart) - parseFloat(cs.paddingInlineEnd) : Infinity;
+      if (wide <= Math.min(MAX_WIDE_WIDTH_REM * rem, room)) {
+        this.el.style.minInlineSize = `${wide}px`;
+        return false;
+      }
+    }
+    return wide > this.el.offsetWidth;
+  }
+}
+
+/**
+ * Asks the user to choose (AdwAlertDialog; APG Alert Dialog).
+ *
+ * ```ts
+ * const response = await inject(AdwAlertDialogService).choose({
+ *   heading: 'Discard changes?',
+ *   body: 'The unsaved changes to this order will be lost.',
+ *   responses: [{ id: 'cancel', label: 'Cancel' }, { id: 'discard', label: 'Discard', appearance: 'destructive' }],
+ *   defaultResponse: 'cancel',
+ *   closeResponse: 'cancel',
+ * });
+ * ```
+ *
+ * Role alertdialog, named by the heading and described by the body; the
+ * default response has focus. Escape and the dimming give the close response.
+ */
+@Injectable({ providedIn: 'root' })
+export class AdwAlertDialogService {
+  private readonly dialogs = inject(AdwDialogService);
+
+  /** Opens the alert; `closed` gives the chosen response's id. */
+  open(options: AlertDialogOptions, injector?: Injector): AdwDialogRef<string> {
+    const id = nextId++;
+    const data = { ...options, headingId: `adw-alert-heading-${id}`, bodyId: `adw-alert-body-${id}` };
+    const focus = options.defaultResponse
+      ? `button[data-response="${CSS.escape(options.defaultResponse)}"]:not(:disabled)`
+      : undefined;
+    return this.dialogs.open<string>(AdwAlertDialogContent, {
+      role: 'alertdialog',
+      ariaLabelledBy: options.heading ? data.headingId : undefined,
+      title: options.heading ? undefined : (options.body ?? undefined),
+      ariaDescribedBy: options.body ? data.bodyId : undefined,
+      sheetClass: 'alert',
+      focus,
+      data,
+      injector,
+    });
+  }
+
+  /** Opens the alert and resolves with the chosen response (adw_alert_dialog_choose). */
+  choose(options: AlertDialogOptions, injector?: Injector): Promise<string> {
+    const ref = this.open(options, injector);
+    return new Promise((resolve) => ref.closed.subscribe((r) => resolve(r ?? options.closeResponse ?? 'close')));
+  }
+}
+
+/** The extra child of an `adw-alert-dialog`, below the body (AdwAlertDialog:extra-child). */
+@Directive({ selector: 'ng-template[adwAlertExtraChild]' })
+export class AdwAlertExtraChild {
+  readonly template = inject(TemplateRef);
+}
+
+/**
+ * An alert dialog declared in a template, shown while `open` is true.
+ *
+ * ```html
+ * <adw-alert-dialog heading="Discard changes?" body="…" [responses]="responses"
+ *                   defaultResponse="cancel" closeResponse="cancel" [(open)]="asking" (response)="onResponse($event)" />
+ * ```
+ *
+ * An `ng-template adwAlertExtraChild` inside it is the extra child (below the body).
+ */
+@Component({
+  selector: 'adw-alert-dialog',
+  exportAs: 'adwAlertDialog',
+  encapsulation: ViewEncapsulation.None,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { style: 'display: none' },
+  template: '',
+})
+export class AdwAlertDialog {
+  private readonly service = inject(AdwAlertDialogService);
+  private readonly injector = inject(Injector);
+
+  readonly open = model(false);
+  readonly heading = input<string | undefined>(undefined);
+  readonly body = input<string | undefined>(undefined);
+  readonly responses = input<AlertResponse[]>([]);
+  readonly defaultResponse = input<string | undefined>(undefined);
+  readonly closeResponse = input<string>('close');
+  readonly preferWideLayout = input(false, { transform: booleanAttribute });
+  /** The chosen response's id (AdwAlertDialog::response). */
+  readonly response = output<string>();
+
+  private readonly child = contentChild(AdwAlertExtraChild);
+  private ref: AdwDialogRef<string> | null = null;
+
+  constructor() {
+    effect(() => {
+      const open = this.open();
+      untracked(() => (open ? this.show() : this.ref?.close(this.closeResponse())));
+    });
+    inject(DestroyRef).onDestroy(() => this.ref?.close());
+  }
+
+  private show(): void {
+    if (this.ref) return;
+    const ref = this.service.open(
+      {
+        heading: this.heading(),
+        body: this.body(),
+        responses: this.responses(),
+        defaultResponse: this.defaultResponse(),
+        closeResponse: this.closeResponse(),
+        preferWideLayout: this.preferWideLayout(),
+        extraChild: this.child()?.template,
+      },
+      this.injector,
+    );
+    this.ref = ref;
+    ref.closed.subscribe((r) => {
+      this.ref = null;
+      this.open.set(false);
+      this.response.emit(r ?? this.closeResponse());
+    });
+  }
+}

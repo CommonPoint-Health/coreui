@@ -13,6 +13,7 @@ import {
   Type,
   ViewEncapsulation,
   booleanAttribute,
+  computed,
   contentChild,
   effect,
   inject,
@@ -20,6 +21,7 @@ import {
   model,
   numberAttribute,
   output,
+  signal,
   untracked,
   viewChild,
 } from '@angular/core';
@@ -62,7 +64,10 @@ export class AdwDialogRef<R = unknown> {
   private readonly attempts = new Subject<void>();
   private readonly result = new Subject<R | undefined>();
   private cdk: DialogRef<R> | null = null;
-  private container: AdwDialogContainer | null = null;
+  private readonly containerSig = signal<AdwDialogContainer | null>(null);
+  private get container(): AdwDialogContainer | null {
+    return this.containerSig();
+  }
   private closingNow = false;
   private defaultButton: HTMLElement | null = null;
 
@@ -79,7 +84,7 @@ export class AdwDialogRef<R = unknown> {
   /** Internal. */
   ɵattach(cdk: DialogRef<R>, container: AdwDialogContainer): void {
     this.cdk = cdk;
-    this.container = container;
+    this.containerSig.set(container);
     cdk.closed.subscribe((r) => {
       this.result.next(r);
       this.result.complete();
@@ -113,10 +118,12 @@ export class AdwDialogRef<R = unknown> {
     button.click();
   }
 
-  /** Whether it is a bottom sheet now. */
-  get isBottomSheet(): boolean {
-    return this.container?.bottomSheet() ?? false;
-  }
+  /** Whether it is a bottom sheet now (signal). */
+  readonly isBottomSheet = computed(() => this.containerSig()?.bottomSheet() ?? false);
+  /** The window is narrow (max-width 450px; adw-dialog.c `.narrow`). */
+  readonly narrow = computed(() => this.containerSig()?.narrow() ?? false);
+  /** The window is short (max-height 360px; adw-dialog.c `.short`). */
+  readonly short = computed(() => this.containerSig()?.short() ?? false);
 
   /** Closes the dialog (adw_dialog_close: emits closeAttempt instead when it cannot close). */
   tryClose(): void {

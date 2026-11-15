@@ -10,3 +10,11 @@ export {
   type AdwDialogOpenOptions,
 } from './dialog';
 export { type DialogPresentation } from './dialog-container';
+export {
+  AdwAlertDialog,
+  AdwAlertDialogService,
+  AdwAlertExtraChild,
+  type AlertDialogOptions,
+  type AlertResponse,
+  type ResponseAppearance,
+} from './alert-dialog';
