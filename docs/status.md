@@ -519,7 +519,21 @@ First group in this pass: Popover → Popover menu + Menu button → Split butto
     Linked radii and the opaque divider line use logical sides (RTL line on the other edge). Labels follow their
     text's direction, so an English label ellipsizes at its end in RTL.
   - Checked in Storybook: all variants and disabled, light, dark, RTL, can-shrink.
-- [ ] Dropdown (`dropdown` entry point)
+- [x] Dropdown (`dropdown` entry point)
+  - `adw-dropdown` + `adw-option` children (`value`, `label`, `disabled`): a `button.combo` with role combobox
+    (APG Select-only Combobox) that keeps focus and points at the active option with `aria-activedescendant`
+    (CDK ActiveDescendantKeyManager): Down / Up / Home / End open on the selected / first / last option; open,
+    arrows (no wrap), Home / End, Page Up / Down (10), typeahead, Enter / Space / Tab / Alt+Up choose, Escape
+    closes. `[(value)]` + CVA, `compareWith`, `aria-invalid` (touched / dirty), `buttonId` for `<label for>`.
+  - Popup as GtkDropDown's: popover.menu without arrow, lined up with the button's start (new `PopoverAlign`
+    start) 6px below, at least as wide as the button; rows 9px × 12px with the check mark
+    (object-select-symbolic) on the selected one; scrolls past 400px with undershoots. `enableSearch`: an
+    AdwSearchEntry (`role=combobox`, takes focus) filters by `searchMatchMode` (prefix by default, as GTK;
+    substring, exact); cleared when the popup closes (popover_closed). Escape in the search closes the popup.
+  - The selection, popup, keys and forms logic is `ɵAdwDropdownBase`, shared with the combo row.
+  - New strings `adw.dropdown.none` ("(None)", GTK's empty label) and `adw.dropdown.search` ("Search…"); not in Terra.
+  - Invalid: red text and a 1px red ring (GTK has no invalid dropdown; entries use red).
+  - Checked in Storybook: open, search, states, dark, keyboard (open, typeahead, choose, focus stays on the button).
 - [ ] Combo row (`list` entry point)
 ### M4 – Layout and navigation
 - Clamp: once AdwClamp exists, use it in AdwPreferencesPage and AdwStatusPage (deferred from M2, above).

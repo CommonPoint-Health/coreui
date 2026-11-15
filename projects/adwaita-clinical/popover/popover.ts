@@ -45,12 +45,21 @@ const POPOVER_RADIUS = 15;
 
 let nextId = 0;
 
-/** CDK positions for each side: the preferred one, then the opposite one (GTK flips, never changes axis). */
-export function popoverPositions(position: PopoverPosition): ConnectedPosition[] {
-  const below: ConnectedPosition = { originX: 'center', originY: 'bottom', overlayX: 'center', overlayY: 'top' };
-  const above: ConnectedPosition = { originX: 'center', originY: 'top', overlayX: 'center', overlayY: 'bottom' };
-  const end: ConnectedPosition = { originX: 'end', originY: 'center', overlayX: 'start', overlayY: 'center' };
-  const start: ConnectedPosition = { originX: 'start', originY: 'center', overlayX: 'end', overlayY: 'center' };
+/** How the popover lines up with its anchor along the side it is on. */
+export type PopoverAlign = 'center' | 'start';
+
+/**
+ * CDK positions for each side: the preferred one, then the opposite one (GTK
+ * flips, never changes axis). `align` start lines up the start edges
+ * (GtkDropDown's popup, halign start); `gap` is the space to the anchor.
+ */
+export function popoverPositions(position: PopoverPosition, align: PopoverAlign = 'center', gap = 0): ConnectedPosition[] {
+  const x = align === 'start' ? 'start' : 'center';
+  const y = align === 'start' ? 'top' : 'center';
+  const below: ConnectedPosition = { originX: x, originY: 'bottom', overlayX: x, overlayY: 'top', offsetY: gap };
+  const above: ConnectedPosition = { originX: x, originY: 'top', overlayX: x, overlayY: 'bottom', offsetY: -gap };
+  const end: ConnectedPosition = { originX: 'end', originY: y, overlayX: 'start', overlayY: y, offsetX: gap };
+  const start: ConnectedPosition = { originX: 'start', originY: y, overlayX: 'end', overlayY: y, offsetX: -gap };
   switch (position) {
     case 'below':
       return [below, above];
@@ -149,6 +158,14 @@ export class AdwPopover {
   readonly position = input<PopoverPosition>('below');
   /** Internal: menus and dropdowns pick the side when opening. */
   readonly ɵposition = signal<PopoverPosition | null>(null);
+  /**
+   * Internal: an element that belongs with the anchor (a combo row whose arrow
+   * is the anchor): clicks and focus there do not count as outside.
+   */
+  readonly ɵowner = signal<HTMLElement | null>(null);
+  /** Internal: dropdowns line up with the button's start, with a gap. */
+  readonly ɵalign = signal<PopoverAlign>('center');
+  readonly ɵgap = signal(0);
   /** Draw the arrow (GtkPopover:has-arrow). */
   readonly hasArrow = input(true, { transform: booleanAttribute });
   /** Close on outside clicks and when focus leaves; take focus when opening (GtkPopover:autohide). */
@@ -281,7 +298,7 @@ export class AdwPopover {
     const strategy = ref.getConfig().positionStrategy as ReturnType<
       ReturnType<Overlay['position']>['flexibleConnectedTo']
     >;
-    strategy.withPositions(popoverPositions(position));
+    strategy.withPositions(popoverPositions(position, this.ɵalign(), this.ɵgap()));
     this.side.set(position);
     ref.attach(new TemplatePortal(this.panel(), this.vcr));
     this.mountElement();
@@ -296,7 +313,7 @@ export class AdwPopover {
     this.subs.add(
       ref.outsidePointerEvents().subscribe((event) => {
         const target = event.target as Node | null;
-        if (!this.autohide() || (target && anchor.contains(target))) return;
+        if (!this.autohide() || (target && this.isOwn(target))) return;
         this.hide(false);
       }),
     );
@@ -340,6 +357,10 @@ export class AdwPopover {
     ref.detach();
     if (restoreFocus && focusInside) this.anchor?.focus();
     if (emit) this.closed.emit();
+  }
+
+  private isOwn(node: Node): boolean {
+    return !!this.anchor?.contains(node) || !!this.ɵowner()?.contains(node);
   }
 
   private mountElement(): void {
@@ -394,7 +415,7 @@ export class AdwPopover {
     const next = event.relatedTarget as Node | null;
     if (!next) return; // focus went nowhere (a click on a non-focusable spot); the outside click handles it
     const box = event.currentTarget as HTMLElement;
-    if (box.contains(next) || this.anchor?.contains(next)) return;
+    if (box.contains(next) || this.isOwn(next)) return;
     if (next instanceof Element && next.closest('.cdk-overlay-pane') && !next.closest('.adw-popover-pane')) return;
     this.hide(false);
   }

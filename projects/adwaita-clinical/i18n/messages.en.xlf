@@ -12,6 +12,24 @@
         <target>Avatar of <ph id="0" equiv="name"/></target>
       </segment>
     </unit>
+    <unit id="adw.dropdown.none">
+      <notes>
+        <note category="location">dropdown/dropdown.ts</note>
+      </notes>
+      <segment state="final">
+        <source>(None)</source>
+        <target>(None)</target>
+      </segment>
+    </unit>
+    <unit id="adw.dropdown.search">
+      <notes>
+        <note category="location">dropdown/dropdown.ts</note>
+      </notes>
+      <segment state="final">
+        <source>Search…</source>
+        <target>Search…</target>
+      </segment>
+    </unit>
     <unit id="adw.entry-row.apply">
       <notes>
         <note category="location">list/entry-row.ts</note>

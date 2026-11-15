@@ -3,6 +3,7 @@ export {
   AdwPopover,
   AdwPopoverContent,
   AdwPopoverTrigger,
+  type PopoverAlign,
   type PopoverFocus,
   type PopoverPosition,
 } from './popover';
