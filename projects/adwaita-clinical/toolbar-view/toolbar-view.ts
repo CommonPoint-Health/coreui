@@ -58,7 +58,7 @@ export class AdwBottomBar {}
         <div class="box"><ng-content select="[adwTopBar]" /></div>
       </div>
     </div>
-    <div class="content"><ng-content /></div>
+    <div class="content" #content [attr.tabindex]="contentScrolls() ? 0 : null"><ng-content /></div>
     <div class="bottom-bar" #bottom [class.raised]="bottomBarStyle() !== 'flat'"
          [class.border]="bottomBarStyle() === 'raised-border'" [class.revealed]="revealBottomBars()"
          [attr.inert]="revealBottomBars() ? null : ''" [attr.aria-hidden]="revealBottomBars() ? null : 'true'">
@@ -98,12 +98,20 @@ export class AdwToolbarView {
   /** Height of the bottom bars in px (AdwToolbarView:bottom-bar-height). */
   readonly bottomBarHeight = signal(0);
 
+  /** The content overflows: it becomes a tab stop, so keyboard users can scroll it. */
+  protected readonly contentScrolls = signal(false);
+
   private readonly top = viewChild.required<ElementRef<HTMLElement>>('top');
+  private readonly content = viewChild.required<ElementRef<HTMLElement>>('content');
   private readonly bottom = viewChild.required<ElementRef<HTMLElement>>('bottom');
 
   constructor() {
     let observer: ResizeObserver | null = null;
-    inject(DestroyRef).onDestroy(() => observer?.disconnect());
+    let contentObserver: ResizeObserver | null = null;
+    inject(DestroyRef).onDestroy(() => {
+      observer?.disconnect();
+      contentObserver?.disconnect();
+    });
     afterNextRender(() => {
       if (typeof ResizeObserver === 'undefined') return;
       const top = this.top().nativeElement;
@@ -114,6 +122,14 @@ export class AdwToolbarView {
       });
       observer.observe(top);
       observer.observe(bottom);
+      // Scrollable content must be reachable by keyboard (WCAG 2.1.1); check when it or its child resizes.
+      const content = this.content().nativeElement;
+      const check = () =>
+        this.contentScrolls.set(content.scrollHeight > content.clientHeight + 1 || content.scrollWidth > content.clientWidth + 1);
+      contentObserver = new ResizeObserver(check);
+      contentObserver.observe(content);
+      for (const child of Array.from(content.children)) contentObserver.observe(child);
+      check();
     });
   }
 }

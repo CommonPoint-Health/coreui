@@ -7,7 +7,6 @@ import { AdwHeaderBar, AdwHeaderBarEnd } from 'adwaita-clinical/header-bar';
 import { AdwIcon } from 'adwaita-clinical/icon';
 import { AdwClamp } from 'adwaita-clinical/layout';
 import { AdwActionRow, AdwBoxedList } from 'adwaita-clinical/list';
-import { AdwStatusPage } from 'adwaita-clinical/status-page';
 import { AdwToolbarView, AdwTopBar } from 'adwaita-clinical/toolbar-view';
 import { AdwBottomSheet, AdwBottomSheetBar, AdwBottomSheetSheet } from './bottom-sheet';
 
@@ -24,7 +23,6 @@ const IMPORTS = [
   AdwClamp,
   AdwBoxedList,
   AdwActionRow,
-  AdwStatusPage,
 ];
 
 const meta: Meta<AdwBottomSheet> = {
@@ -69,7 +67,10 @@ const sheet = `
   </adw-toolbar-view>`;
 
 const content = `
-  <adw-status-page iconName="person-symbolic" title="Ana Lima" description="Ward 4B · Bed 12" />`;
+  <div style="padding: 18px 24px">
+    <h2 class="title-2" style="margin: 0">Ana Lima</h2>
+    <p class="body dimmed" style="margin: 6px 0 0">Ward 4B · Bed 12</p>
+  </div>`;
 
 const bar = `
   <div adwBottomSheetBar style="display: flex; align-items: center; gap: 12px; padding: 12px 18px">
@@ -110,9 +111,9 @@ export const Aligned: Story = {
     template: `
       <div style="display: grid; gap: 12px">
         @for (a of aligns; track a) {
-          <adw-bottom-sheet class="background" style="block-size: 150px" [fullWidth]="false" [align]="a"
+          <adw-bottom-sheet class="background" style="block-size: 190px" [fullWidth]="false" [align]="a"
                             [modal]="false" [showDragHandle]="false" [open]="true" label="Vitals">
-            <p class="body" style="margin: 12px">align {{ a }}</p>
+            <div><p class="body" style="margin: 12px 18px">align {{ a }}</p></div>
             <div adwBottomSheetSheet style="padding: 18px 24px">
               <span class="heading">Heart rate 72 bpm</span>
             </div>

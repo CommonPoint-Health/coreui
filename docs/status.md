@@ -739,7 +739,7 @@ widgets and are done once those land.
 Header bar, toolbar view and bars, paned, clamp, bottom sheet. Built alongside M4b (navigation), which owns the
 sidebar, view stack, tab view and navigation entry points; the hooks between the two are listed at the end.
 
-- [ ] Clamp (`layout` entry point)
+- [x] Clamp (`layout` entry point)
   - `adw-clamp`: `maximumSize` (600), `tighteningThreshold` (400), `unit` px | pt | sp (default sp: 1sp = the root
     font size / 16, pt × 4/3, as adw-length-unit.c), `orientation`. A ResizeObserver runs child_size_from_clamp
     (all of it up to the threshold, then ease-out-cubic up to the maximum at threshold + 3 × (max − threshold))
@@ -759,7 +759,7 @@ sidebar, view stack, tab view and navigation entry points; the hooks between the
     a ResizeObserver on the host (afterNextRender, SSR-safe); fallback max-inline-size in the unit.
   - Size classes on each element child (GTK adds them to the child widget), re-applied when children change.
   - Then AdwPreferencesPage and AdwStatusPage switch from their plain max widths to adw-clamp. -->
-- [ ] Header bar, window title (`header-bar` entry point)
+- [x] Header bar, window title (`header-bar` entry point)
   - `adw-header-bar` (role group, named by the title shown): `adwHeaderBarStart` / `adwHeaderBarEnd` content, the
     title from `title` or the container (`ADW_HEADER_BAR_CONTEXT`), replaced by an `adw-window-title` or an
     `adwHeaderBarTitle` element; `showTitle`, `headingLevel` (none by default, as GTK's label). Loose centring
@@ -784,7 +784,7 @@ sidebar, view stack, tab view and navigation entry points; the hooks between the
     back button, start / end title buttons and hiding the title, with showBackButton / showStart- /
     showEndTitleButtons inputs: the hooks for navigation views, split views, dialogs and bottom sheets.
   - adw-window-title: two single-line labels. -->
-- [ ] Toolbar view; toolbar, action bar, search bar (`toolbar-view` entry point)
+- [x] Toolbar view; toolbar, action bar, search bar (`toolbar-view` entry point)
   - `adw-toolbar-view` (role group): grid of top bars (`adwTopBar`), content (scrolls; its child fills it, so
     pages that scroll themselves shrink to fit) and bottom bars (`adwBottomBar`). `topBarStyle` /
     `bottomBarStyle` flat | raised | raised-border, `revealTopBars` / `revealBottomBars` (GtkRevealer slide
@@ -815,7 +815,7 @@ sidebar, view stack, tab view and navigation entry points; the hooks between the
     `undershoot` mixin on the content area (CSS-only: background-attachment local / scroll).
   - adw-toolbar, adw-action-bar, adw-search-bar as separate components in the same entry point; tab bar and
     view switcher bar inline / shrunk rules come with M4b. -->
-- [ ] Paned (`paned` entry point)
+- [x] Paned (`paned` entry point)
   - `adw-paned`: `adwPanedStart` / `adwPanedEnd` children and a divider; `[(position)]` (px; null until set, then
     from the children's minimum sizes), `orientation`, `wideHandle`, `resizeStartChild` / `resizeEndChild`,
     `shrinkStartChild` / `shrinkEndChild`, `minPosition` / `maxPosition` signals. gtk_paned_compute_position is
@@ -839,7 +839,7 @@ sidebar, view stack, tab view and navigation entry points; the hooks between the
     box-shadow line; end pane flex 1. Position model in px; aria-valuenow as a percentage (APG), px in the
     value text. Drag with pointer capture; RTL measures from the right. Not ported: F6 (cycle child focus),
     Tab bindings between children (browser tab order). -->
-- [ ] Bottom sheet (`bottom-sheet` entry point)
+- [x] Bottom sheet (`bottom-sheet` entry point)
   - `adw-bottom-sheet`: content, a sheet (`adwBottomSheetSheet`) and an optional bottom bar (`adwBottomSheetBar`).
     `[(open)]`, `fullWidth`, `align` (0 start … 1 end, mirrored in RTL), `showDragHandle`, `modal`, `canOpen`,
     `canClose` + `closeAttempt`, `revealBottomBar`, `label`; `sheetHeight` / `bottomBarHeight` signals.
@@ -870,6 +870,22 @@ sidebar, view stack, tab view and navigation entry points; the hooks between the
     ResizeObserver for the closed translation and the public height signals.
   - AdwBottomSheetSheet directive provides the header bar context (hide the default title with the drag handle).
   - Standalone only: dialogs presented as bottom sheets keep their own implementation until the M3 follow-up. -->
+
+- Verification for the group: unit tests through the harnesses; story play functions check the clamp's sizes, the
+  search bar (Escape, key capture), the paned keys and F8, and the bottom sheet's focus handling in Chromium.
+  Visual baselines committed for every new story (all eight modes, checked by eye on a sample: light, dark, high
+  contrast, forced colors, compact, RTL, OpenDyslexic) and refreshed for the preferences page (the clamp now
+  tightens it: 588px instead of 600px at the 800px viewport); status page baselines unchanged. axe and text
+  spacing pass for the new stories and the preferences / status pages.
+- Toolbar view content that scrolls becomes a tab stop (axe scrollable-region-focusable; GTK's scrolled windows
+  take focus too). Revealed bars use `visibility: inherit` so bars inside a hidden container stay hidden.
+- Text-spacing check (`e2e/text-spacing`): text fragments are now cut to the boxes of ancestors that clip them, so
+  rows scrolled under a toolbar view's bars no longer count as overlapping the bars (shared test, additive).
+- GTK reference: the header bar and toolbar view stories are paired with the demo's first screen (flat header
+  bars in toolbar views) and the widget factory's header bar; compared by eye. Pending captures (not run here, to
+  avoid clashing with M4b's run): the new `bottom-sheet` demo scene (appended to SCENES, coordinates from the first
+  screen), the demo's Clamp page (no scene yet; the clamp draws nothing of its own) and the widget factory's paned
+  frames (page 2, captured mid-transition, as the M3 calendar).
 
 ##### Convergence hooks (M4a ↔ M4b, M3 follow-ups)
 For the navigation half (M4b):

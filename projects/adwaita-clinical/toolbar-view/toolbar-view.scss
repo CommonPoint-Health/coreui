@@ -36,7 +36,8 @@ $raised-shadow-color: color-mix(in srgb, var(--headerbar-shade-color) 50%, trans
 
   &.revealed {
     grid-template-rows: 1fr;
-    visibility: visible;
+    // inherit, not visible: bars inside something hidden (a closed bottom sheet) stay hidden.
+    visibility: inherit;
 
     @include motion {
       transition:
@@ -97,6 +98,9 @@ $raised-shadow-color: color-mix(in srgb, var(--headerbar-shade-color) 50%, trans
       flex-direction: column;
       min-block-size: 0;
       overflow: auto;
+
+      // A tab stop while it scrolls (AdwToolbarView sets tabindex).
+      @include focus-ring;
 
       // The content child fills the area; long content scrolls here, and pages
       // that scroll themselves (preferences, status page) shrink to fit.

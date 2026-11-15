@@ -39,7 +39,7 @@ export const Horizontal: Story = {
       <div class="background" style="padding: 16px">
         <adw-paned [position]="240" [shrinkStartChild]="false" label="Resize patient list"
                    style="block-size: 320px; border: 1px solid var(--border-color)">
-          <adw-list-box adwPanedStart class="navigation-sidebar" aria-label="Patients" style="overflow: auto">
+          <adw-list-box adwPanedStart selectionMode="single" aria-label="Patients" style="overflow: auto">
             @for (p of patients; track p) {
               <adw-action-row [title]="p" subtitle="Ward 4B" />
             }
