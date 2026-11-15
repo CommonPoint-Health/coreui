@@ -717,8 +717,14 @@ widgets and are done once those land.
   Select stay below the chooser, as in GTK.
 - [ ] Dialog: AdwDialog's own breakpoints for its content (adw_dialog_add_breakpoint) on top of `.narrow` / `.short`.
   *After M4* only if the breakpoint work there needs it.
-- [ ] Bottom sheet dialogs: swipe down to close and the drag handle (AdwBottomSheet gestures); comes with the M4
-  AdwBottomSheet. *After M4* (bottom sheet).
+- [x] Bottom sheet dialogs: swipe down to close. adw-dialog.c hides the drag handle (show-drag-handle FALSE), so
+  as in AdwBottomSheet without a handle or bottom bar the swipe is touch only (allow-mouse-drag), anywhere on the
+  sheet, and off while the dialog cannot close (prepare_cb). The sheet follows the finger and the dimming fades with
+  it; it closes past half its height or on a 0.5 px/ms flick (AdwBottomSheet's thresholds, now shared from
+  `adwaita-clinical/bottom-sheet` as ɵSheetSwipe), else springs back. A swipe only starts on a first move that is
+  downward, mostly vertical, and where nothing under the finger is scrolled away from its top, so content still
+  scrolls. Closing slides on from where the swipe left the sheet. Checked in Chromium by the dialog's "Bottom sheet,
+  swipe to close" play test. Not ported: the upward overshoot.
 - [ ] GTK reference screens for the dialog, alert dialog, toast, shortcuts dialog and calendar: the demo's Toasts and
   Dialogs pages are below where the sidebar scene clicks reliably, and widget factory page 2 (calendar) is captured
   mid page transition. Needs scene support for scrolling the sidebar further and waiting out page transitions (or
@@ -751,7 +757,9 @@ M4a (layout) and M4b (navigation) were built in parallel and merged; the integra
   baselines updated, axe and text spacing pass.
 - [x] Dialog header bars (dialog, shortcuts dialog, colour dialog): see the M3 deferred items above; close button per
   decision 0019 (maintainer: flat circular button).
-- [ ] Bottom-sheet dialogs reusing AdwBottomSheet's drag handle and swipe to close (M3 deferred item, still open).
+- [x] Bottom-sheet dialogs: swipe down to close, sharing AdwBottomSheet's swipe logic (M3 deferred item above).
+- [ ] AdwBottomSheet itself still drags only by its handle; GTK also takes touch swipes anywhere on the sheet (and
+  mouse drags when there is a handle or bottom bar). `ɵcanSwipeSheetFrom` is ready for it.
 - [x] Text-spacing e2e waits for finite animations before measuring: the bottom sheet's Keyboard story (M4a) was
   measured mid crossfade after its play function closed the sheet and failed in OpenDyslexic.
 - [ ] GTK reference captures for the new M4 scenes (not run yet; coordinates unverified).

@@ -5,6 +5,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   ViewEncapsulation,
+  ElementRef,
   type TemplateRef,
   computed,
   inject,
@@ -15,6 +16,7 @@ import { BreakpointObserver } from '@angular/cdk/layout';
 import { CdkDialogContainer, DialogConfig } from '@angular/cdk/dialog';
 import { CdkPortalOutlet } from '@angular/cdk/portal';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { ɵSheetSwipe as SheetSwipe, ɵcanSwipeSheetFrom as canSwipeSheetFrom } from 'adwaita-clinical/bottom-sheet';
 import { AdwButton } from 'adwaita-clinical/button';
 import type { AdwHeaderBarContext } from 'adwaita-clinical/header-bar';
 import { AdwIcon } from 'adwaita-clinical/icon';
@@ -35,6 +37,10 @@ export interface AdwDialogOptions {
   title: string;
   /** Called by the header bars' close button (adw_dialog_close). */
   closeClick: () => void;
+  /** Whether a bottom sheet may be swiped down to close (AdwDialog:can-close). */
+  canSwipeClose: () => boolean;
+  /** A swipe down closed the bottom sheet. */
+  swipeClose: () => void;
 }
 
 export interface AdwDialogConfig extends DialogConfig {
@@ -64,11 +70,16 @@ const SHORT = '(max-height: 360px)';
     '[class.closing]': 'closing()',
     '[style.--ac-dialog-content-width]': 'width',
     '[style.--ac-dialog-content-height]': 'height',
+    '[style.--ac-dialog-drag.px]': 'dragOffset()',
+    '[style.--ac-dialog-drag-progress]': 'dragProgress()',
+    '[class.dragging]': 'dragging()',
     '(click)': 'onClick($event)',
   },
   template: `
     <div class="adw-dialog-dimming" aria-hidden="true"></div>
-    <div class="adw-dialog-sheet" [class]="sheetClasses()">
+    <div class="adw-dialog-sheet" #sheet [class]="sheetClasses()"
+         (touchstart)="onTouchStart($event)" (touchmove)="onTouchMove($event)"
+         (touchend)="onTouchEnd($event)" (touchcancel)="onTouchEnd($event)">
       <ng-template cdkPortalOutlet />
     </div>
     <!-- The close button header bars in the dialog show at their end (adw-header-bar.c in an AdwDialog).
@@ -110,6 +121,66 @@ export class AdwDialogContainer extends CdkDialogContainer<AdwDialogConfig> {
   protected readonly sheetClasses = computed(() =>
     ['adw-dialog-sheet', ...this.options.sheetClass, this.bottomSheet() ? 'bottom-sheet' : 'floating'].join(' '),
   );
+
+  // ------------------------------------------------------------ swipe down to close (bottom sheet)
+  // adw-dialog.c: the bottom sheet has no drag handle, so swipes are touch only (adw-bottom-sheet.c
+  // allow-mouse-drag), anywhere on the sheet; none while the dialog cannot close (prepare_cb).
+
+  private readonly sheetEl = viewChild.required<ElementRef<HTMLElement>>('sheet');
+  private touch: { id: number; startX: number; startY: number; swipe: SheetSwipe | null } | null = null;
+  /** The sheet's offset while swiped, in px; kept while it closes so the slide starts there. */
+  protected readonly dragOffset = signal<number | null>(null);
+  protected readonly dragging = signal(false);
+  /** The sheet's height, measured when a swipe starts (in an event handler, not here). */
+  private readonly dragHeight = signal(1);
+  /** How far the sheet is swiped, 0–1: the dimming fades with it, as adw-bottom-sheet.c's progress. */
+  protected readonly dragProgress = computed(() => {
+    const offset = this.dragOffset();
+    return offset === null ? null : Math.min(1, offset / this.dragHeight());
+  });
+
+  protected onTouchStart(event: TouchEvent): void {
+    if (!this.bottomSheet() || this.closing() || event.touches.length !== 1 || !this.options.canSwipeClose()) {
+      this.touch = null;
+      return;
+    }
+    const t = event.touches[0]!;
+    this.touch = { id: t.identifier, startX: t.clientX, startY: t.clientY, swipe: null };
+  }
+
+  protected onTouchMove(event: TouchEvent): void {
+    const touch = this.touch;
+    const t = touch && Array.from(event.changedTouches).find((c) => c.identifier === touch.id);
+    if (!touch || !t) return;
+    if (!touch.swipe) {
+      // Decide on the first move (only that one can stop scrolling): down, mostly vertical, and
+      // nothing under the finger scrolled away from its top. Otherwise leave the touch to the page.
+      const dx = t.clientX - touch.startX;
+      const dy = t.clientY - touch.startY;
+      if (dy <= 0 || Math.abs(dx) > dy || !canSwipeSheetFrom(event.target, this.sheetEl().nativeElement)) {
+        this.touch = null;
+        return;
+      }
+      touch.swipe = new SheetSwipe(touch.startY, event.timeStamp);
+      this.dragHeight.set(this.sheetEl().nativeElement.offsetHeight || 1);
+      this.dragging.set(true);
+    }
+    if (event.cancelable) event.preventDefault();
+    this.dragOffset.set(touch.swipe.move(t.clientY, event.timeStamp));
+  }
+
+  protected onTouchEnd(event: TouchEvent): void {
+    const touch = this.touch;
+    if (!touch || !Array.from(event.changedTouches).some((c) => c.identifier === touch.id)) return;
+    this.touch = null;
+    if (!touch.swipe) return;
+    this.dragging.set(false);
+    if (event.type === 'touchend' && touch.swipe.closes(this.dragHeight())) {
+      this.options.swipeClose();
+    } else {
+      this.dragOffset.set(null); // springs back (CSS transition)
+    }
+  }
 
   protected onClick(event: MouseEvent): void {
     const target = event.target as Element | null;

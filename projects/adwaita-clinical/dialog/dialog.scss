@@ -141,13 +141,27 @@ $top-padding: max(30px, calc((100vh - 720px) * 0.125 + 30px));
           box-shadow: $sheet-shadow, 0 0 0 1px $sheet-outline-color-hc;
         }
 
+        // Swiped down (adw-bottom-sheet.c swipe tracker): follows the finger, springs back when let go.
+        translate: 0 var(--ac-dialog-drag, 0px);
+
         @include motion {
           animation: adw-dialog-sheet-in map.get($sheet-spring, duration) map.get($sheet-spring, easing);
+          transition: translate map.get($sheet-spring, duration) map.get($sheet-spring, easing);
         }
 
         @media (prefers-reduced-motion: reduce) {
           animation: adw-dialog-fade-in map.get($fade-spring, duration) map.get($fade-spring, easing);
         }
+      }
+
+      // The dimming fades as the sheet is swiped down.
+      > .adw-dialog-dimming {
+        opacity: calc(1 - var(--ac-dialog-drag-progress, 0));
+      }
+
+      &.dragging > .adw-dialog-sheet,
+      &.dragging > .adw-dialog-dimming {
+        transition: none;
       }
 
       // adw: dialog.bottom-sheet:not(.narrow) sheet margins (L93–95); narrow: the full width.
@@ -170,7 +184,7 @@ $top-padding: max(30px, calc((100vh - 720px) * 0.125 + 30px));
 
       > .adw-dialog-dimming {
         @include motion {
-          animation: adw-dialog-fade-out map.get($fade-spring, duration) ease-out forwards;
+          animation: adw-dialog-dimming-out map.get($fade-spring, duration) ease-out forwards;
         }
       }
 
@@ -210,9 +224,16 @@ $top-padding: max(30px, calc((100vh - 720px) * 0.125 + 30px));
   to { translate: 0 0; }
 }
 
+// From where a swipe left it (--ac-dialog-drag), else from rest.
 @keyframes adw-dialog-sheet-out {
-  from { translate: 0 0; }
+  from { translate: 0 var(--ac-dialog-drag, 0px); }
   to { translate: 0 100%; }
+}
+
+// The dimming fades out from where a swipe left it.
+@keyframes adw-dialog-dimming-out {
+  from { opacity: calc(1 - var(--ac-dialog-drag-progress, 0)); }
+  to { opacity: 0; }
 }
 
 @keyframes adw-dialog-fade-in {

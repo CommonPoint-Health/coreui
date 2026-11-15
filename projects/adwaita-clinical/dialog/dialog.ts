@@ -202,6 +202,8 @@ export class AdwDialogService {
         dimmingClick: () => ref.tryClose(),
         title: options.title ?? '',
         closeClick: () => ref.tryClose(),
+        canSwipeClose: () => ref.canClose,
+        swipeClose: () => ref.tryClose(),
       },
     };
     const cdk = this.dialog.open<R, D, C>(content as Type<C>, config as DialogConfig<D, DialogRef<R, C>>);

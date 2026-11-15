@@ -26,12 +26,9 @@ import {
 } from '@angular/core';
 import { ADW_HEADER_BAR_CONTEXT, type AdwHeaderBarContext } from 'adwaita-clinical/header-bar';
 import { ɵuniqueId as uniqueId } from 'adwaita-clinical/list';
+import { SheetSwipe } from './sheet-swipe';
 
 const SHEET_LABEL = $localize`:@@adw.bottom-sheet.label:Bottom Sheet`;
-
-/** Swipe: a release this far down (share of the sheet's height) or this fast (px/ms) closes it. */
-const CLOSE_DISTANCE = 0.5;
-const CLOSE_VELOCITY = 0.5;
 
 /**
  * The sheet of an `adw-bottom-sheet` (AdwBottomSheet:sheet). Header bars in it
@@ -174,7 +171,7 @@ export class AdwBottomSheet {
   private readonly barPage = viewChild<ElementRef<HTMLElement>>('barPage');
 
   private returnFocus: HTMLElement | null = null;
-  private drag: { pointerId: number; startY: number; lastY: number; lastTime: number; velocity: number } | null = null;
+  private drag: { pointerId: number; swipe: SheetSwipe } | null = null;
 
   constructor() {
     const destroyRef = inject(DestroyRef);
@@ -278,28 +275,21 @@ export class AdwBottomSheet {
     if (event.button !== 0 || !this.open()) return;
     event.preventDefault();
     (event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);
-    this.drag = { pointerId: event.pointerId, startY: event.clientY, lastY: event.clientY, lastTime: event.timeStamp, velocity: 0 };
+    this.drag = { pointerId: event.pointerId, swipe: new SheetSwipe(event.clientY, event.timeStamp) };
     this.dragOffset.set(0);
   }
 
   protected onDragMove(event: PointerEvent): void {
     const drag = this.drag;
     if (!drag || event.pointerId !== drag.pointerId) return;
-    const dt = event.timeStamp - drag.lastTime;
-    if (dt > 0) drag.velocity = (event.clientY - drag.lastY) / dt;
-    drag.lastY = event.clientY;
-    drag.lastTime = event.timeStamp;
-    // Only downwards; libadwaita's upward overshoot is not ported.
-    this.dragOffset.set(Math.max(0, event.clientY - drag.startY));
+    this.dragOffset.set(drag.swipe.move(event.clientY, event.timeStamp));
   }
 
   protected onDragEnd(event: PointerEvent): void {
     const drag = this.drag;
     if (!drag || event.pointerId !== drag.pointerId) return;
     this.drag = null;
-    const offset = this.dragOffset() ?? 0;
     this.dragOffset.set(null);
-    const height = this.sheetHeight() || 1;
-    if (offset / height >= CLOSE_DISTANCE || (offset > 0 && drag.velocity >= CLOSE_VELOCITY)) this.userClose();
+    if (drag.swipe.closes(this.sheetHeight())) this.userClose();
   }
 }
