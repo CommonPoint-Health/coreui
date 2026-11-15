@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: LGPL-3.0-or-later -->
+<!-- Adwaita Clinical translation catalogue (decision 0009). Update with `npm run i18n`. -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en-US" trgLang="en-AU">
+  <file id="ngi18n" original="ng.template">
+    <unit id="adw.entry.progress">
+      <notes>
+        <note category="location">entry/entry-wrapper.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Progress</source>
+      </segment>
+    </unit>
+    <unit id="adw.password-entry.caps-lock">
+      <notes>
+        <note category="location">entry/password-entry.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Caps Lock is on</source>
+      </segment>
+    </unit>
+    <unit id="adw.password-entry.show">
+      <notes>
+        <note category="location">entry/password-entry.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Show Text</source>
+      </segment>
+    </unit>
+    <unit id="adw.search-entry.clear">
+      <notes>
+        <note category="location">entry/search-entry.ts</note>
+        <note category="terra">terra-search-field Terra.searchField.clear</note>
+      </notes>
+      <segment state="translated">
+        <source>Clear</source>
+        <target>Clear</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

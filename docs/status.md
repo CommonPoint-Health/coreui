@@ -137,8 +137,14 @@ M0 is complete.
   - `.linked` now joins entry wrappers too. All modes checked by eye, plus focus rings (normal, error,
     wrapper). Compared with the widget factory's entries.
   - First `$localize` strings: `adw.entry.progress`, `adw.password-entry.show`, `adw.password-entry.caps-lock`,
-    `adw.search-entry.clear` ("Clear", Terra.searchField.clear). Open: there is no translation catalogue
-    yet; it should be seeded from Terra's `translations/*.json` (CLAUDE.md §9).
+    `adw.search-entry.clear` ("Clear", Terra.searchField.clear).
+- Translation catalogue (decision 0009): XLIFF 2.0 in `projects/adwaita-clinical/i18n/`, `messages.xlf`
+  plus one `messages.<locale>.xlf` per Terra locale (19), shipped with the package. `npm run i18n`
+  updates it from the `$localize` strings; `npm run i18n:check` (also in `npm run test:tools`) fails on
+  missing or orphaned IDs. Terra seeds via `tools/i18n-terra-seeds.json`: `adw.search-entry.clear` is
+  translated in 15 locales (not `ar`, `fi-FI`, which Terra lacks); `en`/`en-US` are the source. Everything
+  else is `initial` (needs translation). Storybook's locale toolbar loads the locale's translations
+  (reloads the preview iframe on change).
 - Split button, Dropdown: still in the M1 inventory but both open a popover; done after the M3 popover
   (ask the maintainer to move them in the inventory).
 
