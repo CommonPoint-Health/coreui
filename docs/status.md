@@ -758,8 +758,13 @@ M4a (layout) and M4b (navigation) were built in parallel and merged; the integra
 - [x] Dialog header bars (dialog, shortcuts dialog, colour dialog): see the M3 deferred items above; close button per
   decision 0019 (maintainer: flat circular button).
 - [x] Bottom-sheet dialogs: swipe down to close, sharing AdwBottomSheet's swipe logic (M3 deferred item above).
-- [ ] AdwBottomSheet itself still drags only by its handle; GTK also takes touch swipes anywhere on the sheet (and
-  mouse drags when there is a handle or bottom bar). `ɵcanSwipeSheetFrom` is ready for it.
+- [x] AdwBottomSheet accepts touch swipes down anywhere on the open sheet (maintainer, 2026-11-15), as GTK's swipe
+  tracker (get_swipe_area); none while it cannot close (prepare_cb); scrolled content keeps scrolling. The handle
+  keeps its pointer drag (mouse too). Chromium play test "Touch swipe". Not ported: mouse drags on the rest of the
+  sheet, swiping the bottom bar up to open, the upward overshoot.
+- [x] Decision 0017 revised by the maintainer and accepted: `@angular/router` is now an optional peer
+  (`peerDependenciesMeta`); tests added for pages composing with `routerLink` / `<router-outlet>` and for working
+  without any router provider when no page has a `link`. Decision 0018 accepted as written.
 - [x] Text-spacing e2e waits for finite animations before measuring: the bottom sheet's Keyboard story (M4a) was
   measured mid crossfade after its play function closed the sheet and failed in OpenDyslexic.
 - [ ] GTK reference captures for the new M4 scenes (not run yet; coordinates unverified).

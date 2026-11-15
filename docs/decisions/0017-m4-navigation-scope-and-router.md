@@ -1,6 +1,6 @@
 # 0017 – M4 navigation: idiomatic Angular architecture, router integration, and app-owned state
 
-Date: 2026-11-15 · Status: proposed (ready for implementation)
+Date: 2026-11-15 · Status: accepted (maintainer)
 
 ## Context
 

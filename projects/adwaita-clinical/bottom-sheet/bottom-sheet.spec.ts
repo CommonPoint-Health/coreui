@@ -106,3 +106,71 @@ describe('AdwBottomSheet', () => {
     expect(el.querySelector('.drag-handle')).toBeNull();
   });
 });
+
+/** A touch event as the sheet sees it (jsdom has no TouchEvent). */
+function touch(target: Element, type: string, y: number, time: number, x = 100): Event {
+  const event = new Event(type, { bubbles: true, cancelable: true });
+  const point = { identifier: 1, clientX: x, clientY: y, target };
+  Object.defineProperties(event, {
+    touches: { value: type === 'touchend' || type === 'touchcancel' ? [] : [point] },
+    changedTouches: { value: [point] },
+    timeStamp: { value: time },
+  });
+  target.dispatchEvent(event);
+  return event;
+}
+
+describe('AdwBottomSheet touch swipes (anywhere on the sheet)', () => {
+  function openSheet() {
+    const fixture = TestBed.createComponent(Host);
+    document.body.appendChild(fixture.nativeElement);
+    fixture.autoDetectChanges();
+    const host = fixture.componentInstance;
+    host.open.set(true);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const swipe = (from: Element, to: number, end = 'touchend') => {
+      touch(from, 'touchstart', 100, 0);
+      const move = touch(from, 'touchmove', 100 + to, 50);
+      fixture.detectChanges();
+      const during = el.querySelector<HTMLElement>('.sheet')!.style.getPropertyValue('--ac-bottom-sheet-drag');
+      touch(from, end, 100 + to, 50);
+      fixture.detectChanges();
+      return { move, during };
+    };
+    return { fixture, host, el, swipe };
+  }
+
+  it('closes on a swipe down from the sheet content', () => {
+    const { host, el, swipe } = openSheet();
+    const { move, during } = swipe(el.querySelector('#sheet-button')!, 200);
+    expect(move.defaultPrevented).toBe(true);
+    expect(during).toBe('200px');
+    expect(host.open()).toBe(false);
+  });
+
+  it('leaves upward moves, scrolled content and cancelled touches alone', () => {
+    const { host, el, swipe } = openSheet();
+    const button = el.querySelector('#sheet-button')!;
+    expect(swipe(button, -80).move.defaultPrevented).toBe(false);
+    const scroller = button.parentElement!;
+    Object.defineProperty(scroller, 'scrollTop', { value: 30, configurable: true });
+    expect(swipe(button, 200).move.defaultPrevented).toBe(false);
+    Object.defineProperty(scroller, 'scrollTop', { value: 0, configurable: true });
+    swipe(button, 200, 'touchcancel');
+    expect(host.open()).toBe(true);
+  });
+
+  it('does not swipe while it cannot close, and leaves the handle to its pointer drag', () => {
+    const { fixture, host, el, swipe } = openSheet();
+    host.canClose.set(false);
+    fixture.detectChanges();
+    expect(swipe(el.querySelector('#sheet-button')!, 200).move.defaultPrevented).toBe(false);
+    expect(host.attempts).toBe(0);
+    expect(host.open()).toBe(true);
+    host.canClose.set(true);
+    fixture.detectChanges();
+    expect(swipe(el.querySelector('.drag-handle-area')!, 200).move.defaultPrevented).toBe(false);
+    expect(host.open()).toBe(true);
+  });
+});
