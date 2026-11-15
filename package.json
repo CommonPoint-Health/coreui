@@ -7,7 +7,7 @@
     "watch": "ng build adwaita-clinical --watch --configuration development",
     "test": "ng test adwaita-clinical --no-watch",
     "test:watch": "ng test adwaita-clinical",
-    "test:stories": "vitest run --config vitest.storybook.config.ts",
+    "test:stories": "vitest run --config vitest.storybook.config.mts",
     "storybook": "ng run adwaita-clinical:storybook",
     "build-storybook": "ng run adwaita-clinical:build-storybook",
     "e2e": "playwright test",

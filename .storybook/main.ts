@@ -2,7 +2,7 @@
 import type { StorybookConfig } from '@storybook/angular-vite';
 
 const config: StorybookConfig = {
-  stories: ['./*.mdx', '../projects/adwaita-clinical/**/*.mdx', '../projects/adwaita-clinical/**/*.stories.ts'],
+  stories: ['./*.mdx', '../projects/adwaita-clinical/**/*.stories.ts'],
   addons: ['@storybook/addon-docs', '@storybook/addon-a11y', '@storybook/addon-vitest'],
   framework: '@storybook/angular-vite',
   staticDirs: [{ from: '../projects/adwaita-clinical/fonts', to: '/assets/adwaita-clinical/fonts' }],

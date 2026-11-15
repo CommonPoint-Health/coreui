@@ -10,7 +10,10 @@ Planning notes for the widget in progress go under its line.
 - [x] Re-run extraction against `reference/libadwaita-main/src/stylesheet` and commit the diff
 - [x] Accent configuration with WCAG check (`styles/_accent.scss`)
 - [x] Typography, density, forced-colors design values (`styles/_typography.scss`, `_density.scss`, `_forced-colors.scss`)
-- [ ] Workspace, library, Storybook, Vitest, Playwright
+- [x] Workspace, library, Storybook, Vitest, Playwright (decision 0001)
+  - `npm test` (unit), `npm run test:stories` (stories in Chromium), `npm run test:tools` (build scripts),
+    `npm run e2e` (visual / a11y / text-spacing / gtk-reference against `npm run build-storybook`).
+  - Visual baselines are per platform (`e2e/visual/__screenshots__/<platform>/`); darwin committed.
 - [x] `_mixins.scss`, `_utilities.scss`, `adwLinked` (`styles/_linked.scss`)
   - Typography/colour foundation stories; axe clean in all modes.
   - AA fixes for success fill and `.dimmed` (decision 0002, `styles/_contrast.scss`).
@@ -31,6 +34,8 @@ Planning notes for the widget in progress go under its line.
   - Podman machine has 1.1 GB free; the build needs ~6 GB. Enlarge the VM disk, then run
     `npm run gtk-reference:build` and `npm run gtk-reference:capture`, and commit `e2e/gtk-reference/screens/`.
   - Widget factory gets libadwaita's stylesheet through an LD_PRELOAD shim calling `adw_init()`.
+
+M0 is complete except the GTK reference capture (container written, build blocked on Podman disk space).
 
 ### M1 – Controls
 ### M2 – Lists and containers

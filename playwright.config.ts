@@ -9,7 +9,8 @@ const PORT = 6007;
 export default defineConfig({
   testDir: 'e2e',
   outputDir: 'e2e/test-results',
-  snapshotPathTemplate: '{testDir}/{testFileDir}/__screenshots__/{arg}{ext}',
+  // Baselines are per platform: font rasterisation differs between OSes.
+  snapshotPathTemplate: '{testDir}/{testFileDir}/__screenshots__/{platform}/{arg}{ext}',
   fullyParallel: true,
   forbidOnly: !!process.env['CI'],
   reporter: [['list'], ['html', { outputFolder: 'e2e/playwright-report', open: 'never' }]],
