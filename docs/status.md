@@ -556,6 +556,60 @@ First group in this pass: Popover → Popover menu + Menu button → Split butto
   (capture.mjs scenes may press a key first, e.g. Escape to close the previous popup), paired in pairs.ts;
   compared by eye. GTK selects a menu's first item on open by click: menu buttons now focus it too.
 
+Second pass (rest of M3): Dialog → Alert dialog → Toast → Shortcuts dialog → Menu bar → Color chooser → Calendar.
+- [ ] Dialog (`dialog` entry point)
+  <!-- Plan (2026-11-15)
+  Sources: widgets/_dialogs.scss (floating-sheet, dialog.bottom-sheet, dialog-host > dialog.*), _bottom-sheet.scss
+  (sheet, outline, dimming), adw-dialog.c, adw-floating-sheet.c, adw-bottom-sheet.c; APG Dialog (Modal).
+  - AdwDialogService.open(component | template, config) → AdwDialogRef (close(result), closed, closeAttempt) on CDK
+    Dialog with our container (role dialog, aria-modal, focus trap, focus restore, stacking). Config: title (names
+    the dialog), contentWidth / contentHeight, canClose (Escape / dimming click emit closeAttempt instead), presentation
+    auto | floating | bottom-sheet, focus target, data. `adw-dialog` element: the same from a template, `[(open)]`.
+  - Floating: centred, max size = viewport less margins, $dialog_radius, libadwaita's three shadows and inner outline
+    ($window_outline_color), dimming = shade × 2. Bottom sheet when auto and the viewport is narrow (max-width 450px)
+    or short (max-height 360px), as adw-dialog.c: top corners rounded, 30px side margins unless narrow (full width
+    then), no drag handle (dialogs hide it). `.narrow` / `.short` classes for content.
+  - Open / close as springs (floating: scale 0.8 → 1 + fade, damping 0.62, stiffness 500; bottom sheet: slide up,
+    damping 0.8, stiffness 400) sampled into CSS linear() by Sass; reduced motion: fade only (use_fade). Close
+    animates before the CDK detaches.
+  - Default widget: Enter in a text field activates `[adwDialogDefault]` (gtk default widget). -->
+- [ ] Alert dialog (`dialog` entry point)
+  <!-- Plan: _message-dialog.scss (dialog.alert), adw-alert-dialog.c; APG Alert Dialog. AdwAlertDialogService.choose()
+  / `adw-alert-dialog`: heading (.title-2, names it), body (describes it), extra child, responses {id, label,
+  appearance default | suggested | destructive, enabled}, defaultResponse (focused, Enter), closeResponse (Escape;
+  canClose false without one). role alertdialog. Responses side by side, stacked vertically when they do not fit
+  (adw-alert-dialog.c measures; here a container query on the response area), `.short` sizes at 360px max height.
+  $alert_radius 18px, dialog colours. Result: the response id. -->
+- [ ] Toast (`toast` entry point)
+  <!-- Plan: _misc.scss toast, adw-toast.c, adw-toast-overlay.c. AdwToastService.add({title, buttonLabel, action,
+  timeout (5s, 0 = until dismissed), priority normal | high, customTitle}) → AdwToast (dismiss(), dismissed,
+  buttonClicked). `adw-toast-overlay` hosts them (bottom centre); app-wide host if none. Queue: one at a time, high
+  priority goes first; a toast with the same title replaces. Pause timeout while hovered or focused (libadwaita) and
+  when the window loses focus. Announced through LiveAnnouncer (polite; high → assertive). Close button "Dismiss".
+  Show / hide transitions as GtkRevealer slide-up + crossfade, motion only. -->
+- [ ] Shortcuts dialog (`shortcuts` entry point)
+  <!-- Plan: _shortcuts-dialog.scss, adw-shortcuts-dialog.c / -section / -item, adw-shortcut-label.c. A
+  ShortcutRegistry (provideShortcuts / register({section, title, accelerator, subtitle})) feeds
+  AdwShortcutsDialogService.open(): an AdwDialog with a search entry, sections as boxed lists of rows with
+  AdwShortcutLabel (keycaps, `+` and `,` separators, platform names: Ctrl / ⌘ by OS). Search filters titles. Ctrl+?
+  opens it when provideShortcuts({ openWith: 'Control+question' }). -->
+- [ ] Menu bar (`menu` entry point)
+  <!-- Plan: _menus.scss menubar, gtkpopovermenubar.c; APG Menubar. adw-menu-bar with `button[adw-menu-bar-item]
+  [menu]`, role menubar, roving focus, Left / Right between items (mirrored in RTL), Down / Enter / Space open,
+  hover switches while one is open, submenus NESTED (cascading popovers to the side, no back item). -->
+- [ ] Color chooser, color button (`color-chooser` entry point)
+  <!-- Plan: _color-chooser.scss, _buttons.scss button.color, gtkcolorchooserwidget.c (default palette), gtkcolorswatch.c,
+  gtkcolorplane.c, gtkcolordialogbutton.c. adw-color-chooser: GTK's palette swatches (radiogroup, arrows), custom
+  colours, "+" opens the editor: plane (saturation / value, 2-D slider with keys), hue scale, alpha scale (optional),
+  hex entry. CVA (string, CSS colour). button[adw-color-button] shows the swatch and opens the chooser in an
+  AdwDialog (GtkColorDialog). -->
+- [ ] Calendar (`calendar` entry point)
+  <!-- Plan: _calendar.scss, gtkcalendar.c; APG Date Picker Dialog grid. adw-calendar: header with month / year
+  spinners (prev / next buttons), grid role grid of days (week numbers optional), Intl weekday / month names,
+  locale week start (Intl.Locale weekInfo, fallback by region), other-month days dimmed. Keys: arrows (RTL
+  mirrored), Home / End (week), Page Up / Down (month), Shift+Page (year). Value Date | null via date-fns, `min` /
+  `max`, `markedDays`. CVA. -->
+
 ### M4 – Layout and navigation
 - Clamp: once AdwClamp exists, use it in AdwPreferencesPage and AdwStatusPage (deferred from M2, above).
 
