@@ -1,6 +1,7 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "storybook", "runtimeExecutable": "npm", "runtimeArgs": ["run", "storybook", "--", "--no-open"], "port": 6006 }
+    { "name": "storybook", "runtimeExecutable": "npm", "runtimeArgs": ["run", "storybook", "--", "--no-open"], "port": 6006 },
+    { "name": "storybook-alt", "runtimeExecutable": "npm", "runtimeArgs": ["run", "storybook", "--", "--no-open", "--port", "6016"], "port": 6016, "autoPort": false }
   ]
 }

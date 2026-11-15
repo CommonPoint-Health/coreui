@@ -74,8 +74,8 @@ $card-shadow-hc:
   }
 
   // adw: _common.scss  .osd (L43–60). Widgets with their own .osd variant
-  // (button, progress bar, menu/split button, inline view switcher) style it themselves.
-  .osd:not(.adw-progress-bar, .adw-button, .adw-menu-button, .adw-split-button, .adw-inline-view-switcher) {
+  // (button, progress bar, menu/split button, inline view switcher, popover) style it themselves.
+  .osd:not(.adw-progress-bar, .adw-button, .adw-menu-button, .adw-split-button, .adw-inline-view-switcher, .adw-popover) {
     @include osd;
   }
 

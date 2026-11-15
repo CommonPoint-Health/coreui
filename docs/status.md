@@ -456,7 +456,19 @@ Deferred from M2 (not ported yet; each needs its own plan before it is built):
 ### M3 – Overlays, feedback and choosers
 Scope (decision 0012): CDK menu and dialog may be used; Split button, Dropdown and Combo row moved here.
 First group in this pass: Popover → Popover menu + Menu button → Split button → Dropdown → Combo row.
-- [ ] Popover (`popover` entry point)
+- [x] Popover (`popover` entry point)
+  - `adw-popover` + `[adwPopoverTrigger]` (aria-haspopup / -expanded / -controls, `.has-open-popup`), or
+    `show(anchor, focus)`. CDK Overlay: preferred side then the opposite one (GTK flips, never changes axis),
+    pushed into the viewport. The box keeps the tail's 12px on the side facing the anchor, so flipping keeps
+    its size. Arrow: SVG 24 × 12, tip at the anchor's centre, base clamped off the 15px corners
+    (gtk_popover_get_gap_coords); no shadow, as GTK (in light mode it is barely visible, as in GTK).
+  - autohide (default): focus to the first tabbable (`first` / `last` / `none`), outside click, Escape and
+    focus leaving close it; focus returns to the anchor when it was inside. `[(open)]`, `closed`, lazy
+    `ng-template[adwPopoverContent]`. `role` input for the menu / dropdown reuse.
+  - `.osd` excluded from the global `.osd` utility (it would paint the whole box). Popover shadows are Sass
+    values in `_mixins.scss`. Forced colors: CanvasText border and arrow edge.
+  - Checked in Storybook: positions, flip, push, RTL, high contrast, OSD, keyboard (open, focus in, Escape back).
+    Baselines and GTK comparison with the e2e run at the end of the group.
   <!-- Plan (2026-11-14)
   Sources: widgets/_popovers.scss, gtkpopover.c (TAIL_HEIGHT 12, TAIL_GAP_WIDTH 24, autohide, has_arrow,
   default GTK_POS_BOTTOM); APG Dialog (non-modal).
