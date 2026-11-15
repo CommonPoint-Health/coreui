@@ -8,6 +8,7 @@ the Broadway backend. Playwright screenshots them into
 ```bash
 npm run gtk-reference:build     # image + build into the volume adw-gtk-reference-build (once)
 npm run gtk-reference:capture   # screens for every app × mode
+npm run gtk-reference:capture -- adwaita-demo   # one app only
 ```
 
 - Sources are mounted read-only. Build output lives in the named volume, so
@@ -16,9 +17,15 @@ npm run gtk-reference:capture   # screens for every app × mode
 - Modes use libadwaita's debug variables: `light`, `dark`, `hc`, `hc-dark`,
   `accent-teal` (`ADW_DEBUG_COLOR_SCHEME`, `ADW_DEBUG_HIGH_CONTRAST`,
   `ADW_DEBUG_ACCENT_COLOR`).
-- Fonts (Adwaita Sans / Mono) and the Adwaita icon theme come from
-  `reference/`, the same ones the web library bundles. GTK animations and
-  cursor blinking are off for stable captures.
+- Fonts (Adwaita Sans / Mono) come from `reference/`. The icons are the
+  library's own set in `icons/` (decision 0006), installed by `run.sh` as an
+  icon theme named Adwaita, with the `aliases.json` names as links, so GTK
+  draws the same icons the web library bundles. GTK animations and cursor
+  blinking are off for stable captures.
+- Per-widget scenes (`SCENES` in `capture.mjs`): after an app's first screen,
+  a click on a fixed point opens a page (the libadwaita demo's sidebar), saved
+  as `<app>-<scene>-<mode>.png`. Broadway draws on a canvas, so the clicks are
+  coordinates; re-check them when `reference/` changes.
 - The widget factory is a plain GTK app. `adw-preload.c` (LD_PRELOAD) calls
   `adw_init()` at startup so it renders with libadwaita's stylesheet rather
   than GTK's Default theme.

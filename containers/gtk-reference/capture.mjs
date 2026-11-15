@@ -4,7 +4,7 @@
 // Builds the GTK reference image and screenshots, with Podman only.
 //
 //   node containers/gtk-reference/capture.mjs build     # image + GTK/libadwaita build (once)
-//   node containers/gtk-reference/capture.mjs capture   # screenshots → e2e/gtk-reference/screens/
+//   node containers/gtk-reference/capture.mjs capture [app]  # screenshots → e2e/gtk-reference/screens/
 //
 // Each app × mode runs in its own container on GTK's Broadway backend; a
 // Playwright Chromium on the host opens the Broadway page and takes the
@@ -24,13 +24,25 @@ const PORT = 8085;
 const OUT = join(root, 'e2e/gtk-reference/screens');
 
 const APPS = ['widget-factory', 'adwaita-demo'];
+
+// Per-widget scenes: after the app's first screen, click (x, y) in the
+// Broadway page (the app is drawn on a canvas, so there is no DOM to query)
+// and capture <app>-<scene>-<mode>.png. Coordinates are for the pinned
+// reference build at 1400 × 1000; re-check them when reference/ changes.
+const SCENES = {
+  'adwaita-demo': [
+    { scene: 'buttons', click: [99, 578] },
+    { scene: 'toggles', click: [124, 534] },
+  ],
+};
 const MODES = ['light', 'dark', 'hc', 'hc-dark', 'accent-teal'];
 
 const mounts = [
   '-v', `${join(ref, 'gtk-main')}:/src/gtk:ro`,
   '-v', `${join(ref, 'libadwaita-main')}:/src/libadwaita:ro`,
   '-v', `${join(ref, 'adwaita-fonts-main')}:/src/fonts:ro`,
-  '-v', `${join(ref, 'adwaita-icon-theme-master')}:/src/icons:ro`,
+  // The Adwaita Clinical icon set (decision 0006), installed as GTK's icon theme by run.sh.
+  '-v', `${join(root, 'icons')}:/src/icons:ro`,
 ];
 
 const podman = (args, opts = {}) => {
@@ -50,11 +62,11 @@ async function waitForBroadway(page) {
   throw new Error('Broadway did not come up');
 }
 
-async function capture() {
+async function capture(only) {
   mkdirSync(OUT, { recursive: true });
   const browser = await chromium.launch();
   try {
-    for (const app of APPS) {
+    for (const app of APPS.filter((a) => !only || a === only)) {
       for (const mode of MODES) {
         const name = `adw-gtk-ref-${app}-${mode}`;
         spawnSync('podman', ['rm', '-f', name], { stdio: 'ignore' });
@@ -70,6 +82,12 @@ async function capture() {
           await page.waitForTimeout(4000); // first frame, fonts, icons
           await page.screenshot({ path: join(OUT, `${app}-${mode}.png`) });
           console.log(`✓ ${app}-${mode}.png`);
+          for (const { scene, click } of SCENES[app] ?? []) {
+            await page.mouse.click(click[0], click[1]);
+            await page.waitForTimeout(2000); // page switch (animations are off), icons
+            await page.screenshot({ path: join(OUT, `${app}-${scene}-${mode}.png`) });
+            console.log(`✓ ${app}-${scene}-${mode}.png`);
+          }
         } finally {
           await page.close();
           spawnSync('podman', ['rm', '-f', name], { stdio: 'ignore' });
@@ -89,8 +107,8 @@ if (cmd === 'build') {
   const digest = execFileSync('podman', ['image', 'inspect', '--format', '{{.Digest}}', IMAGE]).toString().trim();
   console.log(`image ${IMAGE} ${digest}`);
 } else if (cmd === 'capture') {
-  await capture();
+  await capture(process.argv[3]); // optional: one app only
 } else {
-  console.error('usage: capture.mjs build|capture');
+  console.error('usage: capture.mjs build | capture [widget-factory|adwaita-demo]');
   process.exit(2);
 }
