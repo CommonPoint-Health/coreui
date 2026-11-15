@@ -2,7 +2,8 @@
 // Derived from libadwaita src/stylesheet/widgets/_buttons.scss (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
 //
 // AdwButton and AdwToggleButton (`.adw-button`). GTK's `button` node is the
-// host element; `:checked` is `[aria-pressed='true']`, `:disabled` also
+// host element; `:checked` is `[aria-pressed='true']` (or `[data-ac-open]`: a menu
+// button is a GtkToggleButton, checked while its popover is open), `:disabled` also
 // matches `[aria-disabled='true']` (disabled links). The rule order follows
 // libadwaita's file, because equal-specificity rules rely on it (a
 // suggested button keeps its fill on hover, flat wins over everything before it).
@@ -29,7 +30,7 @@ $destructive-button-checked-active-color: color-mix(in srgb, currentColor 45%, t
 // GTK widgets get no hover or active state while insensitive. :where() keeps
 // the guard out of the specificity, so the rule order still decides.
 $enabled: ':where(:not(:disabled, [aria-disabled="true"]))';
-$checked: '[aria-pressed="true"]';
+$checked: ':is([aria-pressed="true"], [data-ac-open])';
 $disabled: ':is(:disabled, [aria-disabled="true"])';
 
 // The OSD fills: shade and currentColor mixed at libadwaita's ratio.

@@ -21,6 +21,7 @@ $regular: (
   'row-padding-inline': 12px,
   'headerbar-min-height': 47px,
   'table-row-min-height': 36px,
+  'menu-item-min-height': 32px, // popover menu items (modelbutton) and dropdown rows
 ) !default;
 
 $compact: (
@@ -31,6 +32,7 @@ $compact: (
   'row-padding-inline': 10px,
   'headerbar-min-height': 40px,
   'table-row-min-height': 28px,
+  'menu-item-min-height': 28px,
 ) !default;
 
 @mixin _props($map) {

@@ -147,6 +147,8 @@ export class AdwPopover {
 
   /** Preferred side (GtkPopover:position; GTK's default is below). */
   readonly position = input<PopoverPosition>('below');
+  /** Internal: menus and dropdowns pick the side when opening. */
+  readonly ɵposition = signal<PopoverPosition | null>(null);
   /** Draw the arrow (GtkPopover:has-arrow). */
   readonly hasArrow = input(true, { transform: booleanAttribute });
   /** Close on outside clicks and when focus leaves; take focus when opening (GtkPopover:autohide). */
@@ -171,7 +173,12 @@ export class AdwPopover {
   protected readonly lazy = contentChild(AdwPopoverContent);
   private readonly panel = viewChild.required<TemplateRef<unknown>>('panel');
 
-  private anchor: HTMLElement | null = null;
+  private readonly anchorSig = signal<HTMLElement | null>(null);
+  private get anchor(): HTMLElement | null {
+    return this.anchorSig();
+  }
+  private hosted: HTMLElement | null = null;
+  private placeholder: Comment | null = null;
   private overlayRef: OverlayRef | null = null;
   private subs = new Subscription();
   private resize: ResizeObserver | undefined;
@@ -197,9 +204,7 @@ export class AdwPopover {
   }
 
   /** The element the popover points at. */
-  get anchorElement(): HTMLElement | null {
-    return this.anchor;
-  }
+  readonly anchorElement = this.anchorSig.asReadonly();
 
   /** The popover's box while open. */
   get element(): HTMLElement | null {
@@ -208,9 +213,9 @@ export class AdwPopover {
 
   /** Sets the element the popover points at, without opening it. */
   setAnchor(anchor: HTMLElement): void {
-    if (this.anchor === anchor) return;
+    if (this.anchorSig() === anchor) return;
     if (this.overlayRef?.hasAttached()) this.hide(false);
-    this.anchor = anchor;
+    this.anchorSig.set(anchor);
     if (this.overlayRef) {
       this.overlayRef.dispose();
       this.overlayRef = null;
@@ -243,6 +248,16 @@ export class AdwPopover {
     else this.show(anchor, focus);
   }
 
+  /**
+   * Internal (popover menus): shows `el` in the box instead of the projected
+   * content. The element is moved into the box while open and put back after.
+   */
+  ɵsetElement(el: HTMLElement | null): void {
+    this.unmountElement();
+    this.hosted = el;
+    this.mountElement();
+  }
+
   /** Re-measures the position (after content changes the popover's size). */
   updatePosition(): void {
     this.overlayRef?.updatePosition();
@@ -254,7 +269,6 @@ export class AdwPopover {
       positionStrategy: this.overlay
         .position()
         .flexibleConnectedTo(anchor)
-        .withPositions(popoverPositions(this.position()))
         .withFlexibleDimensions(false)
         .withViewportMargin(6)
         .withPush(true),
@@ -263,12 +277,15 @@ export class AdwPopover {
       panelClass: 'adw-popover-pane',
     });
     const ref = this.overlayRef;
-    this.side.set(this.position());
-    ref.attach(new TemplatePortal(this.panel(), this.vcr));
-
+    const position = this.ɵposition() ?? this.position();
     const strategy = ref.getConfig().positionStrategy as ReturnType<
       ReturnType<Overlay['position']>['flexibleConnectedTo']
     >;
+    strategy.withPositions(popoverPositions(position));
+    this.side.set(position);
+    ref.attach(new TemplatePortal(this.panel(), this.vcr));
+    this.mountElement();
+
     this.subs = new Subscription();
     this.subs.add(
       strategy.positionChanges.subscribe((change) => {
@@ -292,7 +309,10 @@ export class AdwPopover {
       }),
     );
     if (typeof ResizeObserver !== 'undefined') {
-      this.resize = new ResizeObserver(() => ref.updatePosition());
+      this.resize = new ResizeObserver(() => {
+        ref.updatePosition();
+        this.placeArrow();
+      });
       this.resize.observe(ref.overlayElement);
     }
     afterNextRender(
@@ -316,9 +336,25 @@ export class AdwPopover {
     }
     const active = this.document.activeElement;
     const focusInside = !!active && (ref.overlayElement.contains(active) || active === this.document.body);
+    this.unmountElement();
     ref.detach();
     if (restoreFocus && focusInside) this.anchor?.focus();
     if (emit) this.closed.emit();
+  }
+
+  private mountElement(): void {
+    const contents = this.overlayRef?.hasAttached()
+      ? this.overlayRef.overlayElement.querySelector('.adw-popover > .contents')
+      : null;
+    if (!contents || !this.hosted || this.placeholder) return;
+    this.placeholder = this.document.createComment('adw-popover');
+    this.hosted.before(this.placeholder);
+    contents.append(this.hosted);
+  }
+
+  private unmountElement(): void {
+    if (this.placeholder && this.hosted) this.placeholder.replaceWith(this.hosted);
+    this.placeholder = null;
   }
 
   private focusInitial(): void {

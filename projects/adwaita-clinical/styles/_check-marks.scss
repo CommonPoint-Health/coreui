@@ -1,0 +1,15 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Derived from libadwaita src/stylesheet/assets/check.svg, bullet.svg, dash.svg (LGPL-2.1-or-later),
+// used under LGPL-3.0-or-later.
+//
+// Check, radio and mixed marks as mask images, for check buttons and menu items.
+
+@use 'sass:string';
+
+// adw: assets/check.svg, bullet.svg, dash.svg (14 × 14). Fill is irrelevant: they are masks.
+@function _svg($path) {
+  @return url('data:image/svg+xml,' + string.unquote("%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14'%3E%3Cpath d='#{$path}'/%3E%3C/svg%3E"));
+}
+$check-mark: _svg('m 12.599609,2.1992188 a 1,1 0 0 0 -1.40039,0.2011718 L 5.890625,9.4765625 2.7070313,6.2929687 a 1,1 0 0 0 -1.4140626,0 1,1 0 0 0 0,1.4140625 l 4,3.9999998 A 1.0001,1.0001 0 0 0 6.8007812,11.599609 L 12.800781,3.5996094 A 1,1 0 0 0 12.599609,2.1992188 Z');
+$bullet-mark: _svg('M7 3c-2.207 0-4 1.793-4 4s1.793 4 4 4c2.208 0 4-1.793 4-4s-1.792-4-4-4z');
+$dash-mark: _svg('M 3 5 A 2 2 0 0 0 1 7 A 2 2 0 0 0 3 9 L 11 9 A 2 2 0 0 0 13 7 A 2 2 0 0 0 11 5 Z');

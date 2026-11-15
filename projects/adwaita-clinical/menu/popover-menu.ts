@@ -1,0 +1,446 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Behaviour modelled on GTK gtk/gtkpopovermenu.c, gtk/gtkmodelbutton.c and gtk/gtkmenusectionbox.c
+// (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ComponentRef,
+  DestroyRef,
+  ElementRef,
+  Injector,
+  ViewContainerRef,
+  ViewEncapsulation,
+  afterNextRender,
+  booleanAttribute,
+  computed,
+  contentChildren,
+  forwardRef,
+  inject,
+  input,
+  model,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { FocusKeyManager, FocusableOption } from '@angular/cdk/a11y';
+import { Directionality } from '@angular/cdk/bidi';
+import { AdwIcon } from 'adwaita-clinical/icon';
+import { AdwPopover, type PopoverPosition } from 'adwaita-clinical/popover';
+
+/** How a menu was opened: keyboard opening focuses an item, a click focuses the menu. */
+export type MenuFocus = 'first' | 'last' | 'none';
+
+type ItemKind = 'normal' | 'check' | 'radio';
+
+let nextId = 0;
+
+/** Anything that groups radio items: a section, or the menu itself. */
+abstract class RadioScope {
+  abstract readonly radios: () => readonly AdwMenuItem[];
+  /** Unchecks the other radios of the scope. */
+  select(item: AdwMenuItem): void {
+    for (const radio of this.radios()) if (radio !== item && radio.ownScope() === this) radio.checked.set(false);
+  }
+}
+
+/**
+ * An item of a popover menu (GtkModelButton): `button[adw-menu-item]`,
+ * `button[adw-menu-item-check]` (role menuitemcheckbox) or
+ * `button[adw-menu-item-radio]` (role menuitemradio). `a[adw-menu-item]`
+ * navigates.
+ *
+ * ```html
+ * <button adw-menu-item accel="Ctrl+N" (activated)="newWindow()">New Window</button>
+ * <button adw-menu-item-check [(checked)]="showGrid">Show Grid</button>
+ * <button adw-menu-item [submenu]="zoom">Zoom</button>
+ * ```
+ *
+ * Activating an item closes the menu (GTK); a submenu item slides its submenu
+ * in instead. Radios are exclusive within their section, or within the menu
+ * outside sections.
+ */
+@Component({
+  selector:
+    'button[adw-menu-item], a[adw-menu-item], button[adw-menu-item-check], button[adw-menu-item-radio]',
+  exportAs: 'adwMenuItem',
+  imports: [AdwIcon],
+  encapsulation: ViewEncapsulation.None,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    class: 'adw-menu-item',
+    '[class.check]': 'kind === "check"',
+    '[class.radio]': 'kind === "radio"',
+    '[attr.role]': 'role',
+    '[attr.type]': 'isButton ? "button" : null',
+    tabindex: '-1',
+    '[attr.aria-checked]': 'kind === "normal" ? null : checked()',
+    '[attr.aria-disabled]': 'disabled() ? "true" : null',
+    // A static `disabled` attribute would make the native button unfocusable.
+    '[attr.disabled]': 'null',
+    '[attr.aria-haspopup]': 'submenu() ? "menu" : null',
+    '[attr.aria-keyshortcuts]': 'keyshortcuts()',
+    '(click)': 'onClick($event)',
+    '(pointerenter)': 'onPointerEnter($event)',
+    '(focus)': 'onFocus()',
+  },
+  template: `
+    @if (kind !== 'normal') {
+      <span class="indicator" [class.check]="kind === 'check'" [class.radio]="kind === 'radio'" aria-hidden="true"></span>
+    }
+    <span class="label"><ng-content /></span>
+    @if (accel()) {
+      <span class="accelerator" aria-hidden="true">{{ accel() }}</span>
+    }
+    @if (submenu()) {
+      <adw-icon class="arrow" name="go-next-symbolic" />
+    }
+  `,
+})
+export class AdwMenuItem {
+  private readonly el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  protected readonly menu = inject(forwardRef(() => AdwPopoverMenu));
+  private readonly section = inject(forwardRef(() => AdwMenuSection), { optional: true });
+
+  protected readonly isButton = this.el.tagName === 'BUTTON';
+  readonly kind: ItemKind = this.el.hasAttribute('adw-menu-item-check')
+    ? 'check'
+    : this.el.hasAttribute('adw-menu-item-radio')
+      ? 'radio'
+      : 'normal';
+  protected readonly role = { normal: 'menuitem', check: 'menuitemcheckbox', radio: 'menuitemradio' }[this.kind];
+
+  /** Check and radio items: whether the item is on. */
+  readonly checked = model(false);
+  /** Disabled items stay focusable (APG Menu) but do nothing. */
+  readonly disabled = input(false, { transform: booleanAttribute });
+  /** Shortcut text shown at the end, dimmed (GtkModelButton:accel), e.g. `Ctrl+N`. */
+  readonly accel = input<string | null>(null);
+  /** `aria-keyshortcuts` for the shortcut, in ARIA's format (`Control+N`). */
+  readonly keyshortcuts = input<string | null>(null);
+  /** A menu that slides in when this item is activated (GtkPopoverMenu sliding submenu). */
+  readonly submenu = input<AdwPopoverMenu | null>(null);
+  /** Emitted when the item is activated (not for submenu items). */
+  readonly activated = output<void>();
+
+  /** The scope radios are exclusive in. */
+  ownScope(): RadioScope {
+    return this.section ?? this.menu;
+  }
+
+  focus(): void {
+    this.el.focus();
+  }
+
+  getLabel(): string {
+    return this.el.querySelector('.label')?.textContent?.trim() ?? '';
+  }
+
+  /** Activates the item, as a click does. */
+  activate(origin: 'keyboard' | 'mouse' = 'keyboard'): void {
+    if (this.disabled()) return;
+    const submenu = this.submenu();
+    if (submenu) {
+      this.menu.ɵopenSubmenu(submenu, this, origin);
+      return;
+    }
+    if (this.kind === 'check') this.checked.set(!this.checked());
+    if (this.kind === 'radio') {
+      this.checked.set(true);
+      this.ownScope().select(this);
+    }
+    this.activated.emit();
+    this.menu.ɵroot().close();
+  }
+
+  protected onClick(event: Event): void {
+    if (this.disabled()) {
+      event.preventDefault();
+      return;
+    }
+    // detail 0: Enter / Space on the native button.
+    this.activate((event as MouseEvent).detail === 0 ? 'keyboard' : 'mouse');
+  }
+
+  protected onFocus(): void {
+    this.menu.ɵitemFocused(this);
+  }
+
+  protected onPointerEnter(event: Event): void {
+    // GTK selects the item under the pointer.
+    if ((event as PointerEvent).pointerType === 'mouse') this.menu.ɵsetActive(this);
+  }
+}
+
+/**
+ * A section of a popover menu (a GMenu section): separated from what comes
+ * before it, with an optional title (`label.title`). Role group, named by
+ * the title. Radio items are exclusive within a section.
+ */
+@Component({
+  selector: 'adw-menu-section',
+  encapsulation: ViewEncapsulation.None,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    class: 'adw-menu-section',
+    role: 'group',
+    '[attr.aria-labelledby]': 'label() ? titleId : null',
+  },
+  template: `
+    <div class="separator" role="separator"></div>
+    @if (label()) {
+      <span class="title" [id]="titleId">{{ label() }}</span>
+    }
+    <ng-content />
+  `,
+})
+export class AdwMenuSection extends RadioScope {
+  /** The section title (GMenu section label). */
+  readonly label = input<string | null>(null);
+  protected readonly titleId = `adw-menu-section-${nextId++}`;
+  private readonly items = contentChildren(AdwMenuItem, { descendants: true });
+  readonly radios = () => this.items().filter((item) => item.kind === 'radio');
+}
+
+/** The back item at the top of a slid-in submenu (GTK_BUTTON_ROLE_TITLE). */
+class BackItem implements FocusableOption {
+  disabled = false;
+  constructor(private readonly el: () => HTMLElement | undefined) {}
+  focus(): void {
+    this.el()?.focus();
+  }
+  getLabel(): string {
+    return this.el()?.textContent?.trim() ?? '';
+  }
+}
+
+/**
+ * A popover menu (GtkPopoverMenu; APG Menu), opened by a menu button or with
+ * `show(anchor)`.
+ *
+ * ```html
+ * <button adw-menu-button iconName="open-menu-symbolic" aria-label="Main menu" [menu]="main"></button>
+ * <adw-popover-menu #main aria-label="Main menu">
+ *   <button adw-menu-item accel="Ctrl+N">New Window</button>
+ *   <adw-menu-section>
+ *     <button adw-menu-item [submenu]="zoom">Zoom</button>
+ *   </adw-menu-section>
+ * </adw-popover-menu>
+ * <adw-popover-menu #zoom label="Zoom">…</adw-popover-menu>
+ * ```
+ *
+ * Submenus slide in within the same popover, with a back item at the top
+ * (GTK's default, GTK_POPOVER_MENU_SLIDING). Keys: Up / Down / Home / End
+ * and typeahead move, Enter / Space activate, Right (Left in RTL) opens a
+ * submenu and Left goes back, Escape and Tab close the menu.
+ */
+@Component({
+  selector: 'adw-popover-menu',
+  exportAs: 'adwPopoverMenu',
+  imports: [AdwIcon],
+  styleUrl: './menu.scss',
+  encapsulation: ViewEncapsulation.None,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    class: 'adw-popover-menu',
+    role: 'menu',
+    tabindex: '-1',
+    '[id]': 'id()',
+    '[attr.aria-label]': 'ariaLabel() ?? (ariaLabelledby() ? null : label())',
+    '[attr.aria-labelledby]': 'ariaLabelledby()',
+    '(keydown)': 'onKeydown($event)',
+  },
+  template: `
+    @if (parent(); as parent) {
+      <button #backButton class="adw-menu-item title" role="menuitem" type="button" tabindex="-1" (click)="back()"
+              (pointerenter)="onBackPointerEnter($event)">
+        <adw-icon class="arrow" name="go-previous-symbolic" />
+        <span class="label">{{ label() }}</span>
+      </button>
+      <div class="separator" role="separator"></div>
+    }
+    <ng-content />
+  `,
+})
+export class AdwPopoverMenu extends RadioScope {
+  private readonly el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly vcr = inject(ViewContainerRef);
+  private readonly injector = inject(Injector);
+  private readonly dir = inject(Directionality, { optional: true });
+
+  readonly id = input(`adw-popover-menu-${nextId++}`);
+  /** Title of a submenu, shown on its back item (GMenu submenu label). Also names the menu. */
+  readonly label = input<string | null>(null);
+  readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
+  readonly ariaLabelledby = input<string | null>(null, { alias: 'aria-labelledby' });
+  /** Emitted when the menu closes. */
+  readonly closed = output<void>();
+
+  private readonly items = contentChildren(AdwMenuItem, { descendants: true });
+  readonly radios = () => this.items().filter((item) => item.kind === 'radio');
+  private readonly backButton = viewChild<ElementRef<HTMLElement>>('backButton');
+  private readonly backItem = new BackItem(() => this.backButton()?.nativeElement);
+
+  /** Set while this menu is slid in as a submenu of another. */
+  protected readonly parent = signal<AdwPopoverMenu | null>(null);
+  private rootMenu: AdwPopoverMenu = this;
+  private returnItem: AdwMenuItem | null = null;
+  private popoverRef: ComponentRef<AdwPopover> | null = null;
+  private readonly popoverSig = signal<AdwPopover | null>(null);
+
+  // Disabled items stay focusable (APG Menu): the key manager skips nothing,
+  // so the items' `disabled` input (a signal, not FocusableOption's boolean)
+  // is never read by it.
+  private readonly options = computed(
+    () => [...(this.parent() ? [this.backItem] : []), ...this.items()] as unknown as FocusableOption[],
+  );
+  private readonly keys = new FocusKeyManager(this.options, this.injector)
+    .withWrap()
+    .withTypeAhead()
+    .withHomeAndEnd()
+    .skipPredicate(() => false);
+
+  /** Whether the menu's popover is open. */
+  readonly isOpen = computed(() => this.popoverSig()?.open() ?? false);
+  /** The element the open menu points at. */
+  readonly anchor = computed(() => (this.isOpen() ? (this.popoverSig()?.anchorElement() ?? null) : null));
+
+  constructor() {
+    super();
+    inject(DestroyRef).onDestroy(() => {
+      this.keys.destroy();
+      this.popoverRef?.destroy();
+    });
+  }
+
+  /** Opens the menu at `anchor`. */
+  show(anchor: HTMLElement, focus: MenuFocus = 'first', position: PopoverPosition = 'below'): void {
+    const root = this.rootMenu === this ? this : this.rootMenu;
+    if (root !== this) {
+      root.show(anchor, focus, position);
+      return;
+    }
+    const popover = this.ensurePopover();
+    popover.ɵposition.set(position);
+    popover.ɵsetElement(this.el);
+    this.slide(this, null);
+    popover.show(anchor, 'none');
+    this.focusAfterRender(this, focus);
+  }
+
+  /** Closes the menu; focus goes back to the anchor. */
+  close(): void {
+    this.popoverRef?.instance.hide();
+  }
+
+  /** Internal: the menu that owns the popover. */
+  ɵroot(): AdwPopoverMenu {
+    return this.rootMenu;
+  }
+
+  /** Internal: an item asks to slide its submenu in. */
+  ɵopenSubmenu(submenu: AdwPopoverMenu, from: AdwMenuItem, origin: 'keyboard' | 'mouse'): void {
+    const root = this.rootMenu;
+    submenu.rootMenu = root;
+    submenu.parent.set(this);
+    submenu.returnItem = from;
+    root.popoverRef?.instance.ɵsetElement(submenu.el);
+    this.slide(submenu, 'forward');
+    this.focusAfterRender(submenu, origin === 'keyboard' ? 'first' : 'none');
+  }
+
+  /** Slides back to the menu this submenu was opened from. */
+  back(): void {
+    const parent = this.parent();
+    if (!parent) return;
+    this.rootMenu.popoverRef?.instance.ɵsetElement(parent.el);
+    this.slide(parent, 'back');
+    const item = this.returnItem;
+    afterNextRender(() => (item ? parent.ɵsetActive(item) : parent.el.focus()), { injector: this.injector });
+  }
+
+  /** Internal: focuses an item (pointer over it). */
+  ɵsetActive(item: AdwMenuItem): void {
+    this.keys.setActiveItem(item as unknown as FocusableOption);
+  }
+
+  /** Internal: keeps the key manager on the focused item. */
+  ɵitemFocused(item: AdwMenuItem): void {
+    const option = item as unknown as FocusableOption;
+    if (this.keys.activeItem !== option) this.keys.updateActiveItem(option);
+  }
+
+  protected onBackPointerEnter(event: Event): void {
+    if ((event as PointerEvent).pointerType === 'mouse') this.keys.setActiveItem(this.backItem);
+  }
+
+  protected onKeydown(event: KeyboardEvent): void {
+    const rtl = this.dir?.value === 'rtl';
+    const forward = rtl ? 'ArrowLeft' : 'ArrowRight';
+    const backward = rtl ? 'ArrowRight' : 'ArrowLeft';
+    const active = this.keys.activeItem as unknown;
+    switch (event.key) {
+      case 'Escape':
+        event.preventDefault();
+        event.stopPropagation();
+        this.rootMenu.close();
+        return;
+      case 'Tab':
+        // APG: Tab closes the menu; focus moves on from the menu button.
+        this.rootMenu.close();
+        return;
+      case forward:
+        if (active instanceof AdwMenuItem && active.submenu()) {
+          event.preventDefault();
+          active.activate('keyboard');
+        }
+        return;
+      case backward:
+        if (this.parent()) {
+          event.preventDefault();
+          this.back();
+        }
+        return;
+      case 'ArrowUp':
+        if (this.keys.activeItemIndex === null || this.keys.activeItemIndex < 0) {
+          event.preventDefault();
+          this.keys.setLastItemActive();
+          return;
+        }
+        break;
+    }
+    this.keys.onKeydown(event);
+  }
+
+  private ensurePopover(): AdwPopover {
+    if (!this.popoverRef) {
+      this.popoverRef = this.vcr.createComponent(AdwPopover);
+      this.popoverRef.setInput('role', null);
+      const popover = this.popoverRef.instance;
+      popover.menu.set(true);
+      popover.closed.subscribe(() => this.closed.emit());
+      this.popoverSig.set(popover);
+    }
+    return this.popoverRef.instance;
+  }
+
+  /** GtkStack SLIDE_LEFT_RIGHT: the incoming pane slides in (motion only, menu.scss). */
+  private slide(menu: AdwPopoverMenu, direction: 'forward' | 'back' | null): void {
+    menu.el.classList.remove('slide-forward', 'slide-back');
+    if (direction) {
+      void menu.el.offsetWidth; // restart the animation
+      menu.el.classList.add(`slide-${direction}`);
+    }
+  }
+
+  private focusAfterRender(menu: AdwPopoverMenu, focus: MenuFocus): void {
+    afterNextRender(
+      () => {
+        menu.keys.updateActiveItem(-1);
+        if (focus === 'first') menu.keys.setFirstItemActive();
+        else if (focus === 'last') menu.keys.setLastItemActive();
+        else menu.el.focus();
+      },
+      { injector: this.injector },
+    );
+  }
+}

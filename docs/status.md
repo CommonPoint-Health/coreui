@@ -483,7 +483,31 @@ First group in this pass: Popover → Popover menu + Menu button → Split butto
   - contents: 8px padding, $popover_radius, popover colours and shadows, high-contrast border, .osd.
     Forced colors: real border. No animation (GTK has none).
   - Shared overlay helpers (positions, arrow placement) exported as ɵ symbols for menu and dropdown. -->
-- [ ] Popover menu, Menu button (`menu` entry point)
+- [x] Popover menu, Menu button (`menu` entry point)
+  - `adw-popover-menu` (role menu) shown in an AdwPopover (`.menu` look): the popover moves the menu element into
+    its box while open (`ɵsetElement`). Items `button[adw-menu-item]` (`a` for links), `-check` / `-radio`
+    (menuitemcheckbox / menuitemradio, `[(checked)]`), `accel` (dimmed, aria-hidden; `keyshortcuts` for
+    aria-keyshortcuts), `disabled` (aria-disabled, still focusable per APG; a static `disabled` attribute is
+    removed), `(activated)`. Activating closes the menu (GTK) and focus returns to the button. Radios are
+    exclusive within their `adw-menu-section` (role group, separator, bold title) or the menu.
+  - Not on CdkMenu (decision 0012 allows it): CdkMenu only sees items written directly inside the menu element,
+    while GTK's sliding submenus add their own back item and the popover moves the menu element. Keys come from
+    the CDK FocusKeyManager instead: Up / Down (wrap), Home / End, typeahead, Right / Left into and out of
+    submenus (mirrored in RTL), Escape and Tab close.
+  - Submenus slide (GTK_POPOVER_MENU_SLIDING): `[submenu]` names another `adw-popover-menu` with a `label`; it
+    replaces the pane, with a back item (go-previous, centred label) and a separator; GtkStack's slide as a
+    200ms animation of the incoming pane only (motion only). Nested (cascading) submenus wait for the menu bar.
+  - Panes with check or radio items indent the other labels (GTK's indicator size group). Labels follow their
+    text's direction and stay at the item's start. New density property `--ac-menu-item-min-height` (32 / 28px).
+    Check marks shared with AdwCheck (`styles/_check-marks.scss`).
+  - `button[adw-menu-button]` extends the button base (ɵAdwButtonBase): `menu` or `popover`, `iconName`,
+    `label`, `direction` (arrow icon and side, update_arrow's rules), `alwaysShowArrow`, `primary` (F10,
+    aria-keyshortcuts). Looks pressed while open (`[data-ac-open]` joins `[aria-pressed]` in the button styles).
+    A click focuses the menu without highlighting an item (GTK); Enter / Space / Down focus the first item, Up
+    the last (APG).
+  - Not ported: `inline-buttons` / `circular-buttons` sections (GMenu display hints), mnemonics.
+  - Checked in Storybook: light, dark, high contrast, RTL, keyboard (open, move, submenu in / out, choose,
+    Escape back to the button), focus rings.
 - [ ] Split button (`button` entry point)
 - [ ] Dropdown (`dropdown` entry point)
 - [ ] Combo row (`list` entry point)
