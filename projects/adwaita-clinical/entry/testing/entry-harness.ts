@@ -1,0 +1,124 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+import { BaseHarnessFilters, ComponentHarness, HarnessPredicate, TestKey } from '@angular/cdk/testing';
+
+export interface EntryHarnessFilters extends BaseHarnessFilters {
+  /** Current value. */
+  value?: string | RegExp;
+  /** `placeholder` attribute. */
+  placeholder?: string | RegExp;
+}
+
+/** Harness for `input[adw-entry]` and `textarea[adw-text-area]`. */
+export class AdwEntryHarness extends ComponentHarness {
+  static hostSelector = '.adw-entry, .adw-text-area';
+
+  static with(options: EntryHarnessFilters = {}): HarnessPredicate<AdwEntryHarness> {
+    return new HarnessPredicate(AdwEntryHarness, options)
+      .addOption('value', options.value, (h, value) => HarnessPredicate.stringMatches(h.getValue(), value))
+      .addOption('placeholder', options.placeholder, (h, p) => HarnessPredicate.stringMatches(h.getPlaceholder(), p));
+  }
+
+  async getValue(): Promise<string> {
+    return (await this.host()).getProperty<string>('value');
+  }
+
+  /** Replaces the value as a user would (clears, types, fires input and change). */
+  async setValue(value: string): Promise<void> {
+    const host = await this.host();
+    await host.clear();
+    if (value) await host.sendKeys(value);
+    await host.dispatchEvent('change');
+  }
+
+  async getPlaceholder(): Promise<string | null> {
+    return (await this.host()).getAttribute('placeholder');
+  }
+
+  async getType(): Promise<string | null> {
+    return (await this.host()).getProperty<string | null>('type');
+  }
+
+  async isDisabled(): Promise<boolean> {
+    return (await this.host()).getProperty<boolean>('disabled');
+  }
+
+  /** Whether `aria-invalid="true"` (and the `.error` style) is set. */
+  async isInvalid(): Promise<boolean> {
+    return (await (await this.host()).getAttribute('aria-invalid')) === 'true';
+  }
+
+  async isFlat(): Promise<boolean> {
+    return (await this.host()).hasClass('flat');
+  }
+
+  async focus(): Promise<void> {
+    return (await this.host()).focus();
+  }
+
+  async blur(): Promise<void> {
+    return (await this.host()).blur();
+  }
+
+  async isFocused(): Promise<boolean> {
+    return (await this.host()).isFocused();
+  }
+
+  /** Presses Escape in the entry. */
+  async pressEscape(): Promise<void> {
+    return (await this.host()).sendKeys(TestKey.ESCAPE);
+  }
+}
+
+/** Harness for `adw-password-entry`. */
+export class AdwPasswordEntryHarness extends ComponentHarness {
+  static hostSelector = '.adw-entry-wrapper.password';
+
+  private readonly peekButton = this.locatorForOptional('.adw-entry-peek');
+  private readonly capsLock = this.locatorForOptional('.caps-lock-indicator');
+
+  async getEntry(): Promise<AdwEntryHarness> {
+    return this.locatorFor(AdwEntryHarness)();
+  }
+
+  /** Whether the text is shown (the peek button is pressed). */
+  async isPeeking(): Promise<boolean> {
+    return (await (await this.peekButton())?.getAttribute('aria-pressed')) === 'true';
+  }
+
+  async hasPeekButton(): Promise<boolean> {
+    return (await this.peekButton()) !== null;
+  }
+
+  /** Clicks the peek button. */
+  async togglePeek(): Promise<void> {
+    const button = await this.peekButton();
+    if (!button) throw new Error('This password entry has no peek button.');
+    return button.click();
+  }
+
+  async isCapsLockShown(): Promise<boolean> {
+    return (await this.capsLock()) !== null;
+  }
+}
+
+/** Harness for `adw-search-entry`. */
+export class AdwSearchEntryHarness extends ComponentHarness {
+  static hostSelector = '.adw-entry-wrapper.search';
+
+  private readonly clearButton = this.locatorForOptional('.adw-entry-clear');
+
+  async getEntry(): Promise<AdwEntryHarness> {
+    return this.locatorFor(AdwEntryHarness)();
+  }
+
+  async hasClearButton(): Promise<boolean> {
+    return (await this.clearButton()) !== null;
+  }
+
+  /** Clicks the clear button. */
+  async clear(): Promise<void> {
+    const button = await this.clearButton();
+    if (!button) throw new Error('The search entry is empty: there is no clear button.');
+    return button.click();
+  }
+}

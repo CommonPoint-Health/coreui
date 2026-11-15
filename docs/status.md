@@ -121,6 +121,24 @@ M0 is complete.
   - GTK reference container: `reference/adwaita-icon-theme-master/` was removed (decision 0006), so the
     capture failed. GTK now uses `icons/` as its icon theme (with aliases); demo front pages re-captured.
     Per-widget scenes added (`adwaita-demo-buttons`, `adwaita-demo-toggles`).
+- [x] Entry, Password entry, Search entry, Text area (`entry` entry point)
+  - `input[adw-entry]`, `textarea[adw-text-area]`: native elements, Angular's built-in accessors (decision
+    0008). Invalid + touched/dirty → `aria-invalid` and libadwaita's red `.error` (maintainer, 2026-11-14:
+    validation errors may be red). `flat`. Sizes from density.
+  - `adw-entry` wrapper draws the box around a projected input (GTK's `text` node): `adwEntryStart` /
+    `adwEntryEnd` slots, `button[adwEntryIcon]` (24px target, GTK's 70 % icon opacity), `progress` bar
+    (role progressbar). A click on the box focuses the text.
+  - `adw-password-entry`: peek toggle (`aria-pressed`, switches the input type, stable label "Show Text"),
+    Caps Lock indicator while focused (getModifierState), announced via LiveAnnouncer (GTK: role alert).
+  - `adw-search-entry`: search icon, clear button while there is text (not a tab stop; Escape clears),
+    `searchChanged` debounced by `searchDelay` (150 ms) and immediate when cleared, `stopSearch` on Escape.
+    Native search decorations hidden.
+  - Text area: the entry box + textview caret, vertical resize; text between the tags is kept.
+  - `.linked` now joins entry wrappers too. All modes checked by eye, plus focus rings (normal, error,
+    wrapper). Compared with the widget factory's entries.
+  - First `$localize` strings: `adw.entry.progress`, `adw.password-entry.show`, `adw.password-entry.caps-lock`,
+    `adw.search-entry.clear` ("Clear", Terra.searchField.clear). Open: there is no translation catalogue
+    yet; it should be seeded from Terra's `translations/*.json` (CLAUDE.md §9).
 - Split button, Dropdown: still in the M1 inventory but both open a popover; done after the M3 popover
   (ask the maintainer to move them in the inventory).
 

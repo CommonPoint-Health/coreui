@@ -13,6 +13,10 @@ export const PAIRS: Record<string, string[]> = {
   // Widget factory page 1: checkbutton / radiobutton columns (normal, inconsistent, disabled).
   'controls-check--checkboxes': ['widget-factory-{mode}.png'],
   'controls-check--radios': ['widget-factory-{mode}.png'],
+  // Widget factory page 1: entries (plain, disabled, icons, clear icon, password) in the first column.
+  'controls-entry--entries': ['widget-factory-{mode}.png'],
+  'controls-entry--icons-and-progress': ['widget-factory-{mode}.png'],
+  'controls-entry--password': ['widget-factory-{mode}.png'],
   // libadwaita demo › Toggle Groups: labels, icons, flat, round.
   'controls-toggle-group--content': ['adwaita-demo-toggles-{mode}.png'],
   'controls-toggle-group--variants': ['adwaita-demo-toggles-{mode}.png'],

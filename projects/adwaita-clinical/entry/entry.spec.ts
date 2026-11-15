@@ -1,0 +1,184 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+import { Component, signal } from '@angular/core';
+import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { LiveAnnouncer } from '@angular/cdk/a11y';
+import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
+import { TestBed } from '@angular/core/testing';
+import { AdwIcon } from 'adwaita-clinical/icon';
+import { AdwEntry, AdwTextArea } from './entry';
+import { AdwEntryIcon, AdwEntryWrapper } from './entry-wrapper';
+import { AdwPasswordEntry } from './password-entry';
+import { AdwSearchEntry } from './search-entry';
+import { AdwEntryHarness, AdwPasswordEntryHarness, AdwSearchEntryHarness } from './testing/entry-harness';
+
+@Component({
+  imports: [AdwEntry, AdwTextArea, AdwEntryWrapper, AdwEntryIcon, AdwPasswordEntry, AdwSearchEntry, AdwIcon, ReactiveFormsModule],
+  template: `
+    <label for="mrn">MRN</label>
+    <input adw-entry id="mrn" placeholder="Medical record number" [formControl]="mrn" />
+    <textarea adw-text-area id="note" aria-label="Note" [formControl]="note"></textarea>
+    <textarea adw-text-area id="preset" aria-label="Preset">Default text</textarea>
+    <adw-entry id="wrapped" [progress]="progress()">
+      <adw-icon adwEntryStart name="system-search-symbolic" />
+      <input adw-entry aria-label="Wrapped" [formControl]="wrapped" />
+      <button adwEntryIcon adwEntryEnd aria-label="Copy"><adw-icon name="edit-copy-symbolic" /></button>
+    </adw-entry>
+    <adw-password-entry>
+      <input adw-entry type="password" aria-label="Password" [formControl]="password" />
+    </adw-password-entry>
+    <adw-search-entry [searchDelay]="20" (searchChanged)="searches.push($event)" (stopSearch)="stops = stops + 1">
+      <input adw-entry type="search" aria-label="Search" [formControl]="query" />
+    </adw-search-entry>
+  `,
+})
+class Host {
+  readonly mrn = new FormControl('', { nonNullable: true, validators: Validators.required });
+  readonly note = new FormControl('', { nonNullable: true });
+  readonly wrapped = new FormControl('', { nonNullable: true, validators: Validators.required });
+  readonly password = new FormControl('', { nonNullable: true });
+  readonly query = new FormControl('', { nonNullable: true });
+  readonly progress = signal<number | null>(null);
+  readonly searches: string[] = [];
+  stops = 0;
+}
+
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+describe('entries', () => {
+  function setup() {
+    const fixture = TestBed.createComponent(Host);
+    fixture.detectChanges();
+    return { fixture, host: fixture.componentInstance, loader: TestbedHarnessEnvironment.loader(fixture) };
+  }
+
+  describe('AdwEntry / AdwTextArea', () => {
+    it('keeps the native element and binds through Angular forms', async () => {
+      const { fixture, host, loader } = setup();
+      const mrn = await loader.getHarness(AdwEntryHarness.with({ placeholder: 'Medical record number' }));
+      const el = fixture.nativeElement.querySelector('#mrn') as HTMLInputElement;
+      expect(el.labels?.[0]?.textContent).toBe('MRN');
+      await mrn.setValue('12345');
+      expect(host.mrn.value).toBe('12345');
+      host.mrn.setValue('678');
+      expect(await mrn.getValue()).toBe('678');
+      const note = await loader.getHarness(AdwEntryHarness.with({ selector: '#note' }));
+      await note.setValue('Line one');
+      expect(host.note.value).toBe('Line one');
+    });
+
+    it('keeps the text between the textarea tags as its value', async () => {
+      const { loader } = setup();
+      expect(await (await loader.getHarness(AdwEntryHarness.with({ selector: '#preset' }))).getValue()).toBe('Default text');
+    });
+
+    it('shows the error state once an invalid control is touched', async () => {
+      const { fixture, host, loader } = setup();
+      const mrn = await loader.getHarness(AdwEntryHarness.with({ selector: '#mrn' }));
+      expect(await mrn.isInvalid()).toBe(false);
+      await mrn.focus();
+      await mrn.blur();
+      expect(await mrn.isInvalid()).toBe(true);
+      expect((fixture.nativeElement.querySelector('#mrn') as HTMLElement).classList.contains('error')).toBe(true);
+      await mrn.setValue('1');
+      expect(await mrn.isInvalid()).toBe(false);
+      host.mrn.disable();
+      expect(await mrn.isDisabled()).toBe(true);
+    });
+  });
+
+  describe('AdwEntryWrapper', () => {
+    it('takes the error state of its entry and focuses it on a click on the box', async () => {
+      const { fixture, loader } = setup();
+      const wrapper = fixture.nativeElement.querySelector('#wrapped') as HTMLElement;
+      const entry = await loader.getHarness(AdwEntryHarness.with({ ancestor: '#wrapped' }));
+      await entry.focus();
+      await entry.blur();
+      expect(wrapper.classList.contains('error')).toBe(true);
+      wrapper.click();
+      expect(await entry.isFocused()).toBe(true);
+    });
+
+    it('shows a progress bar for a fraction and hides it for null', async () => {
+      const { fixture, host } = setup();
+      const bar = () => fixture.nativeElement.querySelector('#wrapped [role=progressbar]') as HTMLElement | null;
+      expect(bar()).toBeNull();
+      host.progress.set(0.42);
+      fixture.detectChanges();
+      expect(bar()?.getAttribute('aria-valuenow')).toBe('42');
+      expect(bar()?.getAttribute('aria-label')).toBe('Progress');
+      host.progress.set(3);
+      fixture.detectChanges();
+      expect(bar()?.getAttribute('aria-valuenow')).toBe('100');
+    });
+  });
+
+  describe('AdwPasswordEntry', () => {
+    it('peeks with an aria-pressed toggle that switches the input type', async () => {
+      const { loader } = setup();
+      const pw = await loader.getHarness(AdwPasswordEntryHarness);
+      const entry = await pw.getEntry();
+      expect(await pw.hasPeekButton()).toBe(true);
+      expect(await entry.getType()).toBe('password');
+      await pw.togglePeek();
+      expect(await pw.isPeeking()).toBe(true);
+      expect(await entry.getType()).toBe('text');
+      expect(await entry.isFocused()).toBe(true);
+      await pw.togglePeek();
+      expect(await entry.getType()).toBe('password');
+    });
+
+    it('shows and announces the Caps Lock indicator', async () => {
+      const { fixture, loader } = setup();
+      const announce = vi.spyOn(TestBed.inject(LiveAnnouncer), 'announce').mockResolvedValue();
+      const pw = await loader.getHarness(AdwPasswordEntryHarness);
+      const input = fixture.nativeElement.querySelector('input[type=password]') as HTMLInputElement;
+      const key = (caps: boolean) => {
+        const event = new KeyboardEvent('keydown', { key: 'a', bubbles: true });
+        Object.defineProperty(event, 'getModifierState', { value: (k: string) => caps && k === 'CapsLock' });
+        input.dispatchEvent(event);
+        fixture.detectChanges();
+      };
+      key(true);
+      expect(await pw.isCapsLockShown()).toBe(true);
+      expect(announce).toHaveBeenCalledWith('Caps Lock is on', 'polite');
+      key(false);
+      expect(await pw.isCapsLockShown()).toBe(false);
+    });
+  });
+
+  describe('AdwSearchEntry', () => {
+    it('debounces searchChanged and shows a clear button while there is text', async () => {
+      const { host, loader } = setup();
+      const search = await loader.getHarness(AdwSearchEntryHarness);
+      const entry = await search.getEntry();
+      expect(await search.hasClearButton()).toBe(false);
+      await entry.setValue('smi');
+      expect(host.searches).toEqual([]);
+      await wait(40);
+      expect(host.searches).toEqual(['smi']);
+      expect(await search.hasClearButton()).toBe(true);
+      await search.clear();
+      expect(host.query.value).toBe('');
+      expect(host.searches).toEqual(['smi', '']);
+      expect(await search.hasClearButton()).toBe(false);
+      expect(await entry.isFocused()).toBe(true);
+    });
+
+    it('clears on Escape and emits stopSearch', async () => {
+      const { host, loader } = setup();
+      const search = await loader.getHarness(AdwSearchEntryHarness);
+      const entry = await search.getEntry();
+      await entry.setValue('jones');
+      await entry.pressEscape();
+      expect(host.query.value).toBe('');
+      expect(host.stops).toBe(1);
+    });
+
+    it('shows the clear button for a value set from code', async () => {
+      const { fixture, host, loader } = setup();
+      host.query.setValue('preset');
+      fixture.detectChanges();
+      expect(await (await loader.getHarness(AdwSearchEntryHarness)).hasClearButton()).toBe(true);
+    });
+  });
+});

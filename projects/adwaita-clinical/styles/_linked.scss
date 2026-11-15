@@ -10,10 +10,10 @@
 // exactly what the GTK rules do in each direction.
 
 // Linkable widgets: the element itself, or its inner <button> for composites.
-// adw: %button, button, %entry, entry  → the element
+// adw: %button, button, %entry, entry  → the element (an entry wrapper draws the entry box)
 // adw: menubutton, dropdown, colorbutton, fontbutton, tabbutton → "> button"
 // (AdwMenuButton is a button[adw-menu-button], so it carries .adw-button.)
-$_self: '.adw-button, .adw-entry';
+$_self: '.adw-button, .adw-entry, .adw-entry-wrapper';
 $_composite: '.adw-dropdown, .adw-color-button';
 
 // Applies @content to linked child $state (e.g. ':not(:first-child)') of the
