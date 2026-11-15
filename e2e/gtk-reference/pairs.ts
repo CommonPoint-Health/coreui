@@ -43,4 +43,11 @@ export const PAIRS: Record<string, string[]> = {
   // The Boxed Lists page scrolled down: entry / password rows, then spin, switch and expander rows.
   'lists-boxed-list--value-rows': ['adwaita-demo-lists-rows-1-{mode}.png', 'adwaita-demo-lists-rows-2-{mode}.png'],
   'lists-boxed-list--expander-rows': ['adwaita-demo-lists-rows-2-{mode}.png'],
+  // libadwaita demo › Welcome: a status page (icon, title, description).
+  'containers-status-page--default': ['adwaita-demo-{mode}.png'],
+  // libadwaita demo › Banner.
+  'containers-banner--banners': ['adwaita-demo-banner-{mode}.png'],
+  // Widget factory page 1: the column view at the top right (Cool / Icon / Name / Nick).
+  'lists-column-view--read-only': ['widget-factory-{mode}.png'],
+  'lists-column-view--selection': ['widget-factory-{mode}.png'],
 };

@@ -227,6 +227,13 @@ export function trackInvalid(injector: Injector, destroyRef: DestroyRef, invalid
   destroyRef.onDestroy(() => sub.unsubscribe());
 }
 
+/** Controls that use the arrow keys themselves (text fields, radios, spin buttons). Internal. */
+export function usesArrows(t: HTMLElement): boolean {
+  if (t instanceof HTMLInputElement && t.type !== 'checkbox') return true;
+  if (t instanceof HTMLTextAreaElement || t instanceof HTMLSelectElement) return true;
+  return t.getAttribute('role') === 'spinbutton';
+}
+
 /**
  * Plain lists: Up / Down / Home / End move between the rows' keyboard stops
  * (gtklistbox.c move_cursor). Controls that use the arrows keep them. Internal.
@@ -236,11 +243,7 @@ export function moveBetweenRows(event: KeyboardEvent, rows: readonly AdwListRowB
   if (!keys.includes(event.key) || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
   const targets = rows.map((r) => r.focusTarget()).filter((t): t is HTMLElement => !!t);
   const index = targets.indexOf(event.target as HTMLElement);
-  if (index < 0) return;
-  const t = event.target as HTMLElement;
-  if (t instanceof HTMLInputElement && t.type !== 'checkbox') return;
-  if (t instanceof HTMLTextAreaElement || t instanceof HTMLSelectElement) return;
-  if (t.getAttribute('role') === 'spinbutton') return;
+  if (index < 0 || usesArrows(event.target as HTMLElement)) return;
   const next =
     event.key === 'Home' ? 0
     : event.key === 'End' ? targets.length - 1
@@ -377,8 +380,39 @@ export abstract class AdwListBase implements AdwListHost, ControlValueAccessor, 
     else this.listboxKeydown(event);
   }
 
+  /**
+   * The element a navigation key moves to from `current` among `items`, or
+   * `undefined` when the key does not navigate. A list moves with Up / Down /
+   * Home / End (gtklistbox.c move_cursor); the flow box overrides this for 2-D.
+   */
+  protected adjacent(key: string, current: HTMLElement, items: readonly HTMLElement[]): HTMLElement | null | undefined {
+    const index = items.indexOf(current);
+    switch (key) {
+      case 'ArrowDown':
+        return items[index + 1] ?? null;
+      case 'ArrowUp':
+        return items[index - 1] ?? null;
+      case 'Home':
+        return items[0] ?? null;
+      case 'End':
+        return items[items.length - 1] ?? null;
+      default:
+        return undefined;
+    }
+  }
+
+  /** Plain list: navigation keys move between the rows' keyboard stops; controls keep keys they use. */
   private plainKeydown(event: KeyboardEvent): void {
-    moveBetweenRows(event, this.rows());
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const targets = this.rows()
+      .map((r) => r.focusTarget())
+      .filter((t): t is HTMLElement => !!t);
+    const t = event.target as HTMLElement;
+    if (!targets.includes(t) || usesArrows(t)) return;
+    const next = this.adjacent(event.key, t, targets);
+    if (next === undefined) return;
+    event.preventDefault();
+    next?.focus();
   }
 
   /** APG Listbox keyboard; selection follows focus in single / browse (GTK). */
@@ -388,22 +422,8 @@ export abstract class AdwListBase implements AdwListHost, ControlValueAccessor, 
     if (!current) return;
     const mode = this.selectionMode();
     const ctrl = event.ctrlKey || event.metaKey;
-    const index = options.indexOf(current);
-    let next: AdwListRowBase | undefined;
 
     switch (event.key) {
-      case 'ArrowDown':
-        next = options[index + 1];
-        break;
-      case 'ArrowUp':
-        next = options[index - 1];
-        break;
-      case 'Home':
-        next = options[0];
-        break;
-      case 'End':
-        next = options[options.length - 1];
-        break;
       case ' ':
         event.preventDefault();
         if (mode === 'multiple' || (ctrl && mode === 'single')) this.toggle(current);
@@ -421,11 +441,13 @@ export abstract class AdwListBase implements AdwListHost, ControlValueAccessor, 
           this.selectAll();
         }
         return;
-      default:
-        return;
     }
 
+    const elements = options.map((r) => r.element);
+    const target = this.adjacent(event.key, current.element, elements);
+    if (target === undefined) return;
     event.preventDefault();
+    const next = options[elements.indexOf(target as HTMLElement)];
     if (!next || next === current) return;
     next.element.focus();
     if (mode === 'multiple') {

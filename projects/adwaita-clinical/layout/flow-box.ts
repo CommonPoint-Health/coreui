@@ -1,0 +1,201 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Behaviour modelled on GTK gtk/gtkflowbox.c (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
+import { Directionality } from '@angular/cdk/bidi';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ElementRef,
+  ViewEncapsulation,
+  afterRenderEffect,
+  booleanAttribute,
+  forwardRef,
+  inject,
+  input,
+  numberAttribute,
+  signal,
+} from '@angular/core';
+import { NG_VALUE_ACCESSOR } from '@angular/forms';
+import {
+  ɵADW_LIST as ADW_LIST,
+  ɵADW_LIST_ROW as ADW_LIST_ROW,
+  ɵAdwListBase as AdwListBase,
+  ɵAdwListRowBase as AdwListRowBase,
+  ɵROW_ACTIVATOR as ROW_ACTIVATOR,
+  ɵuniqueId as uniqueId,
+} from 'adwaita-clinical/list';
+
+/**
+ * A child of `adw-flow-box` (GtkFlowBoxChild): any content, selectable in a
+ * selectable flow box, or `activatable` (with `activated`) in a plain one.
+ * `value` identifies it in the selection.
+ */
+@Component({
+  selector: 'adw-flow-box-child',
+  exportAs: 'adwFlowBoxChild',
+  template: `${ROW_ACTIVATOR}<div class="adw-flow-box-child-content" [id]="contentId"><ng-content /></div>`,
+  styleUrls: ['../list/list.scss', './flow-box.scss'],
+  encapsulation: ViewEncapsulation.None,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [{ provide: ADW_LIST_ROW, useExisting: forwardRef(() => AdwFlowBoxChild) }],
+  host: { class: 'adw-flow-box-child' },
+})
+export class AdwFlowBoxChild extends AdwListRowBase {
+  protected readonly contentId = uniqueId('adw-flow-box-child');
+
+  /** The child's value in a selectable flow box (defaults to the child itself). */
+  readonly value = input<unknown>(undefined);
+
+  protected override rowValue(): unknown {
+    return this.value();
+  }
+
+  labelId(): string | null {
+    return this.contentId;
+  }
+
+  descriptionId(): string | null {
+    return null;
+  }
+}
+
+/**
+ * Children in lines that wrap (GtkFlowBox): as many per line as fit, between
+ * `minChildrenPerLine` and `maxChildrenPerLine`. Children keep their natural
+ * width; `homogeneous` gives them all the width of the widest, in equal
+ * columns (GtkFlowBox:homogeneous, the look of GtkGridView).
+ *
+ * ```html
+ * <adw-flow-box homogeneous [columnSpacing]="6" [rowSpacing]="6" selectionMode="single" [(value)]="bed">
+ *   @for (b of beds; track b.id) {
+ *     <adw-flow-box-child [value]="b.id">{{ b.label }}</adw-flow-box-child>
+ *   }
+ * </adw-flow-box>
+ * ```
+ *
+ * `selectionMode` none (default; GTK's is single) makes a plain `list`; the
+ * others an APG listbox with `[(value)]` / Angular forms. Arrow keys move in
+ * two dimensions: Left / Right in reading order, Up / Down to the nearest
+ * child in the line above or below.
+ */
+@Component({
+  selector: 'adw-flow-box',
+  exportAs: 'adwFlowBox',
+  template: '<ng-content />',
+  styleUrls: ['../list/list.scss', './flow-box.scss'],
+  encapsulation: ViewEncapsulation.None,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [
+    { provide: ADW_LIST, useExisting: forwardRef(() => AdwFlowBox) },
+    { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => AdwFlowBox), multi: true },
+  ],
+  host: {
+    class: 'adw-flow-box',
+    '[class.homogeneous]': 'homogeneous()',
+    '[style.--ac-flow-box-column-spacing.px]': 'columnSpacing()',
+    '[style.--ac-flow-box-row-spacing.px]': 'rowSpacing()',
+    '[style.--ac-flow-box-max-per-line]': 'maxChildrenPerLine()',
+    '[style.--ac-flow-box-min-per-line]': 'minChildrenPerLine() || 1',
+    '[style.--ac-flow-box-child-size.px]': 'homogeneous() ? childSize() : null',
+  },
+})
+export class AdwFlowBox extends AdwListBase {
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly dir = inject(Directionality, { optional: true });
+
+  /** All children as wide as the widest, in equal columns (GtkFlowBox:homogeneous). */
+  readonly homogeneous = input(false, { transform: booleanAttribute });
+  /** Space between children in a line, px (GtkFlowBox:column-spacing). */
+  readonly columnSpacing = input(0, { transform: numberAttribute });
+  /** Space between lines, px (GtkFlowBox:row-spacing). */
+  readonly rowSpacing = input(0, { transform: numberAttribute });
+  /** At least this many children per line, narrowing them if needed (GtkFlowBox:min-children-per-line). */
+  readonly minChildrenPerLine = input(0, { transform: numberAttribute });
+  /** At most this many children per line (GtkFlowBox:max-children-per-line). */
+  readonly maxChildrenPerLine = input(7, { transform: numberAttribute });
+
+  /** Natural width of the widest child, for homogeneous columns. */
+  protected readonly childSize = signal(0);
+
+  constructor() {
+    super();
+    // Homogeneous: measure the widest child's natural width (GTK sizes the
+    // columns from it). The contents are sized to max-content only while
+    // measuring, so they fill their columns otherwise. Measured again when the
+    // children change and when the box resizes (fonts, text size).
+    const destroyRef = inject(DestroyRef);
+    let observer: ResizeObserver | null = null;
+    destroyRef.onDestroy(() => observer?.disconnect());
+    afterRenderEffect(() => {
+      this.rows();
+      observer?.disconnect();
+      observer = null;
+      if (!this.homogeneous() || typeof ResizeObserver === 'undefined') return;
+      const measure = () => {
+        this.host.classList.add('measuring');
+        let widest = 0;
+        for (const content of this.host.querySelectorAll<HTMLElement>(
+          ':scope > .adw-flow-box-child > .adw-flow-box-child-content',
+        )) {
+          widest = Math.max(widest, content.getBoundingClientRect().width);
+        }
+        this.host.classList.remove('measuring');
+        this.childSize.set(Math.ceil(widest));
+      };
+      observer = new ResizeObserver(measure);
+      observer.observe(this.host);
+      measure();
+    });
+  }
+
+  /** 2-D movement (gtkflowbox.c gtk_flow_box_move_cursor). */
+  protected override adjacent(
+    key: string,
+    current: HTMLElement,
+    items: readonly HTMLElement[],
+  ): HTMLElement | null | undefined {
+    const index = items.indexOf(current);
+    const rtl = this.dir?.value === 'rtl';
+    switch (key) {
+      case 'ArrowRight':
+        return items[index + (rtl ? -1 : 1)] ?? null;
+      case 'ArrowLeft':
+        return items[index + (rtl ? 1 : -1)] ?? null;
+      case 'Home':
+        return items[0] ?? null;
+      case 'End':
+        return items[items.length - 1] ?? null;
+      case 'ArrowDown':
+      case 'ArrowUp':
+        return nearestInNextLine(current, items, key === 'ArrowDown' ? 1 : -1);
+      default:
+        return undefined;
+    }
+  }
+}
+
+/** The item in the adjacent line (above / below) whose centre is closest to `current`'s. */
+function nearestInNextLine(current: HTMLElement, items: readonly HTMLElement[], direction: 1 | -1): HTMLElement | null {
+  const from = current.getBoundingClientRect();
+  const centre = (r: DOMRect) => (r.left + r.right) / 2;
+  let lineTop: number | null = null;
+  let best: HTMLElement | null = null;
+  let bestDx = Infinity;
+  const rects = items.map((el) => ({ el, r: el.getBoundingClientRect() }));
+  // The nearest line in that direction.
+  for (const { r } of rects) {
+    const beyond = direction === 1 ? r.top >= from.bottom - 1 : r.bottom <= from.top + 1;
+    if (!beyond) continue;
+    if (lineTop === null || (direction === 1 ? r.top < lineTop : r.top > lineTop)) lineTop = r.top;
+  }
+  if (lineTop === null) return null;
+  for (const { el, r } of rects) {
+    if (Math.abs(r.top - lineTop) > 1) continue;
+    const dx = Math.abs(centre(r) - centre(from));
+    if (dx < bestDx) {
+      bestDx = dx;
+      best = el;
+    }
+  }
+  return best;
+}

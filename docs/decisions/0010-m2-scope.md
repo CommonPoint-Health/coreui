@@ -18,3 +18,6 @@ Two M2 inventory rows did not fit the milestone as written:
 - Flow box / grid view is built in M2. Its wrapping layout uses flexbox
   (`flex-wrap`), which matches GtkFlowBox's line-by-line wrapping; CSS grid
   only where column alignment requires it (grid view).
+- GtkGridView's look is the homogeneous flow box (equal grid columns). Its
+  virtual scrolling (rendering only the visible items of a large list model)
+  is not ported in M2; it is tracked in `docs/status.md` under "Deferred from M2".

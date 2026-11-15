@@ -8,3 +8,15 @@ export { AdwActivatableWidget, type ListSelectionMode } from './list-base';
 export { AdwListBoxRow } from './row';
 export { AdwSpinRow } from './spin-row';
 export { AdwSwitchRow } from './switch-row';
+
+// Internal: for other adwaita-clinical entry points (preferences group, flow box). Not public API.
+export {
+  ADW_LIST as ɵADW_LIST,
+  ADW_LIST_ROW as ɵADW_LIST_ROW,
+  AdwListBase as ɵAdwListBase,
+  AdwListRowBase as ɵAdwListRowBase,
+  ROW_ACTIVATOR as ɵROW_ACTIVATOR,
+  moveBetweenRows as ɵmoveBetweenRows,
+  uniqueId as ɵuniqueId,
+  type AdwListHost as ɵAdwListHost,
+} from './list-base';

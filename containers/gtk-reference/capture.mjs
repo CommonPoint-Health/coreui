@@ -37,6 +37,7 @@ const SCENES = {
     { scene: 'tooltip', hover: [252, 48] },
     { scene: 'buttons', click: [99, 578] },
     { scene: 'toggles', click: [124, 534] },
+    { scene: 'banner', click: [97, 664] },
     { scene: 'lists', click: [112, 490] },
     // The same page scrolled down in steps of eight wheel events (~77px each):
     // entry and password rows, then spin, switch, combo and expander rows. The
