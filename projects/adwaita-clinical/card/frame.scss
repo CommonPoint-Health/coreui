@@ -1,0 +1,44 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Derived from libadwaita src/stylesheet/widgets/_misc.scss (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
+//
+// AdwFrame (`.adw-frame`): GTK's `frame` node, the label above the child,
+// both inside the border (gtkframe.c).
+
+@use '../styles/mixins' as *;
+@use '../styles/tokens/colors.generated' as c;
+@use '../styles/tokens/shape.generated' as s;
+
+@layer adw.components {
+  // adw: widgets/_misc.scss  frame, .frame (L4–19)
+  .adw-frame {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    border: 1px solid c.$border_color;
+    border-radius: s.$card_radius;
+    // GtkFrame clips its child.
+    overflow: hidden;
+
+    > .adw-frame-label {
+      margin: 4px;
+      align-self: flex-start;
+    }
+
+    &[data-label-align='center'] > .adw-frame-label {
+      align-self: center;
+    }
+
+    &[data-label-align='end'] > .adw-frame-label {
+      align-self: flex-end;
+    }
+
+    > .adw-frame-child {
+      flex: 1 1 auto;
+      min-block-size: 0;
+    }
+
+    @include forced-colors {
+      border-color: CanvasText;
+    }
+  }
+}

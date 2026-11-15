@@ -1,0 +1,312 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Derived from libadwaita src/stylesheet/widgets/_lists.scss (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
+//
+// AdwListBox / AdwBoxedList (`.adw-list`, GTK's `list` node) and their rows
+// (`.adw-row`, GTK's `row`). `:selected` is `[aria-selected='true']`; GTK's
+// insensitive rows carry `.disabled` (a listitem has no aria-disabled).
+// The rule order follows libadwaita's file.
+
+@use '../styles/mixins' as *;
+@use '../styles/utilities' as u;
+@use '../styles/tokens/colors.generated' as c;
+@use '../styles/tokens/shape.generated' as s;
+
+// adw: _lists.scss  $row_transition (L1–3)
+$row-transition:
+  background-color 200ms s.$ease-out-quad,
+  background-image 200ms s.$ease-out-quad,
+  border-radius 200ms s.$ease-out-quad;
+
+$selected: '[aria-selected="true"]';
+$not-selected: ':not([aria-selected="true"])';
+// A row has focus itself (an option) or through its stretched activator.
+$row-focus: ':is(:focus-visible, :has(> .adw-row-activator:focus-visible))';
+
+@function _overlay($color) {
+  @return linear-gradient($color, $color);
+}
+
+@mixin _card {
+  background-color: var(--card-bg-color);
+  color: var(--card-fg-color);
+  border-radius: s.$card_radius;
+  box-shadow: u.$card-shadow;
+
+  @include high-contrast {
+    box-shadow: u.$card-shadow-hc;
+  }
+
+  .osd &,
+  &.osd {
+    background-color: color-mix(in srgb, currentColor 10%, transparent);
+    color: c.$osd_fg_color;
+    box-shadow: none;
+
+    @include high-contrast {
+      box-shadow: 0 0 0 1px c.$border_color;
+    }
+  }
+}
+
+@layer adw.components {
+  // adw: _lists.scss  list (L5–38)
+  .adw-list {
+    display: block;
+    color: var(--view-fg-color);
+    background-color: var(--view-bg-color);
+    background-clip: padding-box;
+    border-color: c.$border_color;
+
+    > .adw-row {
+      padding: 2px;
+      background-clip: padding-box;
+    }
+
+    &.separators > .adw-row {
+      border-block-end: 1px solid c.$border_color;
+    }
+  }
+
+  // adw: _lists.scss  row (L47–101)
+  .adw-row {
+    display: block;
+    position: relative;
+    box-sizing: border-box;
+    background-clip: padding-box;
+
+    @include focus-ring($focus-state: $row-focus);
+
+    &.activatable {
+      @media (hover: hover) {
+        &:hover {
+          background-color: c.$view_hover_color;
+        }
+      }
+
+      &:active {
+        background-color: c.$view_active_color;
+      }
+
+      &.has-open-popup {
+        background-color: c.$view_hover_color;
+      }
+
+      &#{$selected} {
+        @media (hover: hover) {
+          &:hover {
+            background-color: c.$view_selected_hover_color;
+          }
+        }
+
+        &:active {
+          background-color: c.$view_selected_active_color;
+        }
+
+        &.has-open-popup {
+          background-color: c.$view_selected_hover_color;
+        }
+      }
+    }
+
+    &#{$selected} {
+      background-color: c.$view_selected_color;
+    }
+
+    // adw: row (L50–71), rows on an OSD surface.
+    .osd &.activatable {
+      @media (hover: hover) {
+        &:hover {
+          background-color: c.$hover_color;
+        }
+      }
+
+      &:active {
+        background-color: c.$active_color;
+      }
+
+      &.has-open-popup {
+        background-color: c.$hover_color;
+      }
+
+      &#{$selected} {
+        @media (hover: hover) {
+          &:hover {
+            background-color: c.$selected_hover_color;
+          }
+        }
+
+        &:active {
+          background-color: c.$selected_active_color;
+        }
+
+        &.has-open-popup {
+          background-color: c.$selected_hover_color;
+        }
+      }
+    }
+
+    .osd &#{$selected} {
+      background-color: c.$selected_color;
+    }
+
+    // Options are clicked themselves; no pointer cursor, as GTK.
+    &[role='option'] {
+      cursor: default;
+    }
+
+    // The stretched activator (not in GTK, where the row itself takes focus
+    // and clicks): covers the row under its content. Its focus ring is drawn
+    // on the row ($row-focus), so it draws none of its own.
+    > .adw-row-activator {
+      appearance: none;
+      position: absolute;
+      inset: 0;
+      margin: 0;
+      padding: 0;
+      border: none;
+      border-radius: inherit;
+      background: none;
+      color: inherit;
+      outline: none;
+      cursor: default;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    // The content sits above the activator but lets clicks through, except
+    // on controls, which stay usable.
+    &:has(> .adw-row-activator) > :not(.adw-row-activator) {
+      position: relative;
+      pointer-events: none;
+
+      :is(a[href], button, input, select, textarea, label, summary, [tabindex], .selectable) {
+        pointer-events: auto;
+      }
+    }
+
+    &.disabled > :not(.adw-row-activator) {
+      filter: opacity(var(--disabled-opacity));
+    }
+  }
+
+  // adw: _lists.scss  .rich-list (L103–120)
+  .rich-list > .adw-row {
+    padding-block: 8px;
+    padding-inline: var(--ac-row-padding-inline);
+    min-block-size: 32px;
+  }
+
+  // adw: _lists.scss  list.boxed-list (L540–575), %boxed_list_row (L363–385)
+  .adw-list.boxed-list {
+    @include _card;
+
+    > .adw-row {
+      @include focus-ring($offset: -1px, $transition: $row-transition, $focus-state: $row-focus);
+
+      border-block-end: 1px solid var(--card-shade-color);
+
+      @include high-contrast {
+        border-block-end-color: c.$border_color;
+      }
+
+      &#{$not-selected}.activatable {
+        @media (hover: hover) {
+          &:hover {
+            background-color: color-mix(in srgb, currentColor 3%, transparent);
+          }
+        }
+
+        &:active {
+          background-color: color-mix(in srgb, currentColor 8%, transparent);
+        }
+
+        &.has-open-popup {
+          background-color: color-mix(in srgb, currentColor 3%, transparent);
+        }
+      }
+
+      &:first-child {
+        border-start-start-radius: s.$card_radius;
+        border-start-end-radius: s.$card_radius;
+      }
+
+      &:last-child {
+        border-end-start-radius: s.$card_radius;
+        border-end-end-radius: s.$card_radius;
+        border-block-end-width: 0;
+      }
+    }
+  }
+
+  // adw: _lists.scss  list.boxed-list-separate (L576–654)
+  .adw-list.boxed-list-separate {
+    background: none;
+    color: var(--card-fg-color);
+
+    > .adw-row {
+      @include _card;
+      border: none;
+      margin-block-end: 12px;
+
+      &:last-child {
+        margin-block-end: 0;
+      }
+
+      @include focus-ring($offset: -1px, $transition: $row-transition, $focus-state: $row-focus);
+
+      &#{$selected} {
+        background-color: c.$view_selected_color;
+      }
+
+      &#{$not-selected}.activatable {
+        @media (hover: hover) {
+          &:hover {
+            background-color: var(--card-bg-color);
+            background-image: _overlay(color-mix(in srgb, currentColor 3%, transparent));
+          }
+        }
+
+        &:active {
+          background-color: var(--card-bg-color);
+          background-image: _overlay(color-mix(in srgb, currentColor 8%, transparent));
+        }
+
+        &.has-open-popup {
+          background-color: var(--card-bg-color);
+          background-image: _overlay(color-mix(in srgb, currentColor 3%, transparent));
+        }
+      }
+    }
+  }
+
+  // Forced colors: real borders around the card and between rows; the
+  // selected row in Highlight; disabled rows in GrayText.
+  @include forced-colors {
+    .adw-list.boxed-list,
+    .adw-list.boxed-list-separate > .adw-row {
+      border: 1px solid CanvasText;
+    }
+
+    .adw-list.boxed-list > .adw-row,
+    .adw-list.separators > .adw-row {
+      border-block-end-color: CanvasText;
+    }
+
+    .adw-row {
+      &.activatable:hover {
+        outline: 1px solid Highlight;
+        outline-offset: -1px;
+      }
+
+      // !important: the boxed-list fills are more specific.
+      &#{$selected} {
+        forced-color-adjust: none;
+        background: Highlight !important;
+        color: HighlightText !important;
+      }
+
+      &.disabled {
+        color: GrayText;
+      }
+    }
+  }
+}

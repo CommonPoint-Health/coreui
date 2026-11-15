@@ -1,0 +1,40 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+import { HarnessPredicate } from '@angular/cdk/testing';
+import { AdwRowHarnessBase, ListBoxRowHarnessFilters, rowPredicate } from './row-harness';
+
+export interface ActionRowHarnessFilters extends ListBoxRowHarnessFilters {
+  title?: string | RegExp;
+  subtitle?: string | RegExp;
+}
+
+/** Harness for `adw-action-row`. */
+export class AdwActionRowHarness extends AdwRowHarnessBase {
+  static hostSelector = '.adw-action-row';
+
+  private readonly titleEl = this.locatorForOptional('.header > .title > .title');
+  private readonly subtitleEl = this.locatorForOptional('.header > .title > .subtitle');
+
+  static with(options: ActionRowHarnessFilters = {}): HarnessPredicate<AdwActionRowHarness> {
+    return rowPredicate(AdwActionRowHarness, options)
+      .addOption('title', options.title, (h, title) => HarnessPredicate.stringMatches(h.getTitle(), title))
+      .addOption('subtitle', options.subtitle, (h, sub) => HarnessPredicate.stringMatches(h.getSubtitle(), sub));
+  }
+
+  async getTitle(): Promise<string> {
+    return (await (await this.titleEl())?.text()) ?? '';
+  }
+
+  async getSubtitle(): Promise<string> {
+    return (await (await this.subtitleEl())?.text()) ?? '';
+  }
+
+  /** Whether a body is set (`.has-body`). */
+  async hasBody(): Promise<boolean> {
+    return (await this.host()).hasClass('has-body');
+  }
+
+  /** Whether it is a property row (`.property`). */
+  async isProperty(): Promise<boolean> {
+    return (await this.host()).hasClass('property');
+  }
+}

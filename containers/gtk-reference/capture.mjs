@@ -37,6 +37,7 @@ const SCENES = {
     { scene: 'tooltip', hover: [252, 48] },
     { scene: 'buttons', click: [99, 578] },
     { scene: 'toggles', click: [124, 534] },
+    { scene: 'lists', click: [112, 490] },
     // The sidebar scrolled to the bottom (wheel at the sidebar), then the later pages.
     { scene: 'spinner', wheel: [150, 600, 1000], click: [99, 676] },
     { scene: 'avatar', click: [95, 720] },
