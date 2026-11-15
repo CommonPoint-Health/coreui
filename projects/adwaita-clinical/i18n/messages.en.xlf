@@ -952,5 +952,32 @@
         <target>Dismiss</target>
       </segment>
     </unit>
+    <unit id="adw.view-switcher.badge">
+      <notes>
+        <note category="location">view-stack/switchers.ts</note>
+      </notes>
+      <segment state="final">
+        <source>Has a badge: <ph id="0" equiv="count"/>.</source>
+        <target>Has a badge: <ph id="0" equiv="count"/>.</target>
+      </segment>
+    </unit>
+    <unit id="adw.view-switcher.badge-many">
+      <notes>
+        <note category="location">view-stack/switchers.ts</note>
+      </notes>
+      <segment state="final">
+        <source>Has a badge: more than 999.</source>
+        <target>Has a badge: more than 999.</target>
+      </segment>
+    </unit>
+    <unit id="adw.view-switcher.needs-attention">
+      <notes>
+        <note category="location">view-stack/switchers.ts</note>
+      </notes>
+      <segment state="final">
+        <source>Attention requested.</source>
+        <target>Attention requested.</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

@@ -242,7 +242,10 @@ $rows: ':is(.row, .adw-row)';
         padding-block: 3px;
         padding-inline: 14px;
 
-        > .icon,
+        > .icon {
+          flex: none;
+        }
+
         > .prefixes,
         > .suffixes {
           flex: none;

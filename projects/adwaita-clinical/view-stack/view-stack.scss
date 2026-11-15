@@ -1,0 +1,508 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Derived from libadwaita src/stylesheet/widgets/_view-switcher.scss, _toggle-group.scss, _sidebars.scss
+// and _buttons.scss (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
+//
+// AdwViewStack (`.adw-view-stack`), AdwViewSwitcher (`.adw-view-switcher`, GTK's
+// `viewswitcher`), AdwViewSwitcherBar, AdwInlineViewSwitcher (a toggle group
+// look over tabs) and AdwIndicatorBin. `:checked` on the switcher buttons is
+// `[aria-selected='true']` (they are tabs).
+
+@use '../styles/mixins' as *;
+@use '../styles/tokens/colors.generated' as c;
+@use '../styles/tokens/shape.generated' as s;
+
+$selected: '[aria-selected="true"]';
+
+// Not libadwaita (decision 0018): badges are drawn at 70 % of the text colour
+// with the window background as the label colour instead of 40 % with white
+// labels (2.2:1 in light), so numbers reach AA and dots 3:1.
+$indicator-fill: color-mix(in srgb, currentColor 70%, transparent);
+$indicator-label: var(--window-bg-color);
+
+@layer adw.components {
+  // adw-view-stack.c: one page at a time; hidden pages keep their state.
+  .adw-view-stack {
+    display: block;
+    min-block-size: 0;
+
+    > .adw-view-stack-page {
+      display: block;
+      block-size: 100%;
+      min-block-size: 0;
+
+      &[hidden] {
+        display: none !important;
+      }
+    }
+
+    // AdwViewStack:enable-transitions: a 200ms crossfade (transition-duration).
+    &.transitions > .adw-view-stack-page {
+      @include motion {
+        animation: adw-view-stack-crossfade 200ms s.$ease-out-quad;
+      }
+    }
+  }
+
+  @keyframes adw-view-stack-crossfade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  // adw: _view-switcher.scss  indicatorbin (L83–123). The indicator sits on the
+  // child's top end corner, half its height outside (adw_indicator_bin_size_allocate).
+  // Not ported: the mask that cuts the child out around the indicator.
+  .adw-indicator-bin {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    > .indicator {
+      position: absolute;
+      inset-block-start: -3px;
+      inset-inline-end: -3px;
+      box-sizing: border-box;
+      min-inline-size: 6px;
+      min-block-size: 6px;
+      border-radius: 100px;
+      background: $indicator-fill;
+      pointer-events: none;
+    }
+
+    &.needs-attention > .indicator {
+      background: var(--accent-color);
+    }
+
+    &.badge > .indicator {
+      inset-block-start: -6.5px;
+      inset-inline-end: -6.5px;
+      display: flex;
+      align-items: center;
+      min-block-size: 13px;
+
+      > .label {
+        font-size: 0.6rem;
+        font-weight: bold;
+        line-height: 1;
+        padding-inline: 4px;
+        color: $indicator-label;
+      }
+    }
+
+    &.badge.centered > .indicator {
+      inset-inline: -50vw;
+      margin-inline: auto;
+      inline-size: max-content;
+    }
+
+    &.badge.needs-attention > .indicator {
+      background: var(--accent-bg-color);
+
+      > .label {
+        color: var(--accent-fg-color);
+      }
+    }
+  }
+
+  // adw: _view-switcher.scss  viewswitcher (L1–33). Buttons are flat toggle
+  // buttons (adw-view-switcher-button.ui), all as wide as the widest (homogeneous box).
+  .adw-view-switcher {
+    display: inline-grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    gap: 3px;
+    min-block-size: var(--ac-control-min-height);
+    vertical-align: middle;
+
+    &.narrow {
+      margin-block: -3px;
+      min-block-size: 6px;
+    }
+
+    > .adw-view-switcher-button {
+      appearance: none;
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-inline-size: 0;
+      min-block-size: 24px;
+      margin: 0;
+      padding: 0;
+      border: none;
+      border-radius: s.$button_radius;
+      color: inherit;
+      font: inherit;
+      font-weight: bold;
+      background: transparent;
+      -webkit-tap-highlight-color: transparent;
+
+      // adw: _buttons.scss  %button_basic_flat (L234–270)
+      @include focus-ring($transition: s.$button_transition);
+
+      @media (hover: hover) {
+        &:hover {
+          background: c.$hover_color;
+        }
+      }
+
+      &:active {
+        background: c.$active_color;
+      }
+
+      &#{$selected} {
+        background: c.$selected_color;
+
+        @media (hover: hover) {
+          &:hover {
+            background: c.$selected_hover_color;
+          }
+        }
+
+        &:active {
+          background: c.$selected_active_color;
+        }
+      }
+
+      @include high-contrast {
+        @media (hover: hover) {
+          &:hover {
+            box-shadow: inset 0 0 0 1px c.$border_color;
+          }
+        }
+
+        &:active,
+        &#{$selected} {
+          box-shadow: inset 0 0 0 1px c.$border_color;
+        }
+      }
+
+      > .box {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-inline-size: 0;
+
+        > .label {
+          min-inline-size: 0;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+
+        // adw: > stack > box.wide (L27–30)
+        &.wide {
+          gap: 6px;
+          padding-block: 2px;
+          padding-inline: 12px;
+        }
+
+        // adw: > stack > box.narrow (L15–25)
+        &.narrow {
+          flex-direction: column;
+          font-size: 0.75rem;
+          padding-block-start: 4px;
+
+          > .label {
+            box-sizing: border-box;
+            max-inline-size: 100%;
+            min-block-size: 18px;
+            padding-inline: 3px;
+            padding-block-end: 2px;
+          }
+        }
+      }
+    }
+  }
+
+  // adw: _view-switcher.scss  viewswitcherbar (L39–43); the bar is GtkActionBar
+  // (_toolbars.scss actionbar > revealer > box, L199–213).
+  .adw-view-switcher-bar {
+    display: block;
+
+    &[hidden] {
+      display: none !important;
+    }
+
+    > .box {
+      display: flex;
+      justify-content: center;
+      padding-block: 7px 6px;
+      padding-inline: 0;
+      background-color: var(--headerbar-bg-color);
+      color: var(--headerbar-fg-color);
+      box-shadow: inset 0 1px var(--headerbar-shade-color);
+
+      @include high-contrast {
+        box-shadow: inset 0 1px c.$headerbar_border_color;
+      }
+
+      @include forced-colors {
+        border-block-start: 1px solid CanvasText;
+      }
+
+      // adw-view-switcher-bar.ui: margin-start / -end 10.
+      > .adw-view-switcher {
+        display: grid;
+        flex: 1 1 auto;
+        margin-inline: 10px;
+      }
+    }
+  }
+
+  // adw: _toggle-group.scss  toggle-group (L9–100, L141–220) and
+  // inline-view-switcher > toggle-group (L227–258).
+  .adw-inline-view-switcher {
+    ---group-padding: 3px;
+
+    display: inline-flex;
+    box-sizing: border-box;
+    vertical-align: middle;
+    gap: 3px;
+    padding: var(---group-padding);
+    border-radius: s.$button_radius;
+    background: color-mix(in srgb, currentColor 10%, transparent);
+
+    @include high-contrast {
+      box-shadow: inset 0 0 0 1px c.$border_color;
+    }
+
+    > .adw-inline-view-switcher-toggle {
+      appearance: none;
+      position: relative;
+      box-sizing: border-box;
+      display: inline-flex;
+      flex: 1 1 auto;
+      align-items: center;
+      justify-content: center;
+      margin: 0;
+      padding: 0;
+      border: none;
+      color: inherit;
+      background: none;
+      font: inherit;
+      font-weight: bold;
+      -webkit-tap-highlight-color: transparent;
+      border-radius: calc(#{s.$button_radius} - var(---group-padding));
+      min-block-size: calc(var(--ac-control-min-height) - var(---group-padding) * 2);
+
+      @include focus-ring($outer: true, $offset: 0);
+
+      @media (hover: hover) {
+        &:hover {
+          background-color: c.$hover_color;
+        }
+      }
+
+      &:active {
+        background-color: c.$active_color;
+      }
+
+      &#{$selected} {
+        background-color: var(--active-toggle-bg-color);
+        color: var(--active-toggle-fg-color);
+        box-shadow:
+          0 1px 3px 1px rgb(from $opaque-button-shade r g b / 7%),
+          0 2px 6px 2px rgb(from $opaque-button-shade r g b / 3%);
+
+        @include high-contrast {
+          box-shadow: inset 0 0 0 1px c.$border_color;
+        }
+      }
+
+      > .box {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-inline-size: 0;
+
+        .label {
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+      }
+
+      // adw: > separator (L141–159), hidden next to the selected or focused toggle.
+      & + .adw-inline-view-switcher-toggle::before {
+        content: '';
+        position: absolute;
+        inset-inline-start: -2px;
+        inset-block: calc(6px - var(---group-padding));
+        inline-size: 1px;
+        background: c.$border_color;
+        pointer-events: none;
+      }
+
+      &:is(#{$selected}, :focus-visible)::before,
+      &:is(#{$selected}, :focus-visible) + .adw-inline-view-switcher-toggle::before {
+        opacity: 0;
+      }
+    }
+
+    &.homogeneous > .adw-inline-view-switcher-toggle {
+      flex: 1 1 0;
+    }
+
+    // adw: &.icons > toggle (L228–230)
+    &.icons > .adw-inline-view-switcher-toggle {
+      min-inline-size: 34px;
+    }
+
+    // adw: &.labels > toggle (L232–247)
+    &.labels > .adw-inline-view-switcher-toggle {
+      min-inline-size: calc(18px + var(---group-padding) * 2);
+
+      > .box > .label-bin {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        min-inline-size: 0;
+        padding-inline: calc(11px - var(---group-padding));
+
+        > .label {
+          padding-inline: 6px;
+        }
+
+        > .adw-indicator-bin {
+          position: absolute;
+          inset-block-start: 2px;
+          inset-inline-end: calc(11px - var(---group-padding));
+        }
+      }
+    }
+
+    // adw: &.both > toggle (L249–257)
+    &.both > .adw-inline-view-switcher-toggle {
+      min-inline-size: calc(10px + var(---group-padding) * 2);
+
+      > .box {
+        gap: 6px;
+        padding-inline: calc(15px - var(---group-padding));
+      }
+    }
+
+    // adw: _toggle-group.scss  .round (L161–183)
+    &.round {
+      border-radius: 17px;
+
+      > .adw-inline-view-switcher-toggle {
+        border-radius: calc(17px - var(---group-padding));
+      }
+    }
+
+    // adw: _toggle-group.scss  .flat (L185–220)
+    &.flat {
+      ---group-padding: 0px;
+
+      background: none;
+      box-shadow: none;
+
+      > .adw-inline-view-switcher-toggle {
+        &::before {
+          background: none;
+        }
+
+        &#{$selected} {
+          background-color: c.$selected_color;
+          color: inherit;
+          box-shadow: none;
+
+          @include high-contrast {
+            box-shadow: inset 0 0 0 1px c.$border_color;
+          }
+
+          @media (hover: hover) {
+            &:hover {
+              background-color: c.$selected_hover_color;
+            }
+          }
+
+          &:active {
+            background-color: c.$selected_active_color;
+          }
+        }
+      }
+    }
+  }
+
+  // adw: _sidebars.scss  view-switcher-sidebar .indicator (L257–283)
+  .adw-view-switcher-sidebar {
+    display: flex;
+    flex-direction: column;
+    min-block-size: 0;
+
+    > .adw-sidebar {
+      flex: 1 1 auto;
+    }
+
+    // Empty slot wrappers take no room.
+    .prefix:has(> .prefix-bin:empty),
+    .suffix:has(> .suffix-bin:empty) {
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+
+    .indicator {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
+      min-inline-size: 1.6em;
+      min-block-size: 1.6em;
+      border-radius: 999px;
+      background: $indicator-fill;
+      font-weight: bold;
+      font-size: smaller;
+
+      &.dot {
+        min-inline-size: 8px;
+        min-block-size: 8px;
+      }
+
+      > .label {
+        color: $indicator-label;
+        padding-inline: 6px;
+      }
+
+      &.needs-attention {
+        background: var(--accent-bg-color);
+
+        > .label {
+          color: var(--accent-fg-color);
+        }
+      }
+    }
+  }
+
+  // Forced colors: the selected tab in Highlight, indicators in CanvasText.
+  @include forced-colors {
+    .adw-view-switcher > .adw-view-switcher-button,
+    .adw-inline-view-switcher > .adw-inline-view-switcher-toggle {
+      forced-color-adjust: none;
+      color: ButtonText;
+      background: ButtonFace !important;
+      border: 1px solid transparent;
+
+      &#{$selected} {
+        color: HighlightText;
+        background: Highlight !important;
+      }
+    }
+
+    .adw-inline-view-switcher {
+      border: 1px solid ButtonText;
+    }
+
+    .adw-indicator-bin > .indicator,
+    .adw-view-switcher-sidebar .indicator {
+      forced-color-adjust: none;
+      background: CanvasText !important;
+
+      > .label {
+        color: Canvas !important;
+      }
+    }
+  }
+}
