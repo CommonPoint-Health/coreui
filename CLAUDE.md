@@ -477,12 +477,14 @@ from a container):
 
 ---
 
-## 13. WebAssembly
+## 13. WebAssembly & Performance
 
-TypeScript should be the preferred format; however, WebAssembly (wasm) is allowable when it would allow significant performance benefit and for situations with high computational complexity. Web Assemblies are allowed in two forms:
+TypeScript and JavaScript are the preferred languages for application logic and UI. However, WebAssembly (Wasm) is permitted when it delivers significant performance benefits for high-complexity computational tasks.
 
-- C -> Web Assembly is allowable when it is more efficient to port C GTK/Adw code, however these WASM modules must not bring in GLib or GObject dependencies as ECMA and Angular replace much of what GLib/GObject have to offer and the GObject/GLib overhead should be avoided.
-- All other WASM modules should be built in Rust
+WebAssembly modules are restricted to two approved paths:
+
+- **C (Porting Only):** Permitted strictly when porting existing C GTK/Adw code. These modules must **not** introduce GLib or GObject dependencies, as TypeScript and Angular handle application architecture and state management, making GLib/GObject overhead redundant.
+- **Rust (All Other Modules):** All other custom or non-ported Wasm modules must be built in Rust.
 
 ## 14. Open items (maintainer)
 
