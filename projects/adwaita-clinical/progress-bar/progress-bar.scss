@@ -1,0 +1,186 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Derived from libadwaita src/stylesheet/widgets/_progress-bar.scss and _scale.scss (%scale_trough,
+// %scale_highlight) (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
+
+@use '../styles/mixins' as *;
+@use '../styles/tokens/colors.generated' as c;
+@use '../styles/tokens/shape.generated' as s;
+
+$size: 8px;
+$radius: 99px;
+// gtkprogressbar.c: activity_blocks = 5, i.e. the pulse block is a fifth of the trough.
+$pulse-size: 20%;
+
+@layer adw.components {
+  .adw-progress-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+
+    // adw: > text (L17–21)
+    > .adw-progress-bar-text {
+      opacity: var(--dim-opacity);
+      font-variant-numeric: tabular-nums;
+      font-size: smaller;
+      text-align: center;
+    }
+
+    // adw: > trough (L27–28) → %scale_trough
+    > .adw-progress-bar-trough {
+      position: relative;
+      overflow: hidden;
+      border-radius: $radius;
+      background-color: c.$trough_color;
+
+      @include high-contrast {
+        background-color: c.$trough_color_hc;
+        box-shadow: inset 0 0 0 1px c.$border_color;
+      }
+
+      @include motion {
+        transition: s.$button_transition;
+      }
+    }
+
+    // adw: > trough > progress (L30–56) → %scale_highlight
+    .adw-progress-bar-progress {
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: 0;
+      inline-size: calc(var(--ac-progress-fill) * 100%);
+      border-radius: $radius;
+      background-color: var(--accent-bg-color);
+      color: var(--accent-fg-color);
+    }
+
+    &.inverted .adw-progress-bar-progress {
+      inset-inline-start: auto;
+      inset-inline-end: 0;
+    }
+
+    // adw: > trough.empty > progress { all: unset } (L85)
+    > .adw-progress-bar-trough.empty > .adw-progress-bar-progress {
+      display: none;
+    }
+
+    // Activity mode: a block bouncing between the ends (gtk_progress_bar_act_mode_enter).
+    .adw-progress-bar-progress.pulse {
+      inline-size: $pulse-size;
+      inset-inline-start: (100% - $pulse-size) * 0.5;
+
+      @include motion {
+        animation: adw-progress-pulse 1.5s ease-in-out infinite alternate;
+      }
+    }
+
+    // adw: .horizontal sizing (L3–8)
+    &.horizontal {
+      min-inline-size: 150px;
+
+      > .adw-progress-bar-trough {
+        min-block-size: $size;
+      }
+    }
+
+    // adw: .vertical sizing (L10–15): filled from the top.
+    &.vertical {
+      display: inline-flex;
+      flex-direction: row;
+      align-items: stretch;
+      min-block-size: 80px;
+
+      > .adw-progress-bar-trough {
+        min-inline-size: $size;
+      }
+
+      > .adw-progress-bar-text {
+        align-self: center;
+      }
+
+      .adw-progress-bar-progress {
+        inset-inline: 0;
+        inset-block: 0 auto;
+        inline-size: auto;
+        block-size: calc(var(--ac-progress-fill) * 100%);
+      }
+
+      &.inverted .adw-progress-bar-progress {
+        inset-block: auto 0;
+      }
+
+      .adw-progress-bar-progress.pulse {
+        block-size: $pulse-size;
+        inset-block-start: (100% - $pulse-size) * 0.5;
+        animation-name: adw-progress-pulse-vertical;
+      }
+    }
+
+    // adw: .osd (L59–83): thin, no trough, square ends.
+    &.osd {
+      > .adw-progress-bar-trough {
+        border-radius: 0;
+        background-color: transparent;
+        box-shadow: none;
+      }
+
+      .adw-progress-bar-progress {
+        border-radius: 0;
+      }
+
+      &.horizontal {
+        min-inline-size: 2px;
+
+        > .adw-progress-bar-trough {
+          min-block-size: 2px;
+        }
+      }
+
+      &.vertical {
+        min-block-size: 2px;
+
+        > .adw-progress-bar-trough {
+          min-inline-size: 2px;
+        }
+      }
+    }
+
+    @include forced-colors {
+      > .adw-progress-bar-trough {
+        forced-color-adjust: none;
+        background-color: Canvas;
+        box-shadow: inset 0 0 0 1px CanvasText;
+      }
+
+      &.osd > .adw-progress-bar-trough {
+        box-shadow: none;
+      }
+
+      .adw-progress-bar-progress {
+        background-color: Highlight;
+      }
+
+      > .adw-progress-bar-text {
+        opacity: 1;
+        color: CanvasText;
+      }
+    }
+  }
+
+  @keyframes adw-progress-pulse {
+    from {
+      inset-inline-start: 0;
+    }
+    to {
+      inset-inline-start: 100% - $pulse-size;
+    }
+  }
+
+  @keyframes adw-progress-pulse-vertical {
+    from {
+      inset-block-start: 0;
+    }
+    to {
+      inset-block-start: 100% - $pulse-size;
+    }
+  }
+}

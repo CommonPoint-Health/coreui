@@ -1,0 +1,67 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+import type { Meta, StoryObj } from '@storybook/angular-vite';
+import { moduleMetadata } from '@storybook/angular-vite';
+import { AdwLevelBar } from './level-bar';
+
+const grid = 'padding: 16px; display: grid; gap: 16px; grid-template-columns: max-content minmax(0, 18rem); align-items: center';
+
+const meta: Meta<AdwLevelBar> = {
+  title: 'Controls/Level Bar',
+  component: AdwLevelBar,
+  tags: ['autodocs'],
+  decorators: [moduleMetadata({ imports: [AdwLevelBar] })],
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Import from `adwaita-clinical/level-bar`. `adw-level-bar` (role `meter`): `value`, `min` (0), `max` (1), ' +
+          '`mode` (`continuous` / `discrete`: one block per unit), `inverted`, `vertical`, `offsets` (default ' +
+          '`{ low: 0.25, high: 0.75, full: 1 }`). The fill takes the first offset at or above the value: `low` ' +
+          'is drawn in the warning colour, `high` in the accent colour, `full` in the success colour. Label it. ' +
+          'Harness: `adwaita-clinical/level-bar/testing`.',
+      },
+    },
+  },
+};
+export default meta;
+
+type Story = StoryObj<AdwLevelBar>;
+
+export const Continuous: Story = {
+  render: () => ({
+    template: `
+      <div class="background" style="${grid}">
+        <span id="lb0">Empty</span><adw-level-bar aria-labelledby="lb0" [value]="0" />
+        <span id="lb1">Low (0.2)</span><adw-level-bar aria-labelledby="lb1" [value]="0.2" />
+        <span id="lb2">High (0.6)</span><adw-level-bar aria-labelledby="lb2" [value]="0.6" />
+        <span id="lb3">Full (1)</span><adw-level-bar aria-labelledby="lb3" [value]="1" />
+        <span id="lb4">Inverted</span><adw-level-bar aria-labelledby="lb4" [value]="0.6" inverted />
+      </div>`,
+  }),
+};
+
+export const Discrete: Story = {
+  render: () => ({
+    props: { offsets: { low: 3, high: 7, full: 10 } },
+    template: `
+      <div class="background" style="${grid}">
+        <span id="ld1">Pain 2 / 10</span>
+        <adw-level-bar aria-labelledby="ld1" mode="discrete" [min]="0" [max]="10" [value]="2" [offsets]="offsets" />
+        <span id="ld2">Pain 7 / 10</span>
+        <adw-level-bar aria-labelledby="ld2" mode="discrete" [min]="0" [max]="10" [value]="7" [offsets]="offsets" />
+        <span id="ld3">Battery 5 / 5</span>
+        <adw-level-bar aria-labelledby="ld3" mode="discrete" [min]="0" [max]="5" [value]="5" [offsets]="{ low: 1, high: 4, full: 5 }" />
+      </div>`,
+  }),
+};
+
+export const Vertical: Story = {
+  render: () => ({
+    template: `
+      <div class="background" style="padding: 16px; display: flex; gap: 24px; block-size: 10rem">
+        <adw-level-bar vertical aria-label="Level, from the top" [value]="0.6" />
+        <adw-level-bar vertical inverted aria-label="Level, from the bottom" [value]="0.6" />
+        <adw-level-bar vertical inverted mode="discrete" aria-label="Signal" [min]="0" [max]="4" [value]="3" [offsets]="{ low: 1, high: 3, full: 4 }" />
+      </div>`,
+  }),
+};

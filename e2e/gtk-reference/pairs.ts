@@ -23,6 +23,10 @@ export const PAIRS: Record<string, string[]> = {
   'controls-scale--horizontal': ['widget-factory-{mode}.png'],
   'controls-scale--marks-and-value': ['widget-factory-{mode}.png'],
   'controls-scale--vertical': ['widget-factory-{mode}.png'],
+  // Widget factory page 1: progress bars (with text, inverted) and level bars (continuous, discrete), top of the middle column.
+  'controls-progress-bar--horizontal': ['widget-factory-{mode}.png'],
+  'controls-level-bar--continuous': ['widget-factory-{mode}.png'],
+  'controls-level-bar--discrete': ['widget-factory-{mode}.png'],
   // libadwaita demo › Toggle Groups: labels, icons, flat, round.
   'controls-toggle-group--content': ['adwaita-demo-toggles-{mode}.png'],
   'controls-toggle-group--variants': ['adwaita-demo-toggles-{mode}.png'],

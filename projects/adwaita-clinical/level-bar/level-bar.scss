@@ -1,0 +1,199 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Derived from libadwaita src/stylesheet/widgets/_level-bar.scss (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
+
+@use '../styles/mixins' as *;
+@use '../styles/tokens/colors.generated' as c;
+
+$size: 8px; // adw: $_levelbar_size
+$radius: 99px;
+
+@layer adw.components {
+  .adw-level-bar {
+    display: block;
+
+    > .adw-level-bar-trough {
+      display: flex;
+      position: relative;
+      padding: 0; // adw: > trough (L67–68)
+    }
+
+    .adw-level-bar-block {
+      border-radius: $radius;
+
+      // adw: level bar colours (L70–93)
+      &.filled {
+        background-color: var(--accent-bg-color);
+      }
+
+      &.low {
+        background-color: var(--warning-bg-color);
+      }
+
+      &.high {
+        background-color: var(--accent-bg-color);
+      }
+
+      &.full {
+        background-color: var(--success-bg-color);
+      }
+
+      &.empty {
+        background-color: c.$trough_color;
+
+        @include high-contrast {
+          background-color: c.$trough_color_hc;
+          box-shadow: inset 0 0 0 1px c.$border_color;
+        }
+      }
+    }
+
+    // Continuous: the empty block is the whole trough, the filled block lies
+    // over it from the start (gtklevelbar.c size_allocate).
+    &.continuous {
+      .adw-level-bar-block.empty {
+        flex: 1 1 auto;
+      }
+
+      .adw-level-bar-block.filled {
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: 0;
+        inline-size: calc(var(--ac-level-fill) * 100%);
+      }
+
+      &.inverted .adw-level-bar-block.filled {
+        inset-inline-start: auto;
+        inset-inline-end: 0;
+      }
+    }
+
+    // adw: .horizontal (L9–36)
+    &.horizontal {
+      .adw-level-bar-block {
+        min-block-size: $size;
+      }
+
+      &.discrete {
+        > .adw-level-bar-trough {
+          gap: 2px;
+        }
+
+        &.inverted > .adw-level-bar-trough {
+          flex-direction: row-reverse;
+        }
+
+        .adw-level-bar-block {
+          flex: 1 1 0;
+          min-inline-size: 26px;
+          border-radius: 0;
+
+          &:first-child {
+            border-start-start-radius: $radius;
+            border-end-start-radius: $radius;
+          }
+
+          &:last-child {
+            border-start-end-radius: $radius;
+            border-end-end-radius: $radius;
+          }
+        }
+
+        &.inverted .adw-level-bar-block {
+          &:first-child {
+            border-radius: 0 $radius $radius 0;
+          }
+
+          &:last-child {
+            border-radius: $radius 0 0 $radius;
+          }
+
+          &:first-child:dir(rtl) {
+            border-radius: $radius 0 0 $radius;
+          }
+
+          &:last-child:dir(rtl) {
+            border-radius: 0 $radius $radius 0;
+          }
+        }
+      }
+    }
+
+    // adw: .vertical (L38–65): filled from the top.
+    &.vertical {
+      display: inline-block;
+      min-block-size: 26px;
+
+      > .adw-level-bar-trough {
+        flex-direction: column;
+        block-size: 100%;
+        min-inline-size: $size;
+      }
+
+      .adw-level-bar-block {
+        min-inline-size: $size;
+      }
+
+      &.continuous .adw-level-bar-block.filled {
+        inset-inline: 0;
+        inset-block: 0 auto;
+        inline-size: auto;
+        block-size: calc(var(--ac-level-fill) * 100%);
+      }
+
+      &.continuous.inverted .adw-level-bar-block.filled {
+        inset-block: auto 0;
+      }
+
+      &.discrete {
+        > .adw-level-bar-trough {
+          gap: 2px;
+        }
+
+        &.inverted > .adw-level-bar-trough {
+          flex-direction: column-reverse;
+        }
+
+        .adw-level-bar-block {
+          flex: 1 1 0;
+          min-block-size: 26px;
+          border-radius: 0;
+
+          &:first-child {
+            border-start-start-radius: $radius;
+            border-start-end-radius: $radius;
+          }
+
+          &:last-child {
+            border-end-start-radius: $radius;
+            border-end-end-radius: $radius;
+          }
+        }
+
+        &.inverted .adw-level-bar-block {
+          &:first-child {
+            border-radius: 0 0 $radius $radius;
+          }
+
+          &:last-child {
+            border-radius: $radius $radius 0 0;
+          }
+        }
+      }
+    }
+
+    @include forced-colors {
+      .adw-level-bar-block {
+        forced-color-adjust: none;
+
+        &.empty {
+          background-color: Canvas;
+          box-shadow: inset 0 0 0 1px CanvasText;
+        }
+
+        &.filled {
+          background-color: Highlight !important;
+        }
+      }
+    }
+  }
+}

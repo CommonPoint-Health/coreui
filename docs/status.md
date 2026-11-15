@@ -167,6 +167,17 @@ M0 is complete.
   - All modes checked by eye, plus focus and keys; compared with the widget factory's scales.
   - Not ported: `.fine-tune` (GTK's Shift-drag precision mode; browsers have no such drag mode), `.color`
     scales (M3 colour chooser), the `fill` node (buffer level).
+- [x] Level bar (`level-bar` entry point)
+  - `adw-level-bar`, role meter. `value` / `min` / `max`, `mode` continuous | discrete (one block per unit),
+    `inverted`, `vertical` (from the top, as GTK), `offsets` (GTK's low / high / full defaults; the fill takes
+    the first offset at or above the value, gtk_level_bar_update_level_style_classes). Colours as libadwaita:
+    low = warning, high = accent, full = success. Forced colors: Highlight fill, outlined empty blocks.
+- [x] Progress bar (`progress-bar` entry point)
+  - `adw-progress-bar`, role progressbar. `fraction`, `indeterminate` (activity mode: a fifth-width block
+    bouncing; still under reduced motion; aria-busy, no value), `showText` (LOCALE_ID percentage) / `text`
+    (also aria-valuetext), `inverted`, `vertical`, `osd`. GTK's `pulse()` stepping is not ported: the
+    indeterminate animation runs by itself.
+  - Both: all modes checked by eye; compared with the widget factory.
 - Split button, Dropdown: still in the M1 inventory but both open a popover; done after the M3 popover
   (ask the maintainer to move them in the inventory).
 
