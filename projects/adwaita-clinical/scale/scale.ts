@@ -1,0 +1,221 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Behaviour modelled on GTK gtk/gtkscale.c and gtk/gtkrange.c (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ElementRef,
+  LOCALE_ID,
+  OnInit,
+  ViewEncapsulation,
+  afterRenderEffect,
+  booleanAttribute,
+  computed,
+  contentChild,
+  inject,
+  input,
+  model,
+  numberAttribute,
+  signal,
+} from '@angular/core';
+import { NgControl } from '@angular/forms';
+
+/** A mark on a scale (gtk_scale_add_mark). */
+export interface ScaleMark {
+  value: number;
+  /** Text under / beside the mark. */
+  label?: string;
+  /** `before` (above, or start when vertical) or `after` (the default). */
+  position?: 'before' | 'after';
+}
+
+/**
+ * A slider (GtkScale) on a native `<input type="range">`: role, keyboard
+ * (arrows, Page Up/Down, Home/End) and Angular forms are the browser's and
+ * Angular's own (decision 0008). Put it in `adw-scale` for marks or a value
+ * label.
+ *
+ * ```html
+ * <label for="pain">Pain score</label>
+ * <input type="range" adw-scale id="pain" [min]="0" [max]="10" [formControl]="pain" />
+ * ```
+ *
+ * `[(value)]` works too. Invalid form controls set `aria-invalid`.
+ */
+@Component({
+  selector: 'input[type=range][adw-scale]',
+  exportAs: 'adwScale',
+  template: '',
+  styleUrl: './scale.scss',
+  encapsulation: ViewEncapsulation.None,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    class: 'adw-scale',
+    '[class.vertical]': 'vertical()',
+    '[class.horizontal]': '!vertical()',
+    '[attr.min]': 'min()',
+    '[attr.max]': 'max()',
+    '[attr.step]': 'step()',
+    '[attr.aria-orientation]': 'vertical() ? "vertical" : null',
+    '[attr.aria-invalid]': 'invalid() ? "true" : null',
+    '[style.--ac-scale-fill]': 'fill()',
+    '(input)': 'onInput()',
+  },
+})
+export class AdwScale implements OnInit {
+  /** @internal */
+  readonly el = inject<ElementRef<HTMLInputElement>>(ElementRef).nativeElement;
+  private readonly ngControl = inject(NgControl, { self: true, optional: true });
+  private readonly destroyRef = inject(DestroyRef);
+
+  readonly min = input(0, { transform: numberAttribute });
+  readonly max = input(100, { transform: numberAttribute });
+  /** Step; `any` for continuous values. */
+  readonly step = input<number | 'any'>(1);
+  /** Vertical slider, minimum at the bottom (GtkOrientable). */
+  readonly vertical = input(false, { transform: booleanAttribute });
+  /** The value, when bound with `[(value)]` rather than forms. */
+  readonly value = model<number | null>(null);
+
+  /** @internal The value the element shows. */
+  readonly current = signal(0);
+  protected readonly invalid = signal(false);
+  /** Highlighted share of the trough, 0–1 (GtkScale's highlight node). */
+  protected readonly fill = computed(() => {
+    const min = this.min(), max = this.max();
+    return max > min ? Math.min(1, Math.max(0, (this.current() - min) / (max - min))) : 0;
+  });
+
+  constructor() {
+    // After render, so min / max / step are on the element before the value is clamped to them.
+    afterRenderEffect(() => {
+      this.min();
+      this.max();
+      this.step();
+      const v = this.value();
+      if (v !== null && Number(this.el.value) !== v) this.el.value = String(v);
+      this.current.set(Number(this.el.value));
+    });
+  }
+
+  ngOnInit(): void {
+    const control = this.ngControl?.control;
+    if (!control) return;
+    // Control events follow writeValue, so the element already has the new value.
+    const update = () => {
+      this.invalid.set(control.invalid && (control.touched || control.dirty));
+      this.current.set(Number(this.el.value));
+    };
+    update();
+    const sub = control.events.subscribe(update);
+    this.destroyRef.onDestroy(() => sub.unsubscribe());
+  }
+
+  protected onInput(): void {
+    const v = Number(this.el.value);
+    this.current.set(v);
+    if (this.value() !== null || !this.ngControl) this.value.set(v);
+  }
+}
+
+interface PlacedMark {
+  label: string | null;
+  /** 0–1 along the slider's travel. */
+  at: number;
+}
+
+/**
+ * A scale with GTK's marks and value label, around an
+ * `input[type=range][adw-scale]`.
+ *
+ * ```html
+ * <label for="vol">Volume</label>
+ * <adw-scale drawValue [digits]="0" [marks]="[{ value: 0, label: 'Off' }, { value: 50 }, { value: 100, label: 'Max' }]">
+ *   <input type="range" adw-scale id="vol" [(value)]="volume" />
+ * </adw-scale>
+ * ```
+ *
+ * The value label and marks are visual only (`aria-hidden`); the input carries
+ * the value. Numbers use the app's `LOCALE_ID` and `digits` (GtkScale:digits).
+ */
+@Component({
+  selector: 'adw-scale',
+  exportAs: 'adwScaleWrapper',
+  template: `
+    @if (drawValue() && (valuePosition() === 'top' || valuePosition() === 'start')) {
+      <span class="adw-scale-value" [class]="valuePosition()" aria-hidden="true">{{ valueText() }}</span>
+    }
+    <span class="adw-scale-body">
+      @if (before().length) {
+        <span class="adw-scale-marks before" aria-hidden="true">
+          @for (mark of before(); track $index) {
+            <span class="adw-scale-mark" [style.--ac-scale-mark-at]="mark.at">
+              @if (mark.label) {
+                <span class="adw-scale-mark-label">{{ mark.label }}</span>
+              }
+              <span class="adw-scale-mark-indicator"></span>
+            </span>
+          }
+        </span>
+      }
+      <ng-content />
+      @if (after().length) {
+        <span class="adw-scale-marks after" aria-hidden="true">
+          @for (mark of after(); track $index) {
+            <span class="adw-scale-mark" [style.--ac-scale-mark-at]="mark.at">
+              <span class="adw-scale-mark-indicator"></span>
+              @if (mark.label) {
+                <span class="adw-scale-mark-label">{{ mark.label }}</span>
+              }
+            </span>
+          }
+        </span>
+      }
+    </span>
+    @if (drawValue() && (valuePosition() === 'bottom' || valuePosition() === 'end')) {
+      <span class="adw-scale-value" [class]="valuePosition()" aria-hidden="true">{{ valueText() }}</span>
+    }
+  `,
+  styleUrl: './scale.scss',
+  encapsulation: ViewEncapsulation.None,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    class: 'adw-scale-wrapper',
+    '[class.vertical]': 'scale()?.vertical()',
+    '[class.marks-before]': 'before().length > 0',
+    '[class.marks-after]': 'after().length > 0',
+    '[class.value-inline]': 'drawValue() && (valuePosition() === "start" || valuePosition() === "end")',
+  },
+})
+export class AdwScaleWrapper {
+  private readonly locale = inject(LOCALE_ID);
+  protected readonly scale = contentChild(AdwScale);
+
+  readonly marks = input<readonly ScaleMark[]>([]);
+  /** Show the value next to the slider (GtkScale:draw-value). */
+  readonly drawValue = input(false, { transform: booleanAttribute });
+  /** Where the value is shown (GtkScale:value-pos). */
+  readonly valuePosition = input<'top' | 'bottom' | 'start' | 'end'>('top');
+  /** Decimals of the value label (GtkScale:digits). */
+  readonly digits = input(1, { transform: numberAttribute });
+
+  private readonly format = computed(
+    () => new Intl.NumberFormat(this.locale, { minimumFractionDigits: this.digits(), maximumFractionDigits: this.digits() }),
+  );
+  protected readonly valueText = computed(() => {
+    const s = this.scale();
+    return s ? this.format().format(s.current()) : '';
+  });
+
+  private place(position: 'before' | 'after'): PlacedMark[] {
+    const s = this.scale();
+    if (!s) return [];
+    const min = s.min(), max = s.max();
+    return this.marks()
+      .filter((m) => (m.position ?? 'after') === position && m.value >= min && m.value <= max)
+      .map((m) => ({ label: m.label ?? null, at: max > min ? (m.value - min) / (max - min) : 0 }));
+  }
+
+  protected readonly before = computed(() => this.place('before'));
+  protected readonly after = computed(() => this.place('after'));
+}

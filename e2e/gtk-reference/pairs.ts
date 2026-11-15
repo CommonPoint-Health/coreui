@@ -19,6 +19,10 @@ export const PAIRS: Record<string, string[]> = {
   'controls-entry--password': ['widget-factory-{mode}.png'],
   // Widget factory page 1: the "50 − +" spin buttons (normal, disabled).
   'controls-spin-button--states': ['widget-factory-{mode}.png'],
+  // Widget factory page 1: horizontal scales (with marks) and vertical scales in the middle column.
+  'controls-scale--horizontal': ['widget-factory-{mode}.png'],
+  'controls-scale--marks-and-value': ['widget-factory-{mode}.png'],
+  'controls-scale--vertical': ['widget-factory-{mode}.png'],
   // libadwaita demo › Toggle Groups: labels, icons, flat, round.
   'controls-toggle-group--content': ['adwaita-demo-toggles-{mode}.png'],
   'controls-toggle-group--variants': ['adwaita-demo-toggles-{mode}.png'],

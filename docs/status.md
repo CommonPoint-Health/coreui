@@ -154,6 +154,19 @@ M0 is complete.
   - `vertical` variant. `.linked` joins it. All modes checked by eye; compared with the widget factory.
   - New strings: `adw.spin-button.decrease`, `adw.spin-button.increase` (for the i18n catalogue).
   - Not ported: GTK's middle-click page step and right-click jump to a limit (the web has a context menu there).
+- [x] Scale (`scale` entry point)
+  - `input[type=range][adw-scale]`: native slider (role, keys, Angular's range accessor, decision 0008);
+    `min` / `max` / `step` / `vertical` inputs set the attributes; `[(value)]`; `aria-invalid`.
+  - Trough = track pseudo-element, slider = thumb (24 × 18, logical sizes so vertical swaps them), highlight
+    = gradient up to `--ac-scale-fill`, kept in step with the value (input events, form control events,
+    after render). WebKit and Firefox pseudo-elements. Vertical: native `writing-mode` range, minimum at the
+    bottom. RTL mirrors. Focus ring on the slider.
+  - `adw-scale` wrapper: GTK marks (before / after, aligned with the slider's travel; vertical marks share
+    the slider's writing mode, labels upright) and the value label (`drawValue`, `valuePosition` top / bottom /
+    start / end, `digits`, LOCALE_ID). Both `aria-hidden`: the input carries the value.
+  - All modes checked by eye, plus focus and keys; compared with the widget factory's scales.
+  - Not ported: `.fine-tune` (GTK's Shift-drag precision mode; browsers have no such drag mode), `.color`
+    scales (M3 colour chooser), the `fill` node (buffer level).
 - Split button, Dropdown: still in the M1 inventory but both open a popover; done after the M3 popover
   (ask the maintainer to move them in the inventory).
 

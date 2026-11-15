@@ -1,0 +1,88 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+import type { Meta, StoryObj } from '@storybook/angular-vite';
+import { moduleMetadata } from '@storybook/angular-vite';
+import { AdwScale, AdwScaleWrapper, ScaleMark } from './scale';
+
+const grid = 'padding: 16px; display: grid; gap: 16px; grid-template-columns: max-content minmax(0, 18rem); align-items: center';
+
+const painMarks: ScaleMark[] = [
+  { value: 0, label: '0' },
+  { value: 5, label: '5' },
+  { value: 10, label: '10' },
+];
+const tickMarks: ScaleMark[] = [0, 25, 50, 75, 100].map((value) => ({ value, position: 'before' }));
+
+const meta: Meta<AdwScale> = {
+  title: 'Controls/Scale',
+  component: AdwScale,
+  tags: ['autodocs'],
+  decorators: [moduleMetadata({ imports: [AdwScale, AdwScaleWrapper] })],
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Import from `adwaita-clinical/scale`. `input[type=range][adw-scale]` keeps the native slider (role, ' +
+          "arrows / Page / Home / End, Angular's range accessor, decision 0008); `min`, `max`, `step`, `vertical`, " +
+          '`[(value)]`. `adw-scale` adds GTK marks (`{ value, label?, position: before | after }`) and a value ' +
+          'label (`drawValue`, `valuePosition`, `digits`, formatted for `LOCALE_ID`), both visual only. ' +
+          'Harnesses: `adwaita-clinical/scale/testing`.',
+      },
+    },
+  },
+};
+export default meta;
+
+type Story = StoryObj<AdwScale>;
+
+export const Horizontal: Story = {
+  render: () => ({
+    template: `
+      <div class="background" style="${grid}">
+        <label for="sc1">Volume</label><input type="range" adw-scale id="sc1" [value]="40" />
+        <label for="sc2">Minimum</label><input type="range" adw-scale id="sc2" [value]="0" />
+        <label for="sc3">Maximum</label><input type="range" adw-scale id="sc3" [value]="100" />
+        <label for="sc4">Disabled</label><input type="range" adw-scale id="sc4" [value]="60" disabled />
+      </div>`,
+  }),
+};
+
+export const MarksAndValue: Story = {
+  render: () => ({
+    props: { painMarks, tickMarks },
+    template: `
+      <div class="background" style="${grid}">
+        <label for="m1">Pain score</label>
+        <adw-scale [marks]="painMarks">
+          <input type="range" adw-scale id="m1" [min]="0" [max]="10" [value]="3" />
+        </adw-scale>
+        <label for="m2">Ticks above</label>
+        <adw-scale [marks]="tickMarks">
+          <input type="range" adw-scale id="m2" [value]="75" />
+        </adw-scale>
+        <label for="m3">Value on top</label>
+        <adw-scale drawValue [digits]="0">
+          <input type="range" adw-scale id="m3" [value]="64" />
+        </adw-scale>
+        <label for="m4">Value at end</label>
+        <adw-scale drawValue valuePosition="end" [digits]="1">
+          <input type="range" adw-scale id="m4" [min]="35" [max]="42" [step]="0.1" [value]="37.2" />
+        </adw-scale>
+      </div>`,
+  }),
+};
+
+export const Vertical: Story = {
+  render: () => ({
+    props: { tickMarks, painMarks },
+    template: `
+      <div class="background" style="padding: 16px; display: flex; gap: 32px; block-size: 12rem">
+        <input type="range" adw-scale vertical aria-label="Level" [value]="70" />
+        <adw-scale [marks]="painMarks" style="block-size: 100%">
+          <input type="range" adw-scale vertical aria-label="Pain" [min]="0" [max]="10" [value]="5" />
+        </adw-scale>
+        <adw-scale drawValue valuePosition="bottom" [digits]="0" style="block-size: 100%">
+          <input type="range" adw-scale vertical aria-label="Gain" [value]="30" />
+        </adw-scale>
+      </div>`,
+  }),
+};
