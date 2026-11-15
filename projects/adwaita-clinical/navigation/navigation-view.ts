@@ -262,6 +262,12 @@ export class AdwNavigationView implements AdwNavigationHost {
     if (this.canGoBack(page)) this.pop();
   }
 
+  backTitle(page: AdwNavigationPage): string {
+    const stack = this.stack();
+    const index = stack.indexOf(page);
+    return index > 0 ? stack[index - 1].title() : '';
+  }
+
   pageState(page: AdwNavigationPage): NavigationPageState {
     return this.transitions.stateOf(page, this.visiblePage() === page);
   }

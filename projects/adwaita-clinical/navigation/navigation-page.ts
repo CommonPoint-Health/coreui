@@ -19,9 +19,14 @@ import {
   output,
   signal,
   type Signal,
+  viewChild,
 } from '@angular/core';
 import { ActivatedRoute, Router, isActive, type UrlTree } from '@angular/router';
+import { AdwButton } from 'adwaita-clinical/button';
+import { ADW_HEADER_BAR_CONTEXT, type AdwHeaderBarContext } from 'adwaita-clinical/header-bar';
+import { AdwIcon } from 'adwaita-clinical/icon';
 import { ɵuniqueId as uniqueId } from 'adwaita-clinical/list';
+import { AdwTooltip } from 'adwaita-clinical/tooltip';
 
 /** Router commands or a URL, as `routerLink` takes them. */
 export type NavigationPageLink = string | readonly unknown[];
@@ -42,6 +47,8 @@ export interface AdwNavigationHost {
   canGoBack(page: AdwNavigationPage): boolean;
   /** What a back button on the page does (pop, or hide the content of a collapsed split view). */
   goBack(page: AdwNavigationPage): void;
+  /** The title of the page going back leads to (the back button's tooltip); empty if it has none. */
+  backTitle(page: AdwNavigationPage): string;
   /** The page's place in the container's transition. */
   pageState(page: AdwNavigationPage): NavigationPageState;
   /** A page's slide animation ended. */
@@ -74,8 +81,13 @@ export class AdwNavigationPageContent {
 @Component({
   selector: 'adw-navigation-page',
   exportAs: 'adwNavigationPage',
-  imports: [NgTemplateOutlet],
+  imports: [NgTemplateOutlet, AdwButton, AdwIcon, AdwTooltip],
   template: `
+    <!-- adw-back-button.c: go-previous, .back, accessible label "Back", tooltip the previous page's title. -->
+    <ng-template #backButton>
+      <button adw-button class="back" [attr.aria-label]="backLabel" [adwTooltip]="backTooltip()"
+              (click)="goBack()"><adw-icon name="go-previous-symbolic" /></button>
+    </ng-template>
     <ng-content />
     @if (lazy(); as lazy) {
       @if (state() !== 'hidden') {
@@ -85,7 +97,11 @@ export class AdwNavigationPageContent {
   `,
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [{ provide: ADW_NAVIGATION_PAGE, useExisting: forwardRef(() => AdwNavigationPage) }],
+  providers: [
+    { provide: ADW_NAVIGATION_PAGE, useExisting: forwardRef(() => AdwNavigationPage) },
+    // Header bars on the page show its title and back button (adw-header-bar.c finds the page by walking up).
+    { provide: ADW_HEADER_BAR_CONTEXT, useFactory: () => inject(AdwNavigationPage).headerBarContext },
+  ],
   host: {
     class: 'adw-navigation-page',
     role: 'group',
@@ -122,6 +138,23 @@ export class AdwNavigationPage {
   readonly hidden = output<void>();
 
   protected readonly lazy = contentChild(AdwNavigationPageContent);
+
+  protected readonly backLabel = $localize`:@@adw.navigation.back:Back`;
+  protected readonly backTooltip = computed(() => this.host?.backTitle(this) || this.backLabel);
+  private readonly backButtonTemplate = viewChild.required<TemplateRef<unknown>>('backButton');
+  private readonly parentContext = inject(ADW_HEADER_BAR_CONTEXT, { optional: true, skipSelf: true });
+
+  /**
+   * @internal What header bars on the page get: its title and, while it can go
+   * back, the back button; title buttons come from the container around it (a dialog).
+   */
+  readonly headerBarContext: AdwHeaderBarContext = {
+    title: computed(() => this.title() || this.parentContext?.title?.() || ''),
+    hideDefaultTitle: computed(() => this.parentContext?.hideDefaultTitle?.() ?? false),
+    backButton: computed(() => (this.canGoBack() ? this.backButtonTemplate() : null)),
+    startTitleButtons: computed(() => this.parentContext?.startTitleButtons?.() ?? null),
+    endTitleButtons: computed(() => this.parentContext?.endTitleButtons?.() ?? null),
+  };
 
   private readonly fallbackState = signal<NavigationPageState>('shown');
   /** @internal Where the page is in its container's transition. */

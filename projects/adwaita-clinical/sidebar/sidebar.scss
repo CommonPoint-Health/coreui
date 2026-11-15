@@ -20,6 +20,8 @@ $rows: ':is(.row, .adw-row)';
   // edge is a box-shadow, so its side is picked by direction (`:dir()`).
   .sidebar-pane {
     --shade-color: var(--sidebar-shade-color);
+    // Toolbar views in the pane cover scrolled content with the pane colour (undershoot).
+    --ac-toolbar-view-bg: var(--sidebar-bg-color);
 
     background-color: var(--sidebar-bg-color);
     color: var(--sidebar-fg-color);
@@ -56,6 +58,7 @@ $rows: ':is(.row, .adw-row)';
   :not(.isolated) > .content-pane :not(.isolated) > .sidebar-pane,
   :not(.isolated) > .sidebar-pane :not(.isolated) > .content-pane {
     --shade-color: var(--secondary-sidebar-shade-color);
+    --ac-toolbar-view-bg: var(--secondary-sidebar-bg-color);
 
     background-color: var(--secondary-sidebar-bg-color);
     color: var(--secondary-sidebar-fg-color);
@@ -79,6 +82,7 @@ $rows: ':is(.row, .adw-row)';
 
   // adw: _sidebars.scss  .overlay-pane (L90–93)
   .overlay-pane {
+    --ac-toolbar-view-bg: var(--window-bg-color);
     color: var(--window-fg-color);
     background-color: var(--window-bg-color);
   }

@@ -11,5 +11,9 @@
   "adw.split-button.more-options": {
     "package": "terra-core-main/packages/terra-dropdown-button",
     "key": "Terra.dropdownButton.moreOptions"
+  },
+  "adw.navigation.back": {
+    "package": "terra-core-main/packages/terra-action-header",
+    "key": "Terra.actionHeader.back"
   }
 }

@@ -64,6 +64,11 @@ export class AdwHeaderBarHarness extends ComponentHarness {
     return this.windowTitle();
   }
 
+  /** The back button a navigation page gives the header bar, if shown. */
+  async getBackButton(): Promise<TestElement | null> {
+    return this.locatorForOptional('.box > .start > button.back')();
+  }
+
   /** Elements on the start side (back button and title buttons included). */
   async getStartItems(): Promise<TestElement[]> {
     return this.locatorForAll('.box > .start > *')();

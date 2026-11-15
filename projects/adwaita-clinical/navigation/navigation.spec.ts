@@ -4,6 +4,9 @@ import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
+import { AdwHeaderBar } from 'adwaita-clinical/header-bar';
+import { AdwHeaderBarHarness } from 'adwaita-clinical/header-bar/testing';
+import { AdwTooltipHarness } from 'adwaita-clinical/tooltip/testing';
 import { ADW_NAVIGATION_PAGE, AdwNavigationPage, AdwNavigationPageContent } from './navigation-page';
 import { AdwNavigationSplitView } from './navigation-split-view';
 import { AdwNavigationView } from './navigation-view';
@@ -330,5 +333,71 @@ describe('AdwNavigationView with the router', () => {
     nav.push('chart');
     await fixture.whenStable();
     expect(TestBed.inject(Router).url).toBe('/patients/42');
+  });
+});
+
+@Component({
+  imports: [AdwNavigationView, AdwNavigationPage, AdwNavigationSplitView, AdwSplitSidebar, AdwSplitContent, AdwHeaderBar],
+  template: `
+    <adw-navigation-view #nav [animateTransitions]="false">
+      <adw-navigation-page title="Patients" tag="list"><adw-header-bar /></adw-navigation-page>
+      <adw-navigation-page title="Chart" tag="chart"><adw-header-bar /></adw-navigation-page>
+      <adw-navigation-page tag="untitled"><adw-header-bar /></adw-navigation-page>
+    </adw-navigation-view>
+    <adw-navigation-split-view [collapsed]="collapsed()" [(showContent)]="showContent" [animateTransitions]="false">
+      <adw-navigation-page adwSplitSidebar title="Sections"><adw-header-bar /></adw-navigation-page>
+      <adw-navigation-page adwSplitContent title="Results"><adw-header-bar /></adw-navigation-page>
+    </adw-navigation-split-view>
+  `,
+})
+class HeaderBarHost {
+  readonly collapsed = signal(false);
+  readonly showContent = signal(false);
+}
+
+describe('AdwHeaderBar in navigation pages', () => {
+  function setup() {
+    const fixture = TestBed.createComponent(HeaderBarHost);
+    fixture.detectChanges();
+    const loader = TestbedHarnessEnvironment.loader(fixture);
+    const nav = fixture.debugElement.query((d) => d.componentInstance instanceof AdwNavigationView)
+      .componentInstance as AdwNavigationView;
+    return { fixture, loader, nav };
+  }
+
+  it('shows the page title and a back button on pushed pages that pops', async () => {
+    const { fixture, loader, nav } = setup();
+    const root = await loader.getHarness(AdwHeaderBarHarness.with({ title: 'Patients' }));
+    expect(await root.getBackButton()).toBeNull();
+    nav.push('chart');
+    fixture.detectChanges();
+    const chart = await loader.getHarness(AdwHeaderBarHarness.with({ title: 'Chart' }));
+    const back = (await chart.getBackButton())!;
+    expect(await back.getAttribute('aria-label')).toBe('Back');
+    await back.click();
+    expect(nav.stack().map((p) => p.tag())).toEqual(['list']);
+  });
+
+  it('describes the back button with the previous page title (adw-back-button.c)', async () => {
+    const { fixture, loader, nav } = setup();
+    nav.push('chart');
+    fixture.detectChanges();
+    const toChart = await loader.getHarness(AdwTooltipHarness.with({ selector: 'button.back' }));
+    expect(await toChart.getDescription()).toBe('Patients');
+    nav.push('untitled');
+    fixture.detectChanges();
+    const toUntitled = await loader.getHarness(AdwTooltipHarness.with({ selector: 'button.back' }));
+    expect(await toUntitled.getDescription()).toBe('Chart');
+  });
+
+  it('collapsed split view: the content header bar gets a back button to the sidebar', async () => {
+    const { fixture, loader } = setup();
+    const content = await loader.getHarness(AdwHeaderBarHarness.with({ title: 'Results' }));
+    expect(await content.getBackButton()).toBeNull();
+    fixture.componentInstance.collapsed.set(true);
+    fixture.componentInstance.showContent.set(true);
+    fixture.detectChanges();
+    await (await content.getBackButton())!.click();
+    expect(fixture.componentInstance.showContent()).toBe(false);
   });
 });

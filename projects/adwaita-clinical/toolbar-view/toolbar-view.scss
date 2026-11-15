@@ -159,6 +159,31 @@ $raised-shadow-color: color-mix(in srgb, var(--headerbar-shade-color) 50%, trans
         padding-block-end: 0;
       }
 
+      // %tabbar-inline (_tab-view.scss L110–127)
+      .adw-tab-bar > .box {
+        background-color: transparent;
+        color: inherit;
+        box-shadow: none;
+        padding-block-end: 0;
+
+        @include forced-colors {
+          border-block-end: none;
+        }
+      }
+
+      // AdwViewSwitcherBar is a GtkActionBar: %actionbar-inline (L226–241) wins over
+      // viewswitcherbar's 7px top padding (_view-switcher.scss L39–43) by specificity.
+      .adw-view-switcher-bar > .box {
+        background-color: transparent;
+        color: inherit;
+        box-shadow: none;
+        padding-block-start: 6px;
+
+        @include forced-colors {
+          border-block-start: none;
+        }
+      }
+
       // adw: .collapse-spacing (L284–296): more than one bar stacked.
       > .revealer-child > .box:has(> * + *) {
         padding-block: 3px;
@@ -177,6 +202,16 @@ $raised-shadow-color: color-mix(in srgb, var(--headerbar-shade-color) 50%, trans
         .adw-action-bar > .revealer > .revealer-child > .box,
         .toolbar {
           padding-block: 3px;
+        }
+
+        // %tabbar-shrunk (_tab-view.scss L129–136)
+        .adw-tab-bar > .box :is(.tabbox, .start-action, .end-action) {
+          padding-block: 3px;
+        }
+
+        // %viewswitcherbar-shrunk (_view-switcher.scss L45–48): not 0, the switcher has a negative margin.
+        .adw-view-switcher-bar > .box {
+          padding-block-start: 6px;
         }
       }
 

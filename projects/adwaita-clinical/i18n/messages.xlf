@@ -715,6 +715,14 @@
         <source>Tab</source>
       </segment>
     </unit>
+    <unit id="adw.navigation.back">
+      <notes>
+        <note category="location">navigation/navigation-page.ts</note>
+      </notes>
+      <segment>
+        <source>Back</source>
+      </segment>
+    </unit>
     <unit id="adw.paned.handle">
       <notes>
         <note category="location">paned/paned.ts</note>

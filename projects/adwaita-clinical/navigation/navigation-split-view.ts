@@ -144,6 +144,10 @@ export class AdwNavigationSplitView implements AdwNavigationHost, AdwSplitViewHo
     if (this.canGoBack(page)) this.showContent.set(false);
   }
 
+  backTitle(page: AdwNavigationPage): string {
+    return page === this.contentPage() ? (this.sidebarPage()?.title() ?? '') : '';
+  }
+
   pageState(page: AdwNavigationPage): NavigationPageState {
     if (!this.isCollapsed()) return 'shown';
     const visible = this.showContent() ? this.contentPage() : this.sidebarPage();

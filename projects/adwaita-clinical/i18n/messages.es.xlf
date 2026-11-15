@@ -715,6 +715,16 @@
         <source>Tab</source>
       </segment>
     </unit>
+    <unit id="adw.navigation.back">
+      <notes>
+        <note category="location">navigation/navigation-page.ts</note>
+        <note category="terra">terra-action-header Terra.actionHeader.back</note>
+      </notes>
+      <segment state="translated">
+        <source>Back</source>
+        <target>Retroceder</target>
+      </segment>
+    </unit>
     <unit id="adw.paned.handle">
       <notes>
         <note category="location">paned/paned.ts</note>

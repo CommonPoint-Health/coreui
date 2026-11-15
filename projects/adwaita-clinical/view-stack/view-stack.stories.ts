@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { moduleMetadata } from '@storybook/angular-vite';
+import { AdwHeaderBar, AdwHeaderBarTitle } from 'adwaita-clinical/header-bar';
 import { AdwStatusPage } from 'adwaita-clinical/status-page';
+import { AdwBottomBar, AdwToolbarView, AdwTopBar } from 'adwaita-clinical/toolbar-view';
 import { AdwInlineViewSwitcher, AdwViewSwitcher, AdwViewSwitcherBar, AdwViewSwitcherSidebar } from './switchers';
 import { AdwViewStack, AdwViewStackPage, AdwViewStackPageContent } from './view-stack';
 
@@ -23,11 +25,6 @@ const pages = (extra = '') => `
     </adw-view-stack-page>
   </adw-view-stack>`;
 
-// A plain header standing in for a header bar (the header bar is not used here).
-const header = (title: string) =>
-  `<header style="display: flex; justify-content: center; padding: 6px; background: var(--headerbar-bg-color);
-     color: var(--headerbar-fg-color); box-shadow: inset 0 -1px var(--headerbar-shade-color)">${title}</header>`;
-
 const meta: Meta<AdwViewStack> = {
   title: 'Navigation/View Stack',
   component: AdwViewStack,
@@ -43,6 +40,11 @@ const meta: Meta<AdwViewStack> = {
         AdwInlineViewSwitcher,
         AdwViewSwitcherSidebar,
         AdwStatusPage,
+        AdwHeaderBar,
+        AdwHeaderBarTitle,
+        AdwToolbarView,
+        AdwTopBar,
+        AdwBottomBar,
       ],
     }),
   ],
@@ -72,13 +74,13 @@ type Story = StoryObj<AdwViewStack>;
 export const Switcher: Story = {
   render: () => ({
     template: `
-      <div class="background" style="display: flex; flex-direction: column; block-size: 420px">
-        <header style="display: flex; justify-content: center; padding: 6px; background: var(--headerbar-bg-color);
-                       color: var(--headerbar-fg-color); box-shadow: inset 0 -1px var(--headerbar-shade-color)">
-          <adw-view-switcher [stack]="stack" policy="wide" aria-label="Chart" />
-        </header>
-        ${pages('enableTransitions style="flex: 1 1 auto"')}
-      </div>`,
+      <adw-toolbar-view class="background" topBarStyle="raised" style="block-size: 420px">
+        <!-- The switcher as the header bar's title widget (adw-view-switcher demo); strict centring keeps it centred. -->
+        <adw-header-bar adwTopBar centeringPolicy="strict">
+          <adw-view-switcher adwHeaderBarTitle [stack]="stack" policy="wide" aria-label="Chart" />
+        </adw-header-bar>
+        ${pages('enableTransitions')}
+      </adw-toolbar-view>`,
   }),
 };
 
@@ -86,11 +88,12 @@ export const Narrow: Story = {
   name: 'Switcher bar',
   render: () => ({
     template: `
-      <div class="background" style="display: flex; flex-direction: column; inline-size: 360px; block-size: 520px">
-        ${header('<span class="heading" style="padding: 6px">Chart</span>')}
-        ${pages('style="flex: 1 1 auto"')}
-        <adw-view-switcher-bar [stack]="stack" reveal aria-label="Chart" />
-      </div>`,
+      <adw-toolbar-view class="background" topBarStyle="raised" bottomBarStyle="raised"
+                        style="inline-size: 360px; block-size: 520px">
+        <adw-header-bar adwTopBar title="Chart" />
+        ${pages()}
+        <adw-view-switcher-bar adwBottomBar [stack]="stack" reveal aria-label="Chart" />
+      </adw-toolbar-view>`,
   }),
 };
 

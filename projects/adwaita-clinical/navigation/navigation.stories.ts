@@ -2,27 +2,22 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { moduleMetadata } from '@storybook/angular-vite';
 import { AdwButton } from 'adwaita-clinical/button';
+import { AdwHeaderBar, AdwHeaderBarStart } from 'adwaita-clinical/header-bar';
 import { AdwIcon } from 'adwaita-clinical/icon';
 import { AdwActionRow, AdwBoxedList, AdwRowSuffix } from 'adwaita-clinical/list';
 import { AdwSidebar, AdwSidebarItem, AdwSidebarSection } from 'adwaita-clinical/sidebar';
 import { AdwStatusPage } from 'adwaita-clinical/status-page';
+import { AdwToolbarView, AdwTopBar } from 'adwaita-clinical/toolbar-view';
+import { AdwTooltip } from 'adwaita-clinical/tooltip';
 import { AdwNavigationPage, AdwNavigationPageContent } from './navigation-page';
 import { AdwNavigationSplitView } from './navigation-split-view';
 import { AdwNavigationView } from './navigation-view';
 import { AdwOverlaySplitView } from './overlay-split-view';
 import { AdwSplitContent, AdwSplitSidebar } from './split-view-base';
 
-// A plain header standing in for AdwHeaderBar (not used here): it reads the
-// page it is in, which is what the header bar will do (convergence hook).
-const header = (page: string, extra = '') => `
-  <div style="display: flex; align-items: center; gap: 6px; min-block-size: var(--ac-headerbar-min-height);
-                 padding-inline: 6px; box-sizing: border-box; box-shadow: inset 0 -1px var(--headerbar-shade-color)">
-    @if (${page}.canGoBack()) {
-      <button adw-button flat aria-label="Back" title="Back" (click)="${page}.goBack()"><adw-icon name="go-previous-symbolic" /></button>
-    }
-    ${extra}
-    <h2 class="heading" style="flex: 1 1 auto; margin: 0; text-align: center">{{ ${page}.title() }}</h2>
-  </div>`;
+// A page's toolbar view: its header bar shows the page's title and, while the
+// page can go back, the back button (the page provides both to header bars in it).
+const bars = `<adw-toolbar-view style="flex: 1 1 auto; min-block-size: 0"><adw-header-bar adwTopBar />`;
 
 const frame = 'display: flex; flex-direction: column; block-size: 460px; border: 1px solid var(--border-color, transparent)';
 
@@ -49,6 +44,11 @@ const meta: Meta<AdwNavigationView> = {
         AdwSidebarSection,
         AdwSidebarItem,
         AdwStatusPage,
+        AdwHeaderBar,
+        AdwHeaderBarStart,
+        AdwToolbarView,
+        AdwTopBar,
+        AdwTooltip,
       ],
     }),
   ],
@@ -66,8 +66,8 @@ const meta: Meta<AdwNavigationView> = {
           '`minSidebarWidth`, `maxSidebarWidth` in sp, `sidebarPosition`) or, `collapsed` / at `collapseAt` (a ' +
           'breakpoint condition), one at a time with `[(showContent)]`. `adw-overlay-split-view`: any `adwSplitSidebar` ' +
           '/ `adwSplitContent`; `[(showSidebar)]`, `pinSidebar`; collapsed, the sidebar slides over the inert, dimmed ' +
-          'content (click it or press Escape to hide). A header bar on a page reads its `title()`, `canGoBack()` and ' +
-          '`goBack()`. Harnesses: `adwaita-clinical/navigation/testing`.',
+          'content (click it or press Escape to hide). Header bars on a page show its title and, while it can go back, a ' +
+          'back button (tooltip: the previous page\'s title). Harnesses: `adwaita-clinical/navigation/testing`.',
       },
     },
   },
@@ -82,7 +82,7 @@ export const NavigationView: Story = {
       <div class="background" style="${frame}; inline-size: 420px">
         <adw-navigation-view #nav style="flex: 1 1 auto">
           <adw-navigation-page #list title="Patients" tag="list">
-            ${header('list')}
+            ${bars}
             <div style="padding: 12px; overflow: auto">
               <adw-boxed-list>
                 <adw-action-row title="Ada Lovelace" subtitle="MRN 1001" activatable (activated)="nav.push('chart')">
@@ -93,9 +93,9 @@ export const NavigationView: Story = {
                 </adw-action-row>
               </adw-boxed-list>
             </div>
-          </adw-navigation-page>
+          </adw-toolbar-view></adw-navigation-page>
           <adw-navigation-page #chart title="Chart" tag="chart">
-            ${header('chart')}
+            ${bars}
             <div style="padding: 12px">
               <adw-boxed-list>
                 <adw-action-row title="Results" activatable (activated)="nav.push('results')">
@@ -103,9 +103,9 @@ export const NavigationView: Story = {
                 </adw-action-row>
               </adw-boxed-list>
             </div>
-          </adw-navigation-page>
+          </adw-toolbar-view></adw-navigation-page>
           <adw-navigation-page #results title="Results" tag="results">
-            ${header('results')}
+            <adw-header-bar />
             <ng-template adwNavigationPageContent>
               <adw-status-page iconName="beaker-symbolic" title="Results" description="Created when pushed" compact />
             </ng-template>
@@ -120,11 +120,11 @@ export const Pushed: Story = {
     template: `
       <div class="background" style="${frame}; inline-size: 420px">
         <adw-navigation-view [navigationStack]="['list', 'chart']" style="flex: 1 1 auto">
-          <adw-navigation-page #list title="Patients" tag="list">${header('list')}</adw-navigation-page>
+          <adw-navigation-page #list title="Patients" tag="list">${bars}</adw-toolbar-view></adw-navigation-page>
           <adw-navigation-page #chart title="Ada Lovelace" tag="chart">
-            ${header('chart')}
+            ${bars}
             <adw-status-page iconName="person-symbolic" title="Ada Lovelace" description="MRN 1001" compact />
-          </adw-navigation-page>
+          </adw-toolbar-view></adw-navigation-page>
         </adw-navigation-view>
       </div>`,
   }),
@@ -143,14 +143,14 @@ const split = (attrs: string) => `
   <div class="background" style="${frame}">
     <adw-navigation-split-view ${attrs} style="flex: 1 1 auto">
       <adw-navigation-page #side adwSplitSidebar title="Chart">
-        ${header('side')}
+        ${bars}
         <adw-sidebar label="Chart" [mode]="splitView.isCollapsed() ? 'page' : 'sidebar'" [(selected)]="selected"
                      (activated)="showContent = true" style="flex: 1 1 auto">${splitItems}</adw-sidebar>
-      </adw-navigation-page>
+      </adw-toolbar-view></adw-navigation-page>
       <adw-navigation-page #content adwSplitContent [title]="titles[selected] ?? 'Summary'">
-        ${header('content')}
+        ${bars}
         <adw-status-page iconName="go-home-symbolic" [title]="titles[selected] ?? 'Summary'" compact />
-      </adw-navigation-page>
+      </adw-toolbar-view></adw-navigation-page>
     </adw-navigation-split-view>
   </div>`;
 
@@ -197,12 +197,10 @@ const overlay = (attrs: string, width = '') => `
         </adw-sidebar>
       </nav>
       <main adwSplitContent style="display: flex; flex-direction: column">
-        <div style="display: flex; align-items: center; gap: 6px; min-block-size: var(--ac-headerbar-min-height);
-                       padding-inline: 6px; box-shadow: inset 0 -1px var(--headerbar-shade-color)">
-          <button adw-button flat [attr.aria-pressed]="showSidebar" aria-label="Show Outline" title="Show Outline"
-                  (click)="showSidebar = !showSidebar"><adw-icon name="sidebar-left-symbolic" /></button>
-          <h2 class="heading" style="margin: 0 auto">Note</h2>
-        </div>
+        <adw-header-bar title="Note">
+          <button adw-button adwHeaderBarStart [attr.aria-pressed]="showSidebar" aria-label="Show Outline"
+                  adwTooltip="Show Outline" (click)="showSidebar = !showSidebar"><adw-icon name="sidebar-left-symbolic" /></button>
+        </adw-header-bar>
         <adw-status-page iconName="text-symbolic" title="Progress Note" compact />
       </main>
     </adw-overlay-split-view>
