@@ -759,6 +759,31 @@ sidebar, view stack, tab view and navigation entry points; the hooks between the
     a ResizeObserver on the host (afterNextRender, SSR-safe); fallback max-inline-size in the unit.
   - Size classes on each element child (GTK adds them to the child widget), re-applied when children change.
   - Then AdwPreferencesPage and AdwStatusPage switch from their plain max widths to adw-clamp. -->
+- [ ] Header bar, window title (`header-bar` entry point)
+  - `adw-header-bar` (role group, named by the title shown): `adwHeaderBarStart` / `adwHeaderBarEnd` content, the
+    title from `title` or the container (`ADW_HEADER_BAR_CONTEXT`), replaced by an `adw-window-title` or an
+    `adwHeaderBarTitle` element; `showTitle`, `headingLevel` (none by default, as GTK's label). Loose centring
+    is flex (both sides grow from 0, never below their natural width; the title shrinks first); strict measures
+    both sides and gives each the wider one's width (GTK's size group).
+  - `adw-window-title`: `title`, `subtitle` (smaller, dimmed), each one line with ellipsis and the full text as a
+    tooltip, hidden while empty; `headingLevel`.
+  - libadwaita's %toolbar (image / image-text / arrow buttons and dropdowns flat unless raised, suggested,
+    destructive, opaque or linked; switches 4px block margin) is a mixin (`header-bar/_toolbar.scss`) shared with
+    the toolbar-view bars. AdwButton's flat look moved into `button/_button-states.scss` so the toolbars can apply
+    it (button.scss compiles to the same CSS). Split buttons in bars still need `flat` set (no %flat_split_button).
+  - Density: min height `--ac-headerbar-min-height`, block padding `--ac-spacing` (+1px below). Differences: no
+    1px side borders or -1px margins (GTK's window-edge trick would overflow a page); no window controls; the
+    title is not taken from the window (`title` or the container instead).
+  <!-- Plan (2026-11-15)
+  Sources: widgets/_header-bar.scss (headerbar L1–39, windowtitle L209–233; windowcontrols, .titlebar,
+  .default-decoration, window.devel excluded), _toolbars.scss %toolbar (L1–97), adw-header-bar.c (title
+  resolution, centering policy = size group, MIN_TITLE_CHARS 5, show-back-button / title buttons),
+  adw-window-title.c / .ui. No APG pattern (GTK: role group).
+  - adw-header-bar: start / center / end boxes; slots by attribute; contentChild(AdwWindowTitle /
+    AdwHeaderBarTitle) decides whether the default title shows. Context token for the container's title,
+    back button, start / end title buttons and hiding the title, with showBackButton / showStart- /
+    showEndTitleButtons inputs: the hooks for navigation views, split views, dialogs and bottom sheets.
+  - adw-window-title: two single-line labels. -->
 
 ## Phase 2
 Not started.
