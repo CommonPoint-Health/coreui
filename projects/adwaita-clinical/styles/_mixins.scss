@@ -51,6 +51,12 @@ $popover-shadow:
   0 2px 14px 3px rgb(0 0 0 / 5%) !default;
 // adw: widgets/_popovers.scss  .osd popover (L62–79)
 $osd-popover-outline-color: rgb(255 255 255 / 10%) !default;
+// adw: widgets/_dialogs.scss  floating-sheet > sheet box-shadow (L76–88), _bottom-sheet.scss sheet (L7–16)
+$sheet-shadow:
+  0 0 14px 2px rgb(0 0 6 / 3%),
+  0 0 5px 2px rgb(0 0 6 / 10%) !default;
+$sheet-outline-color: rgb(0 0 0 / 5%) !default;
+$sheet-outline-color-hc: rgb(0 0 0 / 80%) !default;
 // adw: widgets/_toolbars.scss  banner --banner-color (L252)
 $banner-color: #7d7d83 !default;
 

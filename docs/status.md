@@ -557,7 +557,24 @@ First group in this pass: Popover → Popover menu + Menu button → Split butto
   compared by eye. GTK selects a menu's first item on open by click: menu buttons now focus it too.
 
 Second pass (rest of M3): Dialog → Alert dialog → Toast → Shortcuts dialog → Menu bar → Color chooser → Calendar.
-- [ ] Dialog (`dialog` entry point)
+- [x] Dialog (`dialog` entry point)
+  - `AdwDialogService.open(Component | TemplateRef, options)` → `AdwDialogRef` (`close(result)`, `tryClose()`,
+    `closed`, `closeAttempt`, `canClose`), on CDK Dialog with an Adwaita container (role dialog / alertdialog,
+    aria-modal, focus trap, first tabbable or `focus` selector, focus restored, the page behind aria-hidden). Escape
+    and a click on the dimming go through the ref: they close, or emit `closeAttempt` when `canClose` is false.
+    `<adw-dialog [(open)]>` declares one in a template (lazy `ng-template adwDialogContent`); `adwDialogClose`
+    (with a result) and `adwDialogDefault` (Enter in a text field clicks it) work from projected content too
+    (projected content keeps its declaring injector, so they also look for the `adw-dialog`).
+  - Floating sheet: centred, padding lerped from the window size as adw_floating_sheet_size_allocate (30 → 120px
+    across, 20 → 120px down), `contentWidth` / `contentHeight`, $dialog_radius, libadwaita's shadows and 1px inner
+    outline, dimming = shade × 2. Bottom sheet (auto at max-width 450px or max-height 360px, adw-dialog.c): at least
+    360px wide, 30px side margins, full width when narrow, top corners rounded, outline on top and sides, top
+    padding lerped. `.narrow` / `.short` on the host; `sheetClass` `view` / `osd`.
+  - Motion: libadwaita's springs (floating: damping 0.62, stiffness 500, scale 0.8 → 1 + fade; sheet: 0.8 / 400,
+    slide up) sampled by `styles/_spring.scss` into CSS linear() easings; reduced motion: fade (damping 1, use_fade).
+    Closing plays the reverse before the CDK detaches.
+  - No title bar or close button of its own: AdwDialog shows them through a header bar (M4); content brings its own.
+  - Checked in Storybook: floating, bottom sheet, view, light / dark, keyboard (focus in, Escape, focus back).
   <!-- Plan (2026-11-15)
   Sources: widgets/_dialogs.scss (floating-sheet, dialog.bottom-sheet, dialog-host > dialog.*), _bottom-sheet.scss
   (sheet, outline, dimming), adw-dialog.c, adw-floating-sheet.c, adw-bottom-sheet.c; APG Dialog (Modal).

@@ -1,0 +1,45 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Derived from libadwaita src/adw-spring-animation.c (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
+//
+// libadwaita's spring animations as CSS: the damped harmonic oscillator of
+// adw-spring-animation.c (from 0 to 1, starting at rest) sampled into a
+// linear() easing, with the time it takes to settle within the epsilon.
+//
+//   $s: spring.spring(0.62, 500);  // damping ratio, stiffness (mass 1)
+//   animation: name map.get($s, duration) map.get($s, easing);
+
+@use 'sass:list';
+@use 'sass:map';
+@use 'sass:math';
+@use 'sass:string';
+
+// adw-spring-animation.c: the default epsilon (0.001).
+$epsilon: 0.001;
+
+@function _value($t, $damping, $stiffness, $mass) {
+  $omega: math.sqrt(math.div($stiffness, $mass));
+  @if $damping < 1 {
+    $omega-d: $omega * math.sqrt(1 - $damping * $damping);
+    $envelope: math.pow(math.$e, -$damping * $omega * $t);
+    @return 1 - $envelope * (math.cos($omega-d * $t) + math.div($damping * $omega, $omega-d) * math.sin($omega-d * $t));
+  }
+  // Critically damped (libadwaita uses damping 1 for reduced motion).
+  @return 1 - math.pow(math.$e, -$omega * $t) * (1 + $omega * $t);
+}
+
+/// A map with `easing` (a linear() function) and `duration` (ms).
+@function spring($damping, $stiffness, $mass: 1, $samples: 48) {
+  $omega: math.sqrt(math.div($stiffness, $mass));
+  // The envelope e^(-ζωt) falls below the epsilon: the animation has settled.
+  $settle: math.div(math.log(math.div(1, $epsilon)), math.min($damping, 1) * $omega);
+  $points: ();
+  @for $i from 0 through $samples {
+    $t: math.div($i, $samples) * $settle;
+    $v: if($i == $samples, 1, _value($t, $damping, $stiffness, $mass));
+    $points: list.append($points, math.div(math.round($v * 10000), 10000), $separator: comma);
+  }
+  @return (
+    easing: string.unquote('linear(#{$points})'),
+    duration: math.round($settle * 1000) * 1ms,
+  );
+}
