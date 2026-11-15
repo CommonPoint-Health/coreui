@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <defs id="defs1" fill="currentColor" stroke="none" class="foreground foreground-fill">
+    </defs>
+  <path id="knob" fill="none" stroke="currentColor" stroke-opacity="1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="4" d="M 5.14759302 5.91558933 L 7.84157038 10 M 13.0316162 10 C 13.0316162 12.7614241, 10.7930403 15, 8.03161621 15 C 5.27019262 15, 3.03161621 12.7614241, 3.03161621 10 C 3.03161621 7.23857641, 5.27019262 5, 8.03161621 5 C 10.7930403 5, 13.0316162 7.23857641, 13.0316162 10 Z M 15 5 L 15.0137901 5 M 10.9860849 1.03173828 L 10.9998751 1.03173828 M 4.98620701 1 L 5 1 M 1 5 L 1.01379299 5" class="transparent-fill foreground-stroke">
+    </path>
+  </svg>

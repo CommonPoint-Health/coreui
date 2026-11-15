@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" id="svg2" width="16" height="16" viewBox="0 0 16 16">
+  <path id="bank" style="" fill="none" fill-rule="nonzero" stroke="currentColor" stroke-opacity="1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="4" d="M 1 4 L 8 1 L 15 4 M 13 12 L 13 7 M 8 12 L 8 7 M 3 12 L 3 7 M 1 15 L 15 15">
+  </path>
+  <path id="detail" style="" fill="none" fill-rule="nonzero" stroke="currentColor" stroke-opacity="1" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="4" d="M 15 4 L 15 4.50823 L 1 4.50823 L 1 4">
+  </path>
+</svg>

@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" id="svg1" width="16" height="16" viewBox="0 0 16 16">
+  <path id="analog" opacity="0.25" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" paint-order="stroke fill markers" d="M 11.5074 8 C 11.5074 9.93708, 9.93708 11.5074, 8 11.5074 C 6.06292 11.5074, 4.49261 9.93708, 4.49261 8 C 4.49261 6.06292, 6.06292 4.49261, 8 4.49261 C 9.93708 4.49261, 11.5074 6.06292, 11.5074 8 Z" class="transparent-fill foreground-stroke">
+  </path>
+  <circle id="out" fill="none" stroke="currentColor" stroke-opacity="1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="4" stroke-dasharray="none" paint-order="stroke fill markers" cx="8" cy="8" r="6" class="transparent-fill foreground-stroke">
+  </circle>
+  <path id="bottom" fill="none" stroke="currentColor" stroke-opacity="1" stroke-width="2.00001" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="4" paint-order="stroke fill markers" d="M 12.0086 13.7386 A 7 7 0 0 1 3.99591 13.7417" class="transparent-fill foreground-stroke">
+  </path>
+</svg>

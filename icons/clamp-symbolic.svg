@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <defs id="defs1" class="">
+    </defs>
+  <path id="clamp" fill="none" stroke="currentColor" stroke-opacity="1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none" d="M 13.999959 5 L 10.999959 8 L 13.999959 11 M 2 5 L 5 8 L 2 11" class="transparent-fill foreground-stroke">
+    </path>
+  </svg>

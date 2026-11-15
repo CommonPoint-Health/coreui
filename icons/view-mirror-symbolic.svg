@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" id="svg2" width="16" height="16" viewBox="0 0 16 16">
+  <path id="orig" style="" fill="none" fill-rule="nonzero" stroke="currentColor" stroke-opacity="1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="4" d="M 8 5 L 2 1 A 1 1 135 0 0 1 2 L 1 14 A 1 1 45 0 0 2 15 L 8 11">
+  </path>
+  <path id="mirror" style="" opacity="0.3" fill="none" fill-rule="nonzero" stroke="currentColor" stroke-opacity="1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="4" d="M 8 5 L 14 1 A 1 1 45 0 1 15 2 L 15 14 A 1 1 135 0 1 14 15 L 8 11">
+  </path>
+  <path id="dots" style="" fill="none" fill-rule="nonzero" stroke="currentColor" stroke-opacity="1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="4" d="M 8 8 L 8 7.9902 M 8 14.9902 L 8 14.9804 M 8 12 L 8 11.9902 M 8 4 L 8 3.99025 M 8 1.00975 L 8 1">
+  </path>
+</svg>

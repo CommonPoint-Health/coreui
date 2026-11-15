@@ -7,5 +7,6 @@ One file per decision (CLAUDE.md §11). Ask the maintainer before revisiting one
 | [0001](0001-angular-version.md) | Angular 22.2 and workspace tooling (Storybook 10, Vitest 5, Playwright) | accepted |
 | [0002](0002-aa-contrast-adjustments.md) | AA fixes: semantic fills follow the accent AA policy; `--dim-opacity` computed per scheme | accepted (maintainer) |
 | [0003](0003-web-fonts.md) | Web fonts as null-transform WOFF2 with byte-identical tables (OFL RFN) | accepted |
-| [0004](0004-icon-font.md) | Icon font: GTK rendering rules, layered glyphs, stable PUA codepoints | accepted |
+| [0004](0004-icon-font.md) | Icon font: GTK rendering rules, layered glyphs, stable PUA codepoints | sources and paint rules superseded by 0006 |
 | [0005](0005-ministream-fetch.md) | GTK reference build fetches ministream at the revision libadwaita pins | accepted (maintainer) |
+| [0006](0006-adwaita-clinical-icon-set.md) | Adwaita Clinical icon set is the only icon source; upstream names as aliases; browser paint rules | accepted (maintainer) |

@@ -1,0 +1,13 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <defs id="defs4" class="">
+    </defs>
+  <path id="doc" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M 1 3 L 1 13 C 1 14.1045694, 1.89543045 15, 3 15 L 13 15 C 14.1045694 15, 15 14.1045694, 15 13 L 15 4.5 L 11.5 1 L 3 1 C 1.89543045 1, 1 1.89543045, 1 3 Z" class="transparent-fill foreground-stroke">
+    </path>
+  <path id="corner" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M 11.5 1 L 11.5 4.5 L 15 4.5 Z" class="transparent-fill foreground-stroke">
+    </path>
+  <path visibility="hidden" id="crnr" fill="currentColor" fill-rule="nonzero" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M 11.5 1 L 11.5 4.5 L 15 4.5 Z" class="foreground foreground-fill foreground-stroke">
+    </path>
+  <path id="one" fill="none" stroke="currentColor" stroke-opacity="1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="4" stroke-dashoffset="3.20001" d="M 7.62068987 11.6206894 L 8 11.6206894 L 8 12 L 7.62068987 12 Z M 7.62068987 9 L 8 9 L 8 9.37931061 L 7.62068987 9.37931061 Z M 10 8 L 11 7 L 11 12 M 4 8 L 5 7 L 5 12" class="transparent-fill foreground-stroke">
+    </path>
+  </svg>

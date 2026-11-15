@@ -1,0 +1,5 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" id="svg1" width="16" height="16" viewBox="0 0 16 16">
+  <path id="refresh" class="transparent-fill" fill="none" fill-rule="nonzero" stroke="currentColor" stroke-opacity="1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="4" d="M 11.0221 6.0221 L 15.0221 6.0221 L 15.0221 2.0221 M 1.0781 6.6741 C 1.4827 3.59961, 4.0027 1.23907, 7.0971 1.0361 C 8.85396 0.92087, 10.5181 1.51936, 11.7754 2.60647 C 12.7327 3.4342, 15.0221 6.0221, 15.0221 6.0221 M 5.0339 10.0221 L 1.0339 10.0221 L 1.0339 14.0221 M 14.9779 9.3701 C 14.5733 12.4446, 12.0533 14.8051, 8.95891 15.0081 C 7.20205 15.1233, 5.5379 14.5248, 4.2806 13.4377 C 3.3233 12.61, 1.0339 10.0221, 1.0339 10.0221">
+  </path>
+</svg>

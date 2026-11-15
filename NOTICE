@@ -14,25 +14,25 @@ libadwaita
 https://gitlab.gnome.org/GNOME/libadwaita
 License: LGPL-2.1-or-later (used under LGPL-3.0-or-later)
 
-The stylesheet, design values, widget behaviour and internal widget icons
-(src/icons/) are ported from libadwaita. Files derived from it say so in their
-headers.
+The stylesheet, design values and widget behaviour are ported from
+libadwaita. Files derived from it say so in their headers.
 
 -------------------------------------------------------------------------------
 GTK
 https://gitlab.gnome.org/GNOME/gtk
 License: LGPL-2.1-or-later (used under LGPL-3.0-or-later)
 
-Widget behaviour and internal widget icons (gtk/icons/) are ported from GTK 4.
+Widget behaviour is ported from GTK 4.
 
 -------------------------------------------------------------------------------
-Adwaita icon theme
-https://gitlab.gnome.org/GNOME/adwaita-icon-theme
-Copyright: the GNOME Project
-License: LGPL-3.0 or CC-BY-SA-3.0 (dual licensed); used under its LGPL-3.0
-option (COPYING_LGPL in the upstream tree; see also COPYING there).
+Adwaita Clinical icon set (icons/)
 
-The symbolic icons are converted into the bundled icon font.
+The bundled icon font is built from the Adwaita Clinical icon set: symbolic
+icons in the GNOME Adwaita style, and clinical icons redrawn in that style from
+Terra's icon set (see Terra below).
+
+[Provenance and licence of the Adwaita-style icons: to be confirmed by the
+maintainer before release; see docs/decisions/0006-adwaita-clinical-icon-set.md.]
 
 -------------------------------------------------------------------------------
 Adwaita Sans and Adwaita Mono
@@ -66,8 +66,9 @@ Copyright 2017 - 2024 Cerner Innovation, Inc.
 License: Apache License, Version 2.0
 
 Component APIs, behaviour, accessibility patterns and translation strings of
-the Phase 2 components are derived from Terra. No Terra styles, themes or
-icons are used. Terra's NOTICE file reads:
+the Phase 2 components are derived from Terra. The clinical icons in the icon
+set are redrawn from Terra's icons. No Terra styles, themes or icon files are
+used. Terra's NOTICE file reads:
 
     Copyright 2017 - 2019 Cerner Innovation, Inc.
 

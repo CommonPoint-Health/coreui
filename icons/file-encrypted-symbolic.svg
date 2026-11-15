@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <defs id="defs1" fill="currentColor" stroke="none" class="foreground foreground-fill">
+    </defs>
+  <path id="encrypted file" fill="none" fill-opacity="0.372549" stroke="currentColor" stroke-opacity="1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="4" stroke-dasharray="none" d="M 5 7 L 1 9 L 1 10 C 0.999999702 11.8385983, 2.03878903 13.5193949, 3.68328166 14.3416414 L 5 15 L 6.31671858 14.3416414 C 7.9612112 13.5193949, 9 11.8385983, 9 10 L 9 9 Z M 10 15 L 12 15 C 13.1045694 15, 14 14.1045694, 14 13 L 14 6 C 14 5.35971069, 13.7456474 4.74564648, 13.2928934 4.29289341 L 11.7071066 2.70710683 C 11.2543535 2.254354, 10.6402893 2, 10 2 L 4 2 C 2.89543056 2, 2 2.89543056, 2 4 L 2 5" class="transparent-fill foreground-stroke">
+    </path>
+  </svg>

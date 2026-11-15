@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:ns1="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" xmlns:ns2="http://www.inkscape.org/namespaces/inkscape" width="16" height="16" version="1.1" id="svg1" ns1:docname="butt.svg" ns2:version="1.4.2 (ebf0e940d0, 2025-05-08)" viewBox="0 0 16 16">
+  <defs id="defs1" class="">
+    </defs>
+  <path id="butt" fill="none" stroke="currentColor" stroke-opacity="1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="4" stroke-dasharray="none" stroke-dashoffset="3.20001" d="M 2,1 V 15 H 12 V 13 C 13,12 14,11 14,9 14,6 12,6 12,2.40625 V 1 Z" class="transparent-fill foreground-stroke">
+    </path>
+  <path id="crack" fill="none" stroke="currentColor" stroke-opacity="1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="4" stroke-dasharray="none" stroke-dashoffset="3.20001" d="m 9,9 c 0,1.359594 -0.6806345,2.46875 -2,3 v 3" class="transparent-fill foreground-stroke">
+    </path>
+  </svg>

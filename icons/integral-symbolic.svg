@@ -1,0 +1,5 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <path id="path1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M 12 1 L 11 1 C 9.34314537 1, 8 2.34314585, 8 4 L 8 12 C 8 13.6568546, 6.65685415 15, 5 15 L 4 15" class="transparent-fill foreground-stroke">
+    </path>
+  </svg>

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+<path d="M 8 12 L 8 12.0100002" id="path1" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.25" stroke="currentColor" fill="none" class="foreground-stroke transparent-fill">
+    </path>
+  <path d="M 15 6 C 15 6, 12.5 3, 8 3 C 3.5 3, 1 6, 1 6 L 4 9 M 4 9 C 4 9, 5.5 7, 8 7 C 10.5 7, 12 9, 12 9 L 15 6" id="path3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.25" stroke="currentColor" fill="none" class="foreground-stroke transparent-fill">
+    </path>
+  </svg>

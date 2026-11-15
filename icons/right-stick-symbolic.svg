@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <defs id="defs1" fill="currentColor" stroke="none" class="foreground foreground-fill">
+    </defs>
+  <circle id="O" fill="none" stroke="currentColor" stroke-opacity="1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="4" stroke-dasharray="none" cx="8" cy="8" r="6" class="transparent-fill foreground-stroke">
+    </circle>
+  <path id="R" fill="none" stroke="currentColor" stroke-opacity="1" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="4" stroke-dasharray="none" d="M 8.5 8 L 9.5 9.484375 M 6.5 9.5 L 6.5 6 L 8.5 6 C 9.05228519 6, 9.5 6.44771528, 9.5 7 C 9.5 7.55228472, 9.05228519 8, 8.5 8 L 6.5 8" class="transparent-fill foreground-stroke">
+    </path>
+  </svg>

@@ -3,9 +3,37 @@ import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/c
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { moduleMetadata } from '@storybook/angular-vite';
 import { AdwIcon, iconLayers } from './icon';
-import { ICON_GLYPHS, ICON_RTL, IconName } from './icons.generated';
+import { ICON_ALIASES, ICON_GLYPHS, ICON_RTL, ICON_SIZES, IconName } from './icons.generated';
 
 const ALL = Object.keys(ICON_GLYPHS) as IconName[];
+const ICONS = ALL.filter((n) => !ICON_ALIASES[n]);
+const ALIASES = Object.entries(ICON_ALIASES) as [IconName, IconName][];
+
+/** The icons redrawn from Cerner's set, plus the new clinical ones. */
+const CLINICAL: IconName[] = [
+  'allergy-symbolic', 'auto-text-symbolic', 'bed-assigned-symbolic', 'calendar-lookback-symbolic',
+  'calendar-recurring-symbolic', 'calendar-refused-symbolic', 'calendar-scheduled-symbolic', 'calendar-shared-symbolic',
+  'call-incoming-missed-symbolic', 'call-incoming-symbolic', 'call-outgoing-symbolic', 'checklist-symbolic',
+  'confidential-symbolic', 'device-alert-symbolic', 'device-check-symbolic', 'discharge-complete-symbolic',
+  'discharge-overdue-symbolic', 'document-edit-symbolic', 'fax-error-symbolic', 'fax-incoming-symbolic',
+  'fax-outgoing-symbolic', 'fax-symbolic', 'flowsheet-symbolic', 'folder-stack-symbolic', 'goal-partially-met-symbolic',
+  'handoff-symbolic', 'hospital-symbolic', 'implant-symbolic', 'link-broken-symbolic', 'marker-circle-hatched-symbolic',
+  'marker-plus-symbolic', 'marker-teardrop-down-symbolic', 'marker-teardrop-symbolic', 'medical-bag-symbolic',
+  'medication-interaction-symbolic', 'medication-tablet-filled-symbolic', 'medication-tablet-half-filled-symbolic',
+  'medication-tablet-half-symbolic', 'medication-tablet-quarter-filled-symbolic', 'medication-tablet-quarter-symbolic',
+  'medication-tablet-symbolic', 'medication-vial-symbolic', 'medications-symbolic', 'monitor-waveform-symbolic',
+  'navigate-up-symbolic', 'out-of-network-symbolic', 'pager-symbolic', 'patient-search-symbolic',
+  'person-connection-symbolic', 'person-exit-symbolic', 'person-hospital-symbolic', 'pharmacy-reject-symbolic',
+  'pharmacy-review-symbolic', 'presence-away-symbolic', 'presence-do-not-disturb-symbolic',
+  'presentation-stop-symbolic', 'protocol-symbolic', 'provider-secondary-symbolic', 'provider-symbolic',
+  'records-outside-incoming-symbolic', 'records-outside-outgoing-symbolic', 'required-symbolic',
+  'result-abnormal-symbolic', 'result-high-symbolic', 'result-low-symbolic', 'result-modified-symbolic',
+  'result-positive-symbolic', 'result-unexpected-symbolic', 'results-multiple-abnormal-symbolic',
+  'results-multiple-critical-symbolic', 'results-multiple-symbolic', 'results-none-symbolic', 'risk-low-symbolic',
+  'row-collapse-symbolic', 'scratch-pad-symbolic', 'separate-symbolic', 'staff-symbolic', 'status-error-symbolic',
+  'timer-due-soon-symbolic', 'timer-hold-symbolic', 'timer-overdue-symbolic', 'treemap-symbolic',
+];
+const LARGE = Object.keys(ICON_SIZES) as IconName[];
 
 @Component({
   selector: 'adw-icon-gallery',
@@ -31,11 +59,11 @@ const ALL = Object.keys(ICON_GLYPHS) as IconName[];
   `,
 })
 class IconGallery {
-  protected readonly total = ALL.length;
+  protected readonly total = ICONS.length;
   protected readonly query = signal('');
   protected readonly shown = computed(() => {
     const q = this.query().trim().toLowerCase();
-    return q ? ALL.filter((n) => n.includes(q)) : ALL;
+    return q ? ICONS.filter((n) => n.includes(q)) : ICONS;
   });
 }
 
@@ -48,8 +76,10 @@ const meta: Meta<AdwIcon> = {
     docs: {
       description: {
         component:
-          '`<adw-icon name="…">` draws a symbolic icon from the bundled icon font: every icon of the Adwaita ' +
-          'icon theme plus the icons libadwaita and GTK widgets draw themselves, under their GTK names. ' +
+          '`<adw-icon name="…">` draws a symbolic icon from the bundled icon font, built from the Adwaita ' +
+          'Clinical icon set (`icons/`): Adwaita-style symbolic icons plus clinical icons redrawn from ' +
+          "Cerner's set. The GTK / libadwaita names that widgets use (`window-close-symbolic`, " +
+          '`list-add-symbolic`, `adw-expander-arrow-symbolic`…) are accepted as aliases. ' +
           'Decorative unless given a `label`. Colour follows `color`; size follows `--ac-icon-size`. ' +
           'Multi-colour parts use `--ac-icon-success-color`, `--ac-icon-warning-color`, ' +
           '`--ac-icon-error-color` and `--ac-icon-accent-color`.',
@@ -117,10 +147,10 @@ export const Sizes: Story = {
   render: () => ({
     template: `
       <div class="background" style="padding: 16px; display: flex; gap: 24px; align-items: center">
-        <adw-icon name="emblem-system-symbolic" label="16 pixels" />
-        <span class="large-icons"><adw-icon name="emblem-system-symbolic" label="32 pixels (.large-icons)" /></span>
-        <span style="--ac-icon-size: 64px"><adw-icon name="emblem-system-symbolic" label="64 pixels" /></span>
-        <span class="accent"><adw-icon name="emblem-system-symbolic" label="Accent colour" /></span>
+        <adw-icon name="cogged-wheel-symbolic" label="16 pixels" />
+        <span class="large-icons"><adw-icon name="cogged-wheel-symbolic" label="32 pixels (.large-icons)" /></span>
+        <span style="--ac-icon-size: 64px"><adw-icon name="cogged-wheel-symbolic" label="64 pixels" /></span>
+        <span class="accent"><adw-icon name="cogged-wheel-symbolic" label="Accent colour" /></span>
       </div>`,
   }),
 };
@@ -150,4 +180,45 @@ export const Gallery: Story = {
   // cover the modes, this one is for browsing.
   tags: ['no-visual'],
   render: () => ({ template: `<adw-icon-gallery />` }),
+};
+
+export const Clinical: Story = {
+  render: () => ({
+    props: { clinical: CLINICAL },
+    template: `
+      <div class="background" style="padding: 16px; display: flex; flex-wrap: wrap; gap: 12px">
+        @for (n of clinical; track n) { <adw-icon [name]="n" [label]="n" /> }
+      </div>`,
+  }),
+};
+
+export const Large: Story = {
+  render: () => ({
+    props: { large: LARGE },
+    template: `
+      <div class="background large-icons" style="padding: 16px; display: grid; gap: 12px">
+        <p class="body" style="margin: 0">These icons are drawn for 32 px only (<code>ICON_SIZES</code>); use them in 32 px slots.</p>
+        <div style="display: flex; flex-wrap: wrap; gap: 16px">
+          @for (n of large; track n) { <adw-icon [name]="n" [label]="n" /> }
+        </div>
+      </div>`,
+  }),
+};
+
+export const Aliases: Story = {
+  render: () => ({
+    props: { aliases: ALIASES },
+    template: `
+      <div class="background" style="padding: 16px">
+        <ul style="list-style: none; margin: 0; padding: 0; display: grid; gap: 4px;
+                   grid-template-columns: repeat(auto-fill, minmax(22rem, 1fr))">
+          @for (a of aliases; track a[0]) {
+            <li style="display: flex; gap: 8px; align-items: center; min-inline-size: 0">
+              <adw-icon [name]="a[0]" />
+              <code class="caption monospace" style="overflow-wrap: anywhere">{{ a[0] }} → {{ a[1] }}</code>
+            </li>
+          }
+        </ul>
+      </div>`,
+  }),
 };

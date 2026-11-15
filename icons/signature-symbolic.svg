@@ -1,0 +1,13 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <path id="line" fill="none" stroke="currentColor" stroke-opacity="0.25" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" d="M 0.764585 12.5 L 15.5 12.5" class="transparent-fill foreground-stroke">
+  </path>
+  <path id="x-c" visibility="hidden" fill="none" stroke="#c01c28" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" d="M 1.56991 10.5 L 4.5 7.5 M 1.56991 7.5 L 4.5 10.5" class="transparent-fill error-stroke">
+  </path>
+  <path id="signature-c" visibility="hidden" fill="none" stroke="#3584e4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M 3.35731 4.84911 C 3.35731 4.84911, 4.20074 2.59336, 6.5149 2.59336 C 10.4928 2.59336, 11.1144 15, 7 15 C 5.27144 15, 4.40984 13.6289, 4.40984 12.1803 C 4.40984 8.72578, 9.89965 4.8789, 12.1466 5.97699 C 13.7715 6.77114, 12.458 10.4885, 12.458 10.4885 C 12.458 10.4885, 12.6536 8.12563, 14.9351 7.10487" class="transparent-fill accent-stroke">
+  </path>
+  <path id="x" fill="none" stroke="currentColor" stroke-opacity="1" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="4" d="M 1.56991 10.5 L 4.5 7.5 M 1.56991 7.5 L 4.5 10.5" class="transparent-fill foreground-stroke">
+  </path>
+  <path id="sign" fill="none" stroke="currentColor" stroke-opacity="1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="4" d="M 3.35731 4.84911 C 3.35731 4.84911, 4.20074 2.59336, 6.5149 2.59336 C 10.4928 2.59336, 11.1144 15, 7 15 C 5.27144 15, 4.40984 13.6289, 4.40984 12.1803 C 4.40984 8.72578, 9.89965 4.8789, 12.1466 5.97699 C 13.7715 6.77114, 12.458 10.4885, 12.458 10.4885 C 12.458 10.4885, 12.6536 8.12563, 14.9351 7.10487" class="transparent-fill foreground-stroke">
+  </path>
+</svg>

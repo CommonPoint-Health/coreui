@@ -1,6 +1,7 @@
 # 0004 – Icon font build
 
-Date: 2026-11-14 · Status: accepted
+Date: 2026-11-14 · Status: accepted; sources and rendering rules superseded by
+[0006](0006-adwaita-clinical-icon-set.md) (layers, outputs and codepoints still apply)
 
 `tools/build-icon-font.mjs` turns 792 symbolic SVGs into one icon font: the
 Adwaita icon theme (646), GTK's widget icons (127) and libadwaita's (19).

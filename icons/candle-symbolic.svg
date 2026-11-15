@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <defs id="defs1" fill="currentColor" stroke="none" class="foreground foreground-fill">
+    </defs>
+  <path id="candle" fill="none" stroke="currentColor" stroke-opacity="1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="4" d="M 7 7 L 7 10 M 9.70833397 4.8125 C 9.70833397 5.74448061, 8.94348621 6.5, 8 6.5 C 7.05651379 6.5, 6.29166651 5.74448061, 6.29166651 4.8125 C 6.29166651 3.88051939, 7.05651379 2, 8 2 C 8.94348621 2, 9.70833397 3.88051939, 9.70833397 4.8125 Z M 6.5 7 L 9.5 7 C 10.3310003 7, 11 7.66900015, 11 8.5 L 11 13.5 C 11 14.3310003, 10.3310003 15, 9.5 15 L 6.5 15 C 5.66900015 15, 5 14.3310003, 5 13.5 L 5 8.5 C 5 7.66900015, 5.66900015 7, 6.5 7 Z" class="transparent-fill foreground-stroke">
+    </path>
+  </svg>

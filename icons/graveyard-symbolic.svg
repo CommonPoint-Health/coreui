@@ -1,0 +1,5 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" id="svg1" width="16" height="16" viewBox="0 0 16 16">
+  <path id="graves" class="transparent-fill" fill="none" fill-rule="nonzero" stroke="currentColor" stroke-opacity="1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="4" d="M 1 12 L 3.05682 6.51516 C 3.57438 5.13501, 5.12541 4.4504, 6.49406 4.99763 L 6.50594 5.00238 C 7.90651 5.56237, 8.62752 7.11733, 8.15055 8.5483 L 7 12 M 11 7 L 15 7 M 13 12 L 13 5 M 1 12 L 15 12">
+  </path>
+</svg>

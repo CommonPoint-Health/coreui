@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" id="svg1" width="16" height="16" viewBox="0 0 16 16">
+  <path id="calecar" fill="none" fill-rule="nonzero" stroke="currentColor" stroke-opacity="1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="4" d="M 3.12773 11.154 L 3.04331 6.1678 C 3.0181 4.679, 4.04379 3.37794, 5.49735 3.05493 L 9.50265 2.16487 C 10.7906 1.87868, 12.016 2.84874, 12.033 4.16795 L 12.0984 9.2317 Z M 1 15 L 15 12">
+  </path>
+  <path id="detail" style="" fill="none" fill-rule="nonzero" stroke="currentColor" stroke-opacity="1" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="4" d="M 3 8 L 12 6">
+  </path>
+</svg>

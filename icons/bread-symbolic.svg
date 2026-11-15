@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <path id="loaf" opacity="1" fill="none" stroke="currentColor" stroke-opacity="1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="4" stroke-dashoffset="3.20001" d="M 3.08276 6.05517 C -0.535661 9.35567, 1 14, 5 14 L 10.7889 14 C 13.8713 14, 16 11, 14.3586 8 C 11.6142 2.98398, 7.50179 4, 5.6069 4.50345">
+  </path>
+  <path id="ripples" fill="none" stroke="currentColor" stroke-opacity="1" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="4" stroke-dasharray="none" stroke-dashoffset="3.20001" d="M 11.5 9.50937 C 11.4183 7.37435, 10.2932 5.27795, 8.54374 4.06682 M 9.5 9.50937 C 9.41833 7.37435, 8.64415 6, 6.87518 4.21075 M 7.50021 9.50937 C 7.41854 7.37435, 6.42005 5.84137, 5.1485 4.63999">
+  </path>
+</svg>

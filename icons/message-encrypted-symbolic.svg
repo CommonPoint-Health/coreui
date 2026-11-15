@@ -1,0 +1,5 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" id="svg1" width="16" height="16" viewBox="0 0 16 16">
+  <path id="message encrypted" style="" fill="none" fill-rule="nonzero" stroke="currentColor" stroke-opacity="1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="4" d="M 11 13.5 L 12 15 L 12 12 L 11.5234 12 C 13.4491 12, 15 10.4491, 15 8.52344 L 15 4.47656 C 15 2.55093, 13.4491 1, 11.5234 1 L 4.47656 1 C 2.55093 1, 1 2.55093, 1 4.47656 L 1 6 M 5 7 L 1 9 L 1 10 C 1 11.8386, 2.03879 13.5194, 3.68328 14.3416 L 5 15 L 6.31672 14.3416 C 7.96121 13.5194, 9 11.8386, 9 10 L 9 9 Z">
+  </path>
+</svg>

@@ -34,7 +34,7 @@ Columns:
 | `FontService` | `adwaita` / `opendyslexic`; `data-ac-font`; localStorage by default; same storage token pattern as density | – (see CLAUDE.md §8a) |
 | Typography classes | `.title-1…4`, `.heading`, `.body`, `.caption`, `.caption-heading`, `.monospace`, `.numeric`, `.dimmed`, `.accent`, `.document` as global utility classes | `_labels.scss` |
 | Drawing mixins | `focus-ring`, `undershoot`/`overshoot` (CSS-only), `background-shadow` | `_drawing.scss`, `_common.scss` |
-| Icon font + `AdwIcon` | `<adw-icon name="…">`; layered glyphs for multi-colour symbolic icons (see CLAUDE.md §8) | `reference/adwaita-icon-theme-master/Adwaita/symbolic/`, `reference/libadwaita-main/src/icons/`, `reference/gtk-main/gtk/icons/` |
+| Icon font + `AdwIcon` | `<adw-icon name="…">`; layered glyphs for multi-colour symbolic icons (see CLAUDE.md §8) | `icons/` (Adwaita Clinical icon set, decision 0006); upstream names via `icons/aliases.json` |
 | Web fonts | Adwaita Sans / Mono and OpenDyslexic as WOFF2 + `@font-face` (see CLAUDE.md §8a) | `reference/adwaita-fonts-main/`, `reference/opendyslexic-0/` |
 | `adwLinked` directive | `.linked` groups for buttons/entries | `_linked.scss` |
 | Breakpoints | `BreakpointService` + `adwBreakpoint` structural directive; conditions in CSS px | `adw-breakpoint.c` |

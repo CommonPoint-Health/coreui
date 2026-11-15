@@ -1,0 +1,5 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" id="svg1" width="16" height="16" viewBox="0 0 16 16">
+  <path id="hand" style="" fill="none" fill-rule="nonzero" stroke="currentColor" stroke-opacity="1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="4" d="M 15 5 L 15 12 A 3 3 135 0 1 12 15 L 6.36438 15 A 2.35108 2.35108 30.1276 0 1 4.32308 13.8154 L 1 8 M 12 3 L 12 7 M 9 1 L 9 7 M 6 3 L 6 10">
+  </path>
+</svg>

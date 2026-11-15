@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <path id="tri" class="transparent-fill foreground-stroke" fill="none" stroke="currentColor" stroke-opacity="1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="4" paint-order="stroke fill markers" d="M 11.8137 7.00161 L 3.97926 7.00161 C 3.42696 7.00161, 2.97926 6.55389, 2.97926 6.00161 L 2.97926 2 C 2.97926 1.53349, 3.46316 1.22441, 3.88646 1.42055 L 11.9065 6.58106 C 12.1208 6.68041, 12.05 7.00161, 11.8137 7.00161 Z">
+  </path>
+  <path id="tri2" class="transparent-fill foreground-stroke" fill="none" stroke="currentColor" stroke-opacity="1" stroke-width="0.919178" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="4" paint-order="stroke fill markers" d="M 12.3112 9.53264 L 3.85806 9.53264 C 3.37276 9.53263, 2.97926 9.92609, 2.97926 10.4114 L 2.97926 14.4262 C 2.97926 14.8369, 3.40466 15.1095, 3.77776 14.938 L 12.3915 9.89964 C 12.5791 9.81353, 12.5176 9.53256, 12.3112 9.53264 Z">
+  </path>
+</svg>

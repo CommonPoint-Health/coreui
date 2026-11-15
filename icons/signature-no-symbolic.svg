@@ -1,0 +1,13 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <defs id="defs1" fill="currentColor" stroke="none" class="foreground foreground-fill">
+    </defs>
+  <path id="line" fill="none" stroke="currentColor" stroke-opacity="0.25" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" d="M 0.764585316 12.5 L 9.41099739 12.5" class="transparent-fill foreground-stroke">
+    </path>
+  <path id="x" fill="none" stroke="currentColor" stroke-opacity="1" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="4" d="M 1.56991196 10.5 L 4.5 7.50000048 M 1.56991196 7.50000048 L 4.5 10.5" class="transparent-fill foreground-stroke">
+    </path>
+  <path id="sign" fill="none" stroke="currentColor" stroke-opacity="1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="4" d="M 3.9008615 3.92296076 C 4.38455105 3.30052304, 5.21919537 2.59336233, 6.51490021 2.59336233 C 8.72360802 2.59336233, 9.89759064 6.41822243, 9.80067062 9.82051277 M 9.3643961 12.6523066 C 8.92321968 14.0391788, 8.1449995 15, 7 15 C 5.27143574 15, 4.40984154 13.6289406, 4.40984154 12.1803102 C 4.40984154 11.1130419, 4.93383551 10.0083237, 5.72430801 9.02354813 M 7.38497972 7.41013336 C 9.04928303 6.12932587, 11.0116138 5.42233133, 12.1465559 5.9769907 C 13.771534 6.77113628, 12.4579554 10.4884958, 12.4579554 10.4884958 C 12.4579554 10.4884958, 12.6535931 8.12562943, 14.9351397 7.10486698" class="transparent-fill foreground-stroke">
+    </path>
+  <path id="no" fill="none" stroke="currentColor" stroke-opacity="1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="4" stroke-dasharray="none" stroke-dashoffset="22.5589" d="M 1 1 L 15 15" class="transparent-fill foreground-stroke">
+    </path>
+  </svg>

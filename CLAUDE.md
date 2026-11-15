@@ -33,12 +33,11 @@ in it**.
 |---|---|---|
 | `reference/libadwaita-main/src/stylesheet/` | libadwaita stylesheet (SCSS + GTK CSS) | all visuals |
 | `reference/libadwaita-main/src/` (`adw-*.c`, `*.ui`) | libadwaita widgets | behaviour, states, keyboard, ARIA roles |
-| `reference/libadwaita-main/src/icons/` | libadwaita's internal icons (`adw-*.svg`) | icon font (widget-internal icons) |
+| `reference/libadwaita-main/src/icons/` | libadwaita's internal icons (`adw-*.svg`) | which icon a widget draws (the font itself comes from `icons/`, §8) |
 | `reference/libadwaita-main/demo/` | Adwaita demo app | how widgets are meant to be used; screenshot source |
 | `reference/gtk-main/gtk/` (`gtk*.c`, `ui/*.ui`) | GTK 4 widgets | behaviour of GTK widgets |
-| `reference/gtk-main/gtk/icons/` | GTK's internal symbolic icons | icon font (widget-internal icons) |
+| `reference/gtk-main/gtk/icons/` | GTK's internal symbolic icons | which icon a widget draws (§8) |
 | `reference/gtk-main/demos/widget-factory/` | GTK widget factory | screenshot source |
-| `reference/adwaita-icon-theme-master/Adwaita/symbolic/` | Adwaita symbolic icons | icon font |
 | `reference/adwaita-fonts-main/` | Adwaita Sans (variable) and Adwaita Mono | bundled web fonts (default) |
 | `reference/opendyslexic-0/` | OpenDyslexic Regular, Italic, Bold, Bold Italic (`.otf`) | bundled web fonts (accessibility alternative, §8a) |
 | `reference/terra-core-main/`, `reference/terra-framework-main/`, `reference/terra-clinical-main/` | Terra (React 16) | Phase 2 API shape, behaviour, a11y, translation strings. Read `packages/*/src`, `translations/`, READMEs and the docs examples in `src/terra-dev-site/`; ignore `tests/` (wdio screenshots and Jest snapshots) |
@@ -75,7 +74,7 @@ Do not revisit these without the maintainer.
 | Accent | SCSS variables set the default; GNOME's 9 accents are presets; orgs can add/override presets; runtime override allowed; build-time WCAG check |
 | Density | Adwaita's (regular) by default; compact from Terra; user-selectable; saved to localStorage; apps can sync it to a server |
 | Fonts | Adwaita Sans and Adwaita Mono by default, bundled as WOFF2 (§8a). OpenDyslexic is bundled as a user-selectable alternative for readability. OS fonts only as fallback |
-| Icons | Full Adwaita symbolic set (plus libadwaita's and GTK's internal widget icons) as an icon font; recolourable, including multi-colour parts. Cerner/Terra icons are out of scope for now |
+| Icons | The Adwaita Clinical icon set in `icons/` (Adwaita-style symbolic icons plus Cerner/Terra icons redrawn in that style) as an icon font; upstream GTK/libadwaita names as aliases; recolourable, including multi-colour parts (decision 0006) |
 | Buttons | Terra emphasis → `suggested`, ghost / de-emphasis → `flat`, neutral → default; `destructive` added; utility and action dropped |
 | API style | Adwaita's names and concepts, Angular-style API (signal inputs, outputs, CVA). Adwaita CSS class names are kept as a documented styling hook |
 | Names | Adwaita's names kept: selectors `adw-*`, classes `Adw*`, CSS variables exactly as libadwaita names them (`--accent-bg-color`) |
@@ -98,8 +97,8 @@ Do not revisit these without the maintainer.
 - Files derived from Terra keep Cerner's notice:
   `// Derived from Terra <package>/<file>. Copyright 2017 - 2024 Cerner Innovation, Inc. Apache-2.0.`
 - `NOTICE` lists: Terra (Apache-2.0, with Terra's NOTICE text), libadwaita and
-  GTK (LGPL-2.1-or-later), the Adwaita icon theme (used under its LGPL option,
-  `reference/adwaita-icon-theme-master/COPYING_LGPL`; also cite `COPYING`), and Adwaita
+  GTK (LGPL-2.1-or-later), the Adwaita Clinical icon set (its provenance, and
+  Terra for the redrawn Cerner icons; decision 0006), and Adwaita
   Sans / Mono (`reference/adwaita-fonts-main/LICENSE`) and OpenDyslexic (SIL Open
   Font License). The fonts are bundled into the application; no separate license
   file ships with them (see §8a for the embedded notices).
@@ -117,7 +116,7 @@ in `reference/`, which is git-ignored.
 Adwaita Clinical Web/                   # repository root
 ├── CLAUDE.md  LICENSE  COPYING  NOTICE  README.md  .gitignore
 ├── reference/                          # upstream sources (§1), read-only, git-ignored
-│   ├── libadwaita-main/  gtk-main/  adwaita-icon-theme-master/
+│   ├── libadwaita-main/  gtk-main/
 │   ├── adwaita-fonts-main/  opendyslexic-0/
 │   └── terra-core-main/  terra-framework-main/  terra-clinical-main/  carbon-graphs-main/
 ├── angular.json  package.json  tsconfig.json
@@ -140,7 +139,7 @@ Adwaita Clinical Web/                   # repository root
 │   └── clinical/<name>/                # Phase 2 clinical entry points
 ├── tools/
 │   ├── extract-adw-tokens.mjs          # libadwaita SCSS → design values (already written)
-│   ├── build-icon-font.mjs             # icon theme → font (M0)
+│   ├── build-icon-font.mjs             # icons/ → icon font (M0, decision 0006)
 │   └── build-fonts.mjs                 # Adwaita + OpenDyslexic fonts → WOFF2 (M0)
 ├── containers/gtk-reference/           # Containerfile + capture script (§10)
 ├── e2e/                                # Playwright: visual, a11y, gtk-reference
@@ -277,35 +276,35 @@ Even though apps don't use SSR yet:
 
 ## 8. Icons
 
-- Inputs, all built into one font:
-  - `reference/adwaita-icon-theme-master/Adwaita/symbolic/**` – every symbolic icon
-    (about 590, including `legacy/`). Icon names are the file names without
-    `.svg`, exactly as GTK uses them (`go-previous-symbolic`).
-  - `reference/libadwaita-main/src/icons/` and `reference/gtk-main/gtk/icons/` – the icons the
-    widgets themselves draw (entry apply, tab overflow, caps-lock …). Keep their
-    upstream names; when a name exists in more than one source, the icon theme
-    wins over GTK, and libadwaita wins over GTK (that is GTK's lookup order with
-    libadwaita loaded – confirm in `reference/gtk-main/gtk/gtkicontheme.c`).
-  - Ignore the coloured PNG/full-colour folders (`Adwaita/16x16` … `scalable`
-    non-symbolic).
+- Input: the Adwaita Clinical icon set in `icons/` (decision 0006), the only
+  icon source. 16×16 icons sit at the top level and 32-px-only icons in
+  `icons/32x32/`. Icon names are the file names without `.svg`. The SVGs are
+  generated outside this repo; don't hand-edit them.
+- Widgets keep the icon names their upstream C/.ui sources use
+  (`window-close-symbolic`, `adw-expander-arrow-symbolic`). When the set lacks
+  one, add it to `icons/aliases.json`, mapped to the matching icon after
+  comparing it with the upstream SVG in `reference/libadwaita-main/src/icons/` or
+  `reference/gtk-main/gtk/icons/`. If nothing matches, ask the maintainer for a
+  new icon; don't map it to a wrong one.
 - `tools/build-icon-font.mjs` builds a WOFF2 font, a codepoint map and a
   TypeScript `IconName` union type. Use Private Use Area codepoints, not ligatures.
-- **Multi-colour icons.** Symbolic SVGs mark coloured parts with the classes
-  `success`, `warning`, `error` and `accent` (GTK fills them from
-  `-gtk-icon-palette`). Split each such icon into layered glyphs: the base glyph
+- **Multi-colour icons.** The SVGs mark coloured parts with GTK's role classes
+  (`success`, `warning`, `error`, `accent`, as `*-fill` / `*-stroke`). Paint is
+  read the way a browser reads it, and authored stroke widths are kept
+  (decision 0006). Split each such icon into layered glyphs: the base glyph
   plus one glyph per coloured class. `AdwIcon` stacks the layers and colours them
   with `currentColor` (base) and `--ac-icon-success-color`,
   `--ac-icon-warning-color`, `--ac-icon-error-color`, `--ac-icon-accent-color`
   (defaults: `var(--success-color)` etc.). Everything stays recolourable from CSS.
 - `<adw-icon name="…">` is decorative (`aria-hidden="true"`) unless given a
   `label`, which makes it `role="img"` with `aria-label`.
-- RTL: upstream ships both naming forms (`application-exit-rtl-symbolic.svg`
-  and `application-exit-symbolic-rtl.svg`; libadwaita uses `adw-…-rtl.svg`).
-  Resolve RTL variants the way `gtkicontheme.c` does and record the mapping in
-  the generated codepoint map, so `AdwIcon` picks the RTL glyph automatically
-  when the document direction is RTL.
+- RTL: the set names variants `<base>-rtl-symbolic`; GTK appends `-rtl`
+  (`gtkicontheme.c`). The build accepts both and records the mapping in the
+  generated data, so `AdwIcon` picks the RTL glyph automatically when the
+  document direction is RTL. Mirrored pairs the set lacks are aliases
+  (`go-previous-rtl-symbolic` → `go-next-symbolic`).
 - `forced-colors`: icons follow `color`; set it explicitly in forced-colors rules.
-- Cerner/Terra icons are out of scope until the maintainer says otherwise.
+- Cerner/Terra icons come only from the redrawn set in `icons/`; never copy Terra's own icon files.
 
 ## 8a. Fonts
 
@@ -458,7 +457,7 @@ from a container):
 ## 12. Don't
 
 - Don't port anything on the "Excluded" list in the inventory.
-- Don't copy Terra's SCSS, themes or Cerner icons.
+- Don't copy Terra's SCSS, themes or Cerner icon files (redrawn icons in `icons/` only).
 - Don't hand-edit `*.generated.scss`, the icon font or the codepoint map.
 - Don't add runtime dependencies beyond Angular, the CDK, date-fns and
   `@date-fns/tz` without a decision record.
@@ -477,4 +476,7 @@ from a container):
       if available.
 - [ ] Review Terra's `orion-fusion` and `clinical-lowlight` themes for anything
       worth keeping (before Phase 2).
-- [ ] Decide which Cerner/Terra icons to redraw (later).
+- [x] Decide which Cerner/Terra icons to redraw: done in the Adwaita Clinical
+      icon set (`icons/`, decision 0006, 2026-11-14).
+- [ ] Confirm the licence and provenance of the Adwaita-style part of the icon
+      set, for NOTICE (decision 0006).

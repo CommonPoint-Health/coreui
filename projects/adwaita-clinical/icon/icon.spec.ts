@@ -3,7 +3,7 @@ import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { AdwIcon, iconLayers } from './icon';
-import { ICON_GLYPHS, ICON_RTL, IconName } from './icons.generated';
+import { ICON_ALIASES, ICON_GLYPHS, ICON_RTL, ICON_SIZES, IconName } from './icons.generated';
 import { AdwIconHarness } from './testing/icon-harness';
 
 @Component({
@@ -14,7 +14,7 @@ import { AdwIconHarness } from './testing/icon-harness';
   `,
 })
 class Host {
-  readonly name = signal<IconName>('battery-level-10-charging-symbolic');
+  readonly name = signal<IconName>('battery-10-ch-symbolic');
   readonly label = signal<string | undefined>('Battery charging');
 }
 
@@ -41,7 +41,7 @@ describe('AdwIcon', () => {
     const icon = await loader.getHarness(AdwIconHarness.with({ label: 'Battery charging' }));
     const parts = await icon.getParts();
     expect(parts[0]).toBe('foreground');
-    expect(parts.length).toBe(iconLayers('battery-level-10-charging-symbolic').length);
+    expect(parts.length).toBe(iconLayers('battery-10-ch-symbolic').length);
     expect(parts.length).toBeGreaterThan(1);
   });
 
@@ -50,18 +50,42 @@ describe('AdwIcon', () => {
     fixture.componentInstance.name.set('go-previous-symbolic');
     const loader = TestbedHarnessEnvironment.loader(fixture);
     const icon = await loader.getHarness(AdwIconHarness.with({ name: 'go-previous-symbolic' }));
-    expect(ICON_RTL['go-previous-symbolic']).toBe('go-previous-symbolic-rtl');
+    // The set has no go-previous RTL glyph; GTK's mapping draws go-next.
+    expect(ICON_RTL['go-previous-symbolic']).toBe('go-previous-rtl-symbolic');
+    expect(ICON_ALIASES['go-previous-rtl-symbolic']).toBe('go-next-symbolic');
     const el = fixture.nativeElement.querySelectorAll('adw-icon')[1] as HTMLElement;
     const ltr = el.querySelector('[data-dir="ltr"]')!.textContent;
     const rtl = el.querySelector('[data-dir="rtl"]')!.textContent;
     expect(ltr).toBe(iconLayers('go-previous-symbolic')[0]!.char);
-    expect(rtl).toBe(iconLayers('go-previous-symbolic-rtl')[0]!.char);
+    expect(rtl).toBe(iconLayers('go-next-symbolic')[0]!.char);
     expect(await icon.getParts('rtl')).toEqual(['foreground']);
+  });
+
+  it('draws upstream GTK / libadwaita names with the aliased icon', () => {
+    const fixture = TestBed.createComponent(Host);
+    fixture.componentInstance.name.set('window-close-symbolic');
+    fixture.detectChanges();
+    const el = fixture.nativeElement.querySelectorAll('adw-icon')[1] as HTMLElement;
+    expect(ICON_ALIASES['window-close-symbolic']).toBe('cross-symbolic');
+    expect(el.getAttribute('data-icon')).toBe('window-close-symbolic');
+    expect(el.textContent).toBe(iconLayers('cross-symbolic').map((l) => l.char).join(''));
+  });
+
+  it('keeps the opacity of dimmed parts', () => {
+    const layers = iconLayers('sonar-symbolic');
+    expect(layers[0]!.opacity).toBe(1);
+    expect(layers.some((l) => l.part === 'foreground' && l.opacity < 1)).toBe(true);
+  });
+
+  it('records icons drawn for 32 px', () => {
+    expect(ICON_SIZES['pharmacy-verification-symbolic']).toBe(32);
+    expect(ICON_SIZES['allergy-symbolic']).toBeUndefined();
   });
 
   it('decodes glyph data for every icon', () => {
     const chars = new Set<string>();
     for (const name of Object.keys(ICON_GLYPHS) as IconName[]) {
+      if (ICON_ALIASES[name]) continue; // shares its target's glyphs
       const layers = iconLayers(name);
       expect(layers.length).toBeGreaterThan(0);
       for (const l of layers) {

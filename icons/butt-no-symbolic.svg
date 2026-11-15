@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <defs id="defs1" fill="currentColor" stroke="none" class="foreground foreground-fill">
+    </defs>
+  <path id="butt" fill="none" stroke="currentColor" stroke-opacity="1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="4" stroke-dasharray="none" stroke-dashoffset="3.20001" d="M 12.4953699 12.4953699 C 13.3055563 11.6388893, 14 10.666667, 14 9 C 14 6, 12 6, 12 2.40625 L 12 1 L 2 1 L 2 2 M 2 5 L 2 15 L 12 15" class="transparent-fill foreground-stroke">
+    </path>
+  <path id="crack" fill="none" stroke="currentColor" stroke-opacity="1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="4" stroke-dasharray="none" stroke-dashoffset="3.20001" d="M 7.97848845 11.4063492 C 7.70577383 11.6468039, 7.37927914 11.8472815, 7 12 L 7 15" class="transparent-fill foreground-stroke">
+    </path>
+  <path id="no" fill="none" stroke="currentColor" stroke-opacity="1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="4" stroke-dashoffset="3.20001" d="M 1 1 L 15 15" class="transparent-fill foreground-stroke">
+    </path>
+  </svg>

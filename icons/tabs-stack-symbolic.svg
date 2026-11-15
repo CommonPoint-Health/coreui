@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" id="svg1" width="16" height="16" viewBox="0 0 16 16">
+  <title>tabs-stack</title>
+  <path id="tabs" class="transparent-fill foreground-stroke" style="" fill="none" fill-rule="nonzero" stroke="currentColor" stroke-opacity="1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="4" d="M 1 11 L 1 7 A 6 6 135 0 1 7 1 L 11 1 M 7 4 L 12 4 C 13.662 4, 15 5.338, 15 7 L 15 12 C 15 13.662, 13.662 15, 12 15 L 7 15 C 5.338 15, 4 13.662, 4 12 L 4 7 C 4 5.338, 5.338 4, 7 4 Z">
+  </path>
+</svg>

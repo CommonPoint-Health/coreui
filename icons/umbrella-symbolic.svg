@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:ns1="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" xmlns:ns2="http://www.inkscape.org/namespaces/inkscape" width="16" height="16" version="1.1" id="svg1" ns1:docname="umbrella.svg" ns2:version="1.4.4 (dcaf3e7d9e, 2026-05-05)" viewBox="0 0 16 16">
+  <defs id="defs1" fill="currentColor" stroke="none" class="foreground foreground-fill" />
+  <path id="umbrella" fill="none" stroke="currentColor" stroke-opacity="1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="4" d="m 8,8 v 5.502587 C 8,14.329585 8.6704149,15 9.4974127,15 h 0.00517 C 10.329582,15.000002 11,14.329587 11,13.502587 V 13 M 1,8 h 14 m 0,0 C 15,5.4991407 13.665808,3.1882517 11.5,1.9378221 9.3341923,0.68739259 6.6658077,0.68739271 4.5,1.9378223 2.3341925,3.188252 1.0000001,5.4991407 1,8" class="transparent-fill foreground-stroke" ns1:nodetypes="cssssccccssc" />
+  <path id="detail" fill="none" stroke="currentColor" stroke-opacity="1" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="4" stroke-dasharray="none" d="M 5 8 Q 5.5 3.5, 8 1 Q 10.5 3.5, 11 8" class="transparent-fill foreground-stroke" />
+  </svg>
