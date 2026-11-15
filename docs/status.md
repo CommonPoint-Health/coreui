@@ -358,7 +358,10 @@ Scope (decision 0010): Combo row waits for the M3 popover, with Dropdown; Flow b
   - adw-preferences-page: the page scrolls (overflow-y), content clamped to 600px (AdwClamp's default; the full
     clamp with tightening is M4), 24px 12px margins, 24px between groups; `description` (+ `descriptionCentered`)
     at the top, `[adwBanner]` slot above the scroll area; `title` names the page (aria-label). -->
-- [ ] Expander (`expander` entry point)
+- [x] Expander (`expander` entry point)
+  - `adw-expander`: title `<button>` (aria-expanded / aria-controls, 6px radius focus ring) with the pan-end /
+    pan-down arrow (AdwIcon picks pan-end's RTL glyph) at 70 % until hovered or pressed; content `hidden` while
+    collapsed (GtkExpander has no animation). `label` or `[adwExpanderLabel]`, `[(expanded)]`, `disabled`.
   <!-- Plan: widgets/_expanders.scss, gtkexpander.c; APG Disclosure. adw-expander: a button (aria-expanded,
   aria-controls) with the pan-end / pan-down arrow (pan-end-symbolic-rtl in RTL; 70 % opacity, 100 % on hover)
   and the label (`label` input or `[adwExpanderLabel]`); content hidden when collapsed (GtkExpander does not

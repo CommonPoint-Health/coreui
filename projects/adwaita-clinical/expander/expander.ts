@@ -1,0 +1,76 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Behaviour modelled on GTK gtk/gtkexpander.c (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
+import {
+  ChangeDetectionStrategy,
+  Component,
+  Directive,
+  ViewEncapsulation,
+  booleanAttribute,
+  input,
+  model,
+} from '@angular/core';
+import { AdwIcon } from 'adwaita-clinical/icon';
+import { ɵuniqueId as uniqueId } from 'adwaita-clinical/list';
+
+/** Rich content for an expander's title instead of `label` (GtkExpander:label-widget). */
+@Directive({ selector: '[adwExpanderLabel]', host: { class: 'adw-expander-label' } })
+export class AdwExpanderLabel {}
+
+/**
+ * Shows or hides its content (GtkExpander; APG Disclosure). The title is a
+ * button with `aria-expanded`; the arrow points to the end when collapsed and
+ * down when expanded.
+ *
+ * ```html
+ * <adw-expander label="Previous encounters" [(expanded)]="showHistory">
+ *   <p>…</p>
+ * </adw-expander>
+ * ```
+ */
+@Component({
+  selector: 'adw-expander',
+  exportAs: 'adwExpander',
+  imports: [AdwIcon],
+  template: `
+    <button type="button" class="title"
+            [attr.aria-expanded]="expanded() ? 'true' : 'false'"
+            [attr.aria-controls]="childId"
+            [disabled]="disabled()"
+            (click)="toggle()">
+      <adw-icon class="expander" [name]="expanded() ? 'pan-down-symbolic' : 'pan-end-symbolic'" />
+      <span class="label">
+        @if (label()) {
+          {{ label() }}
+        }
+        <ng-content select="[adwExpanderLabel]" />
+      </span>
+    </button>
+    <div class="child" [id]="childId" [hidden]="!expanded()">
+      <ng-content />
+    </div>
+  `,
+  styleUrl: './expander.scss',
+  encapsulation: ViewEncapsulation.None,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    class: 'adw-expander',
+    '[class.expanded]': 'expanded()',
+    '[class.disabled]': 'disabled()',
+  },
+})
+export class AdwExpander {
+  protected readonly childId = uniqueId('adw-expander-child');
+
+  /** The title text (GtkExpander:label). */
+  readonly label = input<string>('');
+  /** Whether the content is shown (GtkExpander:expanded). */
+  readonly expanded = model(false);
+  /** Disables the title button. */
+  readonly disabled = input(false, { transform: booleanAttribute });
+
+  /** Expands or collapses, as a click on the title does. */
+  toggle(): void {
+    if (this.disabled()) return;
+    this.expanded.update((e) => !e);
+  }
+}
