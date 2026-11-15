@@ -58,7 +58,11 @@ async function capture() {
       for (const mode of MODES) {
         const name = `adw-gtk-ref-${app}-${mode}`;
         spawnSync('podman', ['rm', '-f', name], { stdio: 'ignore' });
-        podman(['run', '-d', '--rm', '--name', name, '-p', `127.0.0.1:${PORT}:${PORT}`,
+        // --privileged: Fedora's gdk-pixbuf loads images through glycin, which
+        // sandboxes its loaders with bwrap; bwrap cannot create namespaces in
+        // an unprivileged container and the app aborts on its first image.
+        // The container is local, short-lived and only publishes 127.0.0.1.
+        podman(['run', '-d', '--rm', '--privileged', '--name', name, '-p', `127.0.0.1:${PORT}:${PORT}`,
           '-v', `${VOLUME}:/build:ro`, ...mounts.slice(4), IMAGE, 'run.sh', app, mode]);
         const page = await browser.newPage({ viewport: { width: 1400, height: 1000 }, deviceScaleFactor: 1 });
         try {

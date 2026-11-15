@@ -30,12 +30,14 @@ Planning notes for the widget in progress go under its line.
   - Verified against the source SVGs on a contact sheet; forced-colors, dark, RTL checked in Chromium.
 - [x] Web font build: Adwaita Sans/Mono, OpenDyslexic (`tools/build-fonts.mjs` → `fonts/`, `_fonts.generated.scss`)
   - Null-transform WOFF2, byte-identical tables verified (decision 0003). Loads in Chromium; Firefox/Safari not yet tested.
-- [ ] GTK reference screenshot container: files written (`containers/gtk-reference/`), **not yet built**
-  - Podman machine has 1.1 GB free; the build needs ~6 GB. Enlarge the VM disk, then run
-    `npm run gtk-reference:build` and `npm run gtk-reference:capture`, and commit `e2e/gtk-reference/screens/`.
+- [x] GTK reference screenshot container (`containers/gtk-reference/`, `npm run gtk-reference:build|capture`)
+  - GTK 4.25.1 and libadwaita main built from `reference/` on Fedora rawhide (GLib 2.90.1); ministream fetched at the pinned tag (decision 0005).
   - Widget factory gets libadwaita's stylesheet through an LD_PRELOAD shim calling `adw_init()`.
+  - Captures run `--privileged` (glycin's bwrap sandbox needs namespaces).
+  - First screens committed: widget factory and adwaita demo × light, dark, hc, hc-dark, accent-teal.
+    Per-widget scenes are added with each widget from M1 on.
 
-M0 is complete except the GTK reference capture (container written, build blocked on Podman disk space).
+M0 is complete.
 
 ### M1 – Controls
 ### M2 – Lists and containers

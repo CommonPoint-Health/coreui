@@ -31,6 +31,23 @@ setup /build/gtk /src/gtk "${common[@]}" \
 meson compile -C /build/gtk -j "$JOBS"
 meson install -C /build/gtk --quiet
 
+# ministream: libadwaita main depends on it and Fedora does not package it.
+# Fetch exactly the revision libadwaita pins in subprojects/ministream.wrap
+# (decision 0005) and build it with the options libadwaita's meson.build
+# passes, installed into the prefix so pkg-config finds it.
+wrap=/src/libadwaita/subprojects/ministream.wrap
+ms_url=$(sed -n 's/^url *= *//p' "$wrap")
+ms_rev=$(sed -n 's/^revision *= *//p' "$wrap")
+if [ "$(cat /build/ministream.rev 2>/dev/null)" != "$ms_rev" ]; then
+  rm -rf /build/ministream-src /build/ministream
+  git clone --depth 1 --branch "$ms_rev" "$ms_url" /build/ministream-src
+  echo "$ms_rev" > /build/ministream.rev
+fi
+setup /build/ministream /build/ministream-src "${common[@]}" \
+  -Dintrospection=disabled -Das-compare=disabled -Dtests=false -Ddefault_library=static
+meson compile -C /build/ministream -j "$JOBS"
+meson install -C /build/ministream --quiet
+
 setup /build/libadwaita /src/libadwaita "${common[@]}" \
   -Dintrospection=disabled -Dvapi=false -Dtests=false -Dexamples=true -Ddocumentation=false
 meson compile -C /build/libadwaita -j "$JOBS"
