@@ -61,6 +61,8 @@ M0 is complete.
   - Harnesses (`button/testing`), unit tests incl. CVA; stories Variants, Content, States, Toggle, Linked
     (closes the `adwLinked` story from M0); baselines committed; compared with the widget factory's togglebuttons.
   - Storybook's Vite now resolves `adwaita-clinical/<entry>` imports (`.storybook/main.ts`).
+  - `npm run test:stories` no longer fails on the first run after a new import: the config pre-bundles
+    every package the sources import (`vitest.storybook.config.mts`), so Vite re-bundles up front.
   <!-- Plan (2026-11-14)
   Sources: widgets/_buttons.scss (button, %button, buttoncontent), gtkbutton.c,
   gtktogglebutton.c, adw-button-content.c; APG Button (incl. toggle).
