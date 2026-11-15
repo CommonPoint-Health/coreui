@@ -79,5 +79,15 @@
         <source>Loading</source>
       </segment>
     </unit>
+    <unit id="adw.split-button.more-options">
+      <notes>
+        <note category="location">menu/split-button.ts</note>
+        <note category="terra">terra-dropdown-button Terra.dropdownButton.moreOptions</note>
+      </notes>
+      <segment state="translated">
+        <source>More Options</source>
+        <target>Meer opties</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

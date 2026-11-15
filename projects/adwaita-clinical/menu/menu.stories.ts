@@ -7,8 +7,9 @@ import { AdwIcon } from 'adwaita-clinical/icon';
 import { AdwPopover } from 'adwaita-clinical/popover';
 import { AdwMenuButton } from './menu-button';
 import { AdwMenuItem, AdwMenuSection, AdwPopoverMenu } from './popover-menu';
+import { AdwSplitButton } from './split-button';
 
-const IMPORTS = [AdwMenuButton, AdwPopoverMenu, AdwMenuItem, AdwMenuSection, AdwPopover, AdwButton, AdwIcon];
+const IMPORTS = [AdwSplitButton, AdwMenuButton, AdwPopoverMenu, AdwMenuItem, AdwMenuSection, AdwPopover, AdwButton, AdwIcon];
 
 /** The widget factory's gear menu (widget-factory.ui gear_menu_model). */
 @Component({
@@ -161,6 +162,30 @@ export const Buttons: Story = {
   }),
 };
 
+export const SplitButtons: Story = {
+  render: () => ({
+    template: `
+      <div class="background" style="display: grid; gap: 12px; padding: 24px; justify-items: start">
+        <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
+          <adw-split-button label="Sign" [menu]="m" />
+          <adw-split-button iconName="printer-symbolic" aria-label="Print" [menu]="m" />
+          <adw-split-button label="Sign" flat [menu]="m" />
+          <adw-split-button iconName="printer-symbolic" aria-label="Print" flat [menu]="m" />
+          <adw-split-button label="Sign" variant="suggested" [menu]="m" />
+          <adw-split-button label="Discontinue" variant="destructive" [menu]="m" />
+          <adw-split-button label="Sign" opaque [menu]="m" />
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
+          <adw-split-button label="Disabled" disabled [menu]="m" />
+          <adw-split-button label="Disabled" flat disabled [menu]="m" />
+          <adw-split-button label="Disabled" variant="suggested" disabled [menu]="m" />
+          <div style="inline-size: 120px"><adw-split-button label="Sign and send to the referring physician" canShrink [menu]="m" style="max-inline-size: 100%" /></div>
+        </div>
+        <adw-popover-menu #m aria-label="Sign options"><button adw-menu-item>Sign and close</button></adw-popover-menu>
+      </div>`,
+  }),
+};
+
 export const Interactive: Story = {
   tags: ['no-visual'],
   render: () => ({
@@ -179,6 +204,7 @@ export const Interactive: Story = {
             <a adw-menu-item href="#orders">Open order history</a>
           </adw-menu-section>
         </adw-popover-menu>
+        <adw-split-button label="Sign" [menu]="orders" />
         <button adw-menu-button iconName="info-outline-symbolic" aria-label="Patient details" [popover]="details"></button>
         <adw-popover #details aria-label="Patient details">
           <div style="display: grid; gap: 6px; padding: 6px">

@@ -508,7 +508,17 @@ First group in this pass: Popover → Popover menu + Menu button → Split butto
   - Not ported: `inline-buttons` / `circular-buttons` sections (GMenu display hints), mnemonics.
   - Checked in Storybook: light, dark, high contrast, RTL, keyboard (open, move, submenu in / out, choose,
     Escape back to the button), focus rings.
-- [ ] Split button (`button` entry point)
+- [x] Split button (`menu` entry point; the inventory said `button`, but it needs the menu button and the menu entry
+  point already imports `button`, so it lives in `menu`)
+  - `adw-split-button`, role group: main `button[adw-button]` (`label` / `iconName` / projected content, `clicked`;
+    named by the label or the host's `aria-label`) + separator + `button[adw-menu-button]` (`menu` / `popover`,
+    `direction`), named and tooltipped by `dropdownTooltip` (default "More Options", `adw.split-button.more-options`,
+    seeded from Terra.dropdownButton.moreOptions). `flat`, `variant` (suggested: the box is accent-filled and the
+    halves are transparent opaque buttons; destructive: destructive halves), `opaque`, `disabled`, `canShrink`.
+  - GTK's state propagation (update_state): :active is native on the host; checked = `:has([data-ac-open])`.
+    Linked radii and the opaque divider line use logical sides (RTL line on the other edge). Labels follow their
+    text's direction, so an English label ellipsizes at its end in RTL.
+  - Checked in Storybook: all variants and disabled, light, dark, RTL, can-shrink.
 - [ ] Dropdown (`dropdown` entry point)
 - [ ] Combo row (`list` entry point)
 ### M4 – Layout and navigation

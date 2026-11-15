@@ -3,5 +3,9 @@
   "adw.search-entry.clear": {
     "package": "terra-core-main/packages/terra-search-field",
     "key": "Terra.searchField.clear"
+  },
+  "adw.split-button.more-options": {
+    "package": "terra-core-main/packages/terra-dropdown-button",
+    "key": "Terra.dropdownButton.moreOptions"
   }
 }
