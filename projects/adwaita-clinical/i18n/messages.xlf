@@ -11,6 +11,486 @@
         <source>Avatar of <ph id="0" equiv="name"/></source>
       </segment>
     </unit>
+    <unit id="adw.color-chooser.add">
+      <notes>
+        <note category="location">color-chooser/color-chooser.ts</note>
+      </notes>
+      <segment>
+        <source>Add Color</source>
+      </segment>
+    </unit>
+    <unit id="adw.color-chooser.color">
+      <notes>
+        <note category="location">color-chooser/color-chooser.ts</note>
+      </notes>
+      <segment>
+        <source>Color: <ph id="0" equiv="name"/></source>
+      </segment>
+    </unit>
+    <unit id="adw.color-chooser.custom">
+      <notes>
+        <note category="location">color-chooser/color-chooser.ts</note>
+      </notes>
+      <segment>
+        <source>Custom</source>
+      </segment>
+    </unit>
+    <unit id="adw.color-chooser.custom-color">
+      <notes>
+        <note category="location">color-chooser/color-chooser.ts</note>
+      </notes>
+      <segment>
+        <source>Custom color <ph id="0" equiv="n"/>: <ph id="1" equiv="color"/></source>
+      </segment>
+    </unit>
+    <unit id="adw.color-chooser.palette">
+      <notes>
+        <note category="location">color-chooser/color-chooser.ts</note>
+      </notes>
+      <segment>
+        <source>Colors</source>
+      </segment>
+    </unit>
+    <unit id="adw.color-dialog.cancel">
+      <notes>
+        <note category="location">color-chooser/color-button.ts</note>
+      </notes>
+      <segment>
+        <source>Cancel</source>
+      </segment>
+    </unit>
+    <unit id="adw.color-dialog.select">
+      <notes>
+        <note category="location">color-chooser/color-button.ts</note>
+      </notes>
+      <segment>
+        <source>Select</source>
+      </segment>
+    </unit>
+    <unit id="adw.color-dialog.title">
+      <notes>
+        <note category="location">color-chooser/color-button.ts</note>
+      </notes>
+      <segment>
+        <source>Pick a Color</source>
+      </segment>
+    </unit>
+    <unit id="adw.color-editor.alpha">
+      <notes>
+        <note category="location">color-chooser/color-chooser.ts</note>
+      </notes>
+      <segment>
+        <source>Alpha</source>
+      </segment>
+    </unit>
+    <unit id="adw.color-editor.entry">
+      <notes>
+        <note category="location">color-chooser/color-chooser.ts</note>
+      </notes>
+      <segment>
+        <source>Color Name</source>
+      </segment>
+    </unit>
+    <unit id="adw.color-editor.hue">
+      <notes>
+        <note category="location">color-chooser/color-chooser.ts</note>
+      </notes>
+      <segment>
+        <source>Hue</source>
+      </segment>
+    </unit>
+    <unit id="adw.color-editor.plane">
+      <notes>
+        <note category="location">color-chooser/color-chooser.ts</note>
+      </notes>
+      <segment>
+        <source>Saturation and value</source>
+      </segment>
+    </unit>
+    <unit id="adw.color-editor.plane-value">
+      <notes>
+        <note category="location">color-chooser/color-chooser.ts</note>
+      </notes>
+      <segment>
+        <source>Saturation <ph id="0" equiv="s"/>%, value <ph id="1" equiv="v"/>%</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.black">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment>
+        <source>Black</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.blue">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment>
+        <source>Blue</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.brown">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment>
+        <source>Brown</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.dark-blue">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment>
+        <source>Dark Blue</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.dark-brown">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment>
+        <source>Dark Brown</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.dark-gray-1">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment>
+        <source>Dark Gray 1</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.dark-gray-2">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment>
+        <source>Dark Gray 2</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.dark-gray-3">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment>
+        <source>Dark Gray 3</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.dark-gray-4">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment>
+        <source>Dark Gray 4</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.dark-green">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment>
+        <source>Dark Green</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.dark-orange">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment>
+        <source>Dark Orange</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.dark-purple">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment>
+        <source>Dark Purple</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.dark-red">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment>
+        <source>Dark Red</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.dark-yellow">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment>
+        <source>Dark Yellow</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.green">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment>
+        <source>Green</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.light-blue">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment>
+        <source>Light Blue</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.light-brown">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment>
+        <source>Light Brown</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.light-gray-1">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment>
+        <source>Light Gray 1</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.light-gray-2">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment>
+        <source>Light Gray 2</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.light-gray-3">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment>
+        <source>Light Gray 3</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.light-gray-4">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment>
+        <source>Light Gray 4</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.light-green">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment>
+        <source>Light Green</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.light-orange">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment>
+        <source>Light Orange</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.light-purple">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment>
+        <source>Light Purple</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.light-red">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment>
+        <source>Light Red</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.light-yellow">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment>
+        <source>Light Yellow</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.orange">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment>
+        <source>Orange</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.purple">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment>
+        <source>Purple</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.red">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment>
+        <source>Red</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.rgb">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment>
+        <source>Red <ph id="0" equiv="red"/>%, Green <ph id="1" equiv="green"/>%, Blue <ph id="2" equiv="blue"/>%</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.rgba">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment>
+        <source>Red <ph id="0" equiv="red"/>%, Green <ph id="1" equiv="green"/>%, Blue <ph id="2" equiv="blue"/>%, Alpha <ph id="3" equiv="alpha"/>%</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.very-dark-blue">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment>
+        <source>Very Dark Blue</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.very-dark-brown">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment>
+        <source>Very Dark Brown</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.very-dark-green">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment>
+        <source>Very Dark Green</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.very-dark-orange">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment>
+        <source>Very Dark Orange</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.very-dark-purple">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment>
+        <source>Very Dark Purple</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.very-dark-red">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment>
+        <source>Very Dark Red</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.very-dark-yellow">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment>
+        <source>Very Dark Yellow</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.very-light-blue">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment>
+        <source>Very Light Blue</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.very-light-brown">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment>
+        <source>Very Light Brown</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.very-light-green">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment>
+        <source>Very Light Green</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.very-light-orange">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment>
+        <source>Very Light Orange</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.very-light-purple">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment>
+        <source>Very Light Purple</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.very-light-red">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment>
+        <source>Very Light Red</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.very-light-yellow">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment>
+        <source>Very Light Yellow</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.white">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment>
+        <source>White</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.yellow">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment>
+        <source>Yellow</source>
+      </segment>
+    </unit>
     <unit id="adw.dropdown.none">
       <notes>
         <note category="location">dropdown/dropdown.ts</note>

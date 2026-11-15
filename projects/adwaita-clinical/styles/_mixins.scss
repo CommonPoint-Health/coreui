@@ -61,6 +61,9 @@ $sheet-outline-color-hc: rgb(0 0 0 / 80%) !default;
 $toast-shadow:
   0 1px 3px 1px rgb(0 0 6 / 7%),
   0 2px 6px 2px rgb(0 0 6 / 3%) !default;
+// adw: widgets/_color-chooser.scss  colorswatch.dark / .light > overlay (L62–72): the check mark's colour.
+$swatch-dark-mark-color: white !default;
+$swatch-light-mark-color: rgb(0 0 6 / 75%) !default;
 // adw: widgets/_toolbars.scss  banner --banner-color (L252)
 $banner-color: #7d7d83 !default;
 

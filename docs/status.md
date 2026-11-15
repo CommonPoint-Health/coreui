@@ -657,7 +657,20 @@ Second pass (rest of M3): Dialog → Alert dialog → Toast → Shortcuts dialog
   <!-- Plan: _menus.scss menubar, gtkpopovermenubar.c; APG Menubar. adw-menu-bar with `button[adw-menu-bar-item]
   [menu]`, role menubar, roving focus, Left / Right between items (mirrored in RTL), Down / Enter / Space open,
   hover switches while one is open, submenus NESTED (cascading popovers to the side, no back item). -->
-- [ ] Color chooser, color button (`color-chooser` entry point)
+- [x] Color chooser, color button (`color-chooser` entry point)
+  - `adw-color-chooser [(value)]` (hex; `#rrggbbaa` when translucent): GTK's default palette (9 hue columns × 5 shades,
+    add_default_palette, with its 45 colour names as "Color: …", `adw.color.*`) as a radio group with 2-D arrows (APG:
+    arrows choose; mirrored in RTL), the check mark on the chosen swatch (white, or dark on light swatches with an
+    outline, gtkcolorswatch.c), "Custom" + "+" (Add Color) and up to 9 custom colours (`[(customColors)]`, GTK keeps
+    them in GSettings) named "Custom color n: Red …%, Green …%, Blue …%".
+  - "+" adds the current colour as a custom one and opens the editor (GtkColorEditor): saturation / value plane (role
+    slider with a value text; pointer drag, arrows 1 %, Shift 10 %), hue and alpha sliders (native ranges over gradient
+    troughs, mirrored in RTL), sample + hex entry ("Color Name"); the edited custom swatch follows. Escape leaves the editor.
+  - `button[adw-color-button]` (button.color): the swatch (role img, named by the colour; the button's own label
+    is described by it) sized like the text "Black"; opens "Pick a Color" in an AdwDialog with Cancel
+    (back to the palette from the editor, gtkcolorchooserdialog.c) and Select (default). CVA on both.
+  - Swatch colours are data (gtkcolorchooserwidget.c), not styles; the mark colours are Sass values in `_mixins.scss`.
+  - Not ported: the checkerboard behind translucent swatches, the swatch context menu ("Customize"), drag and drop.
   <!-- Plan: _color-chooser.scss, _buttons.scss button.color, gtkcolorchooserwidget.c (default palette), gtkcolorswatch.c,
   gtkcolorplane.c, gtkcolordialogbutton.c. adw-color-chooser: GTK's palette swatches (radiogroup, arrows), custom
   colours, "+" opens the editor: plane (saturation / value, 2-D slider with keys), hue scale, alpha scale (optional),
