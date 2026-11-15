@@ -44,11 +44,24 @@ for (const story of loadStories()) {
             !el.closest('.adw-icon') &&
             getComputedStyle(el).visibility !== 'hidden',
         );
-        const rects = leaves.map((el) => el.getBoundingClientRect());
+        // Per line fragment: an inline element that wraps has a bounding box as
+        // wide as its paragraph, which would "overlap" its neighbours. Inline
+        // fragments are measured at the line height: a font's content area
+        // (OpenDyslexic's is tall) may exceed it without any glyph overlapping.
+        const rects = leaves.map((el) => {
+          const cs = getComputedStyle(el);
+          const lh = parseFloat(cs.lineHeight);
+          return [...el.getClientRects()].map((r) => {
+            if (cs.display !== 'inline' || !(lh < r.height)) return r;
+            const mid = (r.top + r.bottom) / 2;
+            return new DOMRect(r.left, mid - lh / 2, r.width, lh);
+          });
+        });
+        const hit = (a: DOMRect, b: DOMRect) =>
+          a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
         for (let i = 0; i < rects.length; i++) {
           for (let j = i + 1; j < rects.length; j++) {
-            const a = rects[i]!, b = rects[j]!;
-            const overlap = a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+            const overlap = rects[i]!.some((a) => rects[j]!.some((b) => hit(a, b)));
             const nested = leaves[i]!.contains(leaves[j]!) || leaves[j]!.contains(leaves[i]!);
             if (overlap && !nested) out.push(`overlap ${describe(leaves[i]!)} / ${describe(leaves[j]!)}`);
           }

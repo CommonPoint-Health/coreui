@@ -1,0 +1,88 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Derived from libadwaita src/stylesheet/widgets/_links.scss and _buttons.scss (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
+
+@use '../styles/mixins' as *;
+@use '../styles/tokens/colors.generated' as c;
+@use '../styles/tokens/shape.generated' as s;
+
+$visited: ':is(:visited, .visited)';
+$disabled: ':is(:disabled, [aria-disabled="true"])';
+$enabled: ':where(:not(:disabled, [aria-disabled="true"]))';
+
+@layer adw.components {
+  // adw: _links.scss  link, button.link (L1–32)
+  .adw-link {
+    color: c.$link_color;
+    text-decoration: underline;
+    font-weight: inherit;
+    cursor: pointer;
+
+    // adw: link focus-ring (L34–36)
+    @include focus-ring;
+
+    &#{$visited} {
+      color: c.$link_visited_color;
+    }
+
+    @media (hover: hover) {
+      &#{$enabled}:hover {
+        color: hsl(from #{c.$link_color} h calc(s * 1.1) calc(l * 1.1));
+      }
+    }
+
+    &#{$enabled}:active {
+      color: c.$link_color;
+    }
+
+    &#{$disabled} {
+      color: color-mix(in srgb, c.$link_color var(--disabled-opacity), transparent);
+      cursor: default;
+    }
+
+    // adw: .osd link (L21–31)
+    .osd & {
+      color: c.$osd_link_color;
+
+      &#{$visited} {
+        color: c.$osd_link_visited_color;
+      }
+
+      &#{$enabled}:active {
+        color: c.$osd_link_color;
+      }
+    }
+
+    // GtkLinkButton is a button (adw: _buttons.scss %button_basic L19–26,
+    // .text-button L72–75) with transparent fills (_links.scss button.link L38–49).
+    &.standalone {
+      appearance: none;
+      box-sizing: border-box;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      vertical-align: middle;
+      margin: 0;
+      border: none;
+      background-color: transparent;
+      font: inherit;
+      min-block-size: var(--ac-control-min-height);
+      padding-block: 5px;
+      padding-inline: calc(var(--ac-control-padding-inline) + 7px);
+      border-radius: s.$button_radius;
+
+      @include focus-ring($transition: s.$button_transition);
+    }
+
+    @include forced-colors {
+      color: LinkText;
+
+      &#{$visited} {
+        color: VisitedText;
+      }
+
+      &#{$disabled} {
+        color: GrayText;
+      }
+    }
+  }
+}

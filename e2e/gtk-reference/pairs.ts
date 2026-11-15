@@ -6,4 +6,6 @@ export const PAIRS: Record<string, string[]> = {
   // Widget factory page 1: togglebutton column (normal, disabled, pressed, pressed + disabled).
   'controls-button--toggle': ['widget-factory-{mode}.png'],
   'controls-button--states': ['widget-factory-{mode}.png'],
+  // Widget factory page 1: "link button" under the togglebuttons.
+  'controls-link--standalone': ['widget-factory-{mode}.png'],
 };

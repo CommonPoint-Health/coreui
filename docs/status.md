@@ -80,6 +80,17 @@ M0 is complete.
   - Deferred: button.card (with AdwCard, M2), button.color (M3), stackswitcher /
     font / tabbutton (not ported or later widgets). Menu and split button wait
     for the popover (see below). -->
+- [x] Link (`link` entry point)
+  - `a[adw-link]` inline (`link` node); `standalone` / `button[adw-link]` = GtkLinkButton's `button.link`
+    box. `visited` input for buttons (GTK tracks it; `<a>` also follows `:visited`). Disabled `<a>`:
+    aria-disabled, tabindex -1, activation blocked.
+  - All modes checked by eye; forced colors: LinkText / VisitedText / GrayText. Compared with the widget
+    factory's link button.
+  - text-spacing check fixed: it compared bounding boxes, so a wrapped inline link "overlapped" its
+    neighbours; it now compares line fragments at the line height.
+- Split button, Dropdown: still in the M1 inventory but both open a popover; done after the M3 popover
+  (ask the maintainer to move them in the inventory).
+
 ### M2 – Lists and containers
 ### M3 – Overlays, feedback and choosers
 ### M4 – Layout and navigation
