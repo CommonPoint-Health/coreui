@@ -213,10 +213,9 @@ M0 is complete.
   - The tooltip re-positions when its box changes size (ResizeObserver): it opened before the web font
     loaded and stayed centred on the fallback font's width, 3px off. The first baselines had that error.
   - All modes checked by eye; compared with the libadwaita demo's "Main Menu" tooltip (new hover scene).
-- Split button, Dropdown: still in the M1 inventory but both open a popover; done after the M3 popover
-  (ask the maintainer to move them in the inventory).
+- Split button, Dropdown: open a popover; moved to M3 (decision 0012).
 
-M1 is complete except Split button and Dropdown, which open a popover and wait for M3.
+M1 is complete. Split button and Dropdown moved to M3 (decision 0012).
 
 ### M2 – Lists and containers
 Scope (decision 0010): Combo row waits for the M3 popover, with Dropdown; Flow box / grid view is built
@@ -286,7 +285,7 @@ Scope (decision 0010): Combo row waits for the M3 popover, with Dropdown; Flow b
   - activatableWidget: a control in the row; row clicks activate it, it gets aria-labelledby /
     aria-describedby from title / subtitle (GTK's relations). Otherwise `activatable` uses the
     list row's activator and emits `activated`. -->
-- Combo row: waits for the M3 popover (decision 0010).
+- Combo row: moved to M3 (decision 0012).
 - [x] Button row, Entry / password entry row, Switch row, Spin row, Expander row (`list` entry point)
   - Row base hooks: always-activatable rows (button row), rows whose own control is the keyboard stop (entry,
     spin: a click elsewhere on the row focuses it), and a widget from the row's own view (switch row). The
@@ -440,7 +439,7 @@ Scope (decision 0010): Combo row waits for the M3 popover, with Dropdown; Flow b
   preferences page, expander and flow box have no GTK scene: the demo's pages that use them sit below where
   Broadway scrolls, and the widget factory's expander is on page 2 (no scene for it yet).
 
-M2 is complete except Combo row, which opens a popover and waits for M3 (decision 0010).
+M2 is complete. Combo row moved to M3 (decisions 0010, 0012).
 
 Deferred from M2 (not ported yet; each needs its own plan before it is built):
 - [ ] Column view: the undershoot (scroll shadow) under a sticky header. The table is not its own scroll
@@ -455,6 +454,27 @@ Deferred from M2 (not ported yet; each needs its own plan before it is built):
   when it lands in M4.
 
 ### M3 – Overlays, feedback and choosers
+Scope (decision 0012): CDK menu and dialog may be used; Split button, Dropdown and Combo row moved here.
+First group in this pass: Popover → Popover menu + Menu button → Split button → Dropdown → Combo row.
+- [ ] Popover (`popover` entry point)
+  <!-- Plan (2026-11-14)
+  Sources: widgets/_popovers.scss, gtkpopover.c (TAIL_HEIGHT 12, TAIL_GAP_WIDTH 24, autohide, has_arrow,
+  default GTK_POS_BOTTOM); APG Dialog (non-modal).
+  - adw-popover holds its content in a template; [adwPopoverTrigger] on a button sets aria-haspopup=dialog,
+    aria-expanded, aria-controls and toggles it. CDK Overlay, flexible connected position, centred below by
+    default; `position` below | above | start | end, flipped / pushed into the viewport (the tooltip's way).
+  - Arrow 24 × 12 pointing at the trigger's centre, kept inside the rounded corners, follows flips
+    (positionChanges); `hasArrow`.
+  - `autohide` (default): outside click and Escape close it, focus moves into it and back to the trigger on
+    close. Without autohide it stays open and focus stays where it is. [(open)], role dialog named by
+    aria-label / aria-labelledby.
+  - contents: 8px padding, $popover_radius, popover colours and shadows, high-contrast border, .osd.
+    Forced colors: real border. No animation (GTK has none).
+  - Shared overlay helpers (positions, arrow placement) exported as ɵ symbols for menu and dropdown. -->
+- [ ] Popover menu, Menu button (`menu` entry point)
+- [ ] Split button (`button` entry point)
+- [ ] Dropdown (`dropdown` entry point)
+- [ ] Combo row (`list` entry point)
 ### M4 – Layout and navigation
 - Clamp: once AdwClamp exists, use it in AdwPreferencesPage and AdwStatusPage (deferred from M2, above).
 
