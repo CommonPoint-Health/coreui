@@ -735,6 +735,23 @@ widgets and are done once those land.
 - Bottom sheet: once AdwBottomSheet exists, reuse it for bottom-sheet dialogs (drag handle, swipe to close; deferred
   from M3, above).
 
+M4a (layout) and M4b (navigation) were built in parallel and merged; the integration between them:
+- [x] Header bars in navigation pages: AdwNavigationPage provides `ADW_HEADER_BAR_CONTEXT`, so a header bar on a page
+  shows the page title and, while the page can go back (pushed page; content of a collapsed navigation split view),
+  AdwBackButton's button: go-previous, `.back`, accessible label "Back" (`adw.navigation.back`, seeded from
+  Terra.actionHeader.back), tooltip the title of the page Back leads to (`backTitle()` on both hosts). Title buttons
+  pass through from the container around the page. Not ported: the back button's history menu (right click).
+- [x] Split view panes: `.sidebar-pane`, the middle pane and `.overlay-pane` set `--ac-toolbar-view-bg` to their
+  colour, so the undershoot of toolbar views in them matches the pane.
+- [x] Toolbar view hosts the tab bar (%tabbar-inline / -shrunk) and the view switcher bar (inline action bar,
+  %viewswitcherbar-shrunk). A view switcher as the header bar's title widget needs only `adwHeaderBarTitle`.
+- [x] Stories use real header bars and toolbar views (navigation, view stack, new "Tab view in a toolbar view");
+  baselines updated, axe and text spacing pass.
+- [ ] Dialog header bars (dialog, shortcuts dialog, colour dialog) and bottom-sheet dialogs reusing AdwBottomSheet:
+  waiting on a maintainer decision about the dialog close button's look (GTK draws it with `windowcontrols`, which
+  the inventory excludes).
+- [ ] GTK reference captures for the new M4 scenes (not run yet; coordinates unverified).
+
 #### M4a – Layout
 Header bar, toolbar view and bars, paned, clamp, bottom sheet. Built alongside M4b (navigation), which owns the
 sidebar, view stack, tab view and navigation entry points; the hooks between the two are listed at the end.
