@@ -627,7 +627,17 @@ Second pass (rest of M3): Dialog → Alert dialog → Toast → Shortcuts dialog
   priority goes first; a toast with the same title replaces. Pause timeout while hovered or focused (libadwaita) and
   when the window loses focus. Announced through LiveAnnouncer (polite; high → assertive). Close button "Dismiss".
   Show / hide transitions as GtkRevealer slide-up + crossfade, motion only. -->
-- [ ] Shortcuts dialog (`shortcuts` entry point)
+- [x] Shortcuts dialog (`shortcuts` entry point)
+  - `adw-shortcut-label [accelerator]`: GTK accelerator syntax as adw-shortcut-label.c rebuild: space-separated
+    alternatives ("/"), `...` ranges ("⋯"), `+` sequences (→, ← in RTL), `&` keys together; modifiers first
+    (display_shortcut order), `<Primary>` = Ctrl or ⌘ on Apple systems; key names localised (`adw.key.*`). Keycaps
+    aria-hidden, the shortcut as visually hidden text ("Ctrl+N"). `disabledText` when empty. Bind the string: a static
+    `<…>` attribute value breaks Angular's runtime template compiler (seen in Storybook).
+  - `AdwShortcutRegistry.register(section)` (returns the unregister function) and `AdwShortcutsDialogService.open()`:
+    an AdwDialog (600 × 640) with title and search entry where the header bar goes (M4), section buttons
+    (`.navigation-box`, toggling one shows it with the untitled sections after it, select_section), preferences groups
+    of `.shortcut-row` action rows (36px, caption subtitle), search over titles and subtitles, "No Results Found" status
+    page. Opening it with Ctrl+? is the app's binding.
   <!-- Plan: _shortcuts-dialog.scss, adw-shortcuts-dialog.c / -section / -item, adw-shortcut-label.c. A
   ShortcutRegistry (provideShortcuts / register({section, title, accelerator, subtitle})) feeds
   AdwShortcutsDialogService.open(): an AdwDialog with a search entry, sections as boxed lists of rows with

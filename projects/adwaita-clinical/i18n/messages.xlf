@@ -43,6 +43,150 @@
         <source>Progress</source>
       </segment>
     </unit>
+    <unit id="adw.key.alt">
+      <notes>
+        <note category="location">shortcuts/shortcut-label.ts</note>
+      </notes>
+      <segment>
+        <source>Alt</source>
+      </segment>
+    </unit>
+    <unit id="adw.key.backslash">
+      <notes>
+        <note category="location">shortcuts/shortcut-label.ts</note>
+      </notes>
+      <segment>
+        <source>Backslash</source>
+      </segment>
+    </unit>
+    <unit id="adw.key.backspace">
+      <notes>
+        <note category="location">shortcuts/shortcut-label.ts</note>
+      </notes>
+      <segment>
+        <source>Backspace</source>
+      </segment>
+    </unit>
+    <unit id="adw.key.ctrl">
+      <notes>
+        <note category="location">shortcuts/shortcut-label.ts</note>
+      </notes>
+      <segment>
+        <source>Ctrl</source>
+      </segment>
+    </unit>
+    <unit id="adw.key.delete">
+      <notes>
+        <note category="location">shortcuts/shortcut-label.ts</note>
+      </notes>
+      <segment>
+        <source>Delete</source>
+      </segment>
+    </unit>
+    <unit id="adw.key.end">
+      <notes>
+        <note category="location">shortcuts/shortcut-label.ts</note>
+      </notes>
+      <segment>
+        <source>End</source>
+      </segment>
+    </unit>
+    <unit id="adw.key.enter">
+      <notes>
+        <note category="location">shortcuts/shortcut-label.ts</note>
+      </notes>
+      <segment>
+        <source>Enter</source>
+      </segment>
+    </unit>
+    <unit id="adw.key.esc">
+      <notes>
+        <note category="location">shortcuts/shortcut-label.ts</note>
+      </notes>
+      <segment>
+        <source>Esc</source>
+      </segment>
+    </unit>
+    <unit id="adw.key.home">
+      <notes>
+        <note category="location">shortcuts/shortcut-label.ts</note>
+      </notes>
+      <segment>
+        <source>Home</source>
+      </segment>
+    </unit>
+    <unit id="adw.key.hyper">
+      <notes>
+        <note category="location">shortcuts/shortcut-label.ts</note>
+      </notes>
+      <segment>
+        <source>Hyper</source>
+      </segment>
+    </unit>
+    <unit id="adw.key.insert">
+      <notes>
+        <note category="location">shortcuts/shortcut-label.ts</note>
+      </notes>
+      <segment>
+        <source>Insert</source>
+      </segment>
+    </unit>
+    <unit id="adw.key.meta">
+      <notes>
+        <note category="location">shortcuts/shortcut-label.ts</note>
+      </notes>
+      <segment>
+        <source>Meta</source>
+      </segment>
+    </unit>
+    <unit id="adw.key.page-down">
+      <notes>
+        <note category="location">shortcuts/shortcut-label.ts</note>
+      </notes>
+      <segment>
+        <source>Page Down</source>
+      </segment>
+    </unit>
+    <unit id="adw.key.page-up">
+      <notes>
+        <note category="location">shortcuts/shortcut-label.ts</note>
+      </notes>
+      <segment>
+        <source>Page Up</source>
+      </segment>
+    </unit>
+    <unit id="adw.key.shift">
+      <notes>
+        <note category="location">shortcuts/shortcut-label.ts</note>
+      </notes>
+      <segment>
+        <source>Shift</source>
+      </segment>
+    </unit>
+    <unit id="adw.key.space">
+      <notes>
+        <note category="location">shortcuts/shortcut-label.ts</note>
+      </notes>
+      <segment>
+        <source>Space</source>
+      </segment>
+    </unit>
+    <unit id="adw.key.super">
+      <notes>
+        <note category="location">shortcuts/shortcut-label.ts</note>
+      </notes>
+      <segment>
+        <source>Super</source>
+      </segment>
+    </unit>
+    <unit id="adw.key.tab">
+      <notes>
+        <note category="location">shortcuts/shortcut-label.ts</note>
+      </notes>
+      <segment>
+        <source>Tab</source>
+      </segment>
+    </unit>
     <unit id="adw.password-entry.caps-lock">
       <notes>
         <note category="location">entry/password-entry.ts</note>
@@ -67,6 +211,46 @@
       </notes>
       <segment>
         <source>Clear</source>
+      </segment>
+    </unit>
+    <unit id="adw.shortcut-label.disabled">
+      <notes>
+        <note category="location">shortcuts/shortcut-label.ts</note>
+      </notes>
+      <segment>
+        <source>Disabled</source>
+      </segment>
+    </unit>
+    <unit id="adw.shortcuts-dialog.empty-description">
+      <notes>
+        <note category="location">shortcuts/shortcuts-dialog.ts</note>
+      </notes>
+      <segment>
+        <source>Try a different search</source>
+      </segment>
+    </unit>
+    <unit id="adw.shortcuts-dialog.empty-title">
+      <notes>
+        <note category="location">shortcuts/shortcuts-dialog.ts</note>
+      </notes>
+      <segment>
+        <source>No Results Found</source>
+      </segment>
+    </unit>
+    <unit id="adw.shortcuts-dialog.search">
+      <notes>
+        <note category="location">shortcuts/shortcuts-dialog.ts</note>
+      </notes>
+      <segment>
+        <source>Search shortcuts</source>
+      </segment>
+    </unit>
+    <unit id="adw.shortcuts-dialog.title">
+      <notes>
+        <note category="location">shortcuts/shortcuts-dialog.ts</note>
+      </notes>
+      <segment>
+        <source>Keyboard Shortcuts</source>
       </segment>
     </unit>
     <unit id="adw.spin-button.decrease">
