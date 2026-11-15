@@ -1,0 +1,11 @@
+# Decisions
+
+One file per decision (CLAUDE.md §11). Ask the maintainer before revisiting one.
+
+| # | Decision | Status |
+|---|---|---|
+| [0001](0001-angular-version.md) | Angular 22.2 and workspace tooling (Storybook 10, Vitest 5, Playwright) | accepted |
+| [0002](0002-aa-contrast-adjustments.md) | AA fixes: semantic fills follow the accent AA policy; `--dim-opacity` computed per scheme | accepted (maintainer) |
+| [0003](0003-web-fonts.md) | Web fonts as null-transform WOFF2 with byte-identical tables (OFL RFN) | accepted |
+| [0004](0004-icon-font.md) | Icon font: GTK rendering rules, layered glyphs, stable PUA codepoints | accepted |
+| [0005](0005-ministream-fetch.md) | GTK reference build fetches ministream at the revision libadwaita pins | accepted (maintainer) |

@@ -26,3 +26,24 @@
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# Upstream reference sources (CLAUDE.md §1): read-only, never committed
+/reference/
+
+# macOS
+.DS_Store
+
+# Workspace extras
+/bazel-out
+.sass-cache/
+/storybook-static/
+/e2e/playwright-report/
+/e2e/test-results/
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+.idea/
+
+*storybook.log

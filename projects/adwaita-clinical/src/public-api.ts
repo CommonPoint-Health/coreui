@@ -1,0 +1,20 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+//
+// Root entry point `adwaita-clinical`: app-wide services (theme, accent,
+// density, font, breakpoint), their injection tokens and provide…() helper.
+// Components live in secondary entry points (`adwaita-clinical/button` …).
+
+export { provideAdwaitaClinical, type AdwaitaClinicalConfig } from './lib/config';
+export { ThemeService, type ColorScheme, type Contrast } from './lib/theme';
+export { AccentService, ACCENT_CONFIG, GNOME_ACCENTS, type AccentConfig, type GnomeAccent } from './lib/accent';
+export { type AccentAaPolicy } from './lib/color';
+export { DensityService, type Density } from './lib/density';
+export { FontService, type DocumentFont } from './lib/font';
+export {
+  DENSITY_STORAGE,
+  FONT_STORAGE,
+  LocalPreferenceStorage,
+  type PreferenceStorage,
+} from './lib/preference-storage';
+export { BreakpointService, AdwBreakpoint } from './lib/breakpoint';
+export { BreakpointConditionError } from './lib/breakpoint-condition';

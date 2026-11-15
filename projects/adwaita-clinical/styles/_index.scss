@@ -7,21 +7,32 @@
 //   @use 'adwaita-clinical/styles' as adw with ($accent: 'teal');
 //   @include adw.core;
 //
+// App component styles can then use the mixins and design values:
+//
+//   .my-panel { @include adw.dark { … } @include adw.focus-ring; }
+//
 // Component styles inside the library @use the individual partials
-// (tokens/colors, shape, density) for Sass variables and mixins; they never
-// emit :root blocks themselves.
+// (mixins, tokens/colors, shape, density) for Sass variables and mixins;
+// they never emit :root blocks themselves.
 
 @forward 'accent';
 @forward 'typography';
 @forward 'density';
+@forward 'mixins';
 @forward 'tokens/palette.generated';
 @forward 'tokens/shape.generated';
-@forward 'tokens/colors.generated';
+// The generated scheme mixins are internal to `core`; `mixins` provides the
+// public dark / high-contrast mixins.
+@forward 'tokens/colors.generated' hide light-scheme, dark-scheme, high-contrast, color-tokens;
 
 @use 'accent';
 @use 'typography';
 @use 'density';
 @use 'forced-colors';
+@use 'contrast';
+@use 'utilities';
+@use 'linked';
+@use 'icons';
 @use 'tokens/palette.generated' as palette;
 @use 'tokens/colors.generated' as colors;
 
@@ -34,8 +45,24 @@
     @include palette.palette-tokens;
     @include accent.accent-tokens;
     @include colors.color-tokens;
+    @include contrast.contrast-tokens;
     @include typography.typography-tokens;
+    @include icons.icon-font-face;
     @include density.density-tokens;
     @include forced-colors.forced-colors-tokens;
+  }
+
+  @layer adw.base {
+    @include utilities.base;
+  }
+
+  // Global rules for directives that have no template of their own.
+  @layer adw.components {
+    @include linked.linked;
+  }
+
+  @layer adw.utilities {
+    @include utilities.utilities;
+    @include icons.icon-utilities;
   }
 }

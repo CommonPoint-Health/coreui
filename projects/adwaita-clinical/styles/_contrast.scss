@@ -1,0 +1,232 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+//
+// WCAG 2.2 AA adjustments to libadwaita's own colours (decision 0002).
+//
+// libadwaita's accent is handled in _accent.scss. Two more places fall below
+// 4.5:1 with the stock values, and are corrected here at build time from the
+// generated $scheme-values (never by hand-editing the generated files):
+//
+// 1. Semantic fills with white text (success is 2.3:1 light / 3.3:1 dark).
+//    The same $accent-aa-policy applies: 'darken-fill' lowers the fill's OKLab
+//    lightness until white text reaches 4.5:1; 'dark-text' switches the text
+//    to dark where that is better; 'none' keeps libadwaita's colours.
+// 2. .dimmed text (--dim-opacity 55 %) on light surfaces (3.2:1). The lowest
+//    opacity that reaches 4.5:1 on every surface is computed per scheme.
+//
+// Every *-fg-color / *-bg-color pair is then checked; failures are reported
+// with @warn (@error with $accent-contrast-strict).
+
+@use 'sass:color';
+@use 'sass:list';
+@use 'sass:map';
+@use 'sass:math';
+@use 'sass:meta';
+@use 'sass:string';
+@use 'accent';
+@use 'tokens/colors.generated' as generated;
+
+$_aa: 4.5;
+
+// Fills whose text colour is libadwaita's white and which get the AA policy.
+$semantic-fills: ('destructive', 'success', 'error') !default;
+
+// Surfaces .dimmed text appears on, with the foreground used there.
+$dimmed-surfaces: ('window', 'view', 'card', 'dialog', 'popover', 'sidebar', 'secondary-sidebar',
+  'headerbar', 'overview') !default;
+
+// ---------------------------------------------------------------- helpers
+
+@function _over($fg, $bg) {
+  $fg: color.to-space($fg, srgb);
+  $bg: color.to-space($bg, srgb);
+  $a: color.channel($fg, 'alpha');
+  @if $a >= 1 {
+    @return $fg;
+  }
+  @return color.mix(color.change($fg, $alpha: 1), $bg, $a * 100%, $method: srgb);
+}
+
+@function _get($scheme, $name) {
+  @return map.get(map.get(generated.$scheme-values, $scheme), $name);
+}
+
+@function _is-color($v) {
+  @return meta.type-of($v) == 'color';
+}
+
+// A surface colour made opaque: translucent surfaces (dark cards) sit on the window.
+@function _surface($scheme, $name) {
+  $bg: _get($scheme, '#{$name}-bg-color');
+  $window: _get($scheme, 'window-bg-color');
+  @if not _is-color($bg) or not _is-color($window) {
+    @return null;
+  }
+  @return _over($bg, $window);
+}
+
+@function _with-opacity($c, $o) {
+  @return color.change($c, $alpha: color.channel($c, 'alpha') * math.div($o, 100%));
+}
+
+@function _round($n) {
+  @return math.div(math.round($n * 100), 100);
+}
+
+// ---------------------------------------------------------------- semantic fills
+
+// Returns (bg, fg) for a semantic fill after the AA policy.
+@function semantic-fill($scheme, $name) {
+  $bg: _get($scheme, '#{$name}-bg-color');
+  $fg: _get($scheme, '#{$name}-fg-color');
+  @if not _is-color($bg) or not _is-color($fg) {
+    @return null;
+  }
+  @if accent.contrast($fg, $bg) >= $_aa or accent.$accent-aa-policy == 'none' {
+    @return ($bg, $fg);
+  }
+  @if accent.$accent-aa-policy == 'dark-text' {
+    $dark: rgb(0 0 0 / 80%);
+    @if accent.contrast($dark, $bg) > accent.contrast($fg, $bg) {
+      @return ($bg, $dark);
+    }
+    @return ($bg, $fg);
+  }
+  // darken-fill (white text only; aa-fill targets white).
+  @if color.same($fg, white) {
+    @return (accent.aa-fill($bg), $fg);
+  }
+  @return ($bg, $fg);
+}
+
+// ---------------------------------------------------------------- dim opacity
+
+// The lowest --dim-opacity (in 1 % steps, never below libadwaita's) at which
+// dimmed text reaches 4.5:1 on every surface of the scheme.
+@function dim-opacity($scheme) {
+  $stock: _get($scheme, 'dim-opacity');
+  @if meta.type-of($stock) != 'number' {
+    @return null;
+  }
+  $o: $stock;
+  @while $o < 100% {
+    $ok: true;
+    @each $s in $dimmed-surfaces {
+      $bg: _surface($scheme, $s);
+      $fg: _get($scheme, '#{$s}-fg-color');
+      @if $bg and _is-color($fg) and accent.contrast(_with-opacity($fg, $o), $bg) < $_aa + 0.05 {
+        $ok: false;
+      }
+    }
+    @if $ok {
+      @return $o;
+    }
+    $o: $o + 1%;
+  }
+  @return 100%;
+}
+
+// ---------------------------------------------------------------- output
+
+@mixin _overrides($scheme) {
+  @each $name in $semantic-fills {
+    $pair: semantic-fill($scheme, $name);
+    @if $pair {
+      $bg: list.nth($pair, 1);
+      $fg: list.nth($pair, 2);
+      @if not color.same($bg, _get($scheme, '#{$name}-bg-color')) {
+        --#{$name}-bg-color: #{$bg};
+      }
+      @if not color.same($fg, _get($scheme, '#{$name}-fg-color')) {
+        --#{$name}-fg-color: #{$fg};
+      }
+    }
+  }
+  // Each scheme states its own value once either changes, so a light
+  // adjustment never leaks into dark through inheritance from :root.
+  @if _dim-changed() {
+    --dim-opacity: #{dim-opacity($scheme)};
+  }
+}
+
+@function _dim-changed() {
+  @each $scheme in ('light', 'dark') {
+    @if dim-opacity($scheme) != _get($scheme, 'dim-opacity') {
+      @return true;
+    }
+  }
+  @return false;
+}
+
+// Report every fg/bg pair that is still below AA after the adjustments.
+@mixin contrast-check {
+  @each $scheme in ('light', 'dark', 'light-hc', 'dark-hc') {
+    $values: map.get(generated.$scheme-values, $scheme);
+    @each $key, $bg in $values {
+      $name: null;
+      @if meta.type-of($key) == 'string' and string.slice($key, -9) == '-bg-color' {
+        $name: string.slice($key, 1, -10);
+      }
+      // The accent fill is checked by _accent.scss.
+      @if $name and $name != 'accent' and _is-color($bg) {
+        $fg: map.get($values, '#{$name}-fg-color');
+        $pair: semantic-fill($scheme, $name);
+        @if list.index($semantic-fills, $name) and $pair {
+          $bg: list.nth($pair, 1);
+          $fg: list.nth($pair, 2);
+        }
+        $surface: _surface($scheme, $name);
+        @if _is-color($fg) and $surface {
+          @if list.index($semantic-fills, $name) {
+            $surface: $bg;
+          }
+          $c: accent.contrast($fg, $surface);
+          @if $c < $_aa {
+            $msg: '#{$scheme}: --#{$name}-fg-color on --#{$name}-bg-color is #{_round($c)}:1, below WCAG AA 4.5:1';
+            @if accent.$accent-contrast-strict {
+              @error $msg;
+            } @else {
+              @warn $msg;
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+// Same selector shape as tokens/_colors.generated.scss color-tokens; emitted
+// after it in the adw.tokens layer, so these overrides win.
+@mixin contrast-tokens {
+  @include contrast-check;
+
+  :root {
+    @include _overrides('light');
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-ac-color-scheme='light']) {
+      @include _overrides('dark');
+    }
+  }
+
+  :root[data-ac-color-scheme='dark'] {
+    @include _overrides('dark');
+  }
+
+  // The scheme blocks above have the same specificity as the generated
+  // high-contrast blocks but come later, so restate the high-contrast
+  // --dim-opacity after them.
+  @if _dim-changed() {
+    $hc-dim: math.max(dim-opacity('light-hc'), dim-opacity('dark-hc'));
+
+    @media (prefers-contrast: more) {
+      :root:not([data-ac-contrast='normal']) {
+        --dim-opacity: #{$hc-dim};
+      }
+    }
+
+    :root[data-ac-contrast='more'] {
+      --dim-opacity: #{$hc-dim};
+    }
+  }
+}

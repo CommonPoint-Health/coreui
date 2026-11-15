@@ -1,0 +1,11 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+//
+// Global stylesheet for the library's own Storybook. Builds with
+// $accent-contrast-strict so any preset below WCAG AA fails the build
+// (CLAUDE.md §6.5).
+@use '../projects/adwaita-clinical/styles' as adw with (
+  $accent-contrast-strict: true,
+  $font-path: '/assets/adwaita-clinical/fonts'
+);
+
+@include adw.core;
