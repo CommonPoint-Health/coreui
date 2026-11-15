@@ -182,6 +182,16 @@ $card-shadow-hc:
     }
   }
 
+  // adw: widgets/_misc.scss  .frame (L4–7). The labelled, rounded frame is
+  // AdwFrame in the `card` entry point.
+  .frame {
+    border: 1px solid c.$border_color;
+
+    @include forced-colors {
+      border-color: CanvasText;
+    }
+  }
+
   .visually-hidden {
     @include visually-hidden;
   }

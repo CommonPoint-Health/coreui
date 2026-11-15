@@ -1,0 +1,51 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Derived from libadwaita src/stylesheet/widgets/_misc.scss (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
+//
+// AdwSeparator (`.adw-separator`) on <hr>: GTK's `separator` node.
+
+@use '../styles/mixins' as *;
+@use '../styles/tokens/colors.generated' as c;
+
+@layer adw.components {
+  // adw: widgets/_misc.scss  separator (L21–36)
+  .adw-separator {
+    // <hr> reset.
+    box-sizing: border-box;
+    margin: 0;
+    border: none;
+    flex: none;
+
+    background: c.$border_color;
+    min-inline-size: 1px;
+    min-block-size: 1px;
+
+    &.horizontal {
+      block-size: 1px;
+      align-self: stretch;
+    }
+
+    &.vertical {
+      inline-size: 1px;
+      block-size: auto;
+      align-self: stretch;
+    }
+
+    &.spacer {
+      background: none;
+
+      &.horizontal {
+        min-inline-size: 12px;
+      }
+
+      &.vertical {
+        min-block-size: 12px;
+      }
+    }
+
+    @include forced-colors {
+      &:not(.spacer) {
+        background: CanvasText;
+      }
+    }
+  }
+}

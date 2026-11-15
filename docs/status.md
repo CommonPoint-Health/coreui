@@ -219,6 +219,52 @@ M0 is complete.
 M1 is complete except Split button and Dropdown, which open a popover and wait for M3.
 
 ### M2 – Lists and containers
+Scope (decision 0010): Combo row waits for the M3 popover, with Dropdown; Flow box / grid view is built
+(flexbox). First group in this pass: Card / frame / separator, Boxed list, Action row.
+- [x] Card / frame / separator (`card` entry point)
+  - `button[adw-card]` / `a[adw-card]`: GTK's `button.card` (hover / active overlays from `$view_hover_color` /
+    `$view_active_color`, focus ring −1px, disabled at `--disabled-opacity`; disabled links blocked as AdwButton).
+    The static `.card` stays the global utility; `.frame` added as a utility (border only).
+  - `adw-frame`: GtkFrame's label inside the top edge (`label`, `labelAlign`), role group named by the label,
+    content clipped to the radius. `hr[adw-separator]`: native separator, `orientation` (aria-orientation when
+    vertical), `spacer` (role none).
+  - Forced colors: card and frame borders, Highlight on hover, GrayText when disabled.
+  - All modes checked by eye on the baselines. No GTK scene of its own: the widget factory has no card; the
+    card look matches the boxed lists on the demo's Boxed Lists page.
+  <!-- Plan (2026-11-14)
+  Sources: widgets/_misc.scss (.card L201–242, frame/.frame L4–19, separator L21–36),
+  widgets/_buttons.scss button.card (L328–350, deferred from M1), gtkframe.c (role group),
+  gtkseparator.c (role separator).
+  - Static `.card` stays the global utility (styles/_utilities.scss). AdwCard = button[adw-card] /
+    a[adw-card]: `.card.activatable` hover/active overlays, button.card reset, osd input.
+    Disabled <a> as AdwButton (aria-disabled, tabindex -1, click blocked).
+  - AdwFrame `adw-frame`: border + card radius, optional `label` → role group + aria-labelledby.
+    `.frame` (border only) becomes a utility class.
+  - AdwSeparator `hr[adw-separator]`: native separator; orientation (aria-orientation), spacer
+    (role none, 12px). -->
+- [ ] Boxed list, list box (`list` entry point)
+  <!-- Plan (2026-11-14)
+  Sources: widgets/_lists.scss (list, row L5–101, .rich-list L103–120, %boxed_list_row L363–385,
+  list.boxed-list L540–575, list.boxed-list-separate L576–), gtklistbox.c (roles list / list item,
+  move_cursor bindings L740–760, selection modes); APG Listbox.
+  - AdwListBox `adw-list-box` (plain list, separators, rich-list) and AdwBoxedList `adw-boxed-list`
+    (separate) share one base. selectionMode none → role list / listitem; Up/Down/Home/End move
+    between row activators only when one has focus. single/browse/multiple → APG listbox / option,
+    roving tabindex, [(selected)] + CVA, aria-invalid.
+  - Activatable rows: a stretched activator button over the row, under prefix/suffix controls
+    (keeps listitem semantics, no nested interactive content); focus ring on the row via :has().
+  - AdwListBoxRow `adw-list-box-row` for arbitrary content. -->
+- [ ] Action row (`list` entry point)
+  <!-- Plan (2026-11-14)
+  Sources: adw-action-row.ui / .c, adw-preferences-row.c, widgets/_lists.scss row (L123–190),
+  row.property (L446–476).
+  - adw-action-row: title, subtitle, iconName, titleLines / subtitleLines, property, monospace;
+    slots [adwRowPrefix] / [adwRowSuffix] / [adwRowBody] (.has-body). Flexbox + gap for GTK's
+    border-spacing; logical margins.
+  - activatableWidget: a control in the row; row clicks activate it, it gets aria-labelledby /
+    aria-describedby from title / subtitle (GTK's relations). Otherwise `activatable` uses the
+    list row's activator and emits `activated`. -->
+- Combo row: waits for the M3 popover (decision 0010).
 ### M3 – Overlays, feedback and choosers
 ### M4 – Layout and navigation
 
