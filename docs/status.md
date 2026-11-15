@@ -210,6 +210,8 @@ M0 is complete.
     (skipped when it equals the aria-label); the box is aria-hidden. No touch tooltips; disabled native
     controls get no pointer events (documented: wrap them).
   - `adw.core` now emits CDK's overlay structural styles (base layer).
+  - The tooltip re-positions when its box changes size (ResizeObserver): it opened before the web font
+    loaded and stayed centred on the fallback font's width, 3px off. The first baselines had that error.
   - All modes checked by eye; compared with the libadwaita demo's "Main Menu" tooltip (new hover scene).
 - Split button, Dropdown: still in the M1 inventory but both open a popover; done after the M3 popover
   (ask the maintainer to move them in the inventory).

@@ -131,6 +131,7 @@ export class AdwTooltip {
   private showTimer: ReturnType<typeof setTimeout> | undefined;
   private hideTimer: ReturnType<typeof setTimeout> | undefined;
   private described: string | null = null;
+  private resize: ResizeObserver | undefined;
 
   /** Whether the tooltip is on screen. */
   readonly visible = signal(false);
@@ -170,6 +171,8 @@ export class AdwTooltip {
   hide(): void {
     this.clearTimers();
     if (!this.visible()) return;
+    this.resize?.disconnect();
+    this.resize = undefined;
     this.overlayRef?.detach();
     this.panel = null;
     this.visible.set(false);
@@ -221,6 +224,13 @@ export class AdwTooltip {
     this.panel.left = () => this.scheduleHide(LEAVE_GRACE);
     ref.changeDetectorRef.detectChanges();
     this.overlayRef.updatePosition();
+    // Centred placement depends on the box's size, which can change after it
+    // opens (a web font finishing loading, a new message, user text spacing).
+    if (typeof ResizeObserver !== 'undefined') {
+      const overlayRef = this.overlayRef;
+      this.resize = new ResizeObserver(() => overlayRef.updatePosition());
+      this.resize.observe(ref.location.nativeElement as HTMLElement);
+    }
     this.visible.set(true);
     visibleCount++;
   }
