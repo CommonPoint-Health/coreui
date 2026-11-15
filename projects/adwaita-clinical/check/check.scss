@@ -1,0 +1,190 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Derived from libadwaita src/stylesheet/widgets/_checks.scss and assets/check.svg,
+// bullet.svg, dash.svg (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
+//
+// GTK's `check` / `radio` indicator is the <input> itself (appearance: none).
+// The mark is ::before, masked with libadwaita's assets and filled with
+// currentColor (GTK's -gtk-recolor). GtkCheckButton's 3px padding around the
+// indicator becomes the input's margin, so 20px indicators still get 24px+
+// of target spacing; the label is the app's <label>.
+
+@use 'sass:string';
+@use '../styles/mixins' as *;
+@use '../styles/tokens/colors.generated' as c;
+@use '../styles/tokens/shape.generated' as s;
+
+$check-radius: 6px; // adw: _checks.scss L1
+$size: 14px;
+
+// adw: assets/check.svg, bullet.svg, dash.svg (14 × 14). Fill is irrelevant: they are masks.
+@function _svg($path) {
+  @return url('data:image/svg+xml,' + string.unquote("%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14'%3E%3Cpath d='#{$path}'/%3E%3C/svg%3E"));
+}
+$check-mark: _svg('m 12.599609,2.1992188 a 1,1 0 0 0 -1.40039,0.2011718 L 5.890625,9.4765625 2.7070313,6.2929687 a 1,1 0 0 0 -1.4140626,0 1,1 0 0 0 0,1.4140625 l 4,3.9999998 A 1.0001,1.0001 0 0 0 6.8007812,11.599609 L 12.800781,3.5996094 A 1,1 0 0 0 12.599609,2.1992188 Z');
+$bullet-mark: _svg('M7 3c-2.207 0-4 1.793-4 4s1.793 4 4 4c2.208 0 4-1.793 4-4s-1.792-4-4-4z');
+$dash-mark: _svg('M 3 5 A 2 2 0 0 0 1 7 A 2 2 0 0 0 3 9 L 11 9 A 2 2 0 0 0 13 7 A 2 2 0 0 0 11 5 Z');
+
+$enabled: ':where(:not(:disabled))';
+// :indeterminate also matches radios with no checked radio in their group; GTK's
+// inconsistent state exists only where the app sets it, i.e. on check boxes here.
+$on: ':is(:checked, [type="checkbox"]:indeterminate)';
+$off: ':not(:checked, [type="checkbox"]:indeterminate)';
+
+@layer adw.components {
+  .adw-check {
+    appearance: none;
+    box-sizing: content-box;
+    display: inline-grid;
+    place-content: center;
+    flex: none;
+    vertical-align: middle;
+    // adw: checkbutton padding (L3–6) around the indicator.
+    margin: 3px;
+    border: none;
+    color: inherit;
+
+    // adw: _checks.scss  check, radio (L20–65)
+    inline-size: $size;
+    block-size: $size;
+    padding: 3px;
+    box-shadow: inset 0 0 0 2px c.$trough_color;
+
+    // adw: checkbutton focus-ring (L8). The ring sits 1px outside the
+    // indicator, where GTK draws it inside the checkbutton's padding.
+    @include focus-ring($outer: true, $offset: 1px, $transition: s.$button_transition);
+
+    @include high-contrast {
+      box-shadow: inset 0 0 0 2px c.$border_color;
+    }
+
+    &#{$off} {
+      @media (hover: hover) {
+        &#{$enabled}:hover {
+          box-shadow: inset 0 0 0 2px c.$trough_hover_color;
+        }
+      }
+
+      &#{$enabled}:active {
+        background-color: c.$trough_active_color;
+        box-shadow: none;
+      }
+
+      @include high-contrast {
+        @media (hover: hover) {
+          &#{$enabled}:hover {
+            box-shadow: inset 0 0 0 2px color-mix(in srgb, currentColor 60%, transparent);
+          }
+        }
+
+        &#{$enabled}:active {
+          background-color: color-mix(in srgb, currentColor 60%, transparent);
+          box-shadow: none;
+        }
+      }
+    }
+
+    &#{$on} {
+      background-color: var(--accent-bg-color);
+      color: var(--accent-fg-color);
+      box-shadow: none;
+
+      // The base high-contrast outline carries :root specificity.
+      @include high-contrast {
+        box-shadow: none;
+      }
+
+      @media (hover: hover) {
+        &#{$enabled}:hover {
+          background-image: linear-gradient(
+            color-mix(in srgb, currentColor 10%, transparent),
+            color-mix(in srgb, currentColor 10%, transparent)
+          );
+        }
+      }
+
+      &#{$enabled}:active {
+        background-image: linear-gradient(
+          rgb(from $opaque-button-shade r g b / 20%),
+          rgb(from $opaque-button-shade r g b / 20%)
+        );
+      }
+    }
+
+    &:disabled {
+      filter: opacity(var(--disabled-opacity));
+    }
+
+    @include motion {
+      transition: s.$focus_transition, s.$button_transition;
+    }
+
+    // The mark (adw: -gtk-icon-source L70–81).
+    &::before {
+      content: '';
+      inline-size: $size;
+      block-size: $size;
+      mask: no-repeat center / $size $size;
+    }
+
+    // Only a checked or mixed indicator has a mark; unmasked, the fill would
+    // cover the whole indicator.
+    &#{$on}::before {
+      background-color: currentColor;
+    }
+
+    // adw: check (L67–71)
+    &[type='checkbox'] {
+      border-radius: $check-radius;
+
+      &:checked::before {
+        mask-image: $check-mark;
+      }
+    }
+
+    // adw: radio (L73–77)
+    &[type='radio'] {
+      border-radius: 100%;
+
+      &:checked::before {
+        mask-image: $bullet-mark;
+      }
+    }
+
+    // adw: :indeterminate (L79–81)
+    &[type='checkbox']:indeterminate::before {
+      mask-image: $dash-mark;
+    }
+
+    // adw: checkbutton.selection-mode (L83–95)
+    &.selection-mode {
+      padding: 7px;
+      border-radius: 100px;
+    }
+
+    // Forced colors: draw the ring, fill and mark in system colours; the
+    // browser would drop the box-shadow ring and the ::before fill.
+    @include forced-colors {
+      forced-color-adjust: none;
+      color: CanvasText;
+      background: Canvas;
+      box-shadow: inset 0 0 0 2px CanvasText;
+
+      &#{$on} {
+        color: HighlightText;
+        background: Highlight;
+        box-shadow: none;
+      }
+
+      &:disabled {
+        filter: none;
+        box-shadow: inset 0 0 0 2px GrayText;
+      }
+
+      &#{$on}:disabled {
+        color: Canvas;
+        background: GrayText;
+        box-shadow: none;
+      }
+    }
+  }
+}

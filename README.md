@@ -37,6 +37,14 @@ They are served from `/assets/adwaita-clinical/fonts` by default. If you serve
 them elsewhere, set `$font-path` in the `@use … with (…)` above. Nothing is
 loaded from a CDN.
 
+Translations: the library's strings use `$localize` (import
+`@angular/localize/init` in the app). Catalogues for Terra's 19 locales ship
+as XLIFF 2.0 in the package's `i18n/` folder (`messages.<locale>.xlf`); merge
+their units into the app's own translation files, or list them under the
+locale's `translation` files in `angular.json`. Untranslated units have no
+target and fall back to English. Library developers: `npm run i18n` updates
+the catalogue after adding a string (decision 0009).
+
 Providers:
 
 ```ts

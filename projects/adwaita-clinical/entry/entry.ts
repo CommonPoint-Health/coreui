@@ -1,0 +1,104 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Behaviour modelled on GTK gtk/gtkentry.c and gtk/gtktext.c (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  Directive,
+  ElementRef,
+  OnInit,
+  ViewEncapsulation,
+  booleanAttribute,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
+import { NgControl } from '@angular/forms';
+
+/**
+ * Shared by AdwEntry and AdwTextArea: the native element, and the invalid
+ * state of the Angular form control bound to it (decision 0008: Angular's
+ * built-in value accessors do the binding). Internal.
+ */
+@Directive({
+  host: {
+    '[class.flat]': 'flat()',
+    '[class.error]': 'invalid()',
+    '[attr.aria-invalid]': 'invalid() ? "true" : null',
+    '(input)': 'value.set(el.value)',
+  },
+})
+export abstract class AdwTextFieldBase implements OnInit {
+  /** @internal */
+  readonly el = inject<ElementRef<HTMLInputElement | HTMLTextAreaElement>>(ElementRef).nativeElement;
+  private readonly ngControl = inject(NgControl, { self: true, optional: true });
+  private readonly destroyRef = inject(DestroyRef);
+
+  /** No background or padding (GTK `entry.flat`), for entries inside other widgets. */
+  readonly flat = input(false, { transform: booleanAttribute });
+
+  /** @internal The bound control is invalid and has been touched or changed. */
+  readonly invalid = signal(false);
+  /** @internal The text, from input events and from the form control (values set from code fire no input event). */
+  readonly value = signal('');
+
+  ngOnInit(): void {
+    this.value.set(this.el.value);
+    const control = this.ngControl?.control;
+    if (!control) return;
+    // Control events follow writeValue, so the element already has the new value.
+    const update = () => {
+      this.invalid.set(control.invalid && (control.touched || control.dirty));
+      this.value.set(this.el.value);
+    };
+    update();
+    const sub = control.events.subscribe(update);
+    this.destroyRef.onDestroy(() => sub.unsubscribe());
+  }
+}
+
+/**
+ * A single-line text entry (GtkEntry) on a native `<input>`: labels,
+ * autocomplete, form submission and Angular forms work as for any input.
+ *
+ * ```html
+ * <label for="mrn">MRN</label>
+ * <input adw-entry id="mrn" [formControl]="mrn" />
+ * ```
+ *
+ * While its form control is invalid and touched (or changed) it gets
+ * `aria-invalid` and libadwaita's `.error` style. For icons, a progress bar,
+ * a password or a search field, put it inside `adw-entry`,
+ * `adw-password-entry` or `adw-search-entry`.
+ */
+@Component({
+  selector: 'input[adw-entry]',
+  exportAs: 'adwEntry',
+  template: '',
+  styleUrl: './entry.scss',
+  encapsulation: ViewEncapsulation.None,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'adw-entry' },
+})
+export class AdwEntry extends AdwTextFieldBase {}
+
+/**
+ * A multi-line text field on a native `<textarea>`, with the entry's look
+ * (libadwaita's entry and textview styles). Resizable vertically.
+ *
+ * ```html
+ * <label for="note">Note</label>
+ * <textarea adw-text-area id="note" rows="4" [formControl]="note"></textarea>
+ * ```
+ */
+@Component({
+  selector: 'textarea[adw-text-area]',
+  exportAs: 'adwTextArea',
+  // The text between the tags is the default value: keep it.
+  template: '<ng-content />',
+  styleUrl: './entry.scss',
+  encapsulation: ViewEncapsulation.None,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'adw-text-area' },
+})
+export class AdwTextArea extends AdwTextFieldBase {}

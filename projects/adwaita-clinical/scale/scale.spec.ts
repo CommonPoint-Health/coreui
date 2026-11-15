@@ -1,0 +1,107 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+import { Component, LOCALE_ID, signal } from '@angular/core';
+import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { registerLocaleData } from '@angular/common';
+import localeDe from '@angular/common/locales/de';
+import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
+import { TestBed } from '@angular/core/testing';
+import { AdwScale, AdwScaleWrapper, ScaleMark } from './scale';
+import { AdwScaleHarness, AdwScaleWrapperHarness } from './testing/scale-harness';
+
+registerLocaleData(localeDe);
+
+@Component({
+  imports: [AdwScale, AdwScaleWrapper, ReactiveFormsModule],
+  template: `
+    <label for="pain">Pain</label>
+    <input type="range" adw-scale id="pain" [min]="0" [max]="10" [formControl]="pain" />
+    <adw-scale drawValue [digits]="1" [marks]="marks()">
+      <input type="range" adw-scale aria-label="Volume" [min]="0" [max]="200" [step]="0.5" [(value)]="volume" />
+    </adw-scale>
+    <input type="range" adw-scale vertical aria-label="Level" [(value)]="level" disabled />
+  `,
+})
+class Host {
+  readonly pain = new FormControl(3, { nonNullable: true, validators: Validators.min(1) });
+  readonly volume = signal<number | null>(50);
+  readonly level = signal<number | null>(25);
+  readonly marks = signal<ScaleMark[]>([
+    { value: 0, label: 'Off' },
+    { value: 100, position: 'before' },
+    { value: 200, label: 'Max' },
+    { value: 500, label: 'Out of range' },
+  ]);
+}
+
+describe('AdwScale', () => {
+  function setup() {
+    const fixture = TestBed.createComponent(Host);
+    fixture.detectChanges();
+    return { fixture, host: fixture.componentInstance, loader: TestbedHarnessEnvironment.loader(fixture) };
+  }
+
+  it('keeps the native range input and sets its range', async () => {
+    const { fixture, loader } = setup();
+    const el = fixture.nativeElement.querySelector('#pain') as HTMLInputElement;
+    expect(el.type).toBe('range');
+    expect(el.labels?.[0]?.textContent).toBe('Pain');
+    const pain = await loader.getHarness(AdwScaleHarness.with({ selector: '#pain' }));
+    expect(await pain.getMin()).toBe(0);
+    expect(await pain.getMax()).toBe(10);
+  });
+
+  it('binds through Angular forms, fills the trough and reflects aria-invalid', async () => {
+    const { host, loader } = setup();
+    const pain = await loader.getHarness(AdwScaleHarness.with({ selector: '#pain' }));
+    expect(await pain.getValue()).toBe(3);
+    expect(await pain.getFill()).toBeCloseTo(0.3);
+    await pain.setValue(0);
+    expect(host.pain.value).toBe(0);
+    expect(await pain.isInvalid()).toBe(true);
+    host.pain.setValue(8);
+    expect(await pain.getValue()).toBe(8);
+    expect(await pain.getFill()).toBeCloseTo(0.8);
+    expect(await pain.isInvalid()).toBe(false);
+  });
+
+  it('binds [(value)]', async () => {
+    const { host, loader } = setup();
+    const volume = await loader.getHarness(AdwScaleHarness.with({ label: 'Volume' }));
+    expect(await volume.getValue()).toBe(50);
+    expect(await volume.getFill()).toBeCloseTo(0.25);
+    await volume.setValue(120.5);
+    expect(host.volume()).toBe(120.5);
+    host.volume.set(10);
+    expect(await volume.getValue()).toBe(10);
+  });
+
+  it('marks orientation and disabled', async () => {
+    const { loader } = setup();
+    const level = await loader.getHarness(AdwScaleHarness.with({ label: 'Level' }));
+    expect(await level.isVertical()).toBe(true);
+    expect(await level.isDisabled()).toBe(true);
+    expect(await (await level.host()).getAttribute('aria-orientation')).toBe('vertical');
+  });
+});
+
+describe('AdwScaleWrapper', () => {
+  it('draws the value and the marks in range', async () => {
+    const fixture = TestBed.createComponent(Host);
+    fixture.detectChanges();
+    const loader = TestbedHarnessEnvironment.loader(fixture);
+    const wrapper = await loader.getHarness(AdwScaleWrapperHarness);
+    expect(await wrapper.getValueText()).toBe('50.0');
+    expect(await wrapper.getMarkCount()).toBe(3);
+    expect(await wrapper.getMarkLabels()).toEqual(['Off', 'Max']);
+    await (await wrapper.getScale()).setValue(75);
+    expect(await wrapper.getValueText()).toBe('75.0');
+  });
+
+  it('formats the value for the app locale', async () => {
+    TestBed.configureTestingModule({ providers: [{ provide: LOCALE_ID, useValue: 'de' }] });
+    const fixture = TestBed.createComponent(Host);
+    fixture.detectChanges();
+    const wrapper = await TestbedHarnessEnvironment.loader(fixture).getHarness(AdwScaleWrapperHarness);
+    expect(await wrapper.getValueText()).toBe('50,0');
+  });
+});

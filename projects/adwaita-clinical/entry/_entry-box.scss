@@ -1,0 +1,74 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Derived from libadwaita src/stylesheet/widgets/_entries.scss (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
+//
+// The entry box (adw: %entry_basic), shared by input[adw-entry], the entry
+// wrappers and textarea[adw-text-area].
+
+@use '../styles/mixins' as *;
+@use '../styles/tokens/colors.generated' as c;
+@use '../styles/tokens/shape.generated' as s;
+
+$button-color: color-mix(in srgb, currentColor 10%, transparent); // adw: _buttons.scss $button_color
+
+// $focus-state: ':focus' on the text element itself (entries show the ring on
+// any focus, as GTK's :focus-within does), ':focus-within' on a wrapper.
+@mixin entry-box($focus-state) {
+  box-sizing: border-box;
+  margin: 0;
+  border: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+
+  // adw: %entry_basic (L3–17). 34px and 9px at regular density.
+  min-block-size: var(--ac-control-min-height);
+  padding-inline: calc(var(--ac-control-padding-inline) - 1px);
+  border-radius: s.$button_radius;
+  background-color: $button-color;
+  background-clip: padding-box;
+  caret-color: currentColor;
+
+  @include high-contrast {
+    box-shadow: inset 0 0 0 1px c.$border_color;
+  }
+
+  @include focus-ring($focus-state: $focus-state);
+
+  // adw: .error / .warning / .success (_labels.scss L21–29) on an entry: the
+  // text and the focus ring take the semantic colour.
+  &.error {
+    --accent-bg-color: var(--error-bg-color);
+    --accent-fg-color: var(--error-fg-color);
+    --accent-color: var(--error-color);
+
+    color: var(--accent-color);
+  }
+
+  // adw: entry.flat (L30–38)
+  &.flat {
+    min-block-size: 0;
+    padding: 2px;
+    background-color: transparent;
+    box-shadow: none;
+    border-radius: 0;
+  }
+
+  // Forced colors: a real field border; the focus ring comes from focus-ring.
+  @include forced-colors {
+    border: 1px solid FieldText;
+    color: FieldText;
+    background-color: Field;
+
+    &.error {
+      border-width: 2px;
+    }
+  }
+}
+
+// adw: > text > placeholder → .dimmed (L19–22)
+@mixin placeholder {
+  &::placeholder {
+    color: inherit;
+    opacity: var(--dim-opacity);
+  }
+}

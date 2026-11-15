@@ -14,7 +14,12 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env['CI'],
   reporter: [['list'], ['html', { outputFolder: 'e2e/playwright-report', open: 'never' }]],
-  expect: { toHaveScreenshot: { maxDiffPixelRatio: 0.001, animations: 'disabled' } },
+  // threshold: per-pixel colour tolerance. Playwright's default (0.2) let a
+  // stale dark-mode baseline pass after its button fills changed; 0.05 catches it.
+  // maxDiffPixels 0: a page-relative allowance (0.001 = 480 px) let two wrongly
+  // filled 14 px check boxes pass. Rendering is deterministic per platform, so
+  // no pixel may differ. Both stable across repeated runs.
+  expect: { toHaveScreenshot: { maxDiffPixels: 0, threshold: 0.05, animations: 'disabled' } },
   use: {
     baseURL: `http://127.0.0.1:${PORT}`,
     ...devices['Desktop Chrome'],

@@ -3,7 +3,8 @@
   "compilerOptions": {
     "types": [
       "node",
-      "@angular/localize"
+      "@angular/localize",
+      "vite/client"
     ],
     "allowSyntheticDefaultImports": true,
     "resolveJsonModule": true,

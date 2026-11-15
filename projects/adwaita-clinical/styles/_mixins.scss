@@ -13,6 +13,7 @@
 //   }
 
 @use 'sass:list';
+@use 'sass:selector';
 @use 'tokens/colors.generated' as c;
 @use 'tokens/shape.generated' as s;
 
@@ -20,6 +21,29 @@
 $osd-accent-bg-color: rgb(255 255 255 / 75%) !default;
 $osd-accent-fg-color: rgb(0 0 0 / 75%) !default;
 $osd-scrollbar-outline-color: rgb(0 0 0 / 50%) !default;
+
+// OSD and opaque button design values (adw: widgets/_buttons.scss
+// button.osd L119–145, %opaque_button L161–178). The state fills mix the
+// shade with currentColor in libadwaita's proportions.
+$osd-button-shade: black !default;
+$osd-button-opacity: 65% !default;
+$osd-button-hover-fg-color: white !default;
+$opaque-button-shade: rgb(0 0 6) !default;
+// adw: widgets/_switch.scss  .osd switch:checked (L57–61)
+$osd-switch-checked-color: rgb(255 255 255 / 60%) !default;
+// adw: widgets/_toggle-group.scss  .osd toggle-group (L102–135)
+$osd-active-toggle-bg-color: white !default;
+$osd-active-toggle-fg-color: rgb(0 0 0 / 80%) !default;
+$osd-active-toggle-accent-bg-color: rgb(0 0 0 / 75%) !default;
+$osd-active-toggle-accent-fg-color: white !default;
+$osd-active-toggle-focus-color: rgb(255 255 255 / 75%) !default;
+// adw: widgets/_scale.scss  ---slider-border-color (L36–40), slider shadow (L56)
+$scale-slider-border-color: rgb(0 0 6 / 10%) !default;
+$scale-slider-border-color-hc: rgb(0 0 6 / 35%) !default;
+$scale-slider-shadow-color: rgb(0 0 6 / 20%) !default;
+// adw: widgets/_tooltip.scss  tooltip.background (L2–11)
+$tooltip-bg-color: rgb(0 0 6 / 80%) !default;
+$tooltip-fg-color: white !default;
 
 // libadwaita draws the focus ring at 50 % (80 % in high contrast) of the accent
 // colour. Apps that need a stronger ring can override these.
@@ -29,7 +53,8 @@ $focus-ring-color-hc: c.$focus_border_color_hc !default;
 // ---------------------------------------------------------------- environment
 
 // Requires a parent selector: these wrap the current rule in an ancestor
-// condition on <html>.
+// condition on <html>. selector.nest applies the condition to every selector
+// of a list (`&.a, &.b`), not only the first.
 @function _parent() {
   @if not & {
     @error 'This mixin must be used inside a style rule (e.g. `.adw-button { @include dark { … } }`).';
@@ -42,11 +67,11 @@ $focus-ring-color-hc: c.$focus_border_color_hc !default;
 @mixin dark {
   $p: _parent();
   @media (prefers-color-scheme: dark) {
-    @at-root :root:not([data-ac-color-scheme='light']) #{$p} {
+    @at-root #{selector.nest(":root:not([data-ac-color-scheme='light'])", $p)} {
       @content;
     }
   }
-  @at-root :root[data-ac-color-scheme='dark'] #{$p} {
+  @at-root #{selector.nest(":root[data-ac-color-scheme='dark']", $p)} {
     @content;
   }
 }
@@ -55,11 +80,11 @@ $focus-ring-color-hc: c.$focus_border_color_hc !default;
 @mixin light {
   $p: _parent();
   @media not (prefers-color-scheme: dark) {
-    @at-root :root:not([data-ac-color-scheme='dark']) #{$p} {
+    @at-root #{selector.nest(":root:not([data-ac-color-scheme='dark'])", $p)} {
       @content;
     }
   }
-  @at-root :root[data-ac-color-scheme='light'] #{$p} {
+  @at-root #{selector.nest(":root[data-ac-color-scheme='light']", $p)} {
     @content;
   }
 }
@@ -69,11 +94,11 @@ $focus-ring-color-hc: c.$focus_border_color_hc !default;
 @mixin high-contrast {
   $p: _parent();
   @media (prefers-contrast: more) {
-    @at-root :root:not([data-ac-contrast='normal']) #{$p} {
+    @at-root #{selector.nest(":root:not([data-ac-contrast='normal'])", $p)} {
       @content;
     }
   }
-  @at-root :root[data-ac-contrast='more'] #{$p} {
+  @at-root #{selector.nest(":root[data-ac-contrast='more']", $p)} {
     @content;
   }
 }
@@ -91,7 +116,7 @@ $focus-ring-color-hc: c.$focus_border_color_hc !default;
 // Limitation: a regular region nested inside a compact one still matches.
 @mixin compact {
   $p: _parent();
-  @at-root :where([data-ac-density='compact']) #{$p} {
+  @at-root #{selector.nest(":where([data-ac-density='compact'])", $p)} {
     @content;
   }
 }

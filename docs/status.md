@@ -17,7 +17,7 @@ Planning notes for the widget in progress go under its line.
 - [x] `_mixins.scss`, `_utilities.scss`, `adwLinked` (`styles/_linked.scss`)
   - Typography/colour foundation stories; axe clean in all modes.
   - AA fixes for success fill and `.dimmed` (decision 0002, `styles/_contrast.scss`).
-  - `adwLinked` story waits for `AdwButton` (M1); harness + unit tests done.
+  - `adwLinked` story: Controls/Button › Linked (M1); harness + unit tests done.
   - Undershoot is CSS-only (background-attachment local/scroll), no JS.
 - [x] ThemeService, AccentService, DensityService, FontService, BreakpointService
   - `provideAdwaitaClinical()` restores saved density/font in an app initializer (async storage supported).
@@ -45,6 +45,179 @@ Planning notes for the widget in progress go under its line.
 M0 is complete.
 
 ### M1 – Controls
+- [x] Button, Button content, Toggle button (`button` entry point)
+  - Styles ported in libadwaita's rule order (equal-specificity rules depend on it); no literal colours
+    (OSD/opaque shades are Sass values in `_mixins.scss`). Density sizes, logical properties.
+  - All 8 modes checked by eye; forced-colors: real border, Highlight when pressed, GrayText when disabled.
+  - Differs from libadwaita: flat + suggested uses accent-coloured text (libadwaita leaves accent-fg
+    on no fill, 1:1 contrast).
+  - Disabled buttons look like flat disabled ones, in every variant (decision 0007).
+  - Fixed in `_mixins.scss`: `dark` / `light` / `high-contrast` / `compact` put the `:root` condition only on
+    the first selector of a list (`&.a, &.b`); the rest leaked into every mode (seen on `.card.osd` and the
+    suggested button's high-contrast outline and focus ring).
+  - Visual suite blind spot: Playwright's default per-pixel `threshold` (0.2) passed a stale dark baseline
+    whose fills had changed. Button baselines were regenerated from scratch; `threshold` is now 0.05
+    and `maxDiffPixels` 0 (`playwright.config.ts`); every baseline passes at that tolerance.
+  - Harnesses (`button/testing`), unit tests incl. CVA; stories Variants, Content, States, Toggle, Linked
+    (closes the `adwLinked` story from M0); baselines committed; compared with the widget factory's togglebuttons.
+  - Storybook's Vite now resolves `adwaita-clinical/<entry>` imports (`.storybook/main.ts`).
+  - `npm run test:stories` no longer fails on the first run after a new import: the config pre-bundles
+    every package the sources import (`vitest.storybook.config.mts`), so Vite re-bundles up front.
+  <!-- Plan (2026-11-14)
+  Sources: widgets/_buttons.scss (button, %button, buttoncontent), gtkbutton.c,
+  gtktogglebutton.c, adw-button-content.c; APG Button (incl. toggle).
+  - AdwButton = component on button[adw-button] / a[adw-button]; native
+    semantics kept. Inputs map to libadwaita classes: variant → .suggested-action
+    / .destructive-action, flat, pill, circular, raised, osd, opaque.
+  - GTK's .text-button / .image-button / .image-text-button come from the child
+    type; here from content queries (AdwButtonContent → image-text, a lone
+    AdwIcon → image, otherwise text).
+  - :checked → [aria-pressed='true']; :disabled → :disabled, [aria-disabled='true'].
+    a[adw-button] cannot be natively disabled: aria-disabled + tabindex -1 + click blocked.
+  - .keyboard-activating dropped: browsers already apply :active on Space/Enter.
+  - Sizes from density: min-block-size --ac-control-min-height, inline padding
+    from --ac-control-padding-inline (text-button +7px as GTK's 17 vs 10).
+  - AdwToggleButton shares the base; `active` model + CVA, aria-pressed.
+  - AdwButtonContent: icon + label, `canShrink` ellipsizes (title keeps full text).
+  - Deferred: button.card (with AdwCard, M2), button.color (M3), stackswitcher /
+    font / tabbutton (not ported or later widgets). Menu and split button wait
+    for the popover (see below). -->
+- [x] Link (`link` entry point)
+  - `a[adw-link]` inline (`link` node); `standalone` / `button[adw-link]` = GtkLinkButton's `button.link`
+    box. `visited` input for buttons (GTK tracks it; `<a>` also follows `:visited`). Disabled `<a>`:
+    aria-disabled, tabindex -1, activation blocked.
+  - All modes checked by eye; forced colors: LinkText / VisitedText / GrayText. Compared with the widget
+    factory's link button.
+  - text-spacing check fixed: it compared bounding boxes, so a wrapped inline link "overlapped" its
+    neighbours; it now compares line fragments at the line height.
+- [x] Switch (`switch` entry point)
+  - `button[adw-switch]` with `role="switch"`, `aria-checked`; `[(active)]` + CVA. GTK's fixed 46 × 26
+    geometry in both densities (meets 24 px). Slider animates 100 ms ease-out-cubic (gtkswitch.c), only
+    without reduced motion; mirrored in RTL.
+  - GTK's status shapes (`switch-on/off-symbolic`, off by default in GTK behind gtk-show-status-shapes)
+    show in high contrast and forced colors, so colour never carries the state alone.
+  - Invalid form controls (touched or dirty) set `aria-invalid` (role switch supports it).
+  - Not ported: dragging the slider (gtkswitch.c pan gesture); clicks, Space and Enter toggle.
+  - High contrast: checked keeps the accent fill on hover/active (the :root specificity of the
+    high-contrast trough rules would otherwise win). Forced colors drawn with system colours.
+  - All modes checked by eye; compared with the widget factory's switches.
+- [x] Check / radio (`check` entry point)
+  - `input[type=checkbox|radio][adw-check]`, `appearance: none`; the mark is `::before` masked with
+    libadwaita's check / bullet / dash assets (inlined), filled with currentColor. GtkCheckButton's 3px
+    padding is the input's margin (target spacing). `indeterminate` (check boxes only: `:indeterminate`
+    also matches radios in an unchecked group), `selectionMode`.
+  - Forms through Angular's built-in checkbox / radio accessors; `aria-invalid` from the element's
+    NgControl (decision 0008).
+  - All modes checked by eye; forced colors drawn with system colours. Compared with the widget factory.
+  - Found while doing this: a page-relative pixel allowance hid a wrong baseline (see the Button notes);
+    the visual suite now allows 0 differing pixels.
+- [x] Toggle group (`toggle-group` entry point)
+  - `adw-toggle-group` (radiogroup) + `button[adw-toggle]` (radio, `name`). Value = active toggle's name:
+    `[(active)]` + CVA, `aria-invalid`. Roving tab stop; arrows move and activate (APG / native radios;
+    libadwaita's arrows only move focus), mirrored in RTL, skip disabled toggles, wrap.
+  - Separators are `::before` on each toggle after the first, hidden next to a hovered, checked or
+    focus-visible toggle (adw-toggle-group.c should_hide_separators) by sibling selectors.
+  - Variants: vertical, homogeneous, flat, round, osd, disabled (group or toggle). Content classes as GTK.
+  - Forced colors: system colours with `!important` (flat's fills out-specify the block otherwise).
+  - All modes checked by eye; compared with the libadwaita demo's Toggle Groups page (new scene).
+  - GTK reference container: `reference/adwaita-icon-theme-master/` was removed (decision 0006), so the
+    capture failed. GTK now uses `icons/` as its icon theme (with aliases); demo front pages re-captured.
+    Per-widget scenes added (`adwaita-demo-buttons`, `adwaita-demo-toggles`).
+- [x] Entry, Password entry, Search entry, Text area (`entry` entry point)
+  - `input[adw-entry]`, `textarea[adw-text-area]`: native elements, Angular's built-in accessors (decision
+    0008). Invalid + touched/dirty → `aria-invalid` and libadwaita's red `.error` (maintainer, 2026-11-14:
+    validation errors may be red). `flat`. Sizes from density.
+  - `adw-entry` wrapper draws the box around a projected input (GTK's `text` node): `adwEntryStart` /
+    `adwEntryEnd` slots, `button[adwEntryIcon]` (24px target, GTK's 70 % icon opacity), `progress` bar
+    (role progressbar). A click on the box focuses the text.
+  - `adw-password-entry`: peek toggle (`aria-pressed`, switches the input type, stable label "Show Text"),
+    Caps Lock indicator while focused (getModifierState), announced via LiveAnnouncer (GTK: role alert).
+  - `adw-search-entry`: search icon, clear button while there is text (not a tab stop; Escape clears),
+    `searchChanged` debounced by `searchDelay` (150 ms) and immediate when cleared, `stopSearch` on Escape.
+    Native search decorations hidden.
+  - Text area: the entry box + textview caret, vertical resize; text between the tags is kept.
+  - `.linked` now joins entry wrappers too. All modes checked by eye, plus focus rings (normal, error,
+    wrapper). Compared with the widget factory's entries.
+  - First `$localize` strings: `adw.entry.progress`, `adw.password-entry.show`, `adw.password-entry.caps-lock`,
+    `adw.search-entry.clear` ("Clear", Terra.searchField.clear).
+- Translation catalogue (decision 0009): XLIFF 2.0 in `projects/adwaita-clinical/i18n/`, `messages.xlf`
+  plus one `messages.<locale>.xlf` per Terra locale (19), shipped with the package. `npm run i18n`
+  updates it from the `$localize` strings; `npm run i18n:check` (also in `npm run test:tools`) fails on
+  missing or orphaned IDs. Terra seeds via `tools/i18n-terra-seeds.json`: `adw.search-entry.clear` is
+  translated in 15 locales (not `ar`, `fi-FI`, which Terra lacks); `en`/`en-US` are the source. Everything
+  else is `initial` (needs translation). Storybook's locale toolbar loads the locale's translations
+  (reloads the preview iframe on change).
+  - After the merge into `m1-button`: `adw.spin-button.*`, `adw.spinner.label` and `adw.avatar.label` added
+    (state `initial`). `adw.spinner.label` ("Loading") is not seeded from Terra's "Loading..."
+    (`Terra.Overlay.loading`): not the same string, and screen readers may read the dots.
+- [x] Spin button (`spin-button` entry point)
+  - `adw-spin-button`: entry box with its own text field (role spinbutton, aria-valuenow/min/max/valuetext)
+    and decrease / increase buttons (GTK's value-*-symbolic). Value `number | null`: `[(value)]` + CVA,
+    `aria-invalid` + red `.error`. Not a native number input (its own arrows, English-only decimals).
+  - GTK keys: ↑/↓ step, Page Up/Down page (default 10 steps), Ctrl+Home/End and Ctrl+Page Up/Down to the
+    limits; plain Home/End stay text editing. Typed text applies on Enter / blur: clamp, `snapToTicks`,
+    non-numbers revert, empty → null. `digits` and `LOCALE_ID` formatting / parsing (Intl).
+  - Buttons: disabled at the limits unless `wrap` (wraps only from the limit itself, emits `wrapped`, as
+    gtk_spin_button_real_spin); hold to repeat (500 ms, then 50 ms); not tab stops; keep focus in the text.
+    32px wide (GTK's 22px + image-button padding).
+  - `vertical` variant. `.linked` joins it. All modes checked by eye; compared with the widget factory.
+  - New strings: `adw.spin-button.decrease`, `adw.spin-button.increase` (in the catalogue; no Terra match).
+  - Not ported: GTK's middle-click page step and right-click jump to a limit (the web has a context menu there).
+- [x] Scale (`scale` entry point)
+  - `input[type=range][adw-scale]`: native slider (role, keys, Angular's range accessor, decision 0008);
+    `min` / `max` / `step` / `vertical` inputs set the attributes; `[(value)]`; `aria-invalid`.
+  - Trough = track pseudo-element, slider = thumb (24 × 18, logical sizes so vertical swaps them), highlight
+    = gradient up to `--ac-scale-fill`, kept in step with the value (input events, form control events,
+    after render). WebKit and Firefox pseudo-elements. Vertical: native `writing-mode` range, minimum at the
+    bottom. RTL mirrors. Focus ring on the slider.
+  - `adw-scale` wrapper: GTK marks (before / after, aligned with the slider's travel; vertical marks share
+    the slider's writing mode, labels upright) and the value label (`drawValue`, `valuePosition` top / bottom /
+    start / end, `digits`, LOCALE_ID). Both `aria-hidden`: the input carries the value.
+  - All modes checked by eye, plus focus and keys; compared with the widget factory's scales.
+  - Not ported: `.fine-tune` (GTK's Shift-drag precision mode; browsers have no such drag mode), `.color`
+    scales (M3 colour chooser), the `fill` node (buffer level).
+- [x] Level bar (`level-bar` entry point)
+  - `adw-level-bar`, role meter. `value` / `min` / `max`, `mode` continuous | discrete (one block per unit),
+    `inverted`, `vertical` (from the top, as GTK), `offsets` (GTK's low / high / full defaults; the fill takes
+    the first offset at or above the value, gtk_level_bar_update_level_style_classes). Colours as libadwaita:
+    low = warning, high = accent, full = success. Forced colors: Highlight fill, outlined empty blocks.
+- [x] Progress bar (`progress-bar` entry point)
+  - `adw-progress-bar`, role progressbar. `fraction`, `indeterminate` (activity mode: a fifth-width block
+    bouncing; still under reduced motion; aria-busy, no value), `showText` (LOCALE_ID percentage) / `text`
+    (also aria-valuetext), `inverted`, `vertical`, `osd`. GTK's `pulse()` stepping is not ported: the
+    indeterminate animation runs by itself.
+  - Both: all modes checked by eye; compared with the widget factory.
+- [x] Spinner (`spinner` entry point)
+  - `adw-spinner`: SVG ring (15 %) + arc, stroke = size / 8, in currentColor; 16–64px (`size` /
+    `--ac-spinner-size`). The arc follows adw-spinner-paintable.c exactly: a 1.2s linear rotation plus the
+    arc ends from get_arc_start / get_arc_end over the 2.65π cycle (1.59s), sampled into 80 keyframes by
+    Sass. Reduced motion: libadwaita's resting frame (libadwaita itself keeps spinning; the inventory asks
+    for reduced motion to be respected). Busy `progressbar` named "Loading" (`label`), or `decorative`.
+- [x] Avatar (`avatar` entry point)
+  - `adw-avatar`: image (`src`, falls back on error) → initials (`showInitials`, GTK default off) → icon
+    (`iconName`, adw-avatar-default-symbolic). Colour = g_str_hash(text) % 14 + 1, checked against GLib's
+    own g_str_hash in the reference container; initials and "Avatar of %s" as adw-avatar.c; `.contrasted`
+    under 25px; initials fitted with update_font_size's formula, re-fitted on resize (fonts, user text
+    spacing). Palette in `styles/_avatar-colors.scss`. No text: decorative, gray (libadwaita: random colour).
+  - Both: all modes checked by eye, spinner animation frames checked with motion on; compared with the
+    libadwaita demo's Spinner and Avatar pages (new scenes, reached by scrolling the demo sidebar).
+- [x] Tooltip (`tooltip` entry point)
+  - `[adwTooltip]` directive on CDK Overlay: below the element, centred, 4px gap (gtktooltip.c anchor
+    padding), flipped above / pushed into the viewport; `adwTooltipPosition` below | above | start | end.
+    Text wraps at 50ch (gtktooltipwindow.ui). Timing from gtktooltip.c: 500ms hover, 60ms browse mode within
+    500ms of the last tooltip. APG / WCAG 1.4.13: shows on keyboard focus, stays while hovered, Escape
+    dismisses (without closing a dialog around it). Text as the element's description via CDK AriaDescriber
+    (skipped when it equals the aria-label); the box is aria-hidden. No touch tooltips; disabled native
+    controls get no pointer events (documented: wrap them).
+  - `adw.core` now emits CDK's overlay structural styles (base layer).
+  - The tooltip re-positions when its box changes size (ResizeObserver): it opened before the web font
+    loaded and stayed centred on the fallback font's width, 3px off. The first baselines had that error.
+  - All modes checked by eye; compared with the libadwaita demo's "Main Menu" tooltip (new hover scene).
+- Split button, Dropdown: still in the M1 inventory but both open a popover; done after the M3 popover
+  (ask the maintainer to move them in the inventory).
+
+M1 is complete except Split button and Dropdown, which open a popover and wait for M3.
+
 ### M2 – Lists and containers
 ### M3 – Overlays, feedback and choosers
 ### M4 – Layout and navigation

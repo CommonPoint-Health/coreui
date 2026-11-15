@@ -424,8 +424,17 @@ from a container):
   libadwaita with its demo, against that GTK. Take option names from
   `reference/gtk-main/meson.options` and `reference/libadwaita-main/meson_options.txt`; don't guess.
   Put build output in a named volume so it is built once.
-- Install `reference/adwaita-fonts-main/` and `reference/adwaita-icon-theme-master/` into the image
-  so GTK renders with the same fonts and icons the web library uses.
+- Install `reference/adwaita-fonts-main/` into the image, and install the
+  Adwaita Clinical icon set (`icons/`, decision 0006) as GTK's icon theme,
+  named Adwaita, with the `icons/aliases.json` names as links. GTK then
+  renders with the same fonts and icons the web library uses.
+  `containers/gtk-reference/run.sh` does this at container start.
+- Per-widget scenes: when a widget lands, add a scene to `SCENES` in
+    `containers/gtk-reference/capture.mjs` that opens its page in the
+    libadwaita demo or widget factory. The scene clicks a fixed point, because
+    Broadway draws on a canvas, so re-check the coordinates when `reference/`
+    changes. Then pair the screenshot with the story in
+    `e2e/gtk-reference/pairs.ts`.
 - Run them on GTK's **Broadway** backend (`gtk4-broadwayd`, `GDK_BACKEND=broadway`)
   so they render in a browser, and capture with Playwright. Use libadwaita's
   debug variables to switch modes: `ADW_DEBUG_COLOR_SCHEME=prefer-dark`,
@@ -468,7 +477,16 @@ from a container):
 
 ---
 
-## 13. Open items (maintainer)
+## 13. WebAssembly & Performance
+
+TypeScript and JavaScript are the preferred languages for application logic and UI. However, WebAssembly (Wasm) is permitted when it delivers significant performance benefits for high-complexity computational tasks.
+
+WebAssembly modules are restricted to two approved paths:
+
+- **C (Porting Only):** Permitted strictly when porting existing C GTK/Adw code. These modules must **not** introduce GLib or GObject dependencies, as TypeScript and Angular handle application architecture and state management, making GLib/GObject overhead redundant.
+- **Rust (All Other Modules):** All other custom or non-ported Wasm modules must be built in Rust.
+
+## 14. Open items (maintainer)
 
 - [x] Reference source trees, icon theme and fonts added to `reference/` (2026-11-14).
 - [x] OpenDyslexic added to `reference/opendyslexic-0/` (2026-11-14).
