@@ -69,7 +69,7 @@ $opaque-button-default-bg: color-mix(in srgb, var(--window-bg-color) 85%, var(--
 
     > .main > .label.can-shrink {
       min-inline-size: 0;
-      overflow: hidden;
+      overflow-x: clip;
       text-overflow: ellipsis;
       white-space: nowrap;
     }

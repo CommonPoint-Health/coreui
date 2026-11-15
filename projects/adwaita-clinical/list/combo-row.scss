@@ -10,7 +10,7 @@
     // 20 characters (setup_item max-width-chars), in the row's colour (listview.inline).
     .suffixes > .current {
       max-inline-size: 20ch;
-      overflow: hidden;
+      overflow-x: clip;
       text-overflow: ellipsis;
       white-space: nowrap;
       unicode-bidi: plaintext;

@@ -66,7 +66,7 @@ const ARROW: Record<MenuButtonDirection, IconName> = {
     '[attr.aria-controls]': 'isOpen() ? controls() : null',
     '[attr.data-ac-open]': 'isOpen() ? "" : null',
     '[attr.aria-keyshortcuts]': 'primary() ? "F10" : null',
-    '(click)': 'onClick($event)',
+    '(click)': 'onClick()',
     '(keydown)': 'onKeydown($event)',
     '(document:keydown.f10)': 'onPrimaryKey($event)',
   },
@@ -155,13 +155,13 @@ export class AdwMenuButton extends ɵAdwButtonBase {
     this.popover()?.hide();
   }
 
-  protected onClick(event: Event): void {
+  protected onClick(): void {
     if (this.isOpen()) {
       this.close();
       return;
     }
-    // A click focuses the menu (no item highlighted, as GTK); Enter / Space focus the first item (APG).
-    this.open((event as MouseEvent).detail === 0 ? 'first' : this.popover() ? 'first' : 'none');
+    // A click or Enter / Space focuses the first item (GTK selects it, APG Menu Button).
+    this.open('first');
   }
 
   protected onKeydown(e: Event): void {

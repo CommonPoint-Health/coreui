@@ -32,7 +32,9 @@ $popup-max-height: 400px;
       > .label {
         flex: 1 1 auto;
         min-inline-size: 0;
-        overflow: hidden;
+        // clip, not hidden: only the inline axis is cut, so taller lines
+        // (OpenDyslexic, WCAG 1.4.12 spacing) are not clipped vertically.
+        overflow-x: clip;
         text-overflow: ellipsis;
         white-space: nowrap;
         // Labels follow their text's direction (as Pango), at the button's start.

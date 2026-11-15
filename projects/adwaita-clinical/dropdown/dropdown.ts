@@ -78,7 +78,7 @@ let nextId = 0;
       (keydown)="dropdown.onKeydown($event)"
       (blur)="isOpen() || onTouched()"
     >
-      <span class="label" [class.none]="!selectedOption()">{{ buttonLabel() }}</span>
+      <span class="label" [class.none]="!selectedOption()" [attr.title]="buttonLabel()">{{ buttonLabel() }}</span>
       <adw-icon class="arrow" name="pan-down-symbolic" />
     </button>
 

@@ -503,8 +503,7 @@ First group in this pass: Popover → Popover menu + Menu button → Split butto
   - `button[adw-menu-button]` extends the button base (ɵAdwButtonBase): `menu` or `popover`, `iconName`,
     `label`, `direction` (arrow icon and side, update_arrow's rules), `alwaysShowArrow`, `primary` (F10,
     aria-keyshortcuts). Looks pressed while open (`[data-ac-open]` joins `[aria-pressed]` in the button styles).
-    A click focuses the menu without highlighting an item (GTK); Enter / Space / Down focus the first item, Up
-    the last (APG).
+    A click, Enter, Space or Down focus the first item (GTK selects it on open), Up the last (APG).
   - Not ported: `inline-buttons` / `circular-buttons` sections (GMenu display hints), mnemonics.
   - Checked in Storybook: light, dark, high contrast, RTL, keyboard (open, move, submenu in / out, choose,
     Escape back to the button), focus rings.
@@ -545,6 +544,15 @@ First group in this pass: Popover → Popover menu + Menu button → Split butto
     open, as the dropdown. The dropdown logic is now a controller object (`ɵDropdownController`) that the
     dropdown and the combo row both hold.
   - Checked in Storybook: rows (value at the end, subtitle, icon, single option, disabled), open with search, dark.
+- First group, all modes: visual baselines committed (13 new stories × 8 modes), axe clean, text spacing passes
+  (labels that ellipsize clip only sideways, `overflow-x: clip`, and carry the full text in `title`; the
+  text-spacing check now skips `.visually-hidden` text). GTK reference: new scenes `widget-factory-dropdown`,
+  `widget-factory-gear-menu`, `adwaita-demo-buttons-menu` (a split button's menu) and `adwaita-demo-main-menu`
+  (capture.mjs scenes may press a key first, e.g. Escape to close the previous popup), paired in pairs.ts;
+  compared by eye. GTK selects a menu's first item on open by click: menu buttons now focus it too.
+- Known flaky, not from this group: text spacing `controls-avatar--sizes [opendyslexic]` fails in most runs on
+  main as well (avatar initials re-fit after the font loads).
+
 ### M4 – Layout and navigation
 - Clamp: once AdwClamp exists, use it in AdwPreferencesPage and AdwStatusPage (deferred from M2, above).
 
