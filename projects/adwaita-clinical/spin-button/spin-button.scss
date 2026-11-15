@@ -1,0 +1,159 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Derived from libadwaita src/stylesheet/widgets/_spin-button.scss and _buttons.scss (%button_basic_flat)
+// (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
+
+@use '../styles/mixins' as *;
+@use '../styles/tokens/colors.generated' as c;
+@use '../styles/tokens/shape.generated' as s;
+@use '../entry/entry-box' as *;
+
+$enabled: ':where(:not(:disabled))';
+
+@layer adw.components {
+  // adw: spinbutton (L1–6): an entry box, .numeric, no padding or spacing.
+  .adw-spin-button {
+    display: inline-flex;
+    align-items: stretch;
+    vertical-align: middle;
+    @include entry-box(':focus-within');
+    padding: 0;
+    gap: 0;
+    font-variant-numeric: tabular-nums;
+
+    &.disabled {
+      filter: opacity(var(--disabled-opacity));
+    }
+
+    > .adw-spin-button-text {
+      appearance: none;
+      box-sizing: content-box;
+      flex: 1 1 auto;
+      min-inline-size: 28px;
+      // Room for the longest number in the range (GTK sizes the text from its adjustment).
+      inline-size: calc(var(--ac-spin-chars, 2) * 1ch);
+      margin: 0;
+      padding: 0 6px; // adw: > text padding (L27–30); height comes from the box
+      border: none;
+      outline: none;
+      color: inherit;
+      background: none;
+      font: inherit;
+      text-align: start;
+
+      &::placeholder {
+        color: inherit;
+        opacity: var(--dim-opacity);
+      }
+    }
+
+    // adw: > button.up / .down (L9–24): flat buttons with a separating border.
+    > .adw-spin-button-button {
+      appearance: none;
+      display: inline-grid;
+      place-items: center;
+      flex: none;
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      min-inline-size: 22px;
+      min-block-size: 16px;
+      border: 0 solid color-mix(in srgb, currentColor 10%, transparent);
+      border-radius: 0;
+      color: inherit;
+      background: transparent;
+      font: inherit;
+      box-shadow: none;
+
+      @include high-contrast {
+        border-color: color-mix(in srgb, currentColor 50%, transparent);
+      }
+
+      // adw: %button_basic_flat (_buttons.scss L234–274)
+      @media (hover: hover) {
+        &#{$enabled}:hover {
+          background: c.$hover_color;
+        }
+      }
+
+      &#{$enabled}:active {
+        background: c.$active_color;
+      }
+
+      &:disabled > .adw-icon {
+        opacity: c.$strong_disabled_opacity;
+      }
+
+      @include motion {
+        transition: s.$button_transition;
+      }
+    }
+
+    // adw: :not(.vertical) (L26–54): 22px plus the 5px inline padding the
+    // buttons keep from button.image-button (_buttons.scss L66–70); full height.
+    &:not(.vertical) > .adw-spin-button-button {
+      min-inline-size: 22px + 2 * 5px; // GTK's min-width is the content box
+      padding-inline: 5px;
+      border-inline-start-width: 1px;
+
+      &:last-child {
+        border-start-end-radius: s.$button_radius;
+        border-end-end-radius: s.$button_radius;
+      }
+    }
+
+    // adw: .vertical (L56–75)
+    &.vertical {
+      flex-direction: column;
+
+      > .adw-spin-button-text {
+        min-block-size: 30px;
+        min-inline-size: 30px;
+        padding: 0 6px;
+        text-align: center;
+      }
+
+      > .adw-spin-button-button {
+        min-block-size: 24px;
+
+        &:first-child {
+          border-block-end-width: 1px;
+          border-start-start-radius: s.$button_radius;
+          border-start-end-radius: s.$button_radius;
+        }
+
+        &:last-child {
+          border-block-start-width: 1px;
+          border-end-start-radius: s.$button_radius;
+          border-end-end-radius: s.$button_radius;
+        }
+      }
+    }
+
+    @include forced-colors {
+      > .adw-spin-button-text {
+        border: none;
+        color: FieldText;
+        background: none;
+      }
+
+      > .adw-spin-button-button {
+        border-color: FieldText;
+        color: ButtonText;
+
+        &:disabled {
+          color: GrayText;
+        }
+
+        > .adw-icon {
+          opacity: 1 !important;
+        }
+      }
+
+      &.disabled {
+        filter: none;
+        border-color: GrayText;
+        color: GrayText;
+      }
+    }
+  }
+}

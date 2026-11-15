@@ -139,6 +139,19 @@ M0 is complete.
   - First `$localize` strings: `adw.entry.progress`, `adw.password-entry.show`, `adw.password-entry.caps-lock`,
     `adw.search-entry.clear` ("Clear", Terra.searchField.clear). Open: there is no translation catalogue
     yet; it should be seeded from Terra's `translations/*.json` (CLAUDE.md §9).
+- [x] Spin button (`spin-button` entry point)
+  - `adw-spin-button`: entry box with its own text field (role spinbutton, aria-valuenow/min/max/valuetext)
+    and decrease / increase buttons (GTK's value-*-symbolic). Value `number | null`: `[(value)]` + CVA,
+    `aria-invalid` + red `.error`. Not a native number input (its own arrows, English-only decimals).
+  - GTK keys: ↑/↓ step, Page Up/Down page (default 10 steps), Ctrl+Home/End and Ctrl+Page Up/Down to the
+    limits; plain Home/End stay text editing. Typed text applies on Enter / blur: clamp, `snapToTicks`,
+    non-numbers revert, empty → null. `digits` and `LOCALE_ID` formatting / parsing (Intl).
+  - Buttons: disabled at the limits unless `wrap` (wraps only from the limit itself, emits `wrapped`, as
+    gtk_spin_button_real_spin); hold to repeat (500 ms, then 50 ms); not tab stops; keep focus in the text.
+    32px wide (GTK's 22px + image-button padding).
+  - `vertical` variant. `.linked` joins it. All modes checked by eye; compared with the widget factory.
+  - New strings: `adw.spin-button.decrease`, `adw.spin-button.increase` (for the i18n catalogue).
+  - Not ported: GTK's middle-click page step and right-click jump to a limit (the web has a context menu there).
 - Split button, Dropdown: still in the M1 inventory but both open a popover; done after the M3 popover
   (ask the maintainer to move them in the inventory).
 

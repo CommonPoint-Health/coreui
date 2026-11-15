@@ -13,7 +13,7 @@
 // adw: %button, button, %entry, entry  → the element (an entry wrapper draws the entry box)
 // adw: menubutton, dropdown, colorbutton, fontbutton, tabbutton → "> button"
 // (AdwMenuButton is a button[adw-menu-button], so it carries .adw-button.)
-$_self: '.adw-button, .adw-entry, .adw-entry-wrapper';
+$_self: '.adw-button, .adw-entry, .adw-entry-wrapper, .adw-spin-button';
 $_composite: '.adw-dropdown, .adw-color-button';
 
 // Applies @content to linked child $state (e.g. ':not(:first-child)') of the
