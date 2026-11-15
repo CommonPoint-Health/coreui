@@ -5,11 +5,12 @@ import { moduleMetadata } from '@storybook/angular-vite';
 import { AdwButton } from 'adwaita-clinical/button';
 import { AdwIcon } from 'adwaita-clinical/icon';
 import { AdwPopover } from 'adwaita-clinical/popover';
+import { AdwMenuBar, AdwMenuBarItem } from './menu-bar';
 import { AdwMenuButton } from './menu-button';
 import { AdwMenuItem, AdwMenuSection, AdwPopoverMenu } from './popover-menu';
 import { AdwSplitButton } from './split-button';
 
-const IMPORTS = [AdwSplitButton, AdwMenuButton, AdwPopoverMenu, AdwMenuItem, AdwMenuSection, AdwPopover, AdwButton, AdwIcon];
+const IMPORTS = [AdwMenuBar, AdwMenuBarItem, AdwSplitButton, AdwMenuButton, AdwPopoverMenu, AdwMenuItem, AdwMenuSection, AdwPopover, AdwButton, AdwIcon];
 
 /** The widget factory's gear menu (widget-factory.ui gear_menu_model). */
 @Component({
@@ -99,10 +100,53 @@ class DinnerMenuDemo {
   }
 }
 
+/** A menu bar with its File menu and Recent submenu open, for screenshots. */
+@Component({
+  selector: 'adw-menu-bar-demo',
+  imports: IMPORTS,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <adw-menu-bar aria-label="Application">
+      <button adw-menu-bar-item [menu]="file">File</button>
+      <button adw-menu-bar-item [menu]="edit">Edit</button>
+      <button adw-menu-bar-item [menu]="view">View</button>
+    </adw-menu-bar>
+    <adw-popover-menu #file aria-label="File">
+      <button adw-menu-item accel="Ctrl+N">New Patient</button>
+      <button adw-menu-item [submenu]="recent">Recent</button>
+      <adw-menu-section><button adw-menu-item accel="Ctrl+Q">Quit</button></adw-menu-section>
+    </adw-popover-menu>
+    <adw-popover-menu #recent label="Recent">
+      <button adw-menu-item>Ada Lovelace</button>
+      <button adw-menu-item>Grace Hopper</button>
+    </adw-popover-menu>
+    <adw-popover-menu #edit aria-label="Edit"><button adw-menu-item accel="Ctrl+C">Copy</button></adw-popover-menu>
+    <adw-popover-menu #view aria-label="View"><button adw-menu-item-check [checked]="true">Sidebar</button></adw-popover-menu>
+  `,
+})
+class MenuBarDemo {
+  readonly open = input(false);
+  private readonly bar = viewChild.required(AdwMenuBar);
+  constructor() {
+    afterNextRender(() => {
+      if (!this.open()) return;
+      const item = document.querySelector<HTMLElement>('.adw-menu-bar-item');
+      item?.click();
+      setTimeout(() => {
+        const recent = [...document.querySelectorAll<HTMLElement>('.cdk-overlay-container .adw-menu-item')].find(
+          (i) => i.querySelector('.label')?.textContent?.trim() === 'Recent',
+        );
+        recent?.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
+      });
+      void this.bar;
+    });
+  }
+}
+
 const meta: Meta<AdwMenuButton> = {
   title: 'Overlays/Menu',
   tags: ['autodocs'],
-  decorators: [moduleMetadata({ imports: [...IMPORTS, GearMenuDemo, DinnerMenuDemo] })],
+  decorators: [moduleMetadata({ imports: [...IMPORTS, GearMenuDemo, DinnerMenuDemo, MenuBarDemo] })],
   parameters: {
     docs: {
       description: {
@@ -186,6 +230,13 @@ export const SplitButtons: Story = {
   }),
 };
 
+export const MenuBar: Story = {
+  decorators: [moduleMetadata({ imports: [MenuBarDemo] })],
+  render: () => ({
+    template: `<div class="background" style="padding: 12px 12px 260px"><adw-menu-bar-demo [open]="true" /></div>`,
+  }),
+};
+
 export const Interactive: Story = {
   tags: ['no-visual'],
   render: () => ({
@@ -206,6 +257,7 @@ export const Interactive: Story = {
         </adw-popover-menu>
         <adw-split-button label="Sign" [menu]="orders" />
         <button adw-menu-button iconName="info-outline-symbolic" aria-label="Patient details" [popover]="details"></button>
+        <adw-menu-bar-demo />
         <adw-popover #details aria-label="Patient details">
           <div style="display: grid; gap: 6px; padding: 6px">
             <span class="heading">Allergies</span>

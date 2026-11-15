@@ -643,7 +643,17 @@ Second pass (rest of M3): Dialog → Alert dialog → Toast → Shortcuts dialog
   AdwShortcutsDialogService.open(): an AdwDialog with a search entry, sections as boxed lists of rows with
   AdwShortcutLabel (keycaps, `+` and `,` separators, platform names: Ctrl / ⌘ by OS). Search filters titles. Ctrl+?
   opens it when provideShortcuts({ openWith: 'Control+question' }). -->
-- [ ] Menu bar (`menu` entry point)
+- [x] Menu bar (`menu` entry point)
+  - `adw-menu-bar` (role menubar) with `button[adw-menu-bar-item][menu]` (menuitem, aria-haspopup / -expanded):
+    one tab stop (the last focused item), Left / Right wrap (mirrored in RTL), Home / End; Down / Enter / Space open
+    on the first item, Up on the last; click toggles; hovering another item while a menu is open switches menus
+    (item_enter_cb). In an open menu Left / Right move to the neighbouring menu (APG Menubar).
+  - Menus open as gtkpopovermenubar.c: below, no arrow, start-aligned, GTK_POPOVER_MENU_NESTED. The popover menu
+    gained the nested mode: a submenu opens in its own popover to the end side of its item (no back item), on hover
+    or Right; Left / Escape close one level; activating an item closes the chain. Nested boxes count as their
+    ancestors' own (outside clicks, focus) through the popover's new `ɵowners`.
+  - Look: _menus.scss menubar (bottom rule, 4px 8px items with the selected fill on hover / focus / open, high-contrast
+    border); forced colors Highlight.
   <!-- Plan: _menus.scss menubar, gtkpopovermenubar.c; APG Menubar. adw-menu-bar with `button[adw-menu-bar-item]
   [menu]`, role menubar, roving focus, Left / Right between items (mirrored in RTL), Down / Enter / Space open,
   hover switches while one is open, submenus NESTED (cascading popovers to the side, no back item). -->
