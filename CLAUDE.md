@@ -477,7 +477,14 @@ from a container):
 
 ---
 
-## 13. Open items (maintainer)
+## 13. WebAssembly
+
+TypeScript should be the preferred format; however, WebAssembly (wasm) is allowable when it would allow significant performance benefit and for situations with high computational complexity. Web Assemblies are allowed in two forms:
+
+- C -> Web Assembly is allowable when it is more efficient to port C GTK/Adw code, however these WASM modules must not bring in GLib or GObject dependencies as ECMA and Angular replace much of what GLib/GObject have to offer and the GObject/GLib overhead should be avoided.
+- All other WASM modules should be built in Rust
+
+## 14. Open items (maintainer)
 
 - [x] Reference source trees, icon theme and fonts added to `reference/` (2026-11-14).
 - [x] OpenDyslexic added to `reference/opendyslexic-0/` (2026-11-14).
