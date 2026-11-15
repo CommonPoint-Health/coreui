@@ -424,8 +424,17 @@ from a container):
   libadwaita with its demo, against that GTK. Take option names from
   `reference/gtk-main/meson.options` and `reference/libadwaita-main/meson_options.txt`; don't guess.
   Put build output in a named volume so it is built once.
-- Install `reference/adwaita-fonts-main/` and `reference/adwaita-icon-theme-master/` into the image
-  so GTK renders with the same fonts and icons the web library uses.
+- Install `reference/adwaita-fonts-main/` into the image, and install the
+  Adwaita Clinical icon set (`icons/`, decision 0006) as GTK's icon theme,
+  named Adwaita, with the `icons/aliases.json` names as links. GTK then
+  renders with the same fonts and icons the web library uses.
+  `containers/gtk-reference/run.sh` does this at container start.
+- Per-widget scenes: when a widget lands, add a scene to `SCENES` in
+    `containers/gtk-reference/capture.mjs` that opens its page in the
+    libadwaita demo or widget factory. The scene clicks a fixed point, because
+    Broadway draws on a canvas, so re-check the coordinates when `reference/`
+    changes. Then pair the screenshot with the story in
+    `e2e/gtk-reference/pairs.ts`.
 - Run them on GTK's **Broadway** backend (`gtk4-broadwayd`, `GDK_BACKEND=broadway`)
   so they render in a browser, and capture with Playwright. Use libadwaita's
   debug variables to switch modes: `ADW_DEBUG_COLOR_SCHEME=prefer-dark`,
