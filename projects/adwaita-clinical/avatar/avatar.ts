@@ -155,12 +155,20 @@ export class AdwAvatar {
     const maxSize = sqrSize - padding;
     // Measure at a reference size with a normal line height, as GTK measures
     // the Pango layout (whose height is the line height) at the default size.
-    const { fontSize, lineHeight } = el.style;
+    // Important: a user style sheet that sets line height (WCAG 1.4.12 text
+    // spacing) must not change the measurement, or the initials are sized too big.
+    const { fontSize } = el.style;
     el.style.fontSize = '100px';
-    el.style.lineHeight = 'normal';
+    el.style.setProperty('line-height', 'normal', 'important');
     const { width, height } = el.getBoundingClientRect();
     el.style.fontSize = fontSize;
-    el.style.lineHeight = lineHeight;
-    if (width > 0) this.fontSize.set(Math.min(Math.max(0, (height * maxSize) / width), maxSize));
+    el.style.removeProperty('line-height');
+    if (width <= 0) return;
+    // GTK's size, capped so the initials stay inside the circle (1px off each
+    // side): fonts with tall line metrics (OpenDyslexic) would otherwise come out
+    // wider than the avatar and be clipped. Adwaita Sans never reaches the cap.
+    const gtkSize = (height * maxSize) / width;
+    const widthFit = (100 * (size - 2)) / width;
+    this.fontSize.set(Math.max(0, Math.min(gtkSize, widthFit, maxSize)));
   }
 }

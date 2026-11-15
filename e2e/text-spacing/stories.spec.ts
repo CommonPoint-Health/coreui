@@ -18,6 +18,16 @@ for (const story of loadStories()) {
       await openStory(page, story, mode);
       await page.addStyleTag({ content: OVERRIDES });
       await page.evaluate(() => document.fonts.ready);
+      // Let components that respond to their size (avatar initials re-fit by a
+      // ResizeObserver, then re-render) settle after the overrides: a few frames.
+      await page.evaluate(
+        () =>
+          new Promise<void>((resolve) => {
+            let frames = 4;
+            const tick = () => (--frames ? requestAnimationFrame(tick) : setTimeout(resolve, 0));
+            requestAnimationFrame(tick);
+          }),
+      );
       const problems = await page.evaluate(() => {
         const out: string[] = [];
         const root = document.querySelector('#storybook-root');

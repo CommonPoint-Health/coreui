@@ -201,6 +201,11 @@ M0 is complete.
     spacing). Palette in `styles/_avatar-colors.scss`. No text: decorative, gray (libadwaita: random colour).
   - Both: all modes checked by eye, spinner animation frames checked with motion on; compared with the
     libadwaita demo's Spinner and Avatar pages (new scenes, reached by scrolling the demo sidebar).
+- Avatar fix (2026-11-15): initials in OpenDyslexic came out wider than small avatars and were clipped (GTK's
+  update_font_size scales by the line height, and OpenDyslexic's is tall); the size is now also capped so the
+  initials stay 1px inside the circle (Adwaita Sans never reaches the cap), and the measurement keeps a normal
+  line height under user text-spacing styles. The text-spacing check failed only when the fit ran before
+  OpenDyslexic loaded; it now also waits a few frames after the overrides for re-fitting components.
 - [x] Tooltip (`tooltip` entry point)
   - `[adwTooltip]` directive on CDK Overlay: below the element, centred, 4px gap (gtktooltip.c anchor
     padding), flipped above / pushed into the viewport; `adwTooltipPosition` below | above | start | end.
