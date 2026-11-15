@@ -687,6 +687,7 @@ Second pass (rest of M3): Dialog → Alert dialog → Toast → Shortcuts dialog
     `markedDays` (dates or a predicate) as GTK's marked days (accent 30 %); today underlined (aria-current=date).
   - `today` input: the facility's / patient's today when its zone differs from the browser's (CLAUDE.md §9); stories
     pass fixed dates so screenshots do not change with the real date.
+  - Other-month days at `--dim-opacity` instead of libadwaita's 30 % (below AA for choosable days; decision 0013).
   - Cells are at least 24px (target size). Forced colors: Highlight selection, dashed outline for marked days,
     underline for today.
   <!-- Plan: _calendar.scss, gtkcalendar.c; APG Date Picker Dialog grid. adw-calendar: header with month / year

@@ -16,3 +16,4 @@ One file per decision (CLAUDE.md §11). Ask the maintainer before revisiting one
 | [0010](0010-m2-scope.md) | M2: combo row waits for the M3 popover; flow box is built (flexbox) | accepted (maintainer) |
 | [0011](0011-column-view-header-contrast.md) | Column view header text at `--dim-opacity` (AA) instead of libadwaita's 40 % | accepted |
 | [0012](0012-m3-scope-and-cdk-modules.md) | M3: CDK menu and dialog allowed; split button, dropdown and combo row move into M3 | accepted (maintainer) |
+| [0013](0013-dim-opacity-for-usable-text.md) | Usable text that libadwaita dims below AA (e.g. other-month calendar days) uses `--dim-opacity` | accepted |
