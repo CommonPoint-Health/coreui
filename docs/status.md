@@ -438,7 +438,7 @@ Scope (decision 0010): Combo row waits for the M3 popover, with Dropdown; Flow b
 - GTK reference for this group: the demo's Welcome page (a status page), a new `banner` scene (demo › Banner),
   and the widget factory's column view (page 1, top right), paired in `e2e/gtk-reference/pairs.ts`. The
   preferences page, expander and flow box have no GTK scene: the demo's pages that use them sit below where
-  Broadway scrolls, and the widget factory's expander is on page 3.
+  Broadway scrolls, and the widget factory's expander is on page 2 (no scene for it yet).
 
 M2 is complete except Combo row, which opens a popover and waits for M3 (decision 0010).
 
