@@ -9,6 +9,7 @@ import {
   Injector,
   Signal,
   ViewContainerRef,
+  WritableSignal,
   afterNextRender,
   booleanAttribute,
   computed,
@@ -38,72 +39,61 @@ export interface DropdownPopupConfig {
 const PAGE = 10;
 let nextId = 0;
 
+/** What a DropdownController works for: AdwDropdown or AdwComboRow. Internal. */
+export interface DropdownHost<T> {
+  readonly value: WritableSignal<T | null>;
+  readonly compareWith: Signal<(a: T | null, b: T | null) => boolean>;
+  readonly enableSearch: Signal<boolean>;
+  readonly searchMatchMode: Signal<DropdownSearchMatchMode>;
+  readonly controlDisabled: Signal<boolean>;
+  readonly options: Signal<readonly AdwOption[]>;
+  readonly popupConfig: DropdownPopupConfig;
+  /** The element with role combobox (focus stays on it, or on the search entry). */
+  trigger(): HTMLElement | undefined;
+  /** The element the popup points at. */
+  anchor(): HTMLElement | undefined;
+  /** The element with the search entry and listbox, which the popover shows while open. */
+  popup(): HTMLElement | undefined;
+  /** The user chose a new value. */
+  changed(value: T | null): void;
+  /** The popup closed (the control was touched). */
+  touched(): void;
+}
+
 /**
- * Selection, popup, keyboard (APG Select-only Combobox) and forms logic shared
- * by AdwDropdown and AdwComboRow. Internal: exported as ɵAdwDropdownBase.
- *
- * Subclasses provide the trigger (the element with role combobox, which keeps
- * focus), the anchor the popup points at, and a `#popup` element holding the
- * search entry and the listbox, which the popover shows while open.
+ * Selection, popup and keyboard (APG Select-only Combobox) logic shared by
+ * AdwDropdown and AdwComboRow (GtkDropDown / AdwComboRow). Create it in an
+ * injection context. Internal: exported as ɵDropdownController.
  */
-@Directive({})
-export abstract class AdwDropdownBase<T = unknown> implements ControlValueAccessor, AdwOptionParent {
+export class DropdownController<T = unknown> implements AdwOptionParent {
   private readonly vcr = inject(ViewContainerRef);
-  protected readonly injector = inject(Injector);
+  private readonly injector = inject(Injector);
 
-  /** The selected option's value (GtkDropDown:selected). */
-  readonly value = model<T | null>(null);
-  /** Compares option values with the value (for objects). */
-  readonly compareWith = input<(a: T | null, b: T | null) => boolean>((a, b) => a === b);
-  readonly disabled = input(false, { transform: booleanAttribute });
-  /** Shows a search entry above the options (GtkDropDown:enable-search). */
-  readonly enableSearch = input(false, { transform: booleanAttribute });
-  readonly searchMatchMode = input<DropdownSearchMatchMode>('prefix');
-  /** Shows the control as invalid regardless of its form control. */
-  readonly invalid = input(false, { transform: booleanAttribute });
-
-  protected readonly options = contentChildren(AdwOption, { descendants: true });
-  protected readonly listId = `adw-dropdown-list-${nextId++}`;
+  readonly listId = `adw-dropdown-list-${nextId++}`;
   /** Search text while the popup is open. */
-  protected readonly search = signal('');
-
+  readonly search = signal('');
   /** The option holding the value. */
-  readonly selectedOption = computed(() => {
-    const value = this.value();
-    const compare = this.compareWith();
-    return this.options().find((o) => compare(o.value() as T, value)) ?? null;
-  });
-
+  readonly selectedOption: Signal<AdwOption | null>;
   private readonly popoverSig = signal<AdwPopover | null>(null);
   private popoverRef: ComponentRef<AdwPopover> | null = null;
   /** Whether the popup is open. */
   readonly isOpen = computed(() => this.popoverSig()?.open() ?? false);
   /** The id of the active option while open (aria-activedescendant). */
-  protected readonly activeId = signal<string | null>(null);
-
-  protected readonly formDisabled = signal(false);
-  protected readonly isDisabled = computed(() => this.disabled() || this.formDisabled());
-  private readonly controlInvalid = signal(false);
-  protected readonly isInvalid = computed(() => this.invalid() || this.controlInvalid());
+  readonly activeId = signal<string | null>(null);
 
   private readonly keys: ActiveDescendantKeyManager<Highlightable>;
-  private onChange: (value: T | null) => void = () => {};
-  protected onTouched: () => void = () => {};
 
-  /** The element with role combobox (focus stays on it, or on the search entry). */
-  protected abstract trigger(): HTMLElement | undefined;
-  /** The element the popup points at. */
-  protected abstract anchor(): HTMLElement | undefined;
-  /** The element with the search entry and listbox. */
-  protected abstract popup(): ElementRef<HTMLElement> | undefined;
-  protected abstract readonly popupConfig: DropdownPopupConfig;
+  constructor(private readonly host: DropdownHost<T>) {
+    this.selectedOption = computed(() => {
+      const value = host.value();
+      const compare = host.compareWith();
+      return host.options().find((o) => compare(o.value() as T, value)) ?? null;
+    });
 
-  constructor() {
-    const options = this.options as Signal<readonly AdwOption[]>;
     // Disabled and filtered-out options are skipped. The options' `disabled`
     // is a signal input, so the manager gets its own predicate.
     this.keys = new ActiveDescendantKeyManager<Highlightable>(
-      computed(() => [...options()] as unknown as Highlightable[]),
+      computed(() => [...host.options()] as unknown as Highlightable[]),
       this.injector,
     )
       .withTypeAhead()
@@ -122,14 +112,14 @@ export abstract class AdwDropdownBase<T = unknown> implements ControlValueAccess
     // The check mark follows the value.
     effect(() => {
       const selected = this.selectedOption();
-      for (const option of this.options()) option.selected.set(option === selected);
+      for (const option of host.options()) option.selected.set(option === selected);
     });
 
     // Search: hide options that do not match (GtkStringFilter, case-insensitive).
     effect(() => {
       const text = this.search().trim().toLocaleLowerCase();
-      const mode = this.searchMatchMode();
-      for (const option of this.options()) {
+      const mode = host.searchMatchMode();
+      for (const option of host.options()) {
         const label = option.displayLabel().toLocaleLowerCase();
         const match =
           !text || (mode === 'prefix' ? label.startsWith(text) : mode === 'exact' ? label === text : label.includes(text));
@@ -145,29 +135,19 @@ export abstract class AdwDropdownBase<T = unknown> implements ControlValueAccess
       this.keys.destroy();
       this.popoverRef?.destroy();
     });
-
-    afterNextRender(() => {
-      // Looked up here, not injected: NgControl depends on this accessor.
-      const control = this.injector.get(NgControl, null, { self: true, optional: true })?.control;
-      if (!control) return;
-      const update = () => this.controlInvalid.set(control.invalid && (control.touched || control.dirty));
-      update();
-      const sub = control.events.subscribe(update);
-      this.injector.get(DestroyRef).onDestroy(() => sub.unsubscribe());
-    });
   }
 
   /** Opens the popup with `focus` as the active option. */
   open(focus: 'selected' | 'first' | 'last' = 'selected'): void {
-    if (this.isDisabled() || this.isOpen()) return;
-    const anchor = this.anchor();
-    const popup = this.popup()?.nativeElement;
+    if (this.host.controlDisabled() || this.isOpen()) return;
+    const anchor = this.host.anchor();
+    const popup = this.host.popup();
     if (!anchor || !popup) return;
     const popover = this.ensurePopover();
     // GtkDropDown makes the popup at least as wide as the button.
-    popup.style.minInlineSize = this.popupConfig.align === 'start' ? `${anchor.offsetWidth}px` : '';
+    popup.style.minInlineSize = this.host.popupConfig.align === 'start' ? `${anchor.offsetWidth}px` : '';
     popover.ɵsetElement(popup);
-    popover.show(anchor, this.enableSearch() ? 'first' : 'none');
+    popover.show(anchor, this.host.enableSearch() ? 'first' : 'none');
     afterNextRender(
       () => {
         const selected = this.selectedOption();
@@ -188,13 +168,19 @@ export abstract class AdwDropdownBase<T = unknown> implements ControlValueAccess
     this.popoverRef?.instance.hide();
   }
 
+  /** Opens or closes the popup. */
+  toggle(): void {
+    if (this.isOpen()) this.close();
+    else this.open();
+  }
+
   /** Chooses an option, as a click does, and closes the popup. */
   select(option: AdwOption): void {
     if (option.disabled()) return;
     const value = option.value() as T;
-    if (!this.compareWith()(value, this.value())) {
-      this.value.set(value);
-      this.onChange(value);
+    if (!this.host.compareWith()(value, this.host.value())) {
+      this.host.value.set(value);
+      this.host.changed(value);
     }
     this.close();
   }
@@ -208,9 +194,9 @@ export abstract class AdwDropdownBase<T = unknown> implements ControlValueAccess
   }
 
   /** Keys on the trigger or the search entry (APG Select-only Combobox). */
-  protected onKeydown(event: KeyboardEvent): void {
-    if (this.isDisabled()) return;
-    const inSearch = this.enableSearch() && event.target !== this.trigger();
+  onKeydown(event: KeyboardEvent): void {
+    if (this.host.controlDisabled()) return;
+    const inSearch = this.host.enableSearch() && event.target !== this.host.trigger();
     const open = this.isOpen();
     const active = this.keys.activeItem as unknown as AdwOption | null;
 
@@ -230,7 +216,7 @@ export abstract class AdwDropdownBase<T = unknown> implements ControlValueAccess
           return;
       }
       // Typing opens the list on the first match (APG).
-      if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey && !this.enableSearch()) {
+      if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey && !this.host.enableSearch()) {
         this.open('first');
         afterNextRender(() => this.keys.onKeydown(event), { injector: this.injector });
       }
@@ -274,8 +260,116 @@ export abstract class AdwDropdownBase<T = unknown> implements ControlValueAccess
     this.keys.onKeydown(event);
   }
 
-  protected onSearchInput(event: Event): void {
+  onSearchInput(event: Event): void {
     this.search.set((event.target as HTMLInputElement).value);
+  }
+
+  private ensurePopover(): AdwPopover {
+    if (!this.popoverRef) {
+      const config = this.host.popupConfig;
+      this.popoverRef = this.vcr.createComponent(AdwPopover);
+      this.popoverRef.setInput('role', null);
+      this.popoverRef.setInput('hasArrow', config.hasArrow);
+      const popover = this.popoverRef.instance;
+      popover.menu.set(true);
+      popover.ɵalign.set(config.align);
+      popover.ɵgap.set(config.gap);
+      popover.ɵposition.set('below' satisfies PopoverPosition);
+      popover.ɵowner.set(this.host.trigger() ?? null);
+      popover.closed.subscribe(() => {
+        // The popover gives focus back to its anchor; a combo row's anchor is
+        // its arrow, so focus goes to the trigger when it was left nowhere.
+        const trigger = this.host.trigger();
+        const doc = trigger?.ownerDocument;
+        if (doc && (doc.activeElement === doc.body || doc.activeElement === null)) trigger?.focus();
+        // gtkdropdown.c popover_closed: the search is cleared.
+        this.search.set('');
+        const input = this.host.popup()?.querySelector('input');
+        if (input) input.value = '';
+        this.keys.updateActiveItem(-1);
+        this.activeId.set(null);
+        for (const option of this.host.options()) option.setInactiveStyles();
+        this.host.touched();
+      });
+      this.popoverSig.set(popover);
+    }
+    return this.popoverRef.instance;
+  }
+}
+
+/** Inputs, forms support and option handling of AdwDropdown. Internal. */
+@Directive({})
+export abstract class AdwDropdownBase<T = unknown> implements ControlValueAccessor, AdwOptionParent, DropdownHost<T> {
+  protected readonly injector = inject(Injector);
+
+  /** The selected option's value (GtkDropDown:selected). */
+  readonly value = model<T | null>(null);
+  /** Compares option values with the value (for objects). */
+  readonly compareWith = input<(a: T | null, b: T | null) => boolean>((a, b) => a === b);
+  readonly disabled = input(false, { transform: booleanAttribute });
+  /** Shows a search entry above the options (GtkDropDown:enable-search). */
+  readonly enableSearch = input(false, { transform: booleanAttribute });
+  readonly searchMatchMode = input<DropdownSearchMatchMode>('prefix');
+  /** Shows the control as invalid regardless of its form control. */
+  readonly invalid = input(false, { transform: booleanAttribute });
+
+  readonly options = contentChildren(AdwOption, { descendants: true });
+
+  protected readonly formDisabled = signal(false);
+  readonly controlDisabled = computed(() => this.disabled() || this.formDisabled());
+  private readonly controlInvalid = signal(false);
+  protected readonly isInvalid = computed(() => this.invalid() || this.controlInvalid());
+
+  abstract readonly popupConfig: DropdownPopupConfig;
+  abstract trigger(): HTMLElement | undefined;
+  abstract anchor(): HTMLElement | undefined;
+  abstract popup(): HTMLElement | undefined;
+
+  protected readonly dropdown = new DropdownController<T>(this);
+  /** The option holding the value. */
+  readonly selectedOption = this.dropdown.selectedOption;
+  /** Whether the popup is open. */
+  readonly isOpen = this.dropdown.isOpen;
+
+  private onChange: (value: T | null) => void = () => {};
+  protected onTouched: () => void = () => {};
+
+  constructor() {
+    afterNextRender(() => {
+      // Looked up here, not injected: NgControl depends on this accessor.
+      const control = this.injector.get(NgControl, null, { self: true, optional: true })?.control;
+      if (!control) return;
+      const update = () => this.controlInvalid.set(control.invalid && (control.touched || control.dirty));
+      update();
+      const sub = control.events.subscribe(update);
+      this.injector.get(DestroyRef).onDestroy(() => sub.unsubscribe());
+    });
+  }
+
+  /** Opens the list. */
+  open(focus: 'selected' | 'first' | 'last' = 'selected'): void {
+    this.dropdown.open(focus);
+  }
+
+  /** Closes the list. */
+  close(): void {
+    this.dropdown.close();
+  }
+
+  changed(value: T | null): void {
+    this.onChange(value);
+  }
+
+  touched(): void {
+    this.onTouched();
+  }
+
+  ɵoptionClicked(option: AdwOption): void {
+    this.dropdown.ɵoptionClicked(option);
+  }
+
+  ɵoptionHovered(option: AdwOption): void {
+    this.dropdown.ɵoptionHovered(option);
   }
 
   writeValue(value: T | null): void {
@@ -292,35 +386,5 @@ export abstract class AdwDropdownBase<T = unknown> implements ControlValueAccess
 
   setDisabledState(disabled: boolean): void {
     this.formDisabled.set(disabled);
-  }
-
-  private ensurePopover(): AdwPopover {
-    if (!this.popoverRef) {
-      this.popoverRef = this.vcr.createComponent(AdwPopover);
-      this.popoverRef.setInput('role', null);
-      this.popoverRef.setInput('hasArrow', this.popupConfig.hasArrow);
-      const popover = this.popoverRef.instance;
-      popover.menu.set(true);
-      popover.ɵalign.set(this.popupConfig.align);
-      popover.ɵgap.set(this.popupConfig.gap);
-      popover.ɵposition.set('below' satisfies PopoverPosition);
-      popover.ɵowner.set(this.trigger() ?? null);
-      popover.closed.subscribe(() => {
-        // The popover gives focus back to its anchor; a combo row's anchor is
-        // its arrow, so focus goes to the trigger when it was left nowhere.
-        const doc = this.trigger()?.ownerDocument;
-        if (doc && (doc.activeElement === doc.body || doc.activeElement === null)) this.trigger()?.focus();
-        // gtkdropdown.c popover_closed: the search is cleared.
-        this.search.set('');
-        const input = this.popup()?.nativeElement.querySelector('input');
-        if (input) input.value = '';
-        this.keys.updateActiveItem(-1);
-        this.activeId.set(null);
-        for (const option of this.options()) option.setInactiveStyles();
-        this.onTouched();
-      });
-      this.popoverSig.set(popover);
-    }
-    return this.popoverRef.instance;
   }
 }

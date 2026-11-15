@@ -10,3 +10,4 @@ export {
   AdwSwitchRowHarness,
   type TitledRowHarnessFilters,
 } from './rows-harness';
+export { AdwComboRowHarness } from './combo-row-harness';

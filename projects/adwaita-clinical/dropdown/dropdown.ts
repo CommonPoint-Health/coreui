@@ -69,13 +69,13 @@ let nextId = 0;
       [attr.aria-labelledby]="ariaLabelledby()"
       [attr.aria-describedby]="ariaDescribedby()"
       [attr.aria-expanded]="isOpen()"
-      [attr.aria-controls]="listId"
-      [attr.aria-activedescendant]="isOpen() && !enableSearch() ? activeId() : null"
+      [attr.aria-controls]="dropdown.listId"
+      [attr.aria-activedescendant]="isOpen() && !enableSearch() ? dropdown.activeId() : null"
       [attr.aria-invalid]="isInvalid() ? 'true' : null"
       [attr.data-ac-open]="isOpen() ? '' : null"
-      [disabled]="isDisabled()"
+      [disabled]="controlDisabled()"
       (click)="onClick($event)"
-      (keydown)="onKeydown($event)"
+      (keydown)="dropdown.onKeydown($event)"
       (blur)="isOpen() || onTouched()"
     >
       <span class="label" [class.none]="!selectedOption()">{{ buttonLabel() }}</span>
@@ -85,7 +85,7 @@ let nextId = 0;
     <div #popup class="adw-dropdown-popup">
       @if (enableSearch()) {
         <div class="dropdown-searchbar">
-          <adw-search-entry (stopSearch)="close()">
+          <adw-search-entry (stopSearch)="dropdown.close()">
             <input
               adw-entry
               type="search"
@@ -93,16 +93,16 @@ let nextId = 0;
               aria-autocomplete="list"
               aria-expanded="true"
               [attr.aria-label]="searchPlaceholder"
-              [attr.aria-controls]="listId"
-              [attr.aria-activedescendant]="activeId()"
+              [attr.aria-controls]="dropdown.listId"
+              [attr.aria-activedescendant]="dropdown.activeId()"
               [placeholder]="searchPlaceholder"
-              (input)="onSearchInput($event)"
-              (keydown)="onKeydown($event)"
+              (input)="dropdown.onSearchInput($event)"
+              (keydown)="dropdown.onKeydown($event)"
             />
           </adw-search-entry>
         </div>
       }
-      <div class="options" role="listbox" [id]="listId" [attr.aria-labelledby]="labelledBy()">
+      <div class="options" role="listbox" [id]="dropdown.listId" [attr.aria-labelledby]="labelledBy()">
         <ng-content />
       </div>
     </div>
@@ -120,7 +120,7 @@ export class AdwDropdown<T = unknown> extends AdwDropdownBase<T> {
   readonly ariaDescribedby = input<string | null>(null, { alias: 'aria-describedby' });
 
   protected readonly searchPlaceholder = SEARCH_PLACEHOLDER;
-  protected readonly popupConfig: DropdownPopupConfig = { align: 'start', hasArrow: false, gap: 6 };
+  readonly popupConfig: DropdownPopupConfig = { align: 'start', hasArrow: false, gap: 6 };
   private readonly button = viewChild.required<ElementRef<HTMLButtonElement>>('button');
   private readonly popupEl = viewChild.required<ElementRef<HTMLElement>>('popup');
 
@@ -128,16 +128,16 @@ export class AdwDropdown<T = unknown> extends AdwDropdownBase<T> {
   /** The listbox is named like the button: by its label, or the button itself. */
   protected readonly labelledBy = computed(() => this.ariaLabelledby() ?? this.buttonId());
 
-  protected trigger(): HTMLElement | undefined {
+  trigger(): HTMLElement | undefined {
     return this.button().nativeElement;
   }
 
-  protected anchor(): HTMLElement | undefined {
+  anchor(): HTMLElement | undefined {
     return this.button().nativeElement;
   }
 
-  protected popup(): ElementRef<HTMLElement> | undefined {
-    return this.popupEl();
+  popup(): HTMLElement | undefined {
+    return this.popupEl().nativeElement;
   }
 
   /** Focuses the button. */
@@ -148,7 +148,6 @@ export class AdwDropdown<T = unknown> extends AdwDropdownBase<T> {
   protected onClick(event: Event): void {
     // Keyboard clicks are handled on keydown.
     if ((event as MouseEvent).detail === 0) return;
-    if (this.isOpen()) this.close();
-    else this.open();
+    this.dropdown.toggle();
   }
 }

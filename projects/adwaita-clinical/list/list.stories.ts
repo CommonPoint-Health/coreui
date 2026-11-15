@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
+import { ChangeDetectionStrategy, Component, afterNextRender, viewChild } from '@angular/core';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { moduleMetadata } from '@storybook/angular-vite';
 import { AdwButton } from 'adwaita-clinical/button';
@@ -9,11 +10,35 @@ import { AdwActionRow, AdwRowBody, AdwRowPrefix, AdwRowSuffix } from './action-r
 import { AdwBoxedList, AdwListBox } from './list';
 import { AdwActivatableWidget } from './list-base';
 import { AdwListBoxRow } from './row';
+import { AdwOption } from 'adwaita-clinical/dropdown';
 import { AdwButtonRow } from './button-row';
+import { AdwComboRow } from './combo-row';
 import { AdwEntryRow, AdwPasswordEntryRow } from './entry-row';
 import { AdwExpanderRow } from './expander-row';
 import { AdwSpinRow } from './spin-row';
 import { AdwSwitchRow } from './switch-row';
+
+/** A combo row with its list open on render, for screenshots. */
+@Component({
+  selector: 'adw-combo-row-shown',
+  imports: [AdwBoxedList, AdwComboRow, AdwOption],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <adw-boxed-list>
+      <adw-combo-row title="Route" value="iv" enableSearch>
+        <adw-option value="po">Oral</adw-option>
+        <adw-option value="iv">Intravenous</adw-option>
+        <adw-option value="sc">Subcutaneous</adw-option>
+      </adw-combo-row>
+    </adw-boxed-list>
+  `,
+})
+class ComboRowShown {
+  private readonly row = viewChild.required(AdwComboRow);
+  constructor() {
+    afterNextRender(() => this.row().activate());
+  }
+}
 
 const page = 'padding: 16px; display: grid; gap: 24px; max-inline-size: 36em';
 const label = 'class="heading" style="margin: 0 0 6px"';
@@ -38,6 +63,9 @@ const meta: Meta<AdwBoxedList> = {
         AdwButton,
         AdwIcon,
         AdwButtonRow,
+        AdwComboRow,
+        AdwOption,
+        ComboRowShown,
         AdwSwitchRow,
         AdwEntryRow,
         AdwPasswordEntryRow,
@@ -258,5 +286,41 @@ export const ExpanderRows: Story = {
           </adw-expander-row>
         </adw-boxed-list>
       </div>`,
+  }),
+};
+
+export const ComboRows: Story = {
+  render: () => ({
+    template: `
+      <div class="background" style="${page}; padding-block-end: 220px">
+        <adw-boxed-list>
+          <adw-combo-row title="Route" value="iv">
+            <adw-option value="po">Oral</adw-option>
+            <adw-option value="iv">Intravenous</adw-option>
+            <adw-option value="sc">Subcutaneous</adw-option>
+          </adw-combo-row>
+          <adw-combo-row title="Unit" useSubtitle value="ml">
+            <adw-option value="mg">mg</adw-option>
+            <adw-option value="ml">mL</adw-option>
+          </adw-combo-row>
+          <adw-combo-row title="Frequency" subtitle="How often" value="q6h" iconName="alarm-clock-symbolic">
+            <adw-option value="q4h">Every 4 hours</adw-option>
+            <adw-option value="q6h">Every 6 hours, while awake, with food</adw-option>
+          </adw-combo-row>
+          <adw-combo-row title="Ward" value="1">
+            <adw-option value="1">Cardiology</adw-option>
+          </adw-combo-row>
+          <adw-combo-row title="Disabled" disabled value="po">
+            <adw-option value="po">Oral</adw-option>
+            <adw-option value="iv">Intravenous</adw-option>
+          </adw-combo-row>
+        </adw-boxed-list>
+      </div>`,
+  }),
+};
+
+export const ComboRowOpen: Story = {
+  render: () => ({
+    template: `<div class="background" style="${page}; padding-block-end: 260px"><adw-combo-row-shown /></div>`,
   }),
 };

@@ -534,7 +534,17 @@ First group in this pass: Popover → Popover menu + Menu button → Split butto
   - New strings `adw.dropdown.none` ("(None)", GTK's empty label) and `adw.dropdown.search` ("Search…"); not in Terra.
   - Invalid: red text and a 1px red ring (GTK has no invalid dropdown; entries use red).
   - Checked in Storybook: open, search, states, dark, keyboard (open, typeahead, choose, focus stays on the button).
-- [ ] Combo row (`list` entry point)
+- [x] Combo row (`list` entry point)
+  - `adw-combo-row` + `adw-option` children: an action row whose stretched activator is the combobox (named by the
+    title, described by the subtitle, the selected option's text as its content for the value). The list is a
+    popover with GTK's arrow pointing at the row's pan-down arrow (centred), at least 120px wide, search with
+    `enableSearch`. Selected option at the end of the row (20ch, ellipsized) or as the subtitle (`useSubtitle`).
+    `[(value)]` + CVA, `aria-invalid`, `.has-open-popup` while open. With fewer than two options the arrow is
+    hidden and the list does not open (model_changed).
+  - Keys: closed, Up / Down / Home / End move between rows (GTK; APG would open), Enter / Space / Alt+Down open;
+    open, as the dropdown. The dropdown logic is now a controller object (`ɵDropdownController`) that the
+    dropdown and the combo row both hold.
+  - Checked in Storybook: rows (value at the end, subtitle, icon, single option, disabled), open with search, dark.
 ### M4 – Layout and navigation
 - Clamp: once AdwClamp exists, use it in AdwPreferencesPage and AdwStatusPage (deferred from M2, above).
 
