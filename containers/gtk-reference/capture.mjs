@@ -62,6 +62,13 @@ const SCENES = {
     // M4a: close the menu, scroll the sidebar back to the top, open "Bottom Sheet" (its bottom bar shows).
     // Coordinates from the first screen; not captured yet (pending a container run after M4 merges).
     { scene: 'bottom-sheet', key: 'Escape', wheel: [150, 400, -100, 20], click: [120, 360] },
+    // M4 navigation: Escape closes the main menu, the sidebar scrolls back to the top
+    // (Navigation section), then its pages. Not captured yet: check the coordinates
+    // against adwaita-demo-{mode}.png on the first run.
+    { scene: 'navigation-view', key: 'Escape', wheel: [150, 400, -1000], click: [128, 184] },
+    { scene: 'split-views', click: [111, 228] },
+    { scene: 'view-switcher', click: [122, 272] },
+    { scene: 'tab-view', click: [104, 316] },
   ],
 };
 const MODES = ['light', 'dark', 'hc', 'hc-dark', 'accent-teal'];

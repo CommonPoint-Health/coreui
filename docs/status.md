@@ -913,5 +913,142 @@ For the M3 follow-ups (after both halves merge):
 - Column view undershoot (M2 deferred): a column view inside an `adw-toolbar-view` content area scrolls there and
   gets the top undershoot under flat bars; the sticky header's own undershoot is still open.
 
+#### M4b – Navigation
+Scope, router integration and what is not ported: decision 0017. GTK reference: the demo's first screen (its
+sidebar in a navigation split view) is paired with the sidebar and split view stories; scenes for the demo's
+Navigation View, Split Views, View Switcher and Tab View pages are appended to `capture.mjs` but **not captured
+yet** (the container was not run in this pass), so those widgets keep that box open.
+- [x] Sidebar (`sidebar` entry point)
+  - `adw-sidebar` builds its rows from `adw-sidebar-section` / `adw-sidebar-item` data (title, subtitle, iconName,
+    tooltip, enabled, visible, title / subtitle lines; `ng-template adwSidebarItemPrefix` / `Suffix`). Sidebar mode:
+    a `.navigation-sidebar` listbox named by `label`, sections as groups named by their heading (untitled ones after
+    the first get a separator), one tab stop, arrows / Home / End move and select (GtkListBox single), Enter / Space /
+    click activate (`activated`). Page mode: AdwPreferencesGroups of activatable AdwActionRows with a go-next arrow.
+    `[(selected)]` (-1 = none), `filter`, placeholder (`.empty`), prefix / suffix slots (kept within the width).
+  - `.sidebar-pane` / `.content-pane` / `.overlay-pane` and the three-pane secondary colours are in this stylesheet
+    (the split views load it). `.navigation-sidebar` also styles `adw-list-box class="navigation-sidebar"` rows,
+    but only once this stylesheet is on the page (it is not in the list entry point, which M4b did not edit).
+  - Differs: the subtitle of the selected row is not dimmed (4.3:1 on the selection fill; as list rows, decision
+    0002); section headings ellipsize with the full text in `title`.
+  - All modes checked on the baselines; axe and text spacing clean; compared with the libadwaita demo's sidebar
+    (first screen): same row height, radius, heading and selection look.
+  <!-- Plan (2026-11-15)
+  Sources: widgets/_sidebars.scss (.navigation-sidebar L113–205, sidebar L211–251, .sidebar-pane L1–40),
+  adw-sidebar.c (create_row L1393, create_header L1517, create_boxed_row L1708, mode switch L2186–2266),
+  adw-sidebar-item.c, adw-sidebar-section.c, gtkstacksidebar.c; APG Listbox.
+  - Items are data, as in GTK: `adw-sidebar-section` (title) holding `adw-sidebar-item` (title, subtitle,
+    iconName, tooltip, enabled, visible; suffix as an `ng-template adwSidebarItemSuffix`). AdwSidebar builds
+    the rows from them.
+  - mode 'sidebar': `.navigation-sidebar` listbox (single selection, roving tabindex, GTK_LIST_TAB_ITEM: one tab
+    stop). Sections are role group named by their heading; untitled sections after the first get a separator.
+    Arrows / Home / End move and select (GtkListBox single mode), Enter / Space / click activate (`activated`).
+  - mode 'page': AdwPreferencesPage of AdwPreferencesGroups with activatable AdwActionRows and a go-next arrow
+    (create_boxed_row); activating selects and emits `activated`.
+  - `[(selected)]` index (-1 = none, GTK_INVALID_LIST_POSITION), `filter` predicate, placeholder slot shown when no
+    item is visible (`.empty`), prefix / suffix slots. Not ported: context menus, drop targets.
+  - `.sidebar-pane` (sidebar colours, inner border at the end edge) as a utility hook for split views. -->
+- [ ] View stack + switchers (`view-stack` entry point) — all done except the GTK reference comparison (scene
+  `view-switcher` not captured yet).
+  - `adw-view-stack [(visibleChildName)]` with `adw-view-stack-page` tab panels (hidden pages keep state; lazy
+    `ng-template adwViewStackPageContent`), `enableTransitions` (200ms crossfade, motion only). Router-aware through
+    page `link`s (decision 0017).
+  - `adw-view-switcher` (tablist, `policy` wide / narrow, homogeneous flat toggles), `adw-view-switcher-bar` (action
+    bar look, `reveal`, needs two pages), `adw-inline-view-switcher` (toggle group look over tabs; labels / icons /
+    both, flat, round, homogeneous), `adw-view-switcher-sidebar` (an AdwSidebar; sections from `startsSection` /
+    `sectionTitle`). APG Tabs, automatic activation, mirrored in RTL.
+  - Badges (AdwIndicatorBin): number (999+ above 999, centred when wider than twice the icon), dot, needs-attention;
+    described with libadwaita's strings (`adw.view-switcher.*`, no Terra match). AA fill: decision 0018. The
+    indicator's mask is not ported. Icons-only toggles are named "title badge" so the visible badge is in the name.
+  - Labels clip with an ellipsis and carry the title; badges get room so they never cover a label (text spacing).
+  <!-- Plan (2026-11-15)
+  Sources: widgets/_view-switcher.scss (viewswitcher L1–33, viewswitcherbar L39–48, indicatorbin L83–123),
+  _toggle-group.scss inline-view-switcher (L227–258), _sidebars.scss view-switcher-sidebar (L257–283),
+  adw-view-stack.c, adw-view-switcher.c / -button.c / -bar.c, adw-inline-view-switcher.c,
+  adw-view-switcher-sidebar.c, adw-indicator-bin.c; APG Tabs (automatic activation).
+  - AdwViewStack `adw-view-stack [(visibleChildName)]` with `adw-view-stack-page` (name, title, iconName,
+    badgeNumber, needsAttention, visible) as tab panels; hidden pages stay alive (GTK keeps children), or lazy
+    with `*adwViewStackPageContent`.
+  - Switchers take `[stack]`: AdwViewSwitcher (tablist of flat toggles; `policy` wide / narrow), AdwViewSwitcherBar
+    (bottom bar with a narrow switcher, `reveal`), AdwInlineViewSwitcher (toggle-group look; display-mode labels /
+    icons / both), AdwViewSwitcherSidebar (AdwSidebar items from the pages, badge indicator).
+  - Badges as AdwIndicatorBin: number (999+), needs-attention dot; described with libadwaita's strings.
+  - Router-aware: pages with `link` (router commands); the stack follows the active route and switching navigates
+    (decision 0017). -->
+- [ ] Tab view / tab bar (`tab-view` entry point) — all done except the GTK reference comparison (scene `tab-view`
+  not captured yet).
+  - `adw-tab-view [(selected)]` with `adw-tab-page` tab panels (name, title, tooltip, iconName, loading → spinner,
+    needsAttention → accent line, pinned → first, icon only, not closable). The app removes closed pages
+    (`closePage` / `closeRequest`); the neighbour is selected (decision 0017). Shortcuts: Ctrl+Page Up / Down,
+    Ctrl+Tab / Shift+Tab, Ctrl+Home / End, Alt+1…9 / 0 (browsers keep some of them).
+  - `adw-tab-bar [view]`: tablist, manual activation (arrows move focus, Enter / Space select), Delete / Backspace
+    and middle click close; close button shown on selected / hovered tabs, not focusable; "removable" hint seeded
+    from Terra (`Terra.tabs.hint.removable`). `autohide`, `expandTabs`, `inverted`, `inline`, start / end actions.
+  - Differs: titles end with an ellipsis (full text in `title`) instead of the fade.
+  <!-- Plan (2026-11-15)
+  Sources: widgets/_tab-view.scss (tabbar L1–108, tab L155–181), adw-tab-view.c (pages, shortcuts L2195–2250),
+  adw-tab-bar.c / .ui, adw-tab-box.c (keys L3740–3756), adw-tab.c / adw-tab.ui; APG Tabs.
+  - AdwTabView `adw-tab-view [(selectedPage)]` with `adw-tab-page` (title, iconName, loading, needsAttention,
+    pinned, tooltip, closable); `closePage` / `close-page` veto as an output with confirm.
+  - AdwTabBar `adw-tab-bar [view]`: tablist, tab = title + close button (not focusable, as GTK can-focus false;
+    Delete closes, APG), autohide, inline style, start / end action slots. Pinned tabs first, icon only.
+  - Keys: Left / Right / Home / End in the tab bar (APG, mirrored in RTL); Ctrl+Page Up / Down, Ctrl+Tab,
+    Alt+1…9 in the view (adw-tab-view.c). No overview, thumbnails, tab grid, drag and drop. -->
+- [ ] Navigation view (`navigation` entry point) — all done except the GTK reference comparison (scene
+  `navigation-view` not captured yet).
+  - `adw-navigation-view [(navigationStack)]` (tags), `push` / `pop` / `popToTag` / `replace`, `pushed` / `popped`,
+    `popOnEscape`, `animateTransitions`. Pages: `title`, `tag`, `canPop`, `link`, `shown` / `hidden`; lazy content
+    created on push, destroyed on pop. Escape, Alt+Left (Alt+Right in RTL), BrowserBack pop.
+  - Slide with libadwaita's spring (damping 1, stiffness 1000) as a linear() easing; the page underneath dims, the
+    sliding page casts the 56px shadow (pseudo-elements; direction via custom properties, since a pseudo-element
+    cannot take `:dir()`); none with reduced motion. Focus moves to the new page's first control and back on pop.
+  - Router: pages with links follow the active route (decision 0017); tested with RouterTestingHarness.
+  <!-- Plan (2026-11-15)
+  Sources: widgets/_misc.scss navigation-view (L244–247), _drawing.scss transition-shadows (L125–147),
+  adw-navigation-view.c (push / pop / replace / pop_to_tag, shortcuts L2120–2130).
+  - `adw-navigation-view` holding `adw-navigation-page` (tag, title, canPop). Pages are templates instantiated
+    on push (`*adwNavigationPage` or `<ng-template adwNavigationPage>`); the first page is the root.
+  - push(tag) / pop() / popToTag / replace(tags); `pushed` / `popped` outputs; Escape (popOnEscape), Alt+Left /
+    Alt+Right (mirrored), browser Back keys. Slide transition with dimming and shadow (reduced motion: none).
+  - Router integration: `adwNavigationRouter` makes the stack follow the router (each page tag a route child).
+  - Focus moves to the new page; title announced. -->
+- [x] Navigation split view (`navigation` entry point)
+  - `adw-navigation-split-view` with `adw-navigation-page adwSplitSidebar` / `adwSplitContent`: side by side with
+    `--ac-sidebar-width: clamp(min, fraction, max)` (sp → rem), `sidebarPosition`; collapsed (`collapsed` or
+    `collapseAt` through BreakpointService) it is a two-page navigation view driven by `[(showContent)]`, with the
+    same slide; the content page's back button / Escape / Alt+Left hide it. Compared with the demo's first screen.
+  <!-- Plan (2026-11-15)
+  Sources: _sidebars.scss .sidebar-pane / .content-pane (L1–88), adw-navigation-split-view.c.
+  - `adw-navigation-split-view [collapsed] [(showContent)]`: sidebar + content AdwNavigationPages side by side
+    (width fraction 0.25, 180–280sp); collapsed: an AdwNavigationView with the content pushed. `collapsed` from
+    the app or `collapseAt` (a breakpoint condition through BreakpointService). -->
+- [ ] Overlay split view (`navigation` entry point) — all done except the GTK reference comparison (scene
+  `split-views` not captured yet).
+  - `adw-overlay-split-view` with any `adwSplitSidebar` / `adwSplitContent`: `[(showSidebar)]` (side by side the
+    column closes with the spring 1 / 0.5 / 500), `pinSidebar`, `sidebarPosition`, `collapsed` / `collapseAt`.
+    Collapsed: the sidebar (`.overlay-pane`) slides over the content, which is dimmed (shield) and `inert`; a click on
+    it or Escape hides the sidebar; focus moves in and returns. Collapsing hides / expanding shows unless pinned.
+  <!-- Plan (2026-11-15)
+  Sources: _misc.scss overlay-split-view, _sidebars.scss .overlay-pane (L90–93), adw-overlay-split-view.c.
+  - `adw-overlay-split-view [collapsed] [(showSidebar)] [pinSidebar] [sidebarPosition]`: side by side when wide;
+    collapsed: the sidebar slides over the content with a dimming shield; click on the shield or Escape hides it
+    and returns focus. Inert content while it overlays (modal-like). -->
+
+- Shared: unit tests through the harnesses (`*/testing`), stories for every variant, visual baselines (darwin)
+  committed for all eight modes, axe and text spacing clean (all run on a separate Storybook port). Strings run
+  through `npm run i18n` (`adw.view-switcher.*`, `adw.tab.close`, `adw.tab.removable-hint`).
+
+Convergence hooks (for the M4a header bar / toolbar view). Internal tokens, exported with a `ɵ` prefix:
+- `ɵADW_NAVIGATION_PAGE` (`adwaita-clinical/navigation`): the AdwNavigationPage the header bar is in. Read
+  `title()` for the title, `canGoBack()` to show a back button (pushed page that can pop, or the content of a
+  collapsed navigation split view with content shown) and call `goBack()` from it. The stories' plain headers
+  do exactly this.
+- `ɵADW_SPLIT_VIEW_PANE`: the split view pane the header bar is in (`pane` sidebar / content, `collapsed()`,
+  `sidebarPosition()`, `sidebarShown()`), GTK's input for hiding title buttons on inner edges (no window buttons on
+  the web) and for a sidebar toggle in an overlay split view's content.
+- `adw-view-switcher` (`policy="wide"`) is a self-contained tablist that can sit in the header bar's title slot;
+  `adw-view-switcher-bar` is a self-contained bottom bar (today with its own action-bar look; the toolbar view can
+  host it as a bottom bar). `ɵAdwIndicatorBin` / `ɵbadgeDescription` are exported for reuse.
+- Escape / Alt+Left handling lives on the views (keydown on the host), so a header bar needs no shortcuts.
+
 ## Phase 2
 Not started.

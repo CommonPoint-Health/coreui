@@ -833,6 +833,24 @@
         <target>Mais opções</target>
       </segment>
     </unit>
+    <unit id="adw.tab.close">
+      <notes>
+        <note category="location">tab-view/tab-view.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Close Tab</source>
+      </segment>
+    </unit>
+    <unit id="adw.tab.removable-hint">
+      <notes>
+        <note category="location">tab-view/tab-view.ts</note>
+        <note category="terra">terra-tabs Terra.tabs.hint.removable</note>
+      </notes>
+      <segment state="translated">
+        <source>item is removable via Delete or Back Space key</source>
+        <target>item removível via tecla Delete ou Backspace</target>
+      </segment>
+    </unit>
     <unit id="adw.toast.appeared">
       <notes>
         <note category="location">toast/toast.ts</note>
@@ -871,6 +889,30 @@
       </notes>
       <segment state="initial">
         <source>Dismiss</source>
+      </segment>
+    </unit>
+    <unit id="adw.view-switcher.badge">
+      <notes>
+        <note category="location">view-stack/switchers.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Has a badge: <ph id="0" equiv="count"/>.</source>
+      </segment>
+    </unit>
+    <unit id="adw.view-switcher.badge-many">
+      <notes>
+        <note category="location">view-stack/switchers.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Has a badge: more than 999.</source>
+      </segment>
+    </unit>
+    <unit id="adw.view-switcher.needs-attention">
+      <notes>
+        <note category="location">view-stack/switchers.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Attention requested.</source>
       </segment>
     </unit>
   </file>

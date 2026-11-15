@@ -1,0 +1,365 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Derived from libadwaita src/stylesheet/widgets/_sidebars.scss (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
+//
+// AdwSidebar (`.adw-sidebar`), the `.navigation-sidebar` list style and the
+// `.sidebar-pane` / `.content-pane` / `.overlay-pane` hooks the split views use.
+// GTK's `row` is `.row` (role option), `:selected` is `[aria-selected='true']`,
+// an insensitive row carries `.disabled`. `.navigation-sidebar` also styles an
+// `adw-list-box class="navigation-sidebar"` (its rows are `.adw-row`) once this
+// stylesheet is loaded (any `adw-sidebar` on the page).
+
+@use '../styles/mixins' as *;
+@use '../styles/tokens/colors.generated' as c;
+@use '../styles/tokens/shape.generated' as s;
+
+$selected: '[aria-selected="true"]';
+$rows: ':is(.row, .adw-row)';
+
+@layer adw.components {
+  // adw: _sidebars.scss  .sidebar-pane (L1–40). GTK's inset border on the end
+  // edge is a box-shadow, so its side is picked by direction (`:dir()`).
+  .sidebar-pane {
+    --shade-color: var(--sidebar-shade-color);
+
+    background-color: var(--sidebar-bg-color);
+    color: var(--sidebar-fg-color);
+
+    &:dir(ltr),
+    &.end:dir(rtl) {
+      box-shadow: inset -1px 0 var(--sidebar-border-color);
+
+      @include high-contrast {
+        box-shadow: inset -1px 0 c.$border_color;
+      }
+    }
+
+    &:dir(rtl),
+    &.end:dir(ltr) {
+      box-shadow: inset 1px 0 var(--sidebar-border-color);
+
+      @include high-contrast {
+        box-shadow: inset 1px 0 c.$border_color;
+      }
+    }
+
+    @include forced-colors {
+      border-inline-end: 1px solid CanvasText;
+
+      &.end {
+        border-inline-end: none;
+        border-inline-start: 1px solid CanvasText;
+      }
+    }
+  }
+
+  // adw: _sidebars.scss  middle pane in three-pane setups (L42–83)
+  :not(.isolated) > .content-pane :not(.isolated) > .sidebar-pane,
+  :not(.isolated) > .sidebar-pane :not(.isolated) > .content-pane {
+    --shade-color: var(--secondary-sidebar-shade-color);
+
+    background-color: var(--secondary-sidebar-bg-color);
+    color: var(--secondary-sidebar-fg-color);
+
+    &:dir(ltr),
+    &.end:dir(rtl) {
+      box-shadow: inset -1px 0 var(--secondary-sidebar-border-color);
+    }
+
+    &:dir(rtl),
+    &.end:dir(ltr) {
+      box-shadow: inset 1px 0 var(--secondary-sidebar-border-color);
+    }
+  }
+
+  // adw: _sidebars.scss  (L85–88)
+  .sidebar-pane .sidebar-pane {
+    background-color: transparent;
+    color: inherit;
+  }
+
+  // adw: _sidebars.scss  .overlay-pane (L90–93)
+  .overlay-pane {
+    color: var(--window-fg-color);
+    background-color: var(--window-bg-color);
+  }
+
+  // adw: _sidebars.scss  .navigation-sidebar (L113–201)
+  .navigation-sidebar {
+    display: block;
+    background-color: transparent;
+    color: inherit;
+    padding-block-start: s.$menu_margin;
+    padding-block-end: s.$menu_margin - 2px; // compensates for the last row's margin
+
+    &.background {
+      background-color: var(--window-bg-color);
+      color: var(--window-fg-color);
+    }
+
+    #{$rows} {
+      display: flex;
+      align-items: center;
+      box-sizing: border-box;
+      border-radius: s.$menu_radius;
+      min-block-size: var(--ac-table-row-min-height);
+      padding-block: 0;
+      padding-inline: 8px;
+      margin-block: 0 2px;
+      margin-inline: s.$menu_margin;
+      cursor: default;
+      -webkit-tap-highlight-color: transparent;
+
+      @include focus-ring;
+
+      &#{$selected} {
+        background-color: c.$selected_color;
+      }
+
+      &.activatable {
+        @media (hover: hover) {
+          &:hover {
+            background-color: c.$hover_color;
+          }
+        }
+
+        &:active {
+          background-color: c.$active_color;
+        }
+
+        &.has-open-popup {
+          background-color: c.$hover_color;
+        }
+
+        &#{$selected} {
+          @media (hover: hover) {
+            &:hover {
+              background-color: c.$selected_hover_color;
+            }
+          }
+
+          &:active {
+            background-color: c.$selected_active_color;
+          }
+        }
+      }
+
+      @include high-contrast {
+        &#{$selected} {
+          box-shadow: inset 0 0 0 1px c.$border_color;
+        }
+
+        &.activatable {
+          @media (hover: hover) {
+            &:hover {
+              box-shadow: inset 0 0 0 1px c.$border_color;
+            }
+          }
+
+          &:active {
+            box-shadow: inset 0 0 0 1px c.$border_color;
+          }
+        }
+      }
+    }
+
+    // adw: > separator, > .header > separator (L152–155)
+    .header.separator > .adw-separator {
+      block-size: 1px;
+      margin: s.$menu_margin;
+      background-color: c.$border_color;
+    }
+
+    // adw: > .header > box (L158–170)
+    .header > .box {
+      display: flex;
+      margin: s.$menu_margin;
+
+      > .heading {
+        flex: 1 1 auto;
+        min-inline-size: 0;
+        margin: 6px;
+        overflow-x: clip;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+    }
+
+    .header.first > .box,
+    .header.first > .box > .heading {
+      margin-block-start: 0;
+    }
+  }
+
+  // adw: _sidebars.scss  sidebar (L211–251)
+  .adw-sidebar {
+    display: flex;
+    flex-direction: column;
+    min-block-size: 0;
+
+    > .scrolled-window {
+      flex: 0 1 auto;
+      min-block-size: 0;
+      overflow-x: hidden;
+      overflow-y: auto;
+
+      > .prefix:not(:empty) {
+        margin: s.$menu_margin;
+        margin-block-end: 0;
+      }
+
+      // GTK's scrolled window never scrolls sideways: widgets here fit its width.
+      > .prefix > *,
+      > .suffix > * {
+        box-sizing: border-box;
+        max-inline-size: 100%;
+      }
+
+      > .suffix:not(:empty) {
+        margin: s.$menu_margin;
+        margin-block-start: 0;
+      }
+    }
+
+    > .placeholder {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-block-size: 0;
+    }
+
+    // The empty sidebar shows only its placeholder below the prefix.
+    &.empty > .scrolled-window {
+      flex: none;
+    }
+
+    // adw: sidebar .navigation-sidebar > row (L224–239). Padding moves from the
+    // row to its box (GTK keeps the row edges clickable for the context menu).
+    .navigation-sidebar .row {
+      padding: 0;
+
+      > .box {
+        display: flex;
+        flex: 1 1 auto;
+        align-items: center;
+        gap: 12px;
+        min-inline-size: 0;
+        min-block-size: var(--ac-table-row-min-height);
+        box-sizing: border-box;
+        padding-block: 3px;
+        padding-inline: 14px;
+
+        > .icon {
+          flex: none;
+        }
+
+        > .prefixes,
+        > .suffixes {
+          flex: none;
+          display: inline-flex;
+          align-items: center;
+        }
+
+        > .title-box {
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          flex: 1 1 auto;
+          min-inline-size: 0;
+
+          > .title,
+          > .subtitle {
+            overflow-wrap: anywhere;
+            // Labels take their direction from their text (Pango).
+            unicode-bidi: plaintext;
+            text-align: start;
+          }
+
+          // adw: row label.subtitle (_lists.scss L124–127). Not dimmed on the
+          // selected row, as in the list rows (decision 0002, point 4: below AA there).
+          > .subtitle {
+            font-size: smaller;
+            opacity: var(--dim-opacity);
+          }
+
+          > .clamped {
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            text-overflow: ellipsis;
+          }
+        }
+      }
+
+      &[aria-selected='true'] > .box > .title-box > .subtitle {
+        opacity: 1;
+      }
+
+      // adw: > .icon:disabled (L235–237); GTK fades the whole insensitive row.
+      &.disabled > .box {
+        opacity: var(--disabled-opacity);
+      }
+    }
+
+    // Page mode: AdwPreferencesPage's layout (preferencespage > … > clamp > box).
+    &.page > .scrolled-window {
+      flex: 1 1 auto;
+
+      > .sections {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+        box-sizing: border-box;
+        max-inline-size: 600px;
+        margin-inline: auto;
+        padding-block: 24px;
+        padding-inline: 12px;
+      }
+
+      > .prefix:not(:empty),
+      > .suffix:not(:empty) {
+        box-sizing: border-box;
+        max-inline-size: 600px;
+        margin-inline: auto;
+        padding-inline: 12px;
+      }
+
+      > .prefix:not(:empty) {
+        padding-block-start: 24px;
+      }
+
+      > .suffix:not(:empty) {
+        padding-block-end: 24px;
+      }
+    }
+
+    // adw: sidebar .boxed-list .icon:disabled, .arrow:disabled (L241–246)
+    &.page .adw-action-row.disabled .arrow {
+      opacity: var(--disabled-opacity);
+    }
+  }
+
+  // Forced colors: the selected row in Highlight, disabled rows in GrayText.
+  @include forced-colors {
+    .navigation-sidebar {
+      #{$rows} {
+        forced-color-adjust: none;
+        color: CanvasText;
+        background: Canvas !important;
+
+        &#{$selected} {
+          color: HighlightText;
+          background: Highlight !important;
+        }
+
+        &.disabled {
+          color: GrayText;
+        }
+      }
+
+      .header.separator > .adw-separator {
+        background-color: CanvasText;
+      }
+    }
+  }
+}

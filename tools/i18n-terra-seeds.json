@@ -4,6 +4,10 @@
     "package": "terra-core-main/packages/terra-search-field",
     "key": "Terra.searchField.clear"
   },
+  "adw.tab.removable-hint": {
+    "package": "terra-framework-main/packages/terra-tabs",
+    "key": "Terra.tabs.hint.removable"
+  },
   "adw.split-button.more-options": {
     "package": "terra-core-main/packages/terra-dropdown-button",
     "key": "Terra.dropdownButton.moreOptions"

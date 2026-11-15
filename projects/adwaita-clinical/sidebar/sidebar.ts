@@ -1,0 +1,294 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Behaviour modelled on libadwaita src/adw-sidebar.c, adw-sidebar-item.c and adw-sidebar-section.c (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
+import { NgTemplateOutlet } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  Directive,
+  ElementRef,
+  TemplateRef,
+  ViewEncapsulation,
+  booleanAttribute,
+  computed,
+  contentChildren,
+  inject,
+  input,
+  model,
+  numberAttribute,
+  output,
+} from '@angular/core';
+import { AdwIcon, type IconName } from 'adwaita-clinical/icon';
+import { AdwActionRow, AdwRowSuffix, ɵuniqueId as uniqueId } from 'adwaita-clinical/list';
+import { AdwPreferencesGroup } from 'adwaita-clinical/preferences';
+
+/** How an `adw-sidebar` looks and behaves (AdwSidebarMode). */
+export type SidebarMode = 'sidebar' | 'page';
+
+/** Widgets before an item's icon (AdwSidebarItem:prefix): `<ng-template adwSidebarItemPrefix>`. */
+@Directive({ selector: 'ng-template[adwSidebarItemPrefix]' })
+export class AdwSidebarItemPrefix {
+  readonly template = inject<TemplateRef<unknown>>(TemplateRef);
+}
+
+/** Widgets after an item's title (AdwSidebarItem:suffix), e.g. a count: `<ng-template adwSidebarItemSuffix>`. */
+@Directive({ selector: 'ng-template[adwSidebarItemSuffix]' })
+export class AdwSidebarItemSuffix {
+  readonly template = inject<TemplateRef<unknown>>(TemplateRef);
+}
+
+/**
+ * One item of an `adw-sidebar` (AdwSidebarItem). Items are data: the sidebar
+ * builds a row from each, as GTK does, so an item renders nothing itself.
+ * Prefix / suffix content goes in `ng-template`s; keep it non-interactive (the
+ * row is one option).
+ */
+@Directive({ selector: 'adw-sidebar-item', exportAs: 'adwSidebarItem' })
+export class AdwSidebarItem {
+  /** @internal */
+  readonly id = uniqueId('adw-sidebar-item');
+
+  /** The item's title. Plain text. */
+  readonly title = input<string>('');
+  /** Text below the title. */
+  readonly subtitle = input<string>('');
+  /** A symbolic icon before the title. */
+  readonly iconName = input<IconName | null>(null);
+  /** Tooltip (shown as the native `title`). */
+  readonly tooltip = input<string>('');
+  /** Whether the item can be selected and activated (AdwSidebarItem:enabled). */
+  readonly enabled = input(true, { transform: booleanAttribute });
+  /** Whether the item is shown (AdwSidebarItem:visible). */
+  readonly visible = input(true, { transform: booleanAttribute });
+  /** Lines after which the title is cut off; 0 = no limit (AdwSidebarItem:title-lines). */
+  readonly titleLines = input(0, { transform: numberAttribute });
+  /** Lines after which the subtitle is cut off; 0 = no limit. */
+  readonly subtitleLines = input(0, { transform: numberAttribute });
+
+  private readonly prefixes = contentChildren(AdwSidebarItemPrefix);
+  private readonly suffixes = contentChildren(AdwSidebarItemSuffix);
+  /** @internal */
+  readonly prefix = computed(() => this.prefixes()[0]?.template ?? null);
+  /** @internal */
+  readonly suffix = computed(() => this.suffixes()[0]?.template ?? null);
+}
+
+/** A titled group of items in an `adw-sidebar` (AdwSidebarSection). */
+@Directive({ selector: 'adw-sidebar-section', exportAs: 'adwSidebarSection' })
+export class AdwSidebarSection {
+  /** @internal */
+  readonly headerId = uniqueId('adw-sidebar-section');
+
+  /** The section's heading. Untitled sections are set apart by a separator. */
+  readonly title = input<string>('');
+
+  /** @internal */
+  readonly items = contentChildren(AdwSidebarItem);
+}
+
+/** Content above the items (AdwSidebar:prefix), e.g. a search entry. */
+@Directive({ selector: '[adwSidebarPrefix]', host: { class: 'adw-sidebar-prefix' } })
+export class AdwSidebarPrefix {}
+
+/** Content below the items (AdwSidebar:suffix). */
+@Directive({ selector: '[adwSidebarSuffix]', host: { class: 'adw-sidebar-suffix' } })
+export class AdwSidebarSuffix {}
+
+/** Shown when no item is visible (AdwSidebar:placeholder), e.g. a compact status page. */
+@Directive({ selector: '[adwSidebarPlaceholder]', host: { class: 'adw-sidebar-placeholder' } })
+export class AdwSidebarPlaceholder {}
+
+interface SectionView {
+  section: AdwSidebarSection;
+  items: AdwSidebarItem[];
+  /** First visible section: no separator, no top margin (`.first`). */
+  first: boolean;
+}
+
+/**
+ * An adaptive sidebar (AdwSidebar): sections of items, shown as a navigation
+ * sidebar (`mode="sidebar"`) or as a page of boxed lists (`mode="page"`, e.g.
+ * while a navigation split view is collapsed).
+ *
+ * ```html
+ * <adw-sidebar label="Chart" [(selected)]="section" (activated)="showContent()">
+ *   <adw-sidebar-section>
+ *     <adw-sidebar-item title="Summary" iconName="view-list-symbolic" />
+ *     <adw-sidebar-item title="Results" iconName="document-open-recent-symbolic">
+ *       <ng-template adwSidebarItemSuffix>3</ng-template>
+ *     </adw-sidebar-item>
+ *   </adw-sidebar-section>
+ *   <adw-sidebar-section title="Orders">…</adw-sidebar-section>
+ * </adw-sidebar>
+ * ```
+ *
+ * `selected` is the index of the selected item among all items (-1 = none).
+ * In sidebar mode the items form a listbox: one tab stop, the arrow keys / Home /
+ * End move and select (GtkListBox single selection), Enter / Space / click
+ * activate (`activated`, also selecting). In page mode the items are activatable
+ * rows; activating one selects it and emits `activated`.
+ */
+@Component({
+  selector: 'adw-sidebar',
+  exportAs: 'adwSidebar',
+  imports: [AdwIcon, AdwActionRow, AdwRowSuffix, AdwPreferencesGroup, NgTemplateOutlet],
+  template: `
+    <div class="scrolled-window">
+      <div class="prefix"><ng-content select="[adwSidebarPrefix]" /></div>
+      @if (mode() === 'sidebar') {
+        <div class="navigation-sidebar" role="listbox" [attr.aria-label]="label() || null"
+             [hidden]="empty()" (keydown)="onKeydown($event)">
+          @for (view of sectionViews(); track view.section) {
+            <div class="section" role="group" [attr.aria-labelledby]="view.section.title() ? view.section.headerId : null">
+              @if (view.section.title()) {
+                <div class="header" [class.first]="view.first">
+                  <div class="box"><span class="heading" [id]="view.section.headerId" [attr.title]="view.section.title()">{{ view.section.title() }}</span></div>
+                </div>
+              } @else if (!view.first) {
+                <div class="header separator" role="presentation"><div class="adw-separator"></div></div>
+              }
+              @for (item of view.items; track item) {
+                <div class="row" role="option" [id]="item.id"
+                     [class.activatable]="item.enabled()" [class.disabled]="!item.enabled()"
+                     [attr.aria-selected]="isSelected(item) ? 'true' : 'false'"
+                     [attr.aria-disabled]="item.enabled() ? null : 'true'"
+                     [attr.tabindex]="tabStop() === item ? 0 : -1"
+                     [attr.title]="item.tooltip() || null"
+                     (click)="activate(item)">
+                  <div class="box">
+                    @if (item.prefix(); as prefix) { <span class="prefixes"><ng-container [ngTemplateOutlet]="prefix" /></span> }
+                    @if (item.iconName(); as icon) { <adw-icon class="icon" [name]="icon" /> }
+                    <span class="title-box">
+                      @if (item.title()) {
+                        <span class="title" [class.clamped]="item.titleLines() > 0"
+                              [style.-webkit-line-clamp]="item.titleLines() || null">{{ item.title() }}</span>
+                      }
+                      @if (item.subtitle()) {
+                        <span class="subtitle" [class.clamped]="item.subtitleLines() > 0"
+                              [style.-webkit-line-clamp]="item.subtitleLines() || null">{{ item.subtitle() }}</span>
+                      }
+                    </span>
+                    @if (item.suffix(); as suffix) { <span class="suffixes"><ng-container [ngTemplateOutlet]="suffix" /></span> }
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      } @else {
+        <div class="sections">
+          @for (view of sectionViews(); track view.section) {
+            <adw-preferences-group [title]="view.section.title()">
+              @for (item of view.items; track item) {
+                <adw-action-row activatable [title]="item.title()" [subtitle]="item.subtitle()"
+                                [iconName]="item.iconName()" [disabled]="!item.enabled()"
+                                [titleLines]="item.titleLines()" [subtitleLines]="item.subtitleLines()"
+                                [attr.title]="item.tooltip() || null"
+                                (activated)="activate(item)">
+                  @if (item.suffix(); as suffix) {
+                    <span adwRowSuffix class="suffixes"><ng-container [ngTemplateOutlet]="suffix" /></span>
+                  }
+                  <adw-icon adwRowSuffix class="arrow" name="go-next-symbolic" />
+                </adw-action-row>
+              }
+            </adw-preferences-group>
+          }
+        </div>
+      }
+      <div class="suffix"><ng-content select="[adwSidebarSuffix]" /></div>
+    </div>
+    <div class="placeholder" [hidden]="!empty()"><ng-content select="[adwSidebarPlaceholder]" /></div>
+  `,
+  styleUrl: './sidebar.scss',
+  encapsulation: ViewEncapsulation.None,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    class: 'adw-sidebar',
+    '[class.page]': 'mode() === "page"',
+    '[class.empty]': 'empty()',
+  },
+})
+export class AdwSidebar {
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+
+  /** Sidebar or page of boxed lists (AdwSidebar:mode). */
+  readonly mode = input<SidebarMode>('sidebar');
+  /** Index of the selected item among all items; -1 for none (AdwSidebar:selected). */
+  readonly selected = model<number>(-1);
+  /** Shows only the items this returns true for (AdwSidebar:filter). */
+  readonly filter = input<((item: AdwSidebarItem) => boolean) | null>(null);
+  /** Accessible name of the item list (sidebar mode). */
+  readonly label = input<string>('');
+  /** An item was activated (click, Enter, Space); its index (AdwSidebar::activated). */
+  readonly activated = output<number>();
+
+  private readonly sections = contentChildren(AdwSidebarSection);
+  /** Every item, in order; `selected` indexes into this (AdwSidebar:items). */
+  readonly items = computed(() => this.sections().flatMap((s) => s.items()));
+  /** The selected item, or null (AdwSidebar:selected-item). */
+  readonly selectedItem = computed(() => this.items()[this.selected()] ?? null);
+
+  private readonly shown = computed(() => {
+    const filter = this.filter();
+    return new Set(this.items().filter((item) => item.visible() && (!filter || filter(item))));
+  });
+
+  /** Sections with at least one shown item; headers are only drawn for those. */
+  protected readonly sectionViews = computed<SectionView[]>(() => {
+    const shown = this.shown();
+    const views: SectionView[] = [];
+    for (const section of this.sections()) {
+      const items = section.items().filter((i) => shown.has(i));
+      if (items.length > 0) views.push({ section, items, first: views.length === 0 });
+    }
+    return views;
+  });
+
+  /** No item is shown: the placeholder takes over (`.empty`). */
+  readonly empty = computed(() => this.shown().size === 0);
+
+  private readonly navigable = computed(() => this.sectionViews().flatMap((v) => v.items).filter((i) => i.enabled()));
+
+  /** The option in the tab order: the selected one, else the first enabled. */
+  protected readonly tabStop = computed<AdwSidebarItem | undefined>(() => {
+    const items = this.navigable();
+    const selected = this.selectedItem();
+    return selected && items.includes(selected) ? selected : items[0];
+  });
+
+  protected isSelected(item: AdwSidebarItem): boolean {
+    return this.selectedItem() === item;
+  }
+
+  /** Selects and activates `item` (a click, Enter or Space on its row). */
+  activate(item: AdwSidebarItem): void {
+    if (!item.enabled()) return;
+    const index = this.items().indexOf(item);
+    if (index < 0) return;
+    this.selected.set(index);
+    this.activated.emit(index);
+  }
+
+  protected onKeydown(event: KeyboardEvent): void {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    const items = this.navigable();
+    const current = items.findIndex((i) => i.id === (event.target as HTMLElement).id);
+    if (current < 0) return;
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      this.activate(items[current]!);
+      return;
+    }
+    const next =
+      event.key === 'ArrowDown' ? current + 1
+      : event.key === 'ArrowUp' ? current - 1
+      : event.key === 'Home' ? 0
+      : event.key === 'End' ? items.length - 1
+      : null;
+    if (next === null) return;
+    event.preventDefault();
+    const item = items[Math.max(0, Math.min(items.length - 1, next))]!;
+    // GtkListBox single selection: moving the cursor selects.
+    this.selected.set(this.items().indexOf(item));
+    this.host.querySelector<HTMLElement>(`#${item.id}`)?.focus();
+  }
+}
