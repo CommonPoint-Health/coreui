@@ -129,6 +129,15 @@
     }
    ]
   },
+  "allergy-immunology-symbolic": {
+   "source": "allergy-immunology-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58715,
+     "part": "foreground"
+    }
+   ]
+  },
   "allergy-symbolic": {
    "source": "allergy-symbolic.svg",
    "layers": [
@@ -231,6 +240,15 @@
    "layers": [
     {
      "cp": 57371,
+     "part": "foreground"
+    }
+   ]
+  },
+  "anesthesiology-symbolic": {
+   "source": "anesthesiology-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58716,
      "part": "foreground"
     }
    ]
@@ -1926,6 +1944,24 @@
     }
    ]
   },
+  "cardiology-symbolic": {
+   "source": "cardiology-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58717,
+     "part": "foreground"
+    }
+   ]
+  },
+  "cardiothoracic-surgery-symbolic": {
+   "source": "cardiothoracic-surgery-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58718,
+     "part": "foreground"
+    }
+   ]
+  },
   "carousel-symbolic": {
    "source": "carousel-symbolic.svg",
    "layers": [
@@ -2419,6 +2455,15 @@
    "layers": [
     {
      "cp": 57639,
+     "part": "foreground"
+    }
+   ]
+  },
+  "clinical-genetics-symbolic": {
+   "source": "clinical-genetics-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58719,
      "part": "foreground"
     }
    ]
@@ -3005,6 +3050,15 @@
     }
    ]
   },
+  "dentistry-symbolic": {
+   "source": "dentistry-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58720,
+     "part": "foreground"
+    }
+   ]
+  },
   "deploy-symbolic": {
    "source": "deploy-symbolic.svg",
    "layers": [
@@ -3028,6 +3082,15 @@
    "layers": [
     {
      "cp": 57710,
+     "part": "foreground"
+    }
+   ]
+  },
+  "dermatology-symbolic": {
+   "source": "dermatology-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58721,
      "part": "foreground"
     }
    ]
@@ -3679,6 +3742,15 @@
     }
    ]
   },
+  "emergency-medicine-symbolic": {
+   "source": "emergency-medicine-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58722,
+     "part": "foreground"
+    }
+   ]
+  },
   "emote-angel-symbolic": {
    "source": "emote-angel-symbolic.svg",
    "layers": [
@@ -3909,6 +3981,15 @@
     }
    ]
   },
+  "endocrinology-symbolic": {
+   "source": "endocrinology-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58723,
+     "part": "foreground"
+    }
+   ]
+  },
   "eraser-symbolic": {
    "source": "eraser-symbolic.svg",
    "layers": [
@@ -4040,6 +4121,15 @@
    "layers": [
     {
      "cp": 57826,
+     "part": "foreground"
+    }
+   ]
+  },
+  "family-medicine-symbolic": {
+   "source": "family-medicine-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58724,
      "part": "foreground"
     }
    ]
@@ -4545,11 +4635,29 @@
     }
    ]
   },
+  "gastroenterology-symbolic": {
+   "source": "gastroenterology-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58725,
+     "part": "foreground"
+    }
+   ]
+  },
   "gate-symbolic": {
    "source": "gate-symbolic.svg",
    "layers": [
     {
      "cp": 57884,
+     "part": "foreground"
+    }
+   ]
+  },
+  "geriatrics-symbolic": {
+   "source": "geriatrics-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58726,
      "part": "foreground"
     }
    ]
@@ -5082,6 +5190,15 @@
     }
    ]
   },
+  "hematology-symbolic": {
+   "source": "hematology-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58727,
+     "part": "foreground"
+    }
+   ]
+  },
   "highlights-symbolic": {
    "source": "highlights-symbolic.svg",
    "layers": [
@@ -5218,6 +5335,15 @@
     }
    ]
   },
+  "infectious-disease-symbolic": {
+   "source": "infectious-disease-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58728,
+     "part": "foreground"
+    }
+   ]
+  },
   "info-outline-symbolic": {
    "source": "info-outline-symbolic.svg",
    "layers": [
@@ -5291,6 +5417,15 @@
    "layers": [
     {
      "cp": 57968,
+     "part": "foreground"
+    }
+   ]
+  },
+  "internal-medicine-symbolic": {
+   "source": "internal-medicine-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58729,
      "part": "foreground"
     }
    ]
@@ -6922,6 +7057,15 @@
     }
    ]
   },
+  "nephrology-symbolic": {
+   "source": "nephrology-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58730,
+     "part": "foreground"
+    }
+   ]
+  },
   "network-cellular-2g-symbolic": {
    "source": "network-cellular-2g-symbolic.svg",
    "layers": [
@@ -7048,6 +7192,15 @@
     }
    ]
   },
+  "neurology-symbolic": {
+   "source": "neurology-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58731,
+     "part": "foreground"
+    }
+   ]
+  },
   "no-internal-symbolic": {
    "source": "no-internal-symbolic.svg",
    "layers": [
@@ -7103,6 +7256,15 @@
     }
    ]
   },
+  "nutrition-symbolic": {
+   "source": "nutrition-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58732,
+     "part": "foreground"
+    }
+   ]
+  },
   "object-properties-symbolic": {
    "source": "object-properties-symbolic.svg",
    "layers": [
@@ -7126,6 +7288,42 @@
    "layers": [
     {
      "cp": 58183,
+     "part": "foreground"
+    }
+   ]
+  },
+  "obstetrics-gynecology-symbolic": {
+   "source": "obstetrics-gynecology-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58733,
+     "part": "foreground"
+    }
+   ]
+  },
+  "occupational-medicine-symbolic": {
+   "source": "occupational-medicine-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58734,
+     "part": "foreground"
+    }
+   ]
+  },
+  "occupational-therapy-symbolic": {
+   "source": "occupational-therapy-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58735,
+     "part": "foreground"
+    }
+   ]
+  },
+  "oncology-symbolic": {
+   "source": "oncology-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58736,
      "part": "foreground"
     }
    ]
@@ -7166,6 +7364,15 @@
     }
    ]
   },
+  "ophthalmology-symbolic": {
+   "source": "ophthalmology-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58737,
+     "part": "foreground"
+    }
+   ]
+  },
   "orientation-landscape-inverse-symbolic": {
    "source": "orientation-landscape-inverse-symbolic.svg",
    "layers": [
@@ -7198,6 +7405,24 @@
    "layers": [
     {
      "cp": 58191,
+     "part": "foreground"
+    }
+   ]
+  },
+  "orthopedics-symbolic": {
+   "source": "orthopedics-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58738,
+     "part": "foreground"
+    }
+   ]
+  },
+  "otolaryngology-symbolic": {
+   "source": "otolaryngology-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58739,
      "part": "foreground"
     }
    ]
@@ -7463,6 +7688,15 @@
     }
    ]
   },
+  "pathology-symbolic": {
+   "source": "pathology-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58740,
+     "part": "foreground"
+    }
+   ]
+  },
   "patient-search-symbolic": {
    "source": "patient-search-symbolic.svg",
    "layers": [
@@ -7486,6 +7720,15 @@
    "layers": [
     {
      "cp": 58225,
+     "part": "foreground"
+    }
+   ]
+  },
+  "pediatrics-symbolic": {
+   "source": "pediatrics-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58741,
      "part": "foreground"
     }
    ]
@@ -7648,6 +7891,24 @@
    "layers": [
     {
      "cp": 58244,
+     "part": "foreground"
+    }
+   ]
+  },
+  "physical-medicine-rehabilitation-symbolic": {
+   "source": "physical-medicine-rehabilitation-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58742,
+     "part": "foreground"
+    }
+   ]
+  },
+  "physical-therapy-symbolic": {
+   "source": "physical-therapy-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58743,
      "part": "foreground"
     }
    ]
@@ -8000,6 +8261,15 @@
     }
    ]
   },
+  "psychiatry-symbolic": {
+   "source": "psychiatry-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58744,
+     "part": "foreground"
+    }
+   ]
+  },
   "puffcloud-symbolic": {
    "source": "puffcloud-symbolic.svg",
    "layers": [
@@ -8059,6 +8329,15 @@
    "layers": [
     {
      "cp": 58293,
+     "part": "foreground"
+    }
+   ]
+  },
+  "pulmonology-symbolic": {
+   "source": "pulmonology-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58745,
      "part": "foreground"
     }
    ]
@@ -8167,6 +8446,15 @@
    "layers": [
     {
      "cp": 58305,
+     "part": "foreground"
+    }
+   ]
+  },
+  "radiology-symbolic": {
+   "source": "radiology-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58746,
      "part": "foreground"
     }
    ]
@@ -8605,6 +8893,15 @@
    "layers": [
     {
      "cp": 58358,
+     "part": "foreground"
+    }
+   ]
+  },
+  "rheumatology-symbolic": {
+   "source": "rheumatology-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58747,
      "part": "foreground"
     }
    ]
@@ -9270,6 +9567,15 @@
     }
    ]
   },
+  "sleep-medicine-symbolic": {
+   "source": "sleep-medicine-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58748,
+     "part": "foreground"
+    }
+   ]
+  },
   "sleep-symbolic": {
    "source": "sleep-symbolic.svg",
    "layers": [
@@ -9584,6 +9890,15 @@
     }
    ]
   },
+  "speech-language-pathology-symbolic": {
+   "source": "speech-language-pathology-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58749,
+     "part": "foreground"
+    }
+   ]
+  },
   "speedometer-high-symbolic": {
    "source": "speedometer-high-symbolic.svg",
    "layers": [
@@ -9654,6 +9969,15 @@
    "layers": [
     {
      "cp": 58487,
+     "part": "foreground"
+    }
+   ]
+  },
+  "sports-medicine-symbolic": {
+   "source": "sports-medicine-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58750,
      "part": "foreground"
     }
    ]
@@ -10076,6 +10400,15 @@
    "layers": [
     {
      "cp": 58539,
+     "part": "foreground"
+    }
+   ]
+  },
+  "surgery-symbolic": {
+   "source": "surgery-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58751,
      "part": "foreground"
     }
    ]
@@ -10894,6 +11227,15 @@
     }
    ]
   },
+  "urology-symbolic": {
+   "source": "urology-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58752,
+     "part": "foreground"
+    }
+   ]
+  },
   "usb-disk-symbolic": {
    "source": "usb-disk-symbolic.svg",
    "layers": [
@@ -10989,6 +11331,15 @@
    "layers": [
     {
      "cp": 58646,
+     "part": "foreground"
+    }
+   ]
+  },
+  "vascular-medicine-symbolic": {
+   "source": "vascular-medicine-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58753,
      "part": "foreground"
     }
    ]

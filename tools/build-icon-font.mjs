@@ -128,6 +128,32 @@ const xml = new XMLParser({
 const tagOf = (node) => Object.keys(node).find((k) => k !== ':@');
 const attrsOf = (node) => node[':@'] ?? {};
 
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+// Some generators (Python's ElementTree) write the SVG namespace with a prefix
+// (<ns0:svg xmlns:ns0="…/svg">). Rename elements whose prefix is bound to the
+// SVG namespace to their local name, so the rest of the script sees plain SVG.
+// Other prefixes (gpa:, sodipodi:, …) are left alone.
+function unprefixSvg(nodes, svgPrefixes = new Set()) {
+  return nodes.map((node) => {
+    const tag = tagOf(node);
+    if (tag === undefined || tag === '#text' || tag.startsWith('?')) return node;
+    const attrs = attrsOf(node);
+    const prefixes = new Set(svgPrefixes);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (!k.startsWith('xmlns:')) continue;
+      if (v === SVG_NS) prefixes.add(k.slice(6));
+      else prefixes.delete(k.slice(6));
+    }
+    const colon = tag.indexOf(':');
+    const local = colon > 0 && prefixes.has(tag.slice(0, colon)) ? tag.slice(colon + 1) : tag;
+    const children = Array.isArray(node[tag]) ? unprefixSvg(node[tag], prefixes) : node[tag];
+    const out = { [local]: children };
+    if (node[':@']) out[':@'] = node[':@'];
+    return out;
+  });
+}
+
 function parseStyle(style) {
   const out = {};
   for (const decl of (style ?? '').split(';')) {
@@ -352,7 +378,7 @@ function parseStates(text, names) {
 // ---------------------------------------------------------------- one icon
 
 function iconLayers(name, file, notes) {
-  const doc = xml.parse(readFileSync(file, 'utf8'));
+  const doc = unprefixSvg(xml.parse(readFileSync(file, 'utf8')));
   const svgNode = doc.find((n) => tagOf(n) === 'svg');
   if (!svgNode) throw new Error(`${name}: no <svg>`);
   const svgAttrs = attrsOf(svgNode);

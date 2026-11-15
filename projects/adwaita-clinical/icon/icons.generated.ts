@@ -30,6 +30,7 @@ export type IconName =
   | 'alarm-clock-symbolic'
   | 'align-fill-horizontal-symbolic'
   | 'align-fill-vertical-symbolic'
+  | 'allergy-immunology-symbolic'
   | 'allergy-symbolic'
   | 'analog-stick-down-symbolic'
   | 'analog-stick-left-symbolic'
@@ -39,6 +40,7 @@ export type IconName =
   | 'analysis-symbolic'
   | 'analyze-symbolic'
   | 'anchor-symbolic'
+  | 'anesthesiology-symbolic'
   | 'api-symbolic'
   | 'app-grid-large-symbolic'
   | 'app-grid-symbolic'
@@ -208,6 +210,8 @@ export type IconName =
   | 'car-electric-symbolic'
   | 'car-side-symbolic'
   | 'car-symbolic'
+  | 'cardiology-symbolic'
+  | 'cardiothoracic-surgery-symbolic'
   | 'carousel-symbolic'
   | 'carrot-symbolic'
   | 'cat-symbolic'
@@ -257,6 +261,7 @@ export type IconName =
   | 'clapper-symbolic'
   | 'cleaning-brush-symbolic'
   | 'click-symbolic'
+  | 'clinical-genetics-symbolic'
   | 'clock-exclamation-symbolic'
   | 'clock-plus-symbolic'
   | 'clock-symbolic'
@@ -319,9 +324,11 @@ export type IconName =
   | 'daytime-sunrise-symbolic'
   | 'daytime-sunset-symbolic'
   | 'decrease-symbolic'
+  | 'dentistry-symbolic'
   | 'deploy-symbolic'
   | 'derivative-symbolic'
   | 'derivative2-symbolic'
+  | 'dermatology-symbolic'
   | 'device-alert-symbolic'
   | 'device-check-symbolic'
   | 'devices-symbolic'
@@ -398,6 +405,7 @@ export type IconName =
   | 'edit-undo-symbolic'
   | 'education-symbolic'
   | 'egg-symbolic'
+  | 'emergency-medicine-symbolic'
   | 'emote-angel-symbolic'
   | 'emote-angry-symbolic'
   | 'emote-confused-symbolic'
@@ -423,6 +431,7 @@ export type IconName =
   | 'emote-wink-symbolic'
   | 'emote-worried-symbolic'
   | 'encoder-symbolic'
+  | 'endocrinology-symbolic'
   | 'eraser-symbolic'
   | 'ev-charger-symbolic'
   | 'ev-symbolic'
@@ -439,6 +448,7 @@ export type IconName =
   | 'eye-open-symbolic'
   | 'eye-symbolic'
   | 'face-smile-symbolic'
+  | 'family-medicine-symbolic'
   | 'faq-symbolic'
   | 'fast-fourier-transform-symbolic'
   | 'fax-error-symbolic'
@@ -493,7 +503,9 @@ export type IconName =
   | 'game-buttons-symbolic'
   | 'gamepad-rumble-symbolic'
   | 'games-symbolic'
+  | 'gastroenterology-symbolic'
   | 'gate-symbolic'
+  | 'geriatrics-symbolic'
   | 'git-symbolic'
   | 'glasses-symbolic'
   | 'globe-equator-symbolic'
@@ -553,6 +565,7 @@ export type IconName =
   | 'heart-symbolic'
   | 'heart-tall-symbolic'
   | 'help-symbolic'
+  | 'hematology-symbolic'
   | 'highlights-symbolic'
   | 'hospital-symbolic'
   | 'human-symbolic'
@@ -568,6 +581,7 @@ export type IconName =
   | 'indent-less-symbolic'
   | 'indent-more-rtl-symbolic'
   | 'indent-more-symbolic'
+  | 'infectious-disease-symbolic'
   | 'info-outline-symbolic'
   | 'insert-link-symbolic'
   | 'insert-object-symbolic'
@@ -576,6 +590,7 @@ export type IconName =
   | 'integral2-symbolic'
   | 'integral3-symbolic'
   | 'interlinked-rectangles-symbolic'
+  | 'internal-medicine-symbolic'
   | 'issue-symbolic'
   | 'joined-display-symbolic'
   | 'joystick-symbolic'
@@ -745,6 +760,7 @@ export type IconName =
   | 'music-queue-symbolic'
   | 'navigate-up-symbolic'
   | 'navigation-view-symbolic'
+  | 'nephrology-symbolic'
   | 'network-cellular-2g-symbolic'
   | 'network-cellular-3g-symbolic'
   | 'network-cellular-4g-symbolic'
@@ -759,23 +775,32 @@ export type IconName =
   | 'network-server-symbolic'
   | 'network-symbolic'
   | 'network-workgroup-symbolic'
+  | 'neurology-symbolic'
   | 'no-internal-symbolic'
   | 'no-star-symbolic'
   | 'node-pointer-left-symbolic'
   | 'node-pointer-right-symbolic'
   | 'note-symbolic'
   | 'notebook-symbolic'
+  | 'nutrition-symbolic'
   | 'object-properties-symbolic'
   | 'object-scale-1to1-symbolic'
   | 'object-select-symbolic'
+  | 'obstetrics-gynecology-symbolic'
+  | 'occupational-medicine-symbolic'
+  | 'occupational-therapy-symbolic'
+  | 'oncology-symbolic'
   | 'one-framed-symbolic'
   | 'one-way-symbolic'
   | 'open-box-symbolic'
   | 'open-menu-symbolic'
+  | 'ophthalmology-symbolic'
   | 'orientation-landscape-inverse-symbolic'
   | 'orientation-landscape-symbolic'
   | 'orientation-portrait-inverse-symbolic'
   | 'orientation-portrait-symbolic'
+  | 'orthopedics-symbolic'
+  | 'otolaryngology-symbolic'
   | 'out-of-network-symbolic'
   | 'outline-offset-symbolic'
   | 'oval-center-anchor-symbolic'
@@ -805,9 +830,11 @@ export type IconName =
   | 'path-delete-symbolic'
   | 'path-effects-symbolic'
   | 'path-split-symbolic'
+  | 'pathology-symbolic'
   | 'patient-search-symbolic'
   | 'pci-symbolic'
   | 'pda-symbolic'
+  | 'pediatrics-symbolic'
   | 'pegged-wheel-symbolic'
   | 'pegged-wheels-symbolic'
   | 'pencil-arrow-symbolic'
@@ -825,6 +852,8 @@ export type IconName =
   | 'pharmacy-review-symbolic'
   | 'pharmacy-verification-symbolic'
   | 'phone-symbolic'
+  | 'physical-medicine-rehabilitation-symbolic'
+  | 'physical-therapy-symbolic'
   | 'picture-arrow-symbolic'
   | 'pill-symbolic'
   | 'pipette-symbolic'
@@ -860,6 +889,7 @@ export type IconName =
   | 'provider-symbolic'
   | 'proxy-server-symbolic'
   | 'proxy-symbolic'
+  | 'psychiatry-symbolic'
   | 'puffcloud-symbolic'
   | 'pull-request-closed-symbolic'
   | 'pull-request-denied-symbolic'
@@ -867,6 +897,7 @@ export type IconName =
   | 'pull-request-merged-symbolic'
   | 'pull-request-new-symbolic'
   | 'pull-request-symbolic'
+  | 'pulmonology-symbolic'
   | 'pump-symbolic'
   | 'puzzle-symbolic'
   | 'qr-code-scanner-symbolic'
@@ -879,6 +910,7 @@ export type IconName =
   | 'r-stick-up-symbolic'
   | 'radio-symbolic'
   | 'radio-wave-symbolic'
+  | 'radiology-symbolic'
   | 'radiowaves-1-symbolic'
   | 'radiowaves-2-symbolic'
   | 'radiowaves-3-symbolic'
@@ -922,6 +954,7 @@ export type IconName =
   | 'results-none-symbolic'
   | 'revert-rtl-symbolic'
   | 'revert-symbolic'
+  | 'rheumatology-symbolic'
   | 'rich-text-symbolic'
   | 'right-stick-symbolic'
   | 'rings-symbolic'
@@ -986,6 +1019,7 @@ export type IconName =
   | 'sim-missing-symbolic'
   | 'single-display-symbolic'
   | 'skull-symbolic'
+  | 'sleep-medicine-symbolic'
   | 'sleep-symbolic'
   | 'sliders-symbolic'
   | 'sliders-vertical-symbolic'
@@ -1017,12 +1051,14 @@ export type IconName =
   | 'speaker-overamp-symbolic'
   | 'speaker-rtl-symbolic'
   | 'speaker-symbolic'
+  | 'speech-language-pathology-symbolic'
   | 'speedometer-high-symbolic'
   | 'speedometer-low-symbolic'
   | 'speedometer-medium-low-symbolic'
   | 'speedometer-medium-symbolic'
   | 'speedometer-symbolic'
   | 'spiral-symbolic'
+  | 'sports-medicine-symbolic'
   | 'spray-symbolic'
   | 'spreadsheet-symbolic'
   | 'spring-graph-symbolic'
@@ -1064,6 +1100,7 @@ export type IconName =
   | 'sun-symbolic'
   | 'sun-with-moon-no-symbolic'
   | 'sun-with-moon-symbolic'
+  | 'surgery-symbolic'
   | 'switch-auto-symbolic'
   | 'switch-left-symbolic'
   | 'switch-off-symbolic'
@@ -1149,6 +1186,7 @@ export type IconName =
   | 'unreadable-symbolic'
   | 'upload-symbolic'
   | 'ups-symbolic'
+  | 'urology-symbolic'
   | 'usb-disk-symbolic'
   | 'usb-dock-symbolic'
   | 'usb-stick-symbolic'
@@ -1160,6 +1198,7 @@ export type IconName =
   | 'value-decrease-symbolic'
   | 'value-increase-symbolic'
   | 'various-devices-symbolic'
+  | 'vascular-medicine-symbolic'
   | 'verified-symbolic'
   | 'vertical-arrows-symbolic'
   | 'video-camera-no-symbolic'
@@ -1254,6 +1293,7 @@ export const ICON_GLYPHS: Readonly<Record<IconName, string>> = {
   'alarm-clock-symbolic': 'e00b',
   'align-fill-horizontal-symbolic': 'e00c',
   'align-fill-vertical-symbolic': 'e00d',
+  'allergy-immunology-symbolic': 'e55b',
   'allergy-symbolic': 'e00e',
   'analog-stick-down-symbolic': 'e00f e010:foreground@0.25',
   'analog-stick-left-symbolic': 'e011 e012:foreground@0.25',
@@ -1263,6 +1303,7 @@ export const ICON_GLYPHS: Readonly<Record<IconName, string>> = {
   'analysis-symbolic': 'e019',
   'analyze-symbolic': 'e01a',
   'anchor-symbolic': 'e01b',
+  'anesthesiology-symbolic': 'e55c',
   'api-symbolic': 'e01c',
   'app-grid-large-symbolic': 'e01d',
   'app-grid-symbolic': 'e01e',
@@ -1432,6 +1473,8 @@ export const ICON_GLYPHS: Readonly<Record<IconName, string>> = {
   'car-electric-symbolic': 'e0e9',
   'car-side-symbolic': 'e0ea',
   'car-symbolic': 'e0eb',
+  'cardiology-symbolic': 'e55d',
+  'cardiothoracic-surgery-symbolic': 'e55e',
   'carousel-symbolic': 'e0ec',
   'carrot-symbolic': 'e0ed',
   'cat-symbolic': 'e0ee',
@@ -1481,6 +1524,7 @@ export const ICON_GLYPHS: Readonly<Record<IconName, string>> = {
   'clapper-symbolic': 'e125',
   'cleaning-brush-symbolic': 'e126',
   'click-symbolic': 'e127',
+  'clinical-genetics-symbolic': 'e55f',
   'clock-exclamation-symbolic': 'e128 e129:warning',
   'clock-plus-symbolic': 'e12a',
   'clock-symbolic': 'e12b',
@@ -1543,9 +1587,11 @@ export const ICON_GLYPHS: Readonly<Record<IconName, string>> = {
   'daytime-sunrise-symbolic': 'e169',
   'daytime-sunset-symbolic': 'e16a',
   'decrease-symbolic': 'e16b',
+  'dentistry-symbolic': 'e560',
   'deploy-symbolic': 'e16c',
   'derivative-symbolic': 'e16d',
   'derivative2-symbolic': 'e16e',
+  'dermatology-symbolic': 'e561',
   'device-alert-symbolic': 'e16f e170:warning',
   'device-check-symbolic': 'e171 e172:success',
   'devices-symbolic': 'e173',
@@ -1622,6 +1668,7 @@ export const ICON_GLYPHS: Readonly<Record<IconName, string>> = {
   'edit-undo-symbolic': 'e15e',
   'education-symbolic': 'e1b8',
   'egg-symbolic': 'e1b9',
+  'emergency-medicine-symbolic': 'e562',
   'emote-angel-symbolic': 'e1ba',
   'emote-angry-symbolic': 'e1bb',
   'emote-confused-symbolic': 'e1bc',
@@ -1647,6 +1694,7 @@ export const ICON_GLYPHS: Readonly<Record<IconName, string>> = {
   'emote-wink-symbolic': 'e1d1',
   'emote-worried-symbolic': 'e1d2',
   'encoder-symbolic': 'e1d3',
+  'endocrinology-symbolic': 'e563',
   'eraser-symbolic': 'e1d4',
   'ev-charger-symbolic': 'e1d5',
   'ev-symbolic': 'e1d6',
@@ -1663,6 +1711,7 @@ export const ICON_GLYPHS: Readonly<Record<IconName, string>> = {
   'eye-open-symbolic': 'e1e1',
   'eye-symbolic': 'e1e2',
   'face-smile-symbolic': 'e1cb',
+  'family-medicine-symbolic': 'e564',
   'faq-symbolic': 'e1e3',
   'fast-fourier-transform-symbolic': 'e1e4',
   'fax-error-symbolic': 'e1e5 e1e6:error',
@@ -1717,7 +1766,9 @@ export const ICON_GLYPHS: Readonly<Record<IconName, string>> = {
   'game-buttons-symbolic': 'e219',
   'gamepad-rumble-symbolic': 'e21a',
   'games-symbolic': 'e21b',
+  'gastroenterology-symbolic': 'e565',
   'gate-symbolic': 'e21c',
+  'geriatrics-symbolic': 'e566',
   'git-symbolic': 'e21d',
   'glasses-symbolic': 'e21e',
   'globe-equator-symbolic': 'e21f',
@@ -1777,6 +1828,7 @@ export const ICON_GLYPHS: Readonly<Record<IconName, string>> = {
   'heart-symbolic': 'e256',
   'heart-tall-symbolic': 'e257',
   'help-symbolic': 'e258',
+  'hematology-symbolic': 'e567',
   'highlights-symbolic': 'e259',
   'hospital-symbolic': 'e25a',
   'human-symbolic': 'e25b',
@@ -1792,6 +1844,7 @@ export const ICON_GLYPHS: Readonly<Record<IconName, string>> = {
   'indent-less-symbolic': 'e265',
   'indent-more-rtl-symbolic': 'e266',
   'indent-more-symbolic': 'e267',
+  'infectious-disease-symbolic': 'e568',
   'info-outline-symbolic': 'e268',
   'insert-link-symbolic': 'e269',
   'insert-object-symbolic': 'e26a',
@@ -1800,6 +1853,7 @@ export const ICON_GLYPHS: Readonly<Record<IconName, string>> = {
   'integral2-symbolic': 'e26d',
   'integral3-symbolic': 'e26e e26f:foreground@0.35',
   'interlinked-rectangles-symbolic': 'e270',
+  'internal-medicine-symbolic': 'e569',
   'issue-symbolic': 'e271',
   'joined-display-symbolic': 'e272',
   'joystick-symbolic': 'e273',
@@ -1969,6 +2023,7 @@ export const ICON_GLYPHS: Readonly<Record<IconName, string>> = {
   'music-queue-symbolic': 'e32e',
   'navigate-up-symbolic': 'e32f',
   'navigation-view-symbolic': 'e330',
+  'nephrology-symbolic': 'e56a',
   'network-cellular-2g-symbolic': 'e331',
   'network-cellular-3g-symbolic': 'e332',
   'network-cellular-4g-symbolic': 'e333',
@@ -1983,23 +2038,32 @@ export const ICON_GLYPHS: Readonly<Record<IconName, string>> = {
   'network-server-symbolic': 'e33c',
   'network-symbolic': 'e33d',
   'network-workgroup-symbolic': 'e33e',
+  'neurology-symbolic': 'e56b',
   'no-internal-symbolic': 'e33f',
   'no-star-symbolic': 'e340:foreground@0.25',
   'node-pointer-left-symbolic': 'e341',
   'node-pointer-right-symbolic': 'e342',
   'note-symbolic': 'e343',
   'notebook-symbolic': 'e344',
+  'nutrition-symbolic': 'e56c',
   'object-properties-symbolic': 'e345',
   'object-scale-1to1-symbolic': 'e346',
   'object-select-symbolic': 'e347',
+  'obstetrics-gynecology-symbolic': 'e56d',
+  'occupational-medicine-symbolic': 'e56e',
+  'occupational-therapy-symbolic': 'e56f',
+  'oncology-symbolic': 'e570',
   'one-framed-symbolic': 'e348',
   'one-way-symbolic': 'e349',
   'open-box-symbolic': 'e34a',
   'open-menu-symbolic': 'e34b',
+  'ophthalmology-symbolic': 'e571',
   'orientation-landscape-inverse-symbolic': 'e34c',
   'orientation-landscape-symbolic': 'e34d',
   'orientation-portrait-inverse-symbolic': 'e34e',
   'orientation-portrait-symbolic': 'e34f',
+  'orthopedics-symbolic': 'e572',
+  'otolaryngology-symbolic': 'e573',
   'out-of-network-symbolic': 'e350 e351:error',
   'outline-offset-symbolic': 'e352 e353:foreground@0.25',
   'oval-center-anchor-symbolic': 'e354',
@@ -2029,9 +2093,11 @@ export const ICON_GLYPHS: Readonly<Record<IconName, string>> = {
   'path-delete-symbolic': 'e36c',
   'path-effects-symbolic': 'e36d',
   'path-split-symbolic': 'e36e',
+  'pathology-symbolic': 'e574',
   'patient-search-symbolic': 'e36f',
   'pci-symbolic': 'e370',
   'pda-symbolic': 'e371',
+  'pediatrics-symbolic': 'e575',
   'pegged-wheel-symbolic': 'e372',
   'pegged-wheels-symbolic': 'e373',
   'pencil-arrow-symbolic': 'e374',
@@ -2049,6 +2115,8 @@ export const ICON_GLYPHS: Readonly<Record<IconName, string>> = {
   'pharmacy-review-symbolic': 'e381',
   'pharmacy-verification-symbolic': 'e382 e383:warning',
   'phone-symbolic': 'e384',
+  'physical-medicine-rehabilitation-symbolic': 'e576',
+  'physical-therapy-symbolic': 'e577',
   'picture-arrow-symbolic': 'e385',
   'pill-symbolic': 'e386 e387:foreground@0.25',
   'pipette-symbolic': 'e388',
@@ -2084,6 +2152,7 @@ export const ICON_GLYPHS: Readonly<Record<IconName, string>> = {
   'provider-symbolic': 'e3ab',
   'proxy-server-symbolic': 'e3ac',
   'proxy-symbolic': 'e3ad e3ae:foreground@0.25',
+  'psychiatry-symbolic': 'e578',
   'puffcloud-symbolic': 'e3af',
   'pull-request-closed-symbolic': 'e3b0',
   'pull-request-denied-symbolic': 'e3b1',
@@ -2091,6 +2160,7 @@ export const ICON_GLYPHS: Readonly<Record<IconName, string>> = {
   'pull-request-merged-symbolic': 'e3b3',
   'pull-request-new-symbolic': 'e3b4',
   'pull-request-symbolic': 'e3b5',
+  'pulmonology-symbolic': 'e579',
   'pump-symbolic': 'e3b6',
   'puzzle-symbolic': 'e3b7',
   'qr-code-scanner-symbolic': 'e3b8',
@@ -2103,6 +2173,7 @@ export const ICON_GLYPHS: Readonly<Record<IconName, string>> = {
   'r-stick-up-symbolic': 'e3bf',
   'radio-symbolic': 'e3c0',
   'radio-wave-symbolic': 'e3c1',
+  'radiology-symbolic': 'e57a',
   'radiowaves-1-symbolic': 'e3c2',
   'radiowaves-2-symbolic': 'e3c3 e3c4:foreground@0.35',
   'radiowaves-3-symbolic': 'e3c5 e3c6:foreground@0.35',
@@ -2146,6 +2217,7 @@ export const ICON_GLYPHS: Readonly<Record<IconName, string>> = {
   'results-none-symbolic': 'e3f4',
   'revert-rtl-symbolic': 'e3f5',
   'revert-symbolic': 'e3f6',
+  'rheumatology-symbolic': 'e57b',
   'rich-text-symbolic': 'e3f7',
   'right-stick-symbolic': 'e3f8',
   'rings-symbolic': 'e3f9',
@@ -2210,6 +2282,7 @@ export const ICON_GLYPHS: Readonly<Record<IconName, string>> = {
   'sim-missing-symbolic': 'e444 e445:foreground@0.25',
   'single-display-symbolic': 'e446',
   'skull-symbolic': 'e447',
+  'sleep-medicine-symbolic': 'e57c',
   'sleep-symbolic': 'e448',
   'sliders-symbolic': 'e449',
   'sliders-vertical-symbolic': 'e44a',
@@ -2241,12 +2314,14 @@ export const ICON_GLYPHS: Readonly<Record<IconName, string>> = {
   'speaker-overamp-symbolic': 'e46b',
   'speaker-rtl-symbolic': 'e46c',
   'speaker-symbolic': 'e46d',
+  'speech-language-pathology-symbolic': 'e57d',
   'speedometer-high-symbolic': 'e46e e46f:foreground@0.35',
   'speedometer-low-symbolic': 'e470 e471:foreground@0.35',
   'speedometer-medium-low-symbolic': 'e472 e473:foreground@0.35',
   'speedometer-medium-symbolic': 'e474 e475:foreground@0.35',
   'speedometer-symbolic': 'e476',
   'spiral-symbolic': 'e477',
+  'sports-medicine-symbolic': 'e57e',
   'spray-symbolic': 'e478',
   'spreadsheet-symbolic': 'e479',
   'spring-graph-symbolic': 'e47a',
@@ -2288,6 +2363,7 @@ export const ICON_GLYPHS: Readonly<Record<IconName, string>> = {
   'sun-symbolic': 'e4a9',
   'sun-with-moon-no-symbolic': 'e4aa',
   'sun-with-moon-symbolic': 'e4ab',
+  'surgery-symbolic': 'e57f',
   'switch-auto-symbolic': 'e4ac',
   'switch-left-symbolic': 'e4ad e4ae:foreground@0.5',
   'switch-off-symbolic': 'e4af',
@@ -2373,6 +2449,7 @@ export const ICON_GLYPHS: Readonly<Record<IconName, string>> = {
   'unreadable-symbolic': 'e509',
   'upload-symbolic': 'e50a',
   'ups-symbolic': 'e50b',
+  'urology-symbolic': 'e580',
   'usb-disk-symbolic': 'e50c',
   'usb-dock-symbolic': 'e50d',
   'usb-stick-symbolic': 'e50e',
@@ -2384,6 +2461,7 @@ export const ICON_GLYPHS: Readonly<Record<IconName, string>> = {
   'value-decrease-symbolic': 'e514',
   'value-increase-symbolic': 'e515',
   'various-devices-symbolic': 'e516',
+  'vascular-medicine-symbolic': 'e581',
   'verified-symbolic': 'e517',
   'vertical-arrows-symbolic': 'e518',
   'video-camera-no-symbolic': 'e519',
