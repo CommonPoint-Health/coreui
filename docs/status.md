@@ -442,8 +442,21 @@ Scope (decision 0010): Combo row waits for the M3 popover, with Dropdown; Flow b
 
 M2 is complete except Combo row, which opens a popover and waits for M3 (decision 0010).
 
+Deferred from M2 (not ported yet; each needs its own plan before it is built):
+- [ ] Column view: the undershoot (scroll shadow) under a sticky header. The table is not its own scroll
+  container, so it needs a scroll wrapper (or the M4 toolbar view's undershoot) to attach to.
+- [ ] Column view: editable cells (GTK's `editablelabel` in cells, `_column-view.scss` L117–125).
+- [ ] Column view: drag and drop (`button.dnd`, `:drop(active)`; only with a widget that accepts drops).
+- [ ] Column view: resizing and reordering columns (GtkColumnViewColumn:resizable, header drag).
+- [ ] Grid view: virtual scrolling, rendering only the visible items (GtkGridView is a list-model view;
+  the homogeneous flow box gives its look but renders every child; decision 0010).
+- [ ] Preferences page and status page: the full AdwClamp behaviour (tightening threshold, `.small` /
+  `.medium` / `.large` classes). Both use a plain max width now (600px / 400px); switch them to AdwClamp
+  when it lands in M4.
+
 ### M3 – Overlays, feedback and choosers
 ### M4 – Layout and navigation
+- Clamp: once AdwClamp exists, use it in AdwPreferencesPage and AdwStatusPage (deferred from M2, above).
 
 ## Phase 2
 Not started.

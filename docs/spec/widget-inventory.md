@@ -114,7 +114,7 @@ Columns:
 | Navigation split view | `AdwNavigationSplitView` (collapses at breakpoint) | `navigation` | `_sidebars.scss` (`.sidebar-pane`) | `adw-navigation-split-view.c` |
 | Overlay split view | `AdwOverlaySplitView` (sidebar overlays content when collapsed) | `navigation` | `_misc.scss` (`overlay-split-view`), `_sidebars.scss` (`.overlay-pane`) | `adw-overlay-split-view.c` |
 | Paned | `AdwPaned` (draggable divider, keyboard resizable, `role=separator` with `aria-valuenow`) | `paned` | `_paned.scss` | `gtkpaned.c`; APG Window Splitter |
-| Clamp | `AdwClamp` (max width + tightening threshold) | `layout` | – (layout only) | `adw-clamp.c`, `adw-clamp-layout.c` |
+| Clamp | `AdwClamp` (max width + tightening threshold); then use it in `AdwPreferencesPage` and `AdwStatusPage`, which use a plain max width until then | `layout` | – (layout only) | `adw-clamp.c`, `adw-clamp-layout.c` |
 | Bottom sheet | `AdwBottomSheet` | `bottom-sheet` | `_bottom-sheet.scss` | `adw-bottom-sheet.c` |
 
 ---
