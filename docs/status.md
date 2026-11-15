@@ -983,7 +983,7 @@ yet** (the container was not run in this pass), so those widgets keep that box o
   - `.sidebar-pane` (sidebar colours, inner border at the end edge) as a utility hook for split views. -->
 - [ ] View stack + switchers (`view-stack` entry point) — all done except the GTK reference comparison (scene
   `view-switcher` not captured yet).
-  - `adw-view-stack [(visibleChildName)]` with `adw-view-stack-page` tab panels (hidden pages keep state; lazy
+  - `adw-view-stack [(activePage)]` with `adw-view-stack-page` tab panels (hidden pages keep state; lazy
     `ng-template adwViewStackPageContent`), `enableTransitions` (200ms crossfade, motion only). Router-aware through
     page `link`s (decision 0017).
   - `adw-view-switcher` (tablist, `policy` wide / narrow, homogeneous flat toggles), `adw-view-switcher-bar` (action
@@ -999,7 +999,7 @@ yet** (the container was not run in this pass), so those widgets keep that box o
   _toggle-group.scss inline-view-switcher (L227–258), _sidebars.scss view-switcher-sidebar (L257–283),
   adw-view-stack.c, adw-view-switcher.c / -button.c / -bar.c, adw-inline-view-switcher.c,
   adw-view-switcher-sidebar.c, adw-indicator-bin.c; APG Tabs (automatic activation).
-  - AdwViewStack `adw-view-stack [(visibleChildName)]` with `adw-view-stack-page` (name, title, iconName,
+  - AdwViewStack `adw-view-stack [(activePage)]` with `adw-view-stack-page` (name, title, iconName,
     badgeNumber, needsAttention, visible) as tab panels; hidden pages stay alive (GTK keeps children), or lazy
     with `*adwViewStackPageContent`.
   - Switchers take `[stack]`: AdwViewSwitcher (tablist of flat toggles; `policy` wide / narrow), AdwViewSwitcherBar

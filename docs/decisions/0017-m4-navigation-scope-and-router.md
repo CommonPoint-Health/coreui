@@ -50,3 +50,9 @@ Date: 2026-11-15 · Status: accepted (maintainer)
 - **Unidirectional & Reactive Data Flow:** Applications own all collections and routing trees. Components communicate state changes strictly through `model()` updates, signal outputs, and router navigation.
 - **Zero-Overhead Non-Router Usage:** Apps using `adw-view-stack` or `adw-navigation-view` purely with local signal state (`[(activePage)]` / `[(navigationStack)]`) incur zero router coupling.
 - **Header Bar Integration:** `M4a` header bars will integrate with navigation state via internal DI tokens (`status.md`, `M4b › Convergence hooks`) rather than tight component coupling.
+
+## Implementation notes
+
+- 2026-11-15 (maintainer): the view stack's two-way model is `activePage` (`[(activePage)]`), as in this
+  decision, not libadwaita's `visible-child-name`. A deliberate exception to keeping Adwaita's names
+  (CLAUDE.md §2); the docs comment cites the GTK property. `navigationStack` matches libadwaita already.

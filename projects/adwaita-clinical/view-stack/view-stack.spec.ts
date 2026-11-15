@@ -24,7 +24,7 @@ import { AdwViewStackHarness, AdwViewSwitcherHarness } from './testing/view-stac
   template: `
     <div [dir]="dir()">
       <adw-view-switcher [stack]="stack" policy="wide" aria-label="Wide" />
-      <adw-view-stack #stack [(visibleChildName)]="view">
+      <adw-view-stack #stack [(activePage)]="view">
         <adw-view-stack-page name="summary" title="Summary" iconName="go-home-symbolic">Summary page</adw-view-stack-page>
         <adw-view-stack-page name="results" title="Results" iconName="beaker-symbolic" [badgeNumber]="badge()">
           <ng-template adwViewStackPageContent><span class="lazy">Results page</span></ng-template>
@@ -90,7 +90,7 @@ describe('AdwViewStack and switchers', () => {
     expect(el.querySelector<HTMLElement>('.lazy')!.closest<HTMLElement>('.adw-view-stack-page')!.hidden).toBe(true);
   });
 
-  it('follows visibleChildName', async () => {
+  it('follows activePage', async () => {
     const { fixture, host, switcher } = setup();
     host.view.set('messages');
     fixture.detectChanges();
