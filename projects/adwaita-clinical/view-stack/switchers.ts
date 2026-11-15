@@ -168,7 +168,7 @@ export type ViewSwitcherPolicy = 'wide' | 'narrow';
         <span class="box" [class.wide]="policy() === 'wide'" [class.narrow]="policy() === 'narrow'">
           <adw-indicator-bin [iconName]="page.iconName()" [badgeNumber]="page.badgeNumber()"
                              [needsAttention]="page.needsAttention()" />
-          <span class="label">{{ page.title() }}</span>
+          <span class="label" [attr.title]="page.title()">{{ page.title() }}</span>
         </span>
         @if (description(page); as text) {
           <span hidden [id]="tabId(page) + '-description'">{{ text }}</span>
@@ -265,14 +265,14 @@ export type InlineViewSwitcherDisplayMode = 'labels' | 'icons' | 'both';
             }
             @case ('labels') {
               <span class="label-bin">
-                <span class="label">{{ page.title() }}</span>
+                <span class="label" [attr.title]="page.title()">{{ page.title() }}</span>
                 <adw-indicator-bin [badgeNumber]="page.badgeNumber()" [needsAttention]="page.needsAttention()" />
               </span>
             }
             @default {
               <adw-indicator-bin [iconName]="page.iconName()" [badgeNumber]="page.badgeNumber()"
                                  [needsAttention]="page.needsAttention()" />
-              <span class="label">{{ page.title() }}</span>
+              <span class="label" [attr.title]="page.title()">{{ page.title() }}</span>
             }
           }
         </span>

@@ -178,7 +178,7 @@ $rows: ':is(.row, .adw-row)';
         flex: 1 1 auto;
         min-inline-size: 0;
         margin: 6px;
-        overflow: hidden;
+        overflow-x: clip;
         text-overflow: ellipsis;
         white-space: nowrap;
       }
@@ -205,6 +205,13 @@ $rows: ':is(.row, .adw-row)';
       > .prefix:not(:empty) {
         margin: s.$menu_margin;
         margin-block-end: 0;
+      }
+
+      // GTK's scrolled window never scrolls sideways: widgets here fit its width.
+      > .prefix > *,
+      > .suffix > * {
+        box-sizing: border-box;
+        max-inline-size: 100%;
       }
 
       > .suffix:not(:empty) {
@@ -268,7 +275,8 @@ $rows: ':is(.row, .adw-row)';
             text-align: start;
           }
 
-          // adw: row label.subtitle (_lists.scss L124–127)
+          // adw: row label.subtitle (_lists.scss L124–127). Not dimmed on the
+          // selected row, as in the list rows (decision 0002, point 4: below AA there).
           > .subtitle {
             font-size: smaller;
             opacity: var(--dim-opacity);
@@ -281,6 +289,10 @@ $rows: ':is(.row, .adw-row)';
             text-overflow: ellipsis;
           }
         }
+      }
+
+      &[aria-selected='true'] > .box > .title-box > .subtitle {
+        opacity: 1;
       }
 
       // adw: > .icon:disabled (L235–237); GTK fades the whole insensitive row.

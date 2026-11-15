@@ -68,4 +68,15 @@ export const PAIRS: Record<string, string[]> = {
   // Widget factory page 1: the colour button's GtkColorDialog (palette, custom row, Cancel / Select).
   'controls-color-chooser--palette': ['widget-factory-color-dialog-{mode}.png'],
   'controls-color-chooser--buttons': ['widget-factory-{mode}.png'],
+  // M4 navigation. libadwaita demo first screen: its sidebar (AdwSidebar in a navigation split view's
+  // sidebar pane, titled sections, selected row) beside the content pane.
+  'navigation-sidebar--sidebar': ['adwaita-demo-{mode}.png'],
+  'navigation-sidebar--panes': ['adwaita-demo-{mode}.png'],
+  'navigation-navigation--split-view': ['adwaita-demo-{mode}.png', 'adwaita-demo-split-views-{mode}.png'],
+  // The demo's pages for the other widgets: scenes added, screens not captured yet.
+  'navigation-navigation--navigation-view': ['adwaita-demo-navigation-view-{mode}.png'],
+  'navigation-navigation--overlay-split-view': ['adwaita-demo-split-views-{mode}.png'],
+  'navigation-view-stack--switcher': ['adwaita-demo-view-switcher-{mode}.png'],
+  'navigation-view-stack--inline': ['adwaita-demo-view-switcher-{mode}.png'],
+  'navigation-tab-view--tabs': ['adwaita-demo-tab-view-{mode}.png'],
 };

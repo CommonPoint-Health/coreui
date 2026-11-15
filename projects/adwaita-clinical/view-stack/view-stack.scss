@@ -90,6 +90,11 @@ $indicator-label: var(--window-bg-color);
       }
     }
 
+    // Room for the part of the badge outside the icon, so it does not cover the label.
+    &.badge:has(+ .label) {
+      margin-inline-end: 8px;
+    }
+
     &.badge.centered > .indicator {
       inset-inline: -50vw;
       margin-inline: auto;
@@ -186,7 +191,7 @@ $indicator-label: var(--window-bg-color);
 
         > .label {
           min-inline-size: 0;
-          overflow: hidden;
+          overflow-x: clip;
           text-overflow: ellipsis;
           white-space: nowrap;
         }
@@ -318,7 +323,7 @@ $indicator-label: var(--window-bg-color);
         min-inline-size: 0;
 
         .label {
-          overflow: hidden;
+          overflow-x: clip;
           text-overflow: ellipsis;
           white-space: nowrap;
         }
@@ -365,10 +370,14 @@ $indicator-label: var(--window-bg-color);
           padding-inline: 6px;
         }
 
+        // In flow after the label (no overlap with the text), raised like GTK's.
         > .adw-indicator-bin {
-          position: absolute;
-          inset-block-start: 2px;
-          inset-inline-end: calc(11px - var(---group-padding));
+          align-self: flex-start;
+          margin-block-start: 2px;
+
+          > .indicator {
+            position: static;
+          }
         }
       }
     }
@@ -481,12 +490,12 @@ $indicator-label: var(--window-bg-color);
     .adw-view-switcher > .adw-view-switcher-button,
     .adw-inline-view-switcher > .adw-inline-view-switcher-toggle {
       forced-color-adjust: none;
-      color: ButtonText;
+      color: ButtonText !important;
       background: ButtonFace !important;
       border: 1px solid transparent;
 
       &#{$selected} {
-        color: HighlightText;
+        color: HighlightText !important;
         background: Highlight !important;
       }
     }

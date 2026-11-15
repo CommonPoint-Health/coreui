@@ -182,19 +182,16 @@ $selected: '[aria-selected="true"]';
         margin-inline: 4px 2px;
       }
 
-      // adw-tab.ui: AdwFadingLabel, margin 4; centred, the end fades out (FADE_WIDTH 18).
+      // adw-tab.ui: AdwFadingLabel, margin 4, centred. Not libadwaita: an
+      // ellipsis instead of the fade, so cut titles are marked (full text in `title`).
       > .tab-title {
         flex: 1 1 auto;
         min-inline-size: 0;
         margin-inline: 4px;
-        overflow: hidden;
+        overflow-x: clip;
         white-space: nowrap;
+        text-overflow: ellipsis;
         text-align: center;
-        mask-image: linear-gradient(to right, black calc(100% - 18px), transparent);
-
-        &:dir(rtl) {
-          mask-image: linear-gradient(to left, black calc(100% - 18px), transparent);
-        }
       }
 
       // adw: tab button.image-button (L162–168); a flat circular button, shown

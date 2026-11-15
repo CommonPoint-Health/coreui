@@ -141,7 +141,7 @@ interface SectionView {
             <div class="section" role="group" [attr.aria-labelledby]="view.section.title() ? view.section.headerId : null">
               @if (view.section.title()) {
                 <div class="header" [class.first]="view.first">
-                  <div class="box"><span class="heading" [id]="view.section.headerId">{{ view.section.title() }}</span></div>
+                  <div class="box"><span class="heading" [id]="view.section.headerId" [attr.title]="view.section.title()">{{ view.section.title() }}</span></div>
                 </div>
               } @else if (!view.first) {
                 <div class="header separator" role="presentation"><div class="adw-separator"></div></div>

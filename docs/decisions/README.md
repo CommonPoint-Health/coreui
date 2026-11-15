@@ -17,3 +17,5 @@ One file per decision (CLAUDE.md §11). Ask the maintainer before revisiting one
 | [0011](0011-column-view-header-contrast.md) | Column view header text at `--dim-opacity` (AA) instead of libadwaita's 40 % | accepted |
 | [0012](0012-m3-scope-and-cdk-modules.md) | M3: CDK menu and dialog allowed; split button, dropdown and combo row move into M3 | accepted (maintainer) |
 | [0013](0013-dim-opacity-for-usable-text.md) | Usable text that libadwaita dims below AA (e.g. other-month calendar days) uses `--dim-opacity` | accepted |
+| [0017](0017-m4-navigation-scope-and-router.md) | M4 navigation: `@angular/router` peer dependency, per-page `link`s, app-owned pages and items, what is not ported | proposed |
+| [0018](0018-badge-contrast.md) | View switcher badges and dots at 70 % with background-coloured numbers (AA) | proposed |

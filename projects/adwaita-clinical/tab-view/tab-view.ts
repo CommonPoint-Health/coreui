@@ -224,7 +224,7 @@ export class AdwTabBarEnd {}
                [attr.aria-controls]="page.id"
                [attr.aria-label]="page.pinned() ? page.title() : null"
                [attr.aria-describedby]="page.pinned() ? null : hintId"
-               [attr.title]="page.tooltip() || page.title() || null"
+               [attr.title]="page.pinned() ? page.tooltip() || page.title() || null : null"
                [attr.tabindex]="tabStop() === page ? 0 : -1"
                (click)="view().select(page)"
                (auxclick)="onAuxclick($event, page)"
@@ -237,7 +237,7 @@ export class AdwTabBarEnd {}
               <adw-icon class="tab-icon" name="adw-tab-icon-missing-symbolic" />
             }
             @if (!page.pinned()) {
-              <span class="tab-title">{{ page.title() }}</span>
+              <span class="tab-title" [attr.title]="page.tooltip() || page.title() || null">{{ page.title() }}</span>
               <span class="tab-close-button" aria-hidden="true" [attr.title]="closeLabel"
                     (click)="$event.stopPropagation(); view().close(page)">
                 <adw-icon name="window-close-symbolic" />
