@@ -60,8 +60,8 @@ because the same English word can mean different things (Terra's "Clear" in
 the search field is a verb on a button; elsewhere it could be an adjective).
 `npm run i18n` lists Terra strings with the same English text for messages
 that have no seed, as candidates. Terra strings with ICU placeholders
-(`{name}`) are not seeded yet. When `reference/` is absent (it is not
-committed) seeding and the seed comparison are skipped; everything else is
+(`{name}`) are not seeded yet. When the upstream trees are absent
+(`AC_REFERENCE_DIR` unset; they are not committed) seeding and the seed comparison are skipped; everything else is
 still checked.
 
 To change a Terra-seeded translation on purpose, set its state to

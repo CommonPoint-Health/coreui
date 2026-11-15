@@ -12,7 +12,7 @@
     "build-storybook": "ng run adwaita-clinical:build-storybook",
     "e2e": "playwright test",
     "e2e:update": "playwright test --update-snapshots",
-    "tokens": "node tools/extract-adw-tokens.mjs reference/libadwaita-main/src/stylesheet projects/adwaita-clinical/styles/tokens",
+    "tokens": "node tools/extract-adw-tokens.mjs projects/adwaita-clinical/styles/tokens",
     "fonts": "node tools/build-fonts.mjs",
     "icons": "node tools/build-icon-font.mjs",
     "test:tools": "node --test \"tools/*.test.mjs\"",

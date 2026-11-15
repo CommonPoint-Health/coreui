@@ -11,11 +11,11 @@ Columns:
   semantics (`<button adw-button>`). Composite widgets are elements
   (`<adw-action-row>`).
 - **Entry point** – secondary entry point under `adwaita-clinical/…`.
-- **Style source** – file(s) in `reference/libadwaita-main/src/stylesheet/widgets/`.
+- **Style source** – file(s) in `libadwaita-main/src/stylesheet/widgets/`.
   Port the rules for the listed selectors only; anything else in the file is
   out of scope unless listed.
 - **Behaviour source** – C sources (and their `.ui` templates) in
-  `reference/libadwaita-main/src/` (`adw-*.c`) or `reference/gtk-main/gtk/` (`gtk*.c`), plus the
+  `libadwaita-main/src/` (`adw-*.c`) or `gtk-main/gtk/` (`gtk*.c`), plus the
   WAI-ARIA APG pattern. Where they
   disagree, the APG pattern wins for keyboard and ARIA; GTK wins for visuals
   and interaction details that the APG leaves open.
@@ -27,7 +27,7 @@ Columns:
 | Item | Notes | Source |
 |---|---|---|
 | Workspace, library, Storybook, Vitest, Playwright | See CLAUDE.md "Repository layout" | – |
-| Design values | `tools/extract-adw-tokens.mjs` → `styles/tokens/*.generated.scss` (re-run against the workspace stylesheet first); hand-written `_accent`, `_typography`, `_density`, `_forced-colors` | `reference/libadwaita-main/src/stylesheet/` `_palette`, `_colors`, `_common` |
+| Design values | `tools/extract-adw-tokens.mjs` → `styles/tokens/*.generated.scss` (re-run against the workspace stylesheet first); hand-written `_accent`, `_typography`, `_density`, `_forced-colors` | `libadwaita-main/src/stylesheet/` `_palette`, `_colors`, `_common` |
 | `ThemeService` | color scheme (system / light / dark), contrast (system / normal / more); sets `data-ac-color-scheme` / `data-ac-contrast` on `<html>` | `adw-style-manager.c` |
 | `AccentService` | runtime accent from the `--accent-<name>` presets or any colour (runs the same AA policy at runtime) | `adw-style-manager.c`, `adw-accent-color.c` |
 | `DensityService` | regular / compact; `data-ac-density`; localStorage by default; `DENSITY_STORAGE` injection token for server sync | Terra `terra-theme-provider` (density) |
@@ -35,10 +35,10 @@ Columns:
 | Typography classes | `.title-1…4`, `.heading`, `.body`, `.caption`, `.caption-heading`, `.monospace`, `.numeric`, `.dimmed`, `.accent`, `.document` as global utility classes | `_labels.scss` |
 | Drawing mixins | `focus-ring`, `undershoot`/`overshoot` (CSS-only), `background-shadow` | `_drawing.scss`, `_common.scss` |
 | Icon font + `AdwIcon` | `<adw-icon name="…">`; layered glyphs for multi-colour symbolic icons (see CLAUDE.md §8) | `icons/` (Adwaita Clinical icon set, decision 0006); upstream names via `icons/aliases.json` |
-| Web fonts | Adwaita Sans / Mono and OpenDyslexic as WOFF2 + `@font-face` (see CLAUDE.md §8a) | `reference/adwaita-fonts-main/`, `reference/opendyslexic-0/` |
+| Web fonts | Adwaita Sans / Mono and OpenDyslexic as WOFF2 + `@font-face` (see CLAUDE.md §8a) | `adwaita-fonts-main/`, `opendyslexic-0/` |
 | `adwLinked` directive | `.linked` groups for buttons/entries | `_linked.scss` |
 | Breakpoints | `BreakpointService` + `adwBreakpoint` structural directive; conditions in CSS px | `adw-breakpoint.c` |
-| Reference screenshot harness | Fedora container building `reference/gtk-main` + `reference/libadwaita-main` with their demos, Broadway backend, Playwright captures (see CLAUDE.md §10) | `reference/gtk-main/demos/widget-factory/`, `reference/libadwaita-main/demo/` |
+| Reference screenshot harness | Fedora container building `gtk-main` + `libadwaita-main` with their demos, Broadway backend, Playwright captures (see CLAUDE.md §10) | `gtk-main/demos/widget-factory/`, `libadwaita-main/demo/` |
 
 ## M1 – Controls
 

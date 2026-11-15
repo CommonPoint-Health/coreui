@@ -160,7 +160,7 @@ export class AdwViewStack {
 
   /**
    * Name of the visible page; the first visible page when unset. AdwViewStack:visible-child-name,
-   * named `activePage` (decision 0017).
+   * named `activePage` (decision 0016).
    */
   readonly activePage = model<string | null>(null);
   /** Crossfade between pages, 200ms (AdwViewStack:enable-transitions). Off with reduced motion. */

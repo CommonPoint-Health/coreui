@@ -13,7 +13,7 @@
 
 $selected: '[aria-selected="true"]';
 
-// Not libadwaita (decision 0018): badges are drawn at 70 % of the text colour
+// Not libadwaita (decision 0017): badges are drawn at 70 % of the text colour
 // with the window background as the label colour instead of 40 % with white
 // labels (2.2:1 in light), so numbers reach AA and dots 3:1.
 $indicator-fill: color-mix(in srgb, currentColor 70%, transparent);

@@ -1,4 +1,4 @@
-# 0018 – View switcher badges and dots at AA
+# 0017 – View switcher badges and dots at AA
 
 Date: 2026-11-15 · Status: accepted (maintainer)
 

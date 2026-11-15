@@ -10,7 +10,7 @@ icon set** in `icons/` (1,189 symbolic SVGs). It holds a normalised set of
 Adwaita-style icons and the Cerner/Terra icons redrawn in that style (fax,
 outside records, medications, vial, results, timers, beds…). It replaces the
 Adwaita icon theme and GTK's and libadwaita's internal widget icons as inputs.
-`reference/adwaita-icon-theme-master/` is no longer needed.
+`adwaita-icon-theme-master/` is no longer needed.
 
 - Delivery stays an icon font (`tools/build-icon-font.mjs`). AdwIcon's API, the
   layered glyphs, forced-colors handling and RTL switching are unchanged
@@ -33,7 +33,7 @@ maps each of those names to an icon in the set. The build emits aliases into
 real icon.
 
 How the table was seeded: every icon name referenced in
-`reference/libadwaita-main/src` and `reference/gtk-main/gtk` that the set lacks,
+`libadwaita-main/src` and `gtk-main/gtk` that the set lacks,
 limited to widgets in the inventory. Each mapping was checked by eye against
 the upstream SVG where one exists. Examples: `adw-expander-arrow-symbolic` →
 `pan-up-symbolic` (upstream draws an up chevron and rotates it in CSS);

@@ -5,14 +5,14 @@
 # Usage: run.sh <widget-factory|adwaita-demo> <mode>
 #   mode: light | dark | hc | hc-dark | accent-<name>   (libadwaita's debug variables)
 #
-# Mounts: /src/fonts (reference/adwaita-fonts-main), /src/icons (icons/, the
+# Mounts: /src/fonts (upstream adwaita-fonts-main), /src/icons (icons/, the
 # Adwaita Clinical icon set, decision 0006), /build (built by build.sh); all read-only.
 set -euo pipefail
 
 app="${1:?app}"
 mode="${2:-light}"
 
-# Fonts from reference/ and the library's own icon set, so GTK renders with
+# Upstream Adwaita fonts and the library's own icon set, so GTK renders with
 # the same fonts and icons the web library bundles.
 mkdir -p ~/.local/share/fonts ~/.config/gtk-4.0
 ln -sf /src/fonts/sans/*.ttf /src/fonts/mono/*.ttf ~/.local/share/fonts/
