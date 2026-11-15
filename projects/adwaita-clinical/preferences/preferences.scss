@@ -1,0 +1,100 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Derived from libadwaita src/stylesheet/widgets/_preferences.scss (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
+//
+// AdwPreferencesPage (`.adw-preferences-page`) and AdwPreferencesGroup
+// (`.adw-preferences-group`). GTK's boxes are flex columns; border-spacing is gap.
+
+@use '../styles/mixins' as *;
+
+@layer adw.components {
+  .adw-preferences-page {
+    display: flex;
+    flex-direction: column;
+    min-block-size: 0;
+
+    > .adw-page-banner {
+      flex: none;
+    }
+
+    // adw: GtkScrolledWindow (hscrollbar-policy never)
+    > .scrolled-window {
+      flex: 1 1 auto;
+      min-block-size: 0;
+      overflow-x: hidden;
+      overflow-y: auto;
+
+      // AdwClamp with its default maximum size (600px). The tightening
+      // threshold and the full clamp come with AdwClamp (M4).
+      > .clamp {
+        max-inline-size: 600px;
+        margin-inline: auto;
+
+        // adw: preferencespage > … > clamp > box (L1–4)
+        > .box {
+          display: flex;
+          flex-direction: column;
+          gap: 24px;
+          margin-block: 24px;
+          margin-inline: 12px;
+
+          > .description {
+            margin: 0;
+            opacity: var(--dim-opacity);
+            overflow-wrap: anywhere;
+
+            &.centered {
+              text-align: center;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  // adw: preferencesgroup > box (L6–18)
+  .adw-preferences-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+
+    > .header {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+
+      &:not(.single-line) {
+        margin-block-end: 6px;
+      }
+
+      &.single-line {
+        min-block-size: var(--ac-control-min-height); // 34px, as a button in the suffix
+      }
+
+      > .labels {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+        min-inline-size: 0;
+        gap: 6px;
+
+        > .title {
+          font-weight: 700;
+          overflow-wrap: anywhere;
+        }
+
+        > .description {
+          opacity: var(--dim-opacity);
+          overflow-wrap: anywhere;
+        }
+      }
+
+      > .adw-header-suffix {
+        flex: none;
+      }
+    }
+
+    > .adw-list[hidden] {
+      display: none;
+    }
+  }
+}

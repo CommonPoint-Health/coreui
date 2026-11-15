@@ -342,6 +342,61 @@ Scope (decision 0010): Combo row waits for the M3 popover, with Dropdown; Flow b
     `[(enableExpansion)]`; nested rows in list.nested (role list), revealed with a 250ms ease-out-cubic
     height transition (GtkRevealer), `.empty` without rows. It is the nested rows' list.
   - AdwSwitch / AdwSpinButton get an `invalid` input so a row can pass its form state on. -->
+- [x] Preferences page / group (`preferences` entry point)
+  - The group is its rows' list (the expander row's pattern): role group named / described by title /
+    description, inner `role=list` boxed list hidden without rows, arrow keys between its rows. The list
+    internals are exported from `adwaita-clinical/list` as ɵ symbols for other entry points (not public API).
+  - Group titles wrap instead of ellipsizing (GTK ellipsizes; wrapping keeps the full text visible).
+  - The page clamps to AdwClamp's default 600px with a plain max width; tightening comes with AdwClamp (M4).
+  - Checked by eye; visual baselines with the e2e run at the end of M2.
+  <!-- Plan (2026-11-14)
+  Sources: widgets/_preferences.scss, adw-preferences-page.ui/.c, adw-preferences-group.ui/.c.
+  - adw-preferences-group: role group named by the title (.heading) and described by the description
+    (.body .dimmed); `[adwHeaderSuffix]` (.single-line header at 34px when there is no description);
+    rows go straight in, into a boxed list (role list) the group provides as their list; `separateRows`
+    (.boxed-list-separate). The list is hidden while there are no rows.
+  - adw-preferences-page: the page scrolls (overflow-y), content clamped to 600px (AdwClamp's default; the full
+    clamp with tightening is M4), 24px 12px margins, 24px between groups; `description` (+ `descriptionCentered`)
+    at the top, `[adwBanner]` slot above the scroll area; `title` names the page (aria-label). -->
+- [ ] Expander (`expander` entry point)
+  <!-- Plan: widgets/_expanders.scss, gtkexpander.c; APG Disclosure. adw-expander: a button (aria-expanded,
+  aria-controls) with the pan-end / pan-down arrow (pan-end-symbolic-rtl in RTL; 70 % opacity, 100 % on hover)
+  and the label (`label` input or `[adwExpanderLabel]`); content hidden when collapsed (GtkExpander does not
+  animate). Focus ring on the title (6px radius). `[(expanded)]`. -->
+- [ ] Status page (`status-page` entry point)
+  <!-- Plan: widgets/_misc.scss statuspage, adw-status-page.ui/.c. Scrolls; 36px 12px margins / 36px gaps
+  (compact: 24px); content clamped to 400px; icon 128px (compact 96px) at --dim-opacity, `spinner` style shows a
+  64px AdwSpinner; title .title-1 (compact / spinner .title-2) as role heading (`headingLevel`, default 2);
+  description centred .body; child content below. Role group named by the title. -->
+- [ ] Banner (`banner` entry point)
+  <!-- Plan: widgets/_toolbars.scss banner, adw-banner.ui/.c. `--banner-color` (libadwaita's #7d7d83, a Sass default)
+  at 30 % over the window colour; title .heading centred, up to 3 lines with ellipsis (full text in `title`);
+  optional button (`buttonLabel`, `buttonStyle` default | suggested, `buttonClicked`) beside the title or
+  wrapped below it (flex-wrap, GTK's 6 / 9px spacing, 84px minimum); revealed with GtkRevealer's slide-down
+  (250ms ease-out-cubic), hidden content inert. Role group named by the title. -->
+- [ ] Flow box / grid view (`layout` entry point)
+  <!-- Plan: widgets/_views.scss flowbox / gridview, gtkflowbox.c; decision 0010. adw-flow-box: flex-wrap, children
+  at their natural width; `homogeneous` (GtkFlowBox:homogeneous, also GtkGridView's look) switches to CSS grid
+  with equal columns sized from the widest child, between `minChildrenPerLine` and `maxChildrenPerLine` (GTK
+  0 / 7); `columnSpacing` / `rowSpacing`. adw-flow-box-child: padding 3px, 6px radius, focus ring, hover /
+  selected as libadwaita. Built on the list base (exported to library entry points as ɵ symbols): selection
+  modes, listbox roles, and 2-D keys (Left / Right in reading order, Up / Down to the nearest child in the
+  line above / below). Default selection mode none (GTK: single), since the web uses it mostly for layout.
+  GtkGridView's virtualization is not ported. -->
+- [ ] Column view (`column-view` entry point)
+  <!-- Plan: widgets/_column-view.scss, _views.scss (.view), gtkcolumnview.c (role tree grid), gtktreeexpander.c;
+  APG Table / Treegrid. table[adw-column-view] extends CdkTable (columns, rows, sticky header from the CDK).
+  No selection and no activation: a native table. Otherwise role treegrid with focusable rows (GTK focuses
+  rows): Up / Down / Home / End / Page Up / Down, Space selects (Ctrl toggles, Shift extends in multiple),
+  Enter activates (`rowActivated`, also double click), Right / Left expand / collapse tree rows.
+  `selectionMode` none | single | multiple, `[(selection)]`. th[adwSortHeader]: a header button with the
+  sort indicator (pan-up / pan-down), aria-sort; the table holds `[(sortColumn)]` / `[(sortDirection)]` and
+  emits `sortChange` (the app sorts its data). adw-tree-expander: indent by level, expander arrow,
+  row aria-level / aria-expanded. Variants: `.data-table` (2px cell padding), column / row separators.
+  Header text: libadwaita's 40 % currentColor fails AA, so it uses --dim-opacity (AA by construction,
+  decision 0011); hover / active full colour. Row height from --ac-table-row-min-height; compact density uses
+  the data-table padding. Undershoot below the sticky header. -->
+
 ### M3 – Overlays, feedback and choosers
 ### M4 – Layout and navigation
 
