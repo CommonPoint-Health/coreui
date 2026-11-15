@@ -1,0 +1,96 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Derived from libadwaita src/stylesheet/widgets/_views.scss (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
+//
+// AdwFlowBox (`.adw-flow-box`, GTK's `flowbox`) and AdwFlowBoxChild
+// (`.adw-flow-box-child`, `flowboxchild`). The children are list rows
+// (list.scss) with the flow box child look on top. Lines wrap with
+// flex-wrap; `homogeneous` uses equal grid columns (decision 0010).
+
+@use '../styles/mixins' as *;
+@use '../styles/tokens/colors.generated' as c;
+@use '../styles/tokens/shape.generated' as s;
+
+$gap-inline: var(--ac-flow-box-column-spacing, 0px);
+$gap-block: var(--ac-flow-box-row-spacing, 0px);
+// Width of one child when n share a line: (100% - (n - 1) gaps) / n.
+@function _share($n) {
+  @return calc((100% - (#{$n} - 1) * #{$gap-inline}) / #{$n});
+}
+
+@layer adw.components {
+  .adw-list.adw-flow-box {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    column-gap: $gap-inline;
+    row-gap: $gap-block;
+    // A flow box has no fill of its own (unlike a list), unless `.view` is added.
+    background: none;
+    color: inherit;
+
+    > .adw-flow-box-child {
+      flex: 0 0 auto;
+      box-sizing: border-box;
+      // At most max-children-per-line per line, at least min-children-per-line.
+      min-inline-size: _share(var(--ac-flow-box-max-per-line, 7));
+      max-inline-size: _share(var(--ac-flow-box-min-per-line, 1));
+    }
+
+    // Homogeneous: equal columns as wide as the widest child (plus its padding),
+    // within the same per-line limits.
+    &.homogeneous {
+      display: grid;
+      grid-template-columns: repeat(
+        auto-fill,
+        minmax(
+          clamp(
+            _share(var(--ac-flow-box-max-per-line, 7)),
+            calc(var(--ac-flow-box-child-size, 0px) + 6px),
+            _share(var(--ac-flow-box-min-per-line, 1))
+          ),
+          1fr
+        )
+      );
+
+      > .adw-flow-box-child {
+        min-inline-size: 0;
+        max-inline-size: none;
+      }
+    }
+
+    &.view {
+      color: var(--view-fg-color);
+      background-color: var(--view-bg-color);
+    }
+
+    // adw: flowbox > flowboxchild (L44–73)
+    > .adw-flow-box-child {
+      padding: 3px;
+      border-radius: s.$button_radius;
+
+      &[aria-selected='true'] {
+        @include high-contrast {
+          box-shadow: inset 0 0 0 1px c.$border_color;
+        }
+      }
+
+      &.activatable {
+        @include high-contrast {
+          &:hover,
+          &:active {
+            box-shadow: inset 0 0 0 1px c.$border_color;
+          }
+        }
+      }
+
+      > .adw-flow-box-child-content {
+        min-inline-size: 0;
+      }
+    }
+
+    // While AdwFlowBox measures the natural width (no frame is drawn in between).
+    &.homogeneous.measuring > .adw-flow-box-child > .adw-flow-box-child-content {
+      inline-size: max-content;
+    }
+  }
+}

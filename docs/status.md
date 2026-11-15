@@ -385,7 +385,15 @@ Scope (decision 0010): Combo row waits for the M3 popover, with Dropdown; Flow b
   optional button (`buttonLabel`, `buttonStyle` default | suggested, `buttonClicked`) beside the title or
   wrapped below it (flex-wrap, GTK's 6 / 9px spacing, 84px minimum); revealed with GtkRevealer's slide-down
   (250ms ease-out-cubic), hidden content inert. Role group named by the title. -->
-- [ ] Flow box / grid view (`layout` entry point)
+- [x] Flow box / grid view (`layout` entry point)
+  - `adw-flow-box` on the list base: flex-wrap lines; per-line limits as min / max child widths
+    ((100% − gaps) / n); `homogeneous` = CSS grid with auto-fill equal columns as wide as the widest child's
+    natural width (measured with the content briefly at max-content, on child changes and host resize).
+    GtkGridView's look is the homogeneous flow box; its virtualization is not ported (decision 0010).
+  - Navigation keys are now a hook on the list base (`adjacent`): the flow box adds Left / Right (mirrored in
+    RTL) and Up / Down to the nearest child in the line above / below by layout. Up / Down are checked by the
+    Keyboard story's play function in Chromium (unit tests have no layout); that story is `no-visual`.
+  - Default selection mode none (GTK: single): mostly used for layout on the web.
   <!-- Plan: widgets/_views.scss flowbox / gridview, gtkflowbox.c; decision 0010. adw-flow-box: flex-wrap, children
   at their natural width; `homogeneous` (GtkFlowBox:homogeneous, also GtkGridView's look) switches to CSS grid
   with equal columns sized from the widest child, between `minChildrenPerLine` and `maxChildrenPerLine` (GTK
