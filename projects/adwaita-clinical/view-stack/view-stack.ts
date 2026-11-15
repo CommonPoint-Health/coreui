@@ -69,7 +69,7 @@ export class AdwViewStackPage {
   /** @internal */
   readonly id = uniqueId('adw-view-stack-page');
 
-  /** The page's name: `visibleChildName` takes it (AdwViewStackPage:name). */
+  /** The page's name: `activePage` takes it (AdwViewStackPage:name). */
   // Not input.required: a switcher or bar placed before the view reads it before inputs are set.
   readonly name = input<string>('');
   /** Shown by the view switchers (AdwViewStackPage:title). */
@@ -130,7 +130,7 @@ export class AdwViewStackPage {
  *
  * ```html
  * <adw-view-switcher [stack]="stack" policy="wide" />
- * <adw-view-stack #stack [(visibleChildName)]="view">
+ * <adw-view-stack #stack [(activePage)]="view">
  *   <adw-view-stack-page name="summary" title="Summary" iconName="go-home-symbolic">…</adw-view-stack-page>
  *   <adw-view-stack-page name="results" title="Results" iconName="beaker-symbolic" [badgeNumber]="3">
  *     <ng-template adwViewStackPageContent>…created when first shown…</ng-template>
@@ -158,8 +158,11 @@ export class AdwViewStackPage {
 export class AdwViewStack {
   private readonly injector = inject(Injector);
 
-  /** Name of the visible page (AdwViewStack:visible-child-name). The first visible page when unset. */
-  readonly visibleChildName = model<string | null>(null);
+  /**
+   * Name of the visible page; the first visible page when unset. AdwViewStack:visible-child-name,
+   * named `activePage` (decision 0017).
+   */
+  readonly activePage = model<string | null>(null);
   /** Crossfade between pages, 200ms (AdwViewStack:enable-transitions). Off with reduced motion. */
   readonly enableTransitions = input(false, { transform: booleanAttribute });
 
@@ -170,7 +173,7 @@ export class AdwViewStack {
   /** The page that is shown (AdwViewStack:visible-child). */
   readonly visiblePage = computed<AdwViewStackPage | null>(() => {
     const pages = this.visiblePages();
-    const name = this.visibleChildName();
+    const name = this.activePage();
     return pages.find((p) => p.name() === name) ?? pages[0] ?? null;
   });
 
@@ -178,7 +181,7 @@ export class AdwViewStack {
     // Routed pages: show the one whose link is active.
     effect(() => {
       const active = this.pages().find((p) => p.routeActive());
-      if (active) untracked(() => this.visibleChildName.set(active.name()));
+      if (active) untracked(() => this.activePage.set(active.name()));
     });
   }
 
@@ -189,6 +192,6 @@ export class AdwViewStack {
       void this.injector.get(Router).navigateByUrl(tree);
       return;
     }
-    this.visibleChildName.set(page.name());
+    this.activePage.set(page.name());
   }
 }

@@ -3,7 +3,7 @@ import { Component, signal } from '@angular/core';
 import { Dir } from '@angular/cdk/bidi';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
-import { Router, provideRouter } from '@angular/router';
+import { Router, RouterLink, RouterOutlet, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { AdwSidebarHarness } from 'adwaita-clinical/sidebar/testing';
 import { AdwInlineViewSwitcher, AdwViewSwitcher, AdwViewSwitcherBar, AdwViewSwitcherSidebar, badgeLabel } from './switchers';
@@ -24,7 +24,7 @@ import { AdwViewStackHarness, AdwViewSwitcherHarness } from './testing/view-stac
   template: `
     <div [dir]="dir()">
       <adw-view-switcher [stack]="stack" policy="wide" aria-label="Wide" />
-      <adw-view-stack #stack [(visibleChildName)]="view">
+      <adw-view-stack #stack [(activePage)]="view">
         <adw-view-stack-page name="summary" title="Summary" iconName="go-home-symbolic">Summary page</adw-view-stack-page>
         <adw-view-stack-page name="results" title="Results" iconName="beaker-symbolic" [badgeNumber]="badge()">
           <ng-template adwViewStackPageContent><span class="lazy">Results page</span></ng-template>
@@ -90,7 +90,7 @@ describe('AdwViewStack and switchers', () => {
     expect(el.querySelector<HTMLElement>('.lazy')!.closest<HTMLElement>('.adw-view-stack-page')!.hidden).toBe(true);
   });
 
-  it('follows visibleChildName', async () => {
+  it('follows activePage', async () => {
     const { fixture, host, switcher } = setup();
     host.view.set('messages');
     fixture.detectChanges();
@@ -205,3 +205,68 @@ describe('AdwViewStack with the router', () => {
     expect(await switcher.getSelectedLabel()).toBe('Alpha');
   });
 });
+
+@Component({ template: 'Routed results' })
+class ResultsRoute {}
+
+/** Decision 0017: pages compose with the app's own routerLink and router-outlet. */
+@Component({
+  imports: [AdwViewStack, AdwViewStackPage, RouterLink, RouterOutlet],
+  template: `
+    <a id="to-results" routerLink="/results">Results</a>
+    <adw-view-stack #stack>
+      <adw-view-stack-page name="summary" title="Summary" link="/summary">Summary</adw-view-stack-page>
+      <adw-view-stack-page name="results" title="Results" link="/results"><router-outlet /></adw-view-stack-page>
+    </adw-view-stack>
+  `,
+})
+class Outlet {}
+
+describe('AdwViewStack with routerLink and router-outlet', () => {
+  it('follows navigation from a routerLink and shows the routed component in the page', async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([
+          { path: 'summary', component: Empty },
+          { path: 'results', component: ResultsRoute },
+        ]),
+      ],
+    });
+    await RouterTestingHarness.create('/summary');
+    const fixture = TestBed.createComponent(Outlet);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const loader = TestbedHarnessEnvironment.loader(fixture);
+    const stack = await loader.getHarness(AdwViewStackHarness);
+    expect(await stack.getVisiblePageTitle()).toBe('Summary');
+    (fixture.nativeElement as HTMLElement).querySelector<HTMLAnchorElement>('#to-results')!.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(TestBed.inject(Router).url).toBe('/results');
+    expect(await stack.getVisiblePageTitle()).toBe('Results');
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Routed results');
+  });
+
+  it('needs no router when no page has a link (dormant)', async () => {
+    // No provideRouter: touching Router would throw NullInjectorError.
+    const fixture = TestBed.createComponent(Routed0);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const loader = TestbedHarnessEnvironment.loader(fixture);
+    const switcher = await loader.getHarness(AdwViewSwitcherHarness);
+    await switcher.select('Beta');
+    expect(await switcher.getSelectedLabel()).toBe('Beta');
+  });
+});
+
+@Component({
+  imports: [AdwViewStack, AdwViewStackPage, AdwViewSwitcher],
+  template: `
+    <adw-view-switcher [stack]="stack" aria-label="Local" />
+    <adw-view-stack #stack>
+      <adw-view-stack-page name="a" title="Alpha">A</adw-view-stack-page>
+      <adw-view-stack-page name="b" title="Beta">B</adw-view-stack-page>
+    </adw-view-stack>
+  `,
+})
+class Routed0 {}

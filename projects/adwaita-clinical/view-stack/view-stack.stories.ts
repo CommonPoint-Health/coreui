@@ -52,7 +52,7 @@ const meta: Meta<AdwViewStack> = {
     docs: {
       description: {
         component:
-          'Import from `adwaita-clinical/view-stack`. `adw-view-stack [(visibleChildName)]` holds ' +
+          'Import from `adwaita-clinical/view-stack`. `adw-view-stack [(activePage)]` holds ' +
           '`adw-view-stack-page`s (`name`, `title`, `iconName`, `badgeNumber`, `needsAttention`, `visible`, ' +
           '`startsSection` / `sectionTitle`, `link`) as tab panels; hidden pages keep their state, or put content in ' +
           '`<ng-template adwViewStackPageContent>` to create it when first shown. `enableTransitions`: 200ms crossfade. ' +

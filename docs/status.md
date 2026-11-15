@@ -717,8 +717,14 @@ widgets and are done once those land.
   Select stay below the chooser, as in GTK.
 - [ ] Dialog: AdwDialog's own breakpoints for its content (adw_dialog_add_breakpoint) on top of `.narrow` / `.short`.
   *After M4* only if the breakpoint work there needs it.
-- [ ] Bottom sheet dialogs: swipe down to close and the drag handle (AdwBottomSheet gestures); comes with the M4
-  AdwBottomSheet. *After M4* (bottom sheet).
+- [x] Bottom sheet dialogs: swipe down to close. adw-dialog.c hides the drag handle (show-drag-handle FALSE), so
+  as in AdwBottomSheet without a handle or bottom bar the swipe is touch only (allow-mouse-drag), anywhere on the
+  sheet, and off while the dialog cannot close (prepare_cb). The sheet follows the finger and the dimming fades with
+  it; it closes past half its height or on a 0.5 px/ms flick (AdwBottomSheet's thresholds, now shared from
+  `adwaita-clinical/bottom-sheet` as ɵSheetSwipe), else springs back. A swipe only starts on a first move that is
+  downward, mostly vertical, and where nothing under the finger is scrolled away from its top, so content still
+  scrolls. Closing slides on from where the swipe left the sheet. Checked in Chromium by the dialog's "Bottom sheet,
+  swipe to close" play test. Not ported: the upward overshoot.
 - [ ] GTK reference screens for the dialog, alert dialog, toast, shortcuts dialog and calendar: the demo's Toasts and
   Dialogs pages are below where the sidebar scene clicks reliably, and widget factory page 2 (calendar) is captured
   mid page transition. Needs scene support for scrolling the sidebar further and waiting out page transitions (or
@@ -751,7 +757,14 @@ M4a (layout) and M4b (navigation) were built in parallel and merged; the integra
   baselines updated, axe and text spacing pass.
 - [x] Dialog header bars (dialog, shortcuts dialog, colour dialog): see the M3 deferred items above; close button per
   decision 0019 (maintainer: flat circular button).
-- [ ] Bottom-sheet dialogs reusing AdwBottomSheet's drag handle and swipe to close (M3 deferred item, still open).
+- [x] Bottom-sheet dialogs: swipe down to close, sharing AdwBottomSheet's swipe logic (M3 deferred item above).
+- [x] AdwBottomSheet accepts touch swipes down anywhere on the open sheet (maintainer, 2026-11-15), as GTK's swipe
+  tracker (get_swipe_area); none while it cannot close (prepare_cb); scrolled content keeps scrolling. The handle
+  keeps its pointer drag (mouse too). Chromium play test "Touch swipe". Not ported: mouse drags on the rest of the
+  sheet, swiping the bottom bar up to open, the upward overshoot.
+- [x] Decision 0017 revised by the maintainer and accepted: `@angular/router` is now an optional peer
+  (`peerDependenciesMeta`); tests added for pages composing with `routerLink` / `<router-outlet>` and for working
+  without any router provider when no page has a `link`. Decision 0018 accepted as written.
 - [x] Text-spacing e2e waits for finite animations before measuring: the bottom sheet's Keyboard story (M4a) was
   measured mid crossfade after its play function closed the sheet and failed in OpenDyslexic.
 - [ ] GTK reference captures for the new M4 scenes (not run yet; coordinates unverified).
@@ -970,7 +983,7 @@ yet** (the container was not run in this pass), so those widgets keep that box o
   - `.sidebar-pane` (sidebar colours, inner border at the end edge) as a utility hook for split views. -->
 - [ ] View stack + switchers (`view-stack` entry point) — all done except the GTK reference comparison (scene
   `view-switcher` not captured yet).
-  - `adw-view-stack [(visibleChildName)]` with `adw-view-stack-page` tab panels (hidden pages keep state; lazy
+  - `adw-view-stack [(activePage)]` with `adw-view-stack-page` tab panels (hidden pages keep state; lazy
     `ng-template adwViewStackPageContent`), `enableTransitions` (200ms crossfade, motion only). Router-aware through
     page `link`s (decision 0017).
   - `adw-view-switcher` (tablist, `policy` wide / narrow, homogeneous flat toggles), `adw-view-switcher-bar` (action
@@ -986,7 +999,7 @@ yet** (the container was not run in this pass), so those widgets keep that box o
   _toggle-group.scss inline-view-switcher (L227–258), _sidebars.scss view-switcher-sidebar (L257–283),
   adw-view-stack.c, adw-view-switcher.c / -button.c / -bar.c, adw-inline-view-switcher.c,
   adw-view-switcher-sidebar.c, adw-indicator-bin.c; APG Tabs (automatic activation).
-  - AdwViewStack `adw-view-stack [(visibleChildName)]` with `adw-view-stack-page` (name, title, iconName,
+  - AdwViewStack `adw-view-stack [(activePage)]` with `adw-view-stack-page` (name, title, iconName,
     badgeNumber, needsAttention, visible) as tab panels; hidden pages stay alive (GTK keeps children), or lazy
     with `*adwViewStackPageContent`.
   - Switchers take `[stack]`: AdwViewSwitcher (tablist of flat toggles; `policy` wide / narrow), AdwViewSwitcherBar

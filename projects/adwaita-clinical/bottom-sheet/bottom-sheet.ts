@@ -26,12 +26,9 @@ import {
 } from '@angular/core';
 import { ADW_HEADER_BAR_CONTEXT, type AdwHeaderBarContext } from 'adwaita-clinical/header-bar';
 import { ɵuniqueId as uniqueId } from 'adwaita-clinical/list';
+import { SheetSwipe, canSwipeSheetFrom } from './sheet-swipe';
 
 const SHEET_LABEL = $localize`:@@adw.bottom-sheet.label:Bottom Sheet`;
-
-/** Swipe: a release this far down (share of the sheet's height) or this fast (px/ms) closes it. */
-const CLOSE_DISTANCE = 0.5;
-const CLOSE_VELOCITY = 0.5;
 
 /**
  * The sheet of an `adw-bottom-sheet` (AdwBottomSheet:sheet). Header bars in it
@@ -77,8 +74,10 @@ export class AdwBottomSheetBar {}
  * content, placed along the bottom by `align`, 0 start … 1 end). It is modal
  * by default: the content is dimmed and inert, and clicking the dimming or
  * pressing Escape closes it. A drag handle sits at the top (`showDragHandle`);
- * dragging it down closes the sheet. `canOpen` / `canClose` false stop the
- * user from opening or closing it (`closeAttempt` fires instead). Give the
+ * dragging it down closes the sheet, and on touch screens so does a swipe down
+ * anywhere on it (content scrolled away from its top scrolls instead).
+ * `canOpen` / `canClose` false stop the user from opening or closing it
+ * (`closeAttempt` fires instead; no swipe then). Give the
  * bottom sheet a size: the sheet is at most its height minus a top margin.
  */
 @Component({
@@ -97,7 +96,9 @@ export class AdwBottomSheetBar {}
          [attr.role]="open() ? 'dialog' : null" [attr.aria-modal]="open() && modal() ? 'true' : null"
          [attr.aria-label]="open() ? label() || sheetLabel : null"
          (keydown.escape)="onEscape($event)">
-      <div class="sheet-page" #page [attr.inert]="open() ? null : ''" [attr.aria-hidden]="open() ? null : 'true'">
+      <div class="sheet-page" #page [attr.inert]="open() ? null : ''" [attr.aria-hidden]="open() ? null : 'true'"
+           (touchstart)="onTouchStart($event)" (touchmove)="onTouchMove($event)"
+           (touchend)="onTouchEnd($event)" (touchcancel)="onTouchEnd($event)">
         <ng-content select="[adwBottomSheetSheet]" />
         @if (showDragHandle()) {
           <div class="drag-handle-area" aria-hidden="true"
@@ -174,7 +175,8 @@ export class AdwBottomSheet {
   private readonly barPage = viewChild<ElementRef<HTMLElement>>('barPage');
 
   private returnFocus: HTMLElement | null = null;
-  private drag: { pointerId: number; startY: number; lastY: number; lastTime: number; velocity: number } | null = null;
+  private drag: { pointerId: number; swipe: SheetSwipe } | null = null;
+  private touch: { id: number; startX: number; startY: number; swipe: SheetSwipe | null } | null = null;
 
   constructor() {
     const destroyRef = inject(DestroyRef);
@@ -278,28 +280,63 @@ export class AdwBottomSheet {
     if (event.button !== 0 || !this.open()) return;
     event.preventDefault();
     (event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);
-    this.drag = { pointerId: event.pointerId, startY: event.clientY, lastY: event.clientY, lastTime: event.timeStamp, velocity: 0 };
+    this.drag = { pointerId: event.pointerId, swipe: new SheetSwipe(event.clientY, event.timeStamp) };
     this.dragOffset.set(0);
   }
 
   protected onDragMove(event: PointerEvent): void {
     const drag = this.drag;
     if (!drag || event.pointerId !== drag.pointerId) return;
-    const dt = event.timeStamp - drag.lastTime;
-    if (dt > 0) drag.velocity = (event.clientY - drag.lastY) / dt;
-    drag.lastY = event.clientY;
-    drag.lastTime = event.timeStamp;
-    // Only downwards; libadwaita's upward overshoot is not ported.
-    this.dragOffset.set(Math.max(0, event.clientY - drag.startY));
+    this.dragOffset.set(drag.swipe.move(event.clientY, event.timeStamp));
   }
 
   protected onDragEnd(event: PointerEvent): void {
     const drag = this.drag;
     if (!drag || event.pointerId !== drag.pointerId) return;
     this.drag = null;
-    const offset = this.dragOffset() ?? 0;
     this.dragOffset.set(null);
-    const height = this.sheetHeight() || 1;
-    if (offset / height >= CLOSE_DISTANCE || (offset > 0 && drag.velocity >= CLOSE_VELOCITY)) this.userClose();
+    if (drag.swipe.closes(this.sheetHeight())) this.userClose();
+  }
+
+  // ------------------------------------------------------------ touch swipes anywhere on the sheet
+  // adw-bottom-sheet.c: the swipe tracker covers the whole sheet for touch (get_swipe_area); none
+  // while it cannot close (prepare_cb). The handle keeps its own pointer drag (mouse too).
+
+  protected onTouchStart(event: TouchEvent): void {
+    const target = event.target instanceof Element ? event.target : null;
+    if (!this.open() || !this.canClose() || event.touches.length !== 1 || target?.closest('.drag-handle-area')) {
+      this.touch = null;
+      return;
+    }
+    const t = event.touches[0]!;
+    this.touch = { id: t.identifier, startX: t.clientX, startY: t.clientY, swipe: null };
+  }
+
+  protected onTouchMove(event: TouchEvent): void {
+    const touch = this.touch;
+    const t = touch && Array.from(event.changedTouches).find((c) => c.identifier === touch.id);
+    if (!touch || !t) return;
+    if (!touch.swipe) {
+      // Decide on the first move (only it can stop scrolling): down, mostly vertical, nothing under
+      // the finger scrolled away from its top. Otherwise the touch scrolls the content.
+      const dx = t.clientX - touch.startX;
+      const dy = t.clientY - touch.startY;
+      if (dy <= 0 || Math.abs(dx) > dy || !canSwipeSheetFrom(event.target, this.page().nativeElement)) {
+        this.touch = null;
+        return;
+      }
+      touch.swipe = new SheetSwipe(touch.startY, event.timeStamp);
+    }
+    if (event.cancelable) event.preventDefault();
+    this.dragOffset.set(touch.swipe.move(t.clientY, event.timeStamp));
+  }
+
+  protected onTouchEnd(event: TouchEvent): void {
+    const touch = this.touch;
+    if (!touch || !Array.from(event.changedTouches).some((c) => c.identifier === touch.id)) return;
+    this.touch = null;
+    if (!touch.swipe) return;
+    this.dragOffset.set(null);
+    if (event.type === 'touchend' && touch.swipe.closes(this.sheetHeight())) this.userClose();
   }
 }

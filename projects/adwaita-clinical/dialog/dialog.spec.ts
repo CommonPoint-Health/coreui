@@ -127,3 +127,100 @@ describe('AdwDialog', () => {
     expect(host.open()).toBe(false);
   });
 });
+
+/** A touch event as the sheet sees it (jsdom has no TouchEvent). */
+function touch(target: Element, type: string, y: number, time: number, x = 100): Event {
+  const event = new Event(type, { bubbles: true, cancelable: true });
+  const point = { identifier: 1, clientX: x, clientY: y, target };
+  Object.defineProperties(event, {
+    touches: { value: type === 'touchend' || type === 'touchcancel' ? [] : [point] },
+    changedTouches: { value: [point] },
+    timeStamp: { value: time },
+  });
+  target.dispatchEvent(event);
+  return event;
+}
+
+describe('AdwDialog as a bottom sheet: swipe down to close', () => {
+  afterEach(() => document.querySelector('.cdk-overlay-container')?.replaceChildren());
+
+  async function openSheet(options: { canClose?: boolean; presentation?: 'bottom-sheet' | 'floating' } = {}) {
+    const fixture = TestBed.createComponent(Host);
+    fixture.detectChanges();
+    const ref = TestBed.inject(AdwDialogService).open<string>(Content, {
+      title: 'Details',
+      data: { name: 'Ada' },
+      presentation: options.presentation ?? 'bottom-sheet',
+      canClose: options.canClose ?? true,
+    });
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const host = document.querySelector<HTMLElement>('.adw-dialog-host')!;
+    const sheet = host.querySelector<HTMLElement>('.adw-dialog-sheet')!;
+    Object.defineProperty(sheet, 'offsetHeight', { value: 400 });
+    let attempts = 0;
+    ref.closeAttempt.subscribe(() => attempts++);
+    const closed = { value: false };
+    ref.closed.subscribe(() => (closed.value = true));
+    const drag = (to: number, ms: number, end = 'touchend') => {
+      const p = sheet.querySelector('p')!;
+      touch(p, 'touchstart', 100, 0);
+      const move = touch(p, 'touchmove', 100 + to / 2, ms / 2);
+      touch(p, 'touchmove', 100 + to, ms);
+      fixture.detectChanges();
+      const during = host.style.getPropertyValue('--ac-dialog-drag');
+      touch(p, end, 100 + to, ms);
+      fixture.detectChanges();
+      return { move, during };
+    };
+    return { fixture, host, sheet, drag, closed, attempts: () => attempts };
+  }
+
+  it('follows a downward touch and closes past half the height', async () => {
+    const { host, drag, closed } = await openSheet();
+    const { move, during } = drag(240, 2000);
+    expect(move.defaultPrevented).toBe(true);
+    expect(during).toBe('240px');
+    expect(host.classList.contains('closing')).toBe(true);
+    await settle();
+    expect(closed.value).toBe(true);
+  });
+
+  it('closes on a fast flick, and springs back from a short slow drag', async () => {
+    const slow = await openSheet();
+    slow.drag(60, 2000);
+    expect(slow.host.classList.contains('closing')).toBe(false);
+    expect(slow.host.style.getPropertyValue('--ac-dialog-drag')).toBe('');
+    document.querySelector('.cdk-overlay-container')?.replaceChildren();
+    const fast = await openSheet();
+    fast.drag(60, 60); // 1 px/ms
+    expect(fast.host.classList.contains('closing')).toBe(true);
+  });
+
+  it('leaves upward moves and scrolled content to the page, and cancelled touches spring back', async () => {
+    const { host, sheet, drag } = await openSheet();
+    const p = sheet.querySelector('p')!;
+    touch(p, 'touchstart', 100, 0);
+    expect(touch(p, 'touchmove', 60, 10).defaultPrevented).toBe(false);
+    touch(p, 'touchend', 60, 10);
+    const scroller = p.parentElement!;
+    Object.defineProperty(scroller, 'scrollTop', { value: 40, configurable: true });
+    expect(drag(240, 100).move.defaultPrevented).toBe(false);
+    expect(host.classList.contains('closing')).toBe(false);
+    Object.defineProperty(scroller, 'scrollTop', { value: 0, configurable: true });
+    drag(300, 100, 'touchcancel');
+    expect(host.classList.contains('closing')).toBe(false);
+    expect(host.style.getPropertyValue('--ac-dialog-drag')).toBe('');
+  });
+
+  it('does not swipe when it cannot close (prepare_cb), nor as a floating dialog', async () => {
+    const locked = await openSheet({ canClose: false });
+    expect(locked.drag(300, 100).move.defaultPrevented).toBe(false);
+    expect(locked.attempts()).toBe(0);
+    expect(locked.host.classList.contains('closing')).toBe(false);
+    document.querySelector('.cdk-overlay-container')?.replaceChildren();
+    const floating = await openSheet({ presentation: 'floating' });
+    expect(floating.drag(300, 100).move.defaultPrevented).toBe(false);
+    expect(floating.host.classList.contains('closing')).toBe(false);
+  });
+});

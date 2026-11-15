@@ -139,3 +139,34 @@ export const Keyboard: Story = {
     await waitFor(() => expect(document.activeElement).toBe(barButton));
   },
 };
+
+/** Sends a one-finger touch to `el` (Chromium's TouchEvent). */
+function touchAt(el: Element, type: string, x: number, y: number): void {
+  const t = new Touch({ identifier: 1, target: el, clientX: x, clientY: y });
+  el.dispatchEvent(
+    new TouchEvent(type, { bubbles: true, cancelable: true, touches: type === 'touchend' ? [] : [t], changedTouches: [t] }),
+  );
+}
+
+/** Touch: a swipe down anywhere on the open sheet (not only the handle) closes it (adw-bottom-sheet.c). */
+export const TouchSwipe: Story = {
+  name: 'Touch swipe',
+  tags: ['no-visual'],
+  render: BottomBar.render,
+  play: async ({ canvasElement }) => {
+    canvasElement.querySelector<HTMLElement>('.bottom-bar-button')!.click();
+    const sheetEl = canvasElement.querySelector<HTMLElement>('.adw-bottom-sheet > .sheet')!;
+    await waitFor(() => expect(sheetEl.getAttribute('role')).toBe('dialog'));
+    await Promise.all(sheetEl.getAnimations().map((a) => a.finished));
+    const row = sheetEl.querySelector('.adw-action-row')!;
+    const { left, top } = row.getBoundingClientRect();
+    const height = sheetEl.getBoundingClientRect().height;
+    touchAt(row, 'touchstart', left + 8, top + 8);
+    for (let i = 1; i <= 6; i++) {
+      touchAt(row, 'touchmove', left + 8, top + 8 + (height * 0.6 * i) / 6);
+      await new Promise((r) => setTimeout(r, 40));
+    }
+    touchAt(row, 'touchend', left + 8, top + 8);
+    await waitFor(() => expect(sheetEl.getAttribute('role')).toBeNull());
+  },
+};
