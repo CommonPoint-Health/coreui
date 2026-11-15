@@ -56,7 +56,8 @@ M0 is complete.
     the first selector of a list (`&.a, &.b`); the rest leaked into every mode (seen on `.card.osd` and the
     suggested button's high-contrast outline and focus ring).
   - Visual suite blind spot: Playwright's default per-pixel `threshold` (0.2) passed a stale dark baseline
-    whose fills had changed. Button baselines were regenerated from scratch.
+    whose fills had changed. Button baselines were regenerated from scratch; `threshold` is now 0.05
+    (`playwright.config.ts`), and every existing baseline still passes.
   - Harnesses (`button/testing`), unit tests incl. CVA; stories Variants, Content, States, Toggle, Linked
     (closes the `adwLinked` story from M0); baselines committed; compared with the widget factory's togglebuttons.
   - Storybook's Vite now resolves `adwaita-clinical/<entry>` imports (`.storybook/main.ts`).

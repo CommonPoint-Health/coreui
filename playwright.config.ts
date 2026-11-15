@@ -14,7 +14,10 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env['CI'],
   reporter: [['list'], ['html', { outputFolder: 'e2e/playwright-report', open: 'never' }]],
-  expect: { toHaveScreenshot: { maxDiffPixelRatio: 0.001, animations: 'disabled' } },
+  // threshold: per-pixel colour tolerance. Playwright's default (0.2) let a
+  // stale dark-mode baseline pass after its button fills changed; 0.1 already
+  // catches that change, 0.05 leaves margin. Stable across repeated runs.
+  expect: { toHaveScreenshot: { maxDiffPixelRatio: 0.001, threshold: 0.05, animations: 'disabled' } },
   use: {
     baseURL: `http://127.0.0.1:${PORT}`,
     ...devices['Desktop Chrome'],
