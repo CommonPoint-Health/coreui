@@ -705,8 +705,36 @@ Second pass (rest of M3): Dialog → Alert dialog → Toast → Shortcuts dialog
 
 M3 is complete.
 
+Deferred from M3 (not done yet; each needs its own plan before it is built). Items marked *after M4* depend on M4
+widgets and are done once those land.
+- [ ] Dialog: a header bar with the title and a close button (AdwDialog shows them through AdwHeaderBar /
+  AdwToolbarView). Today dialogs have no title bar of their own; content brings its own heading and buttons.
+  *After M4* (header bar, toolbar view).
+- [ ] Shortcuts dialog: move the title and search entry into an AdwHeaderBar (the search entry is its title widget in
+  adw-shortcuts-dialog.ui); use AdwClamp for the 600px column. *After M4* (header bar, clamp).
+- [ ] Color dialog (colour button): GtkColorDialog's header bar with title and close button instead of the heading.
+  *After M4* (header bar).
+- [ ] Dialog: AdwDialog's own breakpoints for its content (adw_dialog_add_breakpoint) on top of `.narrow` / `.short`.
+  *After M4* only if the breakpoint work there needs it.
+- [ ] Bottom sheet dialogs: swipe down to close and the drag handle (AdwBottomSheet gestures); comes with the M4
+  AdwBottomSheet. *After M4* (bottom sheet).
+- [ ] GTK reference screens for the dialog, alert dialog, toast, shortcuts dialog and calendar: the demo's Toasts and
+  Dialogs pages are below where the sidebar scene clicks reliably, and widget factory page 2 (calendar) is captured
+  mid page transition. Needs scene support for scrolling the sidebar further and waiting out page transitions (or
+  turning "Transition Pages" off first).
+- [ ] Toast: custom title widgets and markup in titles (AdwToast:custom-title, :use-markup); GTK action names.
+- [ ] Popover menu: `inline-buttons` / `circular-buttons` sections (GMenu display hints), mnemonics.
+- [ ] Color chooser: the checkerboard behind translucent swatches, the swatch context menu ("Customize"), drag and drop
+  of colours.
+- [ ] Calendar: GtkCalendar's day details / extra rows are not ported; check whether Phase 2 (Terra date pickers)
+  needs more than the grid (e.g. a date-picker dialog built from AdwDialog + AdwCalendar).
+
 ### M4 – Layout and navigation
 - Clamp: once AdwClamp exists, use it in AdwPreferencesPage and AdwStatusPage (deferred from M2, above).
+- Header bar / toolbar view: once they exist, give AdwDialog, the shortcuts dialog and the colour dialog their header
+  bars (deferred from M3, above).
+- Bottom sheet: once AdwBottomSheet exists, reuse it for bottom-sheet dialogs (drag handle, swipe to close; deferred
+  from M3, above).
 
 ## Phase 2
 Not started.
