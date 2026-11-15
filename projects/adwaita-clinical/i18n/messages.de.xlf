@@ -11,6 +11,14 @@
         <source>Avatar of <ph id="0" equiv="name"/></source>
       </segment>
     </unit>
+    <unit id="adw.bottom-sheet.label">
+      <notes>
+        <note category="location">bottom-sheet/bottom-sheet.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Bottom Sheet</source>
+      </segment>
+    </unit>
     <unit id="adw.calendar.next-month">
       <notes>
         <note category="location">calendar/calendar.ts</note>
@@ -531,6 +539,14 @@
         <source>Yellow</source>
       </segment>
     </unit>
+    <unit id="adw.dialog.close">
+      <notes>
+        <note category="location">dialog/dialog-container.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Close</source>
+      </segment>
+    </unit>
     <unit id="adw.dropdown.none">
       <notes>
         <note category="location">dropdown/dropdown.ts</note>
@@ -707,6 +723,24 @@
         <source>Tab</source>
       </segment>
     </unit>
+    <unit id="adw.navigation.back">
+      <notes>
+        <note category="location">navigation/navigation-page.ts</note>
+        <note category="terra">terra-action-header Terra.actionHeader.back</note>
+      </notes>
+      <segment state="translated">
+        <source>Back</source>
+        <target>Zurück</target>
+      </segment>
+    </unit>
+    <unit id="adw.paned.handle">
+      <notes>
+        <note category="location">paned/paned.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Resize Panes</source>
+      </segment>
+    </unit>
     <unit id="adw.password-entry.caps-lock">
       <notes>
         <note category="location">entry/password-entry.ts</note>
@@ -723,6 +757,14 @@
       </notes>
       <segment state="initial">
         <source>Show Text</source>
+      </segment>
+    </unit>
+    <unit id="adw.search-bar.close">
+      <notes>
+        <note category="location">toolbar-view/search-bar.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Close Search</source>
       </segment>
     </unit>
     <unit id="adw.search-entry.clear">
@@ -809,6 +851,24 @@
         <target>Weitere Optionen</target>
       </segment>
     </unit>
+    <unit id="adw.tab.close">
+      <notes>
+        <note category="location">tab-view/tab-view.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Close Tab</source>
+      </segment>
+    </unit>
+    <unit id="adw.tab.removable-hint">
+      <notes>
+        <note category="location">tab-view/tab-view.ts</note>
+        <note category="terra">terra-tabs Terra.tabs.hint.removable</note>
+      </notes>
+      <segment state="translated">
+        <source>item is removable via Delete or Back Space key</source>
+        <target>Element kann mit Löschen oder Zurück entfernt werden</target>
+      </segment>
+    </unit>
     <unit id="adw.toast.appeared">
       <notes>
         <note category="location">toast/toast.ts</note>
@@ -847,6 +907,30 @@
       </notes>
       <segment state="initial">
         <source>Dismiss</source>
+      </segment>
+    </unit>
+    <unit id="adw.view-switcher.badge">
+      <notes>
+        <note category="location">view-stack/switchers.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Has a badge: <ph id="0" equiv="count"/>.</source>
+      </segment>
+    </unit>
+    <unit id="adw.view-switcher.badge-many">
+      <notes>
+        <note category="location">view-stack/switchers.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Has a badge: more than 999.</source>
+      </segment>
+    </unit>
+    <unit id="adw.view-switcher.needs-attention">
+      <notes>
+        <note category="location">view-stack/switchers.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Attention requested.</source>
       </segment>
     </unit>
   </file>

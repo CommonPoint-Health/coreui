@@ -228,15 +228,10 @@ $swatch-height: 32px;
   }
 
   // GtkColorDialog's window.
-  .adw-color-dialog {
+  .adw-color-dialog > .adw-toolbar-view > .content > .body {
     display: grid;
     gap: 18px;
-    padding: 18px 24px 24px;
-
-    > .heading {
-      margin: 0;
-      text-align: center;
-    }
+    padding: 6px 24px 24px;
 
     > .buttons {
       display: flex;

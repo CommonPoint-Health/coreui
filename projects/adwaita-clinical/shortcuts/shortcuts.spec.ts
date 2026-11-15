@@ -60,7 +60,9 @@ describe('AdwShortcutsDialog', () => {
     await f.whenStable();
     const host = document.querySelector('.adw-dialog-host') as HTMLElement;
     const titles = () => [...host.querySelectorAll('.adw-preferences-group .adw-action-row .title > .title')].map((t) => t.textContent);
-    expect(document.getElementById(host.getAttribute('aria-labelledby')!)!.textContent).toBe('Keyboard Shortcuts');
+    // Named by the dialog title, which its header bar shows next to the close button.
+    expect(host.getAttribute('aria-label')).toBe('Keyboard Shortcuts');
+    expect(host.querySelector('.adw-header-bar .end button.close')!.getAttribute('aria-label')).toBe('Close');
     expect(titles()).toEqual(['Keyboard shortcuts', 'New order']);
     const nav = [...host.querySelectorAll<HTMLButtonElement>('.navigation-box button')];
     expect(nav.map((b) => b.textContent!.trim())).toEqual(['General', 'Orders']);

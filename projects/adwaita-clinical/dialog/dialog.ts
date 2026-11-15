@@ -27,6 +27,7 @@ import {
 } from '@angular/core';
 import { Dialog, DialogConfig, DialogRef } from '@angular/cdk/dialog';
 import { Overlay } from '@angular/cdk/overlay';
+import { ADW_HEADER_BAR_CONTEXT, type AdwHeaderBarContext } from 'adwaita-clinical/header-bar';
 import { Observable, Subject } from 'rxjs';
 import { AdwDialogContainer, type AdwDialogConfig, type DialogPresentation } from './dialog-container';
 
@@ -118,6 +119,9 @@ export class AdwDialogRef<R = unknown> {
     button.click();
   }
 
+  /** Internal: the close button the dialog gives its header bars. */
+  readonly ɵcloseButton = computed(() => this.containerSig()?.headerBarContext.endTitleButtons?.() ?? null);
+
   /** Whether it is a bottom sheet now (signal). */
   readonly isBottomSheet = computed(() => this.containerSig()?.bottomSheet() ?? false);
   /** The window is narrow (max-width 450px; adw-dialog.c `.narrow`). */
@@ -184,9 +188,11 @@ export class AdwDialogService {
       scrollStrategy: this.overlay.scrollStrategies.block(),
       data: options.data,
       injector: options.injector,
-      providers: () => [
+      providers: (_cdkRef, _config, container) => [
         { provide: AdwDialogRef, useValue: ref },
         { provide: ADW_DIALOG_DATA, useValue: options.data },
+        // Header bars in the dialog show its title and a close button (adw-header-bar.c in an AdwDialog).
+        { provide: ADW_HEADER_BAR_CONTEXT, useValue: (container as unknown as AdwDialogContainer).headerBarContext },
       ],
       adw: {
         presentation: options.presentation ?? 'auto',
@@ -194,6 +200,8 @@ export class AdwDialogService {
         contentHeight: options.contentHeight ?? null,
         sheetClass: typeof options.sheetClass === 'string' ? [options.sheetClass] : (options.sheetClass ?? []),
         dimmingClick: () => ref.tryClose(),
+        title: options.title ?? '',
+        closeClick: () => ref.tryClose(),
       },
     };
     const cdk = this.dialog.open<R, D, C>(content as Type<C>, config as DialogConfig<D, DialogRef<R, C>>);
@@ -233,6 +241,9 @@ export class AdwDialogContent {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'adw-dialog-declaration', style: 'display: none' },
   template: '<ng-template #content><ng-content /></ng-template>',
+  // Content written inside adw-dialog keeps this injector, not the open dialog's: give its header
+  // bars the title and the open dialog's close button from here.
+  providers: [{ provide: ADW_HEADER_BAR_CONTEXT, useFactory: () => inject(AdwDialog).headerBarContext }],
 })
 export class AdwDialog {
   private readonly service = inject(AdwDialogService);
@@ -256,7 +267,14 @@ export class AdwDialog {
   private readonly content = viewChild.required<TemplateRef<unknown>>('content');
   private readonly lazy = contentChild(AdwDialogContent);
   private ref: AdwDialogRef | null = null;
+  private readonly openRef = signal<AdwDialogRef | null>(null);
   private defaultButton: HTMLElement | null = null;
+
+  /** @internal What header bars in the content get: the title and the close button. */
+  readonly headerBarContext: AdwHeaderBarContext = {
+    title: computed(() => this.title() ?? ''),
+    endTitleButtons: computed(() => this.openRef()?.ɵcloseButton() ?? null),
+  };
 
   /** The open dialog, if any. */
   get dialogRef(): AdwDialogRef | null {
@@ -297,10 +315,12 @@ export class AdwDialog {
       injector: this.injector,
     });
     this.ref = ref;
+    this.openRef.set(ref);
     if (this.defaultButton) ref.ɵsetDefault(this.defaultButton);
     ref.closeAttempt.subscribe(() => this.closeAttempt.emit());
     ref.closed.subscribe((result) => {
       this.ref = null;
+      this.openRef.set(null);
       this.open.set(false);
       this.closed.emit(result);
     });

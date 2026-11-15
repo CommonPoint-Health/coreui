@@ -23,19 +23,16 @@
       overflow-x: hidden;
       overflow-y: auto;
 
-      // AdwClamp with its default maximum size (600px). The tightening
-      // threshold and the full clamp come with AdwClamp (M4).
+      // AdwClamp with its defaults (600 / 400) sizes and centres the box.
       > .clamp {
-        max-inline-size: 600px;
-        margin-inline: auto;
-
-        // adw: preferencespage > … > clamp > box (L1–4)
+        // adw: preferencespage > … > clamp > box (L1–4). GTK's inline margin is
+        // inside the size the clamp gives the box, so here it is padding.
         > .box {
           display: flex;
           flex-direction: column;
           gap: 24px;
           margin-block: 24px;
-          margin-inline: 12px;
+          padding-inline: 12px;
 
           > .description {
             margin: 0;

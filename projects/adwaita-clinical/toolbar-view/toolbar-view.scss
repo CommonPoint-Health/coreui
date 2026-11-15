@@ -1,0 +1,426 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Derived from libadwaita src/stylesheet/widgets/_toolbars.scss and _header-bar.scss (LGPL-2.1-or-later),
+// used under LGPL-3.0-or-later.
+//
+// AdwToolbarView (`.adw-toolbar-view`): toolbarview > (revealer.top-bar >
+// windowhandle > box, content, revealer.bottom-bar > windowhandle > box) is
+// host > (.top-bar > .revealer-child > .box, .content, .bottom-bar > …).
+// AdwToolbar (`.toolbar`), AdwActionBar (`.adw-action-bar`: actionbar >
+// revealer > box) and AdwSearchBar (`.adw-search-bar`: searchbar > revealer >
+// box). libadwaita sets .undershoot-top / -bottom and .collapse-spacing from
+// code; here :has() selectors do it. Not ported: :backdrop, window.devel.
+
+@use '../styles/mixins' as *;
+@use '../styles/tokens/colors.generated' as c;
+@use '../styles/tokens/shape.generated' as s;
+@use '../header-bar/toolbar' as t;
+
+// GtkRevealer: 250ms ease-out-cubic (gtkrevealer.c), as AdwBanner.
+$ease-out-cubic: cubic-bezier(0.215, 0.61, 0.355, 1);
+// The page behind flat bars: the undershoot covers its scrolled edge with it.
+$content-bg: var(--ac-toolbar-view-bg, var(--window-bg-color));
+$raised-shadow-color: color-mix(in srgb, var(--headerbar-shade-color) 50%, transparent);
+
+// A GtkRevealer. $slide-down: the child's bottom edge shows first (the
+// default, top bars); otherwise its top edge (slide-up, bottom bars).
+@mixin _revealer($slide-down: false) {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+
+  @include motion {
+    transition:
+      grid-template-rows 250ms $ease-out-cubic,
+      visibility 0s 250ms;
+  }
+
+  &.revealed {
+    grid-template-rows: 1fr;
+    // inherit, not visible: bars inside something hidden (a closed bottom sheet) stay hidden.
+    visibility: inherit;
+
+    @include motion {
+      transition:
+        grid-template-rows 250ms $ease-out-cubic,
+        visibility 0s;
+    }
+  }
+
+  > .revealer-child {
+    min-block-size: 0;
+    overflow: hidden;
+
+    @if $slide-down {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+  }
+}
+
+@layer adw.components {
+  // ------------------------------------------------------------ AdwToolbarView
+
+  .adw-toolbar-view {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr);
+    min-block-size: 0;
+    min-inline-size: 0;
+    overflow: hidden;
+
+    > .top-bar,
+    > .bottom-bar {
+      position: relative;
+      z-index: 1;
+      min-inline-size: 0;
+
+      > .revealer-child > .box {
+        display: flex;
+        flex-direction: column;
+        min-inline-size: 0;
+      }
+    }
+
+    > .top-bar {
+      grid-row: 1;
+      @include _revealer($slide-down: true);
+    }
+
+    > .bottom-bar {
+      grid-row: 3;
+      @include _revealer;
+    }
+
+    > .content {
+      grid-row: 2;
+      display: flex;
+      flex-direction: column;
+      min-block-size: 0;
+      overflow: auto;
+
+      // A tab stop while it scrolls (AdwToolbarView sets tabindex).
+      @include focus-ring;
+
+      // The content child fills the area; long content scrolls here, and pages
+      // that scroll themselves (preferences, status page) shrink to fit.
+      > * {
+        flex: 1 1 auto;
+      }
+    }
+
+    // adw: extend-content-to-top-edge / -bottom-edge: the content runs under the bars.
+    &.extend-top > .content {
+      grid-row-start: 1;
+    }
+
+    &.extend-bottom > .content {
+      grid-row-end: 4;
+    }
+
+    // adw: toolbarview > .top-bar, > .bottom-bar (L276–312): the bars inside are inline.
+    > .top-bar,
+    > .bottom-bar {
+      // %headerbar-inline / %headerbar-flat (_header-bar.scss L112–147)
+      .adw-header-bar {
+        background: none;
+        box-shadow: none;
+        color: inherit;
+        min-block-size: calc(var(--ac-headerbar-min-height) - 1px);
+
+        > .box {
+          padding-block-end: var(--ac-spacing);
+        }
+
+        @include forced-colors {
+          border-block-end: none;
+        }
+      }
+
+      // %searchbar-inline (L169–188)
+      .adw-search-bar > .revealer > .revealer-child > .box {
+        background-color: transparent;
+        color: inherit;
+        box-shadow: none;
+        padding-block-end: 6px;
+      }
+
+      // %actionbar-inline (L226–241)
+      .adw-action-bar > .revealer > .revealer-child > .box {
+        background-color: transparent;
+        color: inherit;
+        box-shadow: none;
+        padding-block-start: 6px;
+      }
+
+      // %menubar-inline (_menus.scss L277–280)
+      .adw-menu-bar {
+        box-shadow: none;
+        padding-block-end: 0;
+      }
+
+      // %tabbar-inline (_tab-view.scss L110–127)
+      .adw-tab-bar > .box {
+        background-color: transparent;
+        color: inherit;
+        box-shadow: none;
+        padding-block-end: 0;
+
+        @include forced-colors {
+          border-block-end: none;
+        }
+      }
+
+      // AdwViewSwitcherBar is a GtkActionBar: %actionbar-inline (L226–241) wins over
+      // viewswitcherbar's 7px top padding (_view-switcher.scss L39–43) by specificity.
+      .adw-view-switcher-bar > .box {
+        background-color: transparent;
+        color: inherit;
+        box-shadow: none;
+        padding-block-start: 6px;
+
+        @include forced-colors {
+          border-block-start: none;
+        }
+      }
+
+      // adw: .collapse-spacing (L284–296): more than one bar stacked.
+      > .revealer-child > .box:has(> * + *) {
+        padding-block: 3px;
+
+        // %headerbar-shrunk (_header-bar.scss L149–165)
+        .adw-header-bar {
+          min-block-size: calc(var(--ac-headerbar-min-height) - 7px);
+
+          > .box {
+            padding-block: 3px;
+          }
+        }
+
+        // %searchbar-shrunk, %actionbar-shrunk, %toolbar-shrunk
+        .adw-search-bar > .revealer > .revealer-child > .box,
+        .adw-action-bar > .revealer > .revealer-child > .box,
+        .toolbar {
+          padding-block: 3px;
+        }
+
+        // %tabbar-shrunk (_tab-view.scss L129–136)
+        .adw-tab-bar > .box :is(.tabbox, .start-action, .end-action) {
+          padding-block: 3px;
+        }
+
+        // %viewswitcherbar-shrunk (_view-switcher.scss L45–48): not 0, the switcher has a negative margin.
+        .adw-view-switcher-bar > .box {
+          padding-block-start: 6px;
+        }
+      }
+
+      // adw: &.raised (L298–306)
+      &.raised {
+        background-color: var(--headerbar-bg-color);
+        color: var(--headerbar-fg-color);
+      }
+    }
+
+    // adw: > .top-bar.raised (L314–330)
+    > .top-bar.raised {
+      box-shadow:
+        0 1px $raised-shadow-color,
+        0 2px 4px $raised-shadow-color;
+
+      @include high-contrast {
+        box-shadow:
+          0 1px c.$border_color,
+          0 2px 4px $raised-shadow-color;
+      }
+
+      &.border {
+        box-shadow: 0 1px var(--headerbar-darker-shade-color);
+
+        @include high-contrast {
+          box-shadow: 0 1px c.$border_color;
+        }
+      }
+    }
+
+    // adw: > .bottom-bar.raised (L332–348)
+    > .bottom-bar.raised {
+      box-shadow:
+        0 -1px $raised-shadow-color,
+        0 -2px 4px $raised-shadow-color;
+
+      @include high-contrast {
+        box-shadow:
+          0 -1px c.$border_color,
+          0 -2px 4px $raised-shadow-color;
+      }
+
+      &.border {
+        box-shadow: 0 -1px var(--headerbar-darker-shade-color);
+
+        @include high-contrast {
+          box-shadow: 0 -1px c.$border_color;
+        }
+      }
+    }
+
+    // Forced colors: shadows are gone, so revealed bars get a rule against the content.
+    @include forced-colors {
+      > .top-bar.revealed:has(> .revealer-child > .box > *) {
+        border-block-end: 1px solid CanvasText;
+      }
+
+      > .bottom-bar.revealed:has(> .revealer-child > .box > *) {
+        border-block-start: 1px solid CanvasText;
+      }
+    }
+
+    // adw: &.undershoot-top / -bottom scrolledwindow (L350–351). Set when the bars
+    // are flat, the content does not extend under them and there are bars
+    // (update_undershoots). Drawn on the content area and on scrolled windows
+    // inside it (preferences page, status page), over $content-bg.
+    $has-top: ':has(> .top-bar.revealed > .revealer-child > .box > *)';
+    $has-bottom: ':has(> .bottom-bar.revealed > .revealer-child > .box > *)';
+
+    &.flat-top#{$has-top} > .content,
+    &.flat-top#{$has-top} > .content .scrolled-window {
+      @include undershoot(top, $content-bg);
+    }
+
+    &.flat-bottom#{$has-bottom} > .content,
+    &.flat-bottom#{$has-bottom} > .content .scrolled-window {
+      @include undershoot(bottom, $content-bg);
+    }
+
+    &.flat-top.flat-bottom#{$has-top}#{$has-bottom} > .content,
+    &.flat-top.flat-bottom#{$has-top}#{$has-bottom} > .content .scrolled-window {
+      @include undershoot(top bottom, $content-bg);
+    }
+  }
+
+  // ------------------------------------------------------------ AdwToolbar
+
+  // adw: .toolbar (L99–110)
+  .adw-toolbar.toolbar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--ac-spacing); // border-spacing: 6px
+    padding: 6px;
+
+    @include t.toolbar;
+
+    // stand-alone OSD toolbars; the colours come from the `.osd` utility.
+    &.osd {
+      padding: 12px;
+      border-radius: s.$button_radius + 6px;
+
+      @include forced-colors {
+        border: 1px solid CanvasText;
+      }
+    }
+  }
+
+  // ------------------------------------------------------------ AdwActionBar
+
+  .adw-action-bar {
+    display: block;
+
+    > .revealer {
+      @include _revealer;
+
+      // adw: actionbar > revealer > box (L199–224)
+      > .revealer-child > .box {
+        display: flex;
+        align-items: center;
+        gap: var(--ac-spacing);
+        padding: 7px 6px 6px;
+        background-color: var(--headerbar-bg-color);
+        color: var(--headerbar-fg-color);
+        box-shadow: inset 0 1px var(--headerbar-shade-color);
+
+        @include high-contrast {
+          box-shadow: inset 0 1px c.$headerbar_border_color;
+        }
+
+        @include forced-colors {
+          border-block-start: 1px solid CanvasText;
+        }
+
+        @include t.toolbar;
+
+        // GtkCenterBox: the centre stays centred while the sides allow it (as the header bar).
+        > .start,
+        > .end {
+          display: flex;
+          align-items: center;
+          gap: var(--ac-spacing);
+          flex: 1 1 0;
+          min-inline-size: max-content;
+        }
+
+        > .end {
+          justify-content: flex-end;
+        }
+
+        > .center {
+          display: flex;
+          align-items: center;
+          gap: var(--ac-spacing);
+          flex: 0 1 auto;
+          min-inline-size: 0;
+        }
+      }
+    }
+  }
+
+  // ------------------------------------------------------------ AdwSearchBar
+
+  .adw-search-bar {
+    display: block;
+
+    > .revealer {
+      @include _revealer($slide-down: true);
+
+      // adw: searchbar > revealer > box (L121–162)
+      > .revealer-child > .box {
+        // GtkCenterBox: the entry centred, the close button at the end.
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(0, 1fr);
+        align-items: center;
+        padding: 6px 6px 7px;
+        background-color: var(--headerbar-bg-color);
+        color: var(--headerbar-fg-color);
+        box-shadow: inset 0 -1px var(--headerbar-shade-color);
+
+        @include high-contrast {
+          box-shadow: inset 0 -1px c.$headerbar_border_color;
+        }
+
+        @include forced-colors {
+          border-block-end: 1px solid CanvasText;
+        }
+
+        @include t.toolbar;
+
+        > .center {
+          grid-column: 2;
+          display: flex;
+          justify-content: center;
+          min-inline-size: 0;
+        }
+
+        // adw: .close (L145–161). 18px + 2 × 4px padding: 26px, above the 24px target size.
+        > .close {
+          grid-column: 3;
+          justify-self: end;
+          min-inline-size: 18px;
+          min-block-size: 18px;
+          padding: 4px;
+          border-radius: 50%;
+          margin-inline: 10px 4px;
+        }
+      }
+    }
+  }
+}

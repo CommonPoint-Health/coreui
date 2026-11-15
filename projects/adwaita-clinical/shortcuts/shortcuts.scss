@@ -53,37 +53,27 @@
     min-block-size: 0;
     block-size: 100%;
 
-    // The header bar's place (AdwHeaderBar with the search entry, M4): title and search.
-    > .top-bar {
-      display: grid;
-      gap: 6px;
-      justify-items: center;
-      padding: 12px;
-
-      > .heading {
-        margin: 0;
-      }
-
-      > .search {
-        inline-size: min(100%, 360px);
-      }
+    > .adw-toolbar-view {
+      flex: 1 1 auto;
+      min-block-size: 0;
     }
 
-    > .page {
+    // adw-shortcuts-dialog.ui: the title widget (search entry in a 400px clamp) is hexpand,
+    // so the header bar's centre takes the room left by the close button.
+    .adw-header-bar > .box > .center:has(> .search) {
+      flex: 1 1 auto;
+    }
+
+    .search {
+      flex: 1 1 auto;
+    }
+
+    // The contents (an AdwPreferencesPage upstream: 600px clamp, 24px 12px margins).
+    .page {
       display: flex;
       flex-direction: column;
       gap: 18px;
-      flex: 1 1 auto;
-      min-block-size: 0;
-      overflow-y: auto;
       padding: 12px 12px 24px;
-
-      > * {
-        inline-size: 100%;
-        max-inline-size: 600px;
-        margin-inline: auto;
-        box-sizing: border-box;
-      }
 
       > .adw-preferences-group + .adw-preferences-group {
         margin-block-start: 6px;

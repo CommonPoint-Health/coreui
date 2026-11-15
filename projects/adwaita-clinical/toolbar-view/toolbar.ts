@@ -1,0 +1,39 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Derived from libadwaita src/stylesheet/widgets/_toolbars.scss (.toolbar) (LGPL-2.1-or-later),
+// used under LGPL-3.0-or-later.
+import { ChangeDetectionStrategy, Component, ViewEncapsulation, booleanAttribute, input } from '@angular/core';
+
+/**
+ * A row of buttons and other controls (libadwaita's `.toolbar` box): 6px
+ * padding and spacing, image buttons flat. As a top or bottom bar of an
+ * `adw-toolbar-view`, or `osd` over content (e.g. image controls).
+ *
+ * ```html
+ * <adw-toolbar adwBottomBar label="Formatting">
+ *   <button adw-button aria-label="Bold"><adw-icon name="format-text-bold-symbolic" /></button>
+ * </adw-toolbar>
+ * ```
+ *
+ * With a `label` it is a named group. It is not an APG toolbar (one tab stop,
+ * arrow keys): as in GTK, each control is a tab stop.
+ */
+@Component({
+  selector: 'adw-toolbar',
+  exportAs: 'adwToolbar',
+  template: '<ng-content />',
+  styleUrl: './toolbar-view.scss',
+  encapsulation: ViewEncapsulation.None,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    class: 'adw-toolbar toolbar',
+    '[class.osd]': 'osd()',
+    '[attr.role]': 'label() ? "group" : null',
+    '[attr.aria-label]': 'label() || null',
+  },
+})
+export class AdwToolbar {
+  /** A stand-alone OSD toolbar over content (`.toolbar.osd`). */
+  readonly osd = input(false, { transform: booleanAttribute });
+  /** Names the toolbar (role group). */
+  readonly label = input<string>('');
+}

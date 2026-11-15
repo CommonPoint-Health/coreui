@@ -1,0 +1,141 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+import type { Meta, StoryObj } from '@storybook/angular-vite';
+import { moduleMetadata } from '@storybook/angular-vite';
+import { expect, userEvent, waitFor } from 'storybook/test';
+import { AdwButton } from 'adwaita-clinical/button';
+import { AdwHeaderBar, AdwHeaderBarEnd } from 'adwaita-clinical/header-bar';
+import { AdwIcon } from 'adwaita-clinical/icon';
+import { AdwClamp } from 'adwaita-clinical/layout';
+import { AdwActionRow, AdwBoxedList } from 'adwaita-clinical/list';
+import { AdwToolbarView, AdwTopBar } from 'adwaita-clinical/toolbar-view';
+import { AdwBottomSheet, AdwBottomSheetBar, AdwBottomSheetSheet } from './bottom-sheet';
+
+const IMPORTS = [
+  AdwBottomSheet,
+  AdwBottomSheetSheet,
+  AdwBottomSheetBar,
+  AdwToolbarView,
+  AdwTopBar,
+  AdwHeaderBar,
+  AdwHeaderBarEnd,
+  AdwButton,
+  AdwIcon,
+  AdwClamp,
+  AdwBoxedList,
+  AdwActionRow,
+];
+
+const meta: Meta<AdwBottomSheet> = {
+  title: 'Layout/Bottom sheet',
+  component: AdwBottomSheet,
+  tags: ['autodocs'],
+  decorators: [moduleMetadata({ imports: IMPORTS })],
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Import from `adwaita-clinical/bottom-sheet`. `adw-bottom-sheet` (AdwBottomSheet): content, a sheet ' +
+          '(`adwBottomSheetSheet`) that slides up over it and an optional bottom bar (`adwBottomSheetBar`) that ' +
+          'stands in for the closed sheet and opens it when clicked. `[(open)]`, `fullWidth`, `align` (0 start … ' +
+          '1 end), `showDragHandle` (drag it down to close; header bars in the sheet hide their title), `modal` ' +
+          '(dims the content, makes it inert; the open sheet is a modal dialog named by `label`), `canOpen`, ' +
+          '`canClose` (`closeAttempt`), `revealBottomBar`; `sheetHeight` / `bottomBarHeight` signals. Escape and ' +
+          'the dimming close it; focus moves into the sheet and back. Give it a size. Harness: ' +
+          '`adwaita-clinical/bottom-sheet/testing`.',
+      },
+    },
+  },
+};
+export default meta;
+
+type Story = StoryObj<AdwBottomSheet>;
+
+const orders = ['Heparin 5000 units SC', 'Metoprolol 25 mg PO', 'CBC with differential'];
+
+const sheet = `
+  <adw-toolbar-view adwBottomSheetSheet>
+    <adw-header-bar adwTopBar title="Orders to Sign">
+      <button adw-button adwHeaderBarEnd variant="suggested">Sign All</button>
+    </adw-header-bar>
+    <adw-clamp style="padding: 6px 12px 24px">
+      <adw-boxed-list aria-label="Orders">
+        @for (o of orders; track o) {
+          <adw-action-row [title]="o" subtitle="Ordered today" />
+        }
+      </adw-boxed-list>
+    </adw-clamp>
+  </adw-toolbar-view>`;
+
+const content = `
+  <div style="padding: 18px 24px">
+    <h2 class="title-2" style="margin: 0">Ana Lima</h2>
+    <p class="body dimmed" style="margin: 6px 0 0">Ward 4B · Bed 12</p>
+  </div>`;
+
+const bar = `
+  <div adwBottomSheetBar style="display: flex; align-items: center; gap: 12px; padding: 12px 18px">
+    <span class="heading" style="flex: 1">3 orders to sign</span>
+    <button adw-button circular aria-label="Dismiss"><adw-icon name="window-close-symbolic" /></button>
+  </div>`;
+
+/** Closed: the bottom bar; clicking it opens the sheet. */
+export const BottomBar: Story = {
+  render: () => ({
+    props: { orders, open: false },
+    template: `
+      <adw-bottom-sheet class="background" style="block-size: 480px" [(open)]="open">
+        ${content}
+        ${sheet}
+        ${bar}
+      </adw-bottom-sheet>`,
+  }),
+};
+
+/** Open, modal: the content is dimmed; Escape, the dimming or dragging the handle down closes it. */
+export const Open: Story = {
+  render: () => ({
+    props: { orders, open: true },
+    template: `
+      <adw-bottom-sheet class="background" style="block-size: 480px" [(open)]="open">
+        ${content}
+        ${sheet}
+        ${bar}
+      </adw-bottom-sheet>`,
+  }),
+};
+
+/** Not full width: as wide as its content, at the start, centre (default) or end. Non-modal, no drag handle. */
+export const Aligned: Story = {
+  render: () => ({
+    props: { aligns: [0, 0.5, 1] },
+    template: `
+      <div style="display: grid; gap: 12px">
+        @for (a of aligns; track a) {
+          <adw-bottom-sheet class="background" style="block-size: 190px" [fullWidth]="false" [align]="a"
+                            [modal]="false" [showDragHandle]="false" [open]="true" label="Vitals">
+            <div><p class="body" style="margin: 12px 18px">align {{ a }}</p></div>
+            <div adwBottomSheetSheet style="padding: 18px 24px">
+              <span class="heading">Heart rate 72 bpm</span>
+            </div>
+          </adw-bottom-sheet>
+        }
+      </div>`,
+  }),
+};
+
+/** Keyboard and focus: the bar opens the sheet, focus moves in; Escape closes it and focus returns. */
+export const Keyboard: Story = {
+  tags: ['no-visual'],
+  render: BottomBar.render,
+  play: async ({ canvasElement }) => {
+    const barButton = canvasElement.querySelector<HTMLElement>('.bottom-bar-button')!;
+    const sheetEl = canvasElement.querySelector<HTMLElement>('.adw-bottom-sheet > .sheet')!;
+    barButton.focus();
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() => expect(sheetEl.getAttribute('role')).toBe('dialog'));
+    await waitFor(() => expect(sheetEl.contains(document.activeElement)).toBe(true));
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(sheetEl.getAttribute('role')).toBeNull());
+    await waitFor(() => expect(document.activeElement).toBe(barButton));
+  },
+};

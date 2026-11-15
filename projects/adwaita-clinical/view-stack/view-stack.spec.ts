@@ -1,0 +1,207 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+import { Component, signal } from '@angular/core';
+import { Dir } from '@angular/cdk/bidi';
+import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
+import { TestBed } from '@angular/core/testing';
+import { Router, provideRouter } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { AdwSidebarHarness } from 'adwaita-clinical/sidebar/testing';
+import { AdwInlineViewSwitcher, AdwViewSwitcher, AdwViewSwitcherBar, AdwViewSwitcherSidebar, badgeLabel } from './switchers';
+import { AdwViewStack, AdwViewStackPage, AdwViewStackPageContent } from './view-stack';
+import { AdwViewStackHarness, AdwViewSwitcherHarness } from './testing/view-stack-harness';
+
+@Component({
+  imports: [
+    AdwViewStack,
+    AdwViewStackPage,
+    AdwViewStackPageContent,
+    AdwViewSwitcher,
+    AdwViewSwitcherBar,
+    AdwInlineViewSwitcher,
+    AdwViewSwitcherSidebar,
+    Dir,
+  ],
+  template: `
+    <div [dir]="dir()">
+      <adw-view-switcher [stack]="stack" policy="wide" aria-label="Wide" />
+      <adw-view-stack #stack [(visibleChildName)]="view">
+        <adw-view-stack-page name="summary" title="Summary" iconName="go-home-symbolic">Summary page</adw-view-stack-page>
+        <adw-view-stack-page name="results" title="Results" iconName="beaker-symbolic" [badgeNumber]="badge()">
+          <ng-template adwViewStackPageContent><span class="lazy">Results page</span></ng-template>
+        </adw-view-stack-page>
+        <adw-view-stack-page name="hidden" title="Hidden" [visible]="false">Hidden page</adw-view-stack-page>
+        <adw-view-stack-page name="messages" title="Messages" iconName="mail-unread-symbolic" needsAttention
+                             startsSection sectionTitle="Inbox">Messages page</adw-view-stack-page>
+      </adw-view-stack>
+      <adw-view-switcher-bar [stack]="stack" [reveal]="reveal()" aria-label="Bar" />
+      <adw-inline-view-switcher [stack]="stack" [displayMode]="mode()" aria-label="Inline" />
+      <adw-view-switcher-sidebar [stack]="stack" label="Sidebar" />
+    </div>
+  `,
+})
+class Host {
+  readonly view = signal<string | null>(null);
+  readonly badge = signal(3);
+  readonly reveal = signal(false);
+  readonly dir = signal<'ltr' | 'rtl'>('ltr');
+  readonly mode = signal<'labels' | 'icons' | 'both'>('labels');
+}
+
+describe('AdwViewStack and switchers', () => {
+  function setup() {
+    const fixture = TestBed.createComponent(Host);
+    fixture.detectChanges();
+    const loader = TestbedHarnessEnvironment.loader(fixture);
+    const el = fixture.nativeElement as HTMLElement;
+    return {
+      fixture,
+      el,
+      host: fixture.componentInstance,
+      stack: () => loader.getHarness(AdwViewStackHarness),
+      switcher: (label: string) => loader.getHarness(AdwViewSwitcherHarness.with({ label })),
+      sidebar: () => loader.getHarness(AdwSidebarHarness),
+    };
+  }
+
+  it('shows the first visible page by default; pages are tab panels', async () => {
+    const { el, stack } = setup();
+    const s = await stack();
+    expect(await s.getVisiblePageTitle()).toBe('Summary');
+    const pages = el.querySelectorAll('.adw-view-stack-page');
+    expect([...pages].map((p) => p.getAttribute('role'))).toEqual(['tabpanel', 'tabpanel', 'tabpanel', 'tabpanel']);
+    // Lazy content does not exist until its page is shown.
+    expect(el.querySelector('.lazy')).toBeNull();
+  });
+
+  it('switches pages from a view switcher (tabs) and keeps lazy content', async () => {
+    const { el, host, stack, switcher } = setup();
+    const wide = await switcher('Wide');
+    expect(await wide.getPolicy()).toBe('wide');
+    const tabs = await wide.getTabs();
+    expect(await Promise.all(tabs.map((t) => t.getLabel()))).toEqual(['Summary', 'Results', 'Messages']);
+    expect(el.querySelector('.adw-view-switcher')!.getAttribute('role')).toBe('tablist');
+    await wide.select('Results');
+    expect(host.view()).toBe('results');
+    expect(await (await stack()).getVisiblePageText()).toContain('Results page');
+    const resultsTab = el.querySelector('.adw-view-switcher [aria-selected="true"]')!;
+    expect(resultsTab.getAttribute('aria-controls')).toBe(el.querySelectorAll('.adw-view-stack-page')[1]!.id);
+    await wide.select('Summary');
+    expect(el.querySelector('.lazy')).not.toBeNull();
+    expect(el.querySelector<HTMLElement>('.lazy')!.closest<HTMLElement>('.adw-view-stack-page')!.hidden).toBe(true);
+  });
+
+  it('follows visibleChildName', async () => {
+    const { fixture, host, switcher } = setup();
+    host.view.set('messages');
+    fixture.detectChanges();
+    expect(await (await switcher('Wide')).getSelectedLabel()).toBe('Messages');
+    expect(await (await switcher('Inline')).getSelectedLabel()).toBe('Messages');
+  });
+
+  it('moves with the arrow keys, Home and End (APG Tabs), mirrored in RTL', async () => {
+    const { fixture, host, switcher } = setup();
+    const wide = await switcher('Wide');
+    let [first] = await wide.getTabs();
+    expect(await first!.isTabStop()).toBe(true);
+    await first!.focus();
+    await first!.press('right');
+    expect(host.view()).toBe('results');
+    expect(await (await wide.getTabs({ label: 'Results' }))[0]!.isFocused()).toBe(true);
+    await (await wide.getTabs({ label: 'Results' }))[0]!.press('end');
+    expect(host.view()).toBe('messages');
+    await (await wide.getTabs({ label: 'Messages' }))[0]!.press('right');
+    expect(host.view()).toBe('summary'); // wraps
+    host.dir.set('rtl');
+    fixture.detectChanges();
+    [first] = await wide.getTabs();
+    await first!.press('left');
+    expect(host.view()).toBe('results');
+  });
+
+  it('shows badges and describes them', async () => {
+    const { fixture, host, switcher } = setup();
+    const wide = await switcher('Wide');
+    const [, results, messages] = await wide.getTabs();
+    expect(await results!.getBadge()).toBe('3');
+    expect(await results!.getDescription()).toBe('Has a badge: 3.');
+    expect(await messages!.getBadge()).toBe('');
+    expect(await messages!.getDescription()).toBe('Attention requested.');
+    host.badge.set(1200);
+    fixture.detectChanges();
+    expect(await results!.getBadge()).toBe('999+');
+    expect(await results!.getDescription()).toBe('Has a badge: more than 999.');
+    expect(badgeLabel(0)).toBe('');
+  });
+
+  it('reveals the bar only when asked and with two or more pages', async () => {
+    const { fixture, el, host } = setup();
+    const bar = el.querySelector<HTMLElement>('.adw-view-switcher-bar')!;
+    expect(bar.hidden).toBe(true);
+    host.reveal.set(true);
+    fixture.detectChanges();
+    expect(bar.hidden).toBe(false);
+    expect(bar.querySelector('.adw-view-switcher')!.classList).toContain('narrow');
+    expect(bar.querySelector('.adw-view-switcher')!.getAttribute('aria-label')).toBe('Bar');
+  });
+
+  it('names icon-only inline toggles by their title', async () => {
+    const { fixture, host, switcher } = setup();
+    host.mode.set('icons');
+    fixture.detectChanges();
+    const inline = await switcher('Inline');
+    const tabs = await inline.getTabs();
+    // The visible badge is part of the name (WCAG 2.5.3).
+    expect(await Promise.all(tabs.map((t) => t.getLabel()))).toEqual(['Summary', 'Results 3', 'Messages']);
+    await inline.select('Messages');
+    expect(host.view()).toBe('messages');
+  });
+
+  it('switches from the view switcher sidebar, with sections', async () => {
+    const { host, sidebar } = setup();
+    const s = await sidebar();
+    expect(await s.getSectionTitles()).toEqual(['Inbox']);
+    expect(await s.getSelectedTitle()).toBe('Summary');
+    await s.activate('Results');
+    expect(host.view()).toBe('results');
+  });
+});
+
+@Component({
+  imports: [AdwViewStack, AdwViewStackPage, AdwViewSwitcher],
+  template: `
+    <adw-view-switcher [stack]="stack" aria-label="Routed" />
+    <adw-view-stack #stack>
+      <adw-view-stack-page name="a" title="Alpha" link="/a">A</adw-view-stack-page>
+      <adw-view-stack-page name="b" title="Beta" [link]="['/b']">B</adw-view-stack-page>
+    </adw-view-stack>
+  `,
+})
+class Routed {}
+
+@Component({ template: '' })
+class Empty {}
+
+describe('AdwViewStack with the router', () => {
+  it('follows the active route and navigates when switching', async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([
+          { path: 'a', component: Empty },
+          { path: 'b', component: Empty },
+        ]),
+      ],
+    });
+    const router = await RouterTestingHarness.create('/b');
+    const fixture = TestBed.createComponent(Routed);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const loader = TestbedHarnessEnvironment.loader(fixture);
+    const switcher = await loader.getHarness(AdwViewSwitcherHarness);
+    expect(await switcher.getSelectedLabel()).toBe('Beta');
+    await switcher.select('Alpha');
+    await fixture.whenStable();
+    expect(router.routeNativeElement).toBeTruthy();
+    expect(TestBed.inject(Router).url).toBe('/a');
+    expect(await switcher.getSelectedLabel()).toBe('Alpha');
+  });
+});

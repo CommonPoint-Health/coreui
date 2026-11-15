@@ -3,6 +3,8 @@ import { Component, inject, signal } from '@angular/core';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
 import { ADW_DIALOG_DATA, AdwDialog, AdwDialogClose, AdwDialogDefault, AdwDialogRef, AdwDialogService } from './dialog';
+import { AdwHeaderBar } from 'adwaita-clinical/header-bar';
+import { AdwHeaderBarHarness } from 'adwaita-clinical/header-bar/testing';
 import { AdwDialogHarness } from './testing/dialog-harness';
 
 @Component({
@@ -19,10 +21,11 @@ class Content {
 }
 
 @Component({
-  imports: [AdwDialog, AdwDialogClose, AdwDialogDefault],
+  imports: [AdwDialog, AdwDialogClose, AdwDialogDefault, AdwHeaderBar],
   template: `
     <button id="opener" (click)="open.set(true)">Open</button>
     <adw-dialog title="Edit allergy" [(open)]="open" [canClose]="canClose()" (closeAttempt)="attempts = attempts + 1" (closed)="result = $event">
+      <adw-header-bar />
       <input id="name" />
       <button id="save" adwDialogDefault [adwDialogClose]="'saved'">Save</button>
     </adw-dialog>
@@ -84,6 +87,29 @@ describe('AdwDialog', () => {
     fixture.detectChanges();
     expect(host.open()).toBe(false);
     expect(await root.getAllHarnesses(AdwDialogHarness)).toEqual([]);
+  });
+
+  it('gives header bars in it its title and a close button that respects canClose (decision 0019)', async () => {
+    const fixture = TestBed.createComponent(Host);
+    const host = fixture.componentInstance;
+    fixture.detectChanges();
+    const root = TestbedHarnessEnvironment.documentRootLoader(fixture);
+    host.canClose.set(false);
+    host.open.set(true);
+    fixture.detectChanges();
+    const bar = await root.getHarness(AdwHeaderBarHarness);
+    expect(await bar.getTitle()).toBe('Edit allergy');
+    const [close] = await bar.getEndItems();
+    expect(await close!.getAttribute('aria-label')).toBe('Close');
+    await close!.click();
+    expect(host.attempts).toBe(1);
+    expect(host.open()).toBe(true);
+    host.canClose.set(true);
+    fixture.detectChanges();
+    await close!.click();
+    await settle();
+    fixture.detectChanges();
+    expect(host.open()).toBe(false);
   });
 
   it('clicks the default button on Enter in a text field and reports its result', async () => {

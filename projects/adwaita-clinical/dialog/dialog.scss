@@ -67,6 +67,7 @@ $top-padding: max(30px, calc((100vh - 720px) * 0.125 + 30px));
 
       // adw: dialog-host > dialog.view sheet (L129–136)
       &.view {
+        --ac-toolbar-view-bg: var(--view-bg-color);
         background-color: var(--view-bg-color);
         color: var(--view-fg-color);
       }

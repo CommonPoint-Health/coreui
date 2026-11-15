@@ -1,0 +1,387 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Derived from libadwaita src/stylesheet/widgets/_misc.scss and _drawing.scss (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
+//
+// AdwNavigationView (`.adw-navigation-view`, GTK's `navigation-view`),
+// AdwNavigationSplitView and AdwOverlaySplitView (`overlay-split-view`). The
+// panes' colours (`.sidebar-pane`, `.content-pane`, `.overlay-pane`) are in
+// sidebar/sidebar.scss. GTK draws transitions with a dimming layer, a shadow
+// and a border (transition-shadows); here they are pseudo-elements of the pages.
+
+@use 'sass:map';
+@use '../styles/mixins' as *;
+@use '../styles/spring';
+@use '../styles/tokens/colors.generated' as c;
+
+// adw-navigation-view.c: adw_spring_params_new (1, 1, SPRING_STIFFNESS 1000).
+$page-spring: spring.spring(1, 1000);
+// adw-overlay-split-view.c: adw_spring_params_new (1, 0.5, 500).
+$sidebar-spring: spring.spring(1, 500, 0.5);
+
+$page-duration: map.get($page-spring, duration);
+$page-easing: map.get($page-spring, easing);
+$sidebar-duration: map.get($sidebar-spring, duration);
+$sidebar-easing: map.get($sidebar-spring, easing);
+
+// adw: _misc.scss  navigation-view, overlay-split-view { @include transition-shadows() } (L244–247)
+// with _drawing.scss transition-shadows (L125–147): the page underneath is
+// dimmed with --shade-color, the sliding page casts a 56px shadow on it.
+@mixin _page-transitions {
+  > .entering,
+  > .leaving {
+    z-index: 1;
+
+    // The shadow next to the sliding page's start edge.
+    &::before {
+      content: '';
+      position: absolute;
+      inset-block: 0;
+      inset-inline-end: 100%;
+      inline-size: 56px;
+      pointer-events: none;
+
+      @include background-shadow(var(--ac-toward-start));
+    }
+
+    @include high-contrast {
+      box-shadow: none;
+      border-inline-start: 1px solid c.$border_color;
+    }
+  }
+
+  > .entering {
+    animation: adw-navigation-slide-in $page-duration $page-easing both;
+  }
+
+  > .leaving {
+    animation: adw-navigation-slide-out $page-duration $page-easing both;
+  }
+
+  > .below-push::after,
+  > .below-pop::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--shade-color);
+    pointer-events: none;
+  }
+
+  > .below-push::after {
+    animation: adw-navigation-dim-in $page-duration $page-easing both;
+  }
+
+  > .below-pop::after {
+    animation: adw-navigation-dim-out $page-duration $page-easing both;
+  }
+
+  // Reduced motion: no slide (the view also skips the transition state).
+  @media (prefers-reduced-motion: reduce) {
+    > .entering,
+    > .leaving,
+    > .below-push::after,
+    > .below-pop::after {
+      animation: none;
+    }
+
+    > .leaving {
+      display: none !important;
+    }
+  }
+}
+
+@layer adw.components {
+  // Gradient directions toward the inline start / end. The shadows are
+  // pseudo-elements, which cannot take :dir(), so the containers set these.
+  .adw-navigation-view,
+  .adw-navigation-split-view,
+  .adw-overlay-split-view {
+    --ac-toward-start: to left;
+    --ac-toward-end: to right;
+
+    &:dir(rtl) {
+      --ac-toward-start: to right;
+      --ac-toward-end: to left;
+    }
+  }
+
+  // Pages are opaque so the sliding page hides the one under it; :where() keeps
+  // the pane colours (.sidebar-pane) in charge.
+  :where(.adw-navigation-page) {
+    position: relative;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+    min-block-size: 0;
+    background-color: var(--window-bg-color);
+    color: var(--window-fg-color);
+    // Slide distance, mirrored in RTL.
+    --ac-slide-from: 100%;
+
+    &:dir(rtl) {
+      --ac-slide-from: -100%;
+    }
+
+    &[hidden] {
+      display: none !important;
+    }
+  }
+
+  .sidebar-pane :where(.adw-navigation-page) {
+    background-color: var(--sidebar-bg-color);
+    color: var(--sidebar-fg-color);
+  }
+
+  @keyframes adw-navigation-slide-in {
+    from {
+      translate: var(--ac-slide-from) 0;
+    }
+  }
+
+  @keyframes adw-navigation-slide-out {
+    to {
+      translate: var(--ac-slide-from) 0;
+    }
+  }
+
+  @keyframes adw-navigation-dim-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes adw-navigation-dim-out {
+    to {
+      opacity: 0;
+    }
+  }
+
+  // adw-navigation-view.c: pages stacked in one cell; only the visible one shows.
+  .adw-navigation-view {
+    position: relative;
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    min-block-size: 0;
+    overflow: hidden;
+
+    > .adw-navigation-page {
+      grid-area: 1 / 1;
+    }
+
+    @include _page-transitions;
+  }
+
+  // adw-navigation-split-view.c: side by side, the sidebar sized by
+  // --ac-sidebar-width (set from the min / max / fraction inputs).
+  .adw-navigation-split-view {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--ac-sidebar-width) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-areas: 'sidebar content';
+    min-block-size: 0;
+    overflow: hidden;
+
+    &.sidebar-end {
+      grid-template-columns: minmax(0, 1fr) var(--ac-sidebar-width);
+      grid-template-areas: 'content sidebar';
+    }
+
+    > .adw-split-sidebar {
+      grid-area: sidebar;
+    }
+
+    > .adw-split-content {
+      grid-area: content;
+    }
+
+    // Collapsed: a navigation view of the two panes.
+    &.collapsed {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: 'page';
+
+      > .adw-split-sidebar,
+      > .adw-split-content {
+        grid-area: page;
+      }
+
+      @include _page-transitions;
+    }
+  }
+
+  // adw-overlay-split-view.c
+  .adw-overlay-split-view {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--ac-sidebar-width) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-areas: 'sidebar content';
+    min-block-size: 0;
+    overflow: hidden;
+
+    --ac-slide-from: -100%;
+
+    &:dir(rtl) {
+      --ac-slide-from: 100%;
+    }
+
+    > .adw-split-sidebar {
+      grid-area: sidebar;
+      box-sizing: border-box;
+      min-inline-size: 0;
+      min-block-size: 0;
+      overflow: hidden;
+    }
+
+    > .adw-split-content {
+      grid-area: content;
+      min-inline-size: 0;
+      min-block-size: 0;
+    }
+
+    > .shield {
+      display: none;
+    }
+
+    &.sidebar-end {
+      grid-template-columns: minmax(0, 1fr) var(--ac-sidebar-width);
+      grid-template-areas: 'content sidebar';
+
+      --ac-slide-from: 100%;
+
+      &:dir(rtl) {
+        --ac-slide-from: -100%;
+      }
+    }
+
+    // Side by side, hidden: the sidebar's column closes.
+    &:not(.collapsed, .show-sidebar) {
+      grid-template-columns: 0 minmax(0, 1fr);
+
+      &.sidebar-end {
+        grid-template-columns: minmax(0, 1fr) 0;
+      }
+
+      > .adw-split-sidebar {
+        visibility: hidden;
+      }
+    }
+
+    @include motion {
+      transition: grid-template-columns $sidebar-duration $sidebar-easing;
+
+      > .adw-split-sidebar {
+        transition:
+          translate $sidebar-duration $sidebar-easing,
+          visibility 0s linear $sidebar-duration;
+      }
+
+      &.show-sidebar > .adw-split-sidebar {
+        transition:
+          translate $sidebar-duration $sidebar-easing,
+          visibility 0s;
+      }
+
+      > .shield {
+        transition: opacity $sidebar-duration $sidebar-easing;
+      }
+    }
+
+    // Collapsed: the sidebar slides over the content; the content is dimmed (the shield).
+    &.collapsed {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: 'content';
+
+      > .adw-split-sidebar {
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: 0;
+        z-index: 2;
+        inline-size: var(--ac-sidebar-width);
+        overflow: visible;
+        translate: var(--ac-slide-from) 0;
+        visibility: hidden;
+
+        // The shadow cast on the content, at the sidebar's inner edge.
+        &::after {
+          content: '';
+          position: absolute;
+          inset-block: 0;
+          inset-inline-start: 100%;
+          inline-size: 56px;
+          pointer-events: none;
+
+          @include background-shadow(var(--ac-toward-end));
+        }
+
+        @include high-contrast {
+          box-shadow: inset -1px 0 c.$border_color;
+
+          &:dir(rtl) {
+            box-shadow: inset 1px 0 c.$border_color;
+          }
+        }
+      }
+
+      &.sidebar-end > .adw-split-sidebar {
+        inset-inline-start: auto;
+        inset-inline-end: 0;
+
+        &::after {
+          inset-inline-start: auto;
+          inset-inline-end: 100%;
+
+          @include background-shadow(var(--ac-toward-start));
+        }
+      }
+
+      > .shield {
+        display: block;
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        background: var(--shade-color);
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      &.show-sidebar {
+        > .adw-split-sidebar {
+          translate: 0 0;
+          visibility: visible;
+        }
+
+        > .shield {
+          opacity: 1;
+          pointer-events: auto;
+        }
+      }
+    }
+
+    @include forced-colors {
+      &.collapsed > .adw-split-sidebar {
+        border-inline-end: 1px solid CanvasText;
+      }
+
+      &.collapsed.sidebar-end > .adw-split-sidebar {
+        border-inline-end: none;
+        border-inline-start: 1px solid CanvasText;
+      }
+
+      > .shield {
+        background: none;
+      }
+    }
+  }
+
+  // Forced colors: the sliding page gets a real edge instead of the shadow.
+  @include forced-colors {
+    .adw-navigation-view > :is(.entering, .leaving),
+    .adw-navigation-split-view.collapsed > :is(.entering, .leaving) {
+      border-inline-start: 1px solid CanvasText;
+
+      &::before {
+        display: none;
+      }
+    }
+  }
+}

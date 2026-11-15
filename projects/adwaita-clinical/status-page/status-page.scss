@@ -42,12 +42,8 @@
         margin-block: auto;
         margin-inline: 12px;
 
-        // AdwClamp maximum-size 400 (adw-status-page.ui).
+        // AdwClamp maximum-size 400 (adw-status-page.ui) sizes and centres the box.
         > .clamp {
-          inline-size: 100%;
-          max-inline-size: 400px;
-          margin-inline: auto;
-
           > .box {
             display: flex;
             flex-direction: column;

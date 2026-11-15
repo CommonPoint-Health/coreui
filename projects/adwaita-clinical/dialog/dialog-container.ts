@@ -5,14 +5,19 @@ import {
   ChangeDetectionStrategy,
   Component,
   ViewEncapsulation,
+  type TemplateRef,
   computed,
   inject,
   signal,
+  viewChild,
 } from '@angular/core';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { CdkDialogContainer, DialogConfig } from '@angular/cdk/dialog';
 import { CdkPortalOutlet } from '@angular/cdk/portal';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { AdwButton } from 'adwaita-clinical/button';
+import type { AdwHeaderBarContext } from 'adwaita-clinical/header-bar';
+import { AdwIcon } from 'adwaita-clinical/icon';
 
 /** How a dialog is shown (AdwDialogPresentationMode). */
 export type DialogPresentation = 'auto' | 'floating' | 'bottom-sheet';
@@ -26,6 +31,10 @@ export interface AdwDialogOptions {
   sheetClass: string[];
   /** Called when the dimming is clicked. */
   dimmingClick: () => void;
+  /** The title header bars in the dialog show (AdwDialog:title). */
+  title: string;
+  /** Called by the header bars' close button (adw_dialog_close). */
+  closeClick: () => void;
 }
 
 export interface AdwDialogConfig extends DialogConfig {
@@ -42,7 +51,7 @@ const SHORT = '(max-height: 360px)';
  */
 @Component({
   selector: 'adw-dialog-container',
-  imports: [CdkPortalOutlet],
+  imports: [CdkPortalOutlet, AdwButton, AdwIcon],
   styleUrl: './dialog.scss',
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -62,11 +71,26 @@ const SHORT = '(max-height: 360px)';
     <div class="adw-dialog-sheet" [class]="sheetClasses()">
       <ng-template cdkPortalOutlet />
     </div>
+    <!-- The close button header bars in the dialog show at their end (adw-header-bar.c in an AdwDialog).
+         GTK draws it as a window control; those styles are not ported, so it is a circular image button,
+         flat in the bar (decision 0019). -->
+    <ng-template #closeButton>
+      <button adw-button circular class="close" [attr.aria-label]="closeLabel" [title]="closeLabel"
+              (click)="options.closeClick()"><adw-icon name="window-close-symbolic" /></button>
+    </ng-template>
   `,
 })
 export class AdwDialogContainer extends CdkDialogContainer<AdwDialogConfig> {
   private readonly breakpoints = inject(BreakpointObserver);
-  private readonly options = this._config.adw;
+  protected readonly options = this._config.adw;
+  protected readonly closeLabel = $localize`:@@adw.dialog.close:Close`;
+  private readonly closeButton = viewChild.required<TemplateRef<unknown>>('closeButton');
+
+  /** What header bars in the dialog get: its title and the close button. Internal. */
+  readonly headerBarContext: AdwHeaderBarContext = {
+    title: signal(this.options.title).asReadonly(),
+    endTitleButtons: computed(() => this.closeButton()),
+  };
 
   // CDK BreakpointObserver: SSR-safe (no match on the server).
   private readonly narrowState = toSignal(this.breakpoints.observe(NARROW));
