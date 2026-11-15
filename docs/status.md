@@ -454,9 +454,8 @@ Deferred from M2 (not ported yet; each needs its own plan before it is built):
 - [ ] Column view: resizing and reordering columns (GtkColumnViewColumn:resizable, header drag).
 - [ ] Grid view: virtual scrolling, rendering only the visible items (GtkGridView is a list-model view;
   the homogeneous flow box gives its look but renders every child; decision 0010).
-- [ ] Preferences page and status page: the full AdwClamp behaviour (tightening threshold, `.small` /
-  `.medium` / `.large` classes). Both use a plain max width now (600px / 400px); switch them to AdwClamp
-  when it lands in M4.
+- [x] Preferences page and status page: the full AdwClamp behaviour (tightening threshold, `.small` /
+  `.medium` / `.large` classes). Both use AdwClamp since M4 (600 / 400 and 400 / 400, as their .ui files).
 
 ### M3 – Overlays, feedback and choosers
 Scope (decision 0012): CDK menu and dialog may be used; Split button, Dropdown and Combo row moved here.
@@ -735,6 +734,31 @@ widgets and are done once those land.
   bars (deferred from M3, above).
 - Bottom sheet: once AdwBottomSheet exists, reuse it for bottom-sheet dialogs (drag handle, swipe to close; deferred
   from M3, above).
+
+#### M4a – Layout
+Header bar, toolbar view and bars, paned, clamp, bottom sheet. Built alongside M4b (navigation), which owns the
+sidebar, view stack, tab view and navigation entry points; the hooks between the two are listed at the end.
+
+- [ ] Clamp (`layout` entry point)
+  - `adw-clamp`: `maximumSize` (600), `tighteningThreshold` (400), `unit` px | pt | sp (default sp: 1sp = the root
+    font size / 16, pt × 4/3, as adw-length-unit.c), `orientation`. A ResizeObserver runs child_size_from_clamp
+    (all of it up to the threshold, then ease-out-cubic up to the maximum at threshold + 3 × (max − threshold))
+    and sets the children's size; each element child gets `.small` / `.medium` / `.large` (`sizeClass` reads it).
+    Before measuring (SSR, first frame) the children are capped at the maximum in the same unit.
+  - Not ported: the child's own minimum size raising the threshold (GTK measures it; CSS min-content still keeps a
+    child from shrinking below its content). The clamp draws nothing, so it has no scheme, contrast or
+    forced-colors rules.
+  - AdwPreferencesPage and AdwStatusPage now use it (M2 deferred item ticked); the preferences box's 12px inline
+    margin became padding, since GTK's margin lies inside the size the clamp gives the box.
+  <!-- Plan (2026-11-15)
+  Sources: adw-clamp.c, adw-clamp-layout.c (measure / allocate, child_size_from_clamp), adw-length-unit.c;
+  adw-preferences-page.ui, adw-status-page.ui (maximum-size 400). No stylesheet rules (the stylesheet only
+  styles `clamp > box` of its users).
+  - adw-clamp (element; no native element fits): inputs maximumSize, tighteningThreshold, unit, orientation.
+    Children projected directly, each sized to the clamped size and centred (margin-inline auto). Size from
+    a ResizeObserver on the host (afterNextRender, SSR-safe); fallback max-inline-size in the unit.
+  - Size classes on each element child (GTK adds them to the child widget), re-applied when children change.
+  - Then AdwPreferencesPage and AdwStatusPage switch from their plain max widths to adw-clamp. -->
 
 ## Phase 2
 Not started.

@@ -9,6 +9,7 @@ import {
   numberAttribute,
 } from '@angular/core';
 import { AdwIcon, type IconName } from 'adwaita-clinical/icon';
+import { AdwClamp } from 'adwaita-clinical/layout';
 import { ɵuniqueId as uniqueId } from 'adwaita-clinical/list';
 import { AdwSpinner } from 'adwaita-clinical/spinner';
 
@@ -30,11 +31,12 @@ import { AdwSpinner } from 'adwaita-clinical/spinner';
 @Component({
   selector: 'adw-status-page',
   exportAs: 'adwStatusPage',
-  imports: [AdwIcon, AdwSpinner],
+  imports: [AdwClamp, AdwIcon, AdwSpinner],
   template: `
     <div class="scrolled-window">
       <div class="toplevel">
-        <div class="clamp">
+        <!-- AdwClamp maximum-size 400 (adw-status-page.ui) -->
+        <adw-clamp class="clamp" [maximumSize]="400">
           <div class="box">
             @if (spinner()) {
               <adw-spinner class="icon" [size]="64" decorative />
@@ -55,7 +57,7 @@ import { AdwSpinner } from 'adwaita-clinical/spinner';
             }
             <ng-content />
           </div>
-        </div>
+        </adw-clamp>
       </div>
     </div>
   `,

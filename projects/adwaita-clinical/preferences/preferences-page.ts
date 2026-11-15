@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 // Behaviour modelled on libadwaita src/adw-preferences-page.c (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
 import { ChangeDetectionStrategy, Component, Directive, ViewEncapsulation, booleanAttribute, input } from '@angular/core';
+import { AdwClamp } from 'adwaita-clinical/layout';
 import { ɵuniqueId as uniqueId } from 'adwaita-clinical/list';
 
 /** A banner shown above a preferences page's scrolling content (AdwPreferencesPage:banner). */
@@ -9,7 +10,7 @@ export class AdwPageBanner {}
 
 /**
  * A scrolling page of preferences groups (AdwPreferencesPage). The content is
- * clamped to a readable width and centred. `title` names the page (for a
+ * clamped to a readable width and centred (AdwClamp, 600 / 400). `title` names the page (for a
  * view switcher or dialog); `description` is shown at the top.
  *
  * ```html
@@ -24,10 +25,11 @@ export class AdwPageBanner {}
 @Component({
   selector: 'adw-preferences-page',
   exportAs: 'adwPreferencesPage',
+  imports: [AdwClamp],
   template: `
     <ng-content select="[adwBanner]" />
     <div class="scrolled-window">
-      <div class="clamp">
+      <adw-clamp class="clamp">
         <div class="box">
           @if (description()) {
             <p class="description body" [class.centered]="descriptionCentered()" [id]="descriptionId">
@@ -36,7 +38,7 @@ export class AdwPageBanner {}
           }
           <ng-content />
         </div>
-      </div>
+      </adw-clamp>
     </div>
   `,
   styleUrl: './preferences.scss',
