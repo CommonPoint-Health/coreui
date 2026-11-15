@@ -1,41 +1,52 @@
-# 0017 – M4 navigation: scope, router integration, app-owned pages
+# 0017 – M4 navigation: idiomatic Angular architecture, router integration, and app-owned state
 
-Date: 2026-11-15 · Status: proposed (needs maintainer review)
+Date: 2026-11-15 · Status: proposed (ready for implementation)
 
 ## Context
 
-- The M4 navigation widgets (sidebar, view stack and switchers, tab view, navigation view, split views) hold
-  pages. In GTK the widget owns its pages and items; in Angular the app's data (and the router) does.
-- The inventory asks for a "router-aware option" on the view stack and "router integration" on the navigation
-  view. `@angular/router` was not a dependency of the library.
-- Some GTK features have no web counterpart or are out of the inventory's scope.
+- The M4 navigation widgets (`sidebar`, `view-stack` + switchers, `tab-view`, `navigation-view`, `split-views`) manage page collections and view states. In GTK, widgets own their child items and internal state; in idiomatic Angular, applications own their data models, state is synchronized via Signals (`model()`), and navigation delegates to `@angular/router` or `<router-outlet>`.
+- The inventory requires a "router-aware option" on the view stack and "router integration" on the navigation view. `@angular/router` was previously absent from the library's dependencies.
+- Several upstream GTK features have no clean web counterpart, conflict with web accessibility standards, or fall outside the M4 inventory scope.
 
 ## Decision
 
-1. `@angular/router` is a peer dependency of the library (it is part of Angular, CLAUDE.md §12). Only the
-   `view-stack` and `navigation` entry points import it, and only touch `Router` when a page has a `link`.
-2. Router integration is per page: `adw-view-stack-page` / `adw-navigation-page` take `link` (router commands or a
-   URL). A view stack shows the page whose link is active and switching navigates; a navigation view's stack is
-   the pages whose links are active (subset match), in page order, and push / pop navigate. The browser's Back
-   button therefore pops. Uses `isActive()` (Angular 21.1+), not the deprecated `Router.isActive`.
-3. Items and pages are declared in templates; the widgets read them as content children:
-   - `adw-sidebar-item` / `adw-sidebar-section` are data (as GTK's AdwSidebarItem): the sidebar builds the rows.
-   - Tab pages belong to the app: closing emits `closePage` (and the page's `closeRequest`); the app removes the
-     page (GTK's close-page / close_page_finish). The view selects the neighbour when the selected page goes.
-   - Navigation pages are the view's pool; `navigationStack` is a model of tags. Lazy content
-     (`ng-template adwNavigationPageContent`) is created on push and destroyed on pop.
-   - Page `name` / `tag` inputs are not `input.required`: a switcher or tab bar placed before its view reads them
-     before the view's inputs are set.
-4. Split view panes are marked `adwSplitSidebar` / `adwSplitContent`; the markers carry libadwaita's
-   `.sidebar-pane` / `.content-pane` / `.overlay-pane` / `.end` classes and `inert` where the overlay covers.
-5. Tabs: the close button is not focusable (GTK can-focus false) and not a nested control (axe
-   nested-interactive); Delete / Backspace close (APG) and the tab is described with Terra's "removable" hint.
-   Titles end with an ellipsis instead of GTK's fade, so the full text can be exposed and cut text is marked.
-6. Not ported: sidebar context menus and drop targets, view switcher / tab drag-to-switch, the tab overview,
-   thumbnails, tab grid, drag and drop, keyboard reordering and indicator icons, AdwViewSwitcherTitle
-   (deprecated upstream), swipe gestures on navigation and split views, AdwIndicatorBin's mask.
+1. **Dependencies & Tree-Shaking (`@angular/router`):**
+   - Add `@angular/router` as an optional peer dependency (`CLAUDE.md §12`).
+   - All components must be standalone with minimal, explicit imports.
+   - Restrict `@angular/router` imports strictly to the `view-stack` and `navigation` entry points. Router logic must remain completely dormant (zero router injections/subscriptions triggered) unless a page explicitly binds a `link` or uses a router outlet.
+
+2. **Idiomatic Router Integration:**
+   - **Native Directives & Outlets:** Support standard Angular routing patterns first—allow pages/tabs to compose with `routerLink` / `routerLinkActive` and `<router-outlet>` where the app manages the route tree directly.
+   - **Declarative `link` Binding:** For convenience, `adw-view-stack-page` and `adw-navigation-page` accept an optional `link` input (`string | any[]` matching `Router.createUrlTree` commands).
+   - **View Stack Synchronization:** When `link` is provided, the view stack derives the active page from router state using `isActive()` (Angular 21.1+ signal/function API—never the deprecated `Router.isActive` method). Activating a tab/page triggers `router.navigate()`.
+   - **Navigation View Stack Synchronization:** The active stack is computed as the ordered subset of pages whose `link` matches the current URL (`isActive()`). Pushing or popping navigates via `Router`, ensuring native browser Back/Forward buttons automatically pop/push the stack.
+
+3. **Signal-First State & Content Queries (`contentChildren`, `model()`):**
+   - **Content Queries:** Read child items and pages exclusively via signal-based `contentChildren()` queries rather than legacy `@ContentChildren` / `QueryList` or `ngAfterContentInit` hooks. Derive switcher tabs, sidebar rows, and active views via `computed()`.
+   - **Two-Way State Models:** Use Angular `model()` inputs (e.g., `activePage = model<string>()`, `navigationStack = model<string[]>([])`) so apps can bind state idiomatically (`[(activePage)]`) while retaining single-source-of-truth ownership.
+   - **Sidebar Items:** `adw-sidebar-item` and `adw-sidebar-section` act as declarative configuration directives/components; `adw-sidebar` queries them via `contentChildren()` and renders the row DOM.
+   - **App-Owned Tab Lifecycle:** `adw-tab-view` never mutates the app's tab array. Closing a tab emits `closePage` (and `closeRequest` on the page); the app removes the item from its data source. When the active tab is removed, the view automatically selects an adjacent neighbor.
+   - **Lazy Navigation Pool:** `adw-navigation-page` elements form the view's declarative pool. Page bodies wrapped in `ng-template[adwNavigationPageContent]` are instantiated lazily via `NgTemplateOutlet` / `ViewContainerRef` on push and destroyed on pop.
+   - **Safe Input Timing:** Page `name` and `tag` inputs use standard `input<string>()` (never `input.required()`). Switchers or tab bars placed before the view in template order must safely handle `undefined` identifiers during initial render passes until signals settle.
+
+4. **Split View Structural Directives:**
+   - Mark split view panes with attribute directives `adwSplitSidebar` and `adwSplitContent`.
+   - These directives bind host classes (`.sidebar-pane`, `.content-pane`, `.overlay-pane`, `.end`) and toggle the native HTML `inert` attribute on covered content when in overlay mode.
+
+5. **Tab Accessibility & Truncation (APG / Axe Compliance):**
+   - Tab close buttons must be excluded from the tab order (`tabindex="-1"`, matching GTK `can-focus: false`) and structured to avoid `nested-interactive` axe violations.
+   - Support `Delete` and `Backspace` keys on focused removable tabs per WAI-ARIA APG patterns, exposing Terra's `"removable"` accessible description/hint.
+   - Truncate overflowing tab titles with CSS `text-overflow: ellipsis` rather than GTK's gradient fade mask so screen readers and hover/tooltip mechanisms preserve access to the full string.
+
+6. **Explicitly Out of Scope (Not Ported):**
+   - Sidebar context menus and drag-and-drop targets.
+   - View switcher / tab drag-to-switch, tab overview, thumbnails, tab grid, drag-and-drop, keyboard tab reordering, and indicator icons.
+   - `AdwViewSwitcherTitle` (deprecated upstream).
+   - Swipe gestures on navigation and split views.
+   - `AdwIndicatorBin` masks.
 
 ## Consequences
 
-Apps own their data and routes; the widgets never mutate them except through models and outputs. The header bar
-(M4a) integrates through internal tokens (status.md, M4b › Convergence hooks).
+- **Unidirectional & Reactive Data Flow:** Applications own all collections and routing trees. Components communicate state changes strictly through `model()` updates, signal outputs, and router navigation.
+- **Zero-Overhead Non-Router Usage:** Apps using `adw-view-stack` or `adw-navigation-view` purely with local signal state (`[(activePage)]` / `[(navigationStack)]`) incur zero router coupling.
+- **Header Bar Integration:** `M4a` header bars will integrate with navigation state via internal DI tokens (`status.md`, `M4b › Convergence hooks`) rather than tight component coupling.
