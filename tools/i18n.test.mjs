@@ -75,7 +75,7 @@ function fixture(files) {
   mkdirSync(dir);
   const seedsFile = path.join(root, 'seeds.json');
   writeFileSync(seedsFile, '{}');
-  const opts = { libraryDir, dir, seedsFile, referenceDir: path.join(root, 'no-reference') };
+  const opts = { libraryDir, dir, seedsFile, referenceDir: path.join(root, 'no-upstream') };
   const write = (f) => {
     for (const [name, code] of Object.entries(f)) writeFileSync(path.join(libraryDir, name), code);
   };
@@ -141,7 +141,7 @@ test('extract keeps translations, resets changed messages and fills the source l
 test('Terra seeds are applied when the reference tree has them, and checked', async (t) => {
   const fx = fixture({ 'a.ts': 'const a = $localize`:@@adw.a:Clear`;' });
   t.after(fx.cleanup);
-  const ref = path.join(fx.root, 'reference');
+  const ref = path.join(fx.root, 'upstream');
   const pkg = path.join(ref, 'terra-core-main/packages/terra-x/translations');
   mkdirSync(pkg, { recursive: true });
   writeFileSync(path.join(pkg, 'de.json'), JSON.stringify({ 'Terra.x.clear': 'Entfernen' }));

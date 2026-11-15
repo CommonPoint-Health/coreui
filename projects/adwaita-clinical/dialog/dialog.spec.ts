@@ -89,7 +89,7 @@ describe('AdwDialog', () => {
     expect(await root.getAllHarnesses(AdwDialogHarness)).toEqual([]);
   });
 
-  it('gives header bars in it its title and a close button that respects canClose (decision 0019)', async () => {
+  it('gives header bars in it its title and a close button that respects canClose (decision 0018)', async () => {
     const fixture = TestBed.createComponent(Host);
     const host = fixture.componentInstance;
     fixture.detectChanges();

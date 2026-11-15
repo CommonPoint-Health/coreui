@@ -31,13 +31,15 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 import { XMLParser } from 'fast-xml-parser';
+import { optionalReferenceDir } from './reference-dir.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 export const LIBRARY_DIR = path.join(ROOT, 'projects/adwaita-clinical');
 export const CATALOGUE_DIR = path.join(LIBRARY_DIR, 'i18n');
 export const SEEDS_FILE = path.join(ROOT, 'tools/i18n-terra-seeds.json');
-export const REFERENCE_DIR = path.join(ROOT, 'reference');
+/** Upstream sources (Terra's translations), from AC_REFERENCE_DIR; seeds are skipped without it. */
+export const REFERENCE_DIR = optionalReferenceDir();
 
 /** Terra's locales (CLAUDE.md §9). */
 export const LOCALES = [
@@ -317,7 +319,7 @@ export function loadTerraSeeds(seedsFile = SEEDS_FILE, referenceDir = REFERENCE_
   const raw = JSON.parse(readFileSync(seedsFile, 'utf8'));
   /** @type {Record<string, {package: string, key: string}>} */
   const map = Object.fromEntries(Object.entries(raw).filter(([k]) => !k.startsWith('$')));
-  const available = existsSync(referenceDir);
+  const available = Boolean(referenceDir) && existsSync(referenceDir);
   const cache = new Map();
   const read = (pkg, locale) => {
     const file = path.join(referenceDir, pkg, 'translations', `${locale}.json`);
@@ -533,7 +535,7 @@ export function extract({ libraryDir = LIBRARY_DIR, dir = CATALOGUE_DIR, seedsFi
 
 /** English Terra strings equal to a message's text: candidates for the seed map. */
 export function suggestSeeds(messages, referenceDir = REFERENCE_DIR) {
-  if (!existsSync(referenceDir)) return [];
+  if (!referenceDir || !existsSync(referenceDir)) return [];
   const out = [];
   for (const tree of readdirSync(referenceDir).filter((d) => d.startsWith('terra-'))) {
     const pkgs = path.join(referenceDir, tree, 'packages');
@@ -562,7 +564,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
       console.error(problems.join('\n'));
       process.exit(1);
     }
-    if (!seedsAvailable) console.warn('reference/ not found: Terra seeds were not applied to new messages.');
+    if (!seedsAvailable) console.warn('AC_REFERENCE_DIR not set or missing: Terra seeds were not applied to new messages.');
     console.log(written.length ? `Updated:\n  ${written.join('\n  ')}` : 'Catalogue already up to date.');
     const seeds = loadTerraSeeds();
     const unseeded = suggestSeeds(messages.filter((m) => !seeds.map[m.id]));

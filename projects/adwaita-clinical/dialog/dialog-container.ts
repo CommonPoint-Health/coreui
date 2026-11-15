@@ -84,7 +84,7 @@ const SHORT = '(max-height: 360px)';
     </div>
     <!-- The close button header bars in the dialog show at their end (adw-header-bar.c in an AdwDialog).
          GTK draws it as a window control; those styles are not ported, so it is a circular image button,
-         flat in the bar (decision 0019). -->
+         flat in the bar (decision 0018). -->
     <ng-template #closeButton>
       <button adw-button circular class="close" [attr.aria-label]="closeLabel" [title]="closeLabel"
               (click)="options.closeClick()"><adw-icon name="window-close-symbolic" /></button>

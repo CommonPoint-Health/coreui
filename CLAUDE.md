@@ -21,33 +21,36 @@ Two phases, one library:
    Where Terra and Adwaita both have a component, the Adwaita one is used and
    Terra's is not ported. Terra never contributes styles.
 
-Phase 2 does not start until every Phase 1 milestone (M0–M4) is done.
+Phase 2 does not start until every Phase 1 milestone (M0–M5) is done. M5 (gap closure) is planned in `docs/spec/phase-1-gap-closure.md`.
 
 ### Reference sources (read-only)
 
-Full source trees of the upstream projects sit in `reference/` at the
-repository root. The folder is listed in `.gitignore`; **never modify anything
-in it**.
+Full source trees of the upstream projects are not part of the repository.
+Keep them in a local folder (conventionally `reference/` at the repository
+root, which `.gitignore` lists) and point `AC_REFERENCE_DIR` at it; the tools
+find them only through that variable (`tools/reference-dir.mjs`). Paths below
+are relative to that folder. Committed code and docs never hard-code its
+location. **Never modify anything in it**.
 
 | Folder | What | Use it for |
 |---|---|---|
-| `reference/libadwaita-main/src/stylesheet/` | libadwaita stylesheet (SCSS + GTK CSS) | all visuals |
-| `reference/libadwaita-main/src/` (`adw-*.c`, `*.ui`) | libadwaita widgets | behaviour, states, keyboard, ARIA roles |
-| `reference/libadwaita-main/src/icons/` | libadwaita's internal icons (`adw-*.svg`) | which icon a widget draws (the font itself comes from `icons/`, §8) |
-| `reference/libadwaita-main/demo/` | Adwaita demo app | how widgets are meant to be used; screenshot source |
-| `reference/gtk-main/gtk/` (`gtk*.c`, `ui/*.ui`) | GTK 4 widgets | behaviour of GTK widgets |
-| `reference/gtk-main/gtk/icons/` | GTK's internal symbolic icons | which icon a widget draws (§8) |
-| `reference/gtk-main/demos/widget-factory/` | GTK widget factory | screenshot source |
-| `reference/adwaita-fonts-main/` | Adwaita Sans (variable) and Adwaita Mono | bundled web fonts (default) |
-| `reference/opendyslexic-0/` | OpenDyslexic Regular, Italic, Bold, Bold Italic (`.otf`) | bundled web fonts (accessibility alternative, §8a) |
-| `reference/terra-core-main/`, `reference/terra-framework-main/`, `reference/terra-clinical-main/` | Terra (React 16) | Phase 2 API shape, behaviour, a11y, translation strings. Read `packages/*/src`, `translations/`, READMEs and the docs examples in `src/terra-dev-site/`; ignore `tests/` (wdio screenshots and Jest snapshots) |
-| `reference/carbon-graphs-main/` | Cerner charting library | later, not in Phase 1 or 2 |
+| `libadwaita-main/src/stylesheet/` | libadwaita stylesheet (SCSS + GTK CSS) | all visuals |
+| `libadwaita-main/src/` (`adw-*.c`, `*.ui`) | libadwaita widgets | behaviour, states, keyboard, ARIA roles |
+| `libadwaita-main/src/icons/` | libadwaita's internal icons (`adw-*.svg`) | which icon a widget draws (the font itself comes from `icons/`, §8) |
+| `libadwaita-main/demo/` | Adwaita demo app | how widgets are meant to be used; screenshot source |
+| `gtk-main/gtk/` (`gtk*.c`, `ui/*.ui`) | GTK 4 widgets | behaviour of GTK widgets |
+| `gtk-main/gtk/icons/` | GTK's internal symbolic icons | which icon a widget draws (§8) |
+| `gtk-main/demos/widget-factory/` | GTK widget factory | screenshot source |
+| `adwaita-fonts-main/` | Adwaita Sans (variable) and Adwaita Mono | bundled web fonts (default) |
+| `opendyslexic-0/` | OpenDyslexic Regular, Italic, Bold, Bold Italic (`.otf`) | bundled web fonts (accessibility alternative, §8a) |
+| `terra-core-main/`, `terra-framework-main/`, `terra-clinical-main/` | Terra (React 16) | Phase 2 API shape, behaviour, a11y, translation strings. Read `packages/*/src`, `translations/`, READMEs and the docs examples in `src/terra-dev-site/`; ignore `tests/` (wdio screenshots and Jest snapshots) |
+| `carbon-graphs-main/` | Cerner charting library | later, not in Phase 1 or 2 |
 
-Versions: these are `main`/`master` snapshots taken 2026-11-14; details in
-`docs/reference-versions.md`. If a needed file is missing, stop and say which
-one; never fetch a different version from the network.
+Versions: these are `main`/`master` snapshots taken 2026-11-14. If a needed
+file is missing, stop and say which one; never fetch a different version from
+the network.
 
-Not sources: GTK's own Default theme (`reference/gtk-main/gtk/theme/`) – superseded by
+Not sources: GTK's own Default theme (`gtk-main/gtk/theme/`) – superseded by
 libadwaita's stylesheet; do not use it.
 
 ---
@@ -87,8 +90,8 @@ Do not revisit these without the maintainer.
 ## 3. Licensing rules
 
 - Project license: **LGPL-3.0-or-later**. The root `LICENSE` (already in the
-  workspace) must be the LGPL-3.0 text; add `COPYING` with the GPL-3.0 text
-  (LGPL-3 is written as additions to GPL-3). Check `LICENSE` and tell the
+  workspace) must be the LGPL-3.0 text; it is the only license file (no
+  separate `COPYING` with the GPL-3.0 text). Check `LICENSE` and tell the
   maintainer if it is anything else.
 - Every source file starts with an SPDX line:
   `// SPDX-License-Identifier: LGPL-3.0-or-later`
@@ -99,7 +102,7 @@ Do not revisit these without the maintainer.
 - `NOTICE` lists: Terra (Apache-2.0, with Terra's NOTICE text), libadwaita and
   GTK (LGPL-2.1-or-later), the Adwaita Clinical icon set (its provenance, and
   Terra for the redrawn Cerner icons; decision 0006), and Adwaita
-  Sans / Mono (`reference/adwaita-fonts-main/LICENSE`) and OpenDyslexic (SIL Open
+  Sans / Mono (`adwaita-fonts-main/LICENSE`) and OpenDyslexic (SIL Open
   Font License). The fonts are bundled into the application; no separate license
   file ships with them (see §8a for the embedded notices).
 - Never call the project, a package or a component "Terra". Never present it as
@@ -110,12 +113,13 @@ Do not revisit these without the maintainer.
 ## 4. Repository layout
 
 The workspace root is the repository. The upstream source trees from §1 live
-in `reference/`, which is git-ignored.
+outside it, in the local folder `AC_REFERENCE_DIR` names (conventionally a
+git-ignored `reference/` at the root).
 
 ```
 Adwaita Clinical Web/                   # repository root
-├── CLAUDE.md  LICENSE  COPYING  NOTICE  README.md  .gitignore
-├── reference/                          # upstream sources (§1), read-only, git-ignored
+├── CLAUDE.md  LICENSE  NOTICE  README.md  .gitignore
+├── reference/                          # local upstream sources (§1, AC_REFERENCE_DIR), read-only, git-ignored
 │   ├── libadwaita-main/  gtk-main/
 │   ├── adwaita-fonts-main/  opendyslexic-0/
 │   └── terra-core-main/  terra-framework-main/  terra-clinical-main/  carbon-graphs-main/
@@ -144,7 +148,6 @@ Adwaita Clinical Web/                   # repository root
 ├── containers/gtk-reference/           # Containerfile + capture script (§10)
 ├── e2e/                                # Playwright: visual, a11y, gtk-reference
 └── docs/
-    ├── reference-versions.md           # snapshot dates / commits of the reference trees
     ├── spec/widget-inventory.md  spec/terra-mapping.md
     ├── decisions/NNNN-title.md         # one file per decision you make
     └── status.md                       # per-widget checklist (§11)
@@ -186,11 +189,9 @@ Port it **by hand, one widget at a time**, following these rules.
 ### 6.1 Design values
 
 - Colours, palette, radii and motion come from `styles/tokens/*.generated.scss`,
-  produced by `node tools/extract-adw-tokens.mjs reference/libadwaita-main/src/stylesheet
-  projects/adwaita-clinical/styles/tokens`. Re-run it when the reference
-  stylesheet changes; never edit the output. **First task in M0:** re-run it
-  against `reference/libadwaita-main/src/stylesheet` (the committed output was generated
-  from an earlier copy of the stylesheet), review the diff and commit it.
+  produced by `npm run tokens` (`tools/extract-adw-tokens.mjs`, reading
+  `libadwaita-main/src/stylesheet` under `AC_REFERENCE_DIR`). Re-run it when the
+  upstream stylesheet changes; never edit the output.
 - Component styles use only CSS custom properties and the Sass variables from the
   generated files. **No literal colours in component styles.**
 - Values libadwaita fills in at runtime (`--accent-bg-color`, `--accent-fg-color`,
@@ -283,8 +284,8 @@ Even though apps don't use SSR yet:
 - Widgets keep the icon names their upstream C/.ui sources use
   (`window-close-symbolic`, `adw-expander-arrow-symbolic`). When the set lacks
   one, add it to `icons/aliases.json`, mapped to the matching icon after
-  comparing it with the upstream SVG in `reference/libadwaita-main/src/icons/` or
-  `reference/gtk-main/gtk/icons/`. If nothing matches, ask the maintainer for a
+  comparing it with the upstream SVG in `libadwaita-main/src/icons/` or
+  `gtk-main/gtk/icons/`. If nothing matches, ask the maintainer for a
   new icon; don't map it to a wrong one.
 - `tools/build-icon-font.mjs` builds a WOFF2 font, a codepoint map and a
   TypeScript `IconName` union type. Use Private Use Area codepoints, not ligatures.
@@ -312,9 +313,9 @@ Two font families ship with the library. Nothing is loaded from a CDN.
 
 | Family | Source | Role |
 |---|---|---|
-| Adwaita Sans | `reference/adwaita-fonts-main/sans/AdwaitaSans-{Regular,Italic}.ttf` (variable) | default UI and document font |
-| Adwaita Mono | `reference/adwaita-fonts-main/mono/AdwaitaMono-{Regular,Italic,Bold,BoldItalic}.ttf` | monospace in every mode |
-| OpenDyslexic | `reference/opendyslexic-0/OpenDyslexic-{Regular,Italic,Bold,BoldItalic}.otf` | user-selectable alternative to Adwaita Sans, for readers who find it easier |
+| Adwaita Sans | `adwaita-fonts-main/sans/AdwaitaSans-{Regular,Italic}.ttf` (variable) | default UI and document font |
+| Adwaita Mono | `adwaita-fonts-main/mono/AdwaitaMono-{Regular,Italic,Bold,BoldItalic}.ttf` | monospace in every mode |
+| OpenDyslexic | `opendyslexic-0/OpenDyslexic-{Regular,Italic,Bold,BoldItalic}.otf` | user-selectable alternative to Adwaita Sans, for readers who find it easier |
 
 **Build**
 - `tools/build-fonts.mjs` converts all of them to WOFF2 in
@@ -416,15 +417,15 @@ OpenDyslexic), accent, direction, locale. Stories are the source of truth for vi
 **GTK reference screenshots** (the maintainer develops on macOS, so these come
 from a container):
 - `containers/gtk-reference/Containerfile`: a Fedora image that **builds GTK
-  and libadwaita from the `reference/` trees** (`reference/gtk-main/`, `reference/libadwaita-main/`,
-  mounted read-only), so the screenshots match the exact stylesheet we port.
+  and libadwaita from the upstream trees** (`gtk-main/`, `libadwaita-main/` under
+  `AC_REFERENCE_DIR`, mounted read-only), so the screenshots match the exact stylesheet we port.
   Distribution packages are a different version; don't use them for GTK or
   libadwaita. Install the build dependencies (`dnf builddep gtk4 libadwaita`,
   meson, ninja, sassc), build GTK with its demos (widget factory), then
   libadwaita with its demo, against that GTK. Take option names from
-  `reference/gtk-main/meson.options` and `reference/libadwaita-main/meson_options.txt`; don't guess.
+  `gtk-main/meson.options` and `libadwaita-main/meson_options.txt`; don't guess.
   Put build output in a named volume so it is built once.
-- Install `reference/adwaita-fonts-main/` into the image, and install the
+- Install `adwaita-fonts-main/` into the image, and install the
   Adwaita Clinical icon set (`icons/`, decision 0006) as GTK's icon theme,
   named Adwaita, with the `icons/aliases.json` names as links. GTK then
   renders with the same fonts and icons the web library uses.
@@ -432,8 +433,8 @@ from a container):
 - Per-widget scenes: when a widget lands, add a scene to `SCENES` in
     `containers/gtk-reference/capture.mjs` that opens its page in the
     libadwaita demo or widget factory. The scene clicks a fixed point, because
-    Broadway draws on a canvas, so re-check the coordinates when `reference/`
-    changes. Then pair the screenshot with the story in
+    Broadway draws on a canvas, so re-check the coordinates when the upstream
+    trees change. Then pair the screenshot with the story in
     `e2e/gtk-reference/pairs.ts`.
 - Run them on GTK's **Broadway** backend (`gtk4-broadwayd`, `GDK_BACKEND=broadway`)
   so they render in a browser, and capture with Playwright. Use libadwaita's
@@ -446,7 +447,7 @@ from a container):
 
 ## 11. How to work
 
-- Work milestone by milestone (M0 → M4, then Phase 2), one widget per commit or
+- Work milestone by milestone (M0 → M5, then Phase 2), one widget per commit or
   small group of commits. Do not start a widget whose dependencies are unfinished.
 - For each widget, before writing code: read its style source, its C sources
   and the APG pattern; write a short plan as a comment in `docs/status.md`.
@@ -473,7 +474,8 @@ from a container):
 - Don't use physical left/right properties, literal colours, `::ng-deep`,
   NgModules, `@Input()`/`@Output()`, or `any`.
 - Don't publish packages or push tags.
-- Don't fetch reference sources from the network or modify anything in `reference/`.
+- Don't fetch reference sources from the network or modify the upstream trees.
+- Don't hard-code the upstream folder's location in committed code or docs; use `AC_REFERENCE_DIR`.
 
 ---
 
@@ -488,12 +490,12 @@ WebAssembly modules are restricted to two approved paths:
 
 ## 14. Open items (maintainer)
 
-- [x] Reference source trees, icon theme and fonts added to `reference/` (2026-11-14).
-- [x] OpenDyslexic added to `reference/opendyslexic-0/` (2026-11-14).
-- [ ] Record commit hashes or download dates in `docs/reference-versions.md`
-      if available.
-- [ ] Review Terra's `orion-fusion` and `clinical-lowlight` themes for anything
-      worth keeping (before Phase 2).
+- [x] Upstream source trees, icon theme and fonts added locally (2026-11-14).
+- [x] OpenDyslexic added locally (`opendyslexic-0/`, 2026-11-14).
+- [x] Upstream trees stay out of the repository; snapshot commit hashes are not
+      tracked (2026-11-15).
+- [x] Terra's themes (`orion-fusion`, `clinical-lowlight`) are dropped, not
+      reviewed (2026-11-15).
 - [x] Decide which Cerner/Terra icons to redraw: done in the Adwaita Clinical
       icon set (`icons/`, decision 0006, 2026-11-14).
 - [ ] Confirm the licence and provenance of the Adwaita-style part of the icon

@@ -4,7 +4,7 @@
 // render with GTK's Default theme, which CLAUDE.md says not to use. This
 // calls adw_init() when its GtkApplication starts, so it renders with
 // libadwaita's stylesheet and honours the ADW_DEBUG_* variables, like any
-// libadwaita app. Nothing in reference/ is modified.
+// libadwaita app. The upstream sources are not modified.
 #define _GNU_SOURCE
 #include <dlfcn.h>
 #include <adwaita.h>

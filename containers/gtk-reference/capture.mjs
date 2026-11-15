@@ -6,6 +6,9 @@
 //   node containers/gtk-reference/capture.mjs build     # image + GTK/libadwaita build (once)
 //   node containers/gtk-reference/capture.mjs capture [app]  # screenshots → e2e/gtk-reference/screens/
 //
+// AC_REFERENCE_DIR names the folder with the upstream trees (gtk-main/,
+// libadwaita-main/, adwaita-fonts-main/); they are mounted read-only.
+//
 // Each app × mode runs in its own container on GTK's Broadway backend; a
 // Playwright Chromium on the host opens the Broadway page and takes the
 // screenshot. Screens are named <app>-<mode>.png.
@@ -14,10 +17,11 @@ import { mkdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
+import { referenceDir } from '../../tools/reference-dir.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../..');
-const ref = join(root, 'reference');
+const ref = referenceDir('gtk-reference');
 const IMAGE = 'localhost/adw-gtk-reference';
 const VOLUME = 'adw-gtk-reference-build';
 const PORT = 8085;
@@ -30,7 +34,7 @@ const APPS = ['widget-factory', 'adwaita-demo'];
 // at (x, y) by dy, click (x, y) in the Broadway page (the app is drawn on a
 // canvas, so there is no DOM to query) and capture <app>-<scene>-<mode>.png.
 // Scenes run in order in the same app, so a scroll stays for later scenes. Coordinates are for the pinned
-// reference build at 1400 × 1000; re-check them when reference/ changes.
+// reference build at 1400 × 1000; re-check them when the upstream trees change.
 const SCENES = {
   'widget-factory': [
     // Page 1: the "Andrea" GtkDropDown's popup.

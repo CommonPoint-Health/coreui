@@ -1,4 +1,4 @@
-# 0019 – Dialog close button: a flat circular image button
+# 0018 – Dialog close button: a flat circular image button
 
 Date: 2026-11-15 · Status: accepted (maintainer)
 

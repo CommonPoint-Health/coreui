@@ -19,6 +19,6 @@ One file per decision (CLAUDE.md §11). Ask the maintainer before revisiting one
 | [0013](0013-dim-opacity-for-usable-text.md) | Usable text that libadwaita dims below AA (e.g. other-month calendar days) uses `--dim-opacity` | accepted |
 | [0014](0014-header-bar-context-and-bar-styles.md) | Header bars learn about their container through `ADW_HEADER_BAR_CONTEXT`; toolbar view states via `:has()`; `%toolbar` as a mixin | accepted |
 | [0015](0015-paned-separator-accessibility.md) | Paned divider: percentage value, 24px pointer area, GTK's key steps | accepted |
-| [0017](0017-m4-navigation-scope-and-router.md) | M4 navigation: idiomatic Angular architecture, `@angular/router` optional peer, router integration, app-owned state | accepted (maintainer) |
-| [0018](0018-badge-contrast.md) | View switcher badges and dots at 70 % with background-coloured numbers (AA) | accepted (maintainer) |
-| [0019](0019-dialog-close-button.md) | Dialog close button in header bars: a flat circular image button, not GTK's window control | accepted (maintainer) |
+| [0016](0016-m4-navigation-scope-and-router.md) | M4 navigation: idiomatic Angular architecture, `@angular/router` optional peer, router integration, app-owned state | accepted (maintainer) |
+| [0017](0017-badge-contrast.md) | View switcher badges and dots at 70 % with background-coloured numbers (AA) | accepted (maintainer) |
+| [0018](0018-dialog-close-button.md) | Dialog close button in header bars: a flat circular image button, not GTK's window control | accepted (maintainer) |

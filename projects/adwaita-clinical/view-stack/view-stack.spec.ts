@@ -209,7 +209,7 @@ describe('AdwViewStack with the router', () => {
 @Component({ template: 'Routed results' })
 class ResultsRoute {}
 
-/** Decision 0017: pages compose with the app's own routerLink and router-outlet. */
+/** Decision 0016: pages compose with the app's own routerLink and router-outlet. */
 @Component({
   imports: [AdwViewStack, AdwViewStackPage, RouterLink, RouterOutlet],
   template: `

@@ -3,10 +3,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { compareTables, decodeWoff2Tables, encodeWoff2, parseSfnt } from './build-fonts.mjs';
+import { optionalReferenceDir } from './reference-dir.mjs';
 
-const SRC = 'reference/opendyslexic-0/OpenDyslexic-Regular.otf';
-const TTF = 'reference/adwaita-fonts-main/mono/AdwaitaMono-Regular.ttf';
+// The source fonts are upstream files (AC_REFERENCE_DIR); these tests skip without them.
+const REF = optionalReferenceDir() ?? '';
+const SRC = join(REF, 'opendyslexic-0/OpenDyslexic-Regular.otf');
+const TTF = join(REF, 'adwaita-fonts-main/mono/AdwaitaMono-Regular.ttf');
 
 for (const file of [SRC, TTF]) {
   test(`WOFF2 round trip keeps every table of ${file} byte-identical`, { skip: !existsSync(file) }, () => {

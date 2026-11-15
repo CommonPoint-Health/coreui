@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
 #
 # GTK reference screenshots (CLAUDE.md §10). The image holds only build
-# dependencies; GTK and libadwaita are built from the read-only reference/
-# trees by build.sh into the named volume adw-gtk-reference-build, so the
+# dependencies; GTK and libadwaita are built from the read-only upstream
+# trees (AC_REFERENCE_DIR) by build.sh into the named volume adw-gtk-reference-build, so the
 # screenshots always match the stylesheet being ported.
 #
 # Rawhide because GTK main needs GLib >= 2.89.3 and libadwaita main needs
-# GTK >= 4.23.1 (reference/gtk-main/meson.build, reference/libadwaita-main/meson.build).
+# GTK >= 4.23.1 (their meson.build files).
 FROM registry.fedoraproject.org/fedora:rawhide
 
 RUN dnf -y install dnf-plugins-core \

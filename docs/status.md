@@ -7,7 +7,7 @@ Planning notes for the widget in progress go under its line.
 
 ### M0 – Foundation
 - [x] Design value extraction script (`tools/extract-adw-tokens.mjs`)
-- [x] Re-run extraction against `reference/libadwaita-main/src/stylesheet` and commit the diff
+- [x] Re-run extraction against the upstream `libadwaita-main/src/stylesheet` and commit the diff
 - [x] Accent configuration with WCAG check (`styles/_accent.scss`)
 - [x] Typography, density, forced-colors design values (`styles/_typography.scss`, `_density.scss`, `_forced-colors.scss`)
 - [x] Workspace, library, Storybook, Vitest, Playwright (decision 0001)
@@ -36,7 +36,7 @@ Planning notes for the widget in progress go under its line.
 - [x] Web font build: Adwaita Sans/Mono, OpenDyslexic (`tools/build-fonts.mjs` → `fonts/`, `_fonts.generated.scss`)
   - Null-transform WOFF2, byte-identical tables verified (decision 0003). Loads in Chromium; Firefox/Safari not yet tested.
 - [x] GTK reference screenshot container (`containers/gtk-reference/`, `npm run gtk-reference:build|capture`)
-  - GTK 4.25.1 and libadwaita main built from `reference/` on Fedora rawhide (GLib 2.90.1); ministream fetched at the pinned tag (decision 0005).
+  - GTK 4.25.1 and libadwaita main built from the upstream trees on Fedora rawhide (GLib 2.90.1); ministream fetched at the pinned tag (decision 0005).
   - Widget factory gets libadwaita's stylesheet through an LD_PRELOAD shim calling `adw_init()`.
   - Captures run `--privileged` (glycin's bwrap sandbox needs namespaces).
   - First screens committed: widget factory and adwaita demo × light, dark, hc, hc-dark, accent-teal.
@@ -120,7 +120,7 @@ M0 is complete.
   - Variants: vertical, homogeneous, flat, round, osd, disabled (group or toggle). Content classes as GTK.
   - Forced colors: system colours with `!important` (flat's fills out-specify the block otherwise).
   - All modes checked by eye; compared with the libadwaita demo's Toggle Groups page (new scene).
-  - GTK reference container: `reference/adwaita-icon-theme-master/` was removed (decision 0006), so the
+  - GTK reference container: the upstream `adwaita-icon-theme-master/` was removed (decision 0006), so the
     capture failed. GTK now uses `icons/` as its icon theme (with aliases); demo front pages re-captured.
     Per-widget scenes added (`adwaita-demo-buttons`, `adwaita-demo-toggles`).
 - [x] Entry, Password entry, Search entry, Text area (`entry` entry point)
@@ -446,7 +446,7 @@ Scope (decision 0010): Combo row waits for the M3 popover, with Dropdown; Flow b
 
 M2 is complete. Combo row moved to M3 (decisions 0010, 0012).
 
-Deferred from M2 (not ported yet; each needs its own plan before it is built):
+Deferred from M2 (not ported yet; each needs its own plan before it is built). All open ones are scheduled in M5, domain F:
 - [ ] Column view: the undershoot (scroll shadow) under a sticky header. The table is not its own scroll
   container, so it needs a scroll wrapper (or the M4 toolbar view's undershoot) to attach to.
 - [ ] Column view: editable cells (GTK's `editablelabel` in cells, `_column-view.scss` L117–125).
@@ -704,11 +704,11 @@ Second pass (rest of M3): Dialog → Alert dialog → Toast → Shortcuts dialog
 
 M3 is complete.
 
-Deferred from M3 (not done yet; each needs its own plan before it is built). Items marked *after M4* depend on M4
+Deferred from M3 (not done yet; each needs its own plan before it is built; open ones except dialog breakpoints and calendar day details are scheduled in M5, domains D, F, G). Items marked *after M4* depend on M4
 widgets and are done once those land.
 - [x] Dialog: a header bar with the title and a close button. Done after M4: dialogs (`open()` and `adw-dialog`)
   provide `ADW_HEADER_BAR_CONTEXT`, so an `adw-header-bar` in the content shows the dialog's `title` and a close
-  button (decision 0019: a flat circular image button, not GTK's window control; "Close", `adw.dialog.close`; calls
+  button (decision 0018: a flat circular image button, not GTK's window control; "Close", `adw.dialog.close`; calls
   `tryClose()`, so it emits `closeAttempt` when the dialog cannot close). `.view` dialogs set `--ac-toolbar-view-bg`.
   As in GTK's focus chain, the close button is the first focusable, so it gets focus unless `focus` says otherwise.
 - [x] Shortcuts dialog: a toolbar view whose header bar has the search entry (in a 400px AdwClamp) as its title widget
@@ -756,15 +756,15 @@ M4a (layout) and M4b (navigation) were built in parallel and merged; the integra
 - [x] Stories use real header bars and toolbar views (navigation, view stack, new "Tab view in a toolbar view");
   baselines updated, axe and text spacing pass.
 - [x] Dialog header bars (dialog, shortcuts dialog, colour dialog): see the M3 deferred items above; close button per
-  decision 0019 (maintainer: flat circular button).
+  decision 0018 (maintainer: flat circular button).
 - [x] Bottom-sheet dialogs: swipe down to close, sharing AdwBottomSheet's swipe logic (M3 deferred item above).
 - [x] AdwBottomSheet accepts touch swipes down anywhere on the open sheet (maintainer, 2026-11-15), as GTK's swipe
   tracker (get_swipe_area); none while it cannot close (prepare_cb); scrolled content keeps scrolling. The handle
   keeps its pointer drag (mouse too). Chromium play test "Touch swipe". Not ported: mouse drags on the rest of the
   sheet, swiping the bottom bar up to open, the upward overshoot.
-- [x] Decision 0017 revised by the maintainer and accepted: `@angular/router` is now an optional peer
+- [x] Decision 0016 revised by the maintainer and accepted: `@angular/router` is now an optional peer
   (`peerDependenciesMeta`); tests added for pages composing with `routerLink` / `<router-outlet>` and for working
-  without any router provider when no page has a `link`. Decision 0018 accepted as written.
+  without any router provider when no page has a `link`. Decision 0017 accepted as written.
 - [x] Text-spacing e2e waits for finite animations before measuring: the bottom sheet's Keyboard story (M4a) was
   measured mid crossfade after its play function closed the sheet and failed in OpenDyslexic.
 - [ ] GTK reference captures for the new M4 scenes (not run yet; coordinates unverified).
@@ -948,7 +948,7 @@ For the M3 follow-ups (after both halves merge):
   gets the top undershoot under flat bars; the sticky header's own undershoot is still open.
 
 #### M4b – Navigation
-Scope, router integration and what is not ported: decision 0017. GTK reference: the demo's first screen (its
+Scope, router integration and what is not ported: decision 0016. GTK reference: the demo's first screen (its
 sidebar in a navigation split view) is paired with the sidebar and split view stories; scenes for the demo's
 Navigation View, Split Views, View Switcher and Tab View pages are appended to `capture.mjs` but **not captured
 yet** (the container was not run in this pass), so those widgets keep that box open.
@@ -985,13 +985,13 @@ yet** (the container was not run in this pass), so those widgets keep that box o
   `view-switcher` not captured yet).
   - `adw-view-stack [(activePage)]` with `adw-view-stack-page` tab panels (hidden pages keep state; lazy
     `ng-template adwViewStackPageContent`), `enableTransitions` (200ms crossfade, motion only). Router-aware through
-    page `link`s (decision 0017).
+    page `link`s (decision 0016).
   - `adw-view-switcher` (tablist, `policy` wide / narrow, homogeneous flat toggles), `adw-view-switcher-bar` (action
     bar look, `reveal`, needs two pages), `adw-inline-view-switcher` (toggle group look over tabs; labels / icons /
     both, flat, round, homogeneous), `adw-view-switcher-sidebar` (an AdwSidebar; sections from `startsSection` /
     `sectionTitle`). APG Tabs, automatic activation, mirrored in RTL.
   - Badges (AdwIndicatorBin): number (999+ above 999, centred when wider than twice the icon), dot, needs-attention;
-    described with libadwaita's strings (`adw.view-switcher.*`, no Terra match). AA fill: decision 0018. The
+    described with libadwaita's strings (`adw.view-switcher.*`, no Terra match). AA fill: decision 0017. The
     indicator's mask is not ported. Icons-only toggles are named "title badge" so the visible badge is in the name.
   - Labels clip with an ellipsis and carry the title; badges get room so they never cover a label (text spacing).
   <!-- Plan (2026-11-15)
@@ -1007,12 +1007,12 @@ yet** (the container was not run in this pass), so those widgets keep that box o
     icons / both), AdwViewSwitcherSidebar (AdwSidebar items from the pages, badge indicator).
   - Badges as AdwIndicatorBin: number (999+), needs-attention dot; described with libadwaita's strings.
   - Router-aware: pages with `link` (router commands); the stack follows the active route and switching navigates
-    (decision 0017). -->
+    (decision 0016). -->
 - [ ] Tab view / tab bar (`tab-view` entry point) — all done except the GTK reference comparison (scene `tab-view`
   not captured yet).
   - `adw-tab-view [(selected)]` with `adw-tab-page` tab panels (name, title, tooltip, iconName, loading → spinner,
     needsAttention → accent line, pinned → first, icon only, not closable). The app removes closed pages
-    (`closePage` / `closeRequest`); the neighbour is selected (decision 0017). Shortcuts: Ctrl+Page Up / Down,
+    (`closePage` / `closeRequest`); the neighbour is selected (decision 0016). Shortcuts: Ctrl+Page Up / Down,
     Ctrl+Tab / Shift+Tab, Ctrl+Home / End, Alt+1…9 / 0 (browsers keep some of them).
   - `adw-tab-bar [view]`: tablist, manual activation (arrows move focus, Enter / Space select), Delete / Backspace
     and middle click close; close button shown on selected / hovered tabs, not focusable; "removable" hint seeded
@@ -1035,7 +1035,7 @@ yet** (the container was not run in this pass), so those widgets keep that box o
   - Slide with libadwaita's spring (damping 1, stiffness 1000) as a linear() easing; the page underneath dims, the
     sliding page casts the 56px shadow (pseudo-elements; direction via custom properties, since a pseudo-element
     cannot take `:dir()`); none with reduced motion. Focus moves to the new page's first control and back on pop.
-  - Router: pages with links follow the active route (decision 0017); tested with RouterTestingHarness.
+  - Router: pages with links follow the active route (decision 0016); tested with RouterTestingHarness.
   <!-- Plan (2026-11-15)
   Sources: widgets/_misc.scss navigation-view (L244–247), _drawing.scss transition-shadows (L125–147),
   adw-navigation-view.c (push / pop / replace / pop_to_tag, shortcuts L2120–2130).
@@ -1084,5 +1084,89 @@ Convergence hooks (for the M4a header bar / toolbar view). Internal tokens, expo
   host it as a bottom bar). `ɵAdwIndicatorBin` / `ɵbadgeDescription` are exported for reuse.
 - Escape / Alt+Left handling lives on the views (keydown on the host), so a header bar needs no shortcuts.
 
+### M5 – Phase 1 gap closure
+Plan and details: `docs/spec/phase-1-gap-closure.md` (accepted 2026-11-15). Each new widget gets its inventory
+row (already added under M5) and a plan comment here before it is built. Order: A (with C's two bugs) → B, C, D1, D2
+in parallel → E → F → G → H.
+
+Domain A – Repo hygiene and docs
+- [x] Drop the `COPYING` requirement (NOTICE, README, CLAUDE.md §3)
+- [x] Renumber decisions 0017→0016, 0018→0017, 0019→0018 and every reference to them
+- [x] Remove hard-coded `reference/` paths: tools and container take the source location as an argument / env var;
+  delete `docs/reference-versions.md`; keep the `// adw:` comments
+- [x] Remove the Terra theme review and commit-hash items from CLAUDE.md §14
+- [x] SPDX headers written by the three generators; `vitest.shims.d.ts`, `.storybook/typings.d.ts`
+  (generated SCSS re-run; the icon font binary was kept as committed, since its build embeds timestamps)
+- [x] README: install, peer dependencies, services, entry-point imports, icon font asset, upstream sources
+  (`AC_REFERENCE_DIR`). The settings component is documented when Domain B builds it.
+- [ ] Maintainer: icon-set provenance for NOTICE
+
+Domain B – Theming services and settings component
+- [ ] ThemeService follows `prefers-color-scheme` / `prefers-contrast` live; `color-scheme` on `:root`; prefer-light /
+  prefer-dark
+- [ ] `THEME_STORAGE` / `ACCENT_STORAGE`, restored in `provideAdwaitaClinical()`
+- [ ] System accent through CSS `AccentColor` (feature check, AA policy kept)
+- [ ] `AdwAppearanceSettings` (`settings` entry point)
+- [ ] Storybook toolbar goes through the services
+
+Domain C – Style rules and utilities
+- [ ] Bug: global `.view` utility (calendar background)
+- [ ] Bug: split buttons flat in toolbars and header bars
+- [ ] `.icon-dropshadow`, `.lowres-icon`
+- [ ] `button.card:checked` and states; `menubutton.card`
+- [ ] `AdwTextArea` `inline` variant
+- [ ] List section headers
+- [ ] `adwScrolledWindow` scroll-area hook
+- [ ] Spinner disabled opacity; popover `.adw-toolbar` reset; `.navigation-sidebar` flow-box children; empty
+  sidebar status page `.compact`
+- [ ] Stack switcher / stack sidebar; view switcher title; font button; tab button (with E's tab overview);
+  scale `.fine-tune` (each added or skipped with a decision)
+
+Domain D – API completeness
+- [ ] D1: alert dialog response `enabled` / label while open; `AdwDialogRef.canClose` signal; `followsContentSize`
+- [ ] D1: spin button / spin row custom parse and format
+- [ ] D1: status page image slot; rows `titleSelectable`; `AdwLinkRow`
+- [ ] D2: view stack `hhomogeneous` / `vhomogeneous`
+- [ ] D2: navigation view `replaced`, page `showing` / `hiding`, forward navigation
+- [ ] D2: tab view context menu, close others / before / after, reorder + `pageReordered`
+- [ ] Popover menu `inline-buttons` / `circular-buttons` sections (M3 deferred item)
+- [ ] Toast custom title as a template slot (M3 deferred item; no markup)
+
+Domain E – New widgets
+- [ ] `AdwPreferencesDialog`
+- [ ] `AdwBreakpointBin`; apply / unapply outputs on `adwBreakpoint`
+- [ ] Keyboard shortcut binding and dispatch; Ctrl+? opens the shortcuts dialog
+- [ ] `AdwWrapBox`
+- [ ] `AdwMultiLayoutView` / `AdwLayout` / `AdwLayoutSlot` (or a skip decision)
+- [ ] `AdwEditableLabel`
+- [ ] Animation API (Web Animations; CSS stays the default)
+- [ ] Shared swipe tracker; swipe-back in navigation and split views
+- [ ] `AdwCarousel` + indicator dots / lines
+- [ ] Tab overview + `AdwTabButton`
+- [ ] `AdwFadingLabel`
+- [ ] `AdwBin` (or a skip decision)
+- [ ] Adaptive preview as a Storybook addon / decorator
+
+Domain F – Drag and drop and data views
+- [ ] Decision: `@angular/cdk/drag-drop`; keyboard alternatives (WCAG 2.5.7)
+- [ ] Drag and drop: column view rows, tab bar reorder, colour swatches, list and sidebar rows, column headers
+- [ ] Column view: sticky-header undershoot, resizing and reordering, editable cells (M2 deferred items)
+- [ ] Grid view virtual scrolling (M2 deferred item)
+- [ ] Colour chooser checkerboard and "Customize" context menu (M3 deferred item)
+
+Domain G – GTK reference screenshots
+- [ ] Capture `bottom-sheet`, `navigation-view`, `split-views`, `view-switcher`, `tab-view` (closes the open M4 boxes)
+- [ ] Scene support for scrolling the demo sidebar and page transitions; dialog, alert dialog, toast, shortcuts
+  dialog, calendar, paned, expander (M3 deferred item)
+- [ ] Pairs for preferences, flow box, clamp, card, menu bar, search / action bar, and every M5 widget
+- [ ] `compare.spec.ts` fails on missing screens
+
+Domain H – CI, browsers, i18n
+- [ ] GitHub Actions workflow (`npm install`; lint, unit, stories, build, strict-contrast Storybook, e2e in a container)
+- [ ] Linux visual baselines
+- [ ] Firefox and WebKit Playwright projects (a11y, fonts / icon-font smoke test)
+- [ ] Non-default accent in the e2e modes
+- [ ] `i18n:check` reports completeness; seed remaining strings from Terra; mark the rest for translation
+
 ## Phase 2
-Not started.
+Not started (waits for M5).

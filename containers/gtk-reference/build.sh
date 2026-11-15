@@ -2,9 +2,9 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
 #
 # Builds GTK (with Broadway and the widget factory) and libadwaita (with its
-# demo) from the read-only reference trees into /build (a named volume).
-# Options are taken from reference/gtk-main/meson.options and
-# reference/libadwaita-main/meson_options.txt.
+# demo) from the read-only upstream trees into /build (a named volume).
+# Options are taken from GTK's meson.options and libadwaita's
+# meson_options.txt.
 #
 # Mounts: /src/gtk, /src/libadwaita (ro), /build (rw volume).
 set -euo pipefail
