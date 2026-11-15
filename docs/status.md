@@ -57,7 +57,7 @@ M0 is complete.
     suggested button's high-contrast outline and focus ring).
   - Visual suite blind spot: Playwright's default per-pixel `threshold` (0.2) passed a stale dark baseline
     whose fills had changed. Button baselines were regenerated from scratch; `threshold` is now 0.05
-    (`playwright.config.ts`), and every existing baseline still passes.
+    and `maxDiffPixels` 0 (`playwright.config.ts`); every baseline passes at that tolerance.
   - Harnesses (`button/testing`), unit tests incl. CVA; stories Variants, Content, States, Toggle, Linked
     (closes the `adwLinked` story from M0); baselines committed; compared with the widget factory's togglebuttons.
   - Storybook's Vite now resolves `adwaita-clinical/<entry>` imports (`.storybook/main.ts`).
@@ -98,6 +98,16 @@ M0 is complete.
   - High contrast: checked keeps the accent fill on hover/active (the :root specificity of the
     high-contrast trough rules would otherwise win). Forced colors drawn with system colours.
   - All modes checked by eye; compared with the widget factory's switches.
+- [x] Check / radio (`check` entry point)
+  - `input[type=checkbox|radio][adw-check]`, `appearance: none`; the mark is `::before` masked with
+    libadwaita's check / bullet / dash assets (inlined), filled with currentColor. GtkCheckButton's 3px
+    padding is the input's margin (target spacing). `indeterminate` (check boxes only: `:indeterminate`
+    also matches radios in an unchecked group), `selectionMode`.
+  - Forms through Angular's built-in checkbox / radio accessors; `aria-invalid` from the element's
+    NgControl (decision 0008).
+  - All modes checked by eye; forced colors drawn with system colours. Compared with the widget factory.
+  - Found while doing this: a page-relative pixel allowance hid a wrong baseline (see the Button notes);
+    the visual suite now allows 0 differing pixels.
 - Split button, Dropdown: still in the M1 inventory but both open a popover; done after the M3 popover
   (ask the maintainer to move them in the inventory).
 
