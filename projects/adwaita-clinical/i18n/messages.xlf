@@ -11,6 +11,22 @@
         <source>Avatar of <ph id="0" equiv="name"/></source>
       </segment>
     </unit>
+    <unit id="adw.dropdown.none">
+      <notes>
+        <note category="location">dropdown/dropdown.ts</note>
+      </notes>
+      <segment>
+        <source>(None)</source>
+      </segment>
+    </unit>
+    <unit id="adw.dropdown.search">
+      <notes>
+        <note category="location">dropdown/dropdown.ts</note>
+      </notes>
+      <segment>
+        <source>Search…</source>
+      </segment>
+    </unit>
     <unit id="adw.entry-row.apply">
       <notes>
         <note category="location">list/entry-row.ts</note>
@@ -75,6 +91,14 @@
       </notes>
       <segment>
         <source>Loading</source>
+      </segment>
+    </unit>
+    <unit id="adw.split-button.more-options">
+      <notes>
+        <note category="location">menu/split-button.ts</note>
+      </notes>
+      <segment>
+        <source>More Options</source>
       </segment>
     </unit>
   </file>

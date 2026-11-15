@@ -213,10 +213,9 @@ M0 is complete.
   - The tooltip re-positions when its box changes size (ResizeObserver): it opened before the web font
     loaded and stayed centred on the fallback font's width, 3px off. The first baselines had that error.
   - All modes checked by eye; compared with the libadwaita demo's "Main Menu" tooltip (new hover scene).
-- Split button, Dropdown: still in the M1 inventory but both open a popover; done after the M3 popover
-  (ask the maintainer to move them in the inventory).
+- Split button, Dropdown: open a popover; moved to M3 (decision 0012).
 
-M1 is complete except Split button and Dropdown, which open a popover and wait for M3.
+M1 is complete. Split button and Dropdown moved to M3 (decision 0012).
 
 ### M2 – Lists and containers
 Scope (decision 0010): Combo row waits for the M3 popover, with Dropdown; Flow box / grid view is built
@@ -286,7 +285,7 @@ Scope (decision 0010): Combo row waits for the M3 popover, with Dropdown; Flow b
   - activatableWidget: a control in the row; row clicks activate it, it gets aria-labelledby /
     aria-describedby from title / subtitle (GTK's relations). Otherwise `activatable` uses the
     list row's activator and emits `activated`. -->
-- Combo row: waits for the M3 popover (decision 0010).
+- Combo row: moved to M3 (decision 0012).
 - [x] Button row, Entry / password entry row, Switch row, Spin row, Expander row (`list` entry point)
   - Row base hooks: always-activatable rows (button row), rows whose own control is the keyboard stop (entry,
     spin: a click elsewhere on the row focuses it), and a widget from the row's own view (switch row). The
@@ -440,7 +439,7 @@ Scope (decision 0010): Combo row waits for the M3 popover, with Dropdown; Flow b
   preferences page, expander and flow box have no GTK scene: the demo's pages that use them sit below where
   Broadway scrolls, and the widget factory's expander is on page 2 (no scene for it yet).
 
-M2 is complete except Combo row, which opens a popover and waits for M3 (decision 0010).
+M2 is complete. Combo row moved to M3 (decisions 0010, 0012).
 
 Deferred from M2 (not ported yet; each needs its own plan before it is built):
 - [ ] Column view: the undershoot (scroll shadow) under a sticky header. The table is not its own scroll
@@ -455,6 +454,103 @@ Deferred from M2 (not ported yet; each needs its own plan before it is built):
   when it lands in M4.
 
 ### M3 – Overlays, feedback and choosers
+Scope (decision 0012): CDK menu and dialog may be used; Split button, Dropdown and Combo row moved here.
+First group in this pass: Popover → Popover menu + Menu button → Split button → Dropdown → Combo row.
+- [x] Popover (`popover` entry point)
+  - `adw-popover` + `[adwPopoverTrigger]` (aria-haspopup / -expanded / -controls, `.has-open-popup`), or
+    `show(anchor, focus)`. CDK Overlay: preferred side then the opposite one (GTK flips, never changes axis),
+    pushed into the viewport. The box keeps the tail's 12px on the side facing the anchor, so flipping keeps
+    its size. Arrow: SVG 24 × 12, tip at the anchor's centre, base clamped off the 15px corners
+    (gtk_popover_get_gap_coords); no shadow, as GTK (in light mode it is barely visible, as in GTK).
+  - autohide (default): focus to the first tabbable (`first` / `last` / `none`), outside click, Escape and
+    focus leaving close it; focus returns to the anchor when it was inside. `[(open)]`, `closed`, lazy
+    `ng-template[adwPopoverContent]`. `role` input for the menu / dropdown reuse.
+  - `.osd` excluded from the global `.osd` utility (it would paint the whole box). Popover shadows are Sass
+    values in `_mixins.scss`. Forced colors: CanvasText border and arrow edge.
+  - Checked in Storybook: positions, flip, push, RTL, high contrast, OSD, keyboard (open, focus in, Escape back).
+    Baselines and GTK comparison with the e2e run at the end of the group.
+  <!-- Plan (2026-11-14)
+  Sources: widgets/_popovers.scss, gtkpopover.c (TAIL_HEIGHT 12, TAIL_GAP_WIDTH 24, autohide, has_arrow,
+  default GTK_POS_BOTTOM); APG Dialog (non-modal).
+  - adw-popover holds its content in a template; [adwPopoverTrigger] on a button sets aria-haspopup=dialog,
+    aria-expanded, aria-controls and toggles it. CDK Overlay, flexible connected position, centred below by
+    default; `position` below | above | start | end, flipped / pushed into the viewport (the tooltip's way).
+  - Arrow 24 × 12 pointing at the trigger's centre, kept inside the rounded corners, follows flips
+    (positionChanges); `hasArrow`.
+  - `autohide` (default): outside click and Escape close it, focus moves into it and back to the trigger on
+    close. Without autohide it stays open and focus stays where it is. [(open)], role dialog named by
+    aria-label / aria-labelledby.
+  - contents: 8px padding, $popover_radius, popover colours and shadows, high-contrast border, .osd.
+    Forced colors: real border. No animation (GTK has none).
+  - Shared overlay helpers (positions, arrow placement) exported as ɵ symbols for menu and dropdown. -->
+- [x] Popover menu, Menu button (`menu` entry point)
+  - `adw-popover-menu` (role menu) shown in an AdwPopover (`.menu` look): the popover moves the menu element into
+    its box while open (`ɵsetElement`). Items `button[adw-menu-item]` (`a` for links), `-check` / `-radio`
+    (menuitemcheckbox / menuitemradio, `[(checked)]`), `accel` (dimmed, aria-hidden; `keyshortcuts` for
+    aria-keyshortcuts), `disabled` (aria-disabled, still focusable per APG; a static `disabled` attribute is
+    removed), `(activated)`. Activating closes the menu (GTK) and focus returns to the button. Radios are
+    exclusive within their `adw-menu-section` (role group, separator, bold title) or the menu.
+  - Not on CdkMenu (decision 0012 allows it): CdkMenu only sees items written directly inside the menu element,
+    while GTK's sliding submenus add their own back item and the popover moves the menu element. Keys come from
+    the CDK FocusKeyManager instead: Up / Down (wrap), Home / End, typeahead, Right / Left into and out of
+    submenus (mirrored in RTL), Escape and Tab close.
+  - Submenus slide (GTK_POPOVER_MENU_SLIDING): `[submenu]` names another `adw-popover-menu` with a `label`; it
+    replaces the pane, with a back item (go-previous, centred label) and a separator; GtkStack's slide as a
+    200ms animation of the incoming pane only (motion only). Nested (cascading) submenus wait for the menu bar.
+  - Panes with check or radio items indent the other labels (GTK's indicator size group). Labels follow their
+    text's direction and stay at the item's start. New density property `--ac-menu-item-min-height` (32 / 28px).
+    Check marks shared with AdwCheck (`styles/_check-marks.scss`).
+  - `button[adw-menu-button]` extends the button base (ɵAdwButtonBase): `menu` or `popover`, `iconName`,
+    `label`, `direction` (arrow icon and side, update_arrow's rules), `alwaysShowArrow`, `primary` (F10,
+    aria-keyshortcuts). Looks pressed while open (`[data-ac-open]` joins `[aria-pressed]` in the button styles).
+    A click, Enter, Space or Down focus the first item (GTK selects it on open), Up the last (APG).
+  - Not ported: `inline-buttons` / `circular-buttons` sections (GMenu display hints), mnemonics.
+  - Checked in Storybook: light, dark, high contrast, RTL, keyboard (open, move, submenu in / out, choose,
+    Escape back to the button), focus rings.
+- [x] Split button (`menu` entry point; the inventory said `button`, but it needs the menu button and the menu entry
+  point already imports `button`, so it lives in `menu`)
+  - `adw-split-button`, role group: main `button[adw-button]` (`label` / `iconName` / projected content, `clicked`;
+    named by the label or the host's `aria-label`) + separator + `button[adw-menu-button]` (`menu` / `popover`,
+    `direction`), named and tooltipped by `dropdownTooltip` (default "More Options", `adw.split-button.more-options`,
+    seeded from Terra.dropdownButton.moreOptions). `flat`, `variant` (suggested: the box is accent-filled and the
+    halves are transparent opaque buttons; destructive: destructive halves), `opaque`, `disabled`, `canShrink`.
+  - GTK's state propagation (update_state): :active is native on the host; checked = `:has([data-ac-open])`.
+    Linked radii and the opaque divider line use logical sides (RTL line on the other edge). Labels follow their
+    text's direction, so an English label ellipsizes at its end in RTL.
+  - Checked in Storybook: all variants and disabled, light, dark, RTL, can-shrink.
+- [x] Dropdown (`dropdown` entry point)
+  - `adw-dropdown` + `adw-option` children (`value`, `label`, `disabled`): a `button.combo` with role combobox
+    (APG Select-only Combobox) that keeps focus and points at the active option with `aria-activedescendant`
+    (CDK ActiveDescendantKeyManager): Down / Up / Home / End open on the selected / first / last option; open,
+    arrows (no wrap), Home / End, Page Up / Down (10), typeahead, Enter / Space / Tab / Alt+Up choose, Escape
+    closes. `[(value)]` + CVA, `compareWith`, `aria-invalid` (touched / dirty), `buttonId` for `<label for>`.
+  - Popup as GtkDropDown's: popover.menu without arrow, lined up with the button's start (new `PopoverAlign`
+    start) 6px below, at least as wide as the button; rows 9px × 12px with the check mark
+    (object-select-symbolic) on the selected one; scrolls past 400px with undershoots. `enableSearch`: an
+    AdwSearchEntry (`role=combobox`, takes focus) filters by `searchMatchMode` (prefix by default, as GTK;
+    substring, exact); cleared when the popup closes (popover_closed). Escape in the search closes the popup.
+  - The selection, popup, keys and forms logic is `ɵAdwDropdownBase`, shared with the combo row.
+  - New strings `adw.dropdown.none` ("(None)", GTK's empty label) and `adw.dropdown.search` ("Search…"); not in Terra.
+  - Invalid: red text and a 1px red ring (GTK has no invalid dropdown; entries use red).
+  - Checked in Storybook: open, search, states, dark, keyboard (open, typeahead, choose, focus stays on the button).
+- [x] Combo row (`list` entry point)
+  - `adw-combo-row` + `adw-option` children: an action row whose stretched activator is the combobox (named by the
+    title, described by the subtitle, the selected option's text as its content for the value). The list is a
+    popover with GTK's arrow pointing at the row's pan-down arrow (centred), at least 120px wide, search with
+    `enableSearch`. Selected option at the end of the row (20ch, ellipsized) or as the subtitle (`useSubtitle`).
+    `[(value)]` + CVA, `aria-invalid`, `.has-open-popup` while open. With fewer than two options the arrow is
+    hidden and the list does not open (model_changed).
+  - Keys: closed, Up / Down / Home / End move between rows (GTK; APG would open), Enter / Space / Alt+Down open;
+    open, as the dropdown. The dropdown logic is now a controller object (`ɵDropdownController`) that the
+    dropdown and the combo row both hold.
+  - Checked in Storybook: rows (value at the end, subtitle, icon, single option, disabled), open with search, dark.
+- First group, all modes: visual baselines committed (13 new stories × 8 modes), axe clean, text spacing passes
+  (labels that ellipsize clip only sideways, `overflow-x: clip`, and carry the full text in `title`; the
+  text-spacing check now skips `.visually-hidden` text). GTK reference: new scenes `widget-factory-dropdown`,
+  `widget-factory-gear-menu`, `adwaita-demo-buttons-menu` (a split button's menu) and `adwaita-demo-main-menu`
+  (capture.mjs scenes may press a key first, e.g. Escape to close the previous popup), paired in pairs.ts;
+  compared by eye. GTK selects a menu's first item on open by click: menu buttons now focus it too.
+
 ### M4 – Layout and navigation
 - Clamp: once AdwClamp exists, use it in AdwPreferencesPage and AdwStatusPage (deferred from M2, above).
 

@@ -1,0 +1,217 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+import { ChangeDetectionStrategy, Component, afterNextRender, input, signal, viewChild } from '@angular/core';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
+import { moduleMetadata } from '@storybook/angular-vite';
+import { AdwButton } from 'adwaita-clinical/button';
+import { AdwIcon } from 'adwaita-clinical/icon';
+import { AdwPopover } from 'adwaita-clinical/popover';
+import { AdwMenuButton } from './menu-button';
+import { AdwMenuItem, AdwMenuSection, AdwPopoverMenu } from './popover-menu';
+import { AdwSplitButton } from './split-button';
+
+const IMPORTS = [AdwSplitButton, AdwMenuButton, AdwPopoverMenu, AdwMenuItem, AdwMenuSection, AdwPopover, AdwButton, AdwIcon];
+
+/** The widget factory's gear menu (widget-factory.ui gear_menu_model). */
+@Component({
+  selector: 'adw-gear-menu-demo',
+  imports: IMPORTS,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <button #button adw-menu-button iconName="open-menu-symbolic" aria-label="Main menu" [menu]="gear" primary></button>
+    <adw-popover-menu #gear aria-label="Main menu">
+      <adw-menu-section>
+        <button adw-menu-item>Get Busy</button>
+        <button adw-menu-item-check [(checked)]="fullscreen" accel="F11">Fullscreen</button>
+        <button adw-menu-item [submenu]="style">Style</button>
+        <button adw-menu-item-check [(checked)]="transition">Transition Pages</button>
+      </adw-menu-section>
+      <adw-menu-section>
+        <button adw-menu-item accel="Ctrl+Shift+I" disabled>Inspector</button>
+        <button adw-menu-item accel="Ctrl+?">Keyboard Shortcuts</button>
+        <button adw-menu-item>About Widget Factory</button>
+      </adw-menu-section>
+    </adw-popover-menu>
+    <adw-popover-menu #style label="Style">
+      <adw-menu-section>
+        <button adw-menu-item-radio [checked]="true">Default</button>
+        <button adw-menu-item-radio>Dark</button>
+        <button adw-menu-item-radio>Highcontrast</button>
+        <button adw-menu-item-radio>Highcontrast inverse</button>
+      </adw-menu-section>
+    </adw-popover-menu>
+  `,
+})
+class GearMenuDemo {
+  /** Open on render: `menu`, `submenu`, or nothing. */
+  readonly show = input<'menu' | 'submenu' | null>(null);
+  protected readonly fullscreen = signal(false);
+  protected readonly transition = signal(true);
+  private readonly button = viewChild.required(AdwMenuButton);
+  constructor() {
+    afterNextRender(() => {
+      if (!this.show()) return;
+      this.button().open('none');
+      if (this.show() === 'submenu') {
+        setTimeout(() => {
+          const item = [...document.querySelectorAll<HTMLElement>('.cdk-overlay-container .adw-menu-item')].find(
+            (i) => i.querySelector('.label')?.textContent?.trim() === 'Style',
+          );
+          item?.click();
+        });
+      }
+    });
+  }
+}
+
+/** The widget factory's dinner menu: radio and check sections, a submenu. */
+@Component({
+  selector: 'adw-dinner-menu-demo',
+  imports: IMPORTS,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <button adw-menu-button label="Dinner" [menu]="dinner"></button>
+    <adw-popover-menu #dinner aria-label="Dinner">
+      <adw-menu-section>
+        <button adw-menu-item-radio [checked]="true">Steak</button>
+        <button adw-menu-item-radio>Pizza</button>
+      </adw-menu-section>
+      <adw-menu-section>
+        <button adw-menu-item-check [checked]="true">Wine</button>
+        <button adw-menu-item-check>Beer</button>
+        <button adw-menu-item-check>Water</button>
+      </adw-menu-section>
+      <adw-menu-section>
+        <button adw-menu-item [submenu]="dessert">Dessert</button>
+      </adw-menu-section>
+    </adw-popover-menu>
+    <adw-popover-menu #dessert label="Dessert">
+      <button adw-menu-item-radio [checked]="true">Brownies</button>
+      <button adw-menu-item-radio>Banana Sundae</button>
+      <button adw-menu-item-radio>Lemon Bars</button>
+    </adw-popover-menu>
+  `,
+})
+class DinnerMenuDemo {
+  readonly open = input(false);
+  private readonly button = viewChild.required(AdwMenuButton);
+  constructor() {
+    afterNextRender(() => this.open() && this.button().open('none'));
+  }
+}
+
+const meta: Meta<AdwMenuButton> = {
+  title: 'Overlays/Menu',
+  tags: ['autodocs'],
+  decorators: [moduleMetadata({ imports: [...IMPORTS, GearMenuDemo, DinnerMenuDemo] })],
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Import from `adwaita-clinical/menu`. `button[adw-menu-button]` (GtkMenuButton; APG Menu Button) opens an ' +
+          '`adw-popover-menu` (`[menu]`) or an `adw-popover` (`[popover]`). Inputs: `iconName`, `label`, `direction` ' +
+          '(down, up, start, end, none), `alwaysShowArrow`, `primary` (F10), and the button inputs (`flat`, `circular`, ' +
+          '`variant` …). Items: `button[adw-menu-item]` (`a` for links), `button[adw-menu-item-check]`, ' +
+          '`button[adw-menu-item-radio]` with `[(checked)]`, `accel`, `disabled` (still focusable), `(activated)`, ' +
+          "`[submenu]` (another `adw-popover-menu` with a `label`, which slides in with a back item: GTK's sliding " +
+          'submenus). `adw-menu-section` separates and titles groups; radios are exclusive within a section. Keys: ' +
+          'arrows, Home / End, typeahead; Right / Left in and out of submenus; Escape and Tab close. ' +
+          'Harnesses: `adwaita-clinical/menu/testing`.',
+      },
+    },
+  },
+};
+export default meta;
+
+type Story = StoryObj<AdwMenuButton>;
+
+export const GearMenu: Story = {
+  render: () => ({
+    template: `<div class="background" style="padding: 12px 12px 320px 220px"><adw-gear-menu-demo show="menu" /></div>`,
+  }),
+};
+
+export const Submenu: Story = {
+  render: () => ({
+    template: `<div class="background" style="padding: 12px 12px 280px 220px"><adw-gear-menu-demo show="submenu" /></div>`,
+  }),
+};
+
+export const ChecksAndRadios: Story = {
+  render: () => ({
+    template: `<div class="background" style="padding: 12px 12px 320px 120px"><adw-dinner-menu-demo [open]="true" /></div>`,
+  }),
+};
+
+export const Buttons: Story = {
+  render: () => ({
+    template: `
+      <div class="background" style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 24px">
+        <button adw-menu-button iconName="open-menu-symbolic" aria-label="Main menu" [menu]="m"></button>
+        <button adw-menu-button iconName="open-menu-symbolic" aria-label="Main menu, flat" flat [menu]="m"></button>
+        <button adw-menu-button label="Sort" [menu]="m"></button>
+        <button adw-menu-button label="Flat" flat [menu]="m"></button>
+        <button adw-menu-button iconName="view-more-symbolic" aria-label="More" alwaysShowArrow [menu]="m"></button>
+        <button adw-menu-button aria-label="Options" [menu]="m"></button>
+        <button adw-menu-button aria-label="Options, no arrow" direction="none" [menu]="m"></button>
+        <button adw-menu-button label="Up" direction="up" [menu]="m"></button>
+        <button adw-menu-button iconName="open-menu-symbolic" aria-label="Circular" circular [menu]="m"></button>
+        <button adw-menu-button label="Suggested" variant="suggested" [menu]="m"></button>
+        <button adw-menu-button label="Disabled" disabled [menu]="m"></button>
+        <adw-popover-menu #m aria-label="Options"><button adw-menu-item>Name</button></adw-popover-menu>
+      </div>`,
+  }),
+};
+
+export const SplitButtons: Story = {
+  render: () => ({
+    template: `
+      <div class="background" style="display: grid; gap: 12px; padding: 24px; justify-items: start">
+        <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
+          <adw-split-button label="Sign" [menu]="m" />
+          <adw-split-button iconName="printer-symbolic" aria-label="Print" [menu]="m" />
+          <adw-split-button label="Sign" flat [menu]="m" />
+          <adw-split-button iconName="printer-symbolic" aria-label="Print" flat [menu]="m" />
+          <adw-split-button label="Sign" variant="suggested" [menu]="m" />
+          <adw-split-button label="Discontinue" variant="destructive" [menu]="m" />
+          <adw-split-button label="Sign" opaque [menu]="m" />
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
+          <adw-split-button label="Disabled" disabled [menu]="m" />
+          <adw-split-button label="Disabled" flat disabled [menu]="m" />
+          <adw-split-button label="Disabled" variant="suggested" disabled [menu]="m" />
+          <div style="inline-size: 120px"><adw-split-button label="Sign and send to the referring physician" canShrink [menu]="m" style="max-inline-size: 100%" /></div>
+        </div>
+        <adw-popover-menu #m aria-label="Sign options"><button adw-menu-item>Sign and close</button></adw-popover-menu>
+      </div>`,
+  }),
+};
+
+export const Interactive: Story = {
+  tags: ['no-visual'],
+  render: () => ({
+    template: `
+      <div class="background" style="display: flex; gap: 12px; padding: 24px; justify-content: center">
+        <adw-gear-menu-demo />
+        <adw-dinner-menu-demo />
+        <button adw-menu-button label="Orders" [menu]="orders"></button>
+        <adw-popover-menu #orders aria-label="Orders">
+          <adw-menu-section label="New order">
+            <button adw-menu-item accel="Ctrl+M">Medication</button>
+            <button adw-menu-item>Laboratory</button>
+            <button adw-menu-item>Imaging</button>
+          </adw-menu-section>
+          <adw-menu-section>
+            <a adw-menu-item href="#orders">Open order history</a>
+          </adw-menu-section>
+        </adw-popover-menu>
+        <adw-split-button label="Sign" [menu]="orders" />
+        <button adw-menu-button iconName="info-outline-symbolic" aria-label="Patient details" [popover]="details"></button>
+        <adw-popover #details aria-label="Patient details">
+          <div style="display: grid; gap: 6px; padding: 6px">
+            <span class="heading">Allergies</span>
+            <span class="body">Penicillin, latex</span>
+          </div>
+        </adw-popover>
+      </div>`,
+  }),
+};

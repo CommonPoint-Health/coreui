@@ -1,0 +1,30 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Derived from libadwaita src/stylesheet/widgets/_buttons.scss (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
+//
+// AdwMenuButton (`.adw-menu-button`) on top of the button styles: GTK's
+// `menubutton > button` is one element here, so the menubutton classes
+// (.flat, .circular …) are the button's own. Checked while open: see button.scss.
+
+@use '../styles/mixins' as *;
+
+@layer adw.components {
+  .adw-menu-button {
+    // adw: .arrow-button > box, .image-text-button > box (L77–101): 4px between children.
+    gap: 4px;
+
+    // adw: .arrow-button (L93–101). 9px at regular density.
+    &.arrow-button {
+      padding-inline: calc(var(--ac-control-padding-inline) - 1px);
+    }
+
+    // adw: .text-button.image-button / .image-text-button > box > label (L84–88)
+    &.image-text-button > .label {
+      padding-inline: 2px;
+    }
+
+    // adw: menubutton arrow (L452–455)
+    > .arrow {
+      flex: none;
+    }
+  }
+}

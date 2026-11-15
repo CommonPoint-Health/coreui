@@ -32,11 +32,19 @@ const APPS = ['widget-factory', 'adwaita-demo'];
 // Scenes run in order in the same app, so a scroll stays for later scenes. Coordinates are for the pinned
 // reference build at 1400 × 1000; re-check them when reference/ changes.
 const SCENES = {
+  'widget-factory': [
+    // Page 1: the "Andrea" GtkDropDown's popup.
+    { scene: 'dropdown', click: [528, 274] },
+    // The gear menu (top right); Escape first closes the dropdown's popup.
+    { scene: 'gear-menu', key: 'Escape', click: [1253, 48] },
+  ],
   'adwaita-demo': [
     // Hover the main menu button until its tooltip ("Main Menu") shows.
     { scene: 'tooltip', hover: [252, 48] },
     { scene: 'buttons', click: [99, 578] },
-    { scene: 'toggles', click: [124, 534] },
+    // The first split button's dropdown menu.
+    { scene: 'buttons-menu', click: [562, 517] },
+    { scene: 'toggles', key: 'Escape', click: [124, 534] },
     { scene: 'banner', click: [97, 664] },
     { scene: 'lists', click: [112, 490] },
     // The same page scrolled down in steps of eight wheel events (~77px each):
@@ -47,6 +55,8 @@ const SCENES = {
     // The sidebar scrolled to the bottom (wheel at the sidebar), then the later pages.
     { scene: 'spinner', wheel: [150, 600, 1000], click: [99, 676] },
     { scene: 'avatar', click: [95, 720] },
+    // The main menu (primary menu button in the sidebar header).
+    { scene: 'main-menu', click: [252, 48] },
   ],
 };
 const MODES = ['light', 'dark', 'hc', 'hc-dark', 'accent-teal'];
@@ -96,7 +106,12 @@ async function capture(only) {
           await page.waitForTimeout(4000); // first frame, fonts, icons
           await page.screenshot({ path: join(OUT, `${app}-${mode}.png`) });
           console.log(`✓ ${app}-${mode}.png`);
-          for (const { scene, click, wheel, hover } of SCENES[app] ?? []) {
+          for (const { scene, click, wheel, hover, key } of SCENES[app] ?? []) {
+            if (key) {
+              // E.g. Escape to close the previous scene's popover.
+              await page.keyboard.press(key);
+              await page.waitForTimeout(500);
+            }
             if (wheel) {
               // [x, y, dy, times]: Broadway scrolls one fixed step per wheel event, whatever dy is.
               await page.mouse.move(wheel[0], wheel[1]);

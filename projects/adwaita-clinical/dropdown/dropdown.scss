@@ -1,0 +1,158 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Derived from libadwaita src/stylesheet/widgets/_dropdowns.scss and _menus.scss (popover.menu listview)
+// (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
+//
+// GTK's nodes: dropdown > button.combo > box > (stack > row, arrow); the popup is
+// popover.menu > contents > box > (.dropdown-searchbar, scrolledwindow > listview > row).
+// Here: .adw-dropdown > button.combo (button styles from button.scss),
+// .adw-dropdown-popup > (.dropdown-searchbar, .options > .adw-option).
+
+@use '../styles/mixins' as *;
+@use '../styles/tokens/colors.generated' as c;
+@use '../styles/tokens/shape.generated' as s;
+
+// gtkcombo / AdwComboRow popups scroll past 400px (adw-combo-row.ui max-content-height).
+$popup-max-height: 400px;
+
+@layer adw.components {
+  .adw-dropdown {
+    display: inline-flex;
+    vertical-align: middle;
+    max-inline-size: 100%;
+
+    // adw: dropdown > button > box (L2–8): 6px between the item and the arrow.
+    > .combo {
+      gap: 6px;
+      min-inline-size: 0;
+      max-inline-size: 100%;
+      // GtkDropDown's button has no text-button class: plain button padding.
+      padding-inline: var(--ac-control-padding-inline);
+      font-weight: normal;
+
+      > .label {
+        flex: 1 1 auto;
+        min-inline-size: 0;
+        // clip, not hidden: only the inline axis is cut, so taller lines
+        // (OpenDyslexic, WCAG 1.4.12 spacing) are not clipped vertically.
+        overflow-x: clip;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        // Labels follow their text's direction (as Pango), at the button's start.
+        unicode-bidi: plaintext;
+        text-align: start;
+      }
+
+      // adw: dropdown arrow (L14–18)
+      > .arrow {
+        flex: none;
+      }
+
+      &[aria-invalid='true'] {
+        color: var(--error-color);
+        box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--error-color) 50%, transparent);
+      }
+    }
+  }
+
+  // Not in a popover: the popup waits, hidden, where it is declared.
+  .adw-dropdown-popup {
+    display: none;
+  }
+
+  .adw-popover > .contents > .adw-dropdown-popup {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    max-block-size: $popup-max-height;
+  }
+
+  // adw: dropdown popover.menu .dropdown-searchbar (L33–40), row.combo .combo-searchbar (_lists.scss L339–345)
+  .adw-dropdown-popup > .dropdown-searchbar {
+    flex: none;
+    padding: 6px;
+  }
+
+  // adw: popover.menu contents > listview (_menus.scss L233–245): 6px above and below.
+  .adw-dropdown-popup > .options {
+    flex: 1 1 auto;
+    min-block-size: 0;
+    padding-block: s.$menu_margin;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    outline: none;
+
+    @include undershoot(top bottom, var(--popover-bg-color));
+  }
+
+  // The search bar's undershoot (adw: L37–39) is the list's top undershoot above.
+
+  // adw: popover.menu listview > row (_menus.scss L185–245), dropdown listview > row (min-width 0)
+  .adw-option {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    box-sizing: border-box;
+    margin-inline: s.$menu_margin;
+    padding-block: 9px;
+    padding-inline: s.$menu_padding;
+    border-radius: s.$menu_radius;
+    cursor: default;
+
+    &[hidden] {
+      display: none;
+    }
+
+    > .label {
+      flex: 0 1 auto;
+      min-inline-size: 0;
+      margin-inline-end: auto;
+      unicode-bidi: plaintext;
+    }
+
+    // gtkdropdown.c: the selected item's check mark (object-select-symbolic); the
+    // others keep its space so labels line up.
+    > .check {
+      flex: none;
+      visibility: hidden;
+
+      &.shown {
+        visibility: visible;
+      }
+    }
+
+    // adw: row:hover / :active, :selected has no fill (L195–209). The active
+    // descendant is the keyboard's row.
+    &.active:not([aria-disabled='true']) {
+      background-color: c.$selected_color;
+    }
+
+    &:not([aria-disabled='true']):active {
+      background-color: c.$selected_active_color;
+    }
+
+    @include high-contrast {
+      &.active:not([aria-disabled='true']) {
+        box-shadow: inset 0 0 0 1px c.$border_color;
+      }
+    }
+
+    &[aria-disabled='true'] {
+      filter: opacity(var(--disabled-opacity));
+    }
+
+    @include forced-colors {
+      forced-color-adjust: none;
+      color: CanvasText;
+      background-color: Canvas;
+
+      &.active:not([aria-disabled='true']) {
+        color: HighlightText;
+        background-color: Highlight;
+      }
+
+      &[aria-disabled='true'] {
+        color: GrayText;
+      }
+    }
+  }
+}

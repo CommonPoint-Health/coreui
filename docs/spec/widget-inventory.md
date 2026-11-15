@@ -47,7 +47,6 @@ Columns:
 | Button | `AdwButton` `button[adw-button], a[adw-button]` inputs: `variant` (`default`/`suggested`/`destructive`), `flat`, `pill`, `circular`, `raised`, `osd`, `opaque` | `button` | `_buttons.scss` (`button`, `%button`) | `gtkbutton.c`, `adw-button-content.c`; APG Button |
 | Button content | `AdwButtonContent` `adw-button-content` (icon + label) | `button` | `_buttons.scss` (`buttoncontent`) | `adw-button-content.c` |
 | Toggle button | `AdwToggleButton` `button[adw-toggle-button]` | `button` | `_buttons.scss` (`:checked`) | `gtktogglebutton.c`; APG Button (toggle) |
-| Split button | `AdwSplitButton` `adw-split-button` | `button` | `_buttons.scss` (`splitbutton`) | `adw-split-button.c` |
 | Link | `AdwLink` `a[adw-link], button[adw-link]` | `link` | `_links.scss` | `gtklinkbutton.c` |
 | Toggle group | `AdwToggleGroup`, `AdwToggle` | `toggle-group` | `_toggle-group.scss` | `adw-toggle-group.c`; APG Radio Group / Toolbar |
 | Check / radio | `AdwCheck` `input[type=checkbox][adw-check]`, `input[type=radio][adw-check]`; `selection-mode` variant | `check` | `_checks.scss`; `assets/check.svg`, `bullet.svg`, `dash.svg` (inline as data URIs or masks) | `gtkcheckbutton.c`; APG Checkbox, Radio Group |
@@ -57,13 +56,14 @@ Columns:
 | Search entry | `AdwSearchEntry` (clear button, debounce `search-changed`) | `entry` | `_entries.scss` | `gtksearchentry.c` |
 | Text area | `AdwTextArea` `textarea[adw-text-area]` (styled from entry + `textview`) | `entry` | `_entries.scss`, `_views.scss` (`textview` only) | – |
 | Spin button | `AdwSpinButton` | `spin-button` | `_spin-button.scss` | `gtkspinbutton.c`; APG Spinbutton |
-| Dropdown | `AdwDropdown` (CDK listbox in a popover) | `dropdown` | `_dropdowns.scss` | `gtkdropdown.c`; APG Select-only Combobox |
 | Scale | `AdwScale` `input[type=range][adw-scale]` + marks | `scale` | `_scale.scss` | `gtkscale.c`, `gtkrange.c`; APG Slider |
 | Level bar | `AdwLevelBar` `adw-level-bar` (`role=meter`) | `level-bar` | `_level-bar.scss` | `gtklevelbar.c`; APG Meter |
 | Progress bar | `AdwProgressBar` | `progress-bar` | `_progress-bar.scss` | `gtkprogressbar.c` |
 | Spinner | `AdwSpinner` (respects `prefers-reduced-motion`) | `spinner` | `_spinner.scss` | `adw-spinner.c`, `adw-spinner-paintable.c` |
 | Avatar | `AdwAvatar` (initials, colour from name hash, image) | `avatar` | `_avatar.scss` | `adw-avatar.c` |
 | Tooltip | `adwTooltip` directive (CDK overlay) | `tooltip` | `_tooltip.scss` | `gtktooltip.c`; APG Tooltip |
+
+Split button and Dropdown open a popover; they moved to M3 (decision 0012).
 
 ## M2 – Lists and containers
 
@@ -75,7 +75,6 @@ Columns:
 | Button row | `AdwButtonRow` | `list` | `_lists.scss` (`row.button`) | `adw-button-row.c` |
 | Entry row / password entry row | `AdwEntryRow`, `AdwPasswordEntryRow` (ControlValueAccessor) | `list` | `_lists.scss` (`row.entry`) | `adw-entry-row.c`, `adw-password-entry-row.c` |
 | Switch row | `AdwSwitchRow` (CVA) | `list` | `_lists.scss` | `adw-switch-row.c` |
-| Combo row | `AdwComboRow` (CVA) | `list` | `_lists.scss` (`row.combo`) | `adw-combo-row.c` |
 | Spin row | `AdwSpinRow` (CVA) | `list` | `_lists.scss` (`row.spin`) | `adw-spin-row.c` |
 | Expander row | `AdwExpanderRow` | `list` | `_lists.scss` (`row.expander`) | `adw-expander-row.c`; APG Disclosure |
 | Preferences page / group | `AdwPreferencesPage`, `AdwPreferencesGroup` (title, description, header suffix) | `preferences` | `_preferences.scss` | `adw-preferences-page.c`, `adw-preferences-group.c` |
@@ -85,6 +84,8 @@ Columns:
 | Banner | `AdwBanner` | `banner` | `_toolbars.scss` (`banner`) | `adw-banner.c` |
 | Flow box / grid view | `AdwFlowBox` (responsive wrap), only if Phase 2 needs it | `layout` | `_views.scss` (`flowbox`, `gridview`) | `gtkflowbox.c` |
 
+Combo row opens a popover; it moved to M3 (decision 0012).
+
 ## M3 – Overlays, feedback and choosers
 
 | Widget | Angular | Entry point | Style source | Behaviour source |
@@ -92,6 +93,9 @@ Columns:
 | Popover | `AdwPopover` + `adwPopoverTrigger` (CDK overlay, arrow) | `popover` | `_popovers.scss` | `gtkpopover.c`; APG Dialog (non-modal) |
 | Popover menu | `AdwPopoverMenu`, `AdwMenuItem`, sections, submenus, check/radio items | `menu` | `_menus.scss` (`popover.menu`) | `gtkpopovermenu.c`, `gtkmodelbutton.c`; APG Menu |
 | Menu button | `AdwMenuButton` `button[adw-menu-button]` | `menu` | `_buttons.scss` (`menubutton`) | `gtkmenubutton.c`; APG Menu Button |
+| Split button | `AdwSplitButton` `adw-split-button` | `menu` (needs the menu button; `button` cannot import `menu`) | `_buttons.scss` (`splitbutton`) | `adw-split-button.c` |
+| Dropdown | `AdwDropdown` (CDK listbox in a popover) | `dropdown` | `_dropdowns.scss` | `gtkdropdown.c`; APG Select-only Combobox |
+| Combo row | `AdwComboRow` (CVA) | `list` | `_lists.scss` (`row.combo`) | `adw-combo-row.c` |
 | Menu bar | `AdwMenuBar` (low priority) | `menu` | `_menus.scss` (`menubar`) | `gtkpopovermenubar.c`; APG Menubar |
 | Dialog | `AdwDialogService.open()` + `AdwDialog` (floating; becomes bottom sheet below the breakpoint, as libadwaita does) | `dialog` | `_dialogs.scss` (`dialog-host > dialog…`, `floating-sheet`, `dialog.bottom-sheet`) | `adw-dialog.c`, `adw-floating-sheet.c`; APG Dialog (Modal) |
 | Alert dialog | `AdwAlertDialog` (heading, body, responses with appearance) | `dialog` | `_message-dialog.scss` (`dialog.alert` only) | `adw-alert-dialog.c`; APG Alert Dialog |

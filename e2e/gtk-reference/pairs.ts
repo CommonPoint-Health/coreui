@@ -50,4 +50,19 @@ export const PAIRS: Record<string, string[]> = {
   // Widget factory page 1: the column view at the top right (Cool / Icon / Name / Nick).
   'lists-column-view--read-only': ['widget-factory-{mode}.png'],
   'lists-column-view--selection': ['widget-factory-{mode}.png'],
+  // Widget factory: the "Andrea" dropdown's popup (page 1), and the gear menu (top right).
+  'controls-dropdown--open': ['widget-factory-dropdown-{mode}.png'],
+  'controls-dropdown--states': ['widget-factory-{mode}.png'],
+  'overlays-menu--gear-menu': ['widget-factory-gear-menu-{mode}.png'],
+  'overlays-menu--submenu': ['widget-factory-gear-menu-{mode}.png'],
+  'overlays-menu--checks-and-radios': ['widget-factory-gear-menu-{mode}.png', 'adwaita-demo-main-menu-{mode}.png'],
+  // libadwaita demo › Buttons: split buttons (icon, label, icon + label; normal and flat), one menu open.
+  'overlays-menu--split-buttons': ['adwaita-demo-buttons-{mode}.png', 'adwaita-demo-buttons-menu-{mode}.png'],
+  // libadwaita demo: the main menu, opened from the sidebar header.
+  'overlays-menu--buttons': ['adwaita-demo-main-menu-{mode}.png'],
+  // libadwaita demo › Boxed Lists scrolled down: the combo rows.
+  'lists-boxed-list--combo-rows': ['adwaita-demo-lists-rows-2-{mode}.png'],
+  'lists-boxed-list--combo-row-open': ['adwaita-demo-lists-rows-2-{mode}.png'],
+  // The popover: the arrow and box of the menus above (GTK has no plain popover in either demo's first pages).
+  'overlays-popover--positions': ['widget-factory-gear-menu-{mode}.png'],
 };

@@ -1,0 +1,150 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+import { Component, signal } from '@angular/core';
+import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { TestKey } from '@angular/cdk/testing';
+import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
+import { TestBed } from '@angular/core/testing';
+import { AdwDropdown } from './dropdown';
+import { AdwOption } from './option';
+import { AdwDropdownHarness } from './testing/dropdown-harness';
+
+@Component({
+  imports: [AdwDropdown, AdwOption, ReactiveFormsModule],
+  template: `
+    <label for="route">Route</label>
+    <adw-dropdown id="a" buttonId="route" [(value)]="route">
+      <adw-option value="po">Oral</adw-option>
+      <adw-option value="iv">Intravenous</adw-option>
+      <adw-option value="im" disabled>Intramuscular</adw-option>
+      <adw-option value="sc">Subcutaneous</adw-option>
+      <adw-option value="top">Topical</adw-option>
+    </adw-dropdown>
+
+    <adw-dropdown id="b" aria-label="Unit" [formControl]="unit">
+      <adw-option value="mg">mg</adw-option>
+      <adw-option value="ml">mL</adw-option>
+    </adw-dropdown>
+
+    <adw-dropdown id="c" aria-label="Ward" enableSearch searchMatchMode="substring" [(value)]="ward">
+      <adw-option value="1">Cardiology</adw-option>
+      <adw-option value="2">Neurology</adw-option>
+      <adw-option value="3">Oncology</adw-option>
+    </adw-dropdown>
+  `,
+})
+class Host {
+  readonly route = signal<string | null>('iv');
+  readonly ward = signal<string | null>(null);
+  readonly unit = new FormControl<string | null>(null, Validators.required);
+}
+
+describe('AdwDropdown', () => {
+  function setup() {
+    const fixture = TestBed.createComponent(Host);
+    fixture.detectChanges();
+    const loader = TestbedHarnessEnvironment.loader(fixture);
+    const dropdown = (id: string) => loader.getHarness(AdwDropdownHarness.with({ selector: `#${id}` }));
+    return { fixture, host: fixture.componentInstance, dropdown };
+  }
+
+  afterEach(() => document.querySelector('.cdk-overlay-container')?.replaceChildren());
+
+  it('is a select-only combobox showing the selected option', async () => {
+    const { fixture, dropdown } = setup();
+    const a = await dropdown('a');
+    const button = fixture.nativeElement.querySelector('#route') as HTMLElement;
+    expect(button.getAttribute('role')).toBe('combobox');
+    expect(button.getAttribute('aria-haspopup')).toBe('listbox');
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+    expect(await a.getValueText()).toBe('Intravenous');
+    expect(await (await dropdown('c')).getValueText()).toBe('(None)');
+  });
+
+  it('opens a listbox with the selected option checked and active', async () => {
+    const { fixture, dropdown } = setup();
+    const a = await dropdown('a');
+    await a.open();
+    expect(await a.isOpen()).toBe(true);
+    const options = await a.getOptions();
+    expect(options.length).toBe(5);
+    expect(await options[1].isSelected()).toBe(true);
+    expect(await options[1].isActive()).toBe(true);
+    expect(await a.getActiveDescendant()).toBe(await options[1].getId());
+    expect(await options[2].isDisabled()).toBe(true);
+    const list = document.querySelector('.adw-popover [role=listbox]') as HTMLElement;
+    expect(list.getAttribute('aria-labelledby')).toBe('route');
+    void fixture;
+  });
+
+  it('chooses with a click and closes', async () => {
+    const { host, dropdown } = setup();
+    const a = await dropdown('a');
+    await a.selectOption({ text: 'Topical' });
+    expect(host.route()).toBe('top');
+    expect(await a.isOpen()).toBe(false);
+    expect(await a.getValueText()).toBe('Topical');
+  });
+
+  it('moves with keys, skipping disabled options, and chooses with Enter', async () => {
+    const { host, dropdown } = setup();
+    const a = await dropdown('a');
+    await a.focus();
+    await a.pressKey(TestKey.DOWN_ARROW); // opens on the selected option
+    expect(await a.isOpen()).toBe(true);
+    await a.pressKey(TestKey.DOWN_ARROW); // skips Intramuscular
+    const options = await a.getOptions();
+    expect(await a.getActiveDescendant()).toBe(await options[3].getId());
+    await a.pressKey(TestKey.END);
+    expect(await a.getActiveDescendant()).toBe(await options[4].getId());
+    await a.pressKey(TestKey.HOME);
+    await a.pressKey(TestKey.ENTER);
+    expect(host.route()).toBe('po');
+    expect(await a.isOpen()).toBe(false);
+  });
+
+  it('closes on Escape without choosing', async () => {
+    const { host, dropdown } = setup();
+    const a = await dropdown('a');
+    await a.focus();
+    await a.pressKey(TestKey.DOWN_ARROW);
+    await a.pressKey(TestKey.DOWN_ARROW);
+    await a.pressKey(TestKey.ESCAPE);
+    expect(await a.isOpen()).toBe(false);
+    expect(host.route()).toBe('iv');
+  });
+
+  it('works with Angular forms and shows invalid once touched', async () => {
+    const { fixture, host, dropdown } = setup();
+    const b = await dropdown('b');
+    expect(await b.isInvalid()).toBe(false);
+    host.unit.markAsTouched();
+    fixture.detectChanges();
+    expect(await b.isInvalid()).toBe(true);
+    await b.selectOption({ text: 'mL' });
+    expect(host.unit.value).toBe('ml');
+    expect(await b.isInvalid()).toBe(false);
+    host.unit.setValue('mg');
+    fixture.detectChanges();
+    expect(await b.getValueText()).toBe('mg');
+    host.unit.disable();
+    fixture.detectChanges();
+    expect(await b.isDisabled()).toBe(true);
+  });
+
+  it('filters with the search entry, which takes focus', async () => {
+    const { host, dropdown } = setup();
+    const c = await dropdown('c');
+    await c.open();
+    await c.search('olog');
+    const visible = [];
+    for (const o of await c.getOptions()) if (!(await o.isHidden())) visible.push(await o.getText());
+    expect(visible).toEqual(['Cardiology', 'Neurology', 'Oncology']);
+    await c.search('onc');
+    const options = await c.getOptions();
+    expect(await options[0].isHidden()).toBe(true);
+    expect(await options[2].isHidden()).toBe(false);
+    expect(await c.getActiveDescendant()).toBe(await options[2].getId());
+    await c.pressKey(TestKey.ENTER);
+    expect(host.ward()).toBe('3');
+  });
+});
