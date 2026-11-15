@@ -27,7 +27,8 @@ for (const story of loadStories()) {
         // Clipped: an element that hides overflow but whose content is larger.
         for (const el of root.querySelectorAll<HTMLElement>('*')) {
           const cs = getComputedStyle(el);
-          if (!el.textContent?.trim() || cs.display === 'none') continue;
+          // Hidden content (a collapsed expander row) shows no text to clip.
+          if (!el.textContent?.trim() || cs.display === 'none' || cs.visibility === 'hidden') continue;
           const hides = (v: string) => v === 'hidden' || v === 'clip';
           // Adwaita truncation with an ellipsis is allowed where the full text is exposed (title attribute or aria-label).
           const ellipsis = cs.textOverflow === 'ellipsis' && (el.title || el.getAttribute('aria-label'));

@@ -9,6 +9,11 @@ import { AdwActionRow, AdwRowBody, AdwRowPrefix, AdwRowSuffix } from './action-r
 import { AdwBoxedList, AdwListBox } from './list';
 import { AdwActivatableWidget } from './list-base';
 import { AdwListBoxRow } from './row';
+import { AdwButtonRow } from './button-row';
+import { AdwEntryRow, AdwPasswordEntryRow } from './entry-row';
+import { AdwExpanderRow } from './expander-row';
+import { AdwSpinRow } from './spin-row';
+import { AdwSwitchRow } from './switch-row';
 
 const page = 'padding: 16px; display: grid; gap: 24px; max-inline-size: 36em';
 const label = 'class="heading" style="margin: 0 0 6px"';
@@ -32,6 +37,12 @@ const meta: Meta<AdwBoxedList> = {
         AdwCheck,
         AdwButton,
         AdwIcon,
+        AdwButtonRow,
+        AdwSwitchRow,
+        AdwEntryRow,
+        AdwPasswordEntryRow,
+        AdwSpinRow,
+        AdwExpanderRow,
       ],
     }),
   ],
@@ -46,7 +57,10 @@ const meta: Meta<AdwBoxedList> = {
           'controls; `activatable` rows get an activator (`activated`, or a link with `href`); ' +
           '`adwActivatableWidget` makes a click on the row click that control. Up / Down / Home / End move ' +
           'between activatable rows. `single` / `browse` / `multiple` make an APG listbox with `[(value)]` or ' +
-          'Angular forms; options hold no controls. Harnesses: `adwaita-clinical/list/testing`.',
+          'Angular forms; options hold no controls. Specialised rows: `adw-button-row`, `adw-switch-row` ' +
+          '(`[(active)]`), `adw-entry-row` / `adw-password-entry-row` (`[(text)]`, floating title, apply button), ' +
+          '`adw-spin-row` (`[(value)]`) and `adw-expander-row` (`[(expanded)]`, nested rows); the value rows ' +
+          'work with Angular forms. Harnesses: `adwaita-clinical/list/testing`.',
       },
     },
   },
@@ -168,6 +182,81 @@ export const PlainList: Story = {
             <adw-list-box-row value="ped">Paediatrics</adw-list-box-row>
           </adw-list-box>
         </div>
+      </div>`,
+  }),
+};
+
+export const ButtonRows: Story = {
+  render: () => ({
+    template: `
+      <div class="background" style="${page}">
+        <adw-boxed-list>
+          <adw-button-row title="Add Allergy" startIconName="list-add-symbolic" />
+        </adw-boxed-list>
+        <adw-boxed-list>
+          <adw-button-row title="Sign Order" variant="suggested" />
+        </adw-boxed-list>
+        <adw-boxed-list>
+          <adw-button-row title="Discontinue Medication" variant="destructive" endIconName="go-next-symbolic" />
+        </adw-boxed-list>
+        <adw-boxed-list>
+          <adw-action-row title="Order set" subtitle="Sepsis bundle" />
+          <adw-button-row title="Add Order" startIconName="list-add-symbolic" />
+          <adw-button-row title="Not available" disabled />
+        </adw-boxed-list>
+      </div>`,
+  }),
+};
+
+export const ValueRows: Story = {
+  render: () => ({
+    props: { notify: true, name: '', room: '4B', dose: 250 },
+    template: `
+      <div class="background" style="${page}">
+        <adw-boxed-list>
+          <adw-switch-row title="Notify on critical results" subtitle="Also when the chart is closed" [(active)]="notify" />
+          <adw-switch-row title="Disabled switch row" disabled />
+        </adw-boxed-list>
+        <adw-boxed-list>
+          <adw-entry-row title="Preferred name" [(text)]="name" autocomplete="nickname" />
+          <adw-entry-row title="Room" showApplyButton [(text)]="room" />
+          <adw-entry-row title="Medical record number" text="0042-7781-55" monospace [editable]="false" />
+          <adw-password-entry-row title="Password" autocomplete="current-password" />
+          <adw-entry-row title="Disabled" text="Locked" disabled />
+        </adw-boxed-list>
+        <adw-boxed-list>
+          <adw-spin-row title="Dose" subtitle="mg" [min]="0" [max]="1000" [step]="50" [(value)]="dose" />
+          <adw-spin-row title="Disabled" [value]="3" disabled />
+        </adw-boxed-list>
+      </div>`,
+  }),
+};
+
+export const ExpanderRows: Story = {
+  render: () => ({
+    template: `
+      <div class="background" style="${page}">
+        <adw-boxed-list>
+          <adw-expander-row title="Vital signs" subtitle="Last taken 08:00" [expanded]="true" iconName="heart-symbolic">
+            <adw-action-row title="Heart rate" subtitle="72 bpm" property />
+            <adw-action-row title="Temperature" subtitle="36.8 °C" property />
+          </adw-expander-row>
+          <adw-expander-row title="Collapsed" subtitle="Two nested rows">
+            <adw-action-row title="Hidden one" />
+            <adw-action-row title="Hidden two" />
+          </adw-expander-row>
+          <adw-expander-row title="Reminders" showEnableSwitch [expanded]="true">
+            <adw-switch-row title="Daily summary" />
+          </adw-expander-row>
+        </adw-boxed-list>
+        <adw-boxed-list separate>
+          <adw-expander-row title="Separate, expanded" [expanded]="true">
+            <adw-action-row title="Nested" />
+          </adw-expander-row>
+          <adw-expander-row title="Separate, collapsed">
+            <adw-action-row title="Nested" />
+          </adw-expander-row>
+        </adw-boxed-list>
       </div>`,
   }),
 };

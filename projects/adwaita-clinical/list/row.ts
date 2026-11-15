@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 // Behaviour modelled on GTK gtk/gtklistbox.c (GtkListBoxRow) (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
-import { ChangeDetectionStrategy, Component, ViewEncapsulation, forwardRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ViewEncapsulation, forwardRef, input } from '@angular/core';
 import { ADW_LIST_ROW, AdwListRowBase, ROW_ACTIVATOR, uniqueId } from './list-base';
 
 /**
@@ -27,6 +27,13 @@ import { ADW_LIST_ROW, AdwListRowBase, ROW_ACTIVATOR, uniqueId } from './list-ba
 })
 export class AdwListBoxRow extends AdwListRowBase {
   protected readonly contentId = uniqueId('adw-row-content');
+
+  /** The row's value in a selectable list (defaults to the row itself). */
+  readonly value = input<unknown>(undefined);
+
+  protected override rowValue(): unknown {
+    return this.value();
+  }
 
   labelId(): string | null {
     return this.contentId;

@@ -26,7 +26,7 @@ const OUT = join(root, 'e2e/gtk-reference/screens');
 const APPS = ['widget-factory', 'adwaita-demo'];
 
 // Per-widget scenes: after the app's first screen, hover a point (for a
-// tooltip), or optionally scroll the wheel
+// tooltip), or optionally scroll the wheel (a scene may only scroll)
 // at (x, y) by dy, click (x, y) in the Broadway page (the app is drawn on a
 // canvas, so there is no DOM to query) and capture <app>-<scene>-<mode>.png.
 // Scenes run in order in the same app, so a scroll stays for later scenes. Coordinates are for the pinned
@@ -38,6 +38,11 @@ const SCENES = {
     { scene: 'buttons', click: [99, 578] },
     { scene: 'toggles', click: [124, 534] },
     { scene: 'lists', click: [112, 490] },
+    // The same page scrolled down in steps of eight wheel events (~77px each):
+    // entry and password rows, then spin, switch, combo and expander rows. The
+    // page scrolls no further from there, so the button rows have no scene.
+    { scene: 'lists-rows-1', wheel: [650, 600, 100, 8] },
+    { scene: 'lists-rows-2', wheel: [650, 600, 100, 8] },
     // The sidebar scrolled to the bottom (wheel at the sidebar), then the later pages.
     { scene: 'spinner', wheel: [150, 600, 1000], click: [99, 676] },
     { scene: 'avatar', click: [95, 720] },
@@ -92,8 +97,12 @@ async function capture(only) {
           console.log(`✓ ${app}-${mode}.png`);
           for (const { scene, click, wheel, hover } of SCENES[app] ?? []) {
             if (wheel) {
+              // [x, y, dy, times]: Broadway scrolls one fixed step per wheel event, whatever dy is.
               await page.mouse.move(wheel[0], wheel[1]);
-              await page.mouse.wheel(0, wheel[2]);
+              for (let i = 0; i < (wheel[3] ?? 1); i++) {
+                await page.mouse.wheel(0, wheel[2]);
+                await page.waitForTimeout(150);
+              }
               await page.waitForTimeout(1500);
             }
             if (hover) {
@@ -102,7 +111,7 @@ async function capture(only) {
               await page.waitForTimeout(300);
               await page.mouse.move(hover[0], hover[1]);
               await page.waitForTimeout(3000);
-            } else {
+            } else if (click) {
               await page.mouse.click(click[0], click[1]);
               await page.waitForTimeout(2000); // page switch (animations are off), icons
             }

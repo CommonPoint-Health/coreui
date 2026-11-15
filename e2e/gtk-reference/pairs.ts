@@ -40,4 +40,7 @@ export const PAIRS: Record<string, string[]> = {
   // (later M2 widgets), selectable list.
   'lists-boxed-list--boxed-list': ['adwaita-demo-lists-{mode}.png'],
   'lists-boxed-list--action-rows': ['adwaita-demo-lists-{mode}.png'],
+  // The Boxed Lists page scrolled down: entry / password rows, then spin, switch and expander rows.
+  'lists-boxed-list--value-rows': ['adwaita-demo-lists-rows-1-{mode}.png', 'adwaita-demo-lists-rows-2-{mode}.png'],
+  'lists-boxed-list--expander-rows': ['adwaita-demo-lists-rows-2-{mode}.png'],
 };

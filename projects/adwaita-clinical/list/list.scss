@@ -10,21 +10,9 @@
 @use '../styles/utilities' as u;
 @use '../styles/tokens/colors.generated' as c;
 @use '../styles/tokens/shape.generated' as s;
+@use 'list-mixins' as *;
 
-// adw: _lists.scss  $row_transition (L1–3)
-$row-transition:
-  background-color 200ms s.$ease-out-quad,
-  background-image 200ms s.$ease-out-quad,
-  border-radius 200ms s.$ease-out-quad;
 
-$selected: '[aria-selected="true"]';
-$not-selected: ':not([aria-selected="true"])';
-// A row has focus itself (an option) or through its stretched activator.
-$row-focus: ':is(:focus-visible, :has(> .adw-row-activator:focus-visible))';
-
-@function _overlay($color) {
-  @return linear-gradient($color, $color);
-}
 
 @mixin _card {
   background-color: var(--card-bg-color);
@@ -195,34 +183,12 @@ $row-focus: ':is(:focus-visible, :has(> .adw-row-activator:focus-visible))';
     min-block-size: 32px;
   }
 
-  // adw: _lists.scss  list.boxed-list (L540–575), %boxed_list_row (L363–385)
+  // adw: _lists.scss  list.boxed-list (L540–575)
   .adw-list.boxed-list {
     @include _card;
 
     > .adw-row {
-      @include focus-ring($offset: -1px, $transition: $row-transition, $focus-state: $row-focus);
-
-      border-block-end: 1px solid var(--card-shade-color);
-
-      @include high-contrast {
-        border-block-end-color: c.$border_color;
-      }
-
-      &#{$not-selected}.activatable {
-        @media (hover: hover) {
-          &:hover {
-            background-color: color-mix(in srgb, currentColor 3%, transparent);
-          }
-        }
-
-        &:active {
-          background-color: color-mix(in srgb, currentColor 8%, transparent);
-        }
-
-        &.has-open-popup {
-          background-color: color-mix(in srgb, currentColor 3%, transparent);
-        }
-      }
+      @include boxed-list-row;
 
       &:first-child {
         border-start-start-radius: s.$card_radius;
@@ -261,18 +227,18 @@ $row-focus: ':is(:focus-visible, :has(> .adw-row-activator:focus-visible))';
         @media (hover: hover) {
           &:hover {
             background-color: var(--card-bg-color);
-            background-image: _overlay(color-mix(in srgb, currentColor 3%, transparent));
+            background-image: overlay(color-mix(in srgb, currentColor 3%, transparent));
           }
         }
 
         &:active {
           background-color: var(--card-bg-color);
-          background-image: _overlay(color-mix(in srgb, currentColor 8%, transparent));
+          background-image: overlay(color-mix(in srgb, currentColor 8%, transparent));
         }
 
         &.has-open-popup {
           background-color: var(--card-bg-color);
-          background-image: _overlay(color-mix(in srgb, currentColor 3%, transparent));
+          background-image: overlay(color-mix(in srgb, currentColor 3%, transparent));
         }
       }
     }

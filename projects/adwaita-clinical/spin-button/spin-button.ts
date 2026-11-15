@@ -55,7 +55,7 @@ const optionalNumber = (v: unknown): number | null =>
  *
  * The buttons repeat while held and are not tab stops (the arrow keys do the
  * same). Label the field with `<label for>` + `inputId`, `aria-label` or
- * `aria-labelledby` (both are passed to the text field).
+ * `aria-labelledby` (passed to the text field, as is `aria-describedby`).
  */
 @Component({
   selector: 'adw-spin-button',
@@ -75,11 +75,12 @@ const optionalNumber = (v: unknown): number | null =>
       [id]="inputId()"
       [attr.aria-label]="ariaLabel()"
       [attr.aria-labelledby]="ariaLabelledby()"
+      [attr.aria-describedby]="ariaDescribedby()"
       [attr.aria-valuenow]="value()"
       [attr.aria-valuemin]="min()"
       [attr.aria-valuemax]="max()"
       [attr.aria-valuetext]="value() === null ? null : shown()"
-      [attr.aria-invalid]="invalid() ? 'true' : null"
+      [attr.aria-invalid]="isInvalid() ? 'true' : null"
       [disabled]="isDisabled()"
       [value]="shown()"
       [style.--ac-spin-chars]="chars()"
@@ -128,11 +129,12 @@ const optionalNumber = (v: unknown): number | null =>
   host: {
     class: 'adw-spin-button numeric',
     '[class.vertical]': 'vertical()',
-    '[class.error]': 'invalid()',
+    '[class.error]': 'isInvalid()',
     '[class.disabled]': 'isDisabled()',
     // The labels belong to the text field, not the wrapper.
     '[attr.aria-label]': 'null',
     '[attr.aria-labelledby]': 'null',
+    '[attr.aria-describedby]': 'null',
     '(pointerup)': 'release()',
     '(pointercancel)': 'release()',
     '(pointerleave)': 'release()',
@@ -167,6 +169,8 @@ export class AdwSpinButton implements ControlValueAccessor, OnInit {
   readonly inputId = input<string | null>(null);
   readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
   readonly ariaLabelledby = input<string | null>(null, { alias: 'aria-labelledby' });
+  /** Passed to the text field. */
+  readonly ariaDescribedby = input<string | null>(null, { alias: 'aria-describedby' });
   /** Stepping went round from one limit to the other (GtkSpinButton::wrapped). */
   readonly wrapped = output<void>();
 
@@ -176,7 +180,13 @@ export class AdwSpinButton implements ControlValueAccessor, OnInit {
 
   private readonly formDisabled = signal(false);
   protected readonly isDisabled = computed(() => this.disabled() || this.formDisabled());
-  protected readonly invalid = signal(false);
+  private readonly controlInvalid = signal(false);
+  /**
+   * Shows the control as invalid regardless of its own form control: for
+   * components that wrap it, such as the switch and spin rows.
+   */
+  readonly invalid = input(false, { transform: booleanAttribute });
+  protected readonly isInvalid = computed(() => this.invalid() || this.controlInvalid());
 
   private readonly numberText = computed(() => new NumberText(this.locale, this.digits()));
   /** The text for the current value. */
@@ -209,7 +219,7 @@ export class AdwSpinButton implements ControlValueAccessor, OnInit {
     // Looked up here, not injected: NgControl depends on this accessor.
     const control = this.injector.get(NgControl, null, { self: true, optional: true })?.control;
     if (!control) return;
-    const update = () => this.invalid.set(control.invalid && (control.touched || control.dirty));
+    const update = () => this.controlInvalid.set(control.invalid && (control.touched || control.dirty));
     update();
     const sub = control.events.subscribe(update);
     this.destroyRef.onDestroy(() => sub.unsubscribe());

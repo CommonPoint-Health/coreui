@@ -24,8 +24,10 @@
       opacity: 1;
     }
 
-    // adw: _lists.scss  row > box.content (L129–171)
-    > .content {
+    // adw: _lists.scss  row > box.content (L129–171). The expander row's
+    // content is inside its header row (`> .header`).
+    > .content,
+    > .header > .content {
       display: flex;
       flex-direction: column;
       margin-inline: var(--ac-row-padding-inline);
@@ -54,6 +56,13 @@
             font-weight: inherit;
             // GtkLabel wrap-mode word-char.
             overflow-wrap: anywhere;
+            // Pango takes a label's direction from its text: "72 bpm" stays
+            // in that order in a right-to-left page. GtkLabel still aligns by
+            // the widget's direction, so the label box (shrunk to its text)
+            // sits at the row's start; text-align would follow the text.
+            unicode-bidi: plaintext;
+            align-self: start;
+            max-inline-size: 100%;
           }
 
           // GtkLabel lines + ellipsize end; the full text is in `title`.
@@ -109,7 +118,8 @@
     }
 
     // adw: _lists.scss  row.property (L446–476)
-    &.property > .content > .header > .title {
+    &.property > .content > .header > .title,
+    &.property > .header > .content > .header > .title {
       > .title {
         font-size: smaller;
         opacity: var(--dim-opacity);
@@ -124,12 +134,14 @@
     // The row carries libadwaita's `.monospace` class, which the global
     // utility (a later layer) applies to the whole row; GTK resets the row
     // to the inherited font (L462–464). The content restores the document font.
-    &.monospace > .content {
+    &.monospace > .content,
+    &.monospace > .header > .content {
       font-family: var(--document-font-family);
       font-size: var(--document-font-size);
     }
 
-    &.property.monospace > .content > .header > .title > .subtitle {
+    &.property.monospace > .content > .header > .title > .subtitle,
+    &.property.monospace > .header > .content > .header > .title > .subtitle {
       font-family: var(--monospace-font-family);
       font-size: var(--monospace-font-size);
     }
