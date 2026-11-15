@@ -30,6 +30,8 @@ export const PAIRS: Record<string, string[]> = {
   // libadwaita demo › Toggle Groups: labels, icons, flat, round.
   'controls-toggle-group--content': ['adwaita-demo-toggles-{mode}.png'],
   'controls-toggle-group--variants': ['adwaita-demo-toggles-{mode}.png'],
+  // libadwaita demo: the main menu button's tooltip ("Main Menu").
+  'controls-tooltip--shown': ['adwaita-demo-tooltip-{mode}.png'],
   // libadwaita demo › Spinner, Avatar.
   'controls-spinner--sizes': ['adwaita-demo-spinner-{mode}.png'],
   'controls-avatar--sizes': ['adwaita-demo-avatar-{mode}.png'],

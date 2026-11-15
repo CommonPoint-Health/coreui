@@ -41,6 +41,9 @@ $osd-active-toggle-focus-color: rgb(255 255 255 / 75%) !default;
 $scale-slider-border-color: rgb(0 0 6 / 10%) !default;
 $scale-slider-border-color-hc: rgb(0 0 6 / 35%) !default;
 $scale-slider-shadow-color: rgb(0 0 6 / 20%) !default;
+// adw: widgets/_tooltip.scss  tooltip.background (L2–11)
+$tooltip-bg-color: rgb(0 0 6 / 80%) !default;
+$tooltip-fg-color: white !default;
 
 // libadwaita draws the focus ring at 50 % (80 % in high contrast) of the accent
 // colour. Apps that need a stronger ring can override these.

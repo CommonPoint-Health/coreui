@@ -192,8 +192,20 @@ M0 is complete.
     spacing). Palette in `styles/_avatar-colors.scss`. No text: decorative, gray (libadwaita: random colour).
   - Both: all modes checked by eye, spinner animation frames checked with motion on; compared with the
     libadwaita demo's Spinner and Avatar pages (new scenes, reached by scrolling the demo sidebar).
+- [x] Tooltip (`tooltip` entry point)
+  - `[adwTooltip]` directive on CDK Overlay: below the element, centred, 4px gap (gtktooltip.c anchor
+    padding), flipped above / pushed into the viewport; `adwTooltipPosition` below | above | start | end.
+    Text wraps at 50ch (gtktooltipwindow.ui). Timing from gtktooltip.c: 500ms hover, 60ms browse mode within
+    500ms of the last tooltip. APG / WCAG 1.4.13: shows on keyboard focus, stays while hovered, Escape
+    dismisses (without closing a dialog around it). Text as the element's description via CDK AriaDescriber
+    (skipped when it equals the aria-label); the box is aria-hidden. No touch tooltips; disabled native
+    controls get no pointer events (documented: wrap them).
+  - `adw.core` now emits CDK's overlay structural styles (base layer).
+  - All modes checked by eye; compared with the libadwaita demo's "Main Menu" tooltip (new hover scene).
 - Split button, Dropdown: still in the M1 inventory but both open a popover; done after the M3 popover
   (ask the maintainer to move them in the inventory).
+
+M1 is complete except Split button and Dropdown, which open a popover and wait for M3.
 
 ### M2 – Lists and containers
 ### M3 – Overlays, feedback and choosers
