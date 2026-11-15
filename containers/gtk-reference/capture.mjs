@@ -37,6 +37,8 @@ const SCENES = {
     { scene: 'dropdown', click: [528, 274] },
     // The gear menu (top right); Escape first closes the dropdown's popup.
     { scene: 'gear-menu', key: 'Escape', click: [1253, 48] },
+    // Page 1: the colour button (under the font button) opens GtkColorDialog.
+    { scene: 'color-dialog', key: 'Escape', click: [528, 406] },
   ],
   'adwaita-demo': [
     // Hover the main menu button until its tooltip ("Main Menu") shows.

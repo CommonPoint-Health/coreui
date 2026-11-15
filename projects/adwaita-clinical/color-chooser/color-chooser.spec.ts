@@ -1,0 +1,105 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+import { Component, signal } from '@angular/core';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { TestKey } from '@angular/cdk/testing';
+import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
+import { TestBed } from '@angular/core/testing';
+import { hsvToRgb, parseHex, rgbToHsv, toHex } from './color';
+import { AdwColorButton } from './color-button';
+import { AdwColorChooser } from './color-chooser';
+import { AdwColorChooserHarness } from './testing/color-chooser-harness';
+
+describe('colour maths', () => {
+  it('parses and formats hex, round-trips HSV', () => {
+    expect(toHex(parseHex('#3584e4')!)).toBe('#3584e4');
+    expect(toHex(parseHex('fff')!)).toBe('#ffffff');
+    expect(toHex(parseHex('#3584e480')!)).toBe('#3584e480');
+    expect(parseHex('nope')).toBeNull();
+    const c = parseHex('#c061cb')!;
+    expect(toHex(hsvToRgb(rgbToHsv(c)))).toBe('#c061cb');
+  });
+});
+
+@Component({
+  imports: [AdwColorChooser, AdwColorButton, ReactiveFormsModule],
+  template: `
+    <adw-color-chooser id="chooser" [(value)]="color" [(customColors)]="custom" />
+    <button adw-color-button id="button" aria-label="Tag colour" [formControl]="tag"></button>
+  `,
+})
+class Host {
+  readonly color = signal<string | null>('#3584e4');
+  readonly custom = signal<string[]>([]);
+  readonly tag = new FormControl<string | null>('#33d17a');
+}
+
+describe('AdwColorChooser', () => {
+  function setup() {
+    const fixture = TestBed.createComponent(Host);
+    fixture.detectChanges();
+    const loader = TestbedHarnessEnvironment.loader(fixture);
+    return { fixture, host: fixture.componentInstance, chooser: () => loader.getHarness(AdwColorChooserHarness) };
+  }
+
+  afterEach(() => document.querySelector('.cdk-overlay-container')?.replaceChildren());
+
+  it('shows GTK’s 45 named swatches as a radio group with the value checked', async () => {
+    const { fixture, chooser } = setup();
+    const c = await chooser();
+    const labels = await c.getPaletteLabels();
+    expect(labels.length).toBe(45);
+    expect(labels[0]).toBe('Color: Very Light Blue');
+    expect(labels[44]).toBe('Color: Black');
+    expect(await c.getSelectedLabel()).toBe('Color: Blue');
+    expect((fixture.nativeElement as HTMLElement).querySelector('.palette')!.getAttribute('role')).toBe('radiogroup');
+  });
+
+  it('chooses with a click and with arrows (columns are hues)', async () => {
+    const { fixture, host, chooser } = setup();
+    const c = await chooser();
+    await c.selectSwatch('Very Dark Red');
+    expect(host.color()).toBe('#a51d2d');
+    const checked = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('[aria-checked="true"]')!;
+    checked.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    fixture.detectChanges();
+    expect(host.color()).toBe('#613583'); // Very Dark Purple, next column
+    checked.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
+    fixture.detectChanges();
+    expect(host.color()).toBe('#813d9c'); // Dark Purple
+  });
+
+  it('adds a custom colour and edits it', async () => {
+    const { host, chooser } = setup();
+    const c = await chooser();
+    await c.addCustom();
+    expect(await c.isEditing()).toBe(true);
+    expect(host.custom()).toEqual(['#3584e4']);
+    await c.setHex('#ff0000');
+    expect(host.color()).toBe('#ff0000');
+    expect(host.custom()).toEqual(['#ff0000']);
+    await c.pressPlaneKey(TestKey.DOWN_ARROW, { shift: true }); // value − 10 %
+    expect(host.color()).toBe('#e60000');
+  });
+});
+
+describe('AdwColorButton', () => {
+  afterEach(() => document.querySelector('.cdk-overlay-container')?.replaceChildren());
+
+  it('shows the colour, named for screen readers, and picks one in a dialog', async () => {
+    const fixture = TestBed.createComponent(Host);
+    fixture.detectChanges();
+    const button = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('#button')!;
+    const swatch = button.querySelector('[role=img]')!;
+    expect(swatch.getAttribute('aria-label')).toBe('Red 20%, Green 82%, Blue 48%');
+    expect(button.getAttribute('aria-describedby')).toBe(swatch.id);
+    button.click();
+    await fixture.whenStable();
+    const host = document.querySelector('.adw-dialog-host')!;
+    expect(document.getElementById(host.getAttribute('aria-labelledby')!)!.textContent).toBe('Pick a Color');
+    host.querySelector<HTMLElement>('[aria-label="Color: Purple"]')!.click();
+    await fixture.whenStable();
+    [...host.querySelectorAll<HTMLButtonElement>('.buttons > button')].find((b) => b.textContent!.includes('Select'))!.click();
+    await new Promise((r) => setTimeout(r, 30));
+    expect(fixture.componentInstance.tag.value).toBe('#9141ac');
+  });
+});

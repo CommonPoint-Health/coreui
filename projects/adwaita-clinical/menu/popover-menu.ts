@@ -25,7 +25,7 @@ import {
 import { FocusKeyManager, FocusableOption } from '@angular/cdk/a11y';
 import { Directionality } from '@angular/cdk/bidi';
 import { AdwIcon } from 'adwaita-clinical/icon';
-import { AdwPopover, type PopoverPosition } from 'adwaita-clinical/popover';
+import { AdwPopover, type PopoverAlign, type PopoverPosition } from 'adwaita-clinical/popover';
 
 /** How a menu was opened: keyboard opening focuses an item, a click focuses the menu. */
 export type MenuFocus = 'first' | 'last' | 'none';
@@ -122,6 +122,11 @@ export class AdwMenuItem {
   /** Emitted when the item is activated (not for submenu items). */
   readonly activated = output<void>();
 
+  /** Internal: the item's element (nested submenus point at it). */
+  get ɵelement(): HTMLElement {
+    return this.el;
+  }
+
   /** The scope radios are exclusive in. */
   ownScope(): RadioScope {
     return this.section ?? this.menu;
@@ -166,8 +171,11 @@ export class AdwMenuItem {
   }
 
   protected onPointerEnter(event: Event): void {
-    // GTK selects the item under the pointer.
-    if ((event as PointerEvent).pointerType === 'mouse') this.menu.ɵsetActive(this);
+    // GTK selects the item under the pointer; in nested menus (menu bars) it
+    // also opens its submenu, or closes the one open from another item.
+    if ((event as PointerEvent).pointerType !== 'mouse') return;
+    this.menu.ɵsetActive(this);
+    this.menu.ɵhovered(this);
   }
 }
 
@@ -250,7 +258,7 @@ class BackItem implements FocusableOption {
     '(keydown)': 'onKeydown($event)',
   },
   template: `
-    @if (parent(); as parent) {
+    @if (showBack()) {
       <button #backButton class="adw-menu-item title" role="menuitem" type="button" tabindex="-1" (click)="back()"
               (pointerenter)="onBackPointerEnter($event)">
         <adw-icon class="arrow" name="go-previous-symbolic" />
@@ -280,8 +288,15 @@ export class AdwPopoverMenu extends RadioScope {
   private readonly backButton = viewChild<ElementRef<HTMLElement>>('backButton');
   private readonly backItem = new BackItem(() => this.backButton()?.nativeElement);
 
-  /** Set while this menu is slid in as a submenu of another. */
+  /** Set while this menu is shown as a submenu of another (slid in, or nested). */
   protected readonly parent = signal<AdwPopoverMenu | null>(null);
+  /** GTK_POPOVER_MENU_NESTED: submenus open in their own popovers to the side (menu bars). */
+  private readonly nested = signal(false);
+  protected readonly showBack = computed(() => !!this.parent() && !this.nested());
+  /** The nested submenu open from this menu. */
+  private openChild: AdwPopoverMenu | null = null;
+  /** Internal: the menu bar this menu was opened from (Left / Right move along it). */
+  ɵbar: { move(menu: AdwPopoverMenu, delta: 1 | -1): void } | null = null;
   private rootMenu: AdwPopoverMenu = this;
   private returnItem: AdwMenuItem | null = null;
   private popoverRef: ComponentRef<AdwPopover> | null = null;
@@ -291,7 +306,7 @@ export class AdwPopoverMenu extends RadioScope {
   // so the items' `disabled` input (a signal, not FocusableOption's boolean)
   // is never read by it.
   private readonly options = computed(
-    () => [...(this.parent() ? [this.backItem] : []), ...this.items()] as unknown as FocusableOption[],
+    () => [...(this.showBack() ? [this.backItem] : []), ...this.items()] as unknown as FocusableOption[],
   );
   private readonly keys = new FocusKeyManager(this.options, this.injector)
     .withWrap()
@@ -312,23 +327,31 @@ export class AdwPopoverMenu extends RadioScope {
     });
   }
 
-  /** Opens the menu at `anchor`. */
-  show(anchor: HTMLElement, focus: MenuFocus = 'first', position: PopoverPosition = 'below'): void {
-    const root = this.rootMenu === this ? this : this.rootMenu;
-    if (root !== this) {
-      root.show(anchor, focus, position);
-      return;
-    }
+  /**
+   * Opens the menu at `anchor`. Menu bars pass `nested` (submenus cascade),
+   * no arrow and start alignment, as gtkpopovermenubar.c.
+   */
+  show(
+    anchor: HTMLElement,
+    focus: MenuFocus = 'first',
+    position: PopoverPosition = 'below',
+    options: { nested?: boolean; hasArrow?: boolean; align?: PopoverAlign } = {},
+  ): void {
+    if (this.rootMenu !== this) this.reset();
+    this.nested.set(!!options.nested);
     const popover = this.ensurePopover();
     popover.ɵposition.set(position);
+    popover.ɵalign.set(options.align ?? 'center');
+    this.popoverRef!.setInput('hasArrow', options.hasArrow ?? true);
     popover.ɵsetElement(this.el);
     this.slide(this, null);
     popover.show(anchor, 'none');
     this.focusAfterRender(this, focus);
   }
 
-  /** Closes the menu; focus goes back to the anchor. */
+  /** Closes the menu (and its nested submenus); focus goes back to the anchor. */
   close(): void {
+    this.closeChild();
     this.popoverRef?.instance.hide();
   }
 
@@ -337,8 +360,12 @@ export class AdwPopoverMenu extends RadioScope {
     return this.rootMenu;
   }
 
-  /** Internal: an item asks to slide its submenu in. */
+  /** Internal: an item asks to open its submenu (slide it in, or open it nested). */
   ɵopenSubmenu(submenu: AdwPopoverMenu, from: AdwMenuItem, origin: 'keyboard' | 'mouse'): void {
+    if (this.nested()) {
+      this.openNested(submenu, from, origin);
+      return;
+    }
     const root = this.rootMenu;
     submenu.rootMenu = root;
     submenu.parent.set(this);
@@ -348,10 +375,16 @@ export class AdwPopoverMenu extends RadioScope {
     this.focusAfterRender(submenu, origin === 'keyboard' ? 'first' : 'none');
   }
 
-  /** Slides back to the menu this submenu was opened from. */
+  /** Goes back to the menu this submenu was opened from (slides back, or closes the nested popover). */
   back(): void {
     const parent = this.parent();
     if (!parent) return;
+    if (this.nested()) {
+      const item = this.returnItem;
+      parent.closeChild();
+      if (item) parent.ɵsetActive(item);
+      return;
+    }
     this.rootMenu.popoverRef?.instance.ɵsetElement(parent.el);
     this.slide(parent, 'back');
     const item = this.returnItem;
@@ -369,6 +402,55 @@ export class AdwPopoverMenu extends RadioScope {
     if (this.keys.activeItem !== option) this.keys.updateActiveItem(option);
   }
 
+  /** Internal: the pointer is over an item of this menu (nested menus open / close submenus on hover). */
+  ɵhovered(item: AdwMenuItem): void {
+    if (!this.nested()) return;
+    const submenu = item.submenu();
+    if (submenu && submenu === this.openChild) return;
+    this.closeChild();
+    if (submenu && !item.disabled()) this.openNested(submenu, item, 'mouse');
+  }
+
+  private openNested(submenu: AdwPopoverMenu, from: AdwMenuItem, origin: 'keyboard' | 'mouse'): void {
+    if (this.openChild === submenu) {
+      if (origin === 'keyboard') submenu.focusAfterRender(submenu, 'first');
+      return;
+    }
+    this.closeChild();
+    submenu.rootMenu = this.rootMenu;
+    submenu.parent.set(this);
+    submenu.returnItem = from;
+    submenu.nested.set(true);
+    const popover = submenu.ensurePopover();
+    popover.ɵposition.set('end');
+    popover.ɵalign.set('start');
+    submenu.popoverRef!.setInput('hasArrow', false);
+    popover.ɵsetElement(submenu.el);
+    popover.show(from.ɵelement, 'none');
+    this.openChild = submenu;
+    // The nested box counts as this menu's (and its ancestors') for outside clicks and focus.
+    const box = popover.element;
+    if (box) for (let m: AdwPopoverMenu | null = this; m; m = m.parent()) m.popoverRef?.instance.ɵowners.update((o) => [...o, box]);
+    submenu.focusAfterRender(submenu, origin === 'keyboard' ? 'first' : 'none');
+  }
+
+  private closeChild(): void {
+    const child = this.openChild;
+    if (!child) return;
+    child.closeChild();
+    const box = child.popoverRef?.instance.element;
+    if (box) for (let m: AdwPopoverMenu | null = this; m; m = m.parent()) m.popoverRef?.instance.ɵowners.update((o) => o.filter((x) => x !== box));
+    child.popoverRef?.instance.hide(false);
+    this.openChild = null;
+  }
+
+  /** Back to being a top-level menu (it was last shown as another menu's submenu). */
+  private reset(): void {
+    this.rootMenu = this;
+    this.parent.set(null);
+    this.returnItem = null;
+  }
+
   protected onBackPointerEnter(event: Event): void {
     if ((event as PointerEvent).pointerType === 'mouse') this.keys.setActiveItem(this.backItem);
   }
@@ -382,7 +464,9 @@ export class AdwPopoverMenu extends RadioScope {
       case 'Escape':
         event.preventDefault();
         event.stopPropagation();
-        this.rootMenu.close();
+        // Nested submenus close one level (APG Menubar); otherwise the whole menu closes.
+        if (this.nested() && this.parent()) this.back();
+        else this.rootMenu.close();
         return;
       case 'Tab':
         // APG: Tab closes the menu; focus moves on from the menu button.
@@ -392,12 +476,19 @@ export class AdwPopoverMenu extends RadioScope {
         if (active instanceof AdwMenuItem && active.submenu()) {
           event.preventDefault();
           active.activate('keyboard');
+        } else if (this.rootMenu.ɵbar) {
+          // APG Menubar: Right in a menu moves to the next menu bar item's menu.
+          event.preventDefault();
+          this.rootMenu.ɵbar.move(this.rootMenu, rtl ? -1 : 1);
         }
         return;
       case backward:
         if (this.parent()) {
           event.preventDefault();
           this.back();
+        } else if (this.ɵbar) {
+          event.preventDefault();
+          this.ɵbar.move(this, rtl ? 1 : -1);
         }
         return;
       case 'ArrowUp':

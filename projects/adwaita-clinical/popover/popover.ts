@@ -163,6 +163,8 @@ export class AdwPopover {
    * is the anchor): clicks and focus there do not count as outside.
    */
   readonly ɵowner = signal<HTMLElement | null>(null);
+  /** Internal: boxes of nested popovers opened from this one (nested menus): theirs count as this one's. */
+  readonly ɵowners = signal<readonly HTMLElement[]>([]);
   /** Internal: dropdowns line up with the button's start, with a gap. */
   readonly ɵalign = signal<PopoverAlign>('center');
   readonly ɵgap = signal(0);
@@ -360,7 +362,9 @@ export class AdwPopover {
   }
 
   private isOwn(node: Node): boolean {
-    return !!this.anchor?.contains(node) || !!this.ɵowner()?.contains(node);
+    return (
+      !!this.anchor?.contains(node) || !!this.ɵowner()?.contains(node) || this.ɵowners().some((o) => o.contains(node))
+    );
   }
 
   private mountElement(): void {

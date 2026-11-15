@@ -1,0 +1,125 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Derived from libadwaita src/stylesheet/widgets/_misc.scss (toast) (LGPL-2.1-or-later), used under
+// LGPL-3.0-or-later. Placement and motion from src/adw-toast-overlay.c.
+
+@use '../styles/mixins' as *;
+@use '../styles/tokens/colors.generated' as c;
+
+// adw-toast-overlay.c SHOW_DURATION / HIDE_DURATION / REPLACE_DURATION, NATURAL_WIDTH, SCALE_AMOUNT;
+// ADW_EASE (adw-easing.c).
+$show: 300ms;
+$hide: 300ms;
+$replace: 500ms;
+$adw-ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+$natural-width: 450px;
+
+@layer adw.components {
+  .adw-toast-overlay {
+    position: relative;
+    display: block;
+
+    > .toasts {
+      position: absolute;
+      inset-inline: 0;
+      inset-block-end: 0;
+      display: grid;
+      justify-items: center;
+      align-items: end;
+      pointer-events: none;
+      z-index: 1;
+
+      // The shown toast and the one hiding share the place (allocate_toast).
+      > .adw-toast {
+        grid-area: 1 / 1;
+        pointer-events: auto;
+      }
+    }
+  }
+
+  // The page-wide overlay (AdwToastService without an adw-toast-overlay).
+  .adw-toast-page {
+    position: fixed;
+    inset-inline: 0;
+    inset-block-end: 0;
+    z-index: 1100;
+    pointer-events: none;
+  }
+
+  // adw: toast (L38–70)
+  .adw-toast {
+    --standalone-color-oklab: #{c.$standalone-color-oklab-dark};
+    --accent-color: oklab(from var(--accent-bg-color) var(--standalone-color-oklab));
+    --destructive-color: oklab(from var(--destructive-bg-color) var(--standalone-color-oklab));
+    --success-color: oklab(from var(--success-bg-color) var(--standalone-color-oklab));
+    --warning-color: oklab(from var(--warning-bg-color) var(--standalone-color-oklab));
+    --error-color: oklab(from var(--error-bg-color) var(--standalone-color-oklab));
+
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    box-sizing: border-box;
+    max-inline-size: calc(100% - 24px);
+    margin: 12px 12px 24px;
+    padding: 6px;
+    padding-inline-start: 12px;
+    border-radius: 150px;
+    background: c.$toast_bg_color;
+    color: c.$toast_fg_color;
+    box-shadow: $toast-shadow;
+    font-family: var(--document-font-family);
+    font-size: var(--document-font-size);
+
+    @include high-contrast {
+      box-shadow: 0 0 0 1px c.$border_color;
+    }
+
+    // adw-toast-overlay.c: toasts with a button are at least NATURAL_WIDTH wide.
+    &.has-button {
+      min-inline-size: min($natural-width, calc(100% - 24px));
+    }
+
+    // adw: > widget (the title) margin (L65–67); adw-toast-widget.c: one line, ellipsized.
+    > .title {
+      flex: 1 1 auto;
+      min-inline-size: 0;
+      margin-inline: 6px;
+      overflow-x: clip;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      unicode-bidi: plaintext;
+      text-align: start;
+    }
+
+    > .adw-button {
+      flex: none;
+    }
+
+    @include forced-colors {
+      border: 1px solid CanvasText;
+      background: Canvas;
+      color: CanvasText;
+    }
+
+    // Show: slides up by its height (allocate_toast offset); a replacement slides more slowly.
+    @include motion {
+      &.showing { animation: adw-toast-show $show $adw-ease both; }
+      &.replacing { animation: adw-toast-show $replace $adw-ease both; }
+      &.hiding { animation: adw-toast-hide $hide $adw-ease both; }
+    }
+
+    &.hiding {
+      pointer-events: none;
+    }
+  }
+}
+
+@keyframes adw-toast-show {
+  from { translate: 0 calc(100% + 24px); }
+  to { translate: 0 0; }
+}
+
+// Hide: scale to 1 − SCALE_AMOUNT and fade (adw-toast-overlay.c).
+@keyframes adw-toast-hide {
+  from { scale: 1; opacity: 1; }
+  to { scale: 0.95; opacity: 0; }
+}

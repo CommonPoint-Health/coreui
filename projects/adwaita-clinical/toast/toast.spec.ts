@@ -1,0 +1,92 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+import { Component, viewChild } from '@angular/core';
+import { LiveAnnouncer } from '@angular/cdk/a11y';
+import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
+import { TestBed } from '@angular/core/testing';
+import { AdwToast, AdwToastOverlay, AdwToastService } from './toast';
+import { AdwToastHarness } from './testing/toast-harness';
+
+@Component({
+  imports: [AdwToastOverlay],
+  template: `<adw-toast-overlay><p>Page</p></adw-toast-overlay>`,
+})
+class Host {
+  readonly overlay = viewChild.required(AdwToastOverlay);
+}
+
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+describe('AdwToast', () => {
+  function setup() {
+    const fixture = TestBed.createComponent(Host);
+    fixture.detectChanges();
+    const announce = vi.spyOn(TestBed.inject(LiveAnnouncer), 'announce').mockResolvedValue();
+    const service = TestBed.inject(AdwToastService);
+    const loader = TestbedHarnessEnvironment.loader(fixture);
+    const visible = async () => {
+      fixture.detectChanges();
+      const out: string[] = [];
+      for (const t of await loader.getAllHarnesses(AdwToastHarness)) if (!(await t.isHiding())) out.push(await t.getTitle());
+      return out;
+    };
+    return { fixture, service, loader, visible, announce };
+  }
+
+  it('shows a toast in the overlay, announces it, and runs the button', async () => {
+    const { service, loader, visible, announce } = setup();
+    const toast = service.add({ title: 'Order signed', buttonLabel: 'Undo' });
+    expect(await visible()).toEqual(['Order signed']);
+    expect(announce).toHaveBeenCalledWith('A toast appeared: Order signed, has a button: Undo', 'polite');
+    let clicked = false;
+    let dismissed = false;
+    toast.buttonClicked.subscribe(() => (clicked = true));
+    toast.dismissed.subscribe(() => (dismissed = true));
+    const harness = await loader.getHarness(AdwToastHarness);
+    expect(await harness.getButtonLabel()).toBe('Undo');
+    await harness.clickButton();
+    expect(clicked).toBe(true);
+    expect(dismissed).toBe(true);
+    expect(await visible()).toEqual([]);
+  });
+
+  it('queues normal toasts and shows high priority ones first', async () => {
+    const { service, visible } = setup();
+    const a = service.add({ title: 'A', timeout: 0 });
+    service.add({ title: 'B', timeout: 0 });
+    expect(await visible()).toEqual(['A']);
+    service.add({ title: 'Urgent', timeout: 0, priority: 'high' });
+    expect(await visible()).toEqual(['Urgent']);
+    service.add(new AdwToast({ title: 'C', timeout: 0 }));
+    // Dismissing the urgent one brings A back (postponed to the front), then B, then C.
+    const order: string[] = [];
+    for (let i = 0; i < 3; i++) {
+      const [title] = await visible();
+      order.push(title!);
+      document.querySelector<HTMLElement>('.adw-toast:not(.hiding) button:last-of-type')!.click();
+    }
+    void a;
+    expect(order).toEqual(['Urgent', 'A', 'B']);
+    expect(await visible()).toEqual(['C']);
+  });
+
+  it('hides after its timeout, not while hovered', async () => {
+    const { service, visible } = setup();
+    service.add({ title: 'Saved', timeout: 0.08 });
+    expect(await visible()).toEqual(['Saved']);
+    const el = document.querySelector('.adw-toast') as HTMLElement;
+    el.dispatchEvent(new PointerEvent('pointerenter'));
+    await wait(150);
+    expect(await visible()).toEqual(['Saved']);
+    el.dispatchEvent(new PointerEvent('pointerleave'));
+    await wait(150);
+    expect(await visible()).toEqual([]);
+  });
+
+  it('dismisses the shown toast on Escape', async () => {
+    const { service, visible } = setup();
+    service.add({ title: 'Saved', timeout: 0 });
+    await visible();
+    document.querySelector('.adw-toast button')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(await visible()).toEqual([]);
+  });
+});

@@ -1,0 +1,347 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Behaviour modelled on libadwaita src/adw-dialog.c (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  Directive,
+  ElementRef,
+  Injectable,
+  InjectionToken,
+  Injector,
+  TemplateRef,
+  Type,
+  ViewEncapsulation,
+  booleanAttribute,
+  computed,
+  contentChild,
+  effect,
+  inject,
+  input,
+  model,
+  numberAttribute,
+  output,
+  signal,
+  untracked,
+  viewChild,
+} from '@angular/core';
+import { Dialog, DialogConfig, DialogRef } from '@angular/cdk/dialog';
+import { Overlay } from '@angular/cdk/overlay';
+import { Observable, Subject } from 'rxjs';
+import { AdwDialogContainer, type AdwDialogConfig, type DialogPresentation } from './dialog-container';
+
+/** Options for AdwDialogService.open (AdwDialog's properties). */
+export interface AdwDialogOpenOptions<D = unknown> {
+  /** Names the dialog (AdwDialog:title). Or give `ariaLabelledBy`. */
+  title?: string;
+  ariaLabelledBy?: string;
+  ariaDescribedBy?: string;
+  /** Preferred width / height in px (AdwDialog:content-width / content-height); otherwise the content's size. */
+  contentWidth?: number;
+  contentHeight?: number;
+  /** Escape and a click on the dimming close it (AdwDialog:can-close). Otherwise they emit `closeAttempt`. */
+  canClose?: boolean;
+  /** auto: floating, or a bottom sheet in narrow or short windows (AdwDialog:presentation-mode). */
+  presentation?: DialogPresentation;
+  /** A CSS selector for the element that gets focus (AdwDialog:focus-widget); else the first focusable. */
+  focus?: string;
+  /** role, `alertdialog` for alerts. */
+  role?: 'dialog' | 'alertdialog';
+  /** Extra classes on the sheet: libadwaita's `.view` / `.osd` dialog styles. */
+  sheetClass?: string | string[];
+  /** Data for the content, injected as ADW_DIALOG_DATA. */
+  data?: D;
+  injector?: Injector;
+}
+
+/** The data passed to `open()`, for the dialog's content. */
+export const ADW_DIALOG_DATA = new InjectionToken<unknown>('ADW_DIALOG_DATA');
+
+/**
+ * An open dialog. Injected into the content component; returned by `open()`.
+ */
+export class AdwDialogRef<R = unknown> {
+  private readonly attempts = new Subject<void>();
+  private readonly result = new Subject<R | undefined>();
+  private cdk: DialogRef<R> | null = null;
+  private readonly containerSig = signal<AdwDialogContainer | null>(null);
+  private get container(): AdwDialogContainer | null {
+    return this.containerSig();
+  }
+  private closingNow = false;
+  private defaultButton: HTMLElement | null = null;
+
+  /** Emitted when Escape or the dimming would close a dialog that cannot close (AdwDialog::close-attempt). */
+  readonly closeAttempt: Observable<void> = this.attempts.asObservable();
+  /** Emits the result once the dialog has closed (AdwDialog::closed), then completes. */
+  readonly closed: Observable<R | undefined> = this.result.asObservable();
+
+  constructor(
+    /** Whether Escape and the dimming close it (AdwDialog:can-close). */
+    public canClose: boolean,
+  ) {}
+
+  /** Internal. */
+  ɵattach(cdk: DialogRef<R>, container: AdwDialogContainer): void {
+    this.cdk = cdk;
+    this.containerSig.set(container);
+    cdk.closed.subscribe((r) => {
+      this.result.next(r);
+      this.result.complete();
+      this.attempts.complete();
+    });
+    cdk.keydownEvents.subscribe((event) => {
+      if (event.key === 'Enter') {
+        this.activateDefault(event);
+        return;
+      }
+      if (event.key !== 'Escape' || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      event.preventDefault();
+      this.tryClose();
+    });
+  }
+
+  /** Internal: AdwDialogDefault registers its button. */
+  ɵsetDefault(el: HTMLElement | null, previous?: HTMLElement): void {
+    if (el === null && this.defaultButton !== previous) return;
+    this.defaultButton = el;
+  }
+
+  /** adw-dialog.c activate_default: Enter in a text field clicks the enabled default button. */
+  private activateDefault(event: KeyboardEvent): void {
+    const button = this.defaultButton;
+    const t = event.target;
+    if (!button || event.defaultPrevented || event.isComposing) return;
+    const field = t instanceof HTMLInputElement && !['checkbox', 'radio', 'button', 'submit', 'reset', 'range', 'color', 'file'].includes(t.type);
+    if (!field || button.matches(':disabled, [aria-disabled="true"]')) return;
+    event.preventDefault();
+    button.click();
+  }
+
+  /** Whether it is a bottom sheet now (signal). */
+  readonly isBottomSheet = computed(() => this.containerSig()?.bottomSheet() ?? false);
+  /** The window is narrow (max-width 450px; adw-dialog.c `.narrow`). */
+  readonly narrow = computed(() => this.containerSig()?.narrow() ?? false);
+  /** The window is short (max-height 360px; adw-dialog.c `.short`). */
+  readonly short = computed(() => this.containerSig()?.short() ?? false);
+
+  /** Closes the dialog (adw_dialog_close: emits closeAttempt instead when it cannot close). */
+  tryClose(): void {
+    if (this.canClose) this.close();
+    else this.attempts.next();
+  }
+
+  /** Closes the dialog with `result`, even when it cannot close (adw_dialog_force_close). */
+  close(result?: R): void {
+    if (!this.cdk || this.closingNow) return;
+    this.closingNow = true;
+    const cdk = this.cdk;
+    (this.container?.animateClose() ?? Promise.resolve()).then(() => cdk.close(result));
+  }
+}
+
+let nextId = 0;
+
+/**
+ * Opens dialogs (AdwDialog presented over the app; APG Dialog, modal).
+ *
+ * ```ts
+ * const ref = inject(AdwDialogService).open(PreferencesDialog, { title: 'Preferences', contentWidth: 480 });
+ * ref.closed.subscribe((result) => …);
+ * ```
+ *
+ * The content component injects `AdwDialogRef` (to close it) and
+ * `ADW_DIALOG_DATA`. Focus moves into the dialog and back when it closes;
+ * the rest of the page is inert.
+ */
+@Injectable({ providedIn: 'root' })
+export class AdwDialogService {
+  private readonly dialog = inject(Dialog);
+  private readonly overlay = inject(Overlay);
+
+  open<R = unknown, D = unknown, C = unknown>(
+    content: Type<C> | TemplateRef<unknown>,
+    options: AdwDialogOpenOptions<D> = {},
+  ): AdwDialogRef<R> {
+    const ref = new AdwDialogRef<R>(options.canClose ?? true);
+    const config: AdwDialogConfig = {
+      container: AdwDialogContainer,
+      id: `adw-dialog-${nextId++}`,
+      role: options.role ?? 'dialog',
+      ariaModal: true,
+      ariaLabel: options.ariaLabelledBy ? null : (options.title ?? null),
+      ariaLabelledBy: options.ariaLabelledBy ?? null,
+      ariaDescribedBy: options.ariaDescribedBy ?? null,
+      autoFocus: options.focus ?? 'first-tabbable',
+      restoreFocus: true,
+      // Escape and the dimming go through AdwDialogRef (can-close, close-attempt, animation).
+      disableClose: true,
+      hasBackdrop: false,
+      width: '100%',
+      height: '100%',
+      panelClass: 'adw-dialog-pane',
+      positionStrategy: this.overlay.position().global().top('0').left('0'),
+      scrollStrategy: this.overlay.scrollStrategies.block(),
+      data: options.data,
+      injector: options.injector,
+      providers: () => [
+        { provide: AdwDialogRef, useValue: ref },
+        { provide: ADW_DIALOG_DATA, useValue: options.data },
+      ],
+      adw: {
+        presentation: options.presentation ?? 'auto',
+        contentWidth: options.contentWidth ?? null,
+        contentHeight: options.contentHeight ?? null,
+        sheetClass: typeof options.sheetClass === 'string' ? [options.sheetClass] : (options.sheetClass ?? []),
+        dimmingClick: () => ref.tryClose(),
+      },
+    };
+    const cdk = this.dialog.open<R, D, C>(content as Type<C>, config as DialogConfig<D, DialogRef<R, C>>);
+    ref.ɵattach(cdk as unknown as DialogRef<R>, cdk.containerInstance as AdwDialogContainer);
+    return ref;
+  }
+}
+
+/**
+ * Lazy content for `adw-dialog`: created each time the dialog opens.
+ *
+ * ```html
+ * <adw-dialog title="…" [(open)]="open"><ng-template adwDialogContent>…</ng-template></adw-dialog>
+ * ```
+ */
+@Directive({ selector: 'ng-template[adwDialogContent]' })
+export class AdwDialogContent {
+  readonly template = inject(TemplateRef);
+}
+
+/**
+ * A dialog declared in a template (AdwDialog), shown while `open` is true.
+ *
+ * ```html
+ * <button adw-button (click)="editing.set(true)">Edit</button>
+ * <adw-dialog title="Edit allergy" [(open)]="editing" [contentWidth]="420">
+ *   …
+ *   <button adw-button adwDialogClose>Cancel</button>
+ *   <button adw-button variant="suggested" adwDialogDefault (click)="save()">Save</button>
+ * </adw-dialog>
+ * ```
+ */
+@Component({
+  selector: 'adw-dialog',
+  exportAs: 'adwDialog',
+  encapsulation: ViewEncapsulation.None,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'adw-dialog-declaration', style: 'display: none' },
+  template: '<ng-template #content><ng-content /></ng-template>',
+})
+export class AdwDialog {
+  private readonly service = inject(AdwDialogService);
+  private readonly injector = inject(Injector);
+
+  readonly open = model(false);
+  readonly title = input<string | undefined>(undefined);
+  readonly ariaLabelledby = input<string | undefined>(undefined, { alias: 'aria-labelledby' });
+  readonly ariaDescribedby = input<string | undefined>(undefined, { alias: 'aria-describedby' });
+  readonly contentWidth = input<number | undefined, unknown>(undefined, { transform: optionalNumber });
+  readonly contentHeight = input<number | undefined, unknown>(undefined, { transform: optionalNumber });
+  readonly canClose = input(true, { transform: booleanAttribute });
+  readonly presentation = input<DialogPresentation>('auto');
+  readonly focus = input<string | undefined>(undefined);
+  readonly sheetClass = input<string | string[] | undefined>(undefined);
+  /** Escape or the dimming were used while `canClose` is false. */
+  readonly closeAttempt = output<void>();
+  /** The dialog closed (with the result given to `adwDialogClose`, if any). */
+  readonly closed = output<unknown>();
+
+  private readonly content = viewChild.required<TemplateRef<unknown>>('content');
+  private readonly lazy = contentChild(AdwDialogContent);
+  private ref: AdwDialogRef | null = null;
+  private defaultButton: HTMLElement | null = null;
+
+  /** The open dialog, if any. */
+  get dialogRef(): AdwDialogRef | null {
+    return this.ref;
+  }
+
+  /** Internal: a default button among the (projected) content. */
+  ɵsetDefault(el: HTMLElement | null, previous?: HTMLElement): void {
+    if (el === null && this.defaultButton !== previous) return;
+    this.defaultButton = el;
+    this.ref?.ɵsetDefault(el, previous);
+  }
+
+  constructor() {
+    effect(() => {
+      const open = this.open();
+      untracked(() => (open ? this.show() : this.ref?.close()));
+    });
+    effect(() => {
+      const canClose = this.canClose();
+      if (this.ref) this.ref.canClose = canClose;
+    });
+    inject(DestroyRef).onDestroy(() => this.ref?.close());
+  }
+
+  private show(): void {
+    if (this.ref) return;
+    const ref = this.service.open(this.lazy()?.template ?? this.content(), {
+      title: this.title(),
+      ariaLabelledBy: this.ariaLabelledby(),
+      ariaDescribedBy: this.ariaDescribedby(),
+      contentWidth: this.contentWidth(),
+      contentHeight: this.contentHeight(),
+      canClose: this.canClose(),
+      presentation: this.presentation(),
+      focus: this.focus(),
+      sheetClass: this.sheetClass(),
+      injector: this.injector,
+    });
+    this.ref = ref;
+    if (this.defaultButton) ref.ɵsetDefault(this.defaultButton);
+    ref.closeAttempt.subscribe(() => this.closeAttempt.emit());
+    ref.closed.subscribe((result) => {
+      this.ref = null;
+      this.open.set(false);
+      this.closed.emit(result);
+    });
+  }
+}
+
+function optionalNumber(value: unknown): number | undefined {
+  return value === undefined || value === null || value === '' ? undefined : numberAttribute(value);
+}
+
+/**
+ * Closes the dialog it is in, with an optional result (`[adwDialogClose]="'save'"`).
+ */
+@Directive({
+  selector: '[adwDialogClose]',
+  host: { '(click)': 'close()' },
+})
+export class AdwDialogClose {
+  // Content projected into `adw-dialog` keeps its own injector: find the dialog element then.
+  private readonly ref = inject(AdwDialogRef, { optional: true });
+  private readonly dialog = inject(AdwDialog, { optional: true });
+  readonly result = input<unknown>(undefined, { alias: 'adwDialogClose' });
+
+  protected close(): void {
+    (this.ref ?? this.dialog?.dialogRef)?.close(this.result());
+  }
+}
+
+/**
+ * The dialog's default button (AdwDialog:default-widget): Enter in a
+ * single-line text field of the dialog clicks it, if it is enabled.
+ */
+@Directive({
+  selector: '[adwDialogDefault]',
+  host: { class: 'default' },
+})
+export class AdwDialogDefault {
+  constructor() {
+    const el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    const owner = inject(AdwDialogRef, { optional: true }) ?? inject(AdwDialog, { optional: true });
+    owner?.ɵsetDefault(el);
+    inject(DestroyRef).onDestroy(() => owner?.ɵsetDefault(null, el));
+  }
+}

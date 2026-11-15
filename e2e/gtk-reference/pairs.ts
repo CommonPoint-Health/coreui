@@ -65,4 +65,7 @@ export const PAIRS: Record<string, string[]> = {
   'lists-boxed-list--combo-row-open': ['adwaita-demo-lists-rows-2-{mode}.png'],
   // The popover: the arrow and box of the menus above (GTK has no plain popover in either demo's first pages).
   'overlays-popover--positions': ['widget-factory-gear-menu-{mode}.png'],
+  // Widget factory page 1: the colour button's GtkColorDialog (palette, custom row, Cancel / Select).
+  'controls-color-chooser--palette': ['widget-factory-color-dialog-{mode}.png'],
+  'controls-color-chooser--buttons': ['widget-factory-{mode}.png'],
 };

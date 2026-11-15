@@ -1,0 +1,450 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Behaviour modelled on GTK gtk/gtkcolorchooserwidget.c, gtk/gtkcoloreditor.c, gtk/gtkcolorplane.c and
+// gtk/gtkcolorswatch.c (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  Injector,
+  ViewEncapsulation,
+  afterNextRender,
+  booleanAttribute,
+  computed,
+  effect,
+  forwardRef,
+  inject,
+  input,
+  model,
+  signal,
+  untracked,
+} from '@angular/core';
+import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { Directionality } from '@angular/cdk/bidi';
+import { AdwEntry } from 'adwaita-clinical/entry';
+import { AdwIcon } from 'adwaita-clinical/icon';
+import {
+  DEFAULT_PALETTE,
+  type Hsv,
+  type Rgba,
+  defaultPaletteNames,
+  describeColor,
+  hsvToRgb,
+  isLight,
+  parseHex,
+  rgbToHsv,
+  toHex,
+} from './color';
+
+let nextId = 0;
+const COLUMNS = 9;
+const ROWS = 5;
+/** gtkcolorchooserwidget.c max_custom for the default palette: one per column. */
+const MAX_CUSTOM = 9;
+
+const CUSTOM = $localize`:@@adw.color-chooser.custom:Custom`;
+const ADD = $localize`:@@adw.color-chooser.add:Add Color`;
+const PALETTE = $localize`:@@adw.color-chooser.palette:Colors`;
+const PLANE = $localize`:@@adw.color-editor.plane:Saturation and value`;
+const HUE = $localize`:@@adw.color-editor.hue:Hue`;
+const ALPHA = $localize`:@@adw.color-editor.alpha:Alpha`;
+const ENTRY = $localize`:@@adw.color-editor.entry:Color Name`;
+const named = (name: string) => $localize`:@@adw.color-chooser.color:Color: ${name}:name:`;
+const customNamed = (n: number, desc: string) => $localize`:@@adw.color-chooser.custom-color:Custom color ${n}:n:: ${desc}:color:`;
+
+interface Swatch {
+  hex: string;
+  rgba: Rgba;
+  label: string;
+  light: boolean;
+}
+
+const swatch = (hex: string, label: string): Swatch => {
+  const rgba = parseHex(hex)!;
+  return { hex: toHex(rgba), rgba, label, light: isLight(rgba) };
+};
+
+/**
+ * Chooses a colour from GTK's palette, custom colours, or an editor
+ * (GtkColorChooserWidget).
+ *
+ * ```html
+ * <adw-color-chooser [(value)]="tagColor" />
+ * ```
+ *
+ * The palette and the custom colours are radio groups (arrows move and
+ * choose, in 2-D for the palette). "+" adds a custom colour from the current
+ * one and opens the editor: a saturation / value plane (arrows; Shift for
+ * bigger steps), hue and alpha sliders, and a hex entry. The value is a hex
+ * string (`#rrggbb`, `#rrggbbaa` when not opaque). Angular forms.
+ */
+@Component({
+  selector: 'adw-color-chooser',
+  exportAs: 'adwColorChooser',
+  imports: [AdwIcon, AdwEntry],
+  styleUrl: './color-chooser.scss',
+  encapsulation: ViewEncapsulation.None,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => AdwColorChooser), multi: true }],
+  host: { class: 'adw-color-chooser', '(keydown.escape)': 'onEscape($event)' },
+  template: `
+    @if (!editing()) {
+      <div class="palette" role="radiogroup" [attr.aria-label]="paletteLabel" (keydown)="onPaletteKey($event)">
+        @for (s of palette; track s.hex; let i = $index) {
+          <button
+            type="button"
+            role="radio"
+            class="adw-color-swatch"
+            [class.top]="i % rows === 0"
+            [class.bottom]="i % rows === rows - 1"
+            [class.light]="s.light"
+            [class.dark]="!s.light"
+            [style.background-color]="s.hex"
+            [attr.aria-label]="s.label"
+            [attr.aria-checked]="selectedHex() === s.hex"
+            [attr.tabindex]="paletteStop() === i ? 0 : -1"
+            [disabled]="isDisabled()"
+            (click)="choose(s.hex)"
+          >
+            @if (selectedHex() === s.hex) {
+              <adw-icon name="object-select-symbolic" />
+            }
+          </button>
+        }
+      </div>
+      <div class="custom-label" [id]="customId">{{ customLabel }}</div>
+      <div class="custom">
+        <button type="button" class="adw-color-swatch add" [attr.aria-label]="addLabel" [disabled]="isDisabled()" (click)="addCustom()">
+          <adw-icon name="list-add-symbolic" />
+        </button>
+        <div class="custom-swatches" role="radiogroup" [attr.aria-labelledby]="customId" (keydown)="onCustomKey($event)">
+          @for (s of custom(); track $index; let i = $index) {
+            <button
+              type="button"
+              role="radio"
+              class="adw-color-swatch"
+              [class.light]="s.light"
+              [class.dark]="!s.light"
+              [style.background-color]="s.hex"
+              [attr.aria-label]="s.label"
+              [attr.aria-checked]="selectedHex() === s.hex"
+              [attr.tabindex]="customStop() === i ? 0 : -1"
+              [disabled]="isDisabled()"
+              (click)="choose(s.hex)"
+            >
+              @if (selectedHex() === s.hex) {
+                <adw-icon name="object-select-symbolic" />
+              }
+            </button>
+          }
+        </div>
+      </div>
+    } @else {
+      <div class="editor">
+        <div
+          class="plane"
+          role="slider"
+          tabindex="0"
+          [attr.aria-label]="planeLabel"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          [attr.aria-valuenow]="pct(hsv().s)"
+          [attr.aria-valuetext]="planeText()"
+          [style.background]="planeBackground()"
+          (pointerdown)="onPlanePointer($event)"
+          (pointermove)="onPlaneMove($event)"
+          (keydown)="onPlaneKey($event)"
+        >
+          <span class="cursor" [style.inset-inline-start.%]="hsv().s * 100" [style.inset-block-end.%]="hsv().v * 100"></span>
+        </div>
+        <input
+          type="range"
+          class="adw-color-scale hue"
+          min="0"
+          max="360"
+          step="1"
+          [attr.aria-label]="hueLabel"
+          [value]="round(hsv().h * 360)"
+          [style.--ac-scale-gradient]="hueGradient()"
+          (input)="onHue($event)"
+        />
+        @if (useAlpha()) {
+          <input
+            type="range"
+            class="adw-color-scale alpha"
+            min="0"
+            max="100"
+            step="1"
+            [attr.aria-label]="alphaLabel"
+            [value]="pct(rgba().a)"
+            [style.--ac-scale-gradient]="alphaGradient()"
+            (input)="onAlpha($event)"
+          />
+        }
+        <div class="editor-row">
+          <span class="adw-color-swatch sample" [style.background-color]="selectedHex()" aria-hidden="true"></span>
+          <input adw-entry [attr.aria-label]="entryLabel" [value]="selectedHex()" (change)="onText($event)" (keydown.enter)="onText($event)" />
+        </div>
+      </div>
+    }
+  `,
+})
+export class AdwColorChooser implements ControlValueAccessor {
+  private readonly dir = inject(Directionality, { optional: true });
+  private readonly el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly injector = inject(Injector);
+
+  /** The colour, as hex (GtkColorChooser:rgba). */
+  readonly value = model<string | null>(null);
+  /** Custom colours, newest first (GTK keeps them in GSettings). */
+  readonly customColors = model<string[]>([]);
+  /** Offer and keep transparency (GtkColorChooser:use-alpha). */
+  readonly useAlpha = input(true, { transform: booleanAttribute });
+  /** Showing the editor (GtkColorChooserWidget:show-editor). */
+  readonly editing = model(false);
+  readonly disabled = input(false, { transform: booleanAttribute });
+
+  protected readonly rows = ROWS;
+  protected readonly paletteLabel = PALETTE;
+  protected readonly customLabel = CUSTOM;
+  protected readonly addLabel = ADD;
+  protected readonly planeLabel = PLANE;
+  protected readonly hueLabel = HUE;
+  protected readonly alphaLabel = ALPHA;
+  protected readonly entryLabel = ENTRY;
+  protected readonly customId = `adw-color-custom-${nextId++}`;
+
+  protected readonly palette: Swatch[] = DEFAULT_PALETTE.map((hex, i) => swatch(hex, named(defaultPaletteNames()[i]!)));
+  protected readonly custom = computed(() =>
+    this.customColors()
+      .map((hex) => parseHex(hex))
+      .filter((c): c is Rgba => !!c)
+      .map((c, i) => ({ ...swatch(toHex(c), ''), label: customNamed(i + 1, describeColor(c)) })),
+  );
+
+  protected readonly rgba = computed(() => parseHex(this.value() ?? '') ?? { r: 1, g: 1, b: 1, a: 1 });
+  protected readonly selectedHex = computed(() => (this.value() ? toHex(this.rgba()) : null));
+  /** The editor's HSV, kept so hue survives grey colours (GtkColorEditor keeps h / s / v). */
+  protected readonly hsv = signal<Hsv>({ h: 0, s: 0, v: 1 });
+
+  protected readonly paletteStop = computed(() => {
+    const i = this.palette.findIndex((s) => s.hex === this.selectedHex());
+    return i >= 0 ? i : 0;
+  });
+  protected readonly customStop = computed(() => {
+    const i = this.custom().findIndex((s) => s.hex === this.selectedHex());
+    return i >= 0 ? i : 0;
+  });
+  protected readonly planeBackground = computed(() => {
+    const hue = `hsl(${Math.round(this.hsv().h * 360)} 100% 50%)`;
+    // gtkcolorplane.c: white → hue across, black upwards from the bottom.
+    const across = this.dir?.value === 'rtl' ? 'to left' : 'to right';
+    return `linear-gradient(to top, rgb(0 0 0), transparent), linear-gradient(${across}, rgb(255 255 255), ${hue})`;
+  });
+  /** The sliders run from the inline start, so the gradients do too (a native range is mirrored in RTL). */
+  private readonly along = computed(() => (this.dir?.value === 'rtl' ? 'to left' : 'to right'));
+  protected readonly hueGradient = computed(
+    () => `linear-gradient(${this.along()}, ${[0, 60, 120, 180, 240, 300, 360].map((h) => `hsl(${h} 100% 50%)`).join(', ')})`,
+  );
+  protected readonly alphaGradient = computed(() => {
+    const { r, g, b } = this.rgba();
+    const c = (a: number) => `rgb(${Math.round(r * 255)} ${Math.round(g * 255)} ${Math.round(b * 255)} / ${a})`;
+    return `linear-gradient(${this.along()}, ${c(0)}, ${c(1)})`;
+  });
+  protected readonly planeText = computed(
+    () => $localize`:@@adw.color-editor.plane-value:Saturation ${this.pct(this.hsv().s)}:s:%, value ${this.pct(this.hsv().v)}:v:%`,
+  );
+
+  constructor() {
+    // A value set from outside moves the editor too; the editor's own changes keep its hue.
+    effect(() => {
+      const hex = this.selectedHex();
+      untracked(() => {
+        if (hex && toHex(hsvToRgb(this.hsv(), this.rgba().a)) !== hex) this.syncHsv();
+      });
+    });
+  }
+
+  private readonly formDisabled = signal(false);
+  protected readonly isDisabled = computed(() => this.disabled() || this.formDisabled());
+  private onChange: (value: string | null) => void = () => {};
+  private onTouched: () => void = () => {};
+
+  protected pct(n: number): number {
+    return Math.round(n * 100);
+  }
+
+  protected round(n: number): number {
+    return Math.round(n);
+  }
+
+  /** Chooses a colour (a swatch click). */
+  choose(hex: string): void {
+    if (this.isDisabled()) return;
+    this.set(parseHex(hex)!);
+    this.syncHsv();
+    this.onTouched();
+  }
+
+  /** "+": adds the current colour as a custom one and edits it (gtkcolorchooserwidget.c add_custom). */
+  addCustom(): void {
+    const current = this.selectedHex() ?? '#ffffff';
+    this.customColors.update((list) => [current, ...list].slice(0, MAX_CUSTOM));
+    this.set(parseHex(current)!);
+    this.syncHsv();
+    this.editing.set(true);
+    afterNextRender(() => this.el.querySelector<HTMLElement>('.plane')?.focus(), { injector: this.injector });
+  }
+
+  protected onEscape(event: Event): void {
+    if (!this.editing()) return;
+    event.stopPropagation();
+    event.preventDefault();
+    this.editing.set(false);
+  }
+
+  // ---- palette keys: 2-D radio group (columns are hues, rows shades)
+  protected onPaletteKey(event: KeyboardEvent): void {
+    const rtl = this.dir?.value === 'rtl';
+    const i = this.paletteStop();
+    const col = Math.floor(i / ROWS);
+    const row = i % ROWS;
+    let next: number | null = null;
+    switch (event.key) {
+      case 'ArrowUp': next = row > 0 ? i - 1 : null; break;
+      case 'ArrowDown': next = row < ROWS - 1 ? i + 1 : null; break;
+      case (rtl ? 'ArrowRight' : 'ArrowLeft'): next = col > 0 ? i - ROWS : null; break;
+      case (rtl ? 'ArrowLeft' : 'ArrowRight'): next = col < COLUMNS - 1 ? i + ROWS : null; break;
+      case 'Home': next = col * ROWS; break;
+      case 'End': next = col * ROWS + ROWS - 1; break;
+      default: return;
+    }
+    event.preventDefault();
+    if (next === null) return;
+    this.choose(this.palette[next]!.hex);
+    this.focusIn('.palette', next);
+  }
+
+  protected onCustomKey(event: KeyboardEvent): void {
+    const rtl = this.dir?.value === 'rtl';
+    const list = this.custom();
+    const i = this.customStop();
+    const back = event.key === 'ArrowUp' || event.key === (rtl ? 'ArrowRight' : 'ArrowLeft');
+    const fwd = event.key === 'ArrowDown' || event.key === (rtl ? 'ArrowLeft' : 'ArrowRight');
+    if (!back && !fwd) return;
+    event.preventDefault();
+    const next = (i + (fwd ? 1 : -1) + list.length) % list.length;
+    this.choose(list[next]!.hex);
+    this.focusIn('.custom-swatches', next);
+  }
+
+  private focusIn(selector: string, index: number): void {
+    afterNextRender(() => this.el.querySelectorAll<HTMLElement>(`${selector} > button`)[index]?.focus(), {
+      injector: this.injector,
+    });
+  }
+
+  // ---- editor
+  protected onPlanePointer(event: PointerEvent): void {
+    if (event.button !== 0) return;
+    const plane = event.currentTarget as HTMLElement;
+    plane.setPointerCapture?.(event.pointerId);
+    plane.focus();
+    this.planeAt(plane, event);
+  }
+
+  protected onPlaneMove(event: PointerEvent): void {
+    const plane = event.currentTarget as HTMLElement;
+    if (plane.hasPointerCapture?.(event.pointerId)) this.planeAt(plane, event);
+  }
+
+  private planeAt(plane: HTMLElement, event: PointerEvent): void {
+    const r = plane.getBoundingClientRect();
+    let x = (event.clientX - r.left) / r.width;
+    if (this.dir?.value === 'rtl') x = 1 - x;
+    const y = 1 - (event.clientY - r.top) / r.height;
+    this.setHsv({ ...this.hsv(), s: Math.min(1, Math.max(0, x)), v: Math.min(1, Math.max(0, y)) });
+  }
+
+  /** gtkcolorplane.c key_controller_key_pressed: arrows move by 1 %, Shift by 10 %. */
+  protected onPlaneKey(event: KeyboardEvent): void {
+    const rtl = this.dir?.value === 'rtl';
+    const step = event.shiftKey ? 0.1 : 0.01;
+    const { s, v } = this.hsv();
+    let ns = s;
+    let nv = v;
+    switch (event.key) {
+      case 'ArrowUp': nv = v + step; break;
+      case 'ArrowDown': nv = v - step; break;
+      case (rtl ? 'ArrowLeft' : 'ArrowRight'): ns = s + step; break;
+      case (rtl ? 'ArrowRight' : 'ArrowLeft'): ns = s - step; break;
+      default: return;
+    }
+    event.preventDefault();
+    this.setHsv({ ...this.hsv(), s: Math.min(1, Math.max(0, ns)), v: Math.min(1, Math.max(0, nv)) });
+  }
+
+  protected onHue(event: Event): void {
+    this.setHsv({ ...this.hsv(), h: Number((event.target as HTMLInputElement).value) / 360 });
+  }
+
+  protected onAlpha(event: Event): void {
+    this.set({ ...this.rgba(), a: Number((event.target as HTMLInputElement).value) / 100 });
+    this.updateCustom();
+  }
+
+  protected onText(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const c = parseHex(input.value);
+    if (!c) {
+      input.value = this.selectedHex() ?? '';
+      return;
+    }
+    this.set(this.useAlpha() ? c : { ...c, a: 1 });
+    this.syncHsv();
+    this.updateCustom();
+  }
+
+  private setHsv(hsv: Hsv): void {
+    this.hsv.set(hsv);
+    this.set(hsvToRgb(hsv, this.rgba().a));
+    this.updateCustom();
+  }
+
+  /** The custom colour being edited follows the editor (GtkColorEditor edits the custom swatch). */
+  private updateCustom(): void {
+    const hex = this.selectedHex();
+    if (!this.editing() || !hex) return;
+    this.customColors.update((list) => (list.length ? [hex, ...list.slice(1)] : [hex]));
+  }
+
+  private set(c: Rgba): void {
+    const hex = toHex(this.useAlpha() ? c : { ...c, a: 1 });
+    if (hex === this.value()) return;
+    this.value.set(hex);
+    this.onChange(hex);
+  }
+
+  private syncHsv(): void {
+    const next = rgbToHsv(this.rgba());
+    // Keep the hue (and saturation) when the colour has none (grey / black).
+    this.hsv.set({ h: next.s === 0 ? this.hsv().h : next.h, s: next.v === 0 ? this.hsv().s : next.s, v: next.v });
+  }
+
+  writeValue(value: string | null): void {
+    this.value.set(value ? toHex(parseHex(value) ?? { r: 1, g: 1, b: 1, a: 1 }) : null);
+    this.syncHsv();
+  }
+
+  registerOnChange(fn: (value: string | null) => void): void {
+    this.onChange = fn;
+  }
+
+  registerOnTouched(fn: () => void): void {
+    this.onTouched = fn;
+  }
+
+  setDisabledState(disabled: boolean): void {
+    this.formDisabled.set(disabled);
+  }
+}
+

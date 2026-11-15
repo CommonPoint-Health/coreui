@@ -556,8 +556,185 @@ First group in this pass: Popover → Popover menu + Menu button → Split butto
   (capture.mjs scenes may press a key first, e.g. Escape to close the previous popup), paired in pairs.ts;
   compared by eye. GTK selects a menu's first item on open by click: menu buttons now focus it too.
 
+Second pass (rest of M3): Dialog → Alert dialog → Toast → Shortcuts dialog → Menu bar → Color chooser → Calendar.
+- [x] Dialog (`dialog` entry point)
+  - `AdwDialogService.open(Component | TemplateRef, options)` → `AdwDialogRef` (`close(result)`, `tryClose()`,
+    `closed`, `closeAttempt`, `canClose`), on CDK Dialog with an Adwaita container (role dialog / alertdialog,
+    aria-modal, focus trap, first tabbable or `focus` selector, focus restored, the page behind aria-hidden). Escape
+    and a click on the dimming go through the ref: they close, or emit `closeAttempt` when `canClose` is false.
+    `<adw-dialog [(open)]>` declares one in a template (lazy `ng-template adwDialogContent`); `adwDialogClose`
+    (with a result) and `adwDialogDefault` (Enter in a text field clicks it) work from projected content too
+    (projected content keeps its declaring injector, so they also look for the `adw-dialog`).
+  - Floating sheet: centred, padding lerped from the window size as adw_floating_sheet_size_allocate (30 → 120px
+    across, 20 → 120px down), `contentWidth` / `contentHeight`, $dialog_radius, libadwaita's shadows and 1px inner
+    outline, dimming = shade × 2. Bottom sheet (auto at max-width 450px or max-height 360px, adw-dialog.c): at least
+    360px wide, 30px side margins, full width when narrow, top corners rounded, outline on top and sides, top
+    padding lerped. `.narrow` / `.short` on the host; `sheetClass` `view` / `osd`.
+  - Motion: libadwaita's springs (floating: damping 0.62, stiffness 500, scale 0.8 → 1 + fade; sheet: 0.8 / 400,
+    slide up) sampled by `styles/_spring.scss` into CSS linear() easings; reduced motion: fade (damping 1, use_fade).
+    Closing plays the reverse before the CDK detaches.
+  - No title bar or close button of its own: AdwDialog shows them through a header bar (M4); content brings its own.
+  - Checked in Storybook: floating, bottom sheet, view, light / dark, keyboard (focus in, Escape, focus back).
+  <!-- Plan (2026-11-15)
+  Sources: widgets/_dialogs.scss (floating-sheet, dialog.bottom-sheet, dialog-host > dialog.*), _bottom-sheet.scss
+  (sheet, outline, dimming), adw-dialog.c, adw-floating-sheet.c, adw-bottom-sheet.c; APG Dialog (Modal).
+  - AdwDialogService.open(component | template, config) → AdwDialogRef (close(result), closed, closeAttempt) on CDK
+    Dialog with our container (role dialog, aria-modal, focus trap, focus restore, stacking). Config: title (names
+    the dialog), contentWidth / contentHeight, canClose (Escape / dimming click emit closeAttempt instead), presentation
+    auto | floating | bottom-sheet, focus target, data. `adw-dialog` element: the same from a template, `[(open)]`.
+  - Floating: centred, max size = viewport less margins, $dialog_radius, libadwaita's three shadows and inner outline
+    ($window_outline_color), dimming = shade × 2. Bottom sheet when auto and the viewport is narrow (max-width 450px)
+    or short (max-height 360px), as adw-dialog.c: top corners rounded, 30px side margins unless narrow (full width
+    then), no drag handle (dialogs hide it). `.narrow` / `.short` classes for content.
+  - Open / close as springs (floating: scale 0.8 → 1 + fade, damping 0.62, stiffness 500; bottom sheet: slide up,
+    damping 0.8, stiffness 400) sampled into CSS linear() by Sass; reduced motion: fade only (use_fade). Close
+    animates before the CDK detaches.
+  - Default widget: Enter in a text field activates `[adwDialogDefault]` (gtk default widget). -->
+- [x] Alert dialog (`dialog` entry point)
+  - `AdwAlertDialogService.choose(options)` → the chosen response id (`open()` gives the ref); `<adw-alert-dialog
+    [(open)] (response)>` with an optional `ng-template adwAlertExtraChild`. Heading (`.title-2`, `.title-4` when
+    short) names it, body describes it; role alertdialog; the default response has focus; Escape / dimming give the
+    close response (default "close"). Responses `{id, label, appearance, enabled}` as AdwButtons.
+  - Layout as adw-alert-dialog.c: width between 300px and 372sp (600sp with `preferWideLayout`), responses share the
+    width equally (allocate_responses) or stack, first at the bottom, when n × the widest + spacing + 48px padding
+    does not fit; wide layout grows the dialog to keep them side by side when that fits. Measured after render with
+    layout sizes (the opening animation scales the sheet). Message area scrolls; responses stay.
+  - $alert_radius 18px, dialog colours, no outline in high contrast; `.short` sizes. The bottom sheet too.
+  <!-- Plan: _message-dialog.scss (dialog.alert), adw-alert-dialog.c; APG Alert Dialog. AdwAlertDialogService.choose()
+  / `adw-alert-dialog`: heading (.title-2, names it), body (describes it), extra child, responses {id, label,
+  appearance default | suggested | destructive, enabled}, defaultResponse (focused, Enter), closeResponse (Escape;
+  canClose false without one). role alertdialog. Responses side by side, stacked vertically when they do not fit
+  (adw-alert-dialog.c measures; here a container query on the response area), `.short` sizes at 360px max height.
+  $alert_radius 18px, dialog colours. Result: the response id. -->
+- [x] Toast (`toast` entry point)
+  - `AdwToastService.add({title, buttonLabel, timeout, priority})` → `AdwToast` (`dismiss()`, `dismissed`,
+    `buttonClicked`); `adw-toast-overlay` (role group) shows them at the bottom of its content, the latest one created
+    is used; without one, the service makes a page-wide overlay. Queue as adw-toast-overlay.c: one at a time, normal
+    toasts queue at the back, high priority ones show at once and put the shown one back at the front; re-adding the
+    shown toast restarts its timeout, a queued one is bumped.
+  - Timeout 5s (0 = until dismissed), paused while hovered, focused or pressed (inhibit_hide) and while the page is
+    hidden. Escape in the overlay dismisses. Announced with LiveAnnouncer (polite) using libadwaita's four strings;
+    close button "Dismiss" (`adw.toast.*`, no Terra match).
+  - Look: _misc.scss toast (pill, #505053, OSD-style standalone colours, shadow, high-contrast border); title `.heading`
+    on one line, ellipsized with the full text in `title`; toasts with a button at least 450px (NATURAL_WIDTH).
+    Motion: slide up by its height 300ms (500ms replacing), hide = scale 0.95 + fade 300ms, ADW_EASE; none with
+    reduced motion.
+  - `adw.core` now also emits the CDK's `.cdk-visually-hidden` (the LiveAnnouncer region showed as text otherwise).
+  - Not ported: custom title widgets and markup in titles; GTK's action names (use `buttonClicked`).
+  <!-- Plan: _misc.scss toast, adw-toast.c, adw-toast-overlay.c. AdwToastService.add({title, buttonLabel, action,
+  timeout (5s, 0 = until dismissed), priority normal | high, customTitle}) → AdwToast (dismiss(), dismissed,
+  buttonClicked). `adw-toast-overlay` hosts them (bottom centre); app-wide host if none. Queue: one at a time, high
+  priority goes first; a toast with the same title replaces. Pause timeout while hovered or focused (libadwaita) and
+  when the window loses focus. Announced through LiveAnnouncer (polite; high → assertive). Close button "Dismiss".
+  Show / hide transitions as GtkRevealer slide-up + crossfade, motion only. -->
+- [x] Shortcuts dialog (`shortcuts` entry point)
+  - `adw-shortcut-label [accelerator]`: GTK accelerator syntax as adw-shortcut-label.c rebuild: space-separated
+    alternatives ("/"), `...` ranges ("⋯"), `+` sequences (→, ← in RTL), `&` keys together; modifiers first
+    (display_shortcut order), `<Primary>` = Ctrl or ⌘ on Apple systems; key names localised (`adw.key.*`). Keycaps
+    aria-hidden, the shortcut as visually hidden text ("Ctrl+N"). `disabledText` when empty. Bind the string: a static
+    `<…>` attribute value breaks Angular's runtime template compiler (seen in Storybook).
+  - `AdwShortcutRegistry.register(section)` (returns the unregister function) and `AdwShortcutsDialogService.open()`:
+    an AdwDialog (600 × 640) with title and search entry where the header bar goes (M4), section buttons
+    (`.navigation-box`, toggling one shows it with the untitled sections after it, select_section), preferences groups
+    of `.shortcut-row` action rows (36px, caption subtitle), search over titles and subtitles, "No Results Found" status
+    page. Opening it with Ctrl+? is the app's binding.
+  <!-- Plan: _shortcuts-dialog.scss, adw-shortcuts-dialog.c / -section / -item, adw-shortcut-label.c. A
+  ShortcutRegistry (provideShortcuts / register({section, title, accelerator, subtitle})) feeds
+  AdwShortcutsDialogService.open(): an AdwDialog with a search entry, sections as boxed lists of rows with
+  AdwShortcutLabel (keycaps, `+` and `,` separators, platform names: Ctrl / ⌘ by OS). Search filters titles. Ctrl+?
+  opens it when provideShortcuts({ openWith: 'Control+question' }). -->
+- [x] Menu bar (`menu` entry point)
+  - `adw-menu-bar` (role menubar) with `button[adw-menu-bar-item][menu]` (menuitem, aria-haspopup / -expanded):
+    one tab stop (the last focused item), Left / Right wrap (mirrored in RTL), Home / End; Down / Enter / Space open
+    on the first item, Up on the last; click toggles; hovering another item while a menu is open switches menus
+    (item_enter_cb). In an open menu Left / Right move to the neighbouring menu (APG Menubar).
+  - Menus open as gtkpopovermenubar.c: below, no arrow, start-aligned, GTK_POPOVER_MENU_NESTED. The popover menu
+    gained the nested mode: a submenu opens in its own popover to the end side of its item (no back item), on hover
+    or Right; Left / Escape close one level; activating an item closes the chain. Nested boxes count as their
+    ancestors' own (outside clicks, focus) through the popover's new `ɵowners`.
+  - Look: _menus.scss menubar (bottom rule, 4px 8px items with the selected fill on hover / focus / open, high-contrast
+    border); forced colors Highlight.
+  <!-- Plan: _menus.scss menubar, gtkpopovermenubar.c; APG Menubar. adw-menu-bar with `button[adw-menu-bar-item]
+  [menu]`, role menubar, roving focus, Left / Right between items (mirrored in RTL), Down / Enter / Space open,
+  hover switches while one is open, submenus NESTED (cascading popovers to the side, no back item). -->
+- [x] Color chooser, color button (`color-chooser` entry point)
+  - `adw-color-chooser [(value)]` (hex; `#rrggbbaa` when translucent): GTK's default palette (9 hue columns × 5 shades,
+    add_default_palette, with its 45 colour names as "Color: …", `adw.color.*`) as a radio group with 2-D arrows (APG:
+    arrows choose; mirrored in RTL), the check mark on the chosen swatch (white, or dark on light swatches with an
+    outline, gtkcolorswatch.c), "Custom" + "+" (Add Color) and up to 9 custom colours (`[(customColors)]`, GTK keeps
+    them in GSettings) named "Custom color n: Red …%, Green …%, Blue …%".
+  - "+" adds the current colour as a custom one and opens the editor (GtkColorEditor): saturation / value plane (role
+    slider with a value text; pointer drag, arrows 1 %, Shift 10 %), hue and alpha sliders (native ranges over gradient
+    troughs, mirrored in RTL), sample + hex entry ("Color Name"); the edited custom swatch follows. Escape leaves the editor.
+  - `button[adw-color-button]` (button.color): the swatch (role img, named by the colour; the button's own label
+    is described by it) sized like the text "Black"; opens "Pick a Color" in an AdwDialog with Cancel
+    (back to the palette from the editor, gtkcolorchooserdialog.c) and Select (default). CVA on both.
+  - Swatch colours are data (gtkcolorchooserwidget.c), not styles; the mark colours are Sass values in `_mixins.scss`.
+  - Not ported: the checkerboard behind translucent swatches, the swatch context menu ("Customize"), drag and drop.
+  <!-- Plan: _color-chooser.scss, _buttons.scss button.color, gtkcolorchooserwidget.c (default palette), gtkcolorswatch.c,
+  gtkcolorplane.c, gtkcolordialogbutton.c. adw-color-chooser: GTK's palette swatches (radiogroup, arrows), custom
+  colours, "+" opens the editor: plane (saturation / value, 2-D slider with keys), hue scale, alpha scale (optional),
+  hex entry. CVA (string, CSS colour). button[adw-color-button] shows the swatch and opens the chooser in an
+  AdwDialog (GtkColorDialog). -->
+- [x] Calendar (`calendar` entry point)
+  - `adw-calendar [(value)]` (Date, local day; CVA): header as gtkcalendar.c (‹ month › ‹ year ›, flat square buttons
+    "Previous Month" … as labels and tooltips; the month / year announced through a polite visually hidden heading),
+    a `table role=grid` of six weeks with Intl weekday names (short shown, long as `abbr` / hidden text) from the
+    locale's first weekday (Intl.Locale week info; Monday when unknown; `weekStart` overrides), `showWeekNumbers`
+    (ISO, by each row's Thursday), dimmed other-month days that can still be chosen (and show their month).
+  - APG date picker grid keys: one tab stop; arrows by day / week (mirrored in RTL), Home / End of week, Page Up /
+    Down by month, Shift by year; Enter / Space / click choose. `min` / `max` disable days and stop the tab stop;
+    `markedDays` (dates or a predicate) as GTK's marked days (accent 30 %); today underlined (aria-current=date).
+  - `today` input: the facility's / patient's today when its zone differs from the browser's (CLAUDE.md §9); stories
+    pass fixed dates so screenshots do not change with the real date.
+  - Other-month days at `--dim-opacity` instead of libadwaita's 30 % (below AA for choosable days; decision 0013).
+  - Cells are at least 24px (target size). Forced colors: Highlight selection, dashed outline for marked days,
+    underline for today.
+  <!-- Plan: _calendar.scss, gtkcalendar.c; APG Date Picker Dialog grid. adw-calendar: header with month / year
+  spinners (prev / next buttons), grid role grid of days (week numbers optional), Intl weekday / month names,
+  locale week start (Intl.Locale weekInfo, fallback by region), other-month days dimmed. Keys: arrows (RTL
+  mirrored), Home / End (week), Page Up / Down (month), Shift+Page (year). Value Date | null via date-fns, `min` /
+  `max`, `markedDays`. CVA. -->
+
+- Second pass, all modes: visual baselines committed for the new stories, axe clean (the shortcut label's own
+  separator class no longer collides with the `.dimmed` utility, which dimmed it twice), text spacing passes. GTK
+  reference: new scene `widget-factory-color-dialog` (GtkColorDialog from the colour button), paired with the colour
+  chooser. Not captured: widget factory page 2 (the calendar) is caught mid page transition in Broadway, and the
+  demo's Toasts and Dialogs pages are below where the sidebar scene can click reliably; the dialog, alert dialog,
+  toast and calendar were compared with libadwaita's styles and the demo by eye instead.
+
+M3 is complete.
+
+Deferred from M3 (not done yet; each needs its own plan before it is built). Items marked *after M4* depend on M4
+widgets and are done once those land.
+- [ ] Dialog: a header bar with the title and a close button (AdwDialog shows them through AdwHeaderBar /
+  AdwToolbarView). Today dialogs have no title bar of their own; content brings its own heading and buttons.
+  *After M4* (header bar, toolbar view).
+- [ ] Shortcuts dialog: move the title and search entry into an AdwHeaderBar (the search entry is its title widget in
+  adw-shortcuts-dialog.ui); use AdwClamp for the 600px column. *After M4* (header bar, clamp).
+- [ ] Color dialog (colour button): GtkColorDialog's header bar with title and close button instead of the heading.
+  *After M4* (header bar).
+- [ ] Dialog: AdwDialog's own breakpoints for its content (adw_dialog_add_breakpoint) on top of `.narrow` / `.short`.
+  *After M4* only if the breakpoint work there needs it.
+- [ ] Bottom sheet dialogs: swipe down to close and the drag handle (AdwBottomSheet gestures); comes with the M4
+  AdwBottomSheet. *After M4* (bottom sheet).
+- [ ] GTK reference screens for the dialog, alert dialog, toast, shortcuts dialog and calendar: the demo's Toasts and
+  Dialogs pages are below where the sidebar scene clicks reliably, and widget factory page 2 (calendar) is captured
+  mid page transition. Needs scene support for scrolling the sidebar further and waiting out page transitions (or
+  turning "Transition Pages" off first).
+- [ ] Toast: custom title widgets and markup in titles (AdwToast:custom-title, :use-markup); GTK action names.
+- [ ] Popover menu: `inline-buttons` / `circular-buttons` sections (GMenu display hints), mnemonics.
+- [ ] Color chooser: the checkerboard behind translucent swatches, the swatch context menu ("Customize"), drag and drop
+  of colours.
+- [ ] Calendar: GtkCalendar's day details / extra rows are not ported; check whether Phase 2 (Terra date pickers)
+  needs more than the grid (e.g. a date-picker dialog built from AdwDialog + AdwCalendar).
+
 ### M4 – Layout and navigation
 - Clamp: once AdwClamp exists, use it in AdwPreferencesPage and AdwStatusPage (deferred from M2, above).
+- Header bar / toolbar view: once they exist, give AdwDialog, the shortcuts dialog and the colour dialog their header
+  bars (deferred from M3, above).
+- Bottom sheet: once AdwBottomSheet exists, reuse it for bottom-sheet dialogs (drag handle, swipe to close; deferred
+  from M3, above).
 
 ## Phase 2
 Not started.

@@ -1,0 +1,247 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Derived from libadwaita src/stylesheet/widgets/_color-chooser.scss and _buttons.scss (button.color)
+// (LGPL-2.1-or-later), used under LGPL-3.0-or-later. Sizes from GTK gtk/gtkcolorswatch.c and
+// gtk/gtkcolorchooserwidget.c.
+
+@use '../styles/mixins' as *;
+@use '../styles/tokens/colors.generated' as c;
+@use '../styles/tokens/shape.generated' as s;
+
+// gtkcolorswatch.c measure: 48 × 32; gtkcolorchooserwidget.c add_palette: 4px columns, 2px rows.
+$swatch-width: 48px;
+$swatch-height: 32px;
+
+@layer adw.components {
+  .adw-color-chooser {
+    display: grid;
+    gap: 12px;
+    justify-content: start;
+
+    > .palette {
+      display: grid;
+      grid-template-rows: repeat(5, $swatch-height);
+      grid-auto-flow: column;
+      grid-auto-columns: $swatch-width;
+      column-gap: 4px;
+      row-gap: 2px;
+    }
+
+    > .custom-label {
+      margin-block-start: 6px;
+    }
+
+    > .custom {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+
+      > .custom-swatches {
+        display: flex;
+        gap: 4px;
+      }
+    }
+  }
+
+  // adw: colorswatch (L1–98); the swatch colour is its background, the overlay styles are on it directly.
+  .adw-color-swatch {
+    appearance: none;
+    display: inline-grid;
+    place-items: center;
+    box-sizing: border-box;
+    inline-size: $swatch-width;
+    block-size: $swatch-height;
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    color: $swatch-dark-mark-color;
+    cursor: default;
+
+    @include focus-ring($width: 4px, $offset: -2px);
+
+    .palette > & {
+      &.top {
+        border-start-start-radius: s.$button_radius;
+        border-start-end-radius: s.$button_radius;
+      }
+
+      &.bottom {
+        border-end-start-radius: s.$button_radius;
+        border-end-end-radius: s.$button_radius;
+      }
+    }
+
+    // The custom strip: rounded ends (colorswatch:first-child / :last-child).
+    .custom-swatches > &:first-child {
+      border-start-start-radius: s.$button_radius;
+      border-end-start-radius: s.$button_radius;
+    }
+
+    .custom-swatches > &:last-child {
+      border-start-end-radius: s.$button_radius;
+      border-end-end-radius: s.$button_radius;
+    }
+
+    // adw: .light > overlay (L66–72)
+    &.light {
+      color: $swatch-light-mark-color;
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--view-fg-color) 10%, transparent);
+    }
+
+    // adw: prefers-contrast: more > overlay (L56–60)
+    @include high-contrast {
+      &,
+      &.light {
+        box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--view-fg-color) 50%, transparent);
+      }
+    }
+
+    // adw: #add-color-button > overlay (L84–90): a plain button.
+    &.add {
+      color: inherit;
+      background-color: color-mix(in srgb, currentColor 10%, transparent);
+      border-radius: s.$button_radius;
+
+      @media (hover: hover) {
+        &:not(:disabled):hover {
+          background-color: color-mix(in srgb, currentColor 15%, transparent);
+        }
+      }
+
+      &:not(:disabled):active {
+        background-color: color-mix(in srgb, currentColor 30%, transparent);
+      }
+    }
+
+    // adw: :disabled (L92–94)
+    &:disabled {
+      filter: opacity(var(--disabled-opacity));
+    }
+
+    // adw: #editor-color-sample (L96–100)
+    &.sample {
+      flex: none;
+      border-radius: s.$button_radius;
+    }
+
+    // Forced colors would drop the swatch colour: keep it, with a real outline.
+    @include forced-colors {
+      forced-color-adjust: none;
+      outline: 1px solid CanvasText;
+
+      &[aria-checked='true'] {
+        outline: 3px solid Highlight;
+        outline-offset: -3px;
+      }
+    }
+  }
+
+  // GtkColorEditor
+  .adw-color-chooser > .editor {
+    display: grid;
+    gap: 12px;
+    inline-size: min(100%, 360px);
+
+    // adw: plane (L102–104)
+    > .plane {
+      position: relative;
+      aspect-ratio: 4 / 3;
+      border-radius: s.$button_radius;
+      touch-action: none;
+      cursor: crosshair;
+      forced-color-adjust: none;
+
+      @include focus-ring($offset: 2px, $outer: true);
+
+      > .cursor {
+        position: absolute;
+        inline-size: 12px;
+        block-size: 12px;
+        translate: -50% 50%;
+        border-radius: 50%;
+        box-shadow: 0 0 0 2px var(--view-bg-color), 0 0 0 3px var(--view-fg-color);
+        pointer-events: none;
+
+        @include rtl {
+          translate: 50% 50%;
+        }
+      }
+    }
+
+    > .editor-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+
+      > input {
+        flex: 1 1 auto;
+        min-inline-size: 0;
+      }
+    }
+  }
+
+  // The colour scales (GTK's scale.color): a gradient trough with the slider over it.
+  .adw-color-scale {
+    appearance: none;
+    box-sizing: border-box;
+    inline-size: 100%;
+    block-size: 24px;
+    margin: 0;
+    border-radius: s.$button_radius;
+    background: var(--ac-scale-gradient);
+    forced-color-adjust: none;
+
+    @include focus-ring($offset: 2px, $outer: true);
+
+    &::-webkit-slider-thumb {
+      appearance: none;
+      inline-size: 12px;
+      block-size: 24px;
+      border-radius: 6px;
+      background: transparent;
+      box-shadow: 0 0 0 2px var(--view-bg-color), 0 0 0 3px var(--view-fg-color);
+    }
+
+    &::-moz-range-thumb {
+      inline-size: 12px;
+      block-size: 24px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      box-shadow: 0 0 0 2px var(--view-bg-color), 0 0 0 3px var(--view-fg-color);
+    }
+  }
+
+  // adw: button.color (_buttons.scss L368–386); gtkcolordialogbutton.c: the swatch is as big as the text "Black".
+  .adw-button.adw-color-button {
+    padding: 5px;
+
+    > .adw-color-swatch {
+      inline-size: 2.75em;
+      block-size: 1.2em;
+      border-radius: s.$button_radius - 4.5px;
+    }
+
+    &:disabled > .adw-color-swatch {
+      filter: none;
+    }
+  }
+
+  // GtkColorDialog's window.
+  .adw-color-dialog {
+    display: grid;
+    gap: 18px;
+    padding: 18px 24px 24px;
+
+    > .heading {
+      margin: 0;
+      text-align: center;
+    }
+
+    > .buttons {
+      display: flex;
+      gap: 12px;
+      justify-content: end;
+    }
+  }
+}

@@ -11,6 +11,526 @@
         <source>Avatar of <ph id="0" equiv="name"/></source>
       </segment>
     </unit>
+    <unit id="adw.calendar.next-month">
+      <notes>
+        <note category="location">calendar/calendar.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Next Month</source>
+      </segment>
+    </unit>
+    <unit id="adw.calendar.next-year">
+      <notes>
+        <note category="location">calendar/calendar.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Next Year</source>
+      </segment>
+    </unit>
+    <unit id="adw.calendar.previous-month">
+      <notes>
+        <note category="location">calendar/calendar.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Previous Month</source>
+      </segment>
+    </unit>
+    <unit id="adw.calendar.previous-year">
+      <notes>
+        <note category="location">calendar/calendar.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Previous Year</source>
+      </segment>
+    </unit>
+    <unit id="adw.calendar.week">
+      <notes>
+        <note category="location">calendar/calendar.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Week</source>
+      </segment>
+    </unit>
+    <unit id="adw.color-chooser.add">
+      <notes>
+        <note category="location">color-chooser/color-chooser.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Add Color</source>
+      </segment>
+    </unit>
+    <unit id="adw.color-chooser.color">
+      <notes>
+        <note category="location">color-chooser/color-chooser.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Color: <ph id="0" equiv="name"/></source>
+      </segment>
+    </unit>
+    <unit id="adw.color-chooser.custom">
+      <notes>
+        <note category="location">color-chooser/color-chooser.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Custom</source>
+      </segment>
+    </unit>
+    <unit id="adw.color-chooser.custom-color">
+      <notes>
+        <note category="location">color-chooser/color-chooser.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Custom color <ph id="0" equiv="n"/>: <ph id="1" equiv="color"/></source>
+      </segment>
+    </unit>
+    <unit id="adw.color-chooser.palette">
+      <notes>
+        <note category="location">color-chooser/color-chooser.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Colors</source>
+      </segment>
+    </unit>
+    <unit id="adw.color-dialog.cancel">
+      <notes>
+        <note category="location">color-chooser/color-button.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Cancel</source>
+      </segment>
+    </unit>
+    <unit id="adw.color-dialog.select">
+      <notes>
+        <note category="location">color-chooser/color-button.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Select</source>
+      </segment>
+    </unit>
+    <unit id="adw.color-dialog.title">
+      <notes>
+        <note category="location">color-chooser/color-button.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Pick a Color</source>
+      </segment>
+    </unit>
+    <unit id="adw.color-editor.alpha">
+      <notes>
+        <note category="location">color-chooser/color-chooser.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Alpha</source>
+      </segment>
+    </unit>
+    <unit id="adw.color-editor.entry">
+      <notes>
+        <note category="location">color-chooser/color-chooser.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Color Name</source>
+      </segment>
+    </unit>
+    <unit id="adw.color-editor.hue">
+      <notes>
+        <note category="location">color-chooser/color-chooser.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Hue</source>
+      </segment>
+    </unit>
+    <unit id="adw.color-editor.plane">
+      <notes>
+        <note category="location">color-chooser/color-chooser.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Saturation and value</source>
+      </segment>
+    </unit>
+    <unit id="adw.color-editor.plane-value">
+      <notes>
+        <note category="location">color-chooser/color-chooser.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Saturation <ph id="0" equiv="s"/>%, value <ph id="1" equiv="v"/>%</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.black">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Black</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.blue">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Blue</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.brown">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Brown</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.dark-blue">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Dark Blue</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.dark-brown">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Dark Brown</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.dark-gray-1">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Dark Gray 1</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.dark-gray-2">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Dark Gray 2</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.dark-gray-3">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Dark Gray 3</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.dark-gray-4">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Dark Gray 4</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.dark-green">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Dark Green</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.dark-orange">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Dark Orange</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.dark-purple">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Dark Purple</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.dark-red">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Dark Red</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.dark-yellow">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Dark Yellow</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.green">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Green</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.light-blue">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Light Blue</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.light-brown">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Light Brown</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.light-gray-1">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Light Gray 1</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.light-gray-2">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Light Gray 2</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.light-gray-3">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Light Gray 3</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.light-gray-4">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Light Gray 4</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.light-green">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Light Green</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.light-orange">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Light Orange</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.light-purple">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Light Purple</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.light-red">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Light Red</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.light-yellow">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Light Yellow</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.orange">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Orange</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.purple">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Purple</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.red">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Red</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.rgb">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Red <ph id="0" equiv="red"/>%, Green <ph id="1" equiv="green"/>%, Blue <ph id="2" equiv="blue"/>%</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.rgba">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Red <ph id="0" equiv="red"/>%, Green <ph id="1" equiv="green"/>%, Blue <ph id="2" equiv="blue"/>%, Alpha <ph id="3" equiv="alpha"/>%</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.very-dark-blue">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Very Dark Blue</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.very-dark-brown">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Very Dark Brown</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.very-dark-green">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Very Dark Green</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.very-dark-orange">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Very Dark Orange</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.very-dark-purple">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Very Dark Purple</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.very-dark-red">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Very Dark Red</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.very-dark-yellow">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Very Dark Yellow</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.very-light-blue">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Very Light Blue</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.very-light-brown">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Very Light Brown</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.very-light-green">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Very Light Green</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.very-light-orange">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Very Light Orange</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.very-light-purple">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Very Light Purple</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.very-light-red">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Very Light Red</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.very-light-yellow">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Very Light Yellow</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.white">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>White</source>
+      </segment>
+    </unit>
+    <unit id="adw.color.yellow">
+      <notes>
+        <note category="location">color-chooser/color.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Yellow</source>
+      </segment>
+    </unit>
     <unit id="adw.dropdown.none">
       <notes>
         <note category="location">dropdown/dropdown.ts</note>
@@ -43,6 +563,150 @@
         <source>Progress</source>
       </segment>
     </unit>
+    <unit id="adw.key.alt">
+      <notes>
+        <note category="location">shortcuts/shortcut-label.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Alt</source>
+      </segment>
+    </unit>
+    <unit id="adw.key.backslash">
+      <notes>
+        <note category="location">shortcuts/shortcut-label.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Backslash</source>
+      </segment>
+    </unit>
+    <unit id="adw.key.backspace">
+      <notes>
+        <note category="location">shortcuts/shortcut-label.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Backspace</source>
+      </segment>
+    </unit>
+    <unit id="adw.key.ctrl">
+      <notes>
+        <note category="location">shortcuts/shortcut-label.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Ctrl</source>
+      </segment>
+    </unit>
+    <unit id="adw.key.delete">
+      <notes>
+        <note category="location">shortcuts/shortcut-label.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Delete</source>
+      </segment>
+    </unit>
+    <unit id="adw.key.end">
+      <notes>
+        <note category="location">shortcuts/shortcut-label.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>End</source>
+      </segment>
+    </unit>
+    <unit id="adw.key.enter">
+      <notes>
+        <note category="location">shortcuts/shortcut-label.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Enter</source>
+      </segment>
+    </unit>
+    <unit id="adw.key.esc">
+      <notes>
+        <note category="location">shortcuts/shortcut-label.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Esc</source>
+      </segment>
+    </unit>
+    <unit id="adw.key.home">
+      <notes>
+        <note category="location">shortcuts/shortcut-label.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Home</source>
+      </segment>
+    </unit>
+    <unit id="adw.key.hyper">
+      <notes>
+        <note category="location">shortcuts/shortcut-label.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Hyper</source>
+      </segment>
+    </unit>
+    <unit id="adw.key.insert">
+      <notes>
+        <note category="location">shortcuts/shortcut-label.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Insert</source>
+      </segment>
+    </unit>
+    <unit id="adw.key.meta">
+      <notes>
+        <note category="location">shortcuts/shortcut-label.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Meta</source>
+      </segment>
+    </unit>
+    <unit id="adw.key.page-down">
+      <notes>
+        <note category="location">shortcuts/shortcut-label.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Page Down</source>
+      </segment>
+    </unit>
+    <unit id="adw.key.page-up">
+      <notes>
+        <note category="location">shortcuts/shortcut-label.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Page Up</source>
+      </segment>
+    </unit>
+    <unit id="adw.key.shift">
+      <notes>
+        <note category="location">shortcuts/shortcut-label.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Shift</source>
+      </segment>
+    </unit>
+    <unit id="adw.key.space">
+      <notes>
+        <note category="location">shortcuts/shortcut-label.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Space</source>
+      </segment>
+    </unit>
+    <unit id="adw.key.super">
+      <notes>
+        <note category="location">shortcuts/shortcut-label.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Super</source>
+      </segment>
+    </unit>
+    <unit id="adw.key.tab">
+      <notes>
+        <note category="location">shortcuts/shortcut-label.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Tab</source>
+      </segment>
+    </unit>
     <unit id="adw.password-entry.caps-lock">
       <notes>
         <note category="location">entry/password-entry.ts</note>
@@ -69,6 +733,46 @@
       <segment state="translated">
         <source>Clear</source>
         <target>Effacer</target>
+      </segment>
+    </unit>
+    <unit id="adw.shortcut-label.disabled">
+      <notes>
+        <note category="location">shortcuts/shortcut-label.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Disabled</source>
+      </segment>
+    </unit>
+    <unit id="adw.shortcuts-dialog.empty-description">
+      <notes>
+        <note category="location">shortcuts/shortcuts-dialog.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Try a different search</source>
+      </segment>
+    </unit>
+    <unit id="adw.shortcuts-dialog.empty-title">
+      <notes>
+        <note category="location">shortcuts/shortcuts-dialog.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>No Results Found</source>
+      </segment>
+    </unit>
+    <unit id="adw.shortcuts-dialog.search">
+      <notes>
+        <note category="location">shortcuts/shortcuts-dialog.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Search shortcuts</source>
+      </segment>
+    </unit>
+    <unit id="adw.shortcuts-dialog.title">
+      <notes>
+        <note category="location">shortcuts/shortcuts-dialog.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Keyboard Shortcuts</source>
       </segment>
     </unit>
     <unit id="adw.spin-button.decrease">
@@ -103,6 +807,46 @@
       <segment state="translated">
         <source>More Options</source>
         <target>Plus d'options</target>
+      </segment>
+    </unit>
+    <unit id="adw.toast.appeared">
+      <notes>
+        <note category="location">toast/toast.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>A toast appeared</source>
+      </segment>
+    </unit>
+    <unit id="adw.toast.appeared-button">
+      <notes>
+        <note category="location">toast/toast.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>A toast appeared, has a button: <ph id="0" equiv="button"/></source>
+      </segment>
+    </unit>
+    <unit id="adw.toast.appeared-title">
+      <notes>
+        <note category="location">toast/toast.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>A toast appeared: <ph id="0" equiv="title"/></source>
+      </segment>
+    </unit>
+    <unit id="adw.toast.appeared-title-button">
+      <notes>
+        <note category="location">toast/toast.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>A toast appeared: <ph id="0" equiv="title"/>, has a button: <ph id="1" equiv="button"/></source>
+      </segment>
+    </unit>
+    <unit id="adw.toast.dismiss">
+      <notes>
+        <note category="location">toast/toast.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Dismiss</source>
       </segment>
     </unit>
   </file>
