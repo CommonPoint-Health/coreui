@@ -28,6 +28,11 @@ Planning notes for the widget in progress go under its line.
 - [x] Icon font build + AdwIcon (`icon` entry point, harness, stories)
   - 683 icons / 806 glyphs, GTK rendering rules, layered multi-colour + dimmed parts (decision 0004).
   - Verified against the source SVGs on a contact sheet; forced-colors, dark, RTL checked in Chromium.
+- [x] Icon source switched to the Adwaita Clinical icon set (`icons/`, decision 0006)
+  - 1,189 icons / 1,371 glyphs (3 drawn for 32 px), 29 upstream-name aliases (`icons/aliases.json`).
+  - Browser paint rules (authored stroke widths kept); stroke precision and conic fixes.
+  - Every glyph compared with its SVG in Chromium (64 px pixel diff + overlays of the outliers).
+  - Open: licence/provenance of the Adwaita-style part for NOTICE (maintainer).
 - [x] Web font build: Adwaita Sans/Mono, OpenDyslexic (`tools/build-fonts.mjs` → `fonts/`, `_fonts.generated.scss`)
   - Null-transform WOFF2, byte-identical tables verified (decision 0003). Loads in Chromium; Firefox/Safari not yet tested.
 - [x] GTK reference screenshot container (`containers/gtk-reference/`, `npm run gtk-reference:build|capture`)

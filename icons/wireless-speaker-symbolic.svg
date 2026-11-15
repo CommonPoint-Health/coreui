@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <defs id="defs1" fill="currentColor" stroke="none" class="foreground foreground-fill">
+    </defs>
+  <path id="wireless" fill="none" stroke="currentColor" stroke-opacity="1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="4" d="M 5 1 C 9.97056293 1, 14 5.02943707, 14 10 M 5 5 C 7.76142359 5, 10 7.23857641, 10 10 M 2 11 L 2 13 L 3 13 L 5 15 L 5 9 L 3 11 Z" class="transparent-fill foreground-stroke">
+    </path>
+  </svg>

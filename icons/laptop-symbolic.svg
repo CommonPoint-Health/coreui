@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <defs id="defs1" fill="currentColor" stroke="none" class="foreground foreground-fill">
+    </defs>
+  <path id="notebook" fill="none" fill-opacity="0.698039" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="4" d="M 3 10 L 1.13378716 12.8409538 C 0.982783675 13.0708275, 0.970064819 13.3650141, 1.10066521 13.6070633 C 1.23126554 13.8491116, 1.48412955 14, 1.75916433 14 L 14.3029051 14 C 14.5758343 14, 14.8265209 13.8494949, 14.9548273 13.6086044 C 15.0831337 13.3677149, 15.0681458 13.0757027, 14.9158516 12.8492146 L 13 10 M 3.96616125 1.99999988 L 12.0338392 1.99999988 C 12.5690918 1.99999988, 13 2.43090773, 13 2.96616125 L 13 10 L 3 10 L 3 2.96616125 C 3 2.43090773, 3.43090796 1.99999988, 3.96616125 1.99999988 Z" class="transparent-fill foreground-stroke">
+    </path>
+  </svg>

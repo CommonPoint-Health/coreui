@@ -1,0 +1,5 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:ns1="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" xmlns:ns2="http://www.inkscape.org/namespaces/inkscape" id="svg1" width="16" height="16" version="1.1" ns1:docname="speaker-rtl.svg" ns2:version="1.4.4 (dcaf3e7d9e, 2026-05-05)" viewBox="0 0 16 16">
+  <defs id="defs1" />
+  <path id="speaker" fill="none" stroke="currentColor" stroke-opacity="1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="4" stroke-dasharray="none" d="M 4.0260655,12.0663 2.4087655,13 M 4.0260655,3.93375 2.4087655,3 m 1.579,5 h -2.9188 m 5.9188,-7 v 14 l 4.0000005,-4 h 2 c 1.104569,0 2,-0.895431 2,-2 V 7 c 0,-1.1045695 -0.895431,-2 -2,-2 H 9.9877655 Z" class="transparent-fill foreground-stroke" ns1:nodetypes="cccccccccsssscc" />
+</svg>

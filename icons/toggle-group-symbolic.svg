@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <defs id="defs1" fill="currentColor" stroke="none" class="foreground foreground-fill">
+    </defs>
+  <rect id="toggle" opacity="0.3" fill="currentColor" fill-opacity="1" fill-rule="nonzero" stroke="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dashoffset="22.5589" x="3" y="4" width="7" height="8" rx="1.04423" ry="1.04423" class="foreground foreground-fill">
+    </rect>
+  <rect id="border" fill="none" stroke="currentColor" stroke-opacity="1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="4" stroke-dashoffset="22.5589" x="1" y="2" width="14" height="12" rx="3.30629" ry="3.30629" class="transparent-fill foreground-stroke">
+    </rect>
+  </svg>

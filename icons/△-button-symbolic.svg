@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <circle id="O" class="transparent-fill foreground-stroke" fill="none" stroke="currentColor" stroke-opacity="1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="4" stroke-dasharray="none" cx="8" cy="8" r="6">
+  </circle>
+  <path id="□" class="transparent-fill foreground-stroke" fill="none" stroke="currentColor" stroke-opacity="1" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="4" paint-order="stroke fill markers" d="M 5.66897 9.77931 L 10.3586 9.77931 L 8 5.77931 Z">
+  </path>
+</svg>

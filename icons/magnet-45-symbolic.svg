@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <defs id="defs1" class="">
+    </defs>
+  <path id="path1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M 1.11544502 6.85907459 L 3.43678689 9.1804142 L 7.49913406 5.1180687 C 8.4606657 4.15653706, 10.0196142 4.15653753, 10.9811497 5.1180687 C 11.9426861 6.07959938, 11.9426861 7.63854933, 10.9811497 8.60008049 L 6.91879892 12.662426 L 9.24013996 14.9837627 L 13.3024988 10.9214163 C 15.5460701 8.67784882, 15.546072 5.04029942, 13.3024988 2.79672718 C 11.058919 0.553155065, 7.42136574 0.553154647, 5.17779303 2.79672718 Z" class="transparent-fill foreground-stroke">
+    </path>
+  <path id="path3" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" d="M 8.94997215 10.6312485 L 11.2713194 12.952589 M 3.14661908 4.82790089 L 5.46796036 7.14924192" class="transparent-fill foreground-stroke">
+    </path>
+  </svg>

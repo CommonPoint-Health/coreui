@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <path id="path1" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" d="M 6.5 8 C 6.5 8.82842731, 5.82842731 9.5, 5 9.5 C 4.17157269 9.5, 3.5 8.82842731, 3.5 8 C 3.5 7.17157269, 4.17157269 6.5, 5 6.5 C 5.82842731 6.5, 6.5 7.17157269, 6.5 8 Z" class="transparent-fill foreground-stroke">
+    </path>
+  <path id="path4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="butt" stroke-linejoin="round" d="M 0 8 L 3.5 8 M 5 9.5 L 5 16 M 5 0 L 5 6.5" class="transparent-fill foreground-stroke">
+    </path>
+  <path id="path5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M 9 8 L 10 8" class="transparent-fill foreground-stroke">
+    </path>
+  <path id="path7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M 15.25 6.75 L 12.75 9.25 M 12.75 6.75 L 15.25 9.25" class="transparent-fill foreground-stroke">
+    </path>
+  </svg>

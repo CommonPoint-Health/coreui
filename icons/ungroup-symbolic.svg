@@ -1,0 +1,5 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <path id="ungroup" class="transparent-fill foreground-stroke" fill="none" stroke="currentColor" stroke-opacity="1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="4" stroke-dasharray="none" d="M 1.96616 9 L 6.03384 9 C 6.56909 9, 7 9.43091, 7 9.96616 L 7 11.0338 C 7 11.5691, 6.56909 12, 6.03384 12 L 1.96616 12 C 1.43091 12, 1 11.5691, 1 11.0338 L 1 9.96616 C 1 9.43091, 1.43091 9, 1.96616 9 Z M 10.9662 7.99246 L 13.0338 7.99246 C 13.5691 7.99246, 14 8.42337, 14 8.95862 L 14 14.0338 C 14 14.5691, 13.5691 15, 13.0338 15 L 10.9662 15 C 10.4309 15, 10 14.5691, 10 14.0338 L 10 8.95862 C 10 8.42337, 10.4309 7.99246, 10.9662 7.99246 Z M 5.96616 2 L 8.03384 2 C 8.56909 2, 9 2.43091, 9 2.96616 L 9 5.03384 C 9 5.56909, 8.56909 6, 8.03384 6 L 5.96616 6 C 5.43091 6, 5 5.56909, 5 5.03384 L 5 2.96616 C 5 2.43091, 5.43091 2, 5.96616 2 Z">
+  </path>
+</svg>

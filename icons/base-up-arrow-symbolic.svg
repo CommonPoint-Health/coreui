@@ -1,0 +1,5 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" id="svg1" width="16" height="16" viewBox="0 0 16 16">
+  <path id="git push" fill="none" stroke="currentColor" stroke-opacity="1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="4" stroke-dasharray="none" d="M 3 15 L 13 15 M 5 8.00571 L 8 5.00571 L 11 8.00571 M 8 12 L 8 5.00571 M 9.97918 3.02653 C 9.97918 4.1196, 9.09307 5.00571, 8 5.00571 C 6.90693 5.00571, 6.02082 4.1196, 6.02082 3.02653 C 6.02082 1.93346, 6.90693 1.04735, 8 1.04735 C 9.09307 1.04735, 9.97918 1.93346, 9.97918 3.02653 Z" class="transparent-fill foreground-stroke">
+  </path>
+</svg>

@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <defs id="defs1" fill="currentColor" stroke="none" class="foreground foreground-fill">
+    </defs>
+  <path id="dialog" fill="none" stroke="currentColor" stroke-opacity="1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="4" stroke-dashoffset="22.5589" d="M 2.91994452 1 L 13.0800552 1 C 14.1437054 1, 15 1.85629535, 15 2.91994452 L 15 13.0800552 C 15 14.1437054, 14.1437054 15, 13.0800552 15 L 2.91994452 15 C 1.85629535 15, 1 14.1437054, 1 13.0800552 L 1 2.91994452 C 1 1.85629535, 1.85629535 1, 2.91994452 1 Z" class="transparent-fill foreground-stroke">
+    </path>
+  <rect id="button" fill="none" stroke="currentColor" stroke-opacity="1" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="4" stroke-dasharray="none" stroke-dashoffset="22.5589" x="4.5" y="9.49283" width="6.98049" height="3.01433" rx="1.50717" ry="1.50717" class="transparent-fill foreground-stroke">
+    </rect>
+  </svg>

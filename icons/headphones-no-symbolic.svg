@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <defs id="defs1" class="">
+    </defs>
+  <path id="headphones" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M 15 11 L 15 8 C 15 4.13400698, 11.8659945 1, 8 1 C 4.13400698 1, 1 4.13400698, 1 8 L 1 11 M 15 11.999999 L 15 10.999999 C 14.8626728 8.64726353, 13.0047083 7.99999905, 11 7.99999905 M 4 15 L 5 15 L 5 7.99999905 L 4 7.99999905 C 2.34314585 7.99999905, 1 9.34314442, 1 10.999999 L 1 11.999999 C 0.999999464 13.6568537, 2.34314537 15, 4 15 Z" class="transparent-fill foreground-stroke">
+    </path>
+  <path id="x" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M 12 11 L 8 15 M 12 15 L 8 11" class="transparent-fill foreground-stroke">
+    </path>
+  </svg>

@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+<path d="M 15 8 C 15 11.8659945, 11.8659945 15, 8 15 C 4.13400698 15, 1 11.8659945, 1 8 C 1 4.13400698, 4.13400698 1, 8 1 C 11.8659945 1, 15 4.13400698, 15 8 Z" id="path2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor" fill="none" class="foreground-stroke transparent-fill">
+    </path>
+  <path visibility="hidden" d="M 4 6 L 4 7 C 4 7.55228472, 4.44771528 8, 5 8 L 5.95169973 8 C 6.32436132 8, 6.67453623 7.82172775, 6.89378691 7.52038765 L 8 6 L 9.18225288 7.53059578 C 9.41092205 7.82664108, 9.76387882 8, 10.1379547 8 L 11 8 C 11.5522852 8, 12 7.55228472, 12 7 L 12 6 M 1.25517237 6 L 14.705163 5.98982811" id="full" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor" fill-rule="nonzero" fill-opacity="0.959459" fill="currentColor" class="foreground-stroke foreground-fill">
+    </path>
+  <path d="M 4 6 L 4 7 C 4 7.55228472, 4.44771528 8, 5 8 L 5.95169973 8 C 6.32436132 8, 6.67453623 7.82172775, 6.89378691 7.52038765 L 8 6 L 9.18225288 7.53059578 C 9.41092205 7.82664108, 9.76387882 8, 10.1379547 8 L 11 8 C 11.5522852 8, 12 7.55228472, 12 7 L 12 6 M 1.25517237 6 L 14.705163 5.98982811" id="semi" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor" fill-rule="nonzero" fill-opacity="0.25" fill="currentColor" class="foreground-stroke foreground-fill">
+    </path>
+  </svg>

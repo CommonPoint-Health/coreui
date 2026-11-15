@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+<path d="M 8 15 L 8 13 M 3 6 L 3 8 C 3 10.7614241, 5.23857641 13, 8 13 C 10.7614241 13, 13 10.7614241, 13 8 L 13 6" id="holder" stroke-width="2" stroke-linecap="square" stroke-linejoin="round" stroke="currentColor" fill="none" class="foreground-stroke transparent-fill">
+    </path>
+  <path d="M 8 10 C 9.10456944 10, 10 9.10456944, 10 8 L 10 3 C 10 1.89543045, 9.10456944 1, 8 1 C 6.89543056 1, 6 1.89543045, 6 3 L 6 8 C 6 9.10456944, 6.89543056 10, 8 10 Z" id="outline" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor" fill-rule="nonzero" fill-opacity="0.25" fill="currentColor" class="foreground-stroke foreground-fill">
+    </path>
+  <path d="M 8 10 C 9.10456944 10, 10 9.10456944, 10 8 L 10 3 C 10 1.89543045, 9.10456944 1, 8 1 C 6.89543056 1, 6 1.89543045, 6 3 L 6 8 C 6 9.10456944, 6.89543056 10, 8 10 Z" id="bg" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.25" stroke="currentColor" fill="none" class="foreground-stroke transparent-fill">
+    </path>
+  <path visibility="hidden" d="M 8 10 C 9.10456944 10, 10 9.10456944, 10 8 L 10 3 C 10 1.89543045, 9.10456944 1, 8 1 C 6.89543056 1, 6 1.89543045, 6 3 L 6 8 C 6 9.10456944, 6.89543056 10, 8 10 Z" id="fill" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor" fill-rule="nonzero" fill="currentColor" class="foreground-stroke foreground-fill">
+    </path>
+  </svg>

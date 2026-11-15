@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" id="svg1" width="16" height="16" viewBox="0 0 16 16">
+  <path id="Pin" fill="none" stroke="currentColor" stroke-width="1.17914" stroke-linecap="round" stroke-linejoin="round" d="M 15 14.9973 L 10.8311 10.8284">
+  </path>
+  <path id="head" fill="none" stroke="currentColor" stroke-width="2.43766" stroke-linecap="round" stroke-linejoin="round" d="M 6.88656 13.778 L 13.7813 6.8833 L 9.47209 6.02146 L 7.84681 2.22913 C 7.63108 1.72578, 7.17972 1.36221, 6.64197 1.25865 C 6.10422 1.15509, 5.55012 1.32502, 5.16288 1.71226 L 1.71552 5.15962 C 1.32111 5.55402, 1.14352 6.1158, 1.23954 6.66525 C 1.33556 7.21469, 1.69317 7.68293, 2.19797 7.92019 L 6.02472 9.46883 Z">
+  </path>
+</svg>

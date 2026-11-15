@@ -3,19 +3,19 @@
 //
 // build-icon-font.mjs
 //
-// Builds the icon font from the Adwaita symbolic icons and the icons
-// libadwaita and GTK draw themselves (CLAUDE.md §8).
+// Builds the icon font from the Adwaita Clinical icon set in icons/
+// (CLAUDE.md §8, decisions 0004 and 0006).
 //
 // Usage:
-//   node tools/build-icon-font.mjs [<reference-dir>] [<library-dir>]
-//   defaults: reference  projects/adwaita-clinical
+//   node tools/build-icon-font.mjs [<icons-dir>] [<library-dir>]
+//   defaults: icons  projects/adwaita-clinical
 //
-// Inputs (lookup order, first wins – GTK's: the theme, then GTK's and
-// libadwaita's resource icons; libadwaita's names are all `adw-*`, so they
-// never collide with GTK's):
-//   adwaita-icon-theme-master/Adwaita/symbolic/**   (incl. legacy/)
-//   libadwaita-main/src/icons/*.svg
-//   gtk-main/gtk/icons/*.svg
+// Inputs:
+//   <icons-dir>/**/*.svg      every icon; the name is the file name without
+//                             .svg. 16×16 icons sit at the top, 32×32-only
+//                             icons in 32x32/. A name may exist only once.
+//   <icons-dir>/aliases.json  upstream GTK / libadwaita names → icons in the
+//                             set, so widget ports keep upstream names
 //
 // Outputs:
 //   <library>/fonts/AdwaitaClinicalIcons.woff2      (CFF outlines, null-transform WOFF2)
@@ -23,12 +23,17 @@
 //   <library>/icon/icons.generated.ts               (IconName, glyph data, RTL/LTR map)
 //   <library>/icon/icons.manifest.json              (codepoints, kept stable across builds)
 //
-// How an SVG becomes glyphs, following GTK's symbolic rendering
-// (gtk/svg/gtksvgparser.c, gtksvgrenderer.c):
-//   - Traditional symbolic icons (no gpa:version): paint comes from the
-//     element's classes, overriding fill/stroke: no class → foreground fill;
-//     transparent-fill → no fill; success|warning|error(-fill) → that
-//     colour; *-stroke classes → a 2px round stroke in that colour.
+// How an SVG becomes glyphs (decision 0006):
+//   - Plain SVGs (no gpa:version): the set is authored for browsers, so the
+//     SVG paint is drawn as a browser draws it – fill / stroke attributes (or
+//     style), with the stroke's own width, caps and joins. GTK's class-only
+//     rule (gtksvgparser.c) would drop every stroke without a *-stroke class
+//     and force all strokes to 2 px; the set relies on 1, 1.5, 2 and 3 px.
+//     The GTK classes name the colour role of a painted part
+//     (foreground|success|warning|error|accent, *-fill, *-stroke); without a
+//     class, currentColor is foreground and the four GNOME palette colours
+//     the set uses map to their roles. Other literal colours are drawn as
+//     foreground and reported.
 //   - GTK path icons (gpa:version ≥ 1): gpa:fill / gpa:stroke give the paint
 //     (foreground, success, warning, error, accent, none); only paths whose
 //     gpa:states include the initial gpa:state are drawn.
@@ -40,10 +45,13 @@
 //     dimmed foreground layers (their opacity is kept) and coloured layers
 //     (success / warning / error / accent), in paint order.
 //   - RTL/LTR: GTK appends -rtl / -ltr to the requested name and tries that
-//     first (gtkicontheme.c, choose_icon); the generated map does the same.
+//     first (gtkicontheme.c, choose_icon); the generated map does the same and
+//     also accepts the theme's other spelling, <base>-rtl-symbolic.
+//   - Glyphs are scaled so the viewBox fills the em; ICON_SIZES records the
+//     icons drawn for 32 px.
 //
 // Unsupported content (masks, embedded images, filters) is skipped and
-// reported. Nothing in reference/ is modified.
+// reported.
 
 import { readFileSync, writeFileSync, readdirSync, statSync, existsSync, mkdirSync } from 'node:fs';
 import { basename, join, relative, resolve } from 'node:path';
@@ -56,15 +64,10 @@ import { encodeWoff2, decodeWoff2Tables, compareTables, parseSfnt } from './buil
 const require = createRequire(import.meta.url);
 const CanvasKitInit = require('canvaskit-wasm');
 
-const [, , refArg = 'reference', libArg = 'projects/adwaita-clinical'] = process.argv;
-const REF = resolve(refArg);
+const [, , srcArg = 'icons', libArg = 'projects/adwaita-clinical'] = process.argv;
+const SRC = resolve(srcArg);
 const LIB = resolve(libArg);
-
-const SOURCES = [
-  { origin: 'adwaita-icon-theme', dir: 'adwaita-icon-theme-master/Adwaita/symbolic', recursive: true },
-  { origin: 'gtk', dir: 'gtk-main/gtk/icons', recursive: false },
-  { origin: 'libadwaita', dir: 'libadwaita-main/src/icons', recursive: false },
-];
+const ALIASES = join(SRC, 'aliases.json');
 
 const FAMILY = 'Adwaita Clinical Icons';
 const FILE = 'AdwaitaClinicalIcons.woff2';
@@ -89,19 +92,26 @@ function listSvgs(dir, recursive) {
 }
 
 function collectIcons() {
-  const icons = new Map(); // name -> { file, origin }
-  const shadowed = [];
-  for (const src of SOURCES) {
-    for (const file of listSvgs(join(REF, src.dir), src.recursive)) {
-      const name = basename(file, '.svg');
-      if (icons.has(name)) {
-        shadowed.push(`${name}: ${src.origin} copy shadowed by ${icons.get(name).origin}`);
-        continue;
-      }
-      icons.set(name, { file, origin: src.origin, dir: join(REF, src.dir) });
+  const icons = new Map(); // name -> { file }
+  for (const file of listSvgs(SRC, true)) {
+    const name = basename(file, '.svg');
+    if (icons.has(name)) {
+      throw new Error(`${name}: in both ${relative(SRC, icons.get(name).file)} and ${relative(SRC, file)}`);
     }
+    icons.set(name, { file });
   }
-  return { icons, shadowed };
+  return icons;
+}
+
+/** Upstream names → icons in the set (icons/aliases.json). */
+function readAliases(icons) {
+  if (!existsSync(ALIASES)) return {};
+  const { aliases = {} } = JSON.parse(readFileSync(ALIASES, 'utf8'));
+  for (const [alias, target] of Object.entries(aliases)) {
+    if (icons.has(alias)) throw new Error(`alias ${alias}: an icon of that name exists`);
+    if (!icons.has(target)) throw new Error(`alias ${alias}: target ${target} is not an icon`);
+  }
+  return aliases;
 }
 
 // ---------------------------------------------------------------- SVG model
@@ -261,11 +271,30 @@ function shapeToPath(tag, a) {
   }
 }
 
+// Skia's path ops can fail on near-degenerate curves (null result). Retry on
+// simplified inputs; a union that still fails keeps both outlines (nonzero
+// winding draws the same), other ops keep the first operand.
+// (CanvasKit exposes Simplify only as _makeSimplified in this build.)
+const simplified = (p) => p._makeSimplified?.() ?? p;
 const op = (a, b, kind) => {
   if (!a) return kind === CK.PathOp.Union ? b : null;
   if (!b) return kind === CK.PathOp.Intersect ? null : a;
-  return CK.Path.MakeFromOp(a, b, kind);
+  const r = CK.Path.MakeFromOp(a, b, kind) ?? CK.Path.MakeFromOp(simplified(a), simplified(b), kind);
+  if (r) return r;
+  opFailures++;
+  if (kind === CK.PathOp.Union) {
+    const cmds = (p) => Array.from((p.copy().makeAsWinding() ?? p).toCmds());
+    const both = CK.Path.MakeFromCmds([...cmds(a), ...cmds(b)]);
+    both.setFillType(CK.FillType.Winding);
+    return both;
+  }
+  return a;
 };
+let opFailures = 0;
+
+// Nonzero-winding outline for CFF; makeAsWinding() gives up on some
+// self-overlapping strokes, so simplify first in that case.
+const asWinding = (p) => p.copy().makeAsWinding() ?? simplified(p).makeAsWinding() ?? simplified(p);
 
 // ---------------------------------------------------------------- paint
 
@@ -273,26 +302,29 @@ const SHAPES = new Set(['path', 'rect', 'circle', 'ellipse', 'line', 'polyline',
 const SKIP = new Set(['metadata', 'title', 'desc', 'defs', 'style', 'clipPath', 'mask', 'filter',
   'linearGradient', 'radialGradient', 'pattern', 'symbol', 'marker', 'sodipodi:namedview', '#text']);
 
-// GTK traditional symbolic heuristics (gtksvgparser.c, apply after styles).
-function traditionalPaint(classAttr) {
-  const classes = classAttr === undefined ? null : String(classAttr).split(/\s+/).filter(Boolean);
-  const has = (c) => classes?.includes(c);
-  let fill = 'foreground';
-  if (classes) {
-    if (has('transparent-fill')) fill = 'none';
-    else if (has('foreground-fill')) fill = 'foreground';
-    else if (has('success') || has('success-fill')) fill = 'success';
-    else if (has('warning') || has('warning-fill')) fill = 'warning';
-    else if (has('error') || has('error-fill')) fill = 'error';
+// Colour role named by GTK symbolic classes, for fill or stroke.
+function classRole(classAttr, kind) {
+  const classes = String(classAttr ?? '').split(/\s+/).filter(Boolean);
+  for (const part of PARTS) {
+    if (classes.includes(`${part}-${kind}`)) return part;
+    if (kind === 'fill' && classes.includes(part)) return part;
   }
-  let stroke = 'none';
-  if (classes) {
-    if (has('success-stroke')) stroke = 'success';
-    else if (has('warning-stroke')) stroke = 'warning';
-    else if (has('error-stroke')) stroke = 'error';
-    else if (has('foreground-stroke')) stroke = 'foreground';
-  }
-  return { fill, stroke };
+  return undefined;
+}
+
+// The GNOME palette colours the set writes next to its role classes.
+const PALETTE = { '#26a269': 'success', '#e5a50a': 'warning', '#c01c28': 'error', '#3584e4': 'accent' };
+
+// An SVG fill or stroke as a symbolic part (see the header).
+function svgPaint(value, kind, classAttr, notes, icon) {
+  const v = value === undefined ? (kind === 'fill' ? 'black' : 'none') : String(value).trim();
+  if (v === 'none' || v === 'transparent') return 'none';
+  const role = classRole(classAttr, kind);
+  if (role) return role;
+  if (v === 'currentColor' || (value === undefined && kind === 'fill')) return 'foreground';
+  if (PALETTE[v.toLowerCase()]) return PALETTE[v.toLowerCase()];
+  notes.add(`${icon}: literal ${kind} "${v}" drawn as foreground`);
+  return 'foreground';
 }
 
 // gpa:fill / gpa:stroke, or a plain SVG paint, as a symbolic part.
@@ -424,12 +456,8 @@ function iconLayers(name, file, notes) {
       let cap = inherited['stroke-linecap'] ?? 'butt';
       let join = inherited['stroke-linejoin'] ?? 'miter';
       if (gpaVersion === 0) {
-        ({ fill, stroke } = traditionalPaint(attrsOf(node).class));
-        if (stroke !== 'none') {
-          width = 2;
-          cap = 'round';
-          join = 'round';
-        }
+        fill = svgPaint(inherited.fill, 'fill', p.class, notes, name);
+        stroke = svgPaint(inherited.stroke, 'stroke', p.class, notes, name);
       } else {
         fill = gpaPaint(p['gpa:fill'], notes, name) ?? gpaPaint(inherited.fill ?? 'black', notes, name);
         stroke = gpaPaint(p['gpa:stroke'], notes, name) ?? gpaPaint(inherited.stroke ?? 'none', notes, name);
@@ -454,6 +482,10 @@ function iconLayers(name, file, notes) {
         const s = base.makeStroked({
           width,
           miter_limit: num(inherited['stroke-miterlimit'], 4),
+          // Skia's stroker is tuned for device pixels; at 16 user units a
+          // small circle would come out as four rough quadratics. Stroke at
+          // the glyph's resolution (font units per user unit).
+          precision: UPM / Math.max(vb[2], vb[3]),
           cap: { round: CK.StrokeCap.Round, square: CK.StrokeCap.Square }[cap] ?? CK.StrokeCap.Butt,
           join: { round: CK.StrokeJoin.Round, bevel: CK.StrokeJoin.Bevel }[join] ?? CK.StrokeJoin.Miter,
         });
@@ -490,7 +522,10 @@ function iconLayers(name, file, notes) {
   // outside it).
   const viewport = CK.Path.MakeFromSVGString(`M${vb[0]} ${vb[1]}h${vb[2]}v${vb[3]}h${-vb[2]}Z`);
   const out = layers
-    .map((l) => ({ ...l, geom: op(l.geom, viewport, CK.PathOp.Intersect)?.makeAsWinding() ?? null }))
+    .map((l) => {
+      const clipped = op(l.geom, viewport, CK.PathOp.Intersect);
+      return { ...l, geom: clipped ? asWinding(clipped) : null };
+    })
     .filter((l) => l.geom && !l.geom.isEmpty());
   if (out.length === 0) notes.add(`${name}: draws nothing`);
   return { layers: out, viewBox: vb };
@@ -524,10 +559,24 @@ function toGlyphPath(geom, vb) {
       [cx, cy] = [x, y];
     } else if (verb === CK.CONIC_VERB) {
       // Rational quadratic → cubic: k = 4w / (3(1 + w)); exact for w = 1,
-      // < 0.03 % radial error for the ≤ 90° arcs Skia produces.
+      // < 0.03 % radial error up to 90°. SVG arcs can arrive as one 180°
+      // conic (w = 0, which would collapse to a straight line), so halve each
+      // conic until it spans ≤ 45° (w ≥ cos 22.5°) first.
       const [x1, y1, x, y, w] = [cmds[i++], cmds[i++], cmds[i++], cmds[i++], cmds[i++]];
-      const k = (4 * w) / (3 * (1 + w));
-      path.curveTo(X(cx + k * (x1 - cx)), Y(cy + k * (y1 - cy)), X(x + k * (x1 - x)), Y(y + k * (y1 - y)), X(x), Y(y));
+      const emitConic = (p0x, p0y, px, py, p2x, p2y, wt) => {
+        if (wt < 0.92) {
+          const d = 1 + wt;
+          const mx = (p0x + 2 * wt * px + p2x) / (2 * d);
+          const my = (p0y + 2 * wt * py + p2y) / (2 * d);
+          const w2 = Math.sqrt(d / 2);
+          emitConic(p0x, p0y, (p0x + wt * px) / d, (p0y + wt * py) / d, mx, my, w2);
+          emitConic(mx, my, (wt * px + p2x) / d, (wt * py + p2y) / d, p2x, p2y, w2);
+          return;
+        }
+        const k = (4 * wt) / (3 * (1 + wt));
+        path.curveTo(X(p0x + k * (px - p0x)), Y(p0y + k * (py - p0y)), X(p2x + k * (px - p2x)), Y(p2y + k * (py - p2y)), X(p2x), Y(p2y));
+      };
+      emitConic(cx, cy, x1, y1, x, y, w);
       [cx, cy] = [x, y];
     } else if (verb === CK.CUBIC_VERB) {
       const c = cmds.slice(i, i + 6);
@@ -555,7 +604,8 @@ function toGlyphPath(geom, vb) {
 
 async function main() {
   CK = await CanvasKitInit();
-  const { icons, shadowed } = collectIcons();
+  const icons = collectIcons();
+  const aliases = readAliases(icons);
   const notes = new Set();
 
   const manifestFile = join(LIB, 'icon/icons.manifest.json');
@@ -576,7 +626,7 @@ async function main() {
   const names = [...icons.keys()].sort();
 
   for (const name of names) {
-    const { file, origin, dir } = icons.get(name);
+    const { file } = icons.get(name);
     let result;
     try {
       result = iconLayers(name, file, notes);
@@ -604,7 +654,8 @@ async function main() {
       );
       return { cp, part: l.part, ...(l.opacity !== 1 ? { opacity: l.opacity } : {}) };
     });
-    manifest[name] = { source: `${origin}/${relative(dir, file)}`, layers };
+    const size = Math.max(result.viewBox[2], result.viewBox[3]);
+    manifest[name] = { source: relative(SRC, file), ...(size !== 16 ? { size } : {}), layers };
   }
 
   // Codepoints are only reused for the same layer slot; drop stale ones.
@@ -622,10 +673,10 @@ async function main() {
     unitsPerEm: UPM,
     ascender: UPM,
     descender: 0,
-    designer: 'The GNOME Project',
+    designer: 'Adwaita Clinical',
     manufacturer: 'Adwaita Clinical (generated by tools/build-icon-font.mjs)',
     copyright:
-      'Icons from the Adwaita icon theme (GNOME Project, LGPL-3.0 option), libadwaita and GTK (LGPL-2.1-or-later).',
+      'Adwaita Clinical icon set: Adwaita-style symbolic icons and icons redrawn from Cerner Terra. See NOTICE.',
     license: 'GNU Lesser General Public License 3.0 or later. See NOTICE.',
     licenseURL: 'https://www.gnu.org/licenses/lgpl-3.0.html',
     version: '1.0',
@@ -644,24 +695,47 @@ async function main() {
     `// GENERATED by tools/build-icon-font.mjs. Do not edit.\n$icon-font: (family: '${FAMILY}', file: '${FILE}') !default;\n`,
   );
 
-  const sortedNames = Object.keys(manifest).sort();
+  const iconNames = Object.keys(manifest).sort();
+  const aliasNames = Object.keys(aliases).filter((a) => manifest[aliases[a]]).sort();
+  const sortedNames = [...iconNames, ...aliasNames].sort();
+  const layersOf = (n) => manifest[n]?.layers ?? manifest[aliases[n]].layers;
   writeFileSync(
     manifestFile,
-    JSON.stringify({ generatedBy: 'tools/build-icon-font.mjs', family: FAMILY, file: FILE, icons: manifest }, null, 1) + '\n',
+    JSON.stringify(
+      {
+        generatedBy: 'tools/build-icon-font.mjs',
+        family: FAMILY,
+        file: FILE,
+        icons: manifest,
+        aliases: Object.fromEntries(aliasNames.map((a) => [a, aliases[a]])),
+      },
+      null,
+      1,
+    ) + '\n',
   );
 
-  // RTL / LTR variants, as gtkicontheme.c choose_icon(): name + "-rtl" / "-ltr".
-  const rtl = sortedNames.filter((n) => manifest[`${n}-rtl`]).map((n) => [n, `${n}-rtl`]);
-  const ltr = sortedNames.filter((n) => manifest[`${n}-ltr`]).map((n) => [n, `${n}-ltr`]);
+  // RTL / LTR variants, as gtkicontheme.c choose_icon(): name + "-rtl" / "-ltr";
+  // the set (like the Adwaita theme) also spells them <base>-rtl-symbolic.
+  const known = new Set(sortedNames);
+  const variant = (n, d) =>
+    [`${n}-${d}`, n.endsWith('-symbolic') ? `${n.slice(0, -'-symbolic'.length)}-${d}-symbolic` : null].find(
+      (v) => v && known.has(v),
+    );
+  const rtl = sortedNames.flatMap((n) => (variant(n, 'rtl') ? [[n, variant(n, 'rtl')]] : []));
+  const ltr = sortedNames.flatMap((n) => (variant(n, 'ltr') ? [[n, variant(n, 'ltr')]] : []));
+  const sizes = iconNames.filter((n) => manifest[n].size).map((n) => [n, manifest[n].size]);
 
   // Compact glyph data: "e001" or "e001 e002:success e003:foreground@0.349".
   const enc = (l) =>
     l.cp.toString(16) + (l.part === 'foreground' && l.opacity === undefined ? '' : `:${l.part}`) + (l.opacity !== undefined ? `@${l.opacity}` : '');
   const ts = `// SPDX-License-Identifier: LGPL-3.0-or-later
 // GENERATED by tools/build-icon-font.mjs. Do not edit.
-// Icons: Adwaita icon theme (LGPL-3.0 option), libadwaita and GTK (LGPL-2.1-or-later). See NOTICE.
+// Icons: the Adwaita Clinical icon set (icons/). See NOTICE.
 
-/** Every icon in the font: the file name of the source SVG without \`.svg\`. */
+/**
+ * Every icon in the font: the file name of the source SVG without \`.svg\`,
+ * plus the upstream GTK / libadwaita names in icons/aliases.json.
+ */
 export type IconName =
 ${sortedNames.map((n) => `  | '${n}'`).join('\n')};
 
@@ -670,15 +744,25 @@ ${sortedNames.map((n) => `  | '${n}'`).join('\n')};
  * The first layer is the base (foreground). Parse with \`iconLayers()\`.
  */
 export const ICON_GLYPHS: Readonly<Record<IconName, string>> = {
-${sortedNames.map((n) => `  '${n}': '${manifest[n].layers.map(enc).join(' ')}',`).join('\n')}
+${sortedNames.map((n) => `  '${n}': '${layersOf(n).map(enc).join(' ')}',`).join('\n')}
 };
 
-/** Icons with a right-to-left variant (\`<name>-rtl\`). */
+/** Upstream GTK / libadwaita names and the icon each one draws. */
+export const ICON_ALIASES: Readonly<Partial<Record<IconName, IconName>>> = {
+${aliasNames.map((a) => `  '${a}': '${aliases[a]}',`).join('\n')}
+};
+
+/** Icons drawn for a size other than 16 px (use them at that size). */
+export const ICON_SIZES: Readonly<Partial<Record<IconName, number>>> = {
+${sizes.map(([n, s]) => `  '${n}': ${s},`).join('\n')}
+};
+
+/** Icons with a right-to-left variant (\`<name>-rtl\` or \`<base>-rtl-symbolic\`). */
 export const ICON_RTL: Readonly<Partial<Record<IconName, IconName>>> = {
 ${rtl.map(([a, b]) => `  '${a}': '${b}',`).join('\n')}
 };
 
-/** Icons with a left-to-right variant (\`<name>-ltr\`). */
+/** Icons with a left-to-right variant (\`<name>-ltr\` or \`<base>-ltr-symbolic\`). */
 export const ICON_LTR: Readonly<Partial<Record<IconName, IconName>>> = {
 ${ltr.map(([a, b]) => `  '${a}': '${b}',`).join('\n')}
 };
@@ -690,10 +774,11 @@ export const ICON_FONT_FAMILY = '${FAMILY}';
 
   const layerCount = Object.values(manifest).reduce((n, i) => n + i.layers.length, 0);
   const multi = Object.values(manifest).filter((i) => i.layers.length > 1).length;
-  console.log(`icons: ${sortedNames.length} (${multi} with more than one layer), glyphs: ${layerCount}`);
+  console.log(`icons: ${iconNames.length} (${multi} with more than one layer), glyphs: ${layerCount}`);
+  console.log(`aliases: ${aliasNames.length}, other sizes: ${sizes.map(([n, s]) => `${n} (${s})`).join(', ') || 'none'}`);
   console.log(`rtl variants: ${rtl.length}, ltr variants: ${ltr.length}`);
   console.log(`font: ${(otf.length / 1024).toFixed(0)} KiB OTF → ${(woff2.length / 1024).toFixed(0)} KiB WOFF2`);
-  for (const s of shadowed) console.log(`  shadowed: ${s}`);
+  if (opFailures) console.log(`path ops that needed the fallback: ${opFailures}`);
   for (const n of [...notes].sort()) console.warn(`! ${n}`);
 }
 

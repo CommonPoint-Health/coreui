@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+<path d="M 6 1 L 6 5 L 2.05798292 11.5700283 C 1.63819015 12.2696829, 1.62719655 13.1410618, 2.02920437 13.8510838 C 2.43121243 14.5611067, 3.18406963 15, 4 15 L 12 15 C 12.8159304 15, 13.5687876 14.5611057, 13.9707956 13.8510838 C 14.3728027 13.1410618, 14.3618097 12.2696829, 13.9420166 11.5700283 L 10 5 L 10 1 M 5 1 L 11 1" id="beaker" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor" fill="none" class="foreground-stroke transparent-fill">
+    </path>
+  <path d="M 6 10 L 5 12 L 11 12 L 10 10 Z" id="liquid" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor" fill="none" class="foreground-stroke transparent-fill">
+    </path>
+  <path visibility="hidden" d="M 6 10 L 5 12 L 11 12 L 10 10 Z" id="fill" stroke="none" fill-rule="nonzero" fill-opacity="0.25" fill="currentColor" class="foreground-fill">
+    </path>
+  </svg>

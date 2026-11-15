@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <defs id="defs1" fill="currentColor" stroke="none" class="foreground foreground-fill">
+    </defs>
+  <path id="pump" fill="none" stroke="currentColor" stroke-opacity="1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" d="M 9 8 L 10.5103455 8 C 11.3330593 8, 12 8.66694164, 12 9.48965549 L 12 10.5103455 C 12 11.3330584, 12.6669416 12, 13.4896545 12 L 13.5103455 12 C 14.3330584 12, 15 11.3330584, 15 10.5103455 L 15 4 L 13 2 M 1 15 L 10 15 M 2.95179439 1 L 8.04820538 1 C 8.57549953 1, 9 1.42450035, 9 1.95179439 L 9 14.0482063 C 9 14.5754995, 8.57549953 15, 8.04820538 15 L 2.95179439 15 C 2.42450023 15, 2 14.5754995, 2 14.0482063 L 2 1.95179439 C 2 1.42450035, 2.42450023 1, 2.95179439 1 Z" class="transparent-fill foreground-stroke">
+    </path>
+  <path id="separator" fill="none" stroke="currentColor" stroke-opacity="1" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" stroke-dasharray="none" d="M 2 5.5 L 9 5.5" class="transparent-fill foreground-stroke">
+    </path>
+  </svg>

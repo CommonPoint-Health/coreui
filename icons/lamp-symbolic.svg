@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <defs id="defs1" fill="currentColor" stroke="none" class="foreground foreground-fill">
+    </defs>
+  <path id="lamp" fill="none" fill-opacity="0.698039" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="4" d="M 3 9 L 13 9 L 10.5071659 1 L 5 1 Z M 8 12 L 8 9 M 5 15 L 11 15 C 11 13.3431454, 9.65685463 12, 8 12 C 6.34314585 12, 5 13.3431454, 5 15 Z" class="transparent-fill foreground-stroke">
+    </path>
+  </svg>

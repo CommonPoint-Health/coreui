@@ -1,0 +1,5 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" id="svg1" width="16" height="16" viewBox="0 0 16 16">
+  <path id="glasses" style="" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none" paint-order="stroke fill markers" d="M 1 7 L 1.5 7 M 14.5 7 L 15 7 M 10 8.50345 A 2 2 0 0 0 9 6.7714 A 2 2 0 0 0 7 6.7714 A 2 2 0 0 0 6 8.50345 M 15 8.5 A 2.5 2.5 0 0 1 12.5 11 A 2.5 2.5 0 0 1 10 8.5 A 2.5 2.5 0 0 1 12.5 6 A 2.5 2.5 0 0 1 15 8.5 Z M 6 8.5 A 2.5 2.5 0 0 1 3.5 11 A 2.5 2.5 0 0 1 1 8.5 A 2.5 2.5 0 0 1 3.5 6 A 2.5 2.5 0 0 1 6 8.5 Z">
+  </path>
+</svg>

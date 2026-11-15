@@ -1,0 +1,13 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <path id="path0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M 6 3 L 6 13 L 3 10 L 1 10 L 1 6 L 3 6 Z" class="transparent-fill foreground-stroke">
+    </path>
+  <path id="path1" fill="none" stroke="currentColor" stroke-opacity="0.27027" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M 10.1853 4.9594 C 11.2716 6.84093, 11.2716 9.15907, 10.1853 11.0406" class="transparent-fill foreground-stroke">
+    </path>
+  <path id="path2" fill="none" stroke="currentColor" stroke-opacity="0.271875" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M 13.579 3 C 15.3654 6.09401, 15.3654 9.90599, 13.579 13" class="transparent-fill foreground-stroke">
+    </path>
+  <path visibility="hidden" id="path3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M 10.1853 4.9594 C 11.2716 6.84093, 11.2716 9.15907, 10.1853 11.0406" class="transparent-fill foreground-stroke">
+    </path>
+  <path visibility="hidden" id="path4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M 13.579 3 C 15.3654 6.09401, 15.3654 9.90599, 13.579 13" class="transparent-fill foreground-stroke">
+    </path>
+</svg>

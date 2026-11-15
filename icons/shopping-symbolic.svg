@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <defs id="defs1" fill="currentColor" stroke="none" class="foreground foreground-fill">
+    </defs>
+  <path id="shop" fill="none" fill-opacity="0.372549" stroke="currentColor" stroke-opacity="1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="4" d="M 4 7 L 5 2 M 12 7 L 11 2 M 1 7 L 2.50075173 13.0030069 C 2.79416347 14.1766539, 3.84868646 15, 5.05845356 15 L 10.9415464 15 C 12.1513138 15, 13.2058353 14.1766529, 13.4992476 13.0030069 L 15 7 Z" class="transparent-fill foreground-stroke">
+    </path>
+  </svg>
