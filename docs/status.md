@@ -80,9 +80,6 @@ M0 is complete.
   - Deferred: button.card (with AdwCard, M2), button.color (M3), stackswitcher /
     font / tabbutton (not ported or later widgets). Menu and split button wait
     for the popover (see below). -->
-- [ ] Menu button, Split button
-  - Need a popover/menu to open; the popover is M3. Ask the maintainer whether to
-    pull AdwPopover forward or build these on CDK menu with a temporary surface.
 ### M2 – Lists and containers
 ### M3 – Overlays, feedback and choosers
 ### M4 – Layout and navigation
