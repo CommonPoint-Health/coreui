@@ -809,6 +809,24 @@
         <target>Más opciones</target>
       </segment>
     </unit>
+    <unit id="adw.tab.close">
+      <notes>
+        <note category="location">tab-view/tab-view.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Close Tab</source>
+      </segment>
+    </unit>
+    <unit id="adw.tab.removable-hint">
+      <notes>
+        <note category="location">tab-view/tab-view.ts</note>
+        <note category="terra">terra-tabs Terra.tabs.hint.removable</note>
+      </notes>
+      <segment state="translated">
+        <source>item is removable via Delete or Back Space key</source>
+        <target>El elemento se puede quitar mediante la tecla Supr o Retroceso.</target>
+      </segment>
+    </unit>
     <unit id="adw.toast.appeared">
       <notes>
         <note category="location">toast/toast.ts</note>

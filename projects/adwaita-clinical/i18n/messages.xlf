@@ -805,6 +805,22 @@
         <source>More Options</source>
       </segment>
     </unit>
+    <unit id="adw.tab.close">
+      <notes>
+        <note category="location">tab-view/tab-view.ts</note>
+      </notes>
+      <segment>
+        <source>Close Tab</source>
+      </segment>
+    </unit>
+    <unit id="adw.tab.removable-hint">
+      <notes>
+        <note category="location">tab-view/tab-view.ts</note>
+      </notes>
+      <segment>
+        <source>item is removable via Delete or Back Space key</source>
+      </segment>
+    </unit>
     <unit id="adw.toast.appeared">
       <notes>
         <note category="location">toast/toast.ts</note>

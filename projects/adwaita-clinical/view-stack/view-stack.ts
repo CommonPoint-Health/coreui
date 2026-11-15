@@ -70,7 +70,8 @@ export class AdwViewStackPage {
   readonly id = uniqueId('adw-view-stack-page');
 
   /** The page's name: `visibleChildName` takes it (AdwViewStackPage:name). */
-  readonly name = input.required<string>();
+  // Not input.required: a switcher or bar placed before the view reads it before inputs are set.
+  readonly name = input<string>('');
   /** Shown by the view switchers (AdwViewStackPage:title). */
   readonly title = input<string>('');
   /** Shown by the view switchers (AdwViewStackPage:icon-name). */
