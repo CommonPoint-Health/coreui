@@ -1102,12 +1102,43 @@ Domain A – Repo hygiene and docs
 - [ ] Maintainer: icon-set provenance for NOTICE
 
 Domain B – Theming services and settings component
-- [ ] ThemeService follows `prefers-color-scheme` / `prefers-contrast` live; `color-scheme` on `:root`; prefer-light /
+- [x] ThemeService follows `prefers-color-scheme` / `prefers-contrast` live; `color-scheme` on `:root`; prefer-light /
   prefer-dark
-- [ ] `THEME_STORAGE` / `ACCENT_STORAGE`, restored in `provideAdwaitaClinical()`
-- [ ] System accent through CSS `AccentColor` (feature check, AA policy kept)
-- [ ] `AdwAppearanceSettings` (`settings` entry point)
-- [ ] Storybook toolbar goes through the services
+  - Live through CDK `BreakpointObserver` (matchMedia change events; nothing matches on the server). New
+    `systemColorScheme` (`light` / `dark` / `none`) and `systemHighContrast` signals; `dark` is `get_is_dark()`.
+    `prefer-dark` pins `dark` only when the OS states neither (decision 0019).
+  - `color-scheme` was already on `:root` from the generated tokens (`light`, `dark` under the same media query /
+    pin as the palette), which follows a pin where `light dark` would not; kept (decision 0019).
+- [x] `THEME_STORAGE` / `ACCENT_STORAGE`, restored in `provideAdwaitaClinical()`
+  - Keys `color-scheme`, `contrast`, `accent` (`default` = build accent); invalid values ignored. The config's
+    scheme, contrast and initial accent are app defaults, applied unsaved; a saved user choice wins.
+    `theme.storage` / `accent.storage` options.
+- [x] System accent through CSS `AccentColor` (feature check, AA policy kept)
+  - `setAccent('system')`: `CSS.supports('color', 'AccentColor')`, computed value read from a probe (browser only),
+    through `accentColors()` with the configured policy, re-read on window focus; falls back to the build default.
+    `AccentService.selected()`, `defaultPreset`, `presetLabels`, `systemAccentSupported`.
+- [x] `AdwAppearanceSettings` (`settings` entry point)
+  - Preferences group: colour scheme toggle group (System / Light / Dark) in a row suffix, "High Contrast" switch
+    row, accent swatches (radio group in the row body, wraps), density and font combo rows. Inputs `rows` (which,
+    in order), `accents`, `systemAccent`, `title` (default "Appearance", seeded from Terra), `description`,
+    `separateRows`. Swatch styles from `_color-chooser.scss` colorswatch + `.circular`; high contrast edge;
+    forced-colors keeps the colour with a CanvasText outline and a Highlight ring on the checked / focused one.
+  - Keyboard: toggle group and combo rows as before; swatches APG Radio Group (arrows mirrored in RTL, Home /
+    End, roving tab stop; arrows don't also move between rows). Harness `AdwAppearanceSettingsHarness`
+    (`settings/testing`), 9 unit tests, stories In preferences page / Chosen rows / Separate rows / Accent keyboard
+    (play, `no-visual`). 22 new strings (`adw.appearance.*`). Visual baselines committed; axe and text spacing pass
+    (the text-spacing overlap check now skips `.visually-hidden` text, which a combo row's subtitle could "overlap").
+  - No GTK reference pair: libadwaita has no such widget (GNOME Settings' appearance panel is not in `reference/`).
+  <!-- Plan (2026-11-15)
+  Sources: adw-style-manager.c (color schemes, get_is_dark, accent), adw-accent-color.c; _color-chooser.scss
+  (colorswatch), _buttons.scss (.circular); APG Radio Group for the swatches.
+  - Built only from existing widgets: preferences group, action row (+ toggle group suffix, swatch body), switch
+    row, combo rows with options. Wired straight to the services; no CVA (it is not a form control).
+  - Rows chosen and ordered by an input; accents filtered to known presets; System only where supported. -->
+- [x] Storybook toolbar goes through the services
+  - Every story's application gets an environment initializer that applies the toolbar through ThemeService,
+    AccentService, DensityService and FontService (and an effect for later changes), with in-memory storage.
+    Direction and locale stay direct. Toolbar gains `prefer-light` / `prefer-dark` and the `system` accent.
 
 Domain C – Style rules and utilities
 - [ ] Bug: global `.view` utility (calendar background)

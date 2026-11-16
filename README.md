@@ -87,16 +87,27 @@ the catalogue after adding a string (decision 0009).
 bootstrapApplication(App, { providers: [provideAdwaitaClinical()] });
 ```
 
-`provideAdwaitaClinical()` restores the user's saved density and font before
-the first render. Its options pin the colour scheme or contrast, set the
-startup accent, and replace the storage used for preferences (for example to
-sync them to the user's server-side profile):
+`provideAdwaitaClinical()` restores the user's saved colour scheme, contrast,
+accent, density and font before the first render. Its options set the app's
+default colour scheme, contrast and accent (a choice the user saved takes
+precedence), and replace the storage used for each preference (for example
+to sync them to the user's server-side profile):
 
 ```ts
 provideAdwaitaClinical({
-  theme: { colorScheme: 'light' },          // default: follow the OS
-  accent: { initial: 'teal' },              // GNOME preset or any colour
-  density: { storage: ProfileStorage },     // implements PreferenceStorage
+  theme: {
+    colorScheme: 'prefer-dark',             // default 'system': follow the OS
+    contrast: 'system',
+    storage: ProfileStorage,                // implements PreferenceStorage
+  },
+  accent: {
+    initial: 'teal',                        // GNOME preset, 'system' or any colour
+    presets: ['org-navy'],                  // the app's Sass $accent-presets
+    presetLabels: { 'org-navy': 'Navy' },   // names shown in the settings
+    defaultPreset: 'blue',                  // the preset the Sass $accent names
+    storage: ProfileStorage,
+  },
+  density: { storage: ProfileStorage },
   font: { storage: ProfileStorage },
 });
 ```
@@ -105,11 +116,40 @@ The root entry point `adwaita-clinical` exports the services behind it:
 
 | Service | What it does |
 |---|---|
-| `ThemeService` | colour scheme (`system` / `light` / `dark`) and contrast (`system` / `normal` / `more`) |
-| `AccentService` | accent at runtime: a GNOME preset or any colour, made AA-safe as the Sass presets are |
-| `DensityService` | `regular` / `compact`, saved through `DENSITY_STORAGE` (localStorage by default) |
-| `FontService` | `adwaita` / `opendyslexic`, saved through `FONT_STORAGE` (localStorage by default) |
+| `ThemeService` | colour scheme (`system` / `prefer-light` / `prefer-dark` / `light` / `dark`, as AdwStyleManager) and contrast (`system` / `normal` / `more`); follows the OS live; saved through `THEME_STORAGE` |
+| `AccentService` | accent at runtime: a GNOME preset, `system` (the OS accent through CSS `AccentColor`, where the browser has it) or any colour, made AA-safe as the Sass presets are; saved through `ACCENT_STORAGE` |
+| `DensityService` | `regular` / `compact`, saved through `DENSITY_STORAGE` |
+| `FontService` | `adwaita` / `opendyslexic`, saved through `FONT_STORAGE` |
 | `BreakpointService`, `*adwBreakpoint` | libadwaita breakpoint conditions as signals and a structural directive |
+
+Every `*_STORAGE` token defaults to localStorage (`LocalPreferenceStorage`).
+
+### Appearance settings
+
+`adwaita-clinical/settings` has a ready-made settings group for the user:
+colour scheme (System / Light / Dark), high contrast, accent colour, density
+and font, each wired to its service, which applies and saves the choice.
+Put it in a preferences page or dialog, or on a plain page:
+
+```ts
+import { AdwAppearanceSettings } from 'adwaita-clinical/settings';
+```
+
+```html
+<adw-preferences-page title="Preferences">
+  <adw-appearance-settings />
+</adw-preferences-page>
+
+<!-- only some rows, in this order, with a few accents -->
+<adw-appearance-settings title="Display" [rows]="['color-scheme', 'accent', 'density']"
+                         [accents]="['blue', 'teal', 'org-navy']" />
+```
+
+Inputs: `rows` (`color-scheme`, `contrast`, `accent`, `density`, `font`),
+`accents`, `systemAccent` (offer System where supported; default true),
+`title` (default "Appearance"), `description`, `separateRows`. The test
+harness is `AdwAppearanceSettingsHarness` from
+`adwaita-clinical/settings/testing`.
 
 ## Developing the library
 
