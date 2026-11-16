@@ -45,6 +45,29 @@ export class AdwMenuItemHarness extends ComponentHarness {
     return (await this.host()).hasClass('title');
   }
 
+  /** `inline-buttons` or `circular-buttons` when the item is a button in a section's row, else null. */
+  async getDisplayHint(): Promise<'inline-buttons' | 'circular-buttons' | null> {
+    const host = await this.host();
+    if (!(await host.hasClass('model'))) return null;
+    return (await host.hasClass('circular')) ? 'circular-buttons' : 'inline-buttons';
+  }
+
+  /** Whether the item shows only its icon (the label is its accessible name and tooltip). */
+  async isIconOnly(): Promise<boolean> {
+    return (await this.host()).hasClass('image-button');
+  }
+
+  /** The icon's name, for an icon-only item. */
+  async getIconName(): Promise<string | null> {
+    if (!(await this.isIconOnly())) return null;
+    return (await (await this.locatorForOptional('adw-icon')())?.getAttribute('data-icon')) ?? null;
+  }
+
+  /** The tooltip (`title`), set on icon-only items. */
+  async getTooltip(): Promise<string | null> {
+    return (await this.host()).getAttribute('title');
+  }
+
   async getAccel(): Promise<string | null> {
     return (await (await this.accelEl())?.text()) ?? null;
   }

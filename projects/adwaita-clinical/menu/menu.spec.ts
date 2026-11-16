@@ -7,6 +7,7 @@ import { AdwPopover } from 'adwaita-clinical/popover';
 import { AdwMenuButton } from './menu-button';
 import { AdwMenuItem, AdwMenuSection, AdwPopoverMenu } from './popover-menu';
 import { AdwMenuButtonHarness } from './testing/menu-button-harness';
+import { AdwPopoverMenuHarness } from './testing/popover-menu-harness';
 
 @Component({
   imports: [AdwMenuButton, AdwPopoverMenu, AdwMenuItem, AdwMenuSection, AdwPopover],
@@ -221,5 +222,125 @@ describe('AdwMenuButton / AdwPopoverMenu', () => {
     await (await info.host()).click();
     expect(await info.isOpen()).toBe(true);
     expect((document.activeElement as HTMLElement).id).toBe('inside');
+  });
+});
+
+@Component({
+  imports: [AdwMenuButton, AdwPopoverMenu, AdwMenuItem, AdwMenuSection],
+  template: `
+    <button id="edit" adw-menu-button iconName="open-menu-symbolic" aria-label="Edit menu" [menu]="edit"></button>
+    <adw-popover-menu #edit aria-label="Edit menu">
+      <adw-menu-section displayHint="circular-buttons">
+        <button adw-menu-item-radio iconName="sun-with-moon-symbolic" [(checked)]="system">Follow System</button>
+        <button adw-menu-item-radio iconName="sun-symbolic" [(checked)]="light">Light</button>
+        <button adw-menu-item-radio iconName="moon-symbolic" [(checked)]="dark">Dark</button>
+      </adw-menu-section>
+      <button adw-menu-item>New Note</button>
+      <adw-menu-section label="Edit" displayHint="inline-buttons">
+        <button adw-menu-item iconName="edit-cut-symbolic" (activated)="log('cut')">Cut</button>
+        <button adw-menu-item iconName="edit-copy-symbolic" (activated)="log('copy')">Copy</button>
+        <button adw-menu-item iconName="edit-paste-symbolic" disabled>Paste</button>
+      </adw-menu-section>
+      <button adw-menu-item>About</button>
+    </adw-popover-menu>
+  `,
+})
+class RowsHost {
+  readonly system = signal(true);
+  readonly light = signal(false);
+  readonly dark = signal(false);
+  readonly events: string[] = [];
+  log(e: string): void {
+    this.events.push(e);
+  }
+}
+
+describe('AdwMenuSection display hints', () => {
+  async function setup() {
+    const fixture = TestBed.createComponent(RowsHost);
+    fixture.detectChanges();
+    const loader = TestbedHarnessEnvironment.loader(fixture);
+    const button = await loader.getHarness(AdwMenuButtonHarness);
+    return { fixture, host: fixture.componentInstance, button };
+  }
+  const focused = async (menu: AdwPopoverMenuHarness) => (await menu.getFocusedItem())?.getText();
+
+  afterEach(() => document.querySelector('.cdk-overlay-container')?.replaceChildren());
+
+  it('shows row items as icon buttons named and titled by their labels', async () => {
+    const { fixture, button } = await setup();
+    await button.open();
+    fixture.detectChanges();
+    const menu = (await button.getMenu())!;
+    expect(await menu.getSectionTitles()).toEqual(['Edit']);
+    const items = await menu.getItems();
+    expect(await Promise.all(items.map((i) => i.getDisplayHint()))).toEqual([
+      'circular-buttons', 'circular-buttons', 'circular-buttons', null, 'inline-buttons', 'inline-buttons',
+      'inline-buttons', null,
+    ]);
+    const cut = (await menu.getItems({ text: 'Cut' }))[0]!;
+    expect(await cut.isIconOnly()).toBe(true);
+    expect(await cut.getIconName()).toBe('edit-cut-symbolic');
+    expect(await cut.getTooltip()).toBe('Cut');
+    expect(await cut.getRole()).toBe('menuitem');
+    expect(await (await menu.getItems({ text: 'New Note' }))[0]!.getTooltip()).toBeNull();
+    const light = (await menu.getItems({ text: 'Light' }))[0]!;
+    expect(await light.getRole()).toBe('menuitemradio');
+    expect(await (await light.host()).hasClass('circular')).toBe(true);
+    // The inline label names the section's group.
+    const row = document.querySelector('.items.inline-buttons')!;
+    const group = row.closest('.adw-menu-section')!;
+    expect(document.getElementById(group.getAttribute('aria-labelledby')!)!.textContent).toBe('Edit');
+    expect(row.querySelector('.indicator')).toBeNull();
+  });
+
+  it('moves between lines with Up / Down and along a row with Left / Right', async () => {
+    const { button } = await setup();
+    await button.pressKey(TestKey.DOWN_ARROW);
+    const menu = (await button.getMenu())!;
+    expect(await focused(menu)).toBe('Follow System');
+    await menu.pressKey(TestKey.RIGHT_ARROW);
+    expect(await focused(menu)).toBe('Light');
+    await menu.pressKey(TestKey.RIGHT_ARROW);
+    expect(await focused(menu)).toBe('Dark');
+    await menu.pressKey(TestKey.RIGHT_ARROW); // end of the row: stays
+    expect(await focused(menu)).toBe('Dark');
+    await menu.pressKey(TestKey.LEFT_ARROW);
+    expect(await focused(menu)).toBe('Light');
+    await menu.pressKey(TestKey.DOWN_ARROW);
+    expect(await focused(menu)).toBe('New Note');
+    await menu.pressKey(TestKey.DOWN_ARROW);
+    expect(await focused(menu)).toBe('Cut');
+    await menu.pressKey(TestKey.RIGHT_ARROW);
+    await menu.pressKey(TestKey.RIGHT_ARROW);
+    expect(await focused(menu)).toBe('Paste'); // disabled, still focusable
+    await menu.pressKey(TestKey.DOWN_ARROW);
+    expect(await focused(menu)).toBe('About');
+    await menu.pressKey(TestKey.DOWN_ARROW); // wraps
+    expect(await focused(menu)).toBe('Follow System');
+    await menu.pressKey(TestKey.UP_ARROW);
+    expect(await focused(menu)).toBe('About');
+    await menu.pressKey(TestKey.UP_ARROW);
+    expect(await focused(menu)).toBe('Cut');
+    await menu.pressKey(TestKey.END);
+    expect(await focused(menu)).toBe('About');
+    await menu.pressKey(TestKey.HOME);
+    expect(await focused(menu)).toBe('Follow System');
+  });
+
+  it('activates row buttons; radios stay exclusive within the row', async () => {
+    const { host, button } = await setup();
+    await button.open();
+    let menu = (await button.getMenu())!;
+    await (await menu.getItems({ text: 'Paste' }))[0]!.click();
+    expect(await button.isOpen()).toBe(true);
+    await (await menu.getItems({ text: 'Copy' }))[0]!.click();
+    expect(host.events).toEqual(['copy']);
+    expect(await button.isOpen()).toBe(false);
+    await button.open();
+    menu = (await button.getMenu())!;
+    await (await menu.getItems({ text: 'Dark' }))[0]!.click();
+    expect(host.dark()).toBe(true);
+    expect(host.system()).toBe(false);
   });
 });

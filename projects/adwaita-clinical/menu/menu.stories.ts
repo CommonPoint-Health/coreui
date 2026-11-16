@@ -100,6 +100,53 @@ class DinnerMenuDemo {
   }
 }
 
+/**
+ * Sections shown as rows of icon buttons (GMenu display hints): circular
+ * buttons for the colour scheme, as GNOME apps' main menus; inline buttons
+ * for zoom and edit.
+ */
+@Component({
+  selector: 'adw-button-rows-menu-demo',
+  imports: IMPORTS,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <button adw-menu-button iconName="open-menu-symbolic" aria-label="Main menu" [menu]="main"></button>
+    <adw-popover-menu #main aria-label="Main menu">
+      <adw-menu-section displayHint="circular-buttons">
+        <button adw-menu-item-radio iconName="sun-with-moon-symbolic" [(checked)]="system">Follow System Style</button>
+        <button adw-menu-item-radio iconName="sun-symbolic" [(checked)]="light">Light Style</button>
+        <button adw-menu-item-radio iconName="moon-symbolic" [(checked)]="dark">Dark Style</button>
+      </adw-menu-section>
+      <adw-menu-section label="Zoom" displayHint="inline-buttons">
+        <button adw-menu-item iconName="list-remove-symbolic">Zoom Out</button>
+        <button adw-menu-item iconName="zoom-fit-symbolic">Reset Zoom</button>
+        <button adw-menu-item iconName="list-add-symbolic">Zoom In</button>
+      </adw-menu-section>
+      <adw-menu-section label="Edit" displayHint="inline-buttons">
+        <button adw-menu-item iconName="edit-cut-symbolic">Cut</button>
+        <button adw-menu-item iconName="edit-copy-symbolic">Copy</button>
+        <button adw-menu-item iconName="edit-paste-symbolic" disabled>Paste</button>
+      </adw-menu-section>
+      <adw-menu-section>
+        <button adw-menu-item-check [(checked)]="grid">Show Grid</button>
+        <button adw-menu-item accel="Ctrl+?">Keyboard Shortcuts</button>
+        <button adw-menu-item>About Charting</button>
+      </adw-menu-section>
+    </adw-popover-menu>
+  `,
+})
+class ButtonRowsMenuDemo {
+  readonly open = input(false);
+  protected readonly system = signal(true);
+  protected readonly light = signal(false);
+  protected readonly dark = signal(false);
+  protected readonly grid = signal(true);
+  private readonly button = viewChild.required(AdwMenuButton);
+  constructor() {
+    afterNextRender(() => this.open() && this.button().open('none'));
+  }
+}
+
 /** A menu bar with its File menu and Recent submenu open, for screenshots. */
 @Component({
   selector: 'adw-menu-bar-demo',
@@ -146,7 +193,7 @@ class MenuBarDemo {
 const meta: Meta<AdwMenuButton> = {
   title: 'Overlays/Menu',
   tags: ['autodocs'],
-  decorators: [moduleMetadata({ imports: [...IMPORTS, GearMenuDemo, DinnerMenuDemo, MenuBarDemo] })],
+  decorators: [moduleMetadata({ imports: [...IMPORTS, GearMenuDemo, DinnerMenuDemo, ButtonRowsMenuDemo, MenuBarDemo] })],
   parameters: {
     docs: {
       description: {
@@ -157,8 +204,11 @@ const meta: Meta<AdwMenuButton> = {
           '`variant` …). Items: `button[adw-menu-item]` (`a` for links), `button[adw-menu-item-check]`, ' +
           '`button[adw-menu-item-radio]` with `[(checked)]`, `accel`, `disabled` (still focusable), `(activated)`, ' +
           "`[submenu]` (another `adw-popover-menu` with a `label`, which slides in with a back item: GTK's sliding " +
-          'submenus). `adw-menu-section` separates and titles groups; radios are exclusive within a section. Keys: ' +
-          'arrows, Home / End, typeahead; Right / Left in and out of submenus; Escape and Tab close. ' +
+          'submenus). `adw-menu-section` separates and titles groups; radios are exclusive within a section. ' +
+          "A section's `displayHint` (`inline-buttons`, `circular-buttons`; GMenu display hints) shows its items as a " +
+          "row of icon buttons: give each item an `iconName`; its label stays as the accessible name and the tooltip. " +
+          'Keys: arrows, Home / End, typeahead; Up / Down treat a row as one line, Left / Right move along it; ' +
+          'Right / Left in and out of submenus; Escape and Tab close. ' +
           'Harnesses: `adwaita-clinical/menu/testing`.',
       },
     },
@@ -183,6 +233,12 @@ export const Submenu: Story = {
 export const ChecksAndRadios: Story = {
   render: () => ({
     template: `<div class="background" style="padding: 12px 12px 320px 120px"><adw-dinner-menu-demo [open]="true" /></div>`,
+  }),
+};
+
+export const ButtonSections: Story = {
+  render: () => ({
+    template: `<div class="background" style="padding: 12px 12px 400px 160px"><adw-button-rows-menu-demo [open]="true" /></div>`,
   }),
 };
 

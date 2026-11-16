@@ -22,7 +22,8 @@ export class AdwPopoverMenuHarness extends ComponentHarness {
   }
 
   async getSectionTitles(): Promise<string[]> {
-    const titles = await this.locatorForAll('.adw-menu-section > .title')();
+    // Inline-button sections show their label inside the row.
+    const titles = await this.locatorForAll('.adw-menu-section > .title, .adw-menu-section > .items > .title')();
     return Promise.all(titles.map((t) => t.text()));
   }
 
