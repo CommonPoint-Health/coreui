@@ -14,7 +14,7 @@
     > .clamp > .box {
       gap: $gap;
 
-      > adw-icon.icon {
+      > .icon {
         --ac-icon-size: #{$icon};
       }
     }
@@ -53,6 +53,28 @@
             > .icon {
               align-self: center;
               color: color-mix(in srgb, currentColor var(--dim-opacity), transparent);
+            }
+
+            // AdwStatusPage:paintable: GtkImage draws a paintable in the icon's square,
+            // scaled to fit (adw-status-page.ui GtkImage.icon; not in the stylesheet).
+            > .icon.image {
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              inline-size: var(--ac-icon-size);
+              block-size: var(--ac-icon-size);
+
+              > .adw-status-page-image {
+                display: block;
+                max-inline-size: 100%;
+                max-block-size: 100%;
+                object-fit: contain;
+              }
+
+              > svg.adw-status-page-image {
+                inline-size: 100%;
+                block-size: 100%;
+              }
             }
 
             // adw: > box (L144–150)

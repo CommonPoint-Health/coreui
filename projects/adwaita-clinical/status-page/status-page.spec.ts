@@ -2,16 +2,20 @@
 import { Component } from '@angular/core';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
-import { AdwStatusPage } from './status-page';
+import { AdwStatusPage, AdwStatusPageImage } from './status-page';
 import { AdwStatusPageHarness } from './testing/status-page-harness';
 
 @Component({
-  imports: [AdwStatusPage],
+  imports: [AdwStatusPage, AdwStatusPageImage],
   template: `
     <adw-status-page iconName="patient-search-symbolic" title="No Patients Found" description="Try another name.">
       <button>New Search</button>
     </adw-status-page>
     <adw-status-page title="Loading" spinner compact [headingLevel]="3" />
+    <adw-status-page title="All Done" iconName="patient-search-symbolic">
+      <img adwStatusPageImage alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" />
+      <p>Below</p>
+    </adw-status-page>
   `,
 })
 class Host {}
@@ -35,6 +39,20 @@ describe('AdwStatusPage', () => {
     expect(el.getAttribute('aria-labelledby')).toBe(title.id);
     expect(el.querySelector('button')?.textContent).toBe('New Search');
     expect(el.querySelector('adw-icon')?.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('shows an image in place of the icon (paintable)', async () => {
+    const { fixture, loader } = setup();
+    const page = await loader.getHarness(AdwStatusPageHarness.with({ title: 'All Done' }));
+    expect(await page.hasImage()).toBe(true);
+    expect(await page.getIconName()).toBeNull();
+    const el = fixture.nativeElement.querySelectorAll('adw-status-page')[2] as HTMLElement;
+    const img = el.querySelector('img')!;
+    expect(img.parentElement!.classList).toContain('icon');
+    // The rest of the content stays below the labels.
+    expect(el.querySelector('.box > p')?.textContent).toBe('Below');
+    const other = await loader.getHarness(AdwStatusPageHarness.with({ title: 'No Patients Found' }));
+    expect(await other.hasImage()).toBe(false);
   });
 
   it('spinner and compact variants', async () => {
