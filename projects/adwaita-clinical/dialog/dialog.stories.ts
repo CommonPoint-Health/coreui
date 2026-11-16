@@ -66,10 +66,55 @@ class DialogDemo {
   }
 }
 
+/**
+ * A dialog whose content changes size, and that cannot close while there are unsaved changes:
+ * `canClose` and `followsContentSize` both change while it is open.
+ */
+@Component({
+  selector: 'adw-dialog-size-demo',
+  imports: [AdwDialog, AdwDialogClose, AdwDialogContent, AdwButton, AdwBoxedList, AdwSwitchRow, AdwToolbarView, AdwTopBar, AdwHeaderBar],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <adw-dialog title="Order Details" [(open)]="open" [canClose]="!unsaved()" [followsContentSize]="follows()"
+                (closeAttempt)="attempts.set(attempts() + 1)">
+      <ng-template adwDialogContent>
+        <adw-toolbar-view>
+          <adw-header-bar adwTopBar />
+          <div class="size-demo-body" style="display: grid; gap: 18px; padding: 6px 24px 24px">
+            <adw-boxed-list>
+              <adw-switch-row title="Unsaved changes" subtitle="The dialog cannot close" [(active)]="unsaved" />
+              <adw-switch-row title="Show details" [(active)]="details" />
+            </adw-boxed-list>
+            @if (details()) {
+              <p class="details" style="margin: 0; inline-size: 34em; max-inline-size: 100%">
+                Enoxaparin 40 mg subcutaneously once daily, starting on the evening of admission, for 14 days
+                or until the patient is fully mobile.
+              </p>
+            }
+            @if (attempts()) {
+              <p class="attempts" style="margin: 0">Save or discard the changes first.</p>
+            }
+            <div style="display: flex; gap: 12px; justify-content: end">
+              <button adw-button adwDialogClose>Close</button>
+            </div>
+          </div>
+        </adw-toolbar-view>
+      </ng-template>
+    </adw-dialog>
+  `,
+})
+class DialogSizeDemo {
+  readonly follows = input(false);
+  protected readonly open = signal(true);
+  protected readonly unsaved = signal(false);
+  protected readonly details = signal(false);
+  protected readonly attempts = signal(0);
+}
+
 const meta: Meta<AdwDialog> = {
   title: 'Overlays/Dialog',
   tags: ['autodocs'],
-  decorators: [moduleMetadata({ imports: [DialogDemo, AdwButton, AdwEntry, AdwActionRow] })],
+  decorators: [moduleMetadata({ imports: [DialogDemo, DialogSizeDemo, AdwButton, AdwEntry, AdwActionRow] })],
   parameters: {
     docs: {
       description: {
@@ -78,7 +123,9 @@ const meta: Meta<AdwDialog> = {
           '`AdwDialogRef` (`close(result)`, `closed`, `closeAttempt`); the content injects `AdwDialogRef` and ' +
           '`ADW_DIALOG_DATA`. Or `<adw-dialog [(open)]>` in a template (lazy content: `ng-template adwDialogContent`). ' +
           'Options (AdwDialog): `title` or `aria-labelledby`, `contentWidth` / `contentHeight`, `canClose` (Escape and ' +
-          'the dimming), `presentation` auto | floating | bottom-sheet (auto: a bottom sheet when the window is at most ' +
+          'the dimming; `ref.canClose` is a signal that can change while open), `followsContentSize` (otherwise a ' +
+          'floating dialog keeps the size it opened with: its width stays, its height only grows; `ref.followsContentSize` ' +
+          'signal), `presentation` auto | floating | bottom-sheet (auto: a bottom sheet when the window is at most ' +
           '450px wide or 360px high), `focus`, `sheetClass` (`view`, `osd`). `adwDialogClose`, `adwDialogDefault` ' +
           '(Enter in a text field). Modal: focus is trapped and returns when it closes. An `adw-header-bar` in the ' +
           'dialog (usually the top bar of an `adw-toolbar-view`) shows its `title` and a close button (\'Close\'; ' +
@@ -168,5 +215,62 @@ export const BottomSheetSwipe: Story = {
     await drag(height * 0.6, 6);
     touchAt(title, 'touchend', left + 4, top + 4);
     await waitFor(() => expect(document.querySelector('.adw-dialog-host')).toBeNull(), { timeout: 2000 });
+  },
+};
+
+async function openSizeDemo(): Promise<{ sheet: HTMLElement; toggle: (title: string) => Promise<void> }> {
+  const sheet = await waitFor(() => {
+    const el = document.querySelector<HTMLElement>('.adw-dialog-host.floating .adw-dialog-sheet');
+    expect(el).not.toBeNull();
+    return el!;
+  });
+  await Promise.all(sheet.getAnimations().map((a) => a.finished));
+  await document.fonts.ready;
+  await pause(50);
+  const toggle = async (title: string) => {
+    const row = [...sheet.querySelectorAll<HTMLElement>('.adw-switch-row')].find((r) => r.textContent?.includes(title))!;
+    row.querySelector<HTMLElement>('button[role=switch], [role=switch]')!.click();
+    await pause(100);
+  };
+  return { sheet, toggle };
+}
+
+/**
+ * `canClose` changes while open: with unsaved changes Escape and the close button emit
+ * `closeAttempt` instead (adw_dialog_close). The default keeps the size it opened with:
+ * new content wraps to the same width and the height grows.
+ */
+export const CanCloseAndOpeningSize: Story = {
+  name: 'Can close and opening size',
+  tags: ['no-visual'],
+  render: () => ({ template: `<div class="background" style="block-size: 100vh"><adw-dialog-size-demo /></div>` }),
+  play: async () => {
+    const { sheet, toggle } = await openSizeDemo();
+    const width = sheet.offsetWidth;
+    const height = sheet.offsetHeight;
+    await toggle('Show details');
+    expect(sheet.offsetWidth).toBe(width);
+    expect(sheet.offsetHeight).toBeGreaterThan(height);
+    await toggle('Unsaved changes');
+    sheet.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    await waitFor(() => expect(sheet.querySelector('.attempts')).not.toBeNull());
+    expect(document.querySelector('.adw-dialog-host')).not.toBeNull();
+  },
+};
+
+/** `followsContentSize`: the dialog grows and shrinks with its content (AdwDialog:follows-content-size). */
+export const FollowsContentSize: Story = {
+  name: 'Follows content size',
+  tags: ['no-visual'],
+  render: () => ({ template: `<div class="background" style="block-size: 100vh"><adw-dialog-size-demo [follows]="true" /></div>` }),
+  play: async () => {
+    const { sheet, toggle } = await openSizeDemo();
+    const width = sheet.offsetWidth;
+    const height = sheet.offsetHeight;
+    await toggle('Show details');
+    expect(sheet.offsetWidth).toBeGreaterThan(width);
+    await toggle('Show details');
+    expect(sheet.offsetWidth).toBe(width);
+    expect(sheet.offsetHeight).toBe(height);
   },
 };

@@ -24,6 +24,7 @@ import {
   signal,
   untracked,
   viewChild,
+  type WritableSignal,
 } from '@angular/core';
 import { Dialog, DialogConfig, DialogRef } from '@angular/cdk/dialog';
 import { Overlay } from '@angular/cdk/overlay';
@@ -42,6 +43,14 @@ export interface AdwDialogOpenOptions<D = unknown> {
   contentHeight?: number;
   /** Escape and a click on the dimming close it (AdwDialog:can-close). Otherwise they emit `closeAttempt`. */
   canClose?: boolean;
+  /**
+   * Keep following the content's size (AdwDialog:follows-content-size): the dialog
+   * grows and shrinks as its content does, and `contentWidth` / `contentHeight`
+   * are ignored. Otherwise (default) a floating dialog keeps the size it opened
+   * with: its width stays and its height only grows (adw-dialog.c measures the
+   * content once, when it is presented).
+   */
+  followsContentSize?: boolean;
   /** auto: floating, or a bottom sheet in narrow or short windows (AdwDialog:presentation-mode). */
   presentation?: DialogPresentation;
   /** A CSS selector for the element that gets focus (AdwDialog:focus-widget); else the first focusable. */
@@ -77,10 +86,18 @@ export class AdwDialogRef<R = unknown> {
   /** Emits the result once the dialog has closed (AdwDialog::closed), then completes. */
   readonly closed: Observable<R | undefined> = this.result.asObservable();
 
-  constructor(
-    /** Whether Escape and the dimming close it (AdwDialog:can-close). */
-    public canClose: boolean,
-  ) {}
+  /**
+   * Whether Escape, the dimming, the close button and swipes close it
+   * (AdwDialog:can-close). Settable while it is open: `ref.canClose.set(false)`.
+   */
+  readonly canClose: WritableSignal<boolean>;
+  /** Whether it follows its content's size (AdwDialog:follows-content-size). Settable while it is open. */
+  readonly followsContentSize: WritableSignal<boolean>;
+
+  constructor(canClose = true, followsContentSize = false) {
+    this.canClose = signal(canClose);
+    this.followsContentSize = signal(followsContentSize);
+  }
 
   /** Internal. */
   ɵattach(cdk: DialogRef<R>, container: AdwDialogContainer): void {
@@ -131,7 +148,7 @@ export class AdwDialogRef<R = unknown> {
 
   /** Closes the dialog (adw_dialog_close: emits closeAttempt instead when it cannot close). */
   tryClose(): void {
-    if (this.canClose) this.close();
+    if (this.canClose()) this.close();
     else this.attempts.next();
   }
 
@@ -167,7 +184,15 @@ export class AdwDialogService {
     content: Type<C> | TemplateRef<unknown>,
     options: AdwDialogOpenOptions<D> = {},
   ): AdwDialogRef<R> {
-    const ref = new AdwDialogRef<R>(options.canClose ?? true);
+    return this.ɵopenWith<R, D, C, AdwDialogRef<R>>(new AdwDialogRef<R>(options.canClose ?? true, options.followsContentSize ?? false), content, options);
+  }
+
+  /** Internal: opens with a given ref (the alert dialog's own ref type). */
+  ɵopenWith<R, D, C, T extends AdwDialogRef<R>>(
+    ref: T,
+    content: Type<C> | TemplateRef<unknown>,
+    options: AdwDialogOpenOptions<D> = {},
+  ): T {
     const config: AdwDialogConfig = {
       container: AdwDialogContainer,
       id: `adw-dialog-${nextId++}`,
@@ -202,7 +227,8 @@ export class AdwDialogService {
         dimmingClick: () => ref.tryClose(),
         title: options.title ?? '',
         closeClick: () => ref.tryClose(),
-        canSwipeClose: () => ref.canClose,
+        canSwipeClose: () => ref.canClose(),
+        followsContentSize: ref.followsContentSize,
         swipeClose: () => ref.tryClose(),
       },
     };
@@ -257,7 +283,10 @@ export class AdwDialog {
   readonly ariaDescribedby = input<string | undefined>(undefined, { alias: 'aria-describedby' });
   readonly contentWidth = input<number | undefined, unknown>(undefined, { transform: optionalNumber });
   readonly contentHeight = input<number | undefined, unknown>(undefined, { transform: optionalNumber });
+  /** Escape, the dimming and the close button close it (AdwDialog:can-close); may change while open. */
   readonly canClose = input(true, { transform: booleanAttribute });
+  /** Follow the content's size (AdwDialog:follows-content-size); may change while open. */
+  readonly followsContentSize = input(false, { transform: booleanAttribute });
   readonly presentation = input<DialogPresentation>('auto');
   readonly focus = input<string | undefined>(undefined);
   readonly sheetClass = input<string | string[] | undefined>(undefined);
@@ -297,7 +326,10 @@ export class AdwDialog {
     });
     effect(() => {
       const canClose = this.canClose();
-      if (this.ref) this.ref.canClose = canClose;
+      const follows = this.followsContentSize();
+      const ref = this.openRef();
+      ref?.canClose.set(canClose);
+      ref?.followsContentSize.set(follows);
     });
     inject(DestroyRef).onDestroy(() => this.ref?.close());
   }
@@ -311,6 +343,7 @@ export class AdwDialog {
       contentWidth: this.contentWidth(),
       contentHeight: this.contentHeight(),
       canClose: this.canClose(),
+      followsContentSize: this.followsContentSize(),
       presentation: this.presentation(),
       focus: this.focus(),
       sheetClass: this.sheetClass(),
