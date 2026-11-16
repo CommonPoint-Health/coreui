@@ -71,6 +71,16 @@ export class AdwTabHarness extends ComponentHarness {
     return button.click();
   }
 
+  /**
+   * Opens the view's context menu for this tab: a right click (`mouse`) or Shift+F10
+   * (`keyboard`). Read the menu with `AdwPopoverMenuHarness` from `adwaita-clinical/menu/testing`.
+   */
+  async openContextMenu(via: 'mouse' | 'keyboard' = 'mouse'): Promise<void> {
+    const host = await this.host();
+    if (via === 'keyboard') return host.sendKeys({ shift: true }, TestKey.F10);
+    return host.dispatchEvent('contextmenu', { button: 2 });
+  }
+
   async press(key: 'left' | 'right' | 'home' | 'end' | 'enter' | 'space' | 'delete'): Promise<void> {
     const host = await this.host();
     if (key === 'space') return host.sendKeys(' ');
@@ -103,6 +113,11 @@ export class AdwTabBarHarness extends ComponentHarness {
   async getSelectedTitle(): Promise<string | null> {
     const [tab] = await this.getTabs({ selected: true });
     return tab ? tab.getTitle() : null;
+  }
+
+  /** Titles of the tabs, in the order shown (pinned first). */
+  async getTabTitles(): Promise<string[]> {
+    return Promise.all((await this.getTabs()).map((t) => t.getTitle()));
   }
 
   /** Clicks the tab with this title. */

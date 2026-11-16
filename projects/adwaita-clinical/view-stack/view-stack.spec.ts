@@ -90,6 +90,18 @@ describe('AdwViewStack and switchers', () => {
     expect(el.querySelector<HTMLElement>('.lazy')!.closest<HTMLElement>('.adw-view-stack-page')!.hidden).toBe(true);
   });
 
+  it('is homogeneous by default; hidden pages stay out of reach (inert)', async () => {
+    const { el, stack } = setup();
+    const s = await stack();
+    expect(await s.isHhomogeneous()).toBe(true);
+    expect(await s.isVhomogeneous()).toBe(true);
+    const pages = [...el.querySelectorAll<HTMLElement>('.adw-view-stack-page')];
+    expect(pages.map((p) => p.hidden)).toEqual([false, true, true, true]);
+    expect(pages.map((p) => p.hasAttribute('inert'))).toEqual([false, true, true, true]);
+    // Pages with visible false never count for the size.
+    expect(pages.map((p) => p.getAttribute('data-ac-visible'))).toEqual([null, null, 'false', null]);
+  });
+
   it('follows activePage', async () => {
     const { fixture, host, switcher } = setup();
     host.view.set('messages');
@@ -180,6 +192,34 @@ class Routed {}
 
 @Component({ template: '' })
 class Empty {}
+
+@Component({
+  imports: [AdwViewStack, AdwViewStackPage],
+  template: `
+    <adw-view-stack [hhomogeneous]="h()" [vhomogeneous]="v()">
+      <adw-view-stack-page name="a" title="Alpha">A</adw-view-stack-page>
+    </adw-view-stack>
+  `,
+})
+class Homogeneous {
+  readonly h = signal(false);
+  readonly v = signal(true);
+}
+
+describe('AdwViewStack homogeneity', () => {
+  it('sets hhomogeneous and vhomogeneous independently', async () => {
+    const fixture = TestBed.createComponent(Homogeneous);
+    fixture.detectChanges();
+    const s = await TestbedHarnessEnvironment.loader(fixture).getHarness(AdwViewStackHarness);
+    expect(await s.isHhomogeneous()).toBe(false);
+    expect(await s.isVhomogeneous()).toBe(true);
+    fixture.componentInstance.h.set(true);
+    fixture.componentInstance.v.set(false);
+    fixture.detectChanges();
+    expect(await s.isHhomogeneous()).toBe(true);
+    expect(await s.isVhomogeneous()).toBe(false);
+  });
+});
 
 describe('AdwViewStack with the router', () => {
   it('follows the active route and navigates when switching', async () => {

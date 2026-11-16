@@ -54,8 +54,10 @@ const meta: Meta<AdwViewStack> = {
         component:
           'Import from `adwaita-clinical/view-stack`. `adw-view-stack [(activePage)]` holds ' +
           '`adw-view-stack-page`s (`name`, `title`, `iconName`, `badgeNumber`, `needsAttention`, `visible`, ' +
-          '`startsSection` / `sectionTitle`, `link`) as tab panels; hidden pages keep their state, or put content in ' +
+          '`startsSection` / `sectionTitle`, `link`) as tab panels; hidden pages keep their state (inert), or put content in ' +
           '`<ng-template adwViewStackPageContent>` to create it when first shown. `enableTransitions`: 200ms crossfade. ' +
+          '`hhomogeneous` / `vhomogeneous` (both on by default, as GTK): the stack takes its largest page\'s width / ' +
+          'height, so switching does not move what is around it; lazy content counts once created. ' +
           'Switchers take `[stack]`: `adw-view-switcher` (tablist; `policy` `wide` / `narrow`; the header bar title ' +
           'widget), `adw-view-switcher-bar` (bottom bar, `reveal`, needs two pages), `adw-inline-view-switcher` ' +
           '(toggle group look; `displayMode` `labels` / `icons` / `both`, `flat`, `round`, `homogeneous`) and ' +
@@ -131,6 +133,36 @@ export const Sidebar: Story = {
           <adw-view-switcher-sidebar [stack]="stack" label="Chart" />
         </div>
         ${pages('style="flex: 1 1 auto"')}
+      </div>`,
+  }),
+};
+
+const sizedPages = (extra: string) => `
+  <adw-view-stack #stack ${extra} class="card" style="justify-self: start">
+    <adw-view-stack-page name="short" title="Short">
+      <p class="body" style="margin: 12px">One line.</p>
+    </adw-view-stack-page>
+    <adw-view-stack-page name="long" title="Long">
+      <p class="body" style="margin: 12px">A longer page, with more lines of text</p>
+      <p class="body" style="margin: 12px">that make it wider and taller</p>
+      <p class="body" style="margin: 12px">than the short page.</p>
+    </adw-view-stack-page>
+  </adw-view-stack>`;
+
+/** AdwViewStack:hhomogeneous / vhomogeneous: the default stack keeps the long page's size on the short page. */
+export const Homogeneous: Story = {
+  render: () => ({
+    template: `
+      <div class="background" style="display: grid; gap: 12px; padding: 16px; justify-items: start">
+        <span class="heading">Homogeneous (default)</span>
+        <adw-inline-view-switcher [stack]="stack" aria-label="Homogeneous" />
+        ${sizedPages('')}
+        <span class="heading">Not homogeneous</span>
+        <adw-inline-view-switcher [stack]="other" aria-label="Not homogeneous" />
+        ${sizedPages('[hhomogeneous]="false" [vhomogeneous]="false"').replace('#stack', '#other')}
+        <span class="heading">Vertically homogeneous only</span>
+        <adw-inline-view-switcher [stack]="third" aria-label="Vertically homogeneous" />
+        ${sizedPages('[hhomogeneous]="false"').replace('#stack', '#third')}
       </div>`,
   }),
 };

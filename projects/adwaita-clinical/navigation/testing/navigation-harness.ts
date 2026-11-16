@@ -66,6 +66,16 @@ export class AdwNavigationViewHarness extends NavigationContainerHarness {
   async getVisiblePageTitle(): Promise<string | null> {
     return (await this.getShownPageTitles()).at(-1) ?? null;
   }
+
+  /** Presses Alt+Right (go forward to `nextPage` in LTR, go back in RTL). */
+  async pressAltRight(): Promise<void> {
+    return (await this.host()).sendKeys({ alt: true }, TestKey.RIGHT_ARROW);
+  }
+
+  /** Releases the mouse's Back or Forward button over the view. */
+  async releaseMouseButton(button: 'back' | 'forward'): Promise<void> {
+    return (await this.host()).dispatchEvent('mouseup', { button: button === 'back' ? 3 : 4 });
+  }
 }
 
 /** Harness for `adw-navigation-split-view`. */

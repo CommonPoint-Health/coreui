@@ -23,4 +23,7 @@ One file per decision (CLAUDE.md §11). Ask the maintainer before revisiting one
 | [0017](0017-badge-contrast.md) | View switcher badges and dots at 70 % with background-coloured numbers (AA) | accepted (maintainer) |
 | [0018](0018-dialog-close-button.md) | Dialog close button in header bars: a flat circular image button, not GTK's window control | accepted (maintainer) |
 | [0019](0019-theming-services-and-appearance-settings.md) | Theming services: prefer-light / prefer-dark, saved theme and accent over app defaults, system accent via `AccentColor`, appearance settings rows | proposed |
+| [0050](0050-navigation-forward-and-replace.md) | Navigation view: `nextPage` for forward navigation, `replaced` for changes that are neither push nor pop, showing / hiding timing; routed views leave the history keys and buttons to the browser | accepted |
+| [0051](0051-tab-view-reorder-and-context-menu.md) | Tab view: reordering is a request the app applies (`pageReordered` with the new order); the context menu is an `AdwPopoverMenu` as `menuModel` | accepted |
+| [0052](0052-view-stack-homogeneous.md) | View stack homogeneous by default: CSS grid stacking, hidden pages `visibility: hidden` and `inert` | accepted |
 | [0060](0060-menu-button-rows-and-toast-custom-title.md) | Popover menu `inline-buttons` / `circular-buttons` rows (one line for Up / Down, Left / Right along the row, label as name and `title`); toast custom title as a template, its text announced | accepted |

@@ -35,6 +35,34 @@ $indicator-label: var(--window-bg-color);
       }
     }
 
+    // adw-view-stack.c measure (L1320–1400), AdwViewStack:hhomogeneous / vhomogeneous (decision 0052): every page
+    // sits in the same grid cell, so the stack takes the largest page's size on the homogeneous
+    // axes. Hidden pages stay laid out but invisible (and inert); `contain` drops their size on an
+    // axis that is not homogeneous. Pages with `visible` false never count, as in GTK.
+    &.hhomogeneous,
+    &.vhomogeneous {
+      display: grid;
+      grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+
+      > .adw-view-stack-page {
+        grid-area: 1 / 1;
+
+        &[hidden]:not([data-ac-visible='false']) {
+          display: block !important;
+          visibility: hidden;
+          overflow: clip;
+        }
+      }
+    }
+
+    &.hhomogeneous:not(.vhomogeneous) > .adw-view-stack-page[hidden] {
+      contain: block-size;
+    }
+
+    &.vhomogeneous:not(.hhomogeneous) > .adw-view-stack-page[hidden] {
+      contain: inline-size;
+    }
+
     // AdwViewStack:enable-transitions: a 200ms crossfade (transition-duration).
     &.transitions > .adw-view-stack-page {
       @include motion {

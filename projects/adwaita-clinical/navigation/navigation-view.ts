@@ -45,6 +45,8 @@ export interface NavigationTransition {
 export class NavigationTransitions {
   readonly current = signal<NavigationTransition | null>(null);
   private timer: ReturnType<typeof setTimeout> | null = null;
+  /** The pages of the running switch, until their shown / hidden signals are emitted. */
+  private pending: { from: AdwNavigationPage; to: AdwNavigationPage } | null = null;
   private readonly focusMemory = new WeakMap<AdwNavigationPage, HTMLElement>();
   private readonly document = inject(DOCUMENT);
   private readonly injector = inject(Injector);
@@ -66,17 +68,30 @@ export class NavigationTransitions {
   /**
    * Starts a slide from `from` to `to` and moves focus into `to` once it is
    * rendered: back to where it was on a pop, else its first focusable element.
+   * Emits `hiding` / `showing` now and `hidden` / `shown` when the slide ends
+   * (adw-navigation-view.c switch_page / transition_cb).
    */
   start(kind: 'push' | 'pop', from: AdwNavigationPage, to: AdwNavigationPage, animate: boolean): void {
     const active = this.document.activeElement as HTMLElement | null;
     if (kind === 'push' && active && from.el.contains(active)) this.focusMemory.set(from, active);
     this.clearTimer();
+    // A switch interrupted by this one: finish the pages that are not part of the new one.
+    const previous = this.pending;
+    this.pending = null;
+    if (previous) {
+      if (previous.from !== to && previous.from !== from) previous.from.hidden.emit();
+      if (previous.to !== from && previous.to !== to) previous.to.shown.emit();
+    }
+    from.hiding.emit();
+    to.showing.emit();
+    this.pending = { from, to };
     if (animate && this.motionAllowed()) {
       this.current.set(kind === 'push' ? { kind, moving: to, below: from } : { kind, moving: from, below: to });
       // Fallback in case no animationend arrives (e.g. the element is not rendered).
       this.timer = setTimeout(() => this.end(), 600);
     } else {
       this.current.set(null);
+      this.finish();
     }
     afterNextRender(
       () => {
@@ -93,6 +108,15 @@ export class NavigationTransitions {
   end(): void {
     this.clearTimer();
     this.current.set(null);
+    this.finish();
+  }
+
+  private finish(): void {
+    const pending = this.pending;
+    this.pending = null;
+    if (!pending) return;
+    pending.from.hidden.emit();
+    pending.to.shown.emit();
   }
 
   private clearTimer(): void {
@@ -122,13 +146,17 @@ export class NavigationTransitions {
  * ```
  *
  * `[(navigationStack)]` holds the tags from the root up (empty: the first page).
- * Keys: Escape (`popOnEscape`), Alt+Left (Alt+Right in RTL) and the browser Back
- * key pop the visible page unless its `canPop` is false. Focus moves into the
- * new page; popping returns it to where it was.
+ * Keys: Escape (`popOnEscape`), Alt+Left (Alt+Right in RTL), the Back key and
+ * the mouse's Back button pop the visible page unless its `canPop` is false.
+ * Going forward (Alt+Right, Alt+Left in RTL, the Forward key and mouse button)
+ * pushes the page whose tag is in `nextPage`, when set (AdwNavigationView::get-next-page).
+ * Focus moves into the new page; popping returns it to where it was.
  *
  * Router integration: give the pages `link`s. The stack is then the pages whose
  * links are part of the active route, in page order (`/patients`,
  * `/patients/42`): the browser's back button pops, and push / pop navigate.
+ * The Back and Forward keys and mouse buttons are then left to the browser's
+ * history, which the stack follows (decision 0050).
  */
 @Component({
   selector: 'adw-navigation-view',
@@ -142,6 +170,7 @@ export class NavigationTransitions {
     class: 'adw-navigation-view',
     '[class.transition-running]': 'transitions.current() !== null',
     '(keydown)': 'onKeydown($event)',
+    '(mouseup)': 'onMouseup($event)',
   },
 })
 export class AdwNavigationView implements AdwNavigationHost {
@@ -157,11 +186,24 @@ export class AdwNavigationView implements AdwNavigationHost {
   readonly animateTransitions = input(true, { transform: booleanAttribute });
   /** Escape pops the visible page (AdwNavigationView:pop-on-escape). */
   readonly popOnEscape = input(true, { transform: booleanAttribute });
+  /**
+   * Tag of the page that going forward pushes: Alt+Right (Alt+Left in RTL), the
+   * Forward key and mouse button (AdwNavigationView::get-next-page). Null: going
+   * forward does nothing. Drop the page from your forward history in `pushed`,
+   * not before, as libadwaita advises.
+   */
+  readonly nextPage = input<string | null>(null);
 
   /** A page was pushed (AdwNavigationView::pushed). */
   readonly pushed = output<AdwNavigationPage>();
   /** A page was popped (AdwNavigationView::popped). */
   readonly popped = output<AdwNavigationPage>();
+  /**
+   * The stack was replaced (AdwNavigationView::replaced): by `replace()`, or by a
+   * `navigationStack` / route change that is neither a push nor a pop. No slide;
+   * neither `pushed` nor `popped` is emitted.
+   */
+  readonly replaced = output<void>();
 
   /** Every page the view knows (its children; GTK's page pool). */
   readonly pages = contentChildren(AdwNavigationPage);
@@ -183,6 +225,7 @@ export class AdwNavigationView implements AdwNavigationHost {
 
   private readonly routed = computed(() => this.pages().some((p) => p.link() !== null));
   private previous: AdwNavigationPage[] | null = null;
+  private replacing = false;
 
   constructor() {
     // Routed pages: the stack is the pages whose links are active.
@@ -201,20 +244,28 @@ export class AdwNavigationView implements AdwNavigationHost {
       const stack = this.stack();
       untracked(() => {
         const previous = this.previous;
+        const replacing = this.replacing;
         this.previous = stack;
+        this.replacing = false;
         if (previous === null) return;
+        const same = stack.length === previous.length && stack.every((p, i) => previous[i] === p);
+        const isPop = stack.length < previous.length && stack.every((p, i) => previous[i] === p);
+        const isPush = stack.length > previous.length && previous.every((p, i) => stack[i] === p);
         const from = previous.at(-1);
         const to = stack.at(-1);
+        if (replacing || (!same && !isPop && !isPush)) {
+          // adw_navigation_view_replace: switch without a slide, then `replaced`.
+          if (from && to && from !== to) this.transitions.start('pop', from, to, false);
+          this.replaced.emit();
+          return;
+        }
         if (!from || !to || from === to) return;
-        const isPop = stack.length < previous.length && stack.every((p, i) => previous[i] === p);
         this.transitions.start(isPop ? 'pop' : 'push', from, to, this.animateTransitions());
         if (isPop) {
           for (const page of previous.slice(stack.length).reverse()) this.popped.emit(page);
         } else {
           this.pushed.emit(to);
         }
-        from.hidden.emit();
-        to.shown.emit();
       });
     });
   }
@@ -246,9 +297,33 @@ export class AdwNavigationView implements AdwNavigationHost {
     return this.setStack(stack.slice(0, index + 1));
   }
 
-  /** Replaces the whole stack with these tags (adw_navigation_view_replace_with_tags). */
+  /**
+   * Replaces the whole stack with these tags, without a slide, and emits `replaced`
+   * (adw_navigation_view_replace_with_tags). A routed view navigates to the last
+   * page's link instead: its stack follows the route (decision 0050).
+   */
   replace(tags: readonly string[]): void {
+    if (this.routed()) {
+      const pages = this.pages();
+      const top = [...tags].reverse().map((tag) => pages.find((p) => p.tag() === tag)).find((p) => !!p);
+      const tree = top?.urlTree();
+      if (tree) void this.injector.get(Router).navigateByUrl(tree);
+      return;
+    }
+    this.replacing = true;
     this.navigationStack.set([...tags]);
+  }
+
+  /**
+   * Pushes the `nextPage`, what going forward does (adw-navigation-view.c push_shortcut_cb);
+   * false when it is unset, unknown or already in the stack.
+   */
+  pushNext(): boolean {
+    const tag = this.nextPage();
+    const target = tag === null ? undefined : this.pages().find((p) => p.tag() === tag);
+    if (!target || this.stack().includes(target)) return false;
+    this.push(target);
+    return true;
   }
 
   // AdwNavigationHost
@@ -288,18 +363,38 @@ export class AdwNavigationView implements AdwNavigationHost {
   }
 
   protected onKeydown(event: KeyboardEvent): void {
-    const page = this.visiblePage();
-    if (!page || !this.canGoBack(page) || event.defaultPrevented) return;
+    if (event.defaultPrevented) return;
     const rtl = this.dir?.value === 'rtl';
     const plain = !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey;
     const altOnly = event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey;
+    // Routed: the Back / Forward keys are the browser's history, which the stack follows.
+    const historyKeys = plain && !this.routed();
     const back =
       (plain && event.key === 'Escape' && this.popOnEscape()) ||
-      (plain && event.key === 'BrowserBack') ||
+      (historyKeys && event.key === 'BrowserBack') ||
       (altOnly && event.key === (rtl ? 'ArrowRight' : 'ArrowLeft'));
-    if (!back) return;
-    event.preventDefault();
-    event.stopPropagation();
-    this.pop();
+    const forward =
+      (historyKeys && event.key === 'BrowserForward') ||
+      (altOnly && event.key === (rtl ? 'ArrowLeft' : 'ArrowRight'));
+    if (back ? this.goBackShortcut() : forward && this.pushNext()) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+  }
+
+  /** The mouse's Back (button 3) and Forward (button 4) buttons; left to the browser's history when routed. */
+  protected onMouseup(event: MouseEvent): void {
+    if (event.defaultPrevented || this.routed() || (event.button !== 3 && event.button !== 4)) return;
+    if (event.button === 3 ? this.goBackShortcut() : this.pushNext()) {
+      // Keeps the browser from also going back / forward in its history.
+      event.preventDefault();
+      event.stopPropagation();
+    }
+  }
+
+  private goBackShortcut(): boolean {
+    const page = this.visiblePage();
+    if (!page || !this.canGoBack(page)) return false;
+    return this.pop();
   }
 }

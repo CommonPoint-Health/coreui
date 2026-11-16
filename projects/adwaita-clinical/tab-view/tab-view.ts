@@ -14,12 +14,29 @@ import {
   input,
   model,
   output,
+  signal,
   untracked,
 } from '@angular/core';
 import { Directionality } from '@angular/cdk/bidi';
 import { AdwIcon, type IconName } from 'adwaita-clinical/icon';
 import { ɵuniqueId as uniqueId } from 'adwaita-clinical/list';
+import type { AdwPopoverMenu } from 'adwaita-clinical/menu';
 import { AdwSpinner } from 'adwaita-clinical/spinner';
+
+/**
+ * A reorder asked for by `reorderPage()` and friends (AdwTabView::page-reordered).
+ * Positions count pinned pages first, as the tab bar shows them.
+ */
+export interface TabPageReorder {
+  /** The page that moves. */
+  page: AdwTabPage;
+  /** Where it is now. */
+  previousPosition: number;
+  /** Where it goes. */
+  position: number;
+  /** The names of all pages in their new order: sort your pages by it. */
+  order: readonly string[];
+}
 
 // adw-tab.ui: tooltip of the close button on tabs.
 const CLOSE_TAB = $localize`:@@adw.tab.close:Close Tab`;
@@ -88,7 +105,14 @@ export class AdwTabPage {
  * The app owns the pages: closing a tab emits `closePage` (and the page's
  * `closeRequest`); remove the page to close it, or keep it to refuse (GTK's
  * close-page / close_page_finish). When the selected page goes away, its
- * neighbour is selected (the next one, else the previous).
+ * neighbour is selected (the next one, else the previous). Reordering
+ * (`reorderPage()`, `reorderForward()` …) emits `pageReordered` with the new
+ * order; apply it to your pages (decision 0051).
+ *
+ * Context menu: give `menuModel` an `adw-popover-menu`; right-clicking a tab,
+ * Shift+F10 or the Menu key opens it under the tab. `setupMenu` emits the page
+ * first (and `menuPage` holds it) and null once the menu closed, so the items
+ * can act on that page (`closeOtherPages(view.menuPage()!)` …).
  *
  * Shortcuts inside the view and its bar (adw-tab-view.c; the browser may keep
  * some for itself): Ctrl+Page Up / Page Down and Ctrl+Tab / Ctrl+Shift+Tab
@@ -112,6 +136,12 @@ export class AdwTabView {
   readonly selected = model<string | null>(null);
   /** A tab was closed by the user; remove the page to close it (AdwTabView::close-page). */
   readonly closePage = output<AdwTabPage>();
+  /** A page is to move; apply `order` to your pages (AdwTabView::page-reordered, decision 0051). */
+  readonly pageReordered = output<TabPageReorder>();
+  /** The tabs' context menu (AdwTabView:menu-model). */
+  readonly menuModel = input<AdwPopoverMenu | null>(null);
+  /** The page a context menu opens for, then null once it closed (AdwTabView::setup-menu). */
+  readonly setupMenu = output<AdwTabPage | null>();
 
   /** Every page, in order (AdwTabView:pages). */
   readonly pages = contentChildren(AdwTabPage);
@@ -120,6 +150,11 @@ export class AdwTabView {
     const pages = this.pages();
     return [...pages.filter((p) => p.pinned()), ...pages.filter((p) => !p.pinned())];
   });
+  /** How many pages are pinned: they come first (AdwTabView:n-pinned-pages). */
+  readonly nPinnedPages = computed(() => this.pages().filter((p) => p.pinned()).length);
+  private readonly menuPageSig = signal<AdwTabPage | null>(null);
+  /** The page whose context menu is open, else null. */
+  readonly menuPage = this.menuPageSig.asReadonly();
   /** The selected page (AdwTabView:selected-page). */
   readonly selectedPage = computed<AdwTabPage | null>(() => {
     const pages = this.pages();
@@ -157,6 +192,82 @@ export class AdwTabView {
     if (page.pinned()) return;
     page.closeRequest.emit();
     this.closePage.emit(page);
+  }
+
+  /** Asks to close every page but `page`, pinned ones excepted (adw_tab_view_close_other_pages). */
+  closeOtherPages(page: AdwTabPage): void {
+    for (const p of [...this.orderedPages()].reverse()) if (p !== page) this.close(p);
+  }
+
+  /** Asks to close the pages before `page`, pinned ones excepted (adw_tab_view_close_pages_before). */
+  closePagesBefore(page: AdwTabPage): void {
+    const pages = this.orderedPages();
+    for (const p of pages.slice(0, Math.max(pages.indexOf(page), 0)).reverse()) this.close(p);
+  }
+
+  /** Asks to close the pages after `page`, pinned ones excepted (adw_tab_view_close_pages_after). */
+  closePagesAfter(page: AdwTabPage): void {
+    const pages = this.orderedPages();
+    const index = pages.indexOf(page);
+    if (index < 0) return;
+    for (const p of pages.slice(index + 1).reverse()) this.close(p);
+  }
+
+  /**
+   * Moves `page` to `position` (adw_tab_view_reorder_page): emits `pageReordered`.
+   * Pinned pages stay before the others: a pinned page moves only within the pinned
+   * ones, an unpinned one only after them. False when it cannot or need not move.
+   */
+  reorderPage(page: AdwTabPage, position: number): boolean {
+    const pages = this.orderedPages();
+    const from = pages.indexOf(page);
+    if (from < 0 || !Number.isInteger(position)) return false;
+    const pinned = this.nPinnedPages();
+    const [first, last] = page.pinned() ? [0, pinned - 1] : [pinned, pages.length - 1];
+    if (position < first || position > last || position === from) return false;
+    const order = pages.filter((p) => p !== page);
+    order.splice(position, 0, page);
+    this.pageReordered.emit({ page, previousPosition: from, position, order: order.map((p) => p.name()) });
+    return true;
+  }
+
+  /** Moves `page` one place back, within its pinned / unpinned group (adw_tab_view_reorder_backward). */
+  reorderBackward(page: AdwTabPage): boolean {
+    return this.reorderPage(page, this.orderedPages().indexOf(page) - 1);
+  }
+
+  /** Moves `page` one place forward, within its pinned / unpinned group (adw_tab_view_reorder_forward). */
+  reorderForward(page: AdwTabPage): boolean {
+    return this.reorderPage(page, this.orderedPages().indexOf(page) + 1);
+  }
+
+  /** Moves `page` first, within its pinned / unpinned group (adw_tab_view_reorder_first). */
+  reorderFirst(page: AdwTabPage): boolean {
+    return this.reorderPage(page, page.pinned() ? 0 : this.nPinnedPages());
+  }
+
+  /** Moves `page` last, within its pinned / unpinned group (adw_tab_view_reorder_last). */
+  reorderLast(page: AdwTabPage): boolean {
+    return this.reorderPage(page, (page.pinned() ? this.nPinnedPages() : this.orderedPages().length) - 1);
+  }
+
+  /**
+   * @internal Opens the context menu for `page` under `anchor` (adw-tab-box.c do_popup):
+   * no arrow, start-aligned. False without a `menuModel`.
+   */
+  openMenu(page: AdwTabPage, anchor: HTMLElement, origin: 'keyboard' | 'mouse'): boolean {
+    const menu = this.menuModel();
+    if (!menu) return false;
+    if (menu.isOpen()) return true;
+    this.menuPageSig.set(page);
+    this.setupMenu.emit(page);
+    const subscription = menu.closed.subscribe(() => {
+      subscription.unsubscribe();
+      this.menuPageSig.set(null);
+      this.setupMenu.emit(null);
+    });
+    menu.show(anchor, origin === 'keyboard' ? 'first' : 'none', 'below', { hasArrow: false, align: 'start' });
+    return true;
   }
 
   /** Selects the tab `step` places away, without wrapping (adw_tab_view_select_previous / _next_page). */
@@ -205,7 +316,9 @@ export class AdwTabBarEnd {}
  * activation): one tab stop; Left / Right (mirrored in RTL), Home / End move
  * focus, Enter / Space select, Delete / Backspace close. A middle click also
  * closes. The close button shows on the selected and hovered tabs; it is not
- * a tab stop (GTK's can-focus false), so the keys close instead.
+ * a tab stop (GTK's can-focus false), so the keys close instead. With the
+ * view's `menuModel`, a right click, Shift+F10 or the Menu key opens the tab's
+ * context menu.
  */
 @Component({
   selector: 'adw-tab-bar',
@@ -226,6 +339,7 @@ export class AdwTabBarEnd {}
                [attr.aria-describedby]="page.pinned() ? null : hintId"
                [attr.title]="page.pinned() ? page.tooltip() || page.title() || null : null"
                [attr.tabindex]="tabStop() === page ? 0 : -1"
+               (contextmenu)="onContextMenu($event, page)"
                (click)="view().select(page)"
                (auxclick)="onAuxclick($event, page)"
                (mousedown)="onMousedown($event)">
@@ -302,11 +416,19 @@ export class AdwTabBar {
   }
 
   protected onKeydown(event: KeyboardEvent): void {
-    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     const pages = this.pages();
     const current = pages.findIndex((p) => this.tabId(p) === (event.target as HTMLElement).id);
     if (current < 0) return;
     const page = pages[current]!;
+    // adw-tab-box.c: Shift+F10 and Menu open the context menu ("menu.popup").
+    const menuKey =
+      (event.key === 'F10' && event.shiftKey && !event.altKey && !event.ctrlKey && !event.metaKey) ||
+      (event.key === 'ContextMenu' && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey);
+    if (menuKey) {
+      if (this.view().openMenu(page, event.target as HTMLElement, 'keyboard')) event.preventDefault();
+      return;
+    }
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     const rtl = this.dir?.value === 'rtl';
     let next: number | null = null;
     switch (event.key) {
@@ -346,6 +468,11 @@ export class AdwTabBar {
     if (event.button !== 1) return;
     event.preventDefault();
     this.view().close(page);
+  }
+
+  /** A right click (or the keyboard's context menu event) opens the view's context menu. */
+  protected onContextMenu(event: MouseEvent, page: AdwTabPage): void {
+    if (this.view().openMenu(page, event.currentTarget as HTMLElement, 'mouse')) event.preventDefault();
   }
 
   /** No autoscroll cursor on middle press. */

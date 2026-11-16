@@ -128,8 +128,6 @@ export class AdwNavigationSplitView implements AdwNavigationHost, AdwSplitViewHo
         if (previous === null || previous === show || !collapsed || !sidebar || !content) return;
         const [from, to] = show ? [sidebar, content] : [content, sidebar];
         this.transitions.start(show ? 'push' : 'pop', from, to, this.animateTransitions());
-        from.hidden.emit();
-        to.shown.emit();
       });
     });
   }
