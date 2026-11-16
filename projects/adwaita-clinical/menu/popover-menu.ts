@@ -24,13 +24,21 @@ import {
 } from '@angular/core';
 import { FocusKeyManager, FocusableOption } from '@angular/cdk/a11y';
 import { Directionality } from '@angular/cdk/bidi';
-import { AdwIcon } from 'adwaita-clinical/icon';
+import { AdwIcon, type IconName } from 'adwaita-clinical/icon';
 import { AdwPopover, type PopoverAlign, type PopoverPosition } from 'adwaita-clinical/popover';
 
 /** How a menu was opened: keyboard opening focuses an item, a click focuses the menu. */
 export type MenuFocus = 'first' | 'last' | 'none';
 
 type ItemKind = 'normal' | 'check' | 'radio';
+
+/**
+ * How a section shows its items (the GMenu section's `display-hint`,
+ * gtkmenusectionbox.c): `inline-buttons` puts them in a row of flat icon
+ * buttons after the section label; `circular-buttons` in a row of circular
+ * icon buttons.
+ */
+export type MenuSectionDisplayHint = 'inline-buttons' | 'circular-buttons';
 
 let nextId = 0;
 
@@ -70,6 +78,14 @@ abstract class RadioScope {
     class: 'adw-menu-item',
     '[class.check]': 'kind === "check"',
     '[class.radio]': 'kind === "radio"',
+    // gtkmenusectionbox.c: items of inline / circular sections are iconic
+    // model buttons (`button.image-button.model`), flat or circular.
+    '[class.model]': '!!hint()',
+    '[class.flat]': 'hint() === "inline-buttons"',
+    '[class.circular]': 'hint() === "circular-buttons"',
+    '[class.image-button]': 'showIcon()',
+    // gtkmodelbutton.c update_tooltip: an iconic button's label is its tooltip.
+    '[attr.title]': 'showIcon() ? labelText() || null : null',
     '[attr.role]': 'role',
     '[attr.type]': 'isButton ? "button" : null',
     tabindex: '-1',
@@ -84,14 +100,17 @@ abstract class RadioScope {
     '(focus)': 'onFocus()',
   },
   template: `
-    @if (kind !== 'normal') {
+    @if (showIcon()) {
+      <!-- gtkmodelbutton.c: an iconic button shows only its icon; the label names it (visually hidden). -->
+      <adw-icon [name]="iconName()!" />
+    } @else if (kind !== 'normal' && !hint()) {
       <span class="indicator" [class.check]="kind === 'check'" [class.radio]="kind === 'radio'" aria-hidden="true"></span>
     }
     <span class="label"><ng-content /></span>
-    @if (accel()) {
+    @if (accel() && !showIcon()) {
       <span class="accelerator" aria-hidden="true">{{ accel() }}</span>
     }
-    @if (submenu()) {
+    @if (submenu() && !hint()) {
       <adw-icon class="arrow" name="go-next-symbolic" />
     }
   `,
@@ -119,8 +138,40 @@ export class AdwMenuItem {
   readonly keyshortcuts = input<string | null>(null);
   /** A menu that slides in when this item is activated (GtkPopoverMenu sliding submenu). */
   readonly submenu = input<AdwPopoverMenu | null>(null);
+  /**
+   * The icon an item shows in an `inline-buttons` or `circular-buttons`
+   * section (GMenu `verb-icon`). The label stays as the accessible name and
+   * the tooltip. Ignored in other sections.
+   */
+  readonly iconName = input<IconName | null>(null);
   /** Emitted when the item is activated (not for submenu items). */
   readonly activated = output<void>();
+
+  /** The section's display hint: set when the item is a button in a row. */
+  protected readonly hint = computed(() => this.section?.displayHint() ?? null);
+  /** gtkmodelbutton.c: an iconic button with an icon shows only the icon. */
+  protected readonly showIcon = computed(() => !!this.hint() && !!this.iconName());
+  /** The label's text, for the tooltip of icon-only items. */
+  protected readonly labelText = signal('');
+
+  constructor() {
+    const destroyRef = inject(DestroyRef);
+    afterNextRender(() => {
+      const label = this.el.querySelector('.label');
+      if (!label) return;
+      const read = () => this.labelText.set(label.textContent?.trim() ?? '');
+      read();
+      if (typeof MutationObserver === 'undefined') return;
+      const observer = new MutationObserver(read);
+      observer.observe(label, { childList: true, characterData: true, subtree: true });
+      destroyRef.onDestroy(() => observer.disconnect());
+    });
+  }
+
+  /** Internal: the section whose row this item is in, when it is a button in a row. */
+  ɵrow(): AdwMenuSection | null {
+    return this.hint() ? this.section : null;
+  }
 
   /** Internal: the item's element (nested submenus point at it). */
   get ɵelement(): HTMLElement {
@@ -183,6 +234,21 @@ export class AdwMenuItem {
  * A section of a popover menu (a GMenu section): separated from what comes
  * before it, with an optional title (`label.title`). Role group, named by
  * the title. Radio items are exclusive within a section.
+ *
+ * With a `displayHint` the items form a row of icon buttons (give each an
+ * `iconName`; its label names it and is its tooltip):
+ *
+ * ```html
+ * <adw-menu-section label="Edit" displayHint="inline-buttons">
+ *   <button adw-menu-item iconName="edit-cut-symbolic">Cut</button>
+ *   <button adw-menu-item iconName="edit-copy-symbolic">Copy</button>
+ * </adw-menu-section>
+ * ```
+ *
+ * `inline-buttons` shows the label at the row's start (not as a bold
+ * title) and flat buttons at its end; `circular-buttons` spreads circular
+ * buttons over the row. Up / Down move between rows (landing on a row's
+ * first button), Left / Right along a row.
  */
 @Component({
   selector: 'adw-menu-section',
@@ -195,15 +261,24 @@ export class AdwMenuItem {
   },
   template: `
     <div class="separator" role="separator"></div>
-    @if (label()) {
+    @if (label() && displayHint() !== 'inline-buttons') {
       <span class="title" [id]="titleId">{{ label() }}</span>
     }
-    <ng-content />
+    <!-- gtkmenusectionbox.c: the item box, horizontal for inline / circular buttons. -->
+    <div class="items" [class.inline-buttons]="displayHint() === 'inline-buttons'"
+         [class.circular-buttons]="displayHint() === 'circular-buttons'">
+      @if (label() && displayHint() === 'inline-buttons') {
+        <span class="title" [id]="titleId">{{ label() }}</span>
+      }
+      <ng-content />
+    </div>
   `,
 })
 export class AdwMenuSection extends RadioScope {
   /** The section title (GMenu section label). */
   readonly label = input<string | null>(null);
+  /** Show the items as a row of icon buttons (GMenu `display-hint`). */
+  readonly displayHint = input<MenuSectionDisplayHint | null>(null);
   protected readonly titleId = `adw-menu-section-${nextId++}`;
   private readonly items = contentChildren(AdwMenuItem, { descendants: true });
   readonly radios = () => this.items().filter((item) => item.kind === 'radio');
@@ -460,6 +535,19 @@ export class AdwPopoverMenu extends RadioScope {
     const forward = rtl ? 'ArrowLeft' : 'ArrowRight';
     const backward = rtl ? 'ArrowRight' : 'ArrowLeft';
     const active = this.keys.activeItem as unknown;
+    // Buttons in a row (inline / circular sections): Left / Right move along
+    // the row, as GTK's focus moves sideways there; at either end the keys do
+    // what they do on any item.
+    if ((event.key === forward || event.key === backward) && active instanceof AdwMenuItem && active.ɵrow()) {
+      const row = this.items().filter((item) => item.ɵrow() === active.ɵrow());
+      const next = row[row.indexOf(active) + (event.key === forward ? 1 : -1)];
+      if (next) {
+        event.preventDefault();
+        this.keys.setActiveItem(next as unknown as FocusableOption);
+        return;
+      }
+    }
+    if (this.moveByLine(event)) return;
     switch (event.key) {
       case 'Escape':
         event.preventDefault();
@@ -500,6 +588,46 @@ export class AdwPopoverMenu extends RadioScope {
         break;
     }
     this.keys.onKeydown(event);
+  }
+
+  /**
+   * Up / Down / Home / End when the pane has rows of buttons: a row counts as
+   * one line (APG Menu's vertical order), entered on its first button.
+   * Without rows the key manager does the same thing.
+   */
+  private moveByLine(event: KeyboardEvent): boolean {
+    if (!['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) return false;
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return false;
+    const options = this.options();
+    if (!options.some((o) => o instanceof AdwMenuItem && o.ɵrow())) return false;
+    // The first option of each line.
+    const starts: number[] = [];
+    options.forEach((o, i) => {
+      const row = o instanceof AdwMenuItem ? o.ɵrow() : null;
+      const prev = options[i - 1];
+      if (!row || !(prev instanceof AdwMenuItem) || prev.ɵrow() !== row) starts.push(i);
+    });
+    const index = this.keys.activeItemIndex ?? -1;
+    let line = -1;
+    for (let l = 0; l < starts.length; l++) if (index >= starts[l]!) line = l;
+    const last = starts.length - 1;
+    let target: number;
+    switch (event.key) {
+      case 'Home':
+        target = 0;
+        break;
+      case 'End':
+        target = last;
+        break;
+      case 'ArrowDown':
+        target = line < 0 || line === last ? 0 : line + 1;
+        break;
+      default:
+        target = line <= 0 ? last : line - 1;
+    }
+    event.preventDefault();
+    this.keys.setActiveItem(starts[target]!);
+    return true;
   }
 
   private ensurePopover(): AdwPopover {

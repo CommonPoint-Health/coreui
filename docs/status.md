@@ -729,8 +729,11 @@ widgets and are done once those land.
   Dialogs pages are below where the sidebar scene clicks reliably, and widget factory page 2 (calendar) is captured
   mid page transition. Needs scene support for scrolling the sidebar further and waiting out page transitions (or
   turning "Transition Pages" off first).
-- [ ] Toast: custom title widgets and markup in titles (AdwToast:custom-title, :use-markup); GTK action names.
-- [ ] Popover menu: `inline-buttons` / `circular-buttons` sections (GMenu display hints), mnemonics.
+- [x] Toast: custom title widgets and markup in titles (AdwToast:custom-title, :use-markup); GTK action names.
+  Custom title done in M5 (a template, decision 0060); markup and action names stay out (templates and
+  `buttonClicked` cover them).
+- [x] Popover menu: `inline-buttons` / `circular-buttons` sections (GMenu display hints), mnemonics. Sections done in
+  M5 (decision 0060); mnemonics stay out (no mnemonics on the web, per the M5 scope).
 - [ ] Color chooser: the checkerboard behind translucent swatches, the swatch context menu ("Customize"), drag and drop
   of colours.
 - [ ] Calendar: GtkCalendar's day details / extra rows are not ported; check whether Phase 2 (Terra date pickers)
@@ -1160,8 +1163,22 @@ Domain D – API completeness
 - [ ] D2: view stack `hhomogeneous` / `vhomogeneous`
 - [ ] D2: navigation view `replaced`, page `showing` / `hiding`, forward navigation
 - [ ] D2: tab view context menu, close others / before / after, reorder + `pageReordered`
-- [ ] Popover menu `inline-buttons` / `circular-buttons` sections (M3 deferred item)
-- [ ] Toast custom title as a template slot (M3 deferred item; no markup)
+- [x] Popover menu `inline-buttons` / `circular-buttons` sections (M3 deferred item)
+  - `adw-menu-section displayHint="inline-buttons" | "circular-buttons"`; items take `iconName` (verb-icon) and show
+    only the icon, the label visually hidden as the accessible name and as the `title` tooltip (gtkmodelbutton.c
+    update_tooltip). Inline rows: label at the start (names the group, indented past the indicators), flat 32px
+    (28px compact) buttons at the end; circular rows: homogeneous, 38px ringed buttons, first / last at the ends.
+    Checked row items get the flat button's checked fill (a 3px ring in forced colours). `_menus.scss` L10–56;
+    `.osd` check / radio (L103–110) needs nothing (indicators have no fill). Harness: `getDisplayHint()`,
+    `isIconOnly()`, `getIconName()`, `getTooltip()`; inline labels in `getSectionTitles()`.
+  - Keys (decision 0060): a row is one line for Up / Down / Home / End (entered on its first button), Left / Right
+    move along it (mirrored in RTL) and at its ends fall back to submenu back / menu bar moves. Story
+    "Button Sections" (baselines in all modes); axe clean. Not ported: `horizontal-buttons`, keyboard-focus tooltips.
+- [x] Toast custom title as a template slot (M3 deferred item; no markup)
+  - `ToastOptions.customTitle`: an `ng-template` (context `$implicit`: the toast) shown instead of the title, which
+    it clears (adw_toast_set_custom_title); no `.heading`, one line. The announcement reads the rendered template's
+    text after it is drawn (libadwaita says only "A toast appeared"), same `adw.toast.appeared-*` strings. Harness
+    `hasCustomTitle()`; story "Custom Title" (baselines in all modes). Decision 0060.
 
 Domain E – New widgets
 - [ ] `AdwPreferencesDialog`

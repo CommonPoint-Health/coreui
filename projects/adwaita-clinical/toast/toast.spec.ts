@@ -1,17 +1,21 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, viewChild } from '@angular/core';
+import { Component, TemplateRef, viewChild } from '@angular/core';
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
-import { AdwToast, AdwToastOverlay, AdwToastService } from './toast';
+import { AdwToast, AdwToastOverlay, AdwToastService, type ToastTitleContext } from './toast';
 import { AdwToastHarness } from './testing/toast-harness';
 
 @Component({
   imports: [AdwToastOverlay],
-  template: `<adw-toast-overlay><p>Page</p></adw-toast-overlay>`,
+  template: `
+    <adw-toast-overlay><p>Page</p></adw-toast-overlay>
+    <ng-template #signed let-toast>Signed by <strong>Dr. Ada Lovelace</strong>. <a href="#" (click)="toast.dismiss()">Open</a></ng-template>
+  `,
 })
 class Host {
   readonly overlay = viewChild.required(AdwToastOverlay);
+  readonly signed = viewChild.required<TemplateRef<ToastTitleContext>>('signed');
 }
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -29,7 +33,7 @@ describe('AdwToast', () => {
       for (const t of await loader.getAllHarnesses(AdwToastHarness)) if (!(await t.isHiding())) out.push(await t.getTitle());
       return out;
     };
-    return { fixture, service, loader, visible, announce };
+    return { fixture, host: fixture.componentInstance, service, loader, visible, announce };
   }
 
   it('shows a toast in the overlay, announces it, and runs the button', async () => {
@@ -88,5 +92,30 @@ describe('AdwToast', () => {
     await visible();
     document.querySelector('.adw-toast button')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     expect(await visible()).toEqual([]);
+  });
+
+  it('shows a custom title template instead of the title and announces its text', async () => {
+    const { fixture, host, service, loader, visible, announce } = setup();
+    const toast = service.add({ title: 'Ignored', customTitle: host.signed(), buttonLabel: 'Undo', timeout: 0 });
+    expect(toast.title()).toBe('');
+    expect(await visible()).toEqual(['Signed by Dr. Ada Lovelace. Open']);
+    const harness = await loader.getHarness(AdwToastHarness);
+    expect(await harness.hasCustomTitle()).toBe(true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(announce).toHaveBeenCalledWith(
+      'A toast appeared: Signed by Dr. Ada Lovelace. Open, has a button: Undo',
+      'polite',
+    );
+    // The template gets the toast.
+    document.querySelector<HTMLElement>('.adw-toast .title a')!.click();
+    expect(await visible()).toEqual([]);
+  });
+
+  it('keeps plain titles out of the custom slot', async () => {
+    const { service, loader, visible } = setup();
+    service.add({ title: 'Saved', timeout: 0 });
+    await visible();
+    expect(await (await loader.getHarness(AdwToastHarness)).hasCustomTitle()).toBe(false);
   });
 });

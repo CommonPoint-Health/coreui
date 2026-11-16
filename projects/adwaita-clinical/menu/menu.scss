@@ -132,6 +132,7 @@ $indicator-space: $indicator-size + 2 * 2px - 2px + 6px;
     }
 
     // adw: check, radio (L83–132): no fill, the item's colour; margins -2px / 6px.
+    // That also covers `.osd popover.menu` check / radio (L103–110): nothing sets a fill here.
     > .indicator {
       display: inline-flex;
       flex: none;
@@ -217,9 +218,147 @@ $indicator-space: $indicator-size + 2 * 2px - 2px + 6px;
 
   // Panes with check or radio items indent the other items, so labels line up
   // (GtkModelButton's indicator size group).
-  .adw-popover-menu:has(.adw-menu-item.check, .adw-menu-item.radio)
-    .adw-menu-item:not(.check, .radio, .title) {
+  .adw-popover-menu:has(.adw-menu-item.check:not(.model), .adw-menu-item.radio:not(.model))
+    .adw-menu-item:not(.check, .radio, .title, .model) {
     padding-inline-start: s.$menu_padding + $indicator-space;
+  }
+
+  // gtkmenusectionbox.c: inline-buttons put a spacer in the indicator size
+  // group before the label, so the label lines up with the other items' labels.
+  .adw-popover-menu:has(.adw-menu-item.check:not(.model), .adw-menu-item.radio:not(.model))
+    .adw-menu-section > .items.inline-buttons {
+    padding-inline-start: s.$menu_padding + $indicator-space;
+  }
+
+  // Sections' item boxes: vertical boxes add nothing to the layout.
+  .adw-menu-section > .items {
+    display: contents;
+  }
+
+  // adw: popover.menu box.inline-buttons (L10–31). gtkmenusectionbox.c: the
+  // section label at the start (hexpand, not the bold title), the buttons at the end.
+  .adw-menu-section > .items.inline-buttons {
+    display: flex;
+    align-items: center;
+    padding-block: 0;
+    padding-inline: s.$menu_padding;
+
+    > .title {
+      flex: 1 1 auto;
+      min-inline-size: 0;
+      margin-inline-end: 6px;
+      unicode-bidi: plaintext;
+      text-align: start;
+    }
+  }
+
+  // adw: popover.menu box.circular-buttons (L33–56). gtkmenusectionbox.c: a
+  // homogeneous row; with more than two buttons the first sits at the start of
+  // its cell and the last at the end, the others centred.
+  .adw-menu-section > .items.circular-buttons {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    justify-items: center;
+    padding-block: s.$menu_padding 6px;
+    padding-inline: s.$menu_padding;
+
+    > .adw-menu-item:first-of-type:nth-last-of-type(n + 3) {
+      justify-self: start;
+    }
+
+    > .adw-menu-item:last-of-type:nth-of-type(n + 3) {
+      justify-self: end;
+    }
+  }
+
+  // adw: button.image-button.model (L13–31, L36–55) on %button_basic_flat
+  // (_buttons.scss L234–280). :selected (the focused button) is :focus, which
+  // hover also moves (gtkpopovermenu.c), so hover looks like :selected here.
+  .adw-menu-item.model {
+    justify-content: center;
+    padding: 0;
+
+    > .label {
+      margin-inline-end: 0;
+    }
+
+    // An icon-only button: the label stays as the accessible name.
+    &.image-button > .label {
+      @include visually-hidden;
+    }
+
+    // adw: %button_basic_flat:checked (L259–270).
+    &[aria-checked='true'] {
+      background-color: c.$selected_color;
+
+      @media (hover: hover) {
+        &#{$enabled}:hover {
+          background-color: c.$selected_hover_color;
+        }
+      }
+    }
+
+    // adw: %button_basic_flat:disabled:not(:checked) (L272–274).
+    &[aria-disabled='true']:not([aria-checked='true']) {
+      filter: opacity(c.$strong_disabled_opacity);
+    }
+
+    // adw: %button_basic_flat high contrast (L241–248).
+    @include high-contrast {
+      &[aria-checked='true'] {
+        box-shadow: inset 0 0 0 1px c.$border_color;
+      }
+    }
+
+    &.flat {
+      min-block-size: var(--ac-menu-item-min-height);
+      min-inline-size: var(--ac-menu-item-min-height);
+      // adw: :selected / :selected:active (L23–29).
+      &#{$enabled}:focus:active {
+        background-color: c.$selected_active_color;
+      }
+    }
+
+    &.circular {
+      min-block-size: 0;
+      min-inline-size: 0;
+      padding: 11px;
+      border-radius: 9999px;
+      // adw: box-shadow as border (L44).
+      box-shadow: inset 0 0 0 1px c.$border_color;
+
+      &#{$enabled}:focus {
+        background-color: c.$selected_hover_color;
+
+        // adw: L49–51
+        @include high-contrast {
+          box-shadow: none;
+        }
+
+        &:active {
+          background-color: c.$selected_active_color;
+        }
+      }
+
+      @media (hover: hover) {
+        &#{$enabled}:hover {
+          background-color: c.$selected_hover_color;
+        }
+      }
+    }
+
+    // GTK has no forced colors. The item's colours (Canvas / Highlight) stay;
+    // checked buttons get a frame, and circular ones their ring.
+    @include forced-colors {
+      &.circular {
+        box-shadow: inset 0 0 0 1px currentColor;
+      }
+
+      &[aria-checked='true'] {
+        box-shadow: inset 0 0 0 3px currentColor;
+      }
+    }
   }
 
   // adw: popover.menu separator (L68–70); colour as GtkSeparator (_misc.scss).

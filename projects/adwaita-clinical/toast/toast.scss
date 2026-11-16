@@ -90,6 +90,12 @@ $natural-width: 450px;
       text-align: start;
     }
 
+    // adw-toast-widget.c: a custom title takes the label's place, without
+    // the .heading style; it stays on one line like the label.
+    > .title.custom > * {
+      vertical-align: middle;
+    }
+
     > .adw-button {
       flex: none;
     }
