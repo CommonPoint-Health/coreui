@@ -4,6 +4,7 @@ import { moduleMetadata } from '@storybook/angular-vite';
 import { AdwButton } from 'adwaita-clinical/button';
 import { AdwHeaderBar, AdwHeaderBarEnd } from 'adwaita-clinical/header-bar';
 import { AdwIcon } from 'adwaita-clinical/icon';
+import { AdwMenuItem, AdwMenuSection, AdwPopoverMenu } from 'adwaita-clinical/menu';
 import { AdwStatusPage } from 'adwaita-clinical/status-page';
 import { AdwToolbarView, AdwTopBar } from 'adwaita-clinical/toolbar-view';
 import { AdwTabBar, AdwTabBarEnd, AdwTabBarStart, AdwTabPage, AdwTabView } from './tab-view';
@@ -68,6 +69,9 @@ const meta: Meta<AdwTabView> = {
         AdwHeaderBarEnd,
         AdwToolbarView,
         AdwTopBar,
+        AdwPopoverMenu,
+        AdwMenuSection,
+        AdwMenuItem,
       ],
     }),
   ],
@@ -82,8 +86,13 @@ const meta: Meta<AdwTabView> = {
           'button, Delete / Backspace, middle click) emits `closePage` and the page\'s `closeRequest`; remove the page ' +
           'to close it. When the selected page goes, its neighbour is selected. Tabs: one tab stop, arrows / Home / ' +
           'End move focus, Enter / Space select (mirrored in RTL); Ctrl+Page Up / Down, Ctrl+Home / End and Alt+1…9 ' +
-          'switch from anywhere in the view. Pinned tabs come first, icon only, not closable. Basic port: no overview, ' +
-          'thumbnails, tab grid or drag and drop. Harnesses: `adwaita-clinical/tab-view/testing`.',
+          'switch from anywhere in the view. Pinned tabs come first, icon only, not closable. `closeOtherPages()`, ' +
+          '`closePagesBefore()` / `closePagesAfter()` ask to close several (never pinned ones). `reorderPage()`, ' +
+          '`reorderBackward()` / `reorderForward()` / `reorderFirst()` / `reorderLast()` keep pinned pages first and ' +
+          'emit `pageReordered` with the new `order` for the app to apply. Context menu: `[menuModel]` takes an ' +
+          '`adw-popover-menu`; a right click, Shift+F10 or the Menu key opens it under the tab; `setupMenu` and ' +
+          '`menuPage()` give the page. Basic port: no overview, thumbnails, tab grid or drag and drop. Harnesses: ' +
+          '`adwaita-clinical/tab-view/testing`.',
       },
     },
   },
@@ -147,5 +156,49 @@ export const Autohide: Story = {
         <span class="dimmed">The bar shows once there are two tabs.</span>
       </p>
       ${view('autohide')}`,
+  }),
+};
+
+/**
+ * The libadwaita demo's tab menu (AdwTabView:menu-model, ::setup-menu): right-click a tab or press
+ * Shift+F10 on it. The items act on `menuPage()`; moving applies `pageReordered`'s order.
+ */
+export const ContextMenu: Story = {
+  name: 'Context menu and reordering',
+  render: () => ({
+    props: {
+      ...props(),
+      sortBy: (charts: Chart[], order: readonly string[]) =>
+        [...charts].sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id)),
+    },
+    template: `
+      <div class="background" style="display: flex; flex-direction: column; block-size: 380px">
+        <adw-tab-bar [view]="view" label="Open charts" />
+        <adw-tab-view #view [(selected)]="selected" [menuModel]="tabMenu" style="flex: 1 1 auto"
+                      (closePage)="charts = remove(charts, $event.name())"
+                      (pageReordered)="charts = sortBy(charts, $event.order)">
+          @for (chart of charts; track chart.id) {
+            <adw-tab-page [name]="chart.id" [title]="chart.title" [pinned]="!!chart.pinned"
+                          [iconName]="chart.pinned ? 'mail-unread-symbolic' : 'person-symbolic'">
+              <adw-status-page iconName="person-symbolic" [title]="chart.title"
+                               description="Right-click the tab, or press Shift+F10 on it" compact />
+            </adw-tab-page>
+          }
+        </adw-tab-view>
+      </div>
+      <adw-popover-menu #tabMenu aria-label="Tab">
+        <adw-menu-section>
+          <button adw-menu-item (activated)="view.reorderBackward(view.menuPage()!)">Move Back</button>
+          <button adw-menu-item (activated)="view.reorderForward(view.menuPage()!)">Move Forward</button>
+        </adw-menu-section>
+        <adw-menu-section>
+          <button adw-menu-item (activated)="view.closeOtherPages(view.menuPage()!)">Close Other Tabs</button>
+          <button adw-menu-item (activated)="view.closePagesBefore(view.menuPage()!)">Close Tabs Before</button>
+          <button adw-menu-item (activated)="view.closePagesAfter(view.menuPage()!)">Close Tabs After</button>
+        </adw-menu-section>
+        <adw-menu-section>
+          <button adw-menu-item [disabled]="!!view.menuPage()?.pinned()" (activated)="view.close(view.menuPage()!)">Close</button>
+        </adw-menu-section>
+      </adw-popover-menu>`,
   }),
 };
