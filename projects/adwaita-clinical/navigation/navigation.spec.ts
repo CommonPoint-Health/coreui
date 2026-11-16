@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 import { Component, inject, signal } from '@angular/core';
+import { Dir } from '@angular/cdk/bidi';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
@@ -50,15 +51,20 @@ class Lazy {
 }
 
 @Component({
-  imports: [AdwNavigationView, AdwNavigationPage, AdwNavigationPageContent, TestHeader, Lazy],
+  imports: [AdwNavigationView, AdwNavigationPage, AdwNavigationPageContent, TestHeader, Lazy, Dir],
   template: `
-    <adw-navigation-view #nav [(navigationStack)]="stack" [animateTransitions]="false"
-                         (pushed)="events.push('pushed ' + $event.tag())" (popped)="events.push('popped ' + $event.tag())">
-      <adw-navigation-page title="Patients" tag="list">
+    <adw-navigation-view #nav [(navigationStack)]="stack" [animateTransitions]="false" [nextPage]="next()" [dir]="dir()"
+                         (pushed)="events.push('pushed ' + $event.tag())" (popped)="events.push('popped ' + $event.tag())"
+                         (replaced)="events.push('replaced')">
+      <adw-navigation-page title="Patients" tag="list"
+                           (showing)="pageEvents.push('showing list')" (shown)="pageEvents.push('shown list')"
+                           (hiding)="pageEvents.push('hiding list')" (hidden)="pageEvents.push('hidden list')">
         <test-header />
         <button class="open" (click)="nav.push('chart')">Open</button>
       </adw-navigation-page>
-      <adw-navigation-page title="Chart" tag="chart">
+      <adw-navigation-page title="Chart" tag="chart"
+                           (showing)="pageEvents.push('showing chart')" (shown)="pageEvents.push('shown chart')"
+                           (hiding)="pageEvents.push('hiding chart')" (hidden)="pageEvents.push('hidden chart')">
         <test-header />
         <button class="first">Orders</button>
       </adw-navigation-page>
@@ -72,7 +78,10 @@ class Lazy {
 class ViewHost {
   readonly stack = signal<readonly string[]>([]);
   readonly canPop = signal(true);
+  readonly next = signal<string | null>(null);
+  readonly dir = signal<'ltr' | 'rtl'>('ltr');
   readonly events: string[] = [];
+  readonly pageEvents: string[] = [];
 }
 
 describe('AdwNavigationView', () => {
@@ -157,6 +166,64 @@ describe('AdwNavigationView', () => {
     await v.pressEscape();
     expect(host.stack()).toEqual(['list', 'chart', 'details']);
     expect(nav.canGoBack(nav.visiblePage()!)).toBe(false);
+  });
+
+  it('emits showing / hiding as a switch starts and shown / hidden after it', async () => {
+    const { fixture, host, nav } = setup();
+    nav.push('chart');
+    fixture.detectChanges();
+    expect(host.pageEvents).toEqual(['hiding list', 'showing chart', 'hidden list', 'shown chart']);
+    host.pageEvents.length = 0;
+    nav.pop();
+    fixture.detectChanges();
+    expect(host.pageEvents).toEqual(['hiding chart', 'showing list', 'hidden chart', 'shown list']);
+  });
+
+  it('replaces the stack without push / pop and emits replaced', async () => {
+    const { fixture, host, nav, view } = setup();
+    nav.replace(['list', 'details']);
+    fixture.detectChanges();
+    expect(host.stack()).toEqual(['list', 'details']);
+    expect(await (await view()).getVisiblePageTitle()).toBe('Details');
+    // A navigationStack change that is neither a push nor a pop is a replace too.
+    host.stack.set(['list', 'chart']);
+    fixture.detectChanges();
+    expect(host.events).toEqual(['replaced', 'replaced']);
+    expect(host.pageEvents).toEqual(['hiding list', 'hidden list', 'showing chart', 'shown chart']);
+    // Replacing with the same visible page still emits replaced.
+    nav.replace(['chart']);
+    fixture.detectChanges();
+    expect(host.events).toEqual(['replaced', 'replaced', 'replaced']);
+  });
+
+  it('goes forward to nextPage with Alt+Right and the Forward mouse button (get-next-page)', async () => {
+    const { fixture, host, view } = setup();
+    const v = await view();
+    await v.pressAltRight();
+    expect(host.stack()).toEqual([]); // no nextPage: nothing
+    host.next.set('chart');
+    fixture.detectChanges();
+    await v.pressAltRight();
+    expect(host.stack()).toEqual(['list', 'chart']);
+    expect(host.events).toEqual(['pushed chart']);
+    await v.pressAltRight(); // already in the stack
+    expect(host.stack()).toEqual(['list', 'chart']);
+    await v.releaseMouseButton('back');
+    expect(host.stack()).toEqual(['list']);
+    await v.releaseMouseButton('forward');
+    expect(host.stack()).toEqual(['list', 'chart']);
+  });
+
+  it('mirrors Alt+Left / Alt+Right in RTL', async () => {
+    const { fixture, host, view } = setup();
+    host.dir.set('rtl');
+    host.next.set('chart');
+    fixture.detectChanges();
+    const v = await view();
+    await v.pressAltLeft();
+    expect(host.stack()).toEqual(['list', 'chart']);
+    await v.pressAltRight();
+    expect(host.stack()).toEqual(['list']);
   });
 
   it('creates lazy content on push and destroys it on pop', async () => {
@@ -334,7 +401,42 @@ describe('AdwNavigationView with the router', () => {
     await fixture.whenStable();
     expect(TestBed.inject(Router).url).toBe('/patients/42');
   });
+
+  it('replaces and goes forward by navigating; leaves the mouse history buttons to the browser', async () => {
+    TestBed.configureTestingModule({
+      providers: [provideRouter([{ path: 'patients', component: Empty, children: [{ path: '42', component: Empty }] }])],
+    });
+    await RouterTestingHarness.create('/patients/42');
+    const fixture = TestBed.createComponent(RoutedNextHost);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const router = TestBed.inject(Router);
+    const nav = fixture.debugElement.children[0]!.injector.get(AdwNavigationView);
+    const view = await TestbedHarnessEnvironment.loader(fixture).getHarness(AdwNavigationViewHarness);
+    nav.replace(['list']);
+    await fixture.whenStable();
+    expect(router.url).toBe('/patients');
+    // Mouse Back / Forward: the browser's history, not the view.
+    await view.releaseMouseButton('forward');
+    await fixture.whenStable();
+    expect(router.url).toBe('/patients');
+    await view.pressAltRight();
+    await fixture.whenStable();
+    expect(router.url).toBe('/patients/42');
+    expect(await view.getVisiblePageTitle()).toBe('Chart');
+  });
 });
+
+@Component({
+  imports: [AdwNavigationView, AdwNavigationPage],
+  template: `
+    <adw-navigation-view [animateTransitions]="false" nextPage="chart">
+      <adw-navigation-page title="Patients" tag="list" link="/patients">List</adw-navigation-page>
+      <adw-navigation-page title="Chart" tag="chart" link="/patients/42">Chart</adw-navigation-page>
+    </adw-navigation-view>
+  `,
+})
+class RoutedNextHost {}
 
 @Component({
   imports: [AdwNavigationView, AdwNavigationPage, AdwNavigationSplitView, AdwSplitSidebar, AdwSplitContent, AdwHeaderBar],

@@ -132,8 +132,12 @@ export class AdwNavigationPage {
   /** Router commands (or a URL) for this page: the view follows the route when its pages have links. */
   readonly link = input<NavigationPageLink | null>(null);
 
+  /** The page starts to show, as its transition starts (AdwNavigationPage::showing); `shown` or `hidden` follows. */
+  readonly showing = output<void>();
   /** The page became visible, after its transition (AdwNavigationPage::shown). */
   readonly shown = output<void>();
+  /** The page starts to hide, as its transition starts (AdwNavigationPage::hiding); `hidden` or `shown` follows. */
+  readonly hiding = output<void>();
   /** The page stopped being visible, after its transition (AdwNavigationPage::hidden). */
   readonly hidden = output<void>();
 

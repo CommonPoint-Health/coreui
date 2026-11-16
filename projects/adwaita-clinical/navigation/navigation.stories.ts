@@ -59,9 +59,12 @@ const meta: Meta<AdwNavigationView> = {
           'Import from `adwaita-clinical/navigation`. `adw-navigation-view` holds `adw-navigation-page`s (`title`, ' +
           '`tag`, `canPop`, `link`; content in `ng-template adwNavigationPageContent` is created on push and destroyed ' +
           'on pop). The first page is the root; `push(tag)`, `pop()`, `popToTag()`, `replace(tags)`, ' +
-          '`[(navigationStack)]` (tags), `pushed` / `popped`, `popOnEscape`, `animateTransitions`. Escape, Alt+Left ' +
-          '(Alt+Right in RTL) and the browser Back key pop; focus moves into the new page and back on pop. Pages with ' +
-          '`link`s follow the router (the stack is the pages whose links are active). `adw-navigation-split-view`: an ' +
+          '`[(navigationStack)]` (tags), `pushed` / `popped` / `replaced`, `popOnEscape`, `animateTransitions`. Pages ' +
+          'emit `showing` / `hiding` as a switch starts and `shown` / `hidden` after it. Escape, Alt+Left (Alt+Right ' +
+          'in RTL), the Back key and mouse button pop; `nextPage` (a tag) is what Alt+Right (Alt+Left in RTL), the ' +
+          'Forward key and mouse button push (`pushNext()`). Focus moves into the new page and back on pop. Pages with ' +
+          '`link`s follow the router (the stack is the pages whose links are active; the Back / Forward keys and mouse ' +
+          'buttons are left to the browser history). `adw-navigation-split-view`: an ' +
           '`adw-navigation-page adwSplitSidebar` and one `adwSplitContent`, side by side (`sidebarWidthFraction`, ' +
           '`minSidebarWidth`, `maxSidebarWidth` in sp, `sidebarPosition`) or, `collapsed` / at `collapseAt` (a ' +
           'breakpoint condition), one at a time with `[(showContent)]`. `adw-overlay-split-view`: any `adwSplitSidebar` ' +
@@ -130,7 +133,38 @@ export const Pushed: Story = {
   }),
 };
 
-
+/**
+ * Going forward (AdwNavigationView::get-next-page): the app keeps a forward history from
+ * `popped` and gives its last page as `nextPage`; Alt+Right, the Forward key or mouse button
+ * (or the header button here) push it, and `pushed` drops it again.
+ */
+export const Forward: Story = {
+  render: () => ({
+    props: { forward: ['chart'] },
+    template: `
+      <div class="background" style="${frame}; inline-size: 420px">
+        <adw-navigation-view #nav [navigationStack]="['list']" [nextPage]="forward.at(-1) ?? null" style="flex: 1 1 auto"
+                             (popped)="forward = forward.concat($event.tag())"
+                             (pushed)="forward = forward.at(-1) === $event.tag() ? forward.slice(0, -1) : []">
+          <adw-navigation-page title="Patients" tag="list">
+            <adw-toolbar-view style="flex: 1 1 auto; min-block-size: 0">
+              <adw-header-bar adwTopBar>
+                <button adw-button adwHeaderBarStart aria-label="Forward" adwTooltip="Forward (Alt+Right)"
+                        [disabled]="!forward.length" (click)="nav.pushNext()"><adw-icon name="go-next-symbolic" /></button>
+              </adw-header-bar>
+              <adw-status-page iconName="go-next-symbolic" title="Patients"
+                               description="Alt+Right or the Forward mouse button goes forward to the page you came back from"
+                               compact />
+            </adw-toolbar-view>
+          </adw-navigation-page>
+          <adw-navigation-page title="Ada Lovelace" tag="chart">
+            ${bars}
+            <adw-status-page iconName="person-symbolic" title="Ada Lovelace" description="MRN 1001" compact />
+          </adw-toolbar-view></adw-navigation-page>
+        </adw-navigation-view>
+      </div>`,
+  }),
+};
 
 const splitItems = `
   <adw-sidebar-section>
