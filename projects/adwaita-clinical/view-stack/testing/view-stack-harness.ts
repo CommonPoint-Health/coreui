@@ -38,6 +38,16 @@ export class AdwViewStackHarness extends ComponentHarness {
     return null;
   }
 
+  /** Whether the stack takes the width of its widest page (AdwViewStack:hhomogeneous). */
+  async isHhomogeneous(): Promise<boolean> {
+    return (await this.host()).hasClass('hhomogeneous');
+  }
+
+  /** Whether the stack takes the height of its tallest page (AdwViewStack:vhomogeneous). */
+  async isVhomogeneous(): Promise<boolean> {
+    return (await this.host()).hasClass('vhomogeneous');
+  }
+
   /** Text of the shown page. */
   async getVisiblePageText(): Promise<string> {
     for (const page of await this.pageEls()) {

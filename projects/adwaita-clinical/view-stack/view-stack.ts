@@ -61,6 +61,9 @@ export class AdwViewStackPageContent {
     '[id]': 'id',
     '[attr.aria-label]': 'title() || null',
     '[hidden]': '!isVisibleChild()',
+    // Homogeneous stacks keep hidden pages laid out (visibility: hidden) for sizing; inert keeps them out of reach.
+    '[attr.inert]': 'isVisibleChild() ? null : ""',
+    '[attr.data-ac-visible]': 'visible() ? null : "false"',
   },
 })
 export class AdwViewStackPage {
@@ -138,8 +141,10 @@ export class AdwViewStackPage {
  * </adw-view-stack>
  * ```
  *
- * Pages that are not shown stay in the DOM, hidden (as GTK keeps them), unless
- * their content is lazy. Router-aware: give pages a `link` and the stack follows
+ * Pages that are not shown stay in the DOM, hidden and inert (as GTK keeps them),
+ * unless their content is lazy. Like GTK the stack is homogeneous by default: it
+ * takes the size of its largest page, so switching does not move what is around
+ * it; turn `hhomogeneous` / `vhomogeneous` off to size it to the shown page. Router-aware: give pages a `link` and the stack follows
  * the active route; switching navigates (place your `<router-outlet>` in a page or
  * next to the stack).
  */
@@ -153,6 +158,8 @@ export class AdwViewStackPage {
   host: {
     class: 'adw-view-stack',
     '[class.transitions]': 'enableTransitions()',
+    '[class.hhomogeneous]': 'hhomogeneous()',
+    '[class.vhomogeneous]': 'vhomogeneous()',
   },
 })
 export class AdwViewStack {
@@ -165,6 +172,16 @@ export class AdwViewStack {
   readonly activePage = model<string | null>(null);
   /** Crossfade between pages, 200ms (AdwViewStack:enable-transitions). Off with reduced motion. */
   readonly enableTransitions = input(false, { transform: booleanAttribute });
+  /**
+   * The stack is as wide as its widest page, not just the shown one (AdwViewStack:hhomogeneous).
+   * Only pages whose content exists count: lazy content once it has been shown.
+   */
+  readonly hhomogeneous = input(true, { transform: booleanAttribute });
+  /**
+   * The stack is as tall as its tallest page, not just the shown one (AdwViewStack:vhomogeneous).
+   * Only pages whose content exists count: lazy content once it has been shown.
+   */
+  readonly vhomogeneous = input(true, { transform: booleanAttribute });
 
   /** Every page, in order (AdwViewStack:pages). */
   readonly pages = contentChildren(AdwViewStackPage);
