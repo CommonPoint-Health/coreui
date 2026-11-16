@@ -150,6 +150,77 @@ describe('AdwSpinButton', () => {
   });
 });
 
+/** Minutes since midnight as "HH:MM" (custom parse / format). */
+const timeParse = (text: string): number | null => {
+  if (!text.trim()) return null;
+  const m = /^(\d{1,2}):(\d{2})$/.exec(text.trim());
+  return m && +m[1]! < 24 && +m[2]! < 60 ? +m[1]! * 60 + +m[2]! : NaN;
+};
+const timeFormat = (v: number): string =>
+  `${String(Math.floor(v / 60)).padStart(2, '0')}:${String(v % 60).padStart(2, '0')}`;
+
+@Component({
+  imports: [AdwSpinButton, ReactiveFormsModule],
+  template: `
+    <adw-spin-button aria-label="Time" [min]="0" [max]="1439" [step]="15" wrap
+                     [parse]="parse" [format]="format" [formControl]="time" />
+    <adw-spin-button aria-label="Fallback" [parse]="fallback" [(value)]="plain" />
+  `,
+})
+class CustomHost {
+  readonly parse = timeParse;
+  readonly format = timeFormat;
+  readonly fallback = (text: string) => (text === 'ten' ? 10 : undefined);
+  readonly time = new FormControl<number | null>(510);
+  readonly plain = signal<number | null>(1);
+}
+
+describe('AdwSpinButton custom parse and format', () => {
+  function setup() {
+    const fixture = TestBed.createComponent(CustomHost);
+    fixture.detectChanges();
+    return { host: fixture.componentInstance, loader: TestbedHarnessEnvironment.loader(fixture), fixture };
+  }
+
+  it('shows and reads out the formatted text', async () => {
+    const { host, loader, fixture } = setup();
+    const time = await loader.getHarness(AdwSpinButtonHarness.with({ label: 'Time' }));
+    expect(await time.getText()).toBe('08:30');
+    expect(await time.getValueText()).toBe('08:30');
+    expect(await time.getValue()).toBe(510);
+    await time.press('up');
+    expect(host.time.value).toBe(525);
+    expect(await time.getText()).toBe('08:45');
+    const input = fixture.nativeElement.querySelector('input') as HTMLInputElement;
+    expect(input.getAttribute('inputmode')).toBe('text');
+    // Sized from the formatted limits ("23:59").
+    expect(input.style.getPropertyValue('--ac-spin-chars')).toBe('5');
+  });
+
+  it('parses typed text, reverts invalid text, keeps empty as null', async () => {
+    const { host, loader } = setup();
+    const time = await loader.getHarness(AdwSpinButtonHarness.with({ label: 'Time' }));
+    await time.setText('14:05');
+    expect(host.time.value).toBe(845);
+    expect(await time.getText()).toBe('14:05');
+    await time.setText('25:00');
+    expect(host.time.value).toBe(845);
+    expect(await time.getText()).toBe('14:05');
+    await time.setText('');
+    expect(host.time.value).toBeNull();
+    expect(await time.getValueText()).toBeNull();
+  });
+
+  it('falls back to number parsing when parse returns undefined', async () => {
+    const { host, loader } = setup();
+    const plain = await loader.getHarness(AdwSpinButtonHarness.with({ label: 'Fallback' }));
+    await plain.setText('ten');
+    expect(host.plain()).toBe(10);
+    await plain.setText('4');
+    expect(host.plain()).toBe(4);
+  });
+});
+
 describe('NumberText', () => {
   it('parses locale text', () => {
     const fr = new NumberText('fr', 2);

@@ -34,6 +34,18 @@ const EPSILON = 1e-10;
 const DECREASE = $localize`:@@adw.spin-button.decrease:Decrease`;
 const INCREASE = $localize`:@@adw.spin-button.increase:Increase`;
 
+/**
+ * Turns the typed text into a value (GtkSpinButton::input): a number, `null`
+ * for an empty field, `NaN` when the text is not valid (it is reverted, as
+ * GTK_INPUT_ERROR), or `undefined` to fall back to the default number parsing.
+ */
+export type SpinButtonParse = (text: string) => number | null | undefined;
+/**
+ * The text shown for a value (GtkSpinButton::output); `null` / `undefined`
+ * falls back to the default number formatting.
+ */
+export type SpinButtonFormat = (value: number) => string | null | undefined;
+
 const optionalNumber = (v: unknown): number | null =>
   v === null || v === undefined || v === '' ? null : numberAttribute(v, NaN);
 
@@ -51,7 +63,9 @@ const optionalNumber = (v: unknown): number | null =>
  * Ctrl+End go to the minimum / maximum. Typed text is applied on Enter or when
  * the field loses focus: clamped to the range, snapped to `step` with
  * `snapToTicks`; text that is not a number is reverted. Numbers are formatted
- * and parsed for the app's `LOCALE_ID` with `digits` decimals.
+ * and parsed for the app's `LOCALE_ID` with `digits` decimals; `parse` and
+ * `format` replace that (GtkSpinButton's input / output signals), e.g. to show
+ * minutes as "08:30". The formatted text is the field's `aria-valuetext`.
  *
  * The buttons repeat while held and are not tab stops (the arrow keys do the
  * same). Label the field with `<label for>` + `inputId`, `aria-label` or
@@ -69,7 +83,7 @@ const optionalNumber = (v: unknown): number | null =>
       #text
       class="adw-spin-button-text"
       type="text"
-      inputmode="decimal"
+      [attr.inputmode]="inputModeAttr()"
       autocomplete="off"
       role="spinbutton"
       [id]="inputId()"
@@ -79,7 +93,7 @@ const optionalNumber = (v: unknown): number | null =>
       [attr.aria-valuenow]="value()"
       [attr.aria-valuemin]="min()"
       [attr.aria-valuemax]="max()"
-      [attr.aria-valuetext]="value() === null ? null : shown()"
+      [attr.aria-valuetext]="value() === null ? null : formatted()"
       [attr.aria-invalid]="isInvalid() ? 'true' : null"
       [disabled]="isDisabled()"
       [value]="shown()"
@@ -171,6 +185,15 @@ export class AdwSpinButton implements ControlValueAccessor, OnInit {
   readonly ariaLabelledby = input<string | null>(null, { alias: 'aria-labelledby' });
   /** Passed to the text field. */
   readonly ariaDescribedby = input<string | null>(null, { alias: 'aria-describedby' });
+  /** Custom text → value conversion (GtkSpinButton::input). Default: locale numbers. */
+  readonly parse = input<SpinButtonParse | null>(null);
+  /** Custom value → text conversion (GtkSpinButton::output). Default: locale numbers with `digits`. */
+  readonly format = input<SpinButtonFormat | null>(null);
+  /**
+   * The on-screen keyboard (`inputmode`). Default: `decimal`, or `text` when
+   * `parse` is set (custom text may need other characters, e.g. ":").
+   */
+  readonly inputMode = input<'decimal' | 'numeric' | 'text' | null>(null);
   /** Stepping went round from one limit to the other (GtkSpinButton::wrapped). */
   readonly wrapped = output<void>();
 
@@ -189,15 +212,22 @@ export class AdwSpinButton implements ControlValueAccessor, OnInit {
   protected readonly isInvalid = computed(() => this.invalid() || this.controlInvalid());
 
   private readonly numberText = computed(() => new NumberText(this.locale, this.digits()));
+  /** The text for a value: `format`, else the locale number. */
+  private readonly toText = computed(() => {
+    const t = this.numberText();
+    const format = this.format();
+    return (v: number | null): string => (v === null ? '' : (format?.(v) ?? t.toText(v)));
+  });
   /** The text for the current value. */
-  protected readonly formatted = computed(() => this.numberText().toText(this.value()));
+  protected readonly formatted = computed(() => this.toText()(this.value()));
+  protected readonly inputModeAttr = computed(() => this.inputMode() ?? (this.parse() ? 'text' : 'decimal'));
   /** What the field shows: the user's unapplied text, else the formatted value. */
   protected readonly draft = linkedSignal(() => this.formatted());
   protected readonly shown = computed(() => this.draft());
   /** Width in characters, from the longest formatted limit (GTK sizes the text from its range). */
   protected readonly chars = computed(() => {
-    const t = this.numberText();
-    const lengths = [this.min(), this.max(), this.value()].map((v) => (v === null ? 0 : t.toText(v).length));
+    const toText = this.toText();
+    const lengths = [this.min(), this.max(), this.value()].map((v) => toText(v).length);
     return Math.max(2, ...lengths);
   });
 
@@ -234,7 +264,9 @@ export class AdwSpinButton implements ControlValueAccessor, OnInit {
 
   /** Applies the typed text (gtk_spin_button_update): parse, clamp, snap. */
   commit(): void {
-    const parsed = this.numberText().parse(this.textEl().nativeElement.value);
+    const text = this.textEl().nativeElement.value;
+    const custom = this.parse()?.(text);
+    const parsed = custom !== undefined ? custom : this.numberText().parse(text);
     if (parsed === null) {
       this.setValue(null);
     } else if (Number.isNaN(parsed)) {
