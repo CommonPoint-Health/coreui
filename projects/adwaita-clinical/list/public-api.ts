@@ -6,6 +6,8 @@ export { AdwEntryRow, AdwPasswordEntryRow, type EntryRowType } from './entry-row
 export { AdwExpanderRow } from './expander-row';
 export { AdwBoxedList, AdwListBox } from './list';
 export { AdwActivatableWidget, type ListSelectionMode } from './list-base';
+export { AdwListHeader } from './list-header';
+export { AdwLinkRow } from './link-row';
 export { AdwListBoxRow } from './row';
 export { AdwSpinRow } from './spin-row';
 export { AdwSwitchRow } from './switch-row';

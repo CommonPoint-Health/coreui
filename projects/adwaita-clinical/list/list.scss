@@ -55,6 +55,21 @@
     }
   }
 
+  // adw: _lists.scss  listview > header (L40–45): `@extend .heading`, a section header between rows.
+  .adw-list-header {
+    display: block;
+    padding: 18px 2px 6px;
+    font-weight: 700;
+    // Pango takes a label's direction from its text.
+    unicode-bidi: plaintext;
+    overflow-wrap: anywhere;
+  }
+
+  // adw: _lists.scss  .rich-list > header (L113–116)
+  .rich-list > .adw-list-header {
+    padding-inline: 12px;
+  }
+
   // adw: _lists.scss  row (L47–101)
   .adw-row {
     display: block;

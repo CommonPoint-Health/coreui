@@ -11,3 +11,9 @@ export {
   type TitledRowHarnessFilters,
 } from './rows-harness';
 export { AdwComboRowHarness } from './combo-row-harness';
+export {
+  AdwLinkRowHarness,
+  AdwListHeaderHarness,
+  type LinkRowHarnessFilters,
+  type ListHeaderHarnessFilters,
+} from './link-row-harness';

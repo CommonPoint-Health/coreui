@@ -36,6 +36,7 @@ export const ROW_TITLE = `
   <div class="title">
     @if (title()) {
       <span class="title" [class.clamped]="titleLines() > 0"
+            [class.selectable]="titleSelectable()"
             [style.-webkit-line-clamp]="titleLines() || null"
             [attr.title]="titleLines() > 0 ? title() : null" [id]="titleId">{{ title() }}</span>
     }
@@ -76,6 +77,8 @@ export abstract class AdwActionRowBase extends AdwListRowBase {
   readonly titleLines = input(0, { transform: numberAttribute });
   /** Lines after which the subtitle is cut off with an ellipsis; 0 = no limit. */
   readonly subtitleLines = input(0, { transform: numberAttribute });
+  /** Lets the title be selected with the pointer, to copy it (AdwPreferencesRow:title-selectable). */
+  readonly titleSelectable = input(false, { transform: booleanAttribute });
   /** Lets the subtitle be selected with the pointer (AdwActionRow:subtitle-selectable). */
   readonly subtitleSelectable = input(false, { transform: booleanAttribute });
   /** Property row (`.property`): a small dimmed title over the value in the subtitle. */

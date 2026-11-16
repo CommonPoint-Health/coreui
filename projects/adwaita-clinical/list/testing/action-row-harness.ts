@@ -28,6 +28,16 @@ export class AdwActionRowHarness extends AdwRowHarnessBase {
     return (await (await this.subtitleEl())?.text()) ?? '';
   }
 
+  /** Whether the title can be selected (`titleSelectable`). */
+  async isTitleSelectable(): Promise<boolean> {
+    return (await (await this.titleEl())?.hasClass('selectable')) ?? false;
+  }
+
+  /** Whether the subtitle can be selected (`subtitleSelectable`). */
+  async isSubtitleSelectable(): Promise<boolean> {
+    return (await (await this.subtitleEl())?.hasClass('selectable')) ?? false;
+  }
+
   /** Whether a body is set (`.has-body`). */
   async hasBody(): Promise<boolean> {
     return (await this.host()).hasClass('has-body');
