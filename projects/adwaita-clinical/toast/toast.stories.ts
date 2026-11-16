@@ -1,28 +1,52 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { ChangeDetectionStrategy, Component, afterNextRender, inject, input, viewChild } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  TemplateRef,
+  afterNextRender,
+  inject,
+  input,
+  viewChild,
+} from '@angular/core';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { moduleMetadata } from '@storybook/angular-vite';
 import { AdwButton } from 'adwaita-clinical/button';
-import { AdwToast, AdwToastOverlay, AdwToastService } from './toast';
+import { AdwIcon } from 'adwaita-clinical/icon';
+import { AdwToast, AdwToastOverlay, AdwToastService, type ToastTitleContext } from './toast';
 
 /** An overlay with one toast that stays (timeout 0), for screenshots. */
 @Component({
   selector: 'adw-toast-shown',
-  imports: [AdwToastOverlay],
+  imports: [AdwToastOverlay, AdwIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <adw-toast-overlay class="background" style="display: block; block-size: 160px; border: 1px dashed var(--border-color)">
       <p class="body" style="margin: 12px">Page content</p>
     </adw-toast-overlay>
+    <!-- A custom title (AdwToast:custom-title): an icon and text with a bold name. -->
+    <ng-template #signed>
+      <adw-icon name="object-select-symbolic" style="margin-inline-end: 6px" />
+      <span>Signed by <strong>Dr. Ada Lovelace</strong></span>
+    </ng-template>
   `,
 })
 class ToastShown {
   readonly title = input('Order signed');
   readonly buttonLabel = input<string | undefined>(undefined);
+  /** Show the custom title template instead of the title. */
+  readonly custom = input(false);
   private readonly overlay = viewChild.required(AdwToastOverlay);
+  private readonly signed = viewChild.required<TemplateRef<ToastTitleContext>>('signed');
   constructor() {
     afterNextRender(() =>
-      this.overlay().add(new AdwToast({ title: this.title(), buttonLabel: this.buttonLabel(), timeout: 0 })),
+      this.overlay().add(
+        new AdwToast({
+          title: this.title(),
+          customTitle: this.custom() ? this.signed() : undefined,
+          buttonLabel: this.buttonLabel(),
+          timeout: 0,
+        }),
+      ),
     );
   }
 }
@@ -52,6 +76,8 @@ const meta: Meta<AdwToastOverlay> = {
       description: {
         component:
           'Import from `adwaita-clinical/toast`. `AdwToastService.add({ title, buttonLabel, timeout, priority })` ' +
+          'or `{ customTitle }`, an `ng-template` (context: the toast) shown instead of the title ' +
+          '(AdwToast:custom-title; its text is announced) and ' +
           'returns an `AdwToast` (`dismiss()`, `dismissed`, `buttonClicked`). Toasts show in the latest ' +
           '`adw-toast-overlay`, or at the bottom of the page. One at a time; others queue, high priority first. ' +
           'Timeout 5 s (0 = until dismissed), paused while hovered, focused or pressed. Escape dismisses. Each ' +
@@ -70,6 +96,10 @@ export const Shown: Story = {
 
 export const WithButton: Story = {
   render: () => ({ template: `<div style="padding: 16px"><adw-toast-shown title="Order deleted" buttonLabel="Undo" /></div>` }),
+};
+
+export const CustomTitle: Story = {
+  render: () => ({ template: `<div style="padding: 16px"><adw-toast-shown [custom]="true" buttonLabel="Undo" /></div>` }),
 };
 
 export const LongTitle: Story = {

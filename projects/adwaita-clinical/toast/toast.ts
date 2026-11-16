@@ -6,8 +6,11 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  ElementRef,
   EnvironmentInjector,
+  Injector,
   Injectable,
+  TemplateRef,
   ViewEncapsulation,
   afterNextRender,
   createComponent,
@@ -15,8 +18,9 @@ import {
   input,
   output,
   signal,
+  viewChildren,
 } from '@angular/core';
-import { DOCUMENT } from '@angular/common';
+import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { Observable, Subject } from 'rxjs';
 import { AdwButton } from 'adwaita-clinical/button';
@@ -25,9 +29,23 @@ import { AdwIcon } from 'adwaita-clinical/icon';
 /** AdwToastPriority: high toasts show at once, putting the current one back in the queue. */
 export type ToastPriority = 'normal' | 'high';
 
+/** What a custom title template gets: the toast as `$implicit`. */
+export interface ToastTitleContext {
+  $implicit: AdwToast;
+}
+
 export interface ToastOptions {
-  /** The text (AdwToast:title). */
-  title: string;
+  /** The text (AdwToast:title). Ignored when `customTitle` is set. */
+  title?: string;
+  /**
+   * A template shown instead of the title (AdwToast:custom-title), e.g. an
+   * avatar and a name, or a link. Its text is what screen readers hear.
+   *
+   * ```html
+   * <ng-template #signed let-toast>Signed by <strong>Dr. Ada Lovelace</strong></ng-template>
+   * ```
+   */
+  customTitle?: TemplateRef<ToastTitleContext>;
   /** A button's label (AdwToast:button-label). */
   buttonLabel?: string;
   /** Seconds before it hides; 0 = until dismissed (AdwToast:timeout, default 5). */
@@ -56,7 +74,10 @@ const appeared = (title: string, button: string | undefined) =>
  * `new AdwToast({...})` and `overlay.add(toast)`.
  */
 export class AdwToast {
+  /** The title; empty while a custom title is set (adw_toast_get_title). */
   readonly title = signal('');
+  /** The custom title template, shown instead of the title (AdwToast:custom-title). */
+  readonly customTitle = signal<TemplateRef<ToastTitleContext> | null>(null);
   readonly buttonLabel = signal<string | undefined>(undefined);
   readonly timeout: number;
   readonly priority: ToastPriority;
@@ -71,7 +92,9 @@ export class AdwToast {
   readonly buttonClicked: Observable<void> = this.clickedSubject.asObservable();
 
   constructor(options: ToastOptions) {
-    this.title.set(options.title);
+    // adw_toast_set_custom_title: setting a custom title unsets the title.
+    this.customTitle.set(options.customTitle ?? null);
+    this.title.set(options.customTitle ? '' : (options.title ?? ''));
     this.buttonLabel.set(options.buttonLabel);
     this.timeout = options.timeout ?? 5;
     this.priority = options.priority ?? 'normal';
@@ -96,7 +119,7 @@ export class AdwToast {
 /** One toast on screen (AdwToastWidget). Internal. */
 @Component({
   selector: 'adw-toast-widget',
-  imports: [AdwButton, AdwIcon],
+  imports: [AdwButton, AdwIcon, NgTemplateOutlet],
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
@@ -114,7 +137,12 @@ export class AdwToast {
     '(focusout)': 'inhibit("focus", false)',
   },
   template: `
-    <span class="heading title" [attr.title]="toast().title()">{{ toast().title() }}</span>
+    @if (toast().customTitle(); as custom) {
+      <!-- adw-toast-widget.c: the custom title widget takes the title label's place. -->
+      <span class="title custom"><ng-container [ngTemplateOutlet]="custom" [ngTemplateOutletContext]="{ $implicit: toast() }" /></span>
+    } @else {
+      <span class="heading title" [attr.title]="toast().title()">{{ toast().title() }}</span>
+    }
     @if (toast().buttonLabel(); as label) {
       <button adw-button (click)="onButton()">{{ label }}</button>
     }
@@ -124,12 +152,18 @@ export class AdwToast {
   `,
 })
 export class AdwToastWidget {
+  private readonly el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   readonly toast = input.required<AdwToast>();
   readonly state = input<'showing' | 'replacing' | 'shown' | 'hiding'>('showing');
   protected readonly closeLabel = CLOSE;
   private readonly inhibitors = new Set<string>();
   /** Whether hover, focus or a press holds the timeout (inhibit_hide / uninhibit_hide). */
   readonly inhibitChange = output<boolean>();
+
+  /** Internal: the title's text as shown, custom titles included. */
+  ɵtitleText(): string {
+    return this.el.querySelector('.title')?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
+  }
 
   protected onButton(): void {
     this.toast().ɵclick();
@@ -189,6 +223,8 @@ export class AdwToastOverlay {
   private readonly announcer = inject(LiveAnnouncer);
   private readonly document = inject(DOCUMENT);
   private readonly service = inject(AdwToastService);
+  private readonly injector = inject(Injector);
+  private readonly widgets = viewChildren(AdwToastWidget);
 
   protected readonly shown = signal<Shown[]>([]);
   private queue: AdwToast[] = [];
@@ -269,9 +305,31 @@ export class AdwToastOverlay {
     this.shown.update((list) => [...list, s]);
     this.inhibited = false;
     this.restartTimer();
-    this.announcer.announce(appeared(toast.title(), toast.buttonLabel()), 'polite');
+    this.announce(s);
     // Without motion no animation ends: settle at once.
     if (this.reducedMotion()) queueMicrotask(() => this.setState(s, 'shown'));
+  }
+
+  /**
+   * adw-toast-overlay.c show_toast: "A toast appeared: …". libadwaita has no
+   * title to read for a custom title; here its rendered text is read instead,
+   * once it is on screen.
+   */
+  private announce(s: Shown): void {
+    const toast = s.toast;
+    if (!toast.customTitle()) {
+      this.announcer.announce(appeared(toast.title(), toast.buttonLabel()), 'polite');
+      return;
+    }
+    afterNextRender(
+      () => {
+        // The newest widget: an earlier one for the same toast may still be hiding.
+        const widget = [...this.widgets()].reverse().find((w) => w.toast() === toast);
+        if (this.current !== s) return; // replaced before it was drawn
+        this.announcer.announce(appeared(widget?.ɵtitleText() ?? '', toast.buttonLabel()), 'polite');
+      },
+      { injector: this.injector },
+    );
   }
 
   private hideCurrent(): void {

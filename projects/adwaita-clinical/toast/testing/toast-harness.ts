@@ -21,8 +21,14 @@ export class AdwToastHarness extends ComponentHarness {
     );
   }
 
+  /** The title's text, or a custom title's text content. */
   async getTitle(): Promise<string> {
     return (await (await this.titleEl()).text()).trim();
+  }
+
+  /** Whether a custom title template is shown instead of the title (AdwToast:custom-title). */
+  async hasCustomTitle(): Promise<boolean> {
+    return (await this.titleEl()).hasClass('custom');
   }
 
   /** The action button's label, or null. */
