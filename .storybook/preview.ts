@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 //
 // Global toolbar (CLAUDE.md §10): colour scheme, contrast, density, font,
-// accent, direction, locale. Each control sets the same attribute or property
-// on <html> that the library's services set in an app, so stories render
-// exactly as they would there.
+// accent, direction, locale. Colour scheme, contrast, accent, density and font
+// go through the library's services (ThemeService, AccentService,
+// DensityService, FontService), exactly as an app or AdwAppearanceSettings
+// sets them; the services keep the choices in memory here, not in
+// localStorage. Direction and locale are set on <html> directly.
 //
 // Locale also loads that locale's translations from the library catalogue
 // (projects/adwaita-clinical/i18n, decision 0009). The library reads some
@@ -14,9 +16,26 @@
 // URL. Untranslated messages (state "initial") show the English source.
 import '@angular/localize/init';
 import { clearTranslations, loadTranslations } from '@angular/localize';
+import { effect, inject, Injectable, provideEnvironmentInitializer, signal, untracked } from '@angular/core';
 import type { Decorator, Preview } from '@storybook/angular-vite';
-
-const ACCENTS = ['blue', 'teal', 'green', 'yellow', 'orange', 'red', 'pink', 'purple', 'slate'] as const;
+// The root entry point has no $localize strings, so importing it before the
+// translations below are loaded is safe.
+import {
+  ACCENT_STORAGE,
+  AccentService,
+  DENSITY_STORAGE,
+  DensityService,
+  FONT_STORAGE,
+  FontService,
+  GNOME_ACCENTS,
+  THEME_STORAGE,
+  ThemeService,
+  type ColorScheme,
+  type Contrast,
+  type Density,
+  type DocumentFont,
+  type PreferenceStorage,
+} from 'adwaita-clinical';
 
 // Terra's locales (CLAUDE.md §9).
 const LOCALES = [
@@ -72,36 +91,93 @@ function reloadWithLocale(locale: string): void {
   location.replace(url);
 }
 
-function setAttr(el: HTMLElement, name: string, value: string | undefined): void {
-  if (value === undefined || value === 'system') {
-    el.removeAttribute(name);
-  } else {
-    el.setAttribute(name, value);
+interface ToolbarAppearance {
+  colorScheme: ColorScheme;
+  contrast: Contrast;
+  accent: string;
+  density: Density;
+  font: DocumentFont;
+}
+
+/** The toolbar's current appearance; each story's app applies it through the services. */
+const toolbar = signal<ToolbarAppearance>(
+  { colorScheme: 'system', contrast: 'system', accent: 'blue', density: 'regular', font: 'adwaita' },
+  { equal: (a, b) => JSON.stringify(a) === JSON.stringify(b) },
+);
+
+/** Keeps preferences for the life of the preview only, so the toolbar is not overridden by saved values. */
+@Injectable()
+class MemoryStorage implements PreferenceStorage {
+  private readonly values = new Map<string, string>();
+  get(key: string): string | null {
+    return this.values.get(key) ?? null;
+  }
+  set(key: string, value: string): void {
+    this.values.set(key, value);
   }
 }
 
+// Added to every story's application: applies the toolbar before the first
+// render and again whenever it changes.
+const TOOLBAR_PROVIDERS = [
+  { provide: THEME_STORAGE, useClass: MemoryStorage },
+  { provide: ACCENT_STORAGE, useClass: MemoryStorage },
+  { provide: DENSITY_STORAGE, useClass: MemoryStorage },
+  { provide: FONT_STORAGE, useClass: MemoryStorage },
+  provideEnvironmentInitializer(() => {
+    const theme = inject(ThemeService);
+    const accent = inject(AccentService);
+    const density = inject(DensityService);
+    const font = inject(FontService);
+    const apply = (t: ToolbarAppearance) => {
+      void theme.setColorScheme(t.colorScheme);
+      void theme.setContrast(t.contrast);
+      void accent.setAccent(t.accent);
+      void density.setDensity(t.density);
+      void font.setFont(t.font);
+    };
+    apply(untracked(toolbar));
+    effect(() => {
+      const t = toolbar();
+      untracked(() => apply(t));
+    });
+  }),
+];
+
 const applyGlobals: Decorator = (storyFn, context) => {
   const g = context.globals as Record<string, string | undefined>;
+  toolbar.set({
+    colorScheme: (g['colorScheme'] ?? 'system') as ColorScheme,
+    contrast: (g['contrast'] ?? 'system') as Contrast,
+    accent: g['accent'] ?? 'blue',
+    density: (g['density'] ?? 'regular') as Density,
+    font: (g['font'] ?? 'adwaita') as DocumentFont,
+  });
   const root = document.documentElement;
-  setAttr(root, 'data-ac-color-scheme', g['colorScheme']);
-  setAttr(root, 'data-ac-contrast', g['contrast']);
-  setAttr(root, 'data-ac-density', g['density']);
-  setAttr(root, 'data-ac-font', g['font']);
   root.dir = g['direction'] ?? 'ltr';
   const locale = g['locale'] ?? SOURCE_LOCALE;
   if (locale !== loadedLocale) reloadWithLocale(locale);
   root.lang = locale;
-  const accent = g['accent'] ?? 'blue';
-  root.style.setProperty('--accent-bg-color', `var(--accent-${accent})`);
-  root.style.setProperty('--accent-fg-color', `var(--accent-${accent}-fg)`);
-  return storyFn();
+  const story = storyFn();
+  return {
+    ...story,
+    applicationConfig: {
+      ...story.applicationConfig,
+      providers: [...TOOLBAR_PROVIDERS, ...(story.applicationConfig?.providers ?? [])],
+    },
+  };
 };
 
 const preview: Preview = {
   globalTypes: {
     colorScheme: {
       description: 'Colour scheme',
-      toolbar: { title: 'Scheme', icon: 'mirror', items: ['system', 'light', 'dark'], dynamicTitle: true },
+      toolbar: {
+        title: 'Scheme',
+        icon: 'mirror',
+        items: ['system', 'light', 'dark', 'prefer-light', 'prefer-dark'],
+        dynamicTitle: true,
+      },
     },
     contrast: {
       description: 'Contrast',
@@ -125,7 +201,7 @@ const preview: Preview = {
     },
     accent: {
       description: 'Accent colour',
-      toolbar: { title: 'Accent', icon: 'paintbrush', items: [...ACCENTS], dynamicTitle: true },
+      toolbar: { title: 'Accent', icon: 'paintbrush', items: [...GNOME_ACCENTS, 'system'], dynamicTitle: true },
     },
     direction: {
       description: 'Text direction',
