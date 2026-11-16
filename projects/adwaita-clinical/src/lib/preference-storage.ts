@@ -3,7 +3,7 @@ import { DOCUMENT, Injectable, InjectionToken, PLATFORM_ID, inject } from '@angu
 import { isPlatformBrowser } from '@angular/common';
 
 /**
- * Where a user preference (density, font) is kept. The default stores it in
+ * Where a user preference (colour scheme, contrast, accent, density, font) is kept. The default stores it in
  * localStorage; apps can provide their own to sync it with the user's
  * server-side profile. Either method may be async.
  */
@@ -52,6 +52,18 @@ export const DENSITY_STORAGE = new InjectionToken<PreferenceStorage>('adw.densit
 
 /** Storage for the font preference. Defaults to localStorage. */
 export const FONT_STORAGE = new InjectionToken<PreferenceStorage>('adw.font-storage', {
+  providedIn: 'root',
+  factory: () => inject(LocalPreferenceStorage),
+});
+
+/** Storage for the colour scheme and contrast preferences. Defaults to localStorage. */
+export const THEME_STORAGE = new InjectionToken<PreferenceStorage>('adw.theme-storage', {
+  providedIn: 'root',
+  factory: () => inject(LocalPreferenceStorage),
+});
+
+/** Storage for the accent preference. Defaults to localStorage. */
+export const ACCENT_STORAGE = new InjectionToken<PreferenceStorage>('adw.accent-storage', {
   providedIn: 'root',
   factory: () => inject(LocalPreferenceStorage),
 });

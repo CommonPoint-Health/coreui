@@ -22,3 +22,4 @@ One file per decision (CLAUDE.md §11). Ask the maintainer before revisiting one
 | [0016](0016-m4-navigation-scope-and-router.md) | M4 navigation: idiomatic Angular architecture, `@angular/router` optional peer, router integration, app-owned state | accepted (maintainer) |
 | [0017](0017-badge-contrast.md) | View switcher badges and dots at 70 % with background-coloured numbers (AA) | accepted (maintainer) |
 | [0018](0018-dialog-close-button.md) | Dialog close button in header bars: a flat circular image button, not GTK's window control | accepted (maintainer) |
+| [0019](0019-theming-services-and-appearance-settings.md) | Theming services: prefer-light / prefer-dark, saved theme and accent over app defaults, system accent via `AccentColor`, appearance settings rows | proposed |

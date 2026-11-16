@@ -7,7 +7,13 @@ import { breakpointConditionToMediaQuery, BreakpointConditionError } from './bre
 import { provideAdwaitaClinical } from './config';
 import { DensityService } from './density';
 import { FontService } from './font';
-import { DENSITY_STORAGE, PreferenceStorage } from './preference-storage';
+import {
+  ACCENT_STORAGE,
+  DENSITY_STORAGE,
+  LocalPreferenceStorage,
+  PreferenceStorage,
+  THEME_STORAGE,
+} from './preference-storage';
 import { ThemeService } from './theme';
 import { FakeMediaMatcher, provideFakeMedia } from './testing-media';
 
@@ -20,6 +26,7 @@ afterEach(() => {
   for (const a of ['data-ac-color-scheme', 'data-ac-contrast', 'data-ac-density', 'data-ac-font']) root.removeAttribute(a);
   root.removeAttribute('style');
   localStorage.clear();
+  vi.restoreAllMocks();
 });
 
 describe('ThemeService', () => {
@@ -49,6 +56,86 @@ describe('ThemeService', () => {
     TestBed.tick();
     expect(html().hasAttribute('data-ac-color-scheme')).toBe(false);
   });
+
+  it('follows prefer-light / prefer-dark like AdwStyleManager', async () => {
+    const media = new FakeMediaMatcher();
+    TestBed.configureTestingModule({ providers: [provideFakeMedia(media)] });
+    const theme = TestBed.inject(ThemeService);
+    theme.setColorScheme('prefer-dark');
+    TestBed.tick();
+    // No system preference: prefer-dark is dark and pins it, since the CSS would fall back to light.
+    expect(theme.systemColorScheme()).toBe('none');
+    expect(theme.dark()).toBe(true);
+    expect(html().getAttribute('data-ac-color-scheme')).toBe('dark');
+
+    media.set('(prefers-color-scheme: light)', true);
+    await settle();
+    TestBed.tick();
+    expect(theme.systemColorScheme()).toBe('light');
+    expect(theme.dark()).toBe(false);
+    expect(html().hasAttribute('data-ac-color-scheme')).toBe(false);
+
+    theme.setColorScheme('prefer-light');
+    media.set('(prefers-color-scheme: light)', false);
+    await settle();
+    TestBed.tick();
+    expect(theme.dark()).toBe(false);
+    expect(html().hasAttribute('data-ac-color-scheme')).toBe(false);
+
+    media.set('(prefers-color-scheme: dark)', true);
+    await settle();
+    expect(theme.dark()).toBe(true);
+  });
+
+  it('follows prefers-contrast live and saves the choices', async () => {
+    const media = new FakeMediaMatcher();
+    TestBed.configureTestingModule({ providers: [provideFakeMedia(media)] });
+    const theme = TestBed.inject(ThemeService);
+    expect(theme.highContrast()).toBe(false);
+    media.set('(prefers-contrast: more)', true);
+    await settle();
+    expect(theme.systemHighContrast()).toBe(true);
+    expect(theme.highContrast()).toBe(true);
+
+    await theme.setContrast('normal');
+    await theme.setColorScheme('dark');
+    expect(theme.highContrast()).toBe(false);
+    expect(localStorage.getItem('adwaita-clinical.contrast')).toBe('normal');
+    expect(localStorage.getItem('adwaita-clinical.color-scheme')).toBe('dark');
+  });
+
+  it('restores saved choices over the app default, ignoring invalid ones', async () => {
+    localStorage.setItem('adwaita-clinical.color-scheme', 'prefer-dark');
+    localStorage.setItem('adwaita-clinical.contrast', 'extreme');
+    TestBed.configureTestingModule({
+      providers: [provideAdwaitaClinical({ theme: { colorScheme: 'light', contrast: 'more' } })],
+    });
+    await TestBed.inject(ApplicationInitStatus).donePromise;
+    const theme = TestBed.inject(ThemeService);
+    expect(theme.colorScheme()).toBe('prefer-dark');
+    expect(theme.contrast()).toBe('more');
+    // The app default is not saved as the user's choice.
+    expect(localStorage.getItem('adwaita-clinical.contrast')).toBe('extreme');
+  });
+
+  it('uses a custom theme storage', async () => {
+    const saved = new Map<string, string>();
+    @Injectable()
+    class MemoryStorage implements PreferenceStorage {
+      get(key: string) {
+        return saved.get(key) ?? null;
+      }
+      set(key: string, value: string) {
+        saved.set(key, value);
+      }
+    }
+    TestBed.configureTestingModule({ providers: [provideAdwaitaClinical({ theme: { storage: MemoryStorage } })] });
+    await TestBed.inject(ApplicationInitStatus).donePromise;
+    expect(TestBed.inject(THEME_STORAGE)).toBeInstanceOf(MemoryStorage);
+    await TestBed.inject(ThemeService).setColorScheme('dark');
+    expect(saved.get('color-scheme')).toBe('dark');
+    expect(localStorage.getItem('adwaita-clinical.color-scheme')).toBeNull();
+  });
 });
 
 describe('AccentService', () => {
@@ -66,6 +153,78 @@ describe('AccentService', () => {
     accent.reset();
     expect(html().style.getPropertyValue('--accent-bg-color')).toBe('');
     expect(accent.accent()).toBeNull();
+  });
+
+  it('saves the choice', async () => {
+    const accent = TestBed.inject(AccentService);
+    await accent.setAccent('green');
+    expect(localStorage.getItem('adwaita-clinical.accent')).toBe('green');
+    await accent.reset();
+    expect(localStorage.getItem('adwaita-clinical.accent')).toBe('default');
+  });
+
+  it('restores the saved accent over the initial one', async () => {
+    localStorage.setItem('adwaita-clinical.accent', 'pink');
+    TestBed.configureTestingModule({ providers: [provideAdwaitaClinical({ accent: { initial: 'purple' } })] });
+    await TestBed.inject(ApplicationInitStatus).donePromise;
+    expect(TestBed.inject(AccentService).accent()).toBe('pink');
+    expect(html().style.getPropertyValue('--accent-bg-color')).toBe('var(--accent-pink)');
+  });
+
+  it('ignores an invalid saved accent and applies the initial one without saving it', async () => {
+    localStorage.setItem('adwaita-clinical.accent', 'chartreuse');
+    TestBed.configureTestingModule({
+      providers: [provideAdwaitaClinical({ accent: { initial: 'teal', storage: LocalPreferenceStorage } })],
+    });
+    await TestBed.inject(ApplicationInitStatus).donePromise;
+    expect(TestBed.inject(ACCENT_STORAGE)).toBeInstanceOf(LocalPreferenceStorage);
+    expect(TestBed.inject(AccentService).accent()).toBe('teal');
+    expect(localStorage.getItem('adwaita-clinical.accent')).toBe('chartreuse');
+  });
+
+  it('reports which preset is selected', () => {
+    TestBed.configureTestingModule({ providers: [provideAdwaitaClinical({ accent: { defaultPreset: 'teal' } })] });
+    const accent = TestBed.inject(AccentService);
+    expect(accent.selected()).toBe('teal');
+    accent.setAccent('red', { persist: false });
+    expect(accent.selected()).toBe('red');
+    accent.setAccent('#123456', { persist: false });
+    expect(accent.selected()).toBeNull();
+  });
+
+  it("falls back to the build default for 'system' without AccentColor support", () => {
+    vi.spyOn(window.CSS, 'supports').mockReturnValue(false);
+    const accent = TestBed.inject(AccentService);
+    accent.setAccent('teal', { persist: false });
+    accent.setAccent('system', { persist: false });
+    expect(accent.systemAccentSupported).toBe(false);
+    expect(accent.accent()).toBe('system');
+    expect(accent.selected()).toBe('blue');
+    expect(html().style.getPropertyValue('--accent-bg-color')).toBe('');
+  });
+
+  it("applies the OS AccentColor through the AA policy for 'system'", () => {
+    vi.spyOn(window.CSS, 'supports').mockImplementation((p: string, v?: string) => p === 'color' && v === 'AccentColor');
+    let os = 'rgb(53, 132, 228)'; // GNOME blue
+    const original = window.getComputedStyle.bind(window);
+    vi.spyOn(window, 'getComputedStyle').mockImplementation((el: Element) =>
+      (el as HTMLElement).style?.color === 'accentcolor' || (el as HTMLElement).style?.color === 'AccentColor'
+        ? ({ color: os } as CSSStyleDeclaration)
+        : original(el),
+    );
+    const accent = TestBed.inject(AccentService);
+    expect(accent.systemAccentSupported).toBe(true);
+    accent.setAccent('system', { persist: false });
+    expect(accent.selected()).toBe('system');
+    expect(html().style.getPropertyValue('--accent-bg-color')).toBe('#2576d5');
+    expect(html().style.getPropertyValue('--accent-fg-color')).toBe('#ffffff');
+
+    os = 'rgb(46, 194, 126)'; // changed in the OS: read again on focus
+    window.dispatchEvent(new Event('focus'));
+    expect(html().style.getPropertyValue('--accent-bg-color')).not.toBe('#2576d5');
+    accent.setAccent('teal', { persist: false });
+    window.dispatchEvent(new Event('focus'));
+    expect(html().style.getPropertyValue('--accent-bg-color')).toBe('var(--accent-teal)');
   });
 
   it('rejects unknown names and translucent colours', () => {
