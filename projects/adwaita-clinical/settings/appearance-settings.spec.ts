@@ -1,0 +1,190 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+import { Component, signal } from '@angular/core';
+import { Dir } from '@angular/cdk/bidi';
+import { TestKey } from '@angular/cdk/testing';
+import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
+import { TestBed } from '@angular/core/testing';
+import { AccentService, DensityService, FontService, provideAdwaitaClinical, ThemeService } from 'adwaita-clinical';
+import { AdwPreferencesPage } from 'adwaita-clinical/preferences';
+import { AdwAppearanceSettings, type AppearanceSetting } from './appearance-settings';
+import { AdwAppearanceSettingsHarness } from './testing/appearance-settings-harness';
+
+@Component({
+  imports: [AdwAppearanceSettings, AdwPreferencesPage],
+  template: `
+    <adw-preferences-page title="Preferences">
+      <adw-appearance-settings [rows]="rows()" [accents]="accents()" description="For this device" />
+    </adw-preferences-page>
+  `,
+})
+class Host {
+  readonly rows = signal<readonly AppearanceSetting[]>(['color-scheme', 'contrast', 'accent', 'density', 'font']);
+  readonly accents = signal<readonly string[] | null>(null);
+}
+
+const html = () => document.documentElement;
+
+describe('AdwAppearanceSettings', () => {
+  afterEach(() => {
+    for (const a of ['data-ac-color-scheme', 'data-ac-contrast', 'data-ac-density', 'data-ac-font']) html().removeAttribute(a);
+    html().removeAttribute('style');
+    localStorage.clear();
+    document.querySelector('.cdk-overlay-container')?.replaceChildren();
+    vi.restoreAllMocks();
+  });
+
+  async function setup() {
+    vi.spyOn(window.CSS, 'supports').mockReturnValue(false);
+    TestBed.configureTestingModule({ providers: [provideAdwaitaClinical()] });
+    const fixture = TestBed.createComponent(Host);
+    await fixture.whenStable();
+    const loader = TestbedHarnessEnvironment.loader(fixture);
+    const settings = await loader.getHarness(AdwAppearanceSettingsHarness);
+    return { fixture, host: fixture.componentInstance, settings };
+  }
+
+  it('is a titled preferences group with every row by default', async () => {
+    const { fixture, settings } = await setup();
+    expect(await settings.getTitle()).toBe('Appearance');
+    expect(await settings.getRows()).toEqual(['color-scheme', 'contrast', 'accent', 'density', 'font']);
+    const group = (fixture.nativeElement as HTMLElement).querySelector('.adw-preferences-group')!;
+    expect(group.getAttribute('role')).toBe('group');
+    expect(group.getAttribute('aria-labelledby')).toBeTruthy();
+  });
+
+  it('shows the chosen rows in the given order', async () => {
+    const { fixture, host, settings } = await setup();
+    host.rows.set(['font', 'color-scheme']);
+    await fixture.whenStable();
+    expect(await settings.getRows()).toEqual(['font', 'color-scheme']);
+    expect(await settings.getContrastRow()).toBeNull();
+    await expect(settings.isHighContrast()).rejects.toThrow('not shown');
+  });
+
+  it('sets and saves the colour scheme', async () => {
+    const { fixture, settings } = await setup();
+    const theme = TestBed.inject(ThemeService);
+    expect(await settings.getColorScheme()).toBe('System');
+    const toggles = (await settings.getColorSchemeToggles())!;
+    expect(await (await toggles.host()).getAttribute('aria-label')).toBe('Style');
+
+    await settings.selectColorScheme('Dark');
+    await fixture.whenStable();
+    expect(theme.colorScheme()).toBe('dark');
+    expect(html().getAttribute('data-ac-color-scheme')).toBe('dark');
+    expect(localStorage.getItem('adwaita-clinical.color-scheme')).toBe('dark');
+
+    theme.colorScheme.set('prefer-dark'); // follows the system too
+    await fixture.whenStable();
+    expect(await settings.getColorScheme()).toBe('System');
+  });
+
+  it('switches high contrast on and back to the system', async () => {
+    const { fixture, settings } = await setup();
+    const theme = TestBed.inject(ThemeService);
+    expect(await settings.isHighContrast()).toBe(false);
+    await settings.toggleHighContrast();
+    await fixture.whenStable();
+    expect(theme.contrast()).toBe('more');
+    expect(html().getAttribute('data-ac-contrast')).toBe('more');
+    await settings.toggleHighContrast();
+    await fixture.whenStable();
+    expect(theme.contrast()).toBe('system');
+    expect(localStorage.getItem('adwaita-clinical.contrast')).toBe('system');
+  });
+
+  it('sets density and font through the combo rows', async () => {
+    const { fixture, settings } = await setup();
+    expect(await settings.getDensity()).toBe('Regular');
+    expect(await settings.getFont()).toBe('Adwaita Sans');
+    await settings.selectDensity('Compact');
+    await settings.selectFont('OpenDyslexic');
+    await fixture.whenStable();
+    expect(TestBed.inject(DensityService).density()).toBe('compact');
+    expect(TestBed.inject(FontService).font()).toBe('opendyslexic');
+    expect(html().getAttribute('data-ac-density')).toBe('compact');
+    expect(html().getAttribute('data-ac-font')).toBe('opendyslexic');
+    expect(await settings.getDensity()).toBe('Compact');
+  });
+
+  it('offers the accent presets as a radio group with the default checked', async () => {
+    const { fixture, host, settings } = await setup();
+    expect(await settings.getAccentLabels()).toEqual([
+      'Blue', 'Teal', 'Green', 'Yellow', 'Orange', 'Red', 'Pink', 'Purple', 'Slate',
+    ]);
+    expect(await settings.getAccent()).toBe('Blue');
+    expect(await settings.getAccentTabStop()).toBe('Blue');
+    const group = (fixture.nativeElement as HTMLElement).querySelector('.accent-swatches')!;
+    expect(group.getAttribute('role')).toBe('radiogroup');
+    expect(group.getAttribute('aria-label')).toBe('Accent Color');
+
+    await settings.selectAccent('Purple');
+    expect(TestBed.inject(AccentService).accent()).toBe('purple');
+    expect(html().style.getPropertyValue('--accent-bg-color')).toBe('var(--accent-purple)');
+    expect(localStorage.getItem('adwaita-clinical.accent')).toBe('purple');
+    expect(await settings.getAccent()).toBe('Purple');
+
+    host.accents.set(['red', 'green', 'unknown']);
+    await fixture.whenStable();
+    expect(await settings.getAccentLabels()).toEqual(['Red', 'Green']);
+    expect(await settings.getAccent()).toBeNull();
+    expect(await settings.getAccentTabStop()).toBe('Red');
+  });
+
+  it('moves and selects with the arrow keys, mirrored in RTL', async () => {
+    const { fixture, settings } = await setup();
+    await settings.focusAccent('Blue');
+    await settings.pressAccentKey(TestKey.RIGHT_ARROW);
+    expect(await settings.getAccent()).toBe('Teal');
+    await settings.pressAccentKey(TestKey.LEFT_ARROW);
+    await settings.pressAccentKey(TestKey.LEFT_ARROW);
+    expect(await settings.getAccent()).toBe('Slate'); // wraps
+    await settings.pressAccentKey(TestKey.HOME);
+    expect(await settings.getAccent()).toBe('Blue');
+    await settings.pressAccentKey(TestKey.END);
+    expect(await settings.getAccent()).toBe('Slate');
+    await settings.pressAccentKey(TestKey.UP_ARROW);
+    expect(await settings.getAccent()).toBe('Purple');
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('Purple');
+    expect(await settings.getAccentTabStop()).toBe('Purple');
+    fixture.destroy();
+  });
+
+  it('offers System as an accent where the browser reports AccentColor', async () => {
+    vi.spyOn(window.CSS, 'supports').mockImplementation((p: string, v?: string) => p === 'color' && v === 'AccentColor');
+    TestBed.configureTestingModule({ providers: [provideAdwaitaClinical()] });
+    const fixture = TestBed.createComponent(Host);
+    await fixture.whenStable();
+    const settings = await TestbedHarnessEnvironment.loader(fixture).getHarness(AdwAppearanceSettingsHarness);
+    expect((await settings.getAccentLabels())[0]).toBe('System');
+    await settings.selectAccent('System');
+    expect(TestBed.inject(AccentService).accent()).toBe('system');
+    expect(await settings.getAccent()).toBe('System');
+  });
+});
+
+@Component({
+  imports: [AdwAppearanceSettings, Dir],
+  template: `<div dir="rtl"><adw-appearance-settings [rows]="['accent']" title="" /></div>`,
+})
+class RtlHost {}
+
+describe('AdwAppearanceSettings in right-to-left text', () => {
+  afterEach(() => {
+    html().removeAttribute('style');
+    localStorage.clear();
+  });
+
+  it('mirrors the left and right arrows', async () => {
+    TestBed.configureTestingModule({});
+    const fixture = TestBed.createComponent(RtlHost);
+    await fixture.whenStable();
+    const settings = await TestbedHarnessEnvironment.loader(fixture).getHarness(AdwAppearanceSettingsHarness);
+    expect(await settings.getRows()).toEqual(['accent']);
+    await settings.focusAccent('Teal');
+    await settings.pressAccentKey(TestKey.LEFT_ARROW);
+    expect(await settings.getAccent()).toBe('Green');
+    await settings.pressAccentKey(TestKey.RIGHT_ARROW);
+    expect(await settings.getAccent()).toBe('Teal');
+  });
+});

@@ -3,6 +3,204 @@
 <!-- Adwaita Clinical translation catalogue (decision 0009). Update with `npm run i18n`. -->
 <xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en-US" trgLang="en">
   <file id="ngi18n" original="ng.template">
+    <unit id="adw.appearance.accent">
+      <notes>
+        <note category="location">settings/appearance-settings.ts</note>
+      </notes>
+      <segment state="final">
+        <source>Accent Color</source>
+        <target>Accent Color</target>
+      </segment>
+    </unit>
+    <unit id="adw.appearance.accent.blue">
+      <notes>
+        <note category="location">settings/appearance-settings.ts</note>
+      </notes>
+      <segment state="final">
+        <source>Blue</source>
+        <target>Blue</target>
+      </segment>
+    </unit>
+    <unit id="adw.appearance.accent.green">
+      <notes>
+        <note category="location">settings/appearance-settings.ts</note>
+      </notes>
+      <segment state="final">
+        <source>Green</source>
+        <target>Green</target>
+      </segment>
+    </unit>
+    <unit id="adw.appearance.accent.orange">
+      <notes>
+        <note category="location">settings/appearance-settings.ts</note>
+      </notes>
+      <segment state="final">
+        <source>Orange</source>
+        <target>Orange</target>
+      </segment>
+    </unit>
+    <unit id="adw.appearance.accent.pink">
+      <notes>
+        <note category="location">settings/appearance-settings.ts</note>
+      </notes>
+      <segment state="final">
+        <source>Pink</source>
+        <target>Pink</target>
+      </segment>
+    </unit>
+    <unit id="adw.appearance.accent.purple">
+      <notes>
+        <note category="location">settings/appearance-settings.ts</note>
+      </notes>
+      <segment state="final">
+        <source>Purple</source>
+        <target>Purple</target>
+      </segment>
+    </unit>
+    <unit id="adw.appearance.accent.red">
+      <notes>
+        <note category="location">settings/appearance-settings.ts</note>
+      </notes>
+      <segment state="final">
+        <source>Red</source>
+        <target>Red</target>
+      </segment>
+    </unit>
+    <unit id="adw.appearance.accent.slate">
+      <notes>
+        <note category="location">settings/appearance-settings.ts</note>
+      </notes>
+      <segment state="final">
+        <source>Slate</source>
+        <target>Slate</target>
+      </segment>
+    </unit>
+    <unit id="adw.appearance.accent.system">
+      <notes>
+        <note category="location">settings/appearance-settings.ts</note>
+      </notes>
+      <segment state="final">
+        <source>System</source>
+        <target>System</target>
+      </segment>
+    </unit>
+    <unit id="adw.appearance.accent.teal">
+      <notes>
+        <note category="location">settings/appearance-settings.ts</note>
+      </notes>
+      <segment state="final">
+        <source>Teal</source>
+        <target>Teal</target>
+      </segment>
+    </unit>
+    <unit id="adw.appearance.accent.yellow">
+      <notes>
+        <note category="location">settings/appearance-settings.ts</note>
+      </notes>
+      <segment state="final">
+        <source>Yellow</source>
+        <target>Yellow</target>
+      </segment>
+    </unit>
+    <unit id="adw.appearance.density">
+      <notes>
+        <note category="location">settings/appearance-settings.ts</note>
+      </notes>
+      <segment state="final">
+        <source>Density</source>
+        <target>Density</target>
+      </segment>
+    </unit>
+    <unit id="adw.appearance.density.compact">
+      <notes>
+        <note category="location">settings/appearance-settings.ts</note>
+      </notes>
+      <segment state="final">
+        <source>Compact</source>
+        <target>Compact</target>
+      </segment>
+    </unit>
+    <unit id="adw.appearance.density.regular">
+      <notes>
+        <note category="location">settings/appearance-settings.ts</note>
+      </notes>
+      <segment state="final">
+        <source>Regular</source>
+        <target>Regular</target>
+      </segment>
+    </unit>
+    <unit id="adw.appearance.font">
+      <notes>
+        <note category="location">settings/appearance-settings.ts</note>
+      </notes>
+      <segment state="final">
+        <source>Font</source>
+        <target>Font</target>
+      </segment>
+    </unit>
+    <unit id="adw.appearance.font.description">
+      <notes>
+        <note category="location">settings/appearance-settings.ts</note>
+      </notes>
+      <segment state="final">
+        <source>OpenDyslexic can make text easier to read</source>
+        <target>OpenDyslexic can make text easier to read</target>
+      </segment>
+    </unit>
+    <unit id="adw.appearance.high-contrast">
+      <notes>
+        <note category="location">settings/appearance-settings.ts</note>
+      </notes>
+      <segment state="final">
+        <source>High Contrast</source>
+        <target>High Contrast</target>
+      </segment>
+    </unit>
+    <unit id="adw.appearance.style">
+      <notes>
+        <note category="location">settings/appearance-settings.ts</note>
+      </notes>
+      <segment state="final">
+        <source>Style</source>
+        <target>Style</target>
+      </segment>
+    </unit>
+    <unit id="adw.appearance.style.dark">
+      <notes>
+        <note category="location">settings/appearance-settings.ts</note>
+      </notes>
+      <segment state="final">
+        <source>Dark</source>
+        <target>Dark</target>
+      </segment>
+    </unit>
+    <unit id="adw.appearance.style.light">
+      <notes>
+        <note category="location">settings/appearance-settings.ts</note>
+      </notes>
+      <segment state="final">
+        <source>Light</source>
+        <target>Light</target>
+      </segment>
+    </unit>
+    <unit id="adw.appearance.style.system">
+      <notes>
+        <note category="location">settings/appearance-settings.ts</note>
+      </notes>
+      <segment state="final">
+        <source>System</source>
+        <target>System</target>
+      </segment>
+    </unit>
+    <unit id="adw.appearance.title">
+      <notes>
+        <note category="location">settings/appearance-settings.ts</note>
+      </notes>
+      <segment state="final">
+        <source>Appearance</source>
+        <target>Appearance</target>
+      </segment>
+    </unit>
     <unit id="adw.avatar.label">
       <notes>
         <note category="location">avatar/avatar.ts</note>

@@ -59,12 +59,14 @@ for (const story of loadStories()) {
           if (hides(cs.overflowY) && el.scrollHeight > el.clientHeight + 1) out.push(`clipped-y ${describe(el)}`);
         }
         // Overlapping: text-bearing leaf elements whose boxes intersect.
-        // Icon glyph layers are stacked on purpose and are not text.
+        // Icon glyph layers are stacked on purpose and are not text; screen-reader-only
+        // text (.visually-hidden, a 1px clipped box) is not shown.
         const leaves = [...root.querySelectorAll<HTMLElement>('*')].filter(
           (el) =>
             el.children.length === 0 &&
             el.textContent?.trim() &&
             !el.closest('.adw-icon') &&
+            !el.closest('.visually-hidden') &&
             getComputedStyle(el).visibility !== 'hidden',
         );
         // Per line fragment: an inline element that wraps has a bounding box as

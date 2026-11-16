@@ -3,6 +3,182 @@
 <!-- Adwaita Clinical translation catalogue (decision 0009). Update with `npm run i18n`. -->
 <xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en-US">
   <file id="ngi18n" original="ng.template">
+    <unit id="adw.appearance.accent">
+      <notes>
+        <note category="location">settings/appearance-settings.ts</note>
+      </notes>
+      <segment>
+        <source>Accent Color</source>
+      </segment>
+    </unit>
+    <unit id="adw.appearance.accent.blue">
+      <notes>
+        <note category="location">settings/appearance-settings.ts</note>
+      </notes>
+      <segment>
+        <source>Blue</source>
+      </segment>
+    </unit>
+    <unit id="adw.appearance.accent.green">
+      <notes>
+        <note category="location">settings/appearance-settings.ts</note>
+      </notes>
+      <segment>
+        <source>Green</source>
+      </segment>
+    </unit>
+    <unit id="adw.appearance.accent.orange">
+      <notes>
+        <note category="location">settings/appearance-settings.ts</note>
+      </notes>
+      <segment>
+        <source>Orange</source>
+      </segment>
+    </unit>
+    <unit id="adw.appearance.accent.pink">
+      <notes>
+        <note category="location">settings/appearance-settings.ts</note>
+      </notes>
+      <segment>
+        <source>Pink</source>
+      </segment>
+    </unit>
+    <unit id="adw.appearance.accent.purple">
+      <notes>
+        <note category="location">settings/appearance-settings.ts</note>
+      </notes>
+      <segment>
+        <source>Purple</source>
+      </segment>
+    </unit>
+    <unit id="adw.appearance.accent.red">
+      <notes>
+        <note category="location">settings/appearance-settings.ts</note>
+      </notes>
+      <segment>
+        <source>Red</source>
+      </segment>
+    </unit>
+    <unit id="adw.appearance.accent.slate">
+      <notes>
+        <note category="location">settings/appearance-settings.ts</note>
+      </notes>
+      <segment>
+        <source>Slate</source>
+      </segment>
+    </unit>
+    <unit id="adw.appearance.accent.system">
+      <notes>
+        <note category="location">settings/appearance-settings.ts</note>
+      </notes>
+      <segment>
+        <source>System</source>
+      </segment>
+    </unit>
+    <unit id="adw.appearance.accent.teal">
+      <notes>
+        <note category="location">settings/appearance-settings.ts</note>
+      </notes>
+      <segment>
+        <source>Teal</source>
+      </segment>
+    </unit>
+    <unit id="adw.appearance.accent.yellow">
+      <notes>
+        <note category="location">settings/appearance-settings.ts</note>
+      </notes>
+      <segment>
+        <source>Yellow</source>
+      </segment>
+    </unit>
+    <unit id="adw.appearance.density">
+      <notes>
+        <note category="location">settings/appearance-settings.ts</note>
+      </notes>
+      <segment>
+        <source>Density</source>
+      </segment>
+    </unit>
+    <unit id="adw.appearance.density.compact">
+      <notes>
+        <note category="location">settings/appearance-settings.ts</note>
+      </notes>
+      <segment>
+        <source>Compact</source>
+      </segment>
+    </unit>
+    <unit id="adw.appearance.density.regular">
+      <notes>
+        <note category="location">settings/appearance-settings.ts</note>
+      </notes>
+      <segment>
+        <source>Regular</source>
+      </segment>
+    </unit>
+    <unit id="adw.appearance.font">
+      <notes>
+        <note category="location">settings/appearance-settings.ts</note>
+      </notes>
+      <segment>
+        <source>Font</source>
+      </segment>
+    </unit>
+    <unit id="adw.appearance.font.description">
+      <notes>
+        <note category="location">settings/appearance-settings.ts</note>
+      </notes>
+      <segment>
+        <source>OpenDyslexic can make text easier to read</source>
+      </segment>
+    </unit>
+    <unit id="adw.appearance.high-contrast">
+      <notes>
+        <note category="location">settings/appearance-settings.ts</note>
+      </notes>
+      <segment>
+        <source>High Contrast</source>
+      </segment>
+    </unit>
+    <unit id="adw.appearance.style">
+      <notes>
+        <note category="location">settings/appearance-settings.ts</note>
+      </notes>
+      <segment>
+        <source>Style</source>
+      </segment>
+    </unit>
+    <unit id="adw.appearance.style.dark">
+      <notes>
+        <note category="location">settings/appearance-settings.ts</note>
+      </notes>
+      <segment>
+        <source>Dark</source>
+      </segment>
+    </unit>
+    <unit id="adw.appearance.style.light">
+      <notes>
+        <note category="location">settings/appearance-settings.ts</note>
+      </notes>
+      <segment>
+        <source>Light</source>
+      </segment>
+    </unit>
+    <unit id="adw.appearance.style.system">
+      <notes>
+        <note category="location">settings/appearance-settings.ts</note>
+      </notes>
+      <segment>
+        <source>System</source>
+      </segment>
+    </unit>
+    <unit id="adw.appearance.title">
+      <notes>
+        <note category="location">settings/appearance-settings.ts</note>
+      </notes>
+      <segment>
+        <source>Appearance</source>
+      </segment>
+    </unit>
     <unit id="adw.avatar.label">
       <notes>
         <note category="location">avatar/avatar.ts</note>

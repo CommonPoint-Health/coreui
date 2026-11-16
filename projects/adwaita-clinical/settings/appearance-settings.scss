@@ -1,0 +1,74 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Derived from libadwaita src/stylesheet/widgets/_color-chooser.scss and _buttons.scss
+// (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
+//
+// AdwAppearanceSettings is built from the preferences group, rows, toggle
+// group and option widgets, which bring their own styles. Only the accent
+// swatches are drawn here: GTK colour swatches (colorswatch), made circular
+// as libadwaita's `.circular` buttons are, the way GNOME Settings shows its
+// accent colours (decision 0019).
+
+@use '../styles/mixins' as *;
+
+// gtkcolorswatch.c measures 48 × 32; a round swatch keeps the 32px height.
+$swatch-size: 32px;
+
+@layer adw.components {
+  .adw-appearance-settings {
+    display: block;
+
+    .accent-swatches {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+  }
+
+  // adw: _color-chooser.scss  colorswatch (L1–6, L55–71, L93–95); the swatch colour is its background,
+  // the overlay styles are on it directly. Its check mark uses the accent's text colour.
+  .adw-accent-swatch {
+    appearance: none;
+    display: inline-grid;
+    place-items: center;
+    box-sizing: border-box;
+    flex: none;
+    inline-size: $swatch-size;
+    block-size: $swatch-size;
+    margin: 0;
+    padding: 0;
+    border: none;
+    // adw: _buttons.scss  button.circular (L313–317)
+    border-radius: 9999px;
+    // A light edge so pale presets stand out from the row (colorswatch.light > overlay, L65–71).
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--view-fg-color) 10%, transparent);
+    cursor: default;
+
+    @include focus-ring($width: 2px, $offset: 2px, $outer: true);
+
+    @include high-contrast {
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--view-fg-color) 50%, transparent);
+    }
+
+    &:disabled {
+      filter: opacity(var(--disabled-opacity));
+    }
+
+    // Forced colours would drop the swatch colour: keep it, with a real outline;
+    // the selected swatch gets a Highlight ring and keeps its check mark.
+    @include forced-colors {
+      forced-color-adjust: none;
+      outline: 1px solid CanvasText;
+      outline-offset: 0;
+
+      &[aria-checked='true'] {
+        outline: 3px solid Highlight;
+        outline-offset: 2px;
+      }
+
+      &:focus-visible {
+        outline: 3px solid Highlight;
+        outline-offset: 2px;
+      }
+    }
+  }
+}

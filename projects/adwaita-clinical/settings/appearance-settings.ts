@@ -1,0 +1,305 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Behaviour modelled on libadwaita src/adw-style-manager.c (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  ViewEncapsulation,
+  booleanAttribute,
+  computed,
+  inject,
+  input,
+} from '@angular/core';
+import { Directionality } from '@angular/cdk/bidi';
+import {
+  ACCENT_CONFIG,
+  AccentService,
+  DensityService,
+  FontService,
+  SYSTEM_ACCENT,
+  ThemeService,
+  type Density,
+  type DocumentFont,
+} from 'adwaita-clinical';
+import { AdwOption } from 'adwaita-clinical/dropdown';
+import { AdwIcon } from 'adwaita-clinical/icon';
+import { AdwActionRow, AdwComboRow, AdwRowBody, AdwRowSuffix, AdwSwitchRow } from 'adwaita-clinical/list';
+import { AdwPreferencesGroup } from 'adwaita-clinical/preferences';
+import { AdwToggle, AdwToggleGroup } from 'adwaita-clinical/toggle-group';
+
+/** A row of `adw-appearance-settings`. */
+export type AppearanceSetting = 'color-scheme' | 'contrast' | 'density' | 'font' | 'accent';
+/** Every row, in the default order. */
+export const APPEARANCE_SETTINGS: readonly AppearanceSetting[] = ['color-scheme', 'contrast', 'accent', 'density', 'font'];
+
+const TITLE = $localize`:@@adw.appearance.title:Appearance`;
+const STYLE = $localize`:@@adw.appearance.style:Style`;
+const STYLE_SYSTEM = $localize`:@@adw.appearance.style.system:System`;
+const STYLE_LIGHT = $localize`:@@adw.appearance.style.light:Light`;
+const STYLE_DARK = $localize`:@@adw.appearance.style.dark:Dark`;
+const HIGH_CONTRAST = $localize`:@@adw.appearance.high-contrast:High Contrast`;
+const ACCENT = $localize`:@@adw.appearance.accent:Accent Color`;
+const DENSITY = $localize`:@@adw.appearance.density:Density`;
+const DENSITY_REGULAR = $localize`:@@adw.appearance.density.regular:Regular`;
+const DENSITY_COMPACT = $localize`:@@adw.appearance.density.compact:Compact`;
+const FONT = $localize`:@@adw.appearance.font:Font`;
+const FONT_DESCRIPTION = $localize`:@@adw.appearance.font.description:OpenDyslexic can make text easier to read`;
+
+// GNOME Settings' names for the accents (gnome-control-center, cc-ubuntu-colors-row / appearance panel).
+const ACCENT_NAMES: Readonly<Record<string, string>> = {
+  [SYSTEM_ACCENT]: $localize`:@@adw.appearance.accent.system:System`,
+  blue: $localize`:@@adw.appearance.accent.blue:Blue`,
+  teal: $localize`:@@adw.appearance.accent.teal:Teal`,
+  green: $localize`:@@adw.appearance.accent.green:Green`,
+  yellow: $localize`:@@adw.appearance.accent.yellow:Yellow`,
+  orange: $localize`:@@adw.appearance.accent.orange:Orange`,
+  red: $localize`:@@adw.appearance.accent.red:Red`,
+  pink: $localize`:@@adw.appearance.accent.pink:Pink`,
+  purple: $localize`:@@adw.appearance.accent.purple:Purple`,
+  slate: $localize`:@@adw.appearance.accent.slate:Slate`,
+};
+
+// Font family names are not translated.
+const FONTS: readonly { value: DocumentFont; label: string }[] = [
+  { value: 'adwaita', label: 'Adwaita Sans' },
+  { value: 'opendyslexic', label: 'OpenDyslexic' },
+];
+
+type SchemeChoice = 'system' | 'light' | 'dark';
+
+interface AccentSwatch {
+  name: string;
+  label: string;
+  bg: string;
+  fg: string;
+}
+
+/**
+ * A preferences group for the user's appearance settings: colour scheme
+ * (toggle group: System / Light / Dark), high contrast (switch row), accent
+ * colour (swatches), density and document font (combo rows). Every row is
+ * wired to its service (ThemeService, AccentService, DensityService,
+ * FontService), which applies and saves the choice; nothing to bind.
+ *
+ * ```html
+ * <adw-preferences-page title="Preferences">
+ *   <adw-appearance-settings />
+ * </adw-preferences-page>
+ *
+ * <adw-appearance-settings [rows]="['color-scheme', 'density']" title="Display" />
+ * ```
+ *
+ * Works in a preferences page or dialog, or on a plain page. `rows` picks
+ * the rows and their order; `accents` the accent presets on offer
+ * (default: every preset AccentService knows, plus System where the
+ * browser reports the OS accent).
+ *
+ * The accent swatches are a radio group (APG Radio Group): Tab reaches the
+ * selected swatch, the arrow keys move and select (mirrored in right-to-left
+ * text), Home / End go to the first / last.
+ */
+@Component({
+  selector: 'adw-appearance-settings',
+  exportAs: 'adwAppearanceSettings',
+  imports: [
+    AdwPreferencesGroup,
+    AdwActionRow,
+    AdwRowSuffix,
+    AdwRowBody,
+    AdwSwitchRow,
+    AdwComboRow,
+    AdwOption,
+    AdwToggleGroup,
+    AdwToggle,
+    AdwIcon,
+  ],
+  template: `
+    <adw-preferences-group [title]="title()" [description]="description()" [separateRows]="separateRows()">
+      @for (row of shownRows(); track row) {
+        @switch (row) {
+          @case ('color-scheme') {
+            <adw-action-row class="adw-appearance-color-scheme" [title]="labels.style">
+              <adw-toggle-group adwRowSuffix homogeneous [attr.aria-label]="labels.style"
+                                [active]="schemeChoice()" (activeChange)="setScheme($event)">
+                <button adw-toggle name="system">{{ labels.system }}</button>
+                <button adw-toggle name="light">{{ labels.light }}</button>
+                <button adw-toggle name="dark">{{ labels.dark }}</button>
+              </adw-toggle-group>
+            </adw-action-row>
+          }
+          @case ('contrast') {
+            <adw-switch-row class="adw-appearance-contrast" [title]="labels.highContrast"
+                            [active]="theme.highContrast()" (activeChange)="setHighContrast($event)" />
+          }
+          @case ('accent') {
+            <adw-action-row class="adw-appearance-accent" [title]="labels.accent">
+              <div adwRowBody class="accent-swatches" role="radiogroup" [attr.aria-label]="labels.accent"
+                   (keydown)="onAccentKey($event)">
+                @for (s of swatches(); track s.name) {
+                  <button type="button" role="radio" class="adw-accent-swatch"
+                          [style.background-color]="s.bg" [style.color]="s.fg"
+                          [attr.aria-label]="s.label" [attr.title]="s.label"
+                          [attr.aria-checked]="selectedAccent() === s.name"
+                          [attr.tabindex]="accentStop() === s.name ? 0 : -1"
+                          [attr.data-accent]="s.name"
+                          (click)="setAccent(s.name)">
+                    @if (selectedAccent() === s.name) {
+                      <adw-icon name="object-select-symbolic" />
+                    }
+                  </button>
+                }
+              </div>
+            </adw-action-row>
+          }
+          @case ('density') {
+            <adw-combo-row class="adw-appearance-density" [title]="labels.density"
+                           [value]="density.density()" (valueChange)="setDensity($event)">
+              <adw-option value="regular">{{ labels.regular }}</adw-option>
+              <adw-option value="compact">{{ labels.compact }}</adw-option>
+            </adw-combo-row>
+          }
+          @case ('font') {
+            <adw-combo-row class="adw-appearance-font" [title]="labels.font" [subtitle]="labels.fontDescription"
+                           [value]="font.font()" (valueChange)="setFont($event)">
+              @for (f of fonts; track f.value) {
+                <adw-option [value]="f.value">{{ f.label }}</adw-option>
+              }
+            </adw-combo-row>
+          }
+        }
+      }
+    </adw-preferences-group>
+  `,
+  styleUrl: './appearance-settings.scss',
+  encapsulation: ViewEncapsulation.None,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'adw-appearance-settings' },
+})
+export class AdwAppearanceSettings {
+  protected readonly theme = inject(ThemeService);
+  protected readonly accent = inject(AccentService);
+  protected readonly density = inject(DensityService);
+  protected readonly font = inject(FontService);
+  private readonly accentConfig = inject(ACCENT_CONFIG);
+  private readonly dir = inject(Directionality, { optional: true });
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+
+  /** The group's title. Default "Appearance"; empty for none. */
+  readonly title = input<string>(TITLE);
+  /** Text below the title. */
+  readonly description = input<string>('');
+  /** Which rows to show, in this order. Default: all (colour scheme, contrast, accent, density, font). */
+  readonly rows = input<readonly AppearanceSetting[]>(APPEARANCE_SETTINGS);
+  /** Accent presets on the accent row. Default: every preset AccentService knows. */
+  readonly accents = input<readonly string[] | null>(null);
+  /** Offer System as an accent where the browser reports the OS accent colour. */
+  readonly systemAccent = input(true, { transform: booleanAttribute });
+  /** Each row as its own card (AdwPreferencesGroup:separate-rows). */
+  readonly separateRows = input(false, { transform: booleanAttribute });
+
+  protected readonly labels = {
+    style: STYLE,
+    system: STYLE_SYSTEM,
+    light: STYLE_LIGHT,
+    dark: STYLE_DARK,
+    highContrast: HIGH_CONTRAST,
+    accent: ACCENT,
+    density: DENSITY,
+    regular: DENSITY_REGULAR,
+    compact: DENSITY_COMPACT,
+    font: FONT,
+    fontDescription: FONT_DESCRIPTION,
+  };
+  protected readonly fonts = FONTS;
+
+  protected readonly shownRows = computed(() => [...new Set(this.rows())]);
+
+  /** prefer-light / prefer-dark follow the system too, so they show as System. */
+  protected readonly schemeChoice = computed<SchemeChoice>(() => {
+    const scheme = this.theme.colorScheme();
+    return scheme === 'light' || scheme === 'dark' ? scheme : 'system';
+  });
+
+  protected readonly swatches = computed<AccentSwatch[]>(() => {
+    const names = (this.accents() ?? this.accent.presets).filter((n) => this.accent.presets.includes(n));
+    const labels = this.accentConfig.presetLabels ?? {};
+    const list: AccentSwatch[] = names.map((name) => ({
+      name,
+      label: labels[name] ?? ACCENT_NAMES[name] ?? name,
+      bg: `var(--accent-${name})`,
+      fg: `var(--accent-${name}-fg)`,
+    }));
+    if (this.systemAccent() && this.accent.systemAccentSupported) {
+      // CSS system colours: the OS accent and the text colour the OS pairs with it.
+      list.unshift({ name: SYSTEM_ACCENT, label: ACCENT_NAMES[SYSTEM_ACCENT]!, bg: 'AccentColor', fg: 'AccentColorText' });
+    }
+    return list;
+  });
+
+  protected readonly selectedAccent = computed(() => this.accent.selected());
+
+  /** The swatch in the tab order: the selected one, else the first. */
+  protected readonly accentStop = computed(() => {
+    const swatches = this.swatches();
+    const selected = this.selectedAccent();
+    return swatches.find((s) => s.name === selected)?.name ?? swatches[0]?.name ?? null;
+  });
+
+  protected setScheme(choice: string | null): void {
+    if (choice === 'system' || choice === 'light' || choice === 'dark') void this.theme.setColorScheme(choice);
+  }
+
+  /** Off follows the system again, unless the system asks for more contrast; then it pins normal. */
+  protected setHighContrast(on: boolean): void {
+    void this.theme.setContrast(on ? 'more' : this.theme.systemHighContrast() ? 'normal' : 'system');
+  }
+
+  protected setAccent(name: string): void {
+    if (name === this.selectedAccent() && this.accent.accent() !== null) return;
+    void this.accent.setAccent(name);
+  }
+
+  protected setDensity(value: Density | null): void {
+    if (value) void this.density.setDensity(value);
+  }
+
+  protected setFont(value: DocumentFont | null): void {
+    if (value) void this.font.setFont(value);
+  }
+
+  protected onAccentKey(event: KeyboardEvent): void {
+    const swatches = this.swatches();
+    if (swatches.length === 0 || event.altKey || event.ctrlKey || event.metaKey) return;
+    const rtl = this.dir?.value === 'rtl';
+    const current = swatches.findIndex((s) => s.name === (event.target as HTMLElement).dataset['accent']);
+    if (current < 0) return;
+    let next: number;
+    switch (event.key) {
+      case 'ArrowRight':
+        next = current + (rtl ? -1 : 1);
+        break;
+      case 'ArrowLeft':
+        next = current + (rtl ? 1 : -1);
+        break;
+      case 'ArrowDown':
+        next = current + 1;
+        break;
+      case 'ArrowUp':
+        next = current - 1;
+        break;
+      case 'Home':
+        next = 0;
+        break;
+      case 'End':
+        next = swatches.length - 1;
+        break;
+      default:
+        return;
+    }
+    event.preventDefault();
+    event.stopPropagation(); // not also a move between rows
+    const target = swatches[(next + swatches.length) % swatches.length]!;
+    this.setAccent(target.name);
+    this.host.querySelector<HTMLElement>(`.adw-accent-swatch[data-accent="${target.name}"]`)?.focus();
+  }
+}
