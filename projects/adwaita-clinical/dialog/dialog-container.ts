@@ -6,10 +6,15 @@ import {
   Component,
   ViewEncapsulation,
   ElementRef,
+  Injector,
+  type Signal,
   type TemplateRef,
+  afterNextRender,
   computed,
+  effect,
   inject,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { BreakpointObserver } from '@angular/cdk/layout';
@@ -41,6 +46,8 @@ export interface AdwDialogOptions {
   canSwipeClose: () => boolean;
   /** A swipe down closed the bottom sheet. */
   swipeClose: () => void;
+  /** AdwDialog:follows-content-size. */
+  followsContentSize: Signal<boolean>;
 }
 
 export interface AdwDialogConfig extends DialogConfig {
@@ -68,8 +75,9 @@ const SHORT = '(max-height: 360px)';
     '[class.narrow]': 'narrow()',
     '[class.short]': 'short()',
     '[class.closing]': 'closing()',
-    '[style.--ac-dialog-content-width]': 'width',
-    '[style.--ac-dialog-content-height]': 'height',
+    '[style.--ac-dialog-content-width]': 'width()',
+    '[style.--ac-dialog-content-height]': 'height()',
+    '[style.--ac-dialog-natural-height]': 'naturalHeight()',
     '[style.--ac-dialog-drag.px]': 'dragOffset()',
     '[style.--ac-dialog-drag-progress]': 'dragProgress()',
     '[class.dragging]': 'dragging()',
@@ -116,8 +124,53 @@ export class AdwDialogContainer extends CdkDialogContainer<AdwDialogConfig> {
   });
   readonly closing = signal(false);
 
-  protected readonly width = this.options.contentWidth !== null ? `${this.options.contentWidth}px` : null;
-  protected readonly height = this.options.contentHeight !== null ? `${this.options.contentHeight}px` : null;
+  // ------------------------------------------------------------ size (adw-dialog.c set_content_size)
+  // content-width / -height, else the content's natural size, measured once when the dialog opens.
+  // With follows-content-size the dialog always takes its content's size.
+  /** The width / height measured when it opened (followsContentSize false), in px. */
+  private readonly measured = signal<{ width: number | null; height: number | null } | null>(null);
+  protected readonly width = computed(() => {
+    if (this.options.followsContentSize()) return null;
+    const w = this.options.contentWidth ?? this.measured()?.width ?? null;
+    return w === null ? null : `${w}px`;
+  });
+  protected readonly height = computed(() => {
+    const h = this.options.followsContentSize() ? null : this.options.contentHeight;
+    return h === null ? null : `${h}px`;
+  });
+  /** The measured height is a minimum: content that grows still fits (GTK keeps the minimum size). */
+  protected readonly naturalHeight = computed(() => {
+    const h = this.options.followsContentSize() || this.options.contentHeight !== null ? null : this.measured()?.height;
+    return h === null || h === undefined ? null : `${h}px`;
+  });
+
+  constructor() {
+    super();
+    const injector = inject(Injector);
+    effect(() => {
+      if (this.options.followsContentSize()) {
+        this.measured.set(null);
+        return;
+      }
+      untracked(() => afterNextRender(() => this.measure(), { injector }));
+    });
+  }
+
+  /** Records the floating sheet's current size as its natural size, once the fonts are in. */
+  private measure(): void {
+    const doc = this._elementRef.nativeElement.ownerDocument;
+    const fonts = (doc as Document & { fonts?: FontFaceSet }).fonts;
+    const read = () => {
+      if (this.options.followsContentSize() || this.bottomSheet() || this.closing() || this.measured()) return;
+      const cs = doc.defaultView?.getComputedStyle(this.sheetEl().nativeElement);
+      const width = parseFloat(cs?.width ?? '');
+      const height = parseFloat(cs?.height ?? '');
+      if (!(width > 0) || !(height > 0)) return;
+      this.measured.set({ width, height });
+    };
+    if (fonts?.ready) fonts.ready.then(read, read);
+    else read();
+  }
   protected readonly sheetClasses = computed(() =>
     ['adw-dialog-sheet', ...this.options.sheetClass, this.bottomSheet() ? 'bottom-sheet' : 'floating'].join(' '),
   );

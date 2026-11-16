@@ -8,7 +8,7 @@ import { AdwDialogHarness } from './testing/dialog-harness';
 @Component({
   imports: [AdwAlertDialog, AdwAlertExtraChild],
   template: `
-    <adw-alert-dialog heading="Discard changes?" body="The unsaved changes will be lost." [responses]="responses"
+    <adw-alert-dialog heading="Discard changes?" body="The unsaved changes will be lost." [responses]="responses()"
                       defaultResponse="cancel" closeResponse="cancel" [(open)]="open" (response)="chosen = $event">
       <ng-template adwAlertExtraChild><label><input type="checkbox" id="remember" /> Remember</label></ng-template>
     </adw-alert-dialog>
@@ -17,11 +17,11 @@ import { AdwDialogHarness } from './testing/dialog-harness';
 class Host {
   readonly open = signal(false);
   chosen = '';
-  readonly responses: AlertResponse[] = [
+  readonly responses = signal<AlertResponse[]>([
     { id: 'cancel', label: 'Cancel' },
     { id: 'discard', label: 'Discard', appearance: 'destructive' },
     { id: 'save', label: 'Save', appearance: 'suggested', enabled: false },
-  ];
+  ]);
 }
 
 const settle = () => new Promise((r) => setTimeout(r, 30));
@@ -64,6 +64,52 @@ describe('AdwAlertDialog', () => {
     await dialog.pressEscape();
     await settle();
     expect(host.chosen).toBe('cancel');
+  });
+
+  it('updates responses while open: the ref (set_response_enabled / _label) and the responses input', async () => {
+    const fixture = TestBed.createComponent(Host);
+    fixture.detectChanges();
+    const ref = TestBed.inject(AdwAlertDialogService).open({
+      heading: 'Sign order?',
+      responses: [{ id: 'cancel', label: 'Cancel' }, { id: 'sign', label: 'Sign', appearance: 'suggested', enabled: false }],
+    });
+    fixture.detectChanges();
+    await settle();
+    const root = TestbedHarnessEnvironment.documentRootLoader(fixture);
+    const dialog = await root.getHarness(AdwDialogHarness);
+    expect(await dialog.getResponses()).toEqual([
+      { id: 'cancel', label: 'Cancel', enabled: true },
+      { id: 'sign', label: 'Sign', enabled: false },
+    ]);
+    expect(ref.getResponseEnabled('sign')).toBe(false);
+    ref.setResponseEnabled('sign', true);
+    ref.setResponseLabel('sign', 'Sign and Send');
+    ref.setResponseAppearance('cancel', 'destructive');
+    expect(await dialog.getResponses()).toEqual([
+      { id: 'cancel', label: 'Cancel', enabled: true },
+      { id: 'sign', label: 'Sign and Send', enabled: true },
+    ]);
+    expect(document.querySelector('button[data-response="cancel"]')!.classList).toContain('destructive-action');
+    expect(ref.getResponseLabel('sign')).toBe('Sign and Send');
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    ref.setResponseEnabled('missing', false);
+    expect(warn).toHaveBeenCalled();
+    warn.mockRestore();
+    let result: string | undefined;
+    ref.closed.subscribe((r) => (result = r));
+    await dialog.chooseResponse('sign');
+    await settle();
+    expect(result).toBe('sign');
+
+    // The declarative alert follows its responses input while open.
+    const host = fixture.componentInstance;
+    host.open.set(true);
+    fixture.detectChanges();
+    await settle();
+    host.responses.update((list) => list.map((r) => (r.id === 'save' ? { ...r, enabled: true, label: 'Save Draft' } : r)));
+    fixture.detectChanges();
+    const alert = await root.getHarness(AdwDialogHarness);
+    expect((await alert.getResponses())[2]).toEqual({ id: 'save', label: 'Save Draft', enabled: true });
   });
 
   it('choose() resolves with the response', async () => {

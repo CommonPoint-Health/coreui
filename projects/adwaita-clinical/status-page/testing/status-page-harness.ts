@@ -12,6 +12,7 @@ export class AdwStatusPageHarness extends ComponentHarness {
   private readonly titleEl = this.locatorForOptional('.labels > .title');
   private readonly descriptionEl = this.locatorForOptional('.labels > .description');
   private readonly iconEl = this.locatorForOptional('adw-icon.icon');
+  private readonly imageEl = this.locatorForOptional('.icon.image > .adw-status-page-image');
   private readonly spinnerEl = this.locatorForOptional('adw-spinner.icon');
 
   static with(options: StatusPageHarnessFilters = {}): HarnessPredicate<AdwStatusPageHarness> {
@@ -31,6 +32,11 @@ export class AdwStatusPageHarness extends ComponentHarness {
   /** The icon's name, or null. */
   async getIconName(): Promise<string | null> {
     return (await (await this.iconEl())?.getAttribute('data-icon')) ?? null;
+  }
+
+  /** Whether an `adwStatusPageImage` element is shown in place of the icon. */
+  async hasImage(): Promise<boolean> {
+    return (await this.imageEl()) !== null;
   }
 
   async hasSpinner(): Promise<boolean> {

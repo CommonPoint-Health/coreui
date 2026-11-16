@@ -141,6 +141,83 @@ function touch(target: Element, type: string, y: number, time: number, x = 100):
   return event;
 }
 
+describe('AdwDialogRef signals: canClose and followsContentSize', () => {
+  afterEach(() => document.querySelector('.cdk-overlay-container')?.replaceChildren());
+
+  it('canClose can change while the dialog is open', async () => {
+    const fixture = TestBed.createComponent(Host);
+    fixture.detectChanges();
+    const ref = TestBed.inject(AdwDialogService).open<string>(Content, { title: 'Details', data: { name: 'Ada' } });
+    fixture.detectChanges();
+    await fixture.whenStable();
+    let attempts = 0;
+    let closed = false;
+    ref.closeAttempt.subscribe(() => attempts++);
+    ref.closed.subscribe(() => (closed = true));
+    expect(ref.canClose()).toBe(true);
+    ref.canClose.set(false);
+    const dialog = await TestbedHarnessEnvironment.documentRootLoader(fixture).getHarness(AdwDialogHarness);
+    await dialog.pressEscape();
+    await settle();
+    expect(attempts).toBe(1);
+    expect(closed).toBe(false);
+    ref.canClose.set(true);
+    await dialog.pressEscape();
+    await settle();
+    expect(closed).toBe(true);
+  });
+
+  it('keeps the size it opened with unless it follows its content (follows-content-size)', async () => {
+    const fixture = TestBed.createComponent(Host);
+    fixture.detectChanges();
+    const ref = TestBed.inject(AdwDialogService).open<string>(Content, {
+      title: 'Details',
+      data: { name: 'Ada' },
+      presentation: 'floating',
+    });
+    const host = document.querySelector<HTMLElement>('.adw-dialog-host')!;
+    const sheet = host.querySelector<HTMLElement>('.adw-dialog-sheet')!;
+    // jsdom has no layout: give the sheet a size to measure.
+    sheet.style.width = '420px';
+    sheet.style.height = '300px';
+    fixture.detectChanges();
+    await fixture.whenStable();
+    await settle();
+    fixture.detectChanges();
+    expect(host.style.getPropertyValue('--ac-dialog-content-width')).toBe('420px');
+    expect(host.style.getPropertyValue('--ac-dialog-natural-height')).toBe('300px');
+    expect(host.style.getPropertyValue('--ac-dialog-content-height')).toBe('');
+    ref.followsContentSize.set(true);
+    fixture.detectChanges();
+    await settle();
+    fixture.detectChanges();
+    expect(host.style.getPropertyValue('--ac-dialog-content-width')).toBe('');
+    expect(host.style.getPropertyValue('--ac-dialog-natural-height')).toBe('');
+    // Back off: measured again from the current size.
+    sheet.style.width = '380px';
+    ref.followsContentSize.set(false);
+    fixture.detectChanges();
+    await settle();
+    fixture.detectChanges();
+    expect(host.style.getPropertyValue('--ac-dialog-content-width')).toBe('380px');
+  });
+
+  it('ignores contentWidth while following the content', async () => {
+    const fixture = TestBed.createComponent(Host);
+    fixture.detectChanges();
+    TestBed.inject(AdwDialogService).open(Content, {
+      title: 'Details',
+      data: { name: 'Ada' },
+      contentWidth: 500,
+      followsContentSize: true,
+    });
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const host = document.querySelector<HTMLElement>('.adw-dialog-host')!;
+    expect(host.style.getPropertyValue('--ac-dialog-content-width')).toBe('');
+  });
+});
+
 describe('AdwDialog as a bottom sheet: swipe down to close', () => {
   afterEach(() => document.querySelector('.cdk-overlay-container')?.replaceChildren());
 

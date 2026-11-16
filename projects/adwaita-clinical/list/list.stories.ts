@@ -17,6 +17,8 @@ import { AdwEntryRow, AdwPasswordEntryRow } from './entry-row';
 import { AdwExpanderRow } from './expander-row';
 import { AdwSpinRow } from './spin-row';
 import { AdwSwitchRow } from './switch-row';
+import { AdwLinkRow } from './link-row';
+import { AdwListHeader } from './list-header';
 
 /** A combo row with its list open on render, for screenshots. */
 @Component({
@@ -71,6 +73,8 @@ const meta: Meta<AdwBoxedList> = {
         AdwPasswordEntryRow,
         AdwSpinRow,
         AdwExpanderRow,
+        AdwLinkRow,
+        AdwListHeader,
       ],
     }),
   ],
@@ -88,7 +92,10 @@ const meta: Meta<AdwBoxedList> = {
           'Angular forms; options hold no controls. Specialised rows: `adw-button-row`, `adw-switch-row` ' +
           '(`[(active)]`), `adw-entry-row` / `adw-password-entry-row` (`[(text)]`, floating title, apply button), ' +
           '`adw-spin-row` (`[(value)]`) and `adw-expander-row` (`[(expanded)]`, nested rows); the value rows ' +
-          'work with Angular forms. Harnesses: `adwaita-clinical/list/testing`.',
+          'work with Angular forms. `adw-link-row` (`uri`, `[(visited)]`, `activateLink`) opens a link, in a new tab ' +
+          'unless it is `mailto:`. `adw-list-header` (`level`) heads a section of an `adw-list-box`. Rows built on ' +
+          'the action row take `titleSelectable` / `subtitleSelectable`; spin rows take `parse` / `format`. ' +
+          'Harnesses: `adwaita-clinical/list/testing`.',
       },
     },
   },
@@ -322,5 +329,74 @@ export const ComboRows: Story = {
 export const ComboRowOpen: Story = {
   render: () => ({
     template: `<div class="background" style="${page}; padding-block-end: 260px"><adw-combo-row-shown /></div>`,
+  }),
+};
+
+/** AdwLinkRow: an action row that opens a link (a mail icon for mailto:). */
+export const LinkRows: Story = {
+  render: () => ({
+    template: `
+      <div class="background" style="${page}">
+        <adw-boxed-list>
+          <adw-link-row title="Dosing guideline" subtitle="Hospital formulary" uri="https://example.org/formulary/dosing" />
+          <adw-link-row title="Pharmacy" subtitle="pharmacy@example.org" uri="mailto:pharmacy@example.org" />
+          <adw-link-row title="Not available offline" uri="https://example.org/offline" disabled />
+        </adw-boxed-list>
+      </div>`,
+  }),
+};
+
+/** Section headers in plain lists (`listview > header`, `.rich-list > header`). */
+export const SectionHeaders: Story = {
+  render: () => ({
+    props: { ward: 'w1' },
+    template: `
+      <div class="background" style="${page}">
+        <adw-list-box separators>
+          <adw-list-header level="3">Morning</adw-list-header>
+          <adw-action-row title="Paracetamol" subtitle="1 g, 08:00" />
+          <adw-action-row title="Omeprazole" subtitle="20 mg, 08:00" />
+          <adw-list-header level="3">Evening</adw-list-header>
+          <adw-action-row title="Enoxaparin" subtitle="40 mg, 20:00" />
+        </adw-list-box>
+        <adw-list-box richList selectionMode="single" [(value)]="ward" aria-label="Ward">
+          <adw-list-header>North wing</adw-list-header>
+          <adw-list-box-row value="w1">Ward 1</adw-list-box-row>
+          <adw-list-box-row value="w2">Ward 2</adw-list-box-row>
+          <adw-list-header>South wing</adw-list-header>
+          <adw-list-box-row value="w5">Ward 5</adw-list-box-row>
+        </adw-list-box>
+      </div>`,
+  }),
+};
+
+function parseTime(text: string): number | null {
+  const t = text.trim();
+  if (!t) return null;
+  const m = /^(\d{1,2})(?::(\d{2}))?$/.exec(t);
+  if (!m) return NaN;
+  const h = Number(m[1]), min = Number(m[2] ?? 0);
+  return h < 24 && min < 60 ? h * 60 + min : NaN;
+}
+function formatTime(v: number): string {
+  return `${String(Math.floor(v / 60)).padStart(2, '0')}:${String(v % 60).padStart(2, '0')}`;
+}
+
+/** `titleSelectable` (AdwPreferencesRow:title-selectable) and a spin row with custom text (AdwSpinRow input / output). */
+export const SelectableTitlesAndCustomText: Story = {
+  name: 'Selectable titles and custom text',
+  render: () => ({
+    props: { parseTime, formatTime, start: 480 },
+    template: `
+      <div class="background" style="${page}">
+        <adw-boxed-list>
+          <adw-action-row title="MRN 0042-7781-55" subtitle="Ward 4B, bed 12" titleSelectable subtitleSelectable />
+          <adw-expander-row title="Penicillin allergy" subtitle="Recorded 2026-03-02" titleSelectable>
+            <adw-action-row title="Reaction" subtitle="Rash" property />
+          </adw-expander-row>
+          <adw-spin-row title="First dose" subtitle="Time of day" [min]="0" [max]="1425" [step]="15" wrap
+                        [parse]="parseTime" [format]="formatTime" [(value)]="start" />
+        </adw-boxed-list>
+      </div>`,
   }),
 };

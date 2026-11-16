@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
+import { expect, waitFor } from 'storybook/test';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { moduleMetadata } from '@storybook/angular-vite';
 import { AdwButton } from 'adwaita-clinical/button';
@@ -51,10 +52,36 @@ class AlertDemo {
   }
 }
 
+/** Responses that change while the alert is open (adw_alert_dialog_set_response_enabled / _label). */
+@Component({
+  selector: 'adw-alert-live-demo',
+  imports: [AdwAlertDialog, AdwAlertExtraChild],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <adw-alert-dialog heading="Sign the medication order?" body="Check the dose before you sign." [responses]="responses()"
+                      defaultResponse="cancel" closeResponse="cancel" [(open)]="open">
+      <ng-template adwAlertExtraChild>
+        <label style="display: flex; gap: 8px; justify-content: center">
+          <input type="checkbox" class="reviewed" [checked]="reviewed()" (change)="reviewed.set(!reviewed())" />
+          I have checked the dose
+        </label>
+      </ng-template>
+    </adw-alert-dialog>
+  `,
+})
+class AlertLiveDemo {
+  protected readonly open = signal(true);
+  protected readonly reviewed = signal(false);
+  protected readonly responses = computed<AlertResponse[]>(() => [
+    { id: 'cancel', label: 'Cancel' },
+    { id: 'sign', label: this.reviewed() ? 'Sign Order' : 'Check the Dose First', appearance: 'suggested', enabled: this.reviewed() },
+  ]);
+}
+
 const meta: Meta<AdwAlertDialog> = {
   title: 'Overlays/Alert dialog',
   tags: ['autodocs'],
-  decorators: [moduleMetadata({ imports: [AlertDemo] })],
+  decorators: [moduleMetadata({ imports: [AlertDemo, AlertLiveDemo] })],
   parameters: {
     docs: {
       description: {
@@ -64,7 +91,9 @@ const meta: Meta<AdwAlertDialog> = {
           '(`open()` returns the dialog ref). Or `<adw-alert-dialog [(open)] (response)>` with an optional ' +
           '`ng-template adwAlertExtraChild`. Responses: `{ id, label, appearance: default | suggested | destructive, ' +
           'enabled }`, side by side, stacked (first at the bottom) when they do not fit. Role alertdialog, named by ' +
-          'the heading, described by the body; the default response has focus; Escape gives the close response.',
+          'the heading, described by the body; the default response has focus; Escape gives the close response. ' +
+          'Responses change while open: the `responses` input, or `AdwAlertDialogRef.setResponseEnabled()` / ' +
+          '`setResponseLabel()` / `setResponseAppearance()` on the ref `open()` returns.',
       },
     },
   },
@@ -98,4 +127,23 @@ export const WideWithExtraChild: Story = {
 export const Interactive: Story = {
   tags: ['no-visual'],
   render: () => ({ template: `<div class="background" style="padding: 24px"><adw-alert-demo [startOpen]="false" /></div>` }),
+};
+
+/** A response enabled and relabelled while the alert is open (the `responses` input follows a signal). */
+export const ResponsesChangeWhileOpen: Story = {
+  name: 'Responses change while open',
+  render: () => ({ template: `<div class="background" style="block-size: 100vh; padding: 12px"><adw-alert-live-demo /></div>` }),
+  play: async () => {
+    const sign = await waitFor(() => {
+      const el = document.querySelector<HTMLButtonElement>('button[data-response="sign"]');
+      expect(el).not.toBeNull();
+      return el!;
+    });
+    expect(sign.disabled).toBe(true);
+    document.querySelector<HTMLInputElement>('input.reviewed')!.click();
+    await waitFor(() => expect(sign.disabled).toBe(false));
+    expect(sign.textContent?.trim()).toBe('Sign Order');
+    document.querySelector<HTMLInputElement>('input.reviewed')!.click();
+    await waitFor(() => expect(sign.disabled).toBe(true));
+  },
 };

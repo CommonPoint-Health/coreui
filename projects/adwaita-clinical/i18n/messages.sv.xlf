@@ -899,6 +899,14 @@
         <source>Tab</source>
       </segment>
     </unit>
+    <unit id="adw.link-row.new-tab">
+      <notes>
+        <note category="location">list/link-row.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Opens in a new tab</source>
+      </segment>
+    </unit>
     <unit id="adw.navigation.back">
       <notes>
         <note category="location">navigation/navigation-page.ts</note>

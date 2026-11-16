@@ -20,7 +20,7 @@ import {
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { AdwIcon } from 'adwaita-clinical/icon';
-import { AdwSpinButton } from 'adwaita-clinical/spin-button';
+import { AdwSpinButton, type SpinButtonFormat, type SpinButtonParse } from 'adwaita-clinical/spin-button';
 import { AdwActionRowBase, ROW_TITLE } from './action-row';
 import { ADW_LIST_ROW, ROW_ACTIVATOR, trackInvalid } from './list-base';
 
@@ -32,7 +32,8 @@ function optionalNumber(value: unknown): number | null {
  * An action row with a spin button (AdwSpinRow): the number field is named by
  * the row's title, and a click elsewhere on the row focuses it. The spin
  * button's keys and buttons work as in `adw-spin-button`. Works with Angular
- * forms (`number | null`) or `[(value)]`.
+ * forms (`number | null`) or `[(value)]`. `parse` / `format` customise the
+ * text as on the spin button (AdwSpinRow::input / ::output).
  *
  * ```html
  * <adw-boxed-list>
@@ -54,6 +55,7 @@ function optionalNumber(value: unknown): number | null {
             [value]="value()" (valueChange)="setValue($event)"
             [min]="min()" [max]="max()" [step]="step()" [page]="page()" [digits]="digits()"
             [wrap]="wrap()" [snapToTicks]="snapToTicks()"
+            [parse]="parse()" [format]="format()" [inputMode]="inputMode()"
             [disabled]="isDisabled()" [invalid]="invalid()"
             [aria-labelledby]="labelId()" [aria-describedby]="descriptionId()"
             (wrapped)="wrapped.emit()" />
@@ -96,6 +98,12 @@ export class AdwSpinRow extends AdwActionRowBase implements ControlValueAccessor
   readonly wrap = input(false, { transform: booleanAttribute });
   /** Round typed values to the nearest step. */
   readonly snapToTicks = input(false, { transform: booleanAttribute });
+  /** Custom text → value conversion (AdwSpinRow::input); see AdwSpinButton `parse`. */
+  readonly parse = input<SpinButtonParse | null>(null);
+  /** Custom value → text conversion (AdwSpinRow::output); see AdwSpinButton `format`. */
+  readonly format = input<SpinButtonFormat | null>(null);
+  /** The on-screen keyboard; see AdwSpinButton `inputMode`. */
+  readonly inputMode = input<'decimal' | 'numeric' | 'text' | null>(null);
   /** The value wrapped around a limit. */
   readonly wrapped = output<void>();
 

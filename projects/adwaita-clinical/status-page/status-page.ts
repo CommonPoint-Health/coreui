@@ -4,7 +4,9 @@ import {
   ChangeDetectionStrategy,
   Component,
   ViewEncapsulation,
+  Directive,
   booleanAttribute,
+  contentChild,
   input,
   numberAttribute,
 } from '@angular/core';
@@ -12,6 +14,16 @@ import { AdwIcon, type IconName } from 'adwaita-clinical/icon';
 import { AdwClamp } from 'adwaita-clinical/layout';
 import { ɵuniqueId as uniqueId } from 'adwaita-clinical/list';
 import { AdwSpinner } from 'adwaita-clinical/spinner';
+
+/**
+ * An image or illustration shown in place of the status page's icon
+ * (AdwStatusPage:paintable): an `<img>`, `<svg>` or `<picture>`. It is scaled
+ * to fit the icon's square (128px, 96px when compact) as GtkImage does.
+ * Upstream it is decorative (accessible role presentation): give an `<img>`
+ * `alt=""` unless it adds information the title does not.
+ */
+@Directive({ selector: '[adwStatusPageImage]', host: { class: 'adw-status-page-image' } })
+export class AdwStatusPageImage {}
 
 /**
  * A page for empty, error or loading states (AdwStatusPage): a large dimmed
@@ -26,7 +38,9 @@ import { AdwSpinner } from 'adwaita-clinical/spinner';
  * ```
  *
  * `compact` uses smaller sizes (`.compact`); `spinner` shows a spinner in
- * place of the icon (`.spinner`). The title is a heading (`headingLevel`).
+ * place of the icon (`.spinner`). An element marked `adwStatusPageImage`
+ * replaces the icon with an image or illustration. The title is a heading
+ * (`headingLevel`).
  */
 @Component({
   selector: 'adw-status-page',
@@ -40,6 +54,8 @@ import { AdwSpinner } from 'adwaita-clinical/spinner';
           <div class="box">
             @if (spinner()) {
               <adw-spinner class="icon" [size]="64" decorative />
+            } @else if (image()) {
+              <div class="icon image"><ng-content select="[adwStatusPageImage]" /></div>
             } @else if (iconName(); as icon) {
               <adw-icon class="icon" [name]="icon" />
             }
@@ -76,7 +92,10 @@ import { AdwSpinner } from 'adwaita-clinical/spinner';
 export class AdwStatusPage {
   protected readonly titleId = uniqueId('adw-status-page-title');
 
-  /** The large icon (AdwStatusPage:icon-name). */
+  /** The image slot's element, if any (AdwStatusPage:paintable). */
+  protected readonly image = contentChild(AdwStatusPageImage);
+
+  /** The large icon (AdwStatusPage:icon-name). An `adwStatusPageImage` element takes its place. */
   readonly iconName = input<IconName | null>(null);
   /** The title, shown as a heading. */
   readonly title = input<string>('');

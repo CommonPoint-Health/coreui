@@ -33,6 +33,11 @@ export class AdwSpinButtonHarness extends ComponentHarness {
     return (await this.text()).getProperty<string>('value');
   }
 
+  /** The text read out for the value (`aria-valuetext`): the formatted value, or null when empty. */
+  async getValueText(): Promise<string | null> {
+    return (await this.text()).getAttribute('aria-valuetext');
+  }
+
   /** Types `text` into the field and applies it (Enter). */
   async setText(text: string): Promise<void> {
     const el = await this.text();

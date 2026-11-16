@@ -21,6 +21,8 @@ import {
   signal,
   untracked,
   viewChild,
+  type Signal,
+  type WritableSignal,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { AdwButton } from 'adwaita-clinical/button';
@@ -34,15 +36,85 @@ export interface AlertResponse {
   id: string;
   label: string;
   appearance?: ResponseAppearance;
-  /** Disabled responses cannot be chosen (adw_alert_dialog_set_response_enabled). */
+  /**
+   * Disabled responses cannot be chosen (adw_alert_dialog_set_response_enabled).
+   * Change it while open with `AdwAlertDialogRef.setResponseEnabled()`.
+   */
   enabled?: boolean;
+}
+
+/**
+ * An open alert dialog (returned by `AdwAlertDialogService.open()`): an
+ * AdwDialogRef whose responses can change while it is shown
+ * (adw_alert_dialog_set_response_label / _enabled / _appearance).
+ *
+ * ```ts
+ * const ref = alerts.open({ heading: 'Sign order?', responses: [cancel, { id: 'sign', label: 'Sign', enabled: false }] });
+ * ref.setResponseEnabled('sign', true);
+ * ```
+ */
+export class AdwAlertDialogRef extends AdwDialogRef<string> {
+  private readonly list: WritableSignal<readonly AlertResponse[]>;
+  /** The responses as shown now. */
+  readonly responses: Signal<readonly AlertResponse[]>;
+
+  constructor(responses: readonly AlertResponse[]) {
+    // adw-alert-dialog.ui: follows-content-size TRUE.
+    super(true, true);
+    this.list = signal(responses.map((r) => ({ ...r })));
+    this.responses = this.list.asReadonly();
+  }
+
+  /** Replaces all responses (the `responses` input of `adw-alert-dialog`). */
+  setResponses(responses: readonly AlertResponse[]): void {
+    this.list.set(responses.map((r) => ({ ...r })));
+  }
+
+  /** Whether a response with this id exists (adw_alert_dialog_has_response). */
+  hasResponse(id: string): boolean {
+    return this.list().some((r) => r.id === id);
+  }
+
+  /** The response's label (adw_alert_dialog_get_response_label). */
+  getResponseLabel(id: string): string | undefined {
+    return this.list().find((r) => r.id === id)?.label;
+  }
+
+  /** Changes the response's button label (adw_alert_dialog_set_response_label). */
+  setResponseLabel(id: string, label: string): void {
+    this.update(id, { label });
+  }
+
+  /** Whether the response can be chosen (adw_alert_dialog_get_response_enabled). */
+  getResponseEnabled(id: string): boolean {
+    return this.list().find((r) => r.id === id)?.enabled !== false;
+  }
+
+  /** Enables or disables the response's button (adw_alert_dialog_set_response_enabled). */
+  setResponseEnabled(id: string, enabled: boolean): void {
+    this.update(id, { enabled });
+  }
+
+  /** Changes how the response's button looks (adw_alert_dialog_set_response_appearance). */
+  setResponseAppearance(id: string, appearance: ResponseAppearance): void {
+    this.update(id, { appearance });
+  }
+
+  private update(id: string, change: Partial<AlertResponse>): void {
+    if (!this.hasResponse(id)) {
+      // g_return_if_fail (adw_alert_dialog_has_response (self, response))
+      console.warn(`AdwAlertDialogRef: no response "${id}".`);
+      return;
+    }
+    this.list.update((list) => list.map((r) => (r.id === id ? { ...r, ...change } : r)));
+  }
 }
 
 /** What an alert dialog shows (AdwAlertDialog's properties). */
 export interface AlertDialogOptions {
   heading?: string;
   body?: string;
-  responses: AlertResponse[];
+  responses: readonly AlertResponse[];
   /** Focused when it opens; Enter in a text field of the extra child chooses it (AdwAlertDialog:default-response). */
   defaultResponse?: string;
   /** The result of Escape / the dimming (AdwAlertDialog:close-response, default "close"). */
@@ -87,7 +159,7 @@ let nextId = 0;
       }
     </div>
     <div #area class="response-area" [class.compact]="vertical()">
-      @for (r of options.responses; track r.id) {
+      @for (r of responses(); track r.id) {
         <button
           adw-button
           [variant]="r.appearance ?? 'default'"
@@ -104,7 +176,8 @@ let nextId = 0;
 })
 export class AdwAlertDialogContent {
   protected readonly options = inject(ADW_DIALOG_DATA) as AlertDialogOptions & { headingId: string; bodyId: string };
-  private readonly ref = inject(AdwDialogRef) as AdwDialogRef<string>;
+  private readonly ref = inject(AdwDialogRef) as AdwAlertDialogRef;
+  protected readonly responses = this.ref.responses;
   private readonly el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
   protected readonly headingId = this.options.headingId;
@@ -121,6 +194,7 @@ export class AdwAlertDialogContent {
     inject(DestroyRef).onDestroy(() => observer?.disconnect());
     afterRenderEffect(() => {
       this.short();
+      this.responses(); // labels change the buttons' widths
       const area = this.area().nativeElement;
       const update = () => this.vertical.set(this.needsVertical(area));
       update();
@@ -182,14 +256,17 @@ export class AdwAlertDialogContent {
 export class AdwAlertDialogService {
   private readonly dialogs = inject(AdwDialogService);
 
-  /** Opens the alert; `closed` gives the chosen response's id. */
-  open(options: AlertDialogOptions, injector?: Injector): AdwDialogRef<string> {
+  /**
+   * Opens the alert; `closed` gives the chosen response's id. The ref changes
+   * responses while it is open (`setResponseEnabled`, `setResponseLabel`).
+   */
+  open(options: AlertDialogOptions, injector?: Injector): AdwAlertDialogRef {
     const id = nextId++;
     const data = { ...options, headingId: `adw-alert-heading-${id}`, bodyId: `adw-alert-body-${id}` };
     const focus = options.defaultResponse
       ? `button[data-response="${CSS.escape(options.defaultResponse)}"]:not(:disabled)`
       : undefined;
-    return this.dialogs.open<string>(AdwAlertDialogContent, {
+    return this.dialogs.ɵopenWith<string, unknown, AdwAlertDialogContent, AdwAlertDialogRef>(new AdwAlertDialogRef(options.responses), AdwAlertDialogContent, {
       role: 'alertdialog',
       ariaLabelledBy: options.heading ? data.headingId : undefined,
       title: options.heading ? undefined : (options.body ?? undefined),
@@ -239,7 +316,8 @@ export class AdwAlertDialog {
   readonly open = model(false);
   readonly heading = input<string | undefined>(undefined);
   readonly body = input<string | undefined>(undefined);
-  readonly responses = input<AlertResponse[]>([]);
+  /** The responses; changes (labels, `enabled`) apply while it is open. */
+  readonly responses = input<readonly AlertResponse[]>([]);
   readonly defaultResponse = input<string | undefined>(undefined);
   readonly closeResponse = input<string>('close');
   readonly preferWideLayout = input(false, { transform: booleanAttribute });
@@ -247,12 +325,21 @@ export class AdwAlertDialog {
   readonly response = output<string>();
 
   private readonly child = contentChild(AdwAlertExtraChild);
-  private ref: AdwDialogRef<string> | null = null;
+  private ref: AdwAlertDialogRef | null = null;
+
+  /** The open alert, if any. */
+  get dialogRef(): AdwAlertDialogRef | null {
+    return this.ref;
+  }
 
   constructor() {
     effect(() => {
       const open = this.open();
       untracked(() => (open ? this.show() : this.ref?.close(this.closeResponse())));
+    });
+    effect(() => {
+      const responses = this.responses();
+      untracked(() => this.ref?.setResponses(responses));
     });
     inject(DestroyRef).onDestroy(() => this.ref?.close());
   }

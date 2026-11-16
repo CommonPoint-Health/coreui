@@ -40,6 +40,39 @@ export class AdwDialogHarness extends ComponentHarness {
     return (await this.sheet()).text();
   }
 
+  /** An alert dialog's responses as shown: id, label, whether enabled. */
+  async getResponses(): Promise<{ id: string; label: string; enabled: boolean }[]> {
+    const buttons = await this.locatorForAll('.response-area > button[data-response]')();
+    return Promise.all(
+      buttons.map(async (b) => ({
+        id: (await b.getAttribute('data-response')) ?? '',
+        label: (await b.text()).trim(),
+        enabled: !(await b.getProperty<boolean>('disabled')),
+      })),
+    );
+  }
+
+  /** Clicks an alert dialog's response button. */
+  async chooseResponse(id: string): Promise<void> {
+    const button = await this.locatorFor(`.response-area > button[data-response="${id}"]`)();
+    return button.click();
+  }
+
+  /**
+   * The sheet's set size (`--ac-dialog-content-width` / `-height`, and the height
+   * kept from opening): `contentWidth` / `contentHeight`, or the size measured when
+   * it opened; null when it follows its content.
+   */
+  async getContentSize(): Promise<{ width: string | null; height: string | null; naturalHeight: string | null }> {
+    const host = await this.host();
+    const read = async (name: string) => (await host.getCssValue(name)).trim() || null;
+    return {
+      width: await read('--ac-dialog-content-width'),
+      height: await read('--ac-dialog-content-height'),
+      naturalHeight: await read('--ac-dialog-natural-height'),
+    };
+  }
+
   /** Presses Escape in the dialog. */
   async pressEscape(): Promise<void> {
     return (await this.host()).sendKeys(TestKey.ESCAPE);

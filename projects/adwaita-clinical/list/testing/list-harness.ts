@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 import { BaseHarnessFilters, ComponentHarness, HarnessPredicate } from '@angular/cdk/testing';
 import { AdwActionRowHarness, ActionRowHarnessFilters } from './action-row-harness';
+import { AdwListHeaderHarness, ListHeaderHarnessFilters } from './link-row-harness';
 import { AdwListBoxRowHarness, ListBoxRowHarnessFilters } from './row-harness';
 
 export interface ListBoxHarnessFilters extends BaseHarnessFilters {
@@ -46,6 +47,11 @@ export class AdwListBoxHarness extends ComponentHarness {
   /** Action rows, in order. */
   async getActionRows(filters: ActionRowHarnessFilters = {}): Promise<AdwActionRowHarness[]> {
     return this.locatorForAll(AdwActionRowHarness.with(filters))();
+  }
+
+  /** Section headers (`adw-list-header`), in order. */
+  async getHeaders(filters: ListHeaderHarnessFilters = {}): Promise<AdwListHeaderHarness[]> {
+    return this.locatorForAll(AdwListHeaderHarness.with(filters))();
   }
 
   /** Text of the selected rows. */

@@ -12,6 +12,7 @@ export {
 export { type DialogPresentation } from './dialog-container';
 export {
   AdwAlertDialog,
+  AdwAlertDialogRef,
   AdwAlertDialogService,
   AdwAlertExtraChild,
   type AlertDialogOptions,
