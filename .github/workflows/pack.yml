@@ -1,0 +1,33 @@
+name: Build and Pack
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Install Dependencies
+        run: npm ci
+      - name: Run Tests
+        run: npx ng test adwaita-clinical --watch=false --browsers=ChromeHeadless
+      - name: Build
+        run: npx ng build
+      - name: Pack
+        run: npm pack dist/adwaita-clinical
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: adwaita-clinical-tar
+          path: dist/adwaita-clinical/*.tgz
