@@ -14,7 +14,7 @@ import { AdwButton } from 'adwaita-clinical/button';
 import { AdwEntry, AdwSearchEntry } from 'adwaita-clinical/entry';
 import { AdwIcon } from 'adwaita-clinical/icon';
 import { AdwLinked } from 'adwaita-clinical/linked';
-import { AdwMenuButton, AdwMenuItem, AdwMenuSection, AdwPopoverMenu } from 'adwaita-clinical/menu';
+import { AdwMenuButton, AdwMenuItem, AdwMenuSection, AdwPopoverMenu, AdwSplitButton } from 'adwaita-clinical/menu';
 import {
   ADW_HEADER_BAR_CONTEXT,
   AdwHeaderBar,
@@ -60,6 +60,7 @@ class HeaderBarContextDemo {
 }
 
 const IMPORTS = [
+  AdwSplitButton,
   AdwHeaderBar,
   AdwHeaderBarStart,
   AdwHeaderBarEnd,
@@ -135,6 +136,26 @@ export const Default: Story = {
           </div>
           <button adw-button adwHeaderBarEnd raised aria-label="Copy"><adw-icon name="edit-copy-symbolic" /></button>
           <button adw-button adwHeaderBarEnd aria-label="Delete" disabled><adw-icon name="edit-delete-symbolic" /></button>
+        </adw-header-bar>
+      </div>
+      ${menu}`,
+  }),
+};
+
+/**
+ * Split buttons in a header bar are flat (libadwaita `_toolbars.scss` L64–66) unless raised, suggested,
+ * destructive or opaque.
+ */
+export const SplitButtons: Story = {
+  render: () => ({
+    template: `
+      <div class="background" style="display: grid; gap: 24px; padding-block: 16px">
+        <adw-header-bar title="Notes">
+          <adw-split-button adwHeaderBarStart label="Print" [menu]="main" />
+          <adw-split-button adwHeaderBarStart iconName="document-save-symbolic" aria-label="Save" [menu]="main" />
+          <adw-split-button adwHeaderBarEnd class="raised" label="Raised" [menu]="main" />
+          <adw-split-button adwHeaderBarEnd variant="suggested" label="Sign" [menu]="main" />
+          <adw-split-button adwHeaderBarEnd label="Disabled" disabled [menu]="main" />
         </adw-header-bar>
       </div>
       ${menu}`,

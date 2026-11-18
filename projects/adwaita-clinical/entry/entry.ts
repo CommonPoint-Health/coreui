@@ -99,6 +99,13 @@ export class AdwEntry extends AdwTextFieldBase {}
   styleUrl: './entry.scss',
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'adw-text-area' },
+  host: { class: 'adw-text-area', '[class.inline]': 'inline()' },
 })
-export class AdwTextArea extends AdwTextFieldBase {}
+export class AdwTextArea extends AdwTextFieldBase {
+  /**
+   * No fill: the text sits on whatever is behind it and takes its colour
+   * (GtkTextView `.inline`), e.g. editable text inside a card or row.
+   * The focus ring stays.
+   */
+  readonly inline = input(false, { transform: booleanAttribute });
+}

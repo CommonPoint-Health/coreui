@@ -5,6 +5,8 @@
 // Global base rules and utility classes. Emitted by `core` into the
 // adw.base and adw.utilities layers; never emitted by components.
 
+@use 'sass:list';
+@use 'sass:math';
 @use 'mixins' as *;
 @use 'tokens/colors.generated' as c;
 @use 'tokens/shape.generated' as s;
@@ -152,6 +154,59 @@ $card-shadow-hc:
 
   .numeric {
     font-variant-numeric: tabular-nums;
+  }
+
+  // adw: widgets/_views.scss  .view (L1–18): the view colours for content areas
+  // (calendar, text views, custom canvases).
+  .view {
+    color: var(--view-fg-color);
+    background-color: var(--view-bg-color);
+
+    &:disabled,
+    &[aria-disabled='true'] {
+      color: color-mix(in srgb, var(--view-fg-color) var(--disabled-opacity), transparent);
+      background-color: color-mix(in srgb, var(--window-bg-color) 60%, var(--view-bg-color));
+    }
+
+    &[aria-selected='true'] {
+      background-color: c.$view_selected_color;
+      border-radius: s.$button_radius;
+    }
+
+    @include forced-colors {
+      &[aria-selected='true'] {
+        background-color: Highlight;
+        color: HighlightText;
+      }
+    }
+  }
+
+  // adw: widgets/_scrolling.scss  scrolledwindow.undershoot-* (L129–166). The scroll
+  // container's own background draws the shade at each chosen edge while content is
+  // scrolled past it (see the undershoot mixin). The classes combine, so every subset
+  // of edges gets one rule. The fill is --ac-undershoot-bg (default: the view colour).
+  // GTK's touch overshoot glow is left to the browser's own overscroll.
+  .adw-scrolled-window {
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  $edges: (top, bottom, start, end);
+  @for $mask from 1 through 15 {
+    $on: ();
+    $selector: '.adw-scrolled-window';
+    @for $i from 1 through 4 {
+      $edge: list.nth($edges, $i);
+      @if math.floor(math.div($mask, math.pow(2, $i - 1))) % 2 == 1 {
+        $on: list.append($on, $edge, space);
+        $selector: '#{$selector}.undershoot-#{$edge}';
+      } @else {
+        $selector: '#{$selector}:not(.undershoot-#{$edge})';
+      }
+    }
+    #{$selector} {
+      @include undershoot($on, var(--ac-undershoot-bg, var(--view-bg-color)));
+    }
   }
 
   // adw: widgets/_misc.scss  .card (L201–228), static part only. The

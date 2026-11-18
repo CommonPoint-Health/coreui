@@ -13,6 +13,7 @@ import { AdwSeparatorHarness } from './testing/separator-harness';
   imports: [AdwCard, AdwFrame, AdwSeparator],
   template: `
     <button adw-card id="b" [disabled]="disabled()" (click)="clicks = clicks + 1">Results</button>
+    <button adw-card id="t" [(active)]="pinned">Pinned</button>
     <a adw-card id="a" href="#x" osd [disabled]="disabled()" (click)="clicks = clicks + 1">Orders</a>
     <adw-frame id="f1" label="Allergies"><p>None known</p></adw-frame>
     <adw-frame id="f2"><p>Unlabelled</p></adw-frame>
@@ -23,6 +24,7 @@ import { AdwSeparatorHarness } from './testing/separator-harness';
 })
 class Host {
   readonly disabled = signal(false);
+  readonly pinned = signal(false);
   clicks = 0;
 }
 
@@ -64,6 +66,18 @@ describe('card entry point', () => {
       expect(link.getAttribute('tabindex')).toBe('-1');
       await a.click();
       expect(host.clicks).toBe(0);
+    });
+
+    it('is a toggle card with active: aria-pressed, flipped by a click', async () => {
+      const { host, loader } = setup();
+      const plain = await loader.getHarness(AdwCardHarness.with({ text: 'Results' }));
+      const toggle = await loader.getHarness(AdwCardHarness.with({ text: 'Pinned' }));
+      expect(await plain.isToggle()).toBe(false);
+      expect(await toggle.isToggle()).toBe(true);
+      expect(await toggle.isActive()).toBe(false);
+      await toggle.click();
+      expect(await toggle.isActive()).toBe(true);
+      expect(host.pinned()).toBe(true);
     });
   });
 

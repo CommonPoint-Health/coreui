@@ -18,6 +18,7 @@ import { AdwEntryHarness, AdwPasswordEntryHarness, AdwSearchEntryHarness } from 
     <input adw-entry id="mrn" placeholder="Medical record number" [formControl]="mrn" />
     <textarea adw-text-area id="note" aria-label="Note" [formControl]="note"></textarea>
     <textarea adw-text-area id="preset" aria-label="Preset">Default text</textarea>
+    <textarea adw-text-area id="inline" aria-label="Inline" inline></textarea>
     <adw-entry id="wrapped" [progress]="progress()">
       <adw-icon adwEntryStart name="system-search-symbolic" />
       <input adw-entry aria-label="Wrapped" [formControl]="wrapped" />
@@ -69,6 +70,12 @@ describe('entries', () => {
     it('keeps the text between the textarea tags as its value', async () => {
       const { loader } = setup();
       expect(await (await loader.getHarness(AdwEntryHarness.with({ selector: '#preset' }))).getValue()).toBe('Default text');
+    });
+
+    it('has an inline variant without a fill (textview.inline)', async () => {
+      const { loader } = setup();
+      expect(await (await loader.getHarness(AdwEntryHarness.with({ selector: '#inline' }))).isInline()).toBe(true);
+      expect(await (await loader.getHarness(AdwEntryHarness.with({ selector: '#preset' }))).isInline()).toBe(false);
     });
 
     it('shows the error state once an invalid control is touched', async () => {

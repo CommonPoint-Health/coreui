@@ -60,6 +60,24 @@ export const Wrapping: Story = {
   }),
 };
 
+/** `.navigation-sidebar` on a flow box: sidebar children (8px padding, menu radius) in a 3px frame. */
+export const NavigationSidebar: Story = {
+  render: () => ({
+    props: { tests: tests.slice(0, 6) },
+    template: `
+      <div class="background" style="${page}">
+        <div style="max-inline-size: 360px">
+          <adw-flow-box class="navigation-sidebar" homogeneous [maxChildrenPerLine]="3" selectionMode="single"
+                        value="BMP" aria-label="Panels">
+            @for (t of tests; track t) {
+              <adw-flow-box-child [value]="t">{{ t }}</adw-flow-box-child>
+            }
+          </adw-flow-box>
+        </div>
+      </div>`,
+  }),
+};
+
 export const Selection: Story = {
   render: () => ({
     props: { beds: ['1A', '1B', '2A', '2B', '3A', '3B', '4A', '4B'], bed: '2B', picks: ['1A', '3B'] },

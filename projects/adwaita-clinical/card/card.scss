@@ -8,13 +8,10 @@
 @use '../styles/mixins' as *;
 @use '../styles/tokens/colors.generated' as c;
 @use '../styles/tokens/shape.generated' as s;
+@use './card-states' as cs;
 
 $enabled: ':where(:not(:disabled, [aria-disabled="true"]))';
 $disabled: ':is(:disabled, [aria-disabled="true"])';
-
-@function _overlay($color) {
-  @return linear-gradient($color, $color);
-}
 
 @layer adw.components {
   .adw-card {
@@ -37,17 +34,7 @@ $disabled: ':is(:disabled, [aria-disabled="true"])';
 
     @include focus-ring($offset: -1px, $transition: s.$button_transition);
 
-    // adw: _buttons.scss  button.card:hover / :active (L336–343); GTK's
-    // image() is a one-colour gradient layer over the card fill.
-    @media (hover: hover) {
-      &#{$enabled}:hover {
-        background-image: _overlay(c.$view_hover_color);
-      }
-    }
-
-    &#{$enabled}:active {
-      background-image: _overlay(c.$view_active_color);
-    }
+    @include cs.card-states;
 
     // adw: _buttons.scss  %button_basic:disabled (L58–64)
     &#{$disabled} {

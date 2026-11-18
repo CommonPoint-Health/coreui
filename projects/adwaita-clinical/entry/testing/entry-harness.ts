@@ -47,6 +47,11 @@ export class AdwEntryHarness extends ComponentHarness {
     return (await (await this.host()).getAttribute('aria-invalid')) === 'true';
   }
 
+  /** Text area only: no fill of its own (`.inline`). */
+  async isInline(): Promise<boolean> {
+    return (await this.host()).hasClass('inline');
+  }
+
   async isFlat(): Promise<boolean> {
     return (await this.host()).hasClass('flat');
   }

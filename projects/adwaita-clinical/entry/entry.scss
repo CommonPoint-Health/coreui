@@ -46,5 +46,14 @@
     &.flat {
       padding: 2px;
     }
+
+    // adw: _views.scss  textview.inline (L31–40)
+    &.inline {
+      &,
+      &:disabled {
+        background-color: transparent;
+        color: inherit;
+      }
+    }
   }
 }
