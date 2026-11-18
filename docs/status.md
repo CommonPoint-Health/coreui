@@ -1149,7 +1149,7 @@ Domain C – Style rules and utilities
 - [ ] `.icon-dropshadow`, `.lowres-icon`
 - [ ] `button.card:checked` and states; `menubutton.card`
 - [ ] `AdwTextArea` `inline` variant
-- [ ] List section headers
+- [x] List section headers: `adw-list-header` in `adw-list-box`, done in D1 (decision 0042)
 - [ ] `adwScrolledWindow` scroll-area hook
 - [ ] Spinner disabled opacity; popover `.adw-toolbar` reset; `.navigation-sidebar` flow-box children; empty
   sidebar status page `.compact`
@@ -1157,12 +1157,17 @@ Domain C – Style rules and utilities
   scale `.fine-tune` (each added or skipped with a decision)
 
 Domain D – API completeness
-- [ ] D1: alert dialog response `enabled` / label while open; `AdwDialogRef.canClose` signal; `followsContentSize`
-- [ ] D1: spin button / spin row custom parse and format
-- [ ] D1: status page image slot; rows `titleSelectable`; `AdwLinkRow`
-- [ ] D2: view stack `hhomogeneous` / `vhomogeneous`
-- [ ] D2: navigation view `replaced`, page `showing` / `hiding`, forward navigation
-- [ ] D2: tab view context menu, close others / before / after, reorder + `pageReordered`
+- [x] D1: alert dialog response `enabled` / label while open; `AdwDialogRef.canClose` signal; `followsContentSize`
+  (decision 0040)
+- [x] D1: spin button / spin row custom parse and format (GtkSpinButton input / output)
+- [x] D1: status page image slot; rows `titleSelectable`; `AdwLinkRow` (decision 0041)
+- [x] D2: view stack `hhomogeneous` / `vhomogeneous` (decision 0052)
+- [x] D2: navigation view `replaced`, page `showing` / `hiding`, forward navigation (decision 0050)
+- [x] D2: tab view context menu, close others / before / after, reorder + `pageReordered` (decision 0051)
+- D1 / D2 integration (2026-11-17): visual baselines for the nine new stories in all eight modes committed; axe and
+  text spacing pass. GTK reference pairs for the new states are left to Domain G. Two existing screens
+  (`combo-row-open` forced-colors, `checks-and-radios` OpenDyslexic) differ by a few pixels only under full
+  parallel load and pass when re-run: flaky, not re-baselined.
 - [x] Popover menu `inline-buttons` / `circular-buttons` sections (M3 deferred item)
   - `adw-menu-section displayHint="inline-buttons" | "circular-buttons"`; items take `iconName` (verb-icon) and show
     only the icon, the label visually hidden as the accessible name and as the `title` tooltip (gtkmodelbutton.c
