@@ -6,7 +6,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router, RouterLink, RouterOutlet, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { AdwSidebarHarness } from 'adwaita-clinical/sidebar/testing';
-import { AdwInlineViewSwitcher, AdwViewSwitcher, AdwViewSwitcherBar, AdwViewSwitcherSidebar, badgeLabel } from './switchers';
+import { AdwInlineViewSwitcher, AdwStackSwitcher, AdwViewSwitcher, AdwViewSwitcherBar, AdwViewSwitcherSidebar, badgeLabel } from './switchers';
 import { AdwViewStack, AdwViewStackPage, AdwViewStackPageContent } from './view-stack';
 import { AdwViewStackHarness, AdwViewSwitcherHarness } from './testing/view-stack-harness';
 
@@ -310,3 +310,41 @@ describe('AdwViewStack with routerLink and router-outlet', () => {
   `,
 })
 class Routed0 {}
+
+@Component({
+  imports: [AdwViewStack, AdwViewStackPage, AdwStackSwitcher],
+  template: `
+    <adw-stack-switcher [stack]="stack" aria-label="Sections" />
+    <adw-view-stack #stack>
+      <adw-view-stack-page name="a" title="Alpha">A</adw-view-stack-page>
+      <adw-view-stack-page name="b" title="Beta" iconName="mail-unread-symbolic" needsAttention>B</adw-view-stack-page>
+      <adw-view-stack-page name="c" title="Gamma">C</adw-view-stack-page>
+    </adw-view-stack>
+  `,
+})
+class StackSwitcherHost {}
+
+describe('AdwStackSwitcher', () => {
+  it('is a linked tab list of buttons: title or icon (named by the title), dot for needs attention', async () => {
+    const fixture = TestBed.createComponent(StackSwitcherHost);
+    fixture.detectChanges();
+    const loader = TestbedHarnessEnvironment.loader(fixture);
+    const switcher = await loader.getHarness(AdwViewSwitcherHarness.with({ label: 'Sections' }));
+    const host = (fixture.nativeElement as HTMLElement).querySelector('.adw-stack-switcher')!;
+    expect(host.getAttribute('role')).toBe('tablist');
+    expect(host.classList).toContain('linked');
+    const tabs = await switcher.getTabs();
+    expect(await Promise.all(tabs.map((t) => t.getLabel()))).toEqual(['Alpha', 'Beta', 'Gamma']);
+    const buttons = host.querySelectorAll('button');
+    expect(buttons[0]!.classList).toContain('adw-button');
+    expect(buttons[1]!.querySelector('.adw-icon')).not.toBeNull();
+    expect(buttons[1]!.classList).toContain('needs-attention');
+    expect(await tabs[1]!.getDescription()).not.toBe('');
+    expect(await switcher.getSelectedLabel()).toBe('Alpha');
+    await tabs[0]!.press('right');
+    expect(await switcher.getSelectedLabel()).toBe('Beta');
+    expect(await tabs[1]!.isFocused()).toBe(true);
+    await switcher.select('Gamma');
+    expect(await switcher.getSelectedLabel()).toBe('Gamma');
+  });
+});

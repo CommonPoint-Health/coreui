@@ -4,7 +4,7 @@ import { moduleMetadata } from '@storybook/angular-vite';
 import { AdwHeaderBar, AdwHeaderBarTitle } from 'adwaita-clinical/header-bar';
 import { AdwStatusPage } from 'adwaita-clinical/status-page';
 import { AdwBottomBar, AdwToolbarView, AdwTopBar } from 'adwaita-clinical/toolbar-view';
-import { AdwInlineViewSwitcher, AdwViewSwitcher, AdwViewSwitcherBar, AdwViewSwitcherSidebar } from './switchers';
+import { AdwInlineViewSwitcher, AdwStackSwitcher, AdwViewSwitcher, AdwViewSwitcherBar, AdwViewSwitcherSidebar } from './switchers';
 import { AdwViewStack, AdwViewStackPage, AdwViewStackPageContent } from './view-stack';
 
 const pages = (extra = '') => `
@@ -38,6 +38,7 @@ const meta: Meta<AdwViewStack> = {
         AdwViewSwitcher,
         AdwViewSwitcherBar,
         AdwInlineViewSwitcher,
+        AdwStackSwitcher,
         AdwViewSwitcherSidebar,
         AdwStatusPage,
         AdwHeaderBar,
@@ -120,6 +121,25 @@ export const Inline: Story = {
         <adw-inline-view-switcher [stack]="stack" round aria-label="Round" />
         <adw-inline-view-switcher [stack]="stack" flat aria-label="Flat" />
         <div class="card" style="inline-size: 420px; block-size: 200px; display: flex">${pages('style="flex: 1 1 auto"')}</div>
+      </div>`,
+  }),
+};
+
+/**
+ * GTK's stack switcher: linked buttons with the page's icon (its title as the name and tooltip) or its
+ * title; a dot marks a page that needs attention. Text buttons are at least 100px wide.
+ */
+export const StackSwitcher: Story = {
+  render: () => ({
+    template: `
+      <div class="background" style="display: grid; gap: 16px; padding: 16px; justify-items: start">
+        <adw-stack-switcher [stack]="stack" aria-label="Sections" />
+        <adw-stack-switcher [stack]="text" aria-label="Text sections" />
+        <div class="card" style="inline-size: 420px; block-size: 280px; display: flex">${pages('style="flex: 1 1 auto"')}</div>
+        <adw-view-stack #text style="display: none">
+          <adw-view-stack-page name="vitals" title="Vitals">Vitals</adw-view-stack-page>
+          <adw-view-stack-page name="notes" title="Notes" needsAttention>Notes</adw-view-stack-page>
+        </adw-view-stack>
       </div>`,
   }),
 };

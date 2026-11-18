@@ -23,6 +23,10 @@ One file per decision (CLAUDE.md §11). Ask the maintainer before revisiting one
 | [0017](0017-badge-contrast.md) | View switcher badges and dots at 70 % with background-coloured numbers (AA) | accepted (maintainer) |
 | [0018](0018-dialog-close-button.md) | Dialog close button in header bars: a flat circular image button, not GTK's window control | accepted (maintainer) |
 | [0019](0019-theming-services-and-appearance-settings.md) | Theming services: prefer-light / prefer-dark, saved theme and accent over app defaults, system accent via `AccentColor`, appearance settings rows | proposed |
+| [0020](0020-m5-style-gaps-and-switcher-widgets.md) | M5 domain C: stack switcher and scroll hook added, scale fine-tune on Shift-press, empty sidebar status page compact through DI; stack sidebar, view switcher title and font button skipped; tab button moves to domain E | proposed |
+| [0040](0040-dialog-size-and-live-state.md) | Dialog size follows GTK (measured once); `canClose` and alert responses are live | accepted |
+| [0041](0041-link-row-native-link.md) | Link row: a real link with the browser's context menu, new tab by default | accepted |
+| [0042](0042-list-section-headers.md) | List section headers: `adw-list-header` in `adw-list-box` | accepted |
 | [0050](0050-navigation-forward-and-replace.md) | Navigation view: `nextPage` for forward navigation, `replaced` for changes that are neither push nor pop, showing / hiding timing; routed views leave the history keys and buttons to the browser | accepted |
 | [0051](0051-tab-view-reorder-and-context-menu.md) | Tab view: reordering is a request the app applies (`pageReordered` with the new order); the context menu is an `AdwPopoverMenu` as `menuModel` | accepted |
 | [0052](0052-view-stack-homogeneous.md) | View stack homogeneous by default: CSS grid stacking, hidden pages `visibility: hidden` and `inert` | accepted |

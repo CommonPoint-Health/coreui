@@ -59,7 +59,7 @@ export class AdwViewStackHarness extends ComponentHarness {
 
 /** Harness for one tab of a view switcher (`adw-view-switcher` or `adw-inline-view-switcher`). */
 export class AdwViewSwitcherTabHarness extends ComponentHarness {
-  static hostSelector = '.adw-view-switcher-button, .adw-inline-view-switcher-toggle';
+  static hostSelector = '.adw-view-switcher-button, .adw-inline-view-switcher-toggle, .adw-stack-switcher-button';
 
   static with(options: ViewSwitcherTabHarnessFilters = {}): HarnessPredicate<AdwViewSwitcherTabHarness> {
     return new HarnessPredicate(AdwViewSwitcherTabHarness, options)
@@ -67,7 +67,7 @@ export class AdwViewSwitcherTabHarness extends ComponentHarness {
       .addOption('selected', options.selected, async (h, selected) => (await h.isSelected()) === selected);
   }
 
-  private readonly labelEl = this.locatorForOptional('.box > .label, .label-bin > .label');
+  private readonly labelEl = this.locatorForOptional('.box > .label, .label-bin > .label, .adw-stack-switcher-button > .label');
   private readonly badgeEl = this.locatorForOptional('.indicator > .label');
 
   /** `aria-label` (icons-only inline switchers), else the visible title. */
@@ -116,9 +116,9 @@ export class AdwViewSwitcherTabHarness extends ComponentHarness {
   }
 }
 
-/** Harness for `adw-view-switcher` and `adw-inline-view-switcher` (tab lists). */
+/** Harness for `adw-view-switcher`, `adw-inline-view-switcher` and `adw-stack-switcher` (tab lists). */
 export class AdwViewSwitcherHarness extends ComponentHarness {
-  static hostSelector = '.adw-view-switcher, .adw-inline-view-switcher';
+  static hostSelector = '.adw-view-switcher, .adw-inline-view-switcher, .adw-stack-switcher';
 
   static with(options: ViewSwitcherHarnessFilters = {}): HarnessPredicate<AdwViewSwitcherHarness> {
     return new HarnessPredicate(AdwViewSwitcherHarness, options).addOption('label', options.label, async (h, label) =>

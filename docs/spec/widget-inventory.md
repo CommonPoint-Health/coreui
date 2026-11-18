@@ -132,10 +132,10 @@ decision and skip it.
 | Widget | Angular | Entry point | Style source | Behaviour source |
 |---|---|---|---|---|
 | Appearance settings | `AdwAppearanceSettings` (scheme, contrast, density, font, accent rows; wired to the services) | `settings` | – (built from M1/M2 widgets) | `adw-style-manager.c`; CLAUDE.md §8a |
-| Scrolled window | `adwScrolledWindow` directive (undershoot / overshoot classes) | `layout` ? | `_scrolling.scss` (non-overlay part, L129–166) | `gtkscrolledwindow.c` |
-| Stack switcher / stack sidebar | `AdwStackSwitcher`, `AdwStackSidebar` for `AdwViewStack` | `view-stack` | `_buttons.scss` (`stackswitcher`), `_sidebars.scss` (`stacksidebar`), `_common.scss` (`%needs_attention`) | `gtkstackswitcher.c`, `gtkstacksidebar.c` |
-| View switcher title | `AdwViewSwitcherTitle` (deprecated upstream; may be skipped as redundant) | `view-stack` | `_view-switcher.scss` (`viewswitchertitle`) | `adw-view-switcher-title.c` |
-| Font button | `AdwFontButton` (`button.font`) | `button` ? | `_buttons.scss` (`button.font`) | `gtkfontdialogbutton.c` |
+| Scrolled window | `adwScrolledWindow` directive (undershoot classes; overshoot left to the browser, decision 0020) | `layout` | `_scrolling.scss` (non-overlay part, L129–166) | `gtkscrolledwindow.c` |
+| Stack switcher / stack sidebar | `AdwStackSwitcher` for `AdwViewStack`; stack sidebar skipped, `AdwViewSwitcherSidebar` covers it (decision 0020) | `view-stack` | `_buttons.scss` (`stackswitcher`), `_sidebars.scss` (`stacksidebar`), `_common.scss` (`%needs_attention`) | `gtkstackswitcher.c`, `gtkstacksidebar.c` |
+| View switcher title | ~~`AdwViewSwitcherTitle`~~ skipped: deprecated upstream (decision 0020) | `view-stack` | `_view-switcher.scss` (`viewswitchertitle`) | `adw-view-switcher-title.c` |
+| Font button | ~~`AdwFontButton`~~ skipped: no font enumeration on the web (decision 0020) | – | `_buttons.scss` (`button.font`) | `gtkfontdialogbutton.c` |
 | Link row | `AdwLinkRow` | `list` | `_lists.scss` | `adw-link-row.c` |
 | Preferences dialog | `AdwPreferencesDialog` (pages, search) | `preferences` | `_preferences.scss`, `_dialogs.scss` | `adw-preferences-dialog.c`; APG Dialog (Modal) |
 | Breakpoint bin | `AdwBreakpointBin` (container-size breakpoints); apply / unapply outputs on `adwBreakpoint` | `layout` | – | `adw-breakpoint-bin.c`, `adw-breakpoint.c` |

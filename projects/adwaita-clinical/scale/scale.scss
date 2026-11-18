@@ -18,6 +18,7 @@ $trough-size: 6px;
 $slider-width: 24px; // along the trough
 $slider-height: 18px; // across it
 $trough-padding: ($slider-height - $trough-size) * 0.5;
+$fine-tune-increase: 3px; // adw: $_fine_tune_increase
 
 $enabled: ':where(:not(:disabled))';
 $fill: calc(var(--ac-scale-fill, 0) * 100%);
@@ -113,6 +114,18 @@ $highlight-hover: color-mix(in srgb, var(--accent-bg-color) 90%, var(--accent-fg
     // WebKit puts the thumb on the track's top edge: centre it across the trough.
     &::-webkit-slider-thumb {
       margin-block-start: -$trough-padding;
+    }
+
+    // adw: _scale.scss  scale.fine-tune (L149–160, L220–231): during a Shift-drag the
+    // trough grows by 3px on each side; the slider stays where it is.
+    &.fine-tune {
+      @include _on-track {
+        block-size: $trough-size + 2 * $fine-tune-increase;
+      }
+
+      &::-webkit-slider-thumb {
+        margin-block-start: -($trough-padding - $fine-tune-increase);
+      }
     }
 
     @include high-contrast {

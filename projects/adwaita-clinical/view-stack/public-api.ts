@@ -2,6 +2,7 @@
 export { AdwViewStack, AdwViewStackPage, AdwViewStackPageContent, type ViewStackPageLink } from './view-stack';
 export {
   AdwInlineViewSwitcher,
+  AdwStackSwitcher,
   AdwViewSwitcher,
   AdwViewSwitcherBar,
   AdwViewSwitcherSidebar,
