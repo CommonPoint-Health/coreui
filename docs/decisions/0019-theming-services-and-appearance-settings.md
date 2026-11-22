@@ -1,10 +1,10 @@
 # 0019 – Theming services: system scheme, saved choices, system accent, appearance settings
 
-Date: 2026-11-15 · Status: proposed (M5 Domain B)
+Date: 2026-11-15 · Status: proposed (M6 Domain B)
 
 ## Context
 
-M5 Domain B (`docs/spec/phase-1-gap-closure.md`) asks for a colour scheme that follows the OS live with
+M6 Domain B (`docs/spec/phase-1-gap-closure.md`) asks for a colour scheme that follows the OS live with
 `color-scheme` on `:root`, AdwStyleManager's prefer-light / prefer-dark, saved theme and accent choices, a
 'system' accent from CSS `AccentColor`, and a reusable settings component. A few points needed a choice.
 

@@ -2,7 +2,7 @@
 
 Every package in `terra-core-main/`, `terra-framework-main/` and
 `terra-clinical-main/` and what happens to it. Phase 2 starts only
-after Phase 1 M0–M5 are done.
+after Phase 1 M0–M6 are done.
 
 Dispositions:
 

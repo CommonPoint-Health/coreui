@@ -1,7 +1,7 @@
-# M5 – Phase 1 gap closure
+# M6 – Phase 1 gap closure
 
-Accepted by the maintainer on 2026-11-15. Milestone M5 in `widget-inventory.md`; progress in `status.md`.
-Phase 2 waits for M5 as it did for M0–M4.
+Accepted by the maintainer on 2026-11-15. Milestone M6 in `widget-inventory.md`; progress in `status.md`.
+Phase 2 waits for M6 as it did for M0–M5.
 
 ## Context
 M0–M4 are marked done in `docs/status.md`, but three read-only sweeps (stylesheet selectors,

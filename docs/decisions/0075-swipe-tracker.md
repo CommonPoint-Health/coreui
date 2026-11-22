@@ -1,6 +1,6 @@
 # 0075 – Swipe tracker: one engine, touch input, CSS finishes the motion
 
-Date: 2026-11-22 · Status: proposed (M5 Domain E)
+Date: 2026-11-22 · Status: proposed (M6 Domain E)
 
 ## Context
 

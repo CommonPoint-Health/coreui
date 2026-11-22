@@ -4,7 +4,7 @@ Date: 2026-11-15 · Status: accepted
 
 ## Context
 
-M5 (D2) adds libadwaita's `adw_tab_view_reorder_page` (and backward / forward / first / last) with
+M6 (D2) adds libadwaita's `adw_tab_view_reorder_page` (and backward / forward / first / last) with
 `::page-reordered`, `close_other_pages` / `close_pages_before` / `close_pages_after`, and the tab context menu
 (`AdwTabView:menu-model`, `::setup-menu`; adw-tab-view.c L2782, L3906, L4447–4610, adw-tab-box.c L2835–2896).
 Decision 0016 makes the app own the pages: `adw-tab-view` never changes the app's list.

@@ -1,6 +1,6 @@
 # 0060 – Popover menu button rows and the toast's custom title
 
-Date: 2026-11-15 · Status: accepted (M5 Domain D)
+Date: 2026-11-15 · Status: accepted (M6 Domain D)
 
 ## Context
 

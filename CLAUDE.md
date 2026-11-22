@@ -21,7 +21,9 @@ Two phases, one library:
    Where Terra and Adwaita both have a component, the Adwaita one is used and
    Terra's is not ported. Terra never contributes styles.
 
-Phase 2 does not start until every Phase 1 milestone (M0–M5) is done. M5 (gap closure) is planned in `docs/spec/phase-1-gap-closure.md`.
+Phase 2 does not start until every Phase 1 milestone (M0–M6) is done.
+M5 (platform-first cleanup) is planned in docs/spec/phase-1-cleanup.md
+M6 (gap closure) is planned in `docs/spec/phase-1-gap-closure.md`.
 
 ### Reference sources (read-only)
 
@@ -447,7 +449,7 @@ from a container):
 
 ## 11. How to work
 
-- Work milestone by milestone (M0 → M5, then Phase 2), one widget per commit or
+- Work milestone by milestone (M0 → M6, then Phase 2), one widget per commit or
   small group of commits. Do not start a widget whose dependencies are unfinished.
 - For each widget, before writing code: read its style source, its C sources
   and the APG pattern; write a short plan as a comment in `docs/status.md`.
