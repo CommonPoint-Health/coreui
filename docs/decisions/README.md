@@ -31,3 +31,4 @@ One file per decision (CLAUDE.md §11). Ask the maintainer before revisiting one
 | [0051](0051-tab-view-reorder-and-context-menu.md) | Tab view: reordering is a request the app applies (`pageReordered` with the new order); the context menu is an `AdwPopoverMenu` as `menuModel` | accepted |
 | [0052](0052-view-stack-homogeneous.md) | View stack homogeneous by default: CSS grid stacking, hidden pages `visibility: hidden` and `inert` | accepted |
 | [0060](0060-menu-button-rows-and-toast-custom-title.md) | Popover menu `inline-buttons` / `circular-buttons` rows (one line for Up / Down, Left / Right along the row, label as name and `title`); toast custom title as a template, its text announced | accepted |
+| [0070](0070-preferences-dialog.md) | Preferences dialog: own `preferences-dialog` entry point (avoids a cycle through `view-stack`), pages moved into the view stack, rows register with their page through DI for search, subpages as templates | proposed |

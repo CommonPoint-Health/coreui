@@ -1225,7 +1225,25 @@ Domain D – API completeness
     `hasCustomTitle()`; story "Custom Title" (baselines in all modes). Decision 0060.
 
 Domain E – New widgets
-- [ ] `AdwPreferencesDialog`
+<!-- Plan (2026-11-22), decision 0070
+Sources: adw-preferences-dialog.c / .ui (search filter, result subtitle, view switcher breakpoint, Ctrl+F,
+key capture, push_subpage, add_toast), _preferences.scss; APG Dialog (Modal) and Tabs.
+- Own entry point `preferences-dialog` (view-stack → sidebar → preferences would make a cycle).
+- Wraps adw-dialog with lazy content: toast overlay > navigation view > root page > toolbar view (header bar
+  with search toggle and wide switcher / search entry; pages toolbar view with view stack + switcher bar).
+- Pages moved into view stack pages; rows register with their page via ADW_ROW_REGISTRY for search.
+- Subpages are ng-templates pushed onto the internal navigation view. -->
+- [x] `AdwPreferencesDialog`
+  - `preferences-dialog` entry point (decision 0070): `adw-preferences-dialog [(open)] title searchEnabled
+    [(visiblePageName)] contentWidth contentHeight canClose presentation`, `closed` / `closeAttempt`,
+    `pushSubpage()` / `popSubpage()` / `addToast()`; `ng-template[adwPreferencesSubpage]`. Pages gain `name` and
+    `iconName`. Wide view switcher in the header bar, bottom switcher bar at or below max(110pt × pages, 400px)
+    (measured on the dialog). Search (button, Ctrl/⌘+F, type to search): case-insensitive on row titles and
+    action-row subtitles, rows in components' views included; results name "Page → Group"; activating one shows
+    the page and focuses the row (focus-visible); Enter goes to the first result; Escape closes the search only.
+    "No Results Found" status page. 7 new strings (`adw.preferences-dialog.*`). Harness
+    `AdwPreferencesDialogHarness`, 13 unit tests; stories Pages / Narrow / Single Page / Search / No Results /
+    Subpage, plus Result Focuses Row (play, `no-visual`).
 - [ ] `AdwBreakpointBin`; apply / unapply outputs on `adwBreakpoint`
 - [ ] Keyboard shortcut binding and dispatch; Ctrl+? opens the shortcuts dialog
 - [ ] `AdwWrapBox`

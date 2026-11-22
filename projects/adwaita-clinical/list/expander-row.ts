@@ -25,6 +25,7 @@ import {
   ListSelectionMode,
   moveBetweenRows,
   uniqueId,
+  type RowSearchText,
 } from './list-base';
 
 /**
@@ -123,6 +124,11 @@ export class AdwExpanderRow extends AdwActionRowBase implements AdwListHost {
   toggle(): void {
     if (!this.headerActivatable()) return;
     this.expanded.update((e) => !e);
+  }
+
+  /** @internal An expander row is no action row: its subtitle is not searched (adw-preferences-dialog.c). */
+  override searchText(): RowSearchText {
+    return { title: this.title(), subtitle: '' };
   }
 
   override focusTarget(): HTMLElement | null {

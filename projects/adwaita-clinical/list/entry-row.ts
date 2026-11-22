@@ -25,7 +25,7 @@ import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { AdwButton } from 'adwaita-clinical/button';
 import { AdwIcon } from 'adwaita-clinical/icon';
-import { ADW_LIST_ROW, AdwListRowBase, trackInvalid, uniqueId } from './list-base';
+import { ADW_LIST_ROW, AdwListRowBase, trackInvalid, uniqueId, type RowSearchText } from './list-base';
 
 const APPLY = $localize`:@@adw.entry-row.apply:Apply`;
 // Shared with AdwPasswordEntry: the same strings, translated once.
@@ -175,6 +175,11 @@ export abstract class AdwEntryRowBase extends AdwListRowBase implements ControlV
     if (event.key !== 'Enter' || event.isComposing) return;
     if (this.textChanged()) this.apply();
     else this.entryActivated.emit();
+  }
+
+  /** @internal */
+  override searchText(): RowSearchText {
+    return { title: this.title(), subtitle: '' };
   }
 
   labelId(): string | null {

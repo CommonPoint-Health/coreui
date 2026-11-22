@@ -1059,6 +1059,69 @@
         <target>Show Text</target>
       </segment>
     </unit>
+    <unit id="adw.preferences-dialog.empty-description">
+      <notes>
+        <note category="location">preferences-dialog/preferences-dialog.ts</note>
+      </notes>
+      <segment state="final">
+        <source>Try a different search</source>
+        <target>Try a different search</target>
+      </segment>
+    </unit>
+    <unit id="adw.preferences-dialog.empty-title">
+      <notes>
+        <note category="location">preferences-dialog/preferences-dialog.ts</note>
+      </notes>
+      <segment state="final">
+        <source>No Results Found</source>
+        <target>No Results Found</target>
+      </segment>
+    </unit>
+    <unit id="adw.preferences-dialog.result-location">
+      <notes>
+        <note category="location">preferences-dialog/preferences-dialog.ts</note>
+      </notes>
+      <segment state="final">
+        <source><ph id="0" equiv="PAGE"/> → <ph id="1" equiv="GROUP"/></source>
+        <target><ph id="0" equiv="PAGE"/> → <ph id="1" equiv="GROUP"/></target>
+      </segment>
+    </unit>
+    <unit id="adw.preferences-dialog.search">
+      <notes>
+        <note category="location">preferences-dialog/preferences-dialog.ts</note>
+      </notes>
+      <segment state="final">
+        <source>Search</source>
+        <target>Search</target>
+      </segment>
+    </unit>
+    <unit id="adw.preferences-dialog.search-placeholder">
+      <notes>
+        <note category="location">preferences-dialog/preferences-dialog.ts</note>
+      </notes>
+      <segment state="final">
+        <source>Search preferences</source>
+        <target>Search preferences</target>
+      </segment>
+    </unit>
+    <unit id="adw.preferences-dialog.title">
+      <notes>
+        <note category="location">preferences-dialog/preferences-dialog.ts</note>
+      </notes>
+      <segment state="final">
+        <source>Preferences</source>
+        <target>Preferences</target>
+      </segment>
+    </unit>
+    <unit id="adw.preferences-dialog.untitled-page">
+      <notes>
+        <note category="location">preferences-dialog/preferences-dialog.ts</note>
+      </notes>
+      <segment state="final">
+        <source>Untitled page</source>
+        <target>Untitled page</target>
+      </segment>
+    </unit>
     <unit id="adw.search-bar.close">
       <notes>
         <note category="location">toolbar-view/search-bar.ts</note>

@@ -137,7 +137,7 @@ decision and skip it.
 | View switcher title | ~~`AdwViewSwitcherTitle`~~ skipped: deprecated upstream (decision 0020) | `view-stack` | `_view-switcher.scss` (`viewswitchertitle`) | `adw-view-switcher-title.c` |
 | Font button | ~~`AdwFontButton`~~ skipped: no font enumeration on the web (decision 0020) | – | `_buttons.scss` (`button.font`) | `gtkfontdialogbutton.c` |
 | Link row | `AdwLinkRow` | `list` | `_lists.scss` | `adw-link-row.c` |
-| Preferences dialog | `AdwPreferencesDialog` (pages, search) | `preferences` | `_preferences.scss`, `_dialogs.scss` | `adw-preferences-dialog.c`; APG Dialog (Modal) |
+| Preferences dialog | `AdwPreferencesDialog` (pages, search, subpages, toasts); `AdwPreferencesSubpage` (decision 0070) | `preferences-dialog` | `_preferences.scss`, `_dialogs.scss` | `adw-preferences-dialog.c`; APG Dialog (Modal) |
 | Breakpoint bin | `AdwBreakpointBin` (container-size breakpoints); apply / unapply outputs on `adwBreakpoint` | `layout` | – | `adw-breakpoint-bin.c`, `adw-breakpoint.c` |
 | Keyboard shortcuts | `AdwShortcutRegistry` binds and dispatches keys; Ctrl+? opens the shortcuts dialog | `shortcuts` | – | `adw-application.c` |
 | Wrap box | `AdwWrapBox` (justify, last-line justify, natural line length, wrap-reverse) | `layout` | – | `adw-wrap-box.c`, `adw-wrap-layout.c` |

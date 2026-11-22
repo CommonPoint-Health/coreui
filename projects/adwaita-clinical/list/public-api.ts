@@ -16,10 +16,12 @@ export { AdwSwitchRow } from './switch-row';
 export {
   ADW_LIST as ɵADW_LIST,
   ADW_LIST_ROW as ɵADW_LIST_ROW,
+  ADW_ROW_REGISTRY as ɵADW_ROW_REGISTRY,
   AdwListBase as ɵAdwListBase,
   AdwListRowBase as ɵAdwListRowBase,
   ROW_ACTIVATOR as ɵROW_ACTIVATOR,
   moveBetweenRows as ɵmoveBetweenRows,
   uniqueId as ɵuniqueId,
   type AdwListHost as ɵAdwListHost,
+  type AdwRowRegistry as ɵAdwRowRegistry,
 } from './list-base';
