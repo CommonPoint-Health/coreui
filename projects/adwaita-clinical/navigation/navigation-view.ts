@@ -6,6 +6,7 @@ import {
   DestroyRef,
   ElementRef,
   Injector,
+  PLATFORM_ID,
   ViewEncapsulation,
   afterNextRender,
   booleanAttribute,
@@ -20,9 +21,10 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { DOCUMENT } from '@angular/common';
+import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { Directionality } from '@angular/cdk/bidi';
 import { Router } from '@angular/router';
+import { ɵattachSwipeTracker as attachSwipeTracker, ɵscrollsAlong as scrollsAlong } from 'adwaita-clinical/swipe';
 import {
   ADW_NAVIGATION_HOST,
   AdwNavigationPage,
@@ -38,25 +40,47 @@ export interface NavigationTransition {
   below: AdwNavigationPage;
 }
 
+/** A back swipe in progress: `moving` follows the finger off `below`; `progress` 0–1. Internal. */
+export interface NavigationSwipe {
+  readonly moving: AdwNavigationPage;
+  readonly below: AdwNavigationPage;
+  readonly progress: number;
+  /** Released: sliding (CSS transition) to progress 0 or 1. */
+  readonly settling: boolean;
+}
+
 /**
  * The slide transitions AdwNavigationView and the collapsed
- * AdwNavigationSplitView share, and focus handling around them. Internal.
+ * AdwNavigationSplitView share, swiping back, and focus handling around them. Internal.
  */
 export class NavigationTransitions {
   readonly current = signal<NavigationTransition | null>(null);
+  readonly swipe = signal<NavigationSwipe | null>(null);
+  /** The swipe completed a pop, which the container is carrying out (without another slide). */
+  private swipePop = false;
+  private swipeTimer: ReturnType<typeof setTimeout> | null = null;
   private timer: ReturnType<typeof setTimeout> | null = null;
   /** The pages of the running switch, until their shown / hidden signals are emitted. */
   private pending: { from: AdwNavigationPage; to: AdwNavigationPage } | null = null;
   private readonly focusMemory = new WeakMap<AdwNavigationPage, HTMLElement>();
   private readonly document = inject(DOCUMENT);
   private readonly injector = inject(Injector);
+  private readonly destroyRef = inject(DestroyRef);
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => this.clearTimer());
+    this.destroyRef.onDestroy(() => {
+      this.clearTimer();
+      this.clearSwipeTimer();
+    });
   }
 
   /** The state of `page`, which is `shown` when no transition runs and it is the visible page. */
   stateOf(page: AdwNavigationPage, visible: boolean): NavigationPageState {
+    const swipe = this.swipe();
+    if (swipe) {
+      if (swipe.moving === page) return 'leaving';
+      if (swipe.below === page) return 'below-pop';
+    }
     const t = this.current();
     if (t) {
       if (t.moving === page) return t.kind === 'push' ? 'entering' : 'leaving';
@@ -72,6 +96,10 @@ export class NavigationTransitions {
    * (adw-navigation-view.c switch_page / transition_cb).
    */
   start(kind: 'push' | 'pop', from: AdwNavigationPage, to: AdwNavigationPage, animate: boolean): void {
+    // A switch that is not the swipe's own pop ends the swipe where it is.
+    this.clearSwipeTimer();
+    this.swipe.set(null);
+    this.swipePop = false;
     const active = this.document.activeElement as HTMLElement | null;
     if (kind === 'push' && active && from.el.contains(active)) this.focusMemory.set(from, active);
     this.clearTimer();
@@ -102,6 +130,109 @@ export class NavigationTransitions {
       },
       { injector: this.injector },
     );
+  }
+
+  /** A page's animation or transition ended (its slide, or a released swipe settling). */
+  pageEnded(page: AdwNavigationPage, event: Event): void {
+    const swipe = this.swipe();
+    if (event instanceof TransitionEvent) {
+      if (swipe?.settling && swipe.moving === page && event.propertyName === 'translate') this.swipeSettled();
+      return;
+    }
+    if (this.current()?.moving === page) this.end();
+  }
+
+  /**
+   * Whether the stack change being handled is the pop a swipe completed (it
+   * has already slid; switch without a slide), ending the swipe.
+   */
+  takeSwipePop(): boolean {
+    if (!this.swipePop) return false;
+    this.swipePop = false;
+    return true;
+  }
+
+  /**
+   * Swipe back on `el` (adw-navigation-view.c, touch only as upstream):
+   * `pages()` gives the page a back swipe would slide off and the one below,
+   * or null when there is none; `goBack()` pops. The page follows the finger
+   * through `--ac-swipe-progress`; on release a CSS transition finishes it.
+   */
+  enableSwipeBack(
+    el: HTMLElement,
+    pages: () => { moving: AdwNavigationPage; below: AdwNavigationPage } | null,
+    goBack: () => void,
+  ): void {
+    if (!isPlatformBrowser(this.injector.get(PLATFORM_ID))) return;
+    const rtl = () => getComputedStyle(el).direction === 'rtl';
+    const detach = attachSwipeTracker(el, {
+      orientation: 'horizontal',
+      reversed: rtl,
+      distance: () => el.clientWidth,
+      snapPoints: () => (pages() ? [-1, 0] : [0]),
+      progress: () => 0,
+      // Only back; and not from content that scrolls the way the finger moves, or another page.
+      canStart: (direction, target) => {
+        const p = pages();
+        return (
+          direction === -1 &&
+          !!p &&
+          !this.swipe() &&
+          (!target || p.moving.el.contains(target)) &&
+          !scrollsAlong(target, el, 'x', rtl() ? -1 : 1)
+        );
+      },
+      begin: () => {
+        const p = pages();
+        if (!p) return;
+        if (this.current()) this.end();
+        this.swipe.set({ ...p, progress: 0, settling: false });
+      },
+      update: (progress) => this.swipe.update((s) => s && { ...s, progress: Math.min(1, Math.max(0, -progress)) }),
+      end: (_velocity, to) => this.settleSwipe(to < -0.5, goBack),
+    });
+    this.destroyRef.onDestroy(detach);
+  }
+
+  private swipeGoBack: (() => void) | null = null;
+
+  /** end_swipe_cb: slide to the end (pop) or back (cancel); without motion, at once. */
+  private settleSwipe(pop: boolean, goBack: () => void): void {
+    const swipe = this.swipe();
+    if (!swipe) return;
+    this.swipeGoBack = pop ? goBack : null;
+    const target = pop ? 1 : 0;
+    if (!this.motionAllowed() || swipe.progress === target) {
+      this.swipeSettled();
+      return;
+    }
+    this.swipe.set({ ...swipe, progress: target, settling: true });
+    // Fallback in case no transitionend arrives.
+    this.clearSwipeTimer();
+    this.swipeTimer = setTimeout(() => this.swipeSettled(), 600);
+  }
+
+  private swipeSettled(): void {
+    this.clearSwipeTimer();
+    const goBack = this.swipeGoBack;
+    this.swipeGoBack = null;
+    if (!this.swipe()) return;
+    if (goBack) {
+      // The page stays slid out until the stack changes (a routed view navigates asynchronously).
+      this.swipePop = true;
+      goBack();
+      this.swipeTimer = setTimeout(() => {
+        this.swipePop = false;
+        this.swipe.set(null);
+      }, 1000);
+    } else {
+      this.swipe.set(null);
+    }
+  }
+
+  private clearSwipeTimer(): void {
+    if (this.swipeTimer !== null) clearTimeout(this.swipeTimer);
+    this.swipeTimer = null;
   }
 
   /** The slide ended. */
@@ -169,6 +300,9 @@ export class NavigationTransitions {
   host: {
     class: 'adw-navigation-view',
     '[class.transition-running]': 'transitions.current() !== null',
+    '[class.swiping]': 'transitions.swipe() !== null',
+    '[class.swipe-settling]': 'transitions.swipe()?.settling',
+    '[style.--ac-swipe-progress]': 'transitions.swipe()?.progress ?? null',
     '(keydown)': 'onKeydown($event)',
     '(mouseup)': 'onMouseup($event)',
   },
@@ -228,6 +362,18 @@ export class AdwNavigationView implements AdwNavigationHost {
   private replacing = false;
 
   constructor() {
+    // Swipe back (touch): the visible page off the one below it, when it can be popped.
+    this.transitions.enableSwipeBack(
+      this.el,
+      () => {
+        const stack = this.stack();
+        const moving = stack.at(-1);
+        const below = stack.at(-2);
+        return moving && below && this.canGoBack(moving) ? { moving, below } : null;
+      },
+      () => this.pop(),
+    );
+
     // Routed pages: the stack is the pages whose links are active.
     effect(() => {
       if (!this.routed()) return;
@@ -260,7 +406,8 @@ export class AdwNavigationView implements AdwNavigationHost {
           return;
         }
         if (!from || !to || from === to) return;
-        this.transitions.start(isPop ? 'pop' : 'push', from, to, this.animateTransitions());
+        const swiped = isPop && this.transitions.takeSwipePop();
+        this.transitions.start(isPop ? 'pop' : 'push', from, to, !swiped && this.animateTransitions());
         if (isPop) {
           for (const page of previous.slice(stack.length).reverse()) this.popped.emit(page);
         } else {
@@ -347,8 +494,8 @@ export class AdwNavigationView implements AdwNavigationHost {
     return this.transitions.stateOf(page, this.visiblePage() === page);
   }
 
-  transitionEnd(page: AdwNavigationPage): void {
-    if (this.transitions.current()?.moving === page) this.transitions.end();
+  transitionEnd(page: AdwNavigationPage, event: Event): void {
+    this.transitions.pageEnded(page, event);
   }
 
   private setStack(stack: AdwNavigationPage[]): boolean {

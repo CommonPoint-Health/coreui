@@ -3,7 +3,10 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
+  ElementRef,
   Injector,
+  PLATFORM_ID,
   ViewEncapsulation,
   afterNextRender,
   booleanAttribute,
@@ -15,10 +18,17 @@ import {
   input,
   model,
   numberAttribute,
+  signal,
   untracked,
   type Signal,
 } from '@angular/core';
-import { DOCUMENT } from '@angular/common';
+import { DOCUMENT, isPlatformBrowser } from '@angular/common';
+import { Directionality } from '@angular/cdk/bidi';
+import {
+  ɵSWIPE_BORDER as SWIPE_BORDER,
+  ɵattachSwipeTracker as attachSwipeTracker,
+  ɵscrollsAlong as scrollsAlong,
+} from 'adwaita-clinical/swipe';
 import { BreakpointService } from 'adwaita-clinical';
 import { firstFocusable } from './navigation-page';
 import {
@@ -67,6 +77,8 @@ import {
     '[class.show-sidebar]': 'showSidebar()',
     '[class.sidebar-end]': 'sidebarPosition() === "end"',
     '[style.--ac-sidebar-width]': 'width()',
+    '[class.swiping]': 'swipeProgress() !== null',
+    '[style.--ac-show-progress]': 'swipeProgress()',
     '(keydown)': 'onKeydown($event)',
   },
 })
@@ -92,7 +104,16 @@ export class AdwOverlaySplitView implements AdwSplitViewHost {
   /** Preferred sidebar width as a fraction of the view (AdwOverlaySplitView:sidebar-width-fraction). */
   readonly sidebarWidthFraction = input(0.25, { transform: numberAttribute });
 
+  /** Collapsed: an edge swipe on touch screens shows the sidebar (AdwOverlaySplitView:enable-show-gesture). */
+  readonly enableShowGesture = input(true, { transform: booleanAttribute });
+  /** Collapsed: a swipe on the sidebar hides it (AdwOverlaySplitView:enable-hide-gesture). */
+  readonly enableHideGesture = input(true, { transform: booleanAttribute });
+
   private readonly sidebar = contentChild(AdwSplitSidebar);
+  private readonly dir = inject(Directionality, { optional: true });
+  private readonly el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  /** How far the sidebar is shown while swiped, 0–1 (show_progress); null when not swiping. */
+  protected readonly swipeProgress = signal<number | null>(null);
 
   private readonly matchesCollapse = computed<Signal<boolean> | null>(() => {
     const condition = this.collapseAt();
@@ -115,6 +136,10 @@ export class AdwOverlaySplitView implements AdwSplitViewHost {
   private returnFocus: HTMLElement | null = null;
 
   constructor() {
+    if (isPlatformBrowser(inject(PLATFORM_ID))) {
+      inject(DestroyRef).onDestroy(this.enableSwipes());
+    }
+
     // Collapsing hides the sidebar, expanding shows it, unless pinned.
     effect(() => {
       const collapsed = this.isCollapsed();
@@ -148,6 +173,48 @@ export class AdwOverlaySplitView implements AdwSplitViewHost {
           }
         }
       });
+    });
+  }
+
+  /**
+   * adw-overlay-split-view.c swipes (touch only, collapsed only): from a 32px
+   * strip at the sidebar's edge to show it, on the sidebar to hide it. The
+   * sidebar follows the finger through `--ac-show-progress`; on release the
+   * normal show / hide transition continues from there.
+   */
+  private enableSwipes(): () => void {
+    const rtl = () => this.dir?.value === 'rtl';
+    const atStart = () => this.sidebarPosition() === 'start';
+    const sidebarWidth = () => this.sidebar()?.el.offsetWidth ?? 0;
+    const progress = () => this.swipeProgress() ?? (this.showSidebar() ? 1 : 0);
+    return attachSwipeTracker(this.el, {
+      orientation: 'horizontal',
+      // Opening moves toward the content: rightwards for a sidebar on the left.
+      reversed: () => atStart() !== rtl(),
+      distance: sidebarWidth,
+      snapPoints: () => [0, 1],
+      progress,
+      cancelProgress: () => Math.round(progress()),
+      canStart: (direction, target, start) => {
+        if (!this.isCollapsed() || !this.sidebar()) return false;
+        const shown = this.showSidebar();
+        if (shown ? !this.enableHideGesture() || direction !== -1 : !this.enableShowGesture() || direction !== 1) {
+          return false;
+        }
+        // get_swipe_area: the sidebar's visible width, at least the 32px edge strip.
+        const box = this.el.getBoundingClientRect();
+        const area = Math.max(sidebarWidth() * (shown ? 1 : 0), SWIPE_BORDER);
+        const onLeft = atStart() !== rtl();
+        const inArea = onLeft ? start.x - box.left < area : box.right - start.x < area;
+        const fingerToward = (onLeft ? 1 : -1) * direction;
+        return inArea && !scrollsAlong(target, this.el, 'x', fingerToward);
+      },
+      begin: () => this.swipeProgress.set(this.showSidebar() ? 1 : 0),
+      update: (p) => this.swipeProgress.set(Math.min(1, Math.max(0, p))),
+      end: (_velocity, to) => {
+        this.swipeProgress.set(null);
+        this.showSidebar.set(to > 0.5);
+      },
     });
   }
 

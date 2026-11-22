@@ -241,12 +241,14 @@ describe('AdwDialog as a bottom sheet: swipe down to close', () => {
     ref.closed.subscribe(() => (closed.value = true));
     const drag = (to: number, ms: number, end = 'touchend') => {
       const p = sheet.querySelector('p')!;
+      // A first move past the tracker's 16 px threshold, then `to` px further: the sheet follows by `to`.
       touch(p, 'touchstart', 100, 0);
-      const move = touch(p, 'touchmove', 100 + to / 2, ms / 2);
-      touch(p, 'touchmove', 100 + to, ms);
+      const move = touch(p, 'touchmove', 120, ms / 4);
+      touch(p, 'touchmove', 120 + to / 2, ms / 2);
+      touch(p, 'touchmove', 120 + to, ms);
       fixture.detectChanges();
       const during = host.style.getPropertyValue('--ac-dialog-drag');
-      touch(p, end, 100 + to, ms);
+      touch(p, end, 120 + to, ms);
       fixture.detectChanges();
       return { move, during };
     };
@@ -257,7 +259,7 @@ describe('AdwDialog as a bottom sheet: swipe down to close', () => {
     const { host, drag, closed } = await openSheet();
     const { move, during } = drag(240, 2000);
     expect(move.defaultPrevented).toBe(true);
-    expect(during).toBe('240px');
+    expect(parseFloat(during)).toBeCloseTo(240);
     expect(host.classList.contains('closing')).toBe(true);
     await settle();
     expect(closed.value).toBe(true);

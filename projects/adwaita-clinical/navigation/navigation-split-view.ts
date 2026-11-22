@@ -3,6 +3,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
   ViewEncapsulation,
   booleanAttribute,
   computed,
@@ -68,6 +69,9 @@ import {
     '[class.collapsed]': 'isCollapsed()',
     '[class.sidebar-end]': 'sidebarPosition() === "end"',
     '[class.transition-running]': 'transitions.current() !== null',
+    '[class.swiping]': 'transitions.swipe() !== null',
+    '[class.swipe-settling]': 'transitions.swipe()?.settling',
+    '[style.--ac-swipe-progress]': 'transitions.swipe()?.progress ?? null',
     '[style.--ac-sidebar-width]': 'width()',
     '(keydown)': 'onKeydown($event)',
   },
@@ -116,6 +120,17 @@ export class AdwNavigationSplitView implements AdwNavigationHost, AdwSplitViewHo
   private wasShowing: boolean | null = null;
 
   constructor() {
+    // Collapsed: swipe back from the content to the sidebar, as in a navigation view.
+    this.transitions.enableSwipeBack(
+      inject<ElementRef<HTMLElement>>(ElementRef).nativeElement,
+      () => {
+        const content = this.contentPage();
+        const sidebar = this.sidebarPage();
+        return content && sidebar && this.canGoBack(content) && content.canPop() ? { moving: content, below: sidebar } : null;
+      },
+      () => this.showContent.set(false),
+    );
+
     // Collapsed: showing / hiding the content is a push / pop.
     effect(() => {
       const show = this.showContent();
@@ -127,7 +142,8 @@ export class AdwNavigationSplitView implements AdwNavigationHost, AdwSplitViewHo
         this.wasShowing = show;
         if (previous === null || previous === show || !collapsed || !sidebar || !content) return;
         const [from, to] = show ? [sidebar, content] : [content, sidebar];
-        this.transitions.start(show ? 'push' : 'pop', from, to, this.animateTransitions());
+        const swiped = !show && this.transitions.takeSwipePop();
+        this.transitions.start(show ? 'push' : 'pop', from, to, !swiped && this.animateTransitions());
       });
     });
   }
@@ -152,8 +168,8 @@ export class AdwNavigationSplitView implements AdwNavigationHost, AdwSplitViewHo
     return this.transitions.stateOf(page, visible === page);
   }
 
-  transitionEnd(page: AdwNavigationPage): void {
-    if (this.transitions.current()?.moving === page) this.transitions.end();
+  transitionEnd(page: AdwNavigationPage, event: Event): void {
+    this.transitions.pageEnded(page, event);
   }
 
   protected onKeydown(event: KeyboardEvent): void {

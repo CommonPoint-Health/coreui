@@ -144,7 +144,7 @@ decision and skip it.
 | Multi-layout view | `AdwMultiLayoutView`, `AdwLayout`, `AdwLayoutSlot` (children moved, not re-created) | `layout` | – | `adw-multi-layout-view.c`, `adw-layout.c`, `adw-layout-slot.c` |
 | Editable label | `AdwEditableLabel` (CVA) | `entry` | `_labels.scss` (`editablelabel`) | `gtkeditablelabel.c` |
 | Animations | Easings and springs as CSS easing values: `easing()`, `spring()` (decision 0074; no JavaScript animation classes) | Sass (`adwaita-clinical/styles`) | `_easing.scss`, `_spring.scss` (ours) | `adw-timed-animation.c`, `adw-spring-animation.c`, `adw-easing.c` |
-| Swipe tracker | shared swipe engine generalised from `ɵSheetSwipe`; swipe-back in navigation and split views | `bottom-sheet` → own entry ? | – | `adw-swipe-tracker.c` |
+| Swipe tracker | shared swipe engine (internal; the sheets now use it); swipe-back in navigation and split views | `swipe` | – | `adw-swipe-tracker.c` |
 | Carousel | `AdwCarousel`, `AdwCarouselIndicatorDots`, `AdwCarouselIndicatorLines` | `carousel` | – (drawn in C) | `adw-carousel.c`, `adw-carousel-indicator-*.c`; APG Carousel |
 | Tab overview / tab button | `AdwTabOverview`, `AdwTabButton` | `tab-view` | `_tab-view.scss` (overview, thumbnails, tab grid), `_buttons.scss` (`tabbutton`) | `adw-tab-overview.c`, `adw-tab-grid.c`, `adw-tab-thumbnail.c`, `adw-tab-button.c` |
 | Fading label | `AdwFadingLabel` (mask fade, alongside ellipsis) | `layout` ? | – | `adw-fading-label.c` |

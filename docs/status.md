@@ -1279,7 +1279,19 @@ key capture, push_subpage, add_toast), _preferences.scss; APG Dialog (Modal) and
     instead of their own Béziers. No TypeScript animation classes; velocity-dependent springs are decided
     with the swipe tracker. `styles/motion.test.mjs` (in `npm run test:tools`) checks the easings and a
     spring against the C formulas.
-- [ ] Shared swipe tracker; swipe-back in navigation and split views
+- [x] Shared swipe tracker; swipe-back in navigation and split views
+  - Decision 0075. Internal entry `adwaita-clinical/swipe`: adw-swipe-tracker.c's logic (threshold,
+    velocity history, fling projection, snap points, long swipes, overshoot) and a touch binding that decides on
+    the first move, leaves scrollable content its drags and skips touches a nested swipeable took. While dragging,
+    progress custom properties drive the CSS; on release the existing transitions finish (no JavaScript
+    animation; velocity picks the end point only).
+  - Navigation view and collapsed navigation split view: swipe back when the top page can pop, RTL mirrored;
+    `popped` / `hiding` / `showing` only once it completes. Overlay split view (collapsed): edge strip shows the
+    sidebar, a swipe on it hides it; `enableShowGesture` / `enableHideGesture`. Bottom sheet and bottom-sheet
+    dialogs moved onto it (`ɵattachSheetSwipe`); a mouse drags the sheet's handle only.
+  - Tests: 10 tracker, 6 navigation / overlay swipe, sheet and dialog swipe specs updated; story play tests
+    pass; overlay swipes checked in headless Chromium. Not ported: swipe forward, velocity-seeded springs,
+    overlay overshoot.
 - [ ] `AdwCarousel` + indicator dots / lines
 - [ ] Tab overview + `AdwTabButton`
 - [ ] `AdwFadingLabel`

@@ -51,8 +51,8 @@ export interface AdwNavigationHost {
   backTitle(page: AdwNavigationPage): string;
   /** The page's place in the container's transition. */
   pageState(page: AdwNavigationPage): NavigationPageState;
-  /** A page's slide animation ended. */
-  transitionEnd(page: AdwNavigationPage): void;
+  /** A page's slide animation, or a swipe's settling transition, ended. */
+  transitionEnd(page: AdwNavigationPage, event: Event): void;
 }
 
 /** The navigation view or split view a page is in. Internal. */
@@ -112,7 +112,8 @@ export class AdwNavigationPageContent {
     '[class.leaving]': 'state() === "leaving"',
     '[class.below-push]': 'state() === "below-push"',
     '[class.below-pop]': 'state() === "below-pop"',
-    '(animationend)': 'onAnimationEnd($event)',
+    '(animationend)': 'onSlideEnd($event)',
+    '(transitionend)': 'onSlideEnd($event)',
   },
 })
 export class AdwNavigationPage {
@@ -193,8 +194,8 @@ export class AdwNavigationPage {
   /** @internal Whether the page's link is part of the active route. */
   readonly routeActive = computed(() => this.activeSignal()?.() ?? false);
 
-  protected onAnimationEnd(event: AnimationEvent): void {
-    if (event.target === this.el) this.host?.transitionEnd(this);
+  protected onSlideEnd(event: AnimationEvent | TransitionEvent): void {
+    if (event.target === this.el) this.host?.transitionEnd(this, event);
   }
 }
 

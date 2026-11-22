@@ -2,6 +2,7 @@
 // Behaviour modelled on libadwaita src/adw-dialog.c, src/adw-floating-sheet.c and src/adw-bottom-sheet.c
 // (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
 import {
+  DestroyRef,
   ChangeDetectionStrategy,
   Component,
   ViewEncapsulation,
@@ -21,7 +22,7 @@ import { BreakpointObserver } from '@angular/cdk/layout';
 import { CdkDialogContainer, DialogConfig } from '@angular/cdk/dialog';
 import { CdkPortalOutlet } from '@angular/cdk/portal';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ɵSheetSwipe as SheetSwipe, ɵcanSwipeSheetFrom as canSwipeSheetFrom } from 'adwaita-clinical/bottom-sheet';
+import { ɵattachSheetSwipe as attachSheetSwipe } from 'adwaita-clinical/bottom-sheet';
 import { AdwButton } from 'adwaita-clinical/button';
 import type { AdwHeaderBarContext } from 'adwaita-clinical/header-bar';
 import { AdwIcon } from 'adwaita-clinical/icon';
@@ -85,9 +86,7 @@ const SHORT = '(max-height: 360px)';
   },
   template: `
     <div class="adw-dialog-dimming" aria-hidden="true"></div>
-    <div class="adw-dialog-sheet" #sheet [class]="sheetClasses()"
-         (touchstart)="onTouchStart($event)" (touchmove)="onTouchMove($event)"
-         (touchend)="onTouchEnd($event)" (touchcancel)="onTouchEnd($event)">
+    <div class="adw-dialog-sheet" #sheet [class]="sheetClasses()">
       <ng-template cdkPortalOutlet />
     </div>
     <!-- The close button header bars in the dialog show at their end (adw-header-bar.c in an AdwDialog).
@@ -154,6 +153,8 @@ export class AdwDialogContainer extends CdkDialogContainer<AdwDialogConfig> {
       }
       untracked(() => afterNextRender(() => this.measure(), { injector }));
     });
+    const destroyRef = inject(DestroyRef);
+    afterNextRender(() => destroyRef.onDestroy(this.enableSwipe()));
   }
 
   /** Records the floating sheet's current size as its natural size, once the fonts are in. */
@@ -180,11 +181,10 @@ export class AdwDialogContainer extends CdkDialogContainer<AdwDialogConfig> {
   // allow-mouse-drag), anywhere on the sheet; none while the dialog cannot close (prepare_cb).
 
   private readonly sheetEl = viewChild.required<ElementRef<HTMLElement>>('sheet');
-  private touch: { id: number; startX: number; startY: number; swipe: SheetSwipe | null } | null = null;
   /** The sheet's offset while swiped, in px; kept while it closes so the slide starts there. */
   protected readonly dragOffset = signal<number | null>(null);
   protected readonly dragging = signal(false);
-  /** The sheet's height, measured when a swipe starts (in an event handler, not here). */
+  /** The sheet's height, measured when a swipe starts (in the tracker's prepare, not here). */
   private readonly dragHeight = signal(1);
   /** How far the sheet is swiped, 0–1: the dimming fades with it, as adw-bottom-sheet.c's progress. */
   protected readonly dragProgress = computed(() => {
@@ -192,47 +192,23 @@ export class AdwDialogContainer extends CdkDialogContainer<AdwDialogConfig> {
     return offset === null ? null : Math.min(1, offset / this.dragHeight());
   });
 
-  protected onTouchStart(event: TouchEvent): void {
-    if (!this.bottomSheet() || this.closing() || event.touches.length !== 1 || !this.options.canSwipeClose()) {
-      this.touch = null;
-      return;
-    }
-    const t = event.touches[0]!;
-    this.touch = { id: t.identifier, startX: t.clientX, startY: t.clientY, swipe: null };
-  }
-
-  protected onTouchMove(event: TouchEvent): void {
-    const touch = this.touch;
-    const t = touch && Array.from(event.changedTouches).find((c) => c.identifier === touch.id);
-    if (!touch || !t) return;
-    if (!touch.swipe) {
-      // Decide on the first move (only that one can stop scrolling): down, mostly vertical, and
-      // nothing under the finger scrolled away from its top. Otherwise leave the touch to the page.
-      const dx = t.clientX - touch.startX;
-      const dy = t.clientY - touch.startY;
-      if (dy <= 0 || Math.abs(dx) > dy || !canSwipeSheetFrom(event.target, this.sheetEl().nativeElement)) {
-        this.touch = null;
-        return;
-      }
-      touch.swipe = new SheetSwipe(touch.startY, event.timeStamp);
-      this.dragHeight.set(this.sheetEl().nativeElement.offsetHeight || 1);
-      this.dragging.set(true);
-    }
-    if (event.cancelable) event.preventDefault();
-    this.dragOffset.set(touch.swipe.move(t.clientY, event.timeStamp));
-  }
-
-  protected onTouchEnd(event: TouchEvent): void {
-    const touch = this.touch;
-    if (!touch || !Array.from(event.changedTouches).some((c) => c.identifier === touch.id)) return;
-    this.touch = null;
-    if (!touch.swipe) return;
-    this.dragging.set(false);
-    if (event.type === 'touchend' && touch.swipe.closes(this.dragHeight())) {
-      this.options.swipeClose();
-    } else {
-      this.dragOffset.set(null); // springs back (CSS transition)
-    }
+  private enableSwipe(): () => void {
+    return attachSheetSwipe(this.sheetEl().nativeElement, {
+      height: () => {
+        this.dragHeight.set(this.sheetEl().nativeElement.offsetHeight || 1);
+        return this.dragHeight();
+      },
+      canStart: () => this.bottomSheet() && !this.closing() && this.options.canSwipeClose(),
+      drag: (offset) => {
+        this.dragging.set(offset !== null);
+        if (offset !== null) this.dragOffset.set(offset);
+      },
+      end: (closes) => {
+        this.dragging.set(false);
+        if (closes) this.options.swipeClose(); // the slide out starts from the offset
+        else this.dragOffset.set(null); // springs back (CSS transition)
+      },
+    });
   }
 
   protected onClick(event: MouseEvent): void {
