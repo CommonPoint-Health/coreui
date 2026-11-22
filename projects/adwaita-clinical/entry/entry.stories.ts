@@ -143,6 +143,10 @@ export const TextArea: Story = {
         <textarea adw-text-area id="t3" rows="2" [formControl]="invalid"></textarea>
         <label for="t4">Disabled</label>
         <textarea adw-text-area id="t4" rows="2" disabled>Signed note</textarea>
+        <label for="t5">Inline, in a card</label>
+        <div class="card" style="padding: 6px">
+          <textarea adw-text-area id="t5" inline rows="2">Text on the card's own fill (textview.inline)</textarea>
+        </div>
       </div>`,
   }),
 };

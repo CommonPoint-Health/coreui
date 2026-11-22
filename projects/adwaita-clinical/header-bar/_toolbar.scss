@@ -6,6 +6,7 @@
 // rule. Shared by the header-bar and toolbar-view entry points.
 
 @use '../button/button-states' as b;
+@use '../menu/split-button-flat' as sb;
 
 // Buttons that keep their own look: GTK's :not(.raised):not(.suggested-action)…
 $_keep: '.raised, .suggested-action, .destructive-action, .opaque, .flat, .osd';
@@ -14,8 +15,18 @@ $_keep: '.raised, .suggested-action, .destructive-action, .opaque, .flat, .osd';
 @mixin toolbar {
   // adw: button.arrow-button / .image-button / .image-text-button (L2–8); menu buttons are
   // AdwButtons here (L10–18). Linked buttons stay raised (L20–26).
-  .adw-button:is(.image-button, .image-text-button, .arrow-button):not(#{$_keep}):not(.linked > *) {
+  .adw-button:is(.image-button, .image-text-button, .arrow-button):not(#{$_keep}):not(.linked > *, .adw-split-button > *) {
     @include b.flat;
+  }
+
+  // adw: splitbutton:not(.raised):not(.suggested-action):not(.destructive-action):not(.opaque) (L64–66):
+  // the split button and both of its halves are flat, as with its `flat` input.
+  .adw-split-button:not(.raised, .suggested-action, .destructive-action, .opaque, .flat) {
+    @include sb.flat-split;
+
+    > .adw-button {
+      @include b.flat;
+    }
   }
 
   // adw: dropdown:not(.raised) > button (L68–70)

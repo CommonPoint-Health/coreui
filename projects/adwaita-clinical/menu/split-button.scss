@@ -9,6 +9,7 @@
 @use '../styles/mixins' as *;
 @use '../styles/tokens/colors.generated' as c;
 @use '../styles/tokens/shape.generated' as s;
+@use './split-button-flat' as *;
 
 $opaque-button-default-bg: color-mix(in srgb, var(--window-bg-color) 85%, var(--window-fg-color));
 
@@ -98,49 +99,7 @@ $opaque-button-default-bg: color-mix(in srgb, var(--window-bg-color) 85%, var(--
 
     // adw: &.flat (L533–575)
     &.flat {
-      > .separator {
-        background: color-mix(in srgb, currentColor c.$dimmer_opacity, transparent);
-
-        @include high-contrast {
-          background: color-mix(in srgb, currentColor c.$dimmer_opacity_hc, transparent);
-        }
-      }
-
-      &:not(.disabled) {
-        @media (hover: hover) {
-          &:hover {
-            background: c.$hover_color;
-
-            > .separator { background: none; }
-          }
-        }
-
-        &:active,
-        &:has([data-ac-open]) {
-          background: c.$hover_color;
-
-          > .separator { background: none; }
-        }
-
-        @include high-contrast {
-          &:is(:hover, :active, :has([data-ac-open])) {
-            box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor calc(var(--border-opacity) / 3), transparent);
-          }
-        }
-      }
-
-      &.disabled {
-        filter: opacity(c.$strong_disabled_opacity);
-      }
-
-      // adw: :focus-within:focus-visible > separator (L563–565)
-      &:has(:focus-visible) > .separator {
-        background: none;
-      }
-
-      > .adw-button {
-        border-radius: s.$button_radius;
-      }
+      @include flat-split;
     }
 
     // adw: &.suggested-action (L577–580)

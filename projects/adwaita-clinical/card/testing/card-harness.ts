@@ -27,6 +27,16 @@ export class AdwCardHarness extends ComponentHarness {
     return (await host.getProperty<boolean>('disabled')) === true || (await host.getAttribute('aria-disabled')) === 'true';
   }
 
+  /** Toggle card: pressed (`aria-pressed="true"`). */
+  async isActive(): Promise<boolean> {
+    return (await (await this.host()).getAttribute('aria-pressed')) === 'true';
+  }
+
+  /** Whether the card is a toggle card (has `aria-pressed`). */
+  async isToggle(): Promise<boolean> {
+    return (await (await this.host()).getAttribute('aria-pressed')) !== null;
+  }
+
   async isOsd(): Promise<boolean> {
     return (await this.host()).hasClass('osd');
   }

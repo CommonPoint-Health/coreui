@@ -12,7 +12,8 @@
 // GTK widgets get no hover or active state while insensitive. :where() keeps
 // the guard out of the specificity, so the rule order still decides.
 $enabled: ':where(:not(:disabled, [aria-disabled="true"]))';
-$checked: ':is([aria-pressed="true"], [data-ac-open])';
+// A selected tab (the stack switcher's buttons) is checked too; :where() keeps the specificity at one attribute.
+$checked: ':is([aria-pressed="true"], [data-ac-open], :where([role="tab"])[aria-selected="true"])';
 $disabled: ':is(:disabled, [aria-disabled="true"])';
 
 // adw: %button_basic_raised states (L35–55), also used by .flat etc. with other values.

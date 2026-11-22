@@ -64,6 +64,31 @@ describe('AdwScale', () => {
     expect(await pain.isInvalid()).toBe(false);
   });
 
+  // gtkrange.c update_zoom_state: Shift-drag moves at a quarter of the pointer's speed.
+  it('fine-tunes on Shift-drag: a quarter of the speed, .fine-tune while dragging', () => {
+    const { fixture, host } = setup();
+    const el = (fixture.nativeElement as HTMLElement).querySelector<HTMLInputElement>('#pain')!;
+    el.getBoundingClientRect = () => ({ width: 200, height: 18 }) as DOMRect;
+    const pointer = (type: string, clientX: number, shiftKey = false) =>
+      el.dispatchEvent(new MouseEvent(type, { clientX, shiftKey, button: 0, bubbles: true, cancelable: true }));
+    const changes: Event[] = [];
+    el.addEventListener('change', (e) => changes.push(e));
+
+    pointer('pointerdown', 100); // no Shift: native behaviour, no fine-tune
+    fixture.detectChanges();
+    expect(el.classList).not.toContain('fine-tune');
+
+    pointer('pointerdown', 100, true);
+    fixture.detectChanges();
+    expect(el.classList).toContain('fine-tune');
+    pointer('pointermove', 180); // 80px of 200 → 4 at full speed, 1 at a quarter
+    expect(host.pain.value).toBe(4);
+    pointer('pointerup', 180);
+    fixture.detectChanges();
+    expect(el.classList).not.toContain('fine-tune');
+    expect(changes.length).toBe(1);
+  });
+
   it('binds [(value)]', async () => {
     const { host, loader } = setup();
     const volume = await loader.getHarness(AdwScaleHarness.with({ label: 'Volume' }));

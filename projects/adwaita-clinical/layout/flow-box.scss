@@ -88,6 +88,48 @@ $gap-block: var(--ac-flow-box-row-spacing, 0px);
       }
     }
 
+    // adw: _sidebars.scss  .navigation-sidebar > flowboxchild (L126–145, L177–209) and
+    // flowbox.navigation-sidebar (L206–208): sidebar-style children with menu radii.
+    &.navigation-sidebar {
+      padding: 3px;
+
+      > .adw-flow-box-child {
+        margin: 3px;
+        padding: 8px;
+        border-radius: s.$menu_radius;
+
+        &[aria-selected='true'] {
+          background-color: c.$selected_color;
+
+          @media (hover: hover) {
+            &:hover { background-color: c.$selected_hover_color; }
+          }
+
+          &:active { background-color: c.$selected_active_color; }
+        }
+
+        &:not([aria-selected='true']) {
+          @media (hover: hover) {
+            &:hover { background-color: c.$hover_color; }
+          }
+
+          &:active { background-color: c.$active_color; }
+        }
+
+        &.has-open-popup { background-color: c.$hover_color; }
+
+        @include high-contrast {
+          &:is(:active, [aria-selected='true']) {
+            box-shadow: inset 0 0 0 1px c.$border_color;
+          }
+
+          @media (hover: hover) {
+            &:hover { box-shadow: inset 0 0 0 1px c.$border_color; }
+          }
+        }
+      }
+    }
+
     // While AdwFlowBox measures the natural width (no frame is drawn in between).
     &.homogeneous.measuring > .adw-flow-box-child > .adw-flow-box-child-content {
       inline-size: max-content;

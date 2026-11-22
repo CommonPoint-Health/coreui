@@ -52,9 +52,11 @@ $tail-gap-width: 24px;
       box-shadow: 0 0 0 1px $popover-outline-color, $popover-shadow;
       overscroll-behavior: contain;
 
+      // adw: > list, > .view, > toolbar (L29–34); AdwToolbar carries .toolbar.
       > .boxed-list,
       > .adw-list-box,
-      > .view {
+      > .view,
+      > .toolbar {
         border-style: none;
         background-color: transparent;
       }

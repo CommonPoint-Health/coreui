@@ -1144,25 +1144,69 @@ Domain B – Theming services and settings component
     Direction and locale stay direct. Toolbar gains `prefer-light` / `prefer-dark` and the `system` accent.
 
 Domain C – Style rules and utilities
-- [ ] Bug: global `.view` utility (calendar background)
-- [ ] Bug: split buttons flat in toolbars and header bars
-- [ ] `.icon-dropshadow`, `.lowres-icon`
-- [ ] `button.card:checked` and states; `menubutton.card`
-- [ ] `AdwTextArea` `inline` variant
-- [ ] List section headers
-- [ ] `adwScrolledWindow` scroll-area hook
-- [ ] Spinner disabled opacity; popover `.adw-toolbar` reset; `.navigation-sidebar` flow-box children; empty
+<!-- Plan (2026-11-17), decision 0020
+Sources: _views.scss (.view, textview.inline), _toolbars.scss (splitbutton L64–66), _common.scss (.lowres-icon,
+.icon-dropshadow, %needs_attention), _spinner.scss, _popovers.scss (> toolbar), _sidebars.scss (flowboxchild,
+empty statuspage), _buttons.scss (button.card:checked, menubutton.card, stackswitcher), _scrolling.scss
+(undershoot), _scale.scss (.fine-tune), gtkrange.c (zoom), gtkstackswitcher.c; APG Tabs for the stack switcher.
+- CSS-only where libadwaita is CSS-only; the flat split button and card states become shared mixins.
+- Stack switcher on AdwViewSwitcherBase with AdwButton tabs; scroll hook as a directive + global utility classes.
+- Skips recorded in 0020: stack sidebar, view switcher title, font button; tab button moves to Domain E. -->
+- [x] Bug: global `.view` utility (calendar background)
+  - `.view` in the utilities layer (`_views.scss` L1–18: `:disabled` / `[aria-disabled]`, `[aria-selected]`, Highlight
+    in forced colours). The calendar's view fill now comes from it (light / dark / high contrast baselines refreshed).
+- [x] Bug: split buttons flat in toolbars and header bars
+  - `%flat_split_button` is a mixin (`menu/_split-button-flat.scss`) shared by `.flat` and `%toolbar`; raised,
+    suggested, destructive and opaque split buttons keep their look (the arrow-button flattening skips their halves).
+    Story "Split Buttons" in the header bar.
+- [x] `.icon-dropshadow`, `.lowres-icon`
+  - On `adw-icon` as chains of `drop-shadow()` (GTK's `-gtk-icon-shadow` values); none in forced colours. Story "Shadows".
+- [x] `button.card:checked` and states; `menubutton.card`
+  - `AdwCard [(active)]` makes a toggle card (`aria-pressed`, click flips it; harness `isActive()` / `isToggle()`);
+    `.card` on `adw-menu-button` is a card that opens a menu (selected look while open). States shared through
+    `card/_card-states.scss`; Highlight fill when pressed in forced colours. Story "Toggle Cards".
+- [x] `AdwTextArea` `inline` variant
+  - `inline` input (`.inline`): no fill, inherited colour, focus ring kept (`_views.scss` L31–40); harness `isInline()`.
+- [x] List section headers: `adw-list-header` in `adw-list-box`, done in D1 (decision 0042)
+- [x] `adwScrolledWindow` scroll-area hook
+  - `[adwScrolledWindow] undershoot="top bottom start end"` sets `.adw-scrolled-window.undershoot-*`; the global
+    utility draws the shades with the CSS-only `undershoot` mixin (every combination of edges, start / end mirrored
+    in RTL, the 1px line in high contrast), fill `--ac-undershoot-bg`. Overshoot left to native overscroll.
+    Harness `AdwScrolledWindowHarness.getUndershoot()`, unit tests, story "Scrolled window / Undershoot".
+- [x] Spinner disabled opacity; popover `.adw-toolbar` reset; `.navigation-sidebar` flow-box children; empty
   sidebar status page `.compact`
-- [ ] Stack switcher / stack sidebar; view switcher title; font button; tab button (with E's tab overview);
+  - Spinner dims inside a disabled control / fieldset or with `aria-disabled` (`_spinner.scss` L1–11). Popover
+    contents reset a direct `.toolbar` (L29–34). `adw-flow-box class="navigation-sidebar"`: 3px frame, children
+    with 8px padding, 3px margin, menu radius and the sidebar states (story "Navigation Sidebar"). An empty
+    sidebar (not page mode) makes its placeholder status page compact through DI (unit test).
+- [x] Stack switcher / stack sidebar; view switcher title; font button; tab button (with E's tab overview);
   scale `.fine-tune` (each added or skipped with a decision)
+  - `adw-stack-switcher [stack]`: linked `button[adw-button]` tabs, icon (title as name and tooltip) or title
+    (min 100px), the needs-attention dot (`%needs_attention`, animated unless reduced motion; CanvasText /
+    HighlightText in forced colours); APG Tabs keys from the shared switcher base; harnesses are the view
+    switcher ones. Story "Stack Switcher". Inventory row updated.
+  - Scale fine-tune: Shift-press starts a pointer-captured drag at a quarter speed, `.fine-tune` grows the trough
+    by 3px a side, native `input` / `change` events (unit test).
+  - Skipped (decision 0020): stack sidebar (AdwViewSwitcherSidebar covers it), view switcher title (deprecated),
+    font button (no font enumeration on the web). Tab button: Domain E.
+  - GTK reference pairs for these are left to Domain G.
+- Domain C check (2026-11-17): unit 359, story tests 180, i18n, and visual / a11y / text-spacing in all modes pass for
+  the changed stories; baselines refreshed for calendar (view fill), text area, spinner, and the new stories. Known
+  flake, not from this work: `toast--custom-title` in OpenDyslexic differs about half the time (the bold face in the
+  custom title seems to load after `document.fonts.ready`).
 
 Domain D – API completeness
-- [ ] D1: alert dialog response `enabled` / label while open; `AdwDialogRef.canClose` signal; `followsContentSize`
-- [ ] D1: spin button / spin row custom parse and format
-- [ ] D1: status page image slot; rows `titleSelectable`; `AdwLinkRow`
-- [ ] D2: view stack `hhomogeneous` / `vhomogeneous`
-- [ ] D2: navigation view `replaced`, page `showing` / `hiding`, forward navigation
-- [ ] D2: tab view context menu, close others / before / after, reorder + `pageReordered`
+- [x] D1: alert dialog response `enabled` / label while open; `AdwDialogRef.canClose` signal; `followsContentSize`
+  (decision 0040)
+- [x] D1: spin button / spin row custom parse and format (GtkSpinButton input / output)
+- [x] D1: status page image slot; rows `titleSelectable`; `AdwLinkRow` (decision 0041)
+- [x] D2: view stack `hhomogeneous` / `vhomogeneous` (decision 0052)
+- [x] D2: navigation view `replaced`, page `showing` / `hiding`, forward navigation (decision 0050)
+- [x] D2: tab view context menu, close others / before / after, reorder + `pageReordered` (decision 0051)
+- D1 / D2 integration (2026-11-17): visual baselines for the nine new stories in all eight modes committed; axe and
+  text spacing pass. GTK reference pairs for the new states are left to Domain G. Two existing screens
+  (`combo-row-open` forced-colors, `checks-and-radios` OpenDyslexic) differ by a few pixels only under full
+  parallel load and pass when re-run: flaky, not re-baselined.
 - [x] Popover menu `inline-buttons` / `circular-buttons` sections (M3 deferred item)
   - `adw-menu-section displayHint="inline-buttons" | "circular-buttons"`; items take `iconName` (verb-icon) and show
     only the icon, the label visually hidden as the accessible name and as the `title` tooltip (gtkmodelbutton.c

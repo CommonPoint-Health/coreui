@@ -140,4 +140,10 @@ $samples: 80;
       }
     }
   }
+
+  // adw: _spinner.scss  spinner:disabled, image.spinner:disabled (L1–11). GTK's
+  // insensitivity reaches the spinner from its parent: a disabled control or fieldset.
+  .adw-spinner:is([aria-disabled='true'], :disabled *, [aria-disabled='true'] *, .disabled *) {
+    opacity: var(--disabled-opacity);
+  }
 }

@@ -14,6 +14,7 @@ import {
   output,
 } from '@angular/core';
 import { Directionality } from '@angular/cdk/bidi';
+import { AdwButton } from 'adwaita-clinical/button';
 import { AdwIcon, type IconName } from 'adwaita-clinical/icon';
 import { ɵuniqueId as uniqueId } from 'adwaita-clinical/list';
 import {
@@ -136,6 +137,57 @@ export abstract class AdwViewSwitcherBase {
     this.hostEl.querySelector<HTMLElement>(`#${this.tabId(page)}`)?.focus();
   }
 }
+
+/**
+ * GTK's stack switcher (GtkStackSwitcher) for an `adw-view-stack`: a row of
+ * linked buttons, one per visible page, showing the page's icon if it has one
+ * (the title becomes its name and tooltip) or else its title. A page that
+ * needs attention gets a dot. For switching inside content; libadwaita's
+ * `adw-inline-view-switcher` is the toggle-group-styled alternative.
+ *
+ * ```html
+ * <adw-stack-switcher [stack]="stack" aria-label="Sections" />
+ * ```
+ *
+ * APG Tabs, as the other view switchers.
+ */
+@Component({
+  selector: 'adw-stack-switcher',
+  exportAs: 'adwStackSwitcher',
+  imports: [AdwButton, AdwIcon],
+  template: `
+    @for (page of pages(); track page) {
+      <button adw-button type="button" role="tab" class="adw-stack-switcher-button"
+              [id]="tabId(page)"
+              [class.needs-attention]="page.needsAttention()"
+              [attr.aria-selected]="isSelected(page) ? 'true' : 'false'"
+              [attr.aria-controls]="page.id"
+              [attr.aria-label]="page.iconName() ? page.title() : null"
+              [attr.title]="page.iconName() ? page.title() : null"
+              [attr.aria-describedby]="description(page) ? tabId(page) + '-description' : null"
+              [attr.tabindex]="isSelected(page) ? 0 : -1"
+              (click)="select(page)">
+        @if (page.iconName(); as icon) {
+          <adw-icon class="image" [name]="icon" />
+        } @else {
+          <span class="label">{{ page.title() }}</span>
+        }
+        @if (description(page); as text) {
+          <span hidden [id]="tabId(page) + '-description'">{{ text }}</span>
+        }
+      </button>
+    }
+  `,
+  styleUrl: './view-stack.scss',
+  encapsulation: ViewEncapsulation.None,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    class: 'adw-stack-switcher linked',
+    role: 'tablist',
+    '(keydown)': 'onKeydown($event)',
+  },
+})
+export class AdwStackSwitcher extends AdwViewSwitcherBase {}
 
 /** AdwViewSwitcherPolicy: `wide` (icon beside label) or `narrow` (icon above label). */
 export type ViewSwitcherPolicy = 'wide' | 'narrow';

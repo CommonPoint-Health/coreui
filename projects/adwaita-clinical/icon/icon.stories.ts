@@ -205,6 +205,18 @@ export const Large: Story = {
   }),
 };
 
+/** `.icon-dropshadow` for large icons and `.lowres-icon` for low-resolution ones (libadwaita `_common.scss` L78–93). */
+export const Shadows: Story = {
+  render: () => ({
+    template: `
+      <div class="background" style="padding: 16px; display: flex; gap: 32px; align-items: center">
+        <adw-icon name="folder-symbolic" style="--ac-icon-size: 64px" label="No shadow" />
+        <adw-icon class="icon-dropshadow" name="folder-symbolic" style="--ac-icon-size: 64px" label="Drop shadow" />
+        <adw-icon class="lowres-icon" name="folder-symbolic" style="--ac-icon-size: 32px" label="Low-resolution outline" />
+      </div>`,
+  }),
+};
+
 export const Aliases: Story = {
   render: () => ({
     props: { aliases: ALIASES },

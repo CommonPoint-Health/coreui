@@ -10,6 +10,7 @@ import {
   booleanAttribute,
   inject,
   input,
+  model,
 } from '@angular/core';
 
 /**
@@ -20,6 +21,13 @@ import {
  * ```html
  * <button adw-card (click)="open(patient)">…</button>
  * <a adw-card href="/orders/42">…</a>
+ * ```
+ *
+ * Bind `active` on a `<button>` to make it a toggle card (GTK's toggle button
+ * with `.card`): it is `aria-pressed` and a click flips it.
+ *
+ * ```html
+ * <button adw-card [(active)]="pinned">…</button>
  * ```
  *
  * A card that is not activatable needs no component: use the global `.card`
@@ -39,6 +47,8 @@ import {
     '[attr.aria-disabled]': '!isNative && disabled() ? "true" : null',
     '[attr.tabindex]': '!isNative && disabled() ? "-1" : null',
     '[attr.type]': 'isNative ? (type() ?? "button") : null',
+    '[attr.aria-pressed]': 'isNative && active() !== undefined ? (active() ? "true" : "false") : null',
+    '(click)': 'toggle()',
   },
 })
 export class AdwCard {
@@ -52,6 +62,16 @@ export class AdwCard {
   readonly disabled = input(false, { transform: booleanAttribute });
   /** The native button type; defaults to `button` (not `submit`). Ignored on `<a>`. */
   readonly type = input<'button' | 'submit' | 'reset' | undefined>(undefined);
+  /**
+   * Pressed state of a toggle card (GtkToggleButton:active, `button.card:checked`).
+   * Leave unset for a plain card; ignored on `<a>`.
+   */
+  readonly active = model<boolean | undefined>(undefined);
+
+  protected toggle(): void {
+    if (!this.isNative || this.disabled() || this.active() === undefined) return;
+    this.active.set(!this.active());
+  }
 
   constructor() {
     // As AdwButton: a disabled link still fires clicks; block them first.

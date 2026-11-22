@@ -542,4 +542,53 @@ $indicator-label: var(--window-bg-color);
       }
     }
   }
+
+  // adw: _buttons.scss  stackswitcher > button (L282–307) and _common.scss %needs_attention
+  // (L95–114). The label / icon gets room for the dot, which sits at its top end corner.
+  .adw-stack-switcher > .adw-stack-switcher-button {
+    > .label {
+      padding-inline: 6px;
+      margin-inline: -6px;
+    }
+
+    > .image {
+      padding: 3px 6px;
+      margin: -3px -6px;
+      box-sizing: content-box;
+    }
+
+    &:has(> .label) {
+      min-inline-size: 100px;
+    }
+
+    &.needs-attention > :is(.label, .image) {
+      background-image: radial-gradient(farthest-side, var(--accent-color) 96%, transparent);
+      background-size: 6px 6px;
+      background-repeat: no-repeat;
+      background-position: right 3px;
+
+      &:dir(rtl) {
+        background-position: left 3px;
+      }
+
+      @include motion {
+        animation: adw-needs-attention 150ms ease-in;
+      }
+
+      @include forced-colors {
+        background-image: radial-gradient(farthest-side, CanvasText 96%, transparent);
+      }
+    }
+
+    &.needs-attention[aria-selected='true'] > :is(.label, .image) {
+      @include forced-colors {
+        background-image: radial-gradient(farthest-side, HighlightText 96%, transparent);
+      }
+    }
+  }
+
+  @keyframes adw-needs-attention {
+    from { background-image: radial-gradient(farthest-side, var(--accent-color) 0%, transparent 0%); }
+    to { background-image: radial-gradient(farthest-side, var(--accent-color) 95%, transparent); }
+  }
 }

@@ -5,8 +5,12 @@ import {
   Component,
   ViewEncapsulation,
   Directive,
+  InjectionToken,
+  type Signal,
   booleanAttribute,
+  computed,
   contentChild,
+  inject,
   input,
   numberAttribute,
 } from '@angular/core';
@@ -14,6 +18,12 @@ import { AdwIcon, type IconName } from 'adwaita-clinical/icon';
 import { AdwClamp } from 'adwaita-clinical/layout';
 import { ɵuniqueId as uniqueId } from 'adwaita-clinical/list';
 import { AdwSpinner } from 'adwaita-clinical/spinner';
+
+/**
+ * Internal: a container that wants status pages inside it compact provides
+ * this (AdwSidebar does while empty, `_sidebars.scss` L248–250).
+ */
+export const STATUS_PAGE_COMPACT = new InjectionToken<Signal<boolean>>('adw.status-page-compact');
 
 /**
  * An image or illustration shown in place of the status page's icon
@@ -63,7 +73,7 @@ export class AdwStatusPageImage {}
               <div class="labels">
                 @if (title()) {
                   <div class="title" role="heading" [attr.aria-level]="headingLevel()"
-                       [class.title-1]="!compact() && !spinner()" [class.title-2]="compact() || spinner()"
+                       [class.title-1]="!isCompact() && !spinner()" [class.title-2]="isCompact() || spinner()"
                        [id]="titleId">{{ title() }}</div>
                 }
                 @if (description()) {
@@ -83,7 +93,7 @@ export class AdwStatusPageImage {}
   host: {
     class: 'adw-status-page',
     role: 'group',
-    '[class.compact]': 'compact()',
+    '[class.compact]': 'isCompact()',
     '[class.spinner]': 'spinner()',
     '[attr.aria-labelledby]': 'title() ? titleId : null',
     '[attr.aria-busy]': 'spinner() ? "true" : null',
@@ -105,6 +115,9 @@ export class AdwStatusPage {
   readonly headingLevel = input(2, { transform: numberAttribute });
   /** Smaller sizes, for status pages in small spaces (`.compact`). */
   readonly compact = input(false, { transform: booleanAttribute });
+  private readonly contextCompact = inject(STATUS_PAGE_COMPACT, { optional: true });
+  /** `compact`, or a container (an empty sidebar) asks for it. */
+  protected readonly isCompact = computed(() => this.compact() || !!this.contextCompact?.());
   /** A spinner in place of the icon, for loading states (`.spinner`); sets aria-busy. */
   readonly spinner = input(false, { transform: booleanAttribute });
 }

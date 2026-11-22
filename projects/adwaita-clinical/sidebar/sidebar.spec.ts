@@ -3,6 +3,7 @@ import { Component, signal } from '@angular/core';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
 import { AdwSidebar, AdwSidebarItem, AdwSidebarItemSuffix, AdwSidebarPlaceholder, AdwSidebarPrefix, AdwSidebarSection, type SidebarMode } from './sidebar';
+import { AdwStatusPage } from 'adwaita-clinical/status-page';
 import { AdwSidebarHarness } from './testing/sidebar-harness';
 
 @Component({
@@ -126,5 +127,40 @@ describe('AdwSidebar', () => {
     expect(host.selected()).toBe(4);
     expect(host.activated).toEqual([4]);
     expect(el.querySelector('.adw-sidebar-prefix')?.textContent).toBe('Prefix');
+  });
+});
+
+@Component({
+  imports: [AdwSidebar, AdwSidebarSection, AdwSidebarItem, AdwSidebarPlaceholder, AdwStatusPage],
+  template: `
+    <adw-sidebar label="Patients" [mode]="mode()">
+      <adw-sidebar-section>
+        @for (name of names(); track name) {
+          <adw-sidebar-item [title]="name" />
+        }
+      </adw-sidebar-section>
+      <adw-status-page adwSidebarPlaceholder iconName="edit-find-symbolic" title="No Patients" />
+    </adw-sidebar>
+  `,
+})
+class EmptyHost {
+  readonly mode = signal<SidebarMode>('sidebar');
+  readonly names = signal(['Ana Lima']);
+}
+
+describe('AdwSidebar placeholder', () => {
+  // adw: _sidebars.scss  sidebar:not(.page).empty statuspage { @extend .compact } (L248–250)
+  it('makes its status page compact while empty, outside page mode', () => {
+    const fixture = TestBed.createComponent(EmptyHost);
+    fixture.detectChanges();
+    const page = (fixture.nativeElement as HTMLElement).querySelector('.adw-status-page')!;
+    expect(page.classList).not.toContain('compact');
+    fixture.componentInstance.names.set([]);
+    fixture.detectChanges();
+    expect(page.classList).toContain('compact');
+    expect(page.querySelector('.title')!.classList).toContain('title-2');
+    fixture.componentInstance.mode.set('page');
+    fixture.detectChanges();
+    expect(page.classList).not.toContain('compact');
   });
 });

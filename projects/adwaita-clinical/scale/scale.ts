@@ -60,6 +60,11 @@ export interface ScaleMark {
     '[attr.aria-invalid]': 'invalid() ? "true" : null',
     '[style.--ac-scale-fill]': 'fill()',
     '(input)': 'onInput()',
+    '[class.fine-tune]': 'fineTune() !== null',
+    '(pointerdown)': 'onPointerDown($event)',
+    '(pointermove)': 'onPointerMove($event)',
+    '(pointerup)': 'endFineTune($event)',
+    '(pointercancel)': 'endFineTune($event)',
   },
 })
 export class AdwScale implements OnInit {
@@ -109,6 +114,52 @@ export class AdwScale implements OnInit {
     update();
     const sub = control.events.subscribe(update);
     this.destroyRef.onDestroy(() => sub.unsubscribe());
+  }
+
+  /** The Shift-drag in progress (GtkRange's zoom), or null. */
+  protected readonly fineTune = signal<{ pointer: number; start: number; from: number } | null>(null);
+
+  // gtkrange.c update_zoom_state / update_slider_position: Shift-press starts a
+  // fine-tune drag that moves the value at a quarter of the pointer's speed
+  // (zoom 0.25 for scales). GTK starts it only on the slider; a native range
+  // input can't tell, so here Shift-press anywhere on the scale does.
+  protected onPointerDown(event: PointerEvent): void {
+    if (!event.shiftKey || event.button !== 0 || this.el.disabled) return;
+    event.preventDefault(); // no native jump or drag
+    this.el.focus();
+    this.el.setPointerCapture?.(event.pointerId);
+    this.fineTune.set({ pointer: event.pointerId, start: this.coordinate(event), from: Number(this.el.value) });
+  }
+
+  protected onPointerMove(event: PointerEvent): void {
+    const drag = this.fineTune();
+    if (!drag || drag.pointer !== event.pointerId) return;
+    const rect = this.el.getBoundingClientRect();
+    const length = this.vertical() ? rect.height : rect.width;
+    const min = this.min(), max = this.max();
+    if (length <= 0 || max <= min) return;
+    const raw = drag.from + (0.25 * (this.coordinate(event) - drag.start) * (max - min)) / length;
+    const step = this.step();
+    const snapped = step === 'any' || step <= 0 ? raw : min + Math.round((raw - min) / step) * step;
+    const next = Math.min(max, Math.max(min, snapped));
+    if (next === Number(this.el.value)) return;
+    this.el.value = String(next);
+    // As a native drag: forms and [(value)] listen to these.
+    this.el.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
+  protected endFineTune(event: PointerEvent): void {
+    const drag = this.fineTune();
+    if (!drag || drag.pointer !== event.pointerId) return;
+    this.fineTune.set(null);
+    this.el.releasePointerCapture?.(event.pointerId);
+    if (Number(this.el.value) !== drag.from) this.el.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
+  /** Position along the scale's travel, growing towards the maximum (mirrored in RTL; up when vertical). */
+  private coordinate(event: PointerEvent): number {
+    if (this.vertical()) return -event.clientY;
+    return getComputedStyle(this.el).direction === 'rtl' ? -event.clientX : event.clientX;
   }
 
   protected onInput(): void {
