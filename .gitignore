@@ -9,7 +9,6 @@
 
 # Node modules and dependency files
 /node_modules/
-/package-lock.json
 /yarn.lock
 
 # Environment files
@@ -47,3 +46,6 @@ yarn-error.log*
 .idea/
 
 *storybook.log
+
+# npm pack output
+*.tgz
