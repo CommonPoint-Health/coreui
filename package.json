@@ -15,7 +15,7 @@
     "tokens": "node tools/extract-adw-tokens.mjs projects/adwaita-clinical/styles/tokens",
     "fonts": "node tools/build-fonts.mjs",
     "icons": "node tools/build-icon-font.mjs",
-    "test:tools": "node --test \"tools/*.test.mjs\"",
+    "test:tools": "node --test \"tools/*.test.mjs\" \"projects/adwaita-clinical/styles/*.test.mjs\"",
     "i18n": "node tools/i18n.mjs extract",
     "i18n:check": "node tools/i18n.mjs check",
     "gtk-reference:build": "node containers/gtk-reference/capture.mjs build",

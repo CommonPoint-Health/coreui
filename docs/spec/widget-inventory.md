@@ -143,7 +143,7 @@ decision and skip it.
 | Wrap box | `AdwWrapBox` (justify, last-line justify, natural line length, wrap-reverse) | `layout` | – | `adw-wrap-box.c`, `adw-wrap-layout.c` |
 | Multi-layout view | `AdwMultiLayoutView`, `AdwLayout`, `AdwLayoutSlot` (children moved, not re-created) | `layout` | – | `adw-multi-layout-view.c`, `adw-layout.c`, `adw-layout-slot.c` |
 | Editable label | `AdwEditableLabel` (CVA) | `entry` | `_labels.scss` (`editablelabel`) | `gtkeditablelabel.c` |
-| Animations | `AdwTimedAnimation`, `AdwSpringAnimation`, easings (Web Animations API; CSS stays the default) | root (`adwaita-clinical`) ? | `_spring.scss` (ours) | `adw-timed-animation.c`, `adw-spring-animation.c`, `adw-easing.c` |
+| Animations | Easings and springs as CSS easing values: `easing()`, `spring()` (decision 0074; no JavaScript animation classes) | Sass (`adwaita-clinical/styles`) | `_easing.scss`, `_spring.scss` (ours) | `adw-timed-animation.c`, `adw-spring-animation.c`, `adw-easing.c` |
 | Swipe tracker | shared swipe engine generalised from `ɵSheetSwipe`; swipe-back in navigation and split views | `bottom-sheet` → own entry ? | – | `adw-swipe-tracker.c` |
 | Carousel | `AdwCarousel`, `AdwCarouselIndicatorDots`, `AdwCarouselIndicatorLines` | `carousel` | – (drawn in C) | `adw-carousel.c`, `adw-carousel-indicator-*.c`; APG Carousel |
 | Tab overview / tab button | `AdwTabOverview`, `AdwTabButton` | `tab-view` | `_tab-view.scss` (overview, thumbnails, tab grid), `_buttons.scss` (`tabbutton`) | `adw-tab-overview.c`, `adw-tab-grid.c`, `adw-tab-thumbnail.c`, `adw-tab-button.c` |

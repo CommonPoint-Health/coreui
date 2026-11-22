@@ -6,10 +6,11 @@
 // allocate_content); here flex-wrap does it: the title centred, the button
 // beside it, or centred below it when there is no room.
 
+@use '../styles/easing' as e;
 @use '../styles/mixins' as *;
 
 // GtkRevealer: 250ms ease-out-cubic (gtkrevealer.c).
-$ease-out-cubic: cubic-bezier(0.215, 0.61, 0.355, 1);
+$ease-out-cubic: e.easing('ease-out-cubic');
 
 @layer adw.components {
   .adw-banner {

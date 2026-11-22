@@ -1271,7 +1271,14 @@ key capture, push_subpage, add_toast), _preferences.scss; APG Dialog (Modal) and
     `(changed)`, `disabled`; CVA with `aria-invalid` and the error colours. Styles from `_labels.scss`
     (view colours) and `_column-view.scss` (focus / editing outlines). 2 new strings. Harness
     `AdwEditableLabelHarness`, 7 unit tests; stories States and Editing (play, `no-visual`).
-- [ ] Animation API (Web Animations; CSS stays the default)
+- [x] Animation API (Web Animations; CSS stays the default)
+  - Done as CSS, at the maintainer's request (decision 0074): `styles/_easing.scss` gives every AdwEasing
+    (35) as `easing(name)`: exact `cubic-bezier()` for quad / cubic / back in and out, `linear()` samples
+    of adw-easing.c otherwise. `easing()`, `$easing-names` and `spring()` are public from
+    `adwaita-clinical/styles` (README "Motion"). Toast, rows, toolbar view, banner and switch now use them
+    instead of their own Béziers. No TypeScript animation classes; velocity-dependent springs are decided
+    with the swipe tracker. `styles/motion.test.mjs` (in `npm run test:tools`) checks the easings and a
+    spring against the C formulas.
 - [ ] Shared swipe tracker; swipe-back in navigation and split views
 - [ ] `AdwCarousel` + indicator dots / lines
 - [ ] Tab overview + `AdwTabButton`

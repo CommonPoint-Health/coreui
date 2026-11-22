@@ -19,6 +19,10 @@
 @forward 'typography';
 @forward 'density';
 @forward 'mixins';
+// Motion: AdwEasing curves and libadwaita springs as CSS easings (`adw.easing('ease-out-cubic')`,
+// `adw.spring(0.8, 400)`).
+@forward 'easing' show easing, $easing-names;
+@forward 'spring' show spring;
 @forward 'tokens/palette.generated';
 @forward 'tokens/shape.generated';
 // The generated scheme mixins are internal to `core`; `mixins` provides the

@@ -2,6 +2,7 @@
 // Derived from libadwaita src/stylesheet/widgets/_misc.scss (toast) (LGPL-2.1-or-later), used under
 // LGPL-3.0-or-later. Placement and motion from src/adw-toast-overlay.c.
 
+@use '../styles/easing' as e;
 @use '../styles/mixins' as *;
 @use '../styles/tokens/colors.generated' as c;
 
@@ -10,7 +11,7 @@
 $show: 300ms;
 $hide: 300ms;
 $replace: 500ms;
-$adw-ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+$adw-ease: e.easing('ease');
 $natural-width: 450px;
 
 @layer adw.components {

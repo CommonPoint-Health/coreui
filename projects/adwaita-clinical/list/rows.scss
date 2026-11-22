@@ -5,6 +5,7 @@
 // AdwPasswordEntryRow (`row.entry`), AdwSpinRow (`row.spin`) and
 // AdwExpanderRow (`row.expander`). Action-row parts are in action-row.scss.
 
+@use '../styles/easing' as e;
 @use '../styles/mixins' as *;
 @use '../styles/tokens/colors.generated' as c;
 @use '../styles/tokens/shape.generated' as s;
@@ -17,9 +18,9 @@ $button-color: color-mix(in srgb, currentColor 10%, transparent);
 $button-hover-color: color-mix(in srgb, currentColor 15%, transparent);
 $button-active-color: color-mix(in srgb, currentColor 30%, transparent);
 // adw: ADW_EASE (adw-easing.c), the entry row's empty-title animation (150ms).
-$ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+$ease: e.easing('ease');
 // GtkRevealer: 250ms ease-out-cubic (gtkrevealer.c).
-$ease-out-cubic: cubic-bezier(0.215, 0.61, 0.355, 1);
+$ease-out-cubic: e.easing('ease-out-cubic');
 
 @layer adw.components {
   // ------------------------------------------------------------ button row

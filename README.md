@@ -71,6 +71,31 @@ They are served from `/assets/adwaita-clinical/fonts` by default. If you serve
 them elsewhere, set `$font-path` in the `@use … with (…)` above. Nothing is
 loaded from a CDN.
 
+### Motion
+
+Animations are CSS transitions and animations. libadwaita's easings and
+springs are available as CSS easing values from the same Sass module:
+
+```scss
+@use 'sass:map';
+@use 'adwaita-clinical/styles' as adw;
+
+.panel {
+  // Any AdwEasing, by name in kebab case (adw.$easing-names lists them).
+  transition: translate 250ms adw.easing('ease-out-cubic');
+}
+
+// A spring (damping ratio, stiffness, mass = 1): a linear() easing and its settle time.
+$spring: adw.spring(0.8, 400);
+.sheet { animation: slide-in map.get($spring, duration) map.get($spring, easing); }
+```
+
+Wrap them in `@include adw.motion { … }` so they stop under
+`prefers-reduced-motion`. For an animation that script has to start, put the
+easing in a custom property (`--panel-easing: #{adw.easing('ease-out-cubic')}`),
+read it with `getComputedStyle()` and pass it to `element.animate()`. There is
+no JavaScript animation class (decision 0074).
+
 ### Translations
 
 The library's strings use `$localize` (import
