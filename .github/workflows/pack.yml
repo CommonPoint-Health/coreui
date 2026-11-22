@@ -21,13 +21,14 @@ jobs:
       - name: Install Dependencies
         run: npm ci
       - name: Run Tests
-        run: npx ng test adwaita-clinical --watch=false --browsers=ChromeHeadless
+        run: npm test
       - name: Build
-        run: npx ng build
+        run: npm run build
       - name: Pack
-        run: npm pack dist/adwaita-clinical
+        run: npm pack ./dist/adwaita-clinical --pack-destination dist
       - name: Upload Artifact
         uses: actions/upload-artifact@v7
         with:
           name: adwaita-clinical-tar
-          path: dist/adwaita-clinical/*.tgz
+          path: dist/*.tgz
+          if-no-files-found: error

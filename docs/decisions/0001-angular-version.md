@@ -43,7 +43,7 @@ CLI 22.2.7), TypeScript 6.0, zoneless. Recorded versions at setup:
 - `@angular/cdk`, `@angular/forms`, `@angular/localize`, `date-fns` and
   `@date-fns/tz` are peer dependencies of the library package.
 
-## Open point
+## Lockfile
 
-`.gitignore` (maintainer-owned) ignores `package-lock.json`. Committing the
-lockfile would make installs reproducible. Left as is pending the maintainer.
+`package-lock.json` is committed (2026-11-22, maintainer approved). CI needs it:
+`npm ci` and `actions/setup-node`'s npm cache both fail without one.
