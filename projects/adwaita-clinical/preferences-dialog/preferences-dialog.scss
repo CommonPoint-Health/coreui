@@ -71,8 +71,19 @@
     }
 
     // adw: AdwClamp tightening-threshold 300, maximum-size 400 around the search entry
-    .adw-header-bar .search {
-      flex: 1 1 auto;
+    // Basis 0: the clamp's width comes from the title area, not from the child it sizes.
+    // The title area takes all free room while it holds the search (GTK gives the title
+    // widget whatever the size-grouped sides leave); otherwise it is content-sized, and the
+    // clamp's width would depend on when it and the header bar measured.
+    .adw-header-bar > .box > .center:has(> .adw-clamp.search) {
+      flex: 1000 1 0;
+    }
+
+    // Centred as AdwClamp centres its child; the entry wrapper sets its own margins.
+    .adw-header-bar .adw-clamp.search {
+      display: flex;
+      justify-content: center;
+      flex: 1 1 0;
       min-inline-size: 0;
     }
   }

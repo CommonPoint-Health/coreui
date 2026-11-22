@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-// Derived from libadwaita src/adw-breakpoint.c, adw_breakpoint_condition_parse() (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
+// Derived from libadwaita src/adw-breakpoint.c, adw_breakpoint_condition_parse() and
+// adw_breakpoint_condition_check() (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
 //
-// Parses libadwaita's breakpoint condition syntax and turns it into a CSS
-// media query:
+// Parses libadwaita's breakpoint condition syntax once, then either turns it
+// into a CSS media query (viewport breakpoints) or checks it against a size
+// (AdwBreakpointBin):
 //
 //   min-width: 500px            → (min-width: 500px)
 //   max-width: 400sp            → (max-width: 25em)       sp follows text size
@@ -10,8 +12,6 @@
 //   max-aspect-ratio: 4/3       → (max-aspect-ratio: 4/3)
 //   a and b or c                → (((a) and (b)) or (c))  first operator binds first
 //   a and (b or c)              → ((a) and ((b) or (c)))
-//
-// Conditions apply to the viewport (libadwaita: the window).
 
 const LENGTH = /^(min-width|max-width|min-height|max-height)\s*:\s*(\d+(?:\.\d+)?|\.\d+)\s*(px|pt|sp)?/;
 const RATIO = /^(min-aspect-ratio|max-aspect-ratio)\s*:\s*(\d+)(?:\s*\/\s*(\d+))?/;
@@ -21,8 +21,26 @@ const SP_PER_EM = 16;
 
 export class BreakpointConditionError extends Error {}
 
-/** Converts a libadwaita breakpoint condition to a media query. Throws on bad syntax. */
-export function breakpointConditionToMediaQuery(condition: string): string {
+export type BreakpointLengthFeature = 'min-width' | 'max-width' | 'min-height' | 'max-height';
+export type BreakpointRatioFeature = 'min-aspect-ratio' | 'max-aspect-ratio';
+export type BreakpointUnit = 'px' | 'pt' | 'sp';
+
+/** A parsed condition (AdwBreakpointCondition). */
+export type BreakpointCondition =
+  | { readonly kind: 'length'; readonly feature: BreakpointLengthFeature; readonly value: number; readonly unit: BreakpointUnit }
+  | { readonly kind: 'ratio'; readonly feature: BreakpointRatioFeature; readonly width: number; readonly height: number }
+  | { readonly kind: 'and' | 'or'; readonly left: BreakpointCondition; readonly right: BreakpointCondition };
+
+/** What a condition is checked against: a size in CSS px, and the root font size for `sp`. */
+export interface BreakpointSize {
+  readonly width: number;
+  readonly height: number;
+  /** px per em of the root element; 16 when unknown. */
+  readonly rootFontSize?: number;
+}
+
+/** Parses a libadwaita breakpoint condition. Throws BreakpointConditionError on bad syntax. */
+export function parseBreakpointCondition(condition: string): BreakpointCondition {
   let pos = 0;
   const src = condition;
 
@@ -33,7 +51,7 @@ export function breakpointConditionToMediaQuery(condition: string): string {
     while (pos < src.length && /\s/.test(src[pos]!)) pos++;
   };
 
-  function single(): string {
+  function single(): BreakpointCondition {
     skip();
     if (src[pos] === '(') {
       pos++;
@@ -47,32 +65,101 @@ export function breakpointConditionToMediaQuery(condition: string): string {
     const len = rest.match(LENGTH);
     if (len) {
       pos += len[0].length;
-      const value = Number(len[2]);
-      const unit = len[3] ?? 'px';
-      const css = unit === 'sp' ? `${+(value / SP_PER_EM).toFixed(4)}em` : `${value}${unit}`;
-      return `(${len[1]}: ${css})`;
+      return {
+        kind: 'length',
+        feature: len[1] as BreakpointLengthFeature,
+        value: Number(len[2]),
+        unit: (len[3] ?? 'px') as BreakpointUnit,
+      };
     }
     const ratio = rest.match(RATIO);
     if (ratio) {
       pos += ratio[0].length;
-      return `(${ratio[1]}: ${ratio[2]}/${ratio[3] ?? '1'})`;
+      return {
+        kind: 'ratio',
+        feature: ratio[1] as BreakpointRatioFeature,
+        width: Number(ratio[2]),
+        height: Number(ratio[3] ?? '1'),
+      };
     }
     return fail('expected a condition');
   }
 
-  function multi(): string {
+  function multi(): BreakpointCondition {
     let left = single();
     for (;;) {
       skip();
       const op = src.slice(pos).match(/^(and|or)\b/);
       if (!op) return left;
       pos += op[1]!.length;
-      left = `(${left} ${op[1]} ${single()})`;
+      left = { kind: op[1] as 'and' | 'or', left, right: single() };
     }
   }
 
-  const query = multi();
+  const parsed = multi();
   skip();
   if (pos !== src.length) fail('unexpected character');
-  return query;
+  return parsed;
+}
+
+/** The media query a parsed condition becomes. */
+export function breakpointConditionMediaQuery(condition: BreakpointCondition): string {
+  switch (condition.kind) {
+    case 'length': {
+      const { value, unit } = condition;
+      const css = unit === 'sp' ? `${+(value / SP_PER_EM).toFixed(4)}em` : `${value}${unit}`;
+      return `(${condition.feature}: ${css})`;
+    }
+    case 'ratio':
+      return `(${condition.feature}: ${condition.width}/${condition.height})`;
+    default:
+      return `(${breakpointConditionMediaQuery(condition.left)} ${condition.kind} ${breakpointConditionMediaQuery(condition.right)})`;
+  }
+}
+
+/** Converts a libadwaita breakpoint condition to a media query. Throws on bad syntax. */
+export function breakpointConditionToMediaQuery(condition: string): string {
+  return breakpointConditionMediaQuery(parseBreakpointCondition(condition));
+}
+
+/** A length in CSS px: pt at 96 dpi, sp in step with the root font size (as the media query's em). */
+export function breakpointLengthToPx(value: number, unit: BreakpointUnit, rootFontSize = SP_PER_EM): number {
+  switch (unit) {
+    case 'px':
+      return value;
+    case 'pt':
+      return (value * 96) / 72;
+    case 'sp':
+      return (value / SP_PER_EM) * rootFontSize;
+  }
+}
+
+/** adw_breakpoint_condition_check: whether a size meets the condition. Bounds are inclusive. */
+export function evaluateBreakpointCondition(condition: BreakpointCondition, size: BreakpointSize): boolean {
+  switch (condition.kind) {
+    case 'length': {
+      const px = breakpointLengthToPx(condition.value, condition.unit, size.rootFontSize);
+      switch (condition.feature) {
+        case 'min-width':
+          return size.width >= px;
+        case 'max-width':
+          return size.width <= px;
+        case 'min-height':
+          return size.height >= px;
+        case 'max-height':
+          return size.height <= px;
+      }
+      break;
+    }
+    case 'ratio': {
+      // Compared crosswise, as libadwaita does, so no division by a zero height.
+      const lhs = size.width * condition.height;
+      const rhs = size.height * condition.width;
+      return condition.feature === 'min-aspect-ratio' ? lhs >= rhs : lhs <= rhs;
+    }
+    case 'and':
+      return evaluateBreakpointCondition(condition.left, size) && evaluateBreakpointCondition(condition.right, size);
+    case 'or':
+      return evaluateBreakpointCondition(condition.left, size) || evaluateBreakpointCondition(condition.right, size);
+  }
 }

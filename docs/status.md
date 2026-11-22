@@ -1244,7 +1244,15 @@ key capture, push_subpage, add_toast), _preferences.scss; APG Dialog (Modal) and
     "No Results Found" status page. 7 new strings (`adw.preferences-dialog.*`). Harness
     `AdwPreferencesDialogHarness`, 13 unit tests; stories Pages / Narrow / Single Page / Search / No Results /
     Subpage, plus Result Focuses Row (play, `no-visual`).
-- [ ] `AdwBreakpointBin`; apply / unapply outputs on `adwBreakpoint`
+- [x] `AdwBreakpointBin`; apply / unapply outputs on `adwBreakpoint`
+  - `<adw-breakpoint-bin>` in `layout` (decision 0071): `adwBreakpoint` directives inside it check their
+    conditions against the bin's size (ResizeObserver); the last matching one applies (`currentBreakpoint`,
+    `data-ac-breakpoint`); focus kept across a switch; nothing applies before measuring or on the server.
+    Conditions parsed once (`parseBreakpointCondition`) and either turned into media queries (unchanged) or
+    evaluated (`evaluateBreakpointCondition`: inclusive, pt at 96 dpi, sp with the root font size, ratios
+    crosswise). `apply` / `unapply` outputs and an `applies` signal on `adwBreakpoint`. Harness
+    `AdwBreakpointBinHarness`, 5 unit tests plus condition evaluation tests; stories Widths (play) and
+    Resizable (`no-visual`). No strings.
 - [ ] Keyboard shortcut binding and dispatch; Ctrl+? opens the shortcuts dialog
 - [ ] `AdwWrapBox`
 - [ ] `AdwMultiLayoutView` / `AdwLayout` / `AdwLayoutSlot` (or a skip decision)

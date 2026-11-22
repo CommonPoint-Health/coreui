@@ -3,7 +3,12 @@ import { ApplicationInitStatus, Component, DOCUMENT, Injectable, signal } from '
 import { TestBed } from '@angular/core/testing';
 import { AccentService } from './accent';
 import { AdwBreakpoint, BreakpointService } from './breakpoint';
-import { breakpointConditionToMediaQuery, BreakpointConditionError } from './breakpoint-condition';
+import {
+  BreakpointConditionError,
+  breakpointConditionToMediaQuery,
+  evaluateBreakpointCondition,
+  parseBreakpointCondition,
+} from './breakpoint-condition';
 import { provideAdwaitaClinical } from './config';
 import { DensityService } from './density';
 import { FontService } from './font';
@@ -319,6 +324,21 @@ describe('breakpoint conditions', () => {
   for (const [input, expected] of cases) {
     it(`parses "${input}"`, () => expect(breakpointConditionToMediaQuery(input)).toBe(expected));
   }
+
+  it('checks conditions against a size, bounds inclusive, pt at 96 dpi, sp with the root font', () => {
+    const check = (c: string, width: number, height: number, rootFontSize?: number) =>
+      evaluateBreakpointCondition(parseBreakpointCondition(c), { width, height, rootFontSize });
+    expect(check('max-width: 400px', 400, 0)).toBe(true);
+    expect(check('max-width: 400px', 401, 0)).toBe(false);
+    expect(check('min-height: 300pt', 0, 400)).toBe(true);
+    expect(check('min-height: 300pt', 0, 399)).toBe(false);
+    expect(check('max-width: 400sp', 500, 0, 20)).toBe(true);
+    expect(check('max-width: 400sp', 500, 0)).toBe(false);
+    expect(check('min-aspect-ratio: 4/3', 400, 300)).toBe(true);
+    expect(check('max-aspect-ratio: 1', 400, 300)).toBe(false);
+    expect(check('min-width: 1px and max-width: 2px or min-height: 10px', 5, 10)).toBe(true);
+    expect(check('min-width: 1px and (max-width: 2px or min-height: 10px)', 5, 9)).toBe(false);
+  });
 
   it('rejects invalid conditions', () => {
     for (const bad of ['width: 3px', 'min-width: px', 'min-width: 3px and', '(min-width: 3px', 'min-width: 3em']) {

@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, input, signal, viewChild } from '@a
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { AdwButton } from 'adwaita-clinical/button';
+import { AdwOption } from 'adwaita-clinical/dropdown';
 import { AdwHeaderBar } from 'adwaita-clinical/header-bar';
 import { AdwActionRow, AdwComboRow, AdwEntryRow, AdwExpanderRow, AdwSwitchRow } from 'adwaita-clinical/list';
 import { AdwAppearanceSettings } from 'adwaita-clinical/settings';
@@ -21,6 +22,7 @@ import { AdwPreferencesGroup, AdwPreferencesPage } from 'adwaita-clinical/prefer
     AdwPreferencesGroup,
     AdwActionRow,
     AdwComboRow,
+    AdwOption,
     AdwEntryRow,
     AdwExpanderRow,
     AdwSwitchRow,
@@ -52,7 +54,11 @@ import { AdwPreferencesGroup, AdwPreferencesPage } from 'adwaita-clinical/prefer
           <adw-preferences-group title="Notifications">
             <adw-switch-row title="Critical results" subtitle="Always shown, even in Do Not Disturb" [active]="true" />
             <adw-switch-row title="Routine results" />
-            <adw-combo-row title="Sound" [options]="sounds" [value]="'Chime'" />
+            <adw-combo-row title="Sound" [value]="'chime'">
+              <adw-option value="chime">Chime</adw-option>
+              <adw-option value="bell">Bell</adw-option>
+              <adw-option value="none">None</adw-option>
+            </adw-combo-row>
           </adw-preferences-group>
         </adw-preferences-page>
         <adw-preferences-page name="accessibility" title="Accessibility" iconName="accessibility-symbolic">
@@ -81,7 +87,6 @@ class PreferencesDialogDemo {
   readonly width = input(640);
   readonly pages = input(3);
   protected readonly open = signal(true);
-  protected readonly sounds = ['Chime', 'Bell', 'None'];
   readonly prefs = viewChild.required(AdwPreferencesDialog);
 }
 
