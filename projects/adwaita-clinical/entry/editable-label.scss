@@ -1,0 +1,74 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Derived from libadwaita src/stylesheet/widgets/_labels.scss and _column-view.scss
+// (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
+
+@use '../styles/mixins' as *;
+
+@layer adw.components {
+  // GtkEditableLabel: a label, or in editing mode a frameless text over the view background.
+  .adw-editable-label {
+    display: inline-grid;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    border-radius: 6px;
+    cursor: text;
+
+    // Not in libadwaita: GTK draws no focus for a standalone editable label. The ring is the one the
+    // column view gives it (adw: _column-view.scss  editablelabel:not(.editing):focus-within L116–122).
+    @include focus-ring;
+
+    > .label {
+      // Height from the text; an empty label still takes a line, so it can be clicked.
+      min-block-size: 1lh;
+      overflow-wrap: anywhere;
+    }
+
+    &[aria-disabled='true'] {
+      cursor: default;
+      filter: opacity(var(--disabled-opacity));
+    }
+
+    // adw: _labels.scss  editablelabel > stack > text (L94–97)
+    > .text {
+      appearance: none;
+      box-sizing: border-box;
+      inline-size: 100%;
+      min-inline-size: 8ch;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: inherit;
+      font: inherit;
+      letter-spacing: inherit;
+      word-spacing: inherit;
+      line-height: inherit;
+      color: var(--view-fg-color);
+      background-color: var(--view-bg-color);
+      caret-color: currentColor;
+      // adw: _column-view.scss  editablelabel.editing:focus-within (L124–126)
+      outline: 2px solid var(--accent-color);
+      outline-offset: 0;
+    }
+
+    // adw: .error (_labels.scss L21–29), as on an entry: the error colours stand in for the accent.
+    &.error {
+      --accent-bg-color: var(--error-bg-color);
+      --accent-fg-color: var(--error-fg-color);
+      --accent-color: var(--error-color);
+      color: var(--accent-color);
+    }
+
+    @include forced-colors {
+      > .text {
+        color: FieldText;
+        background-color: Field;
+        outline-color: Highlight;
+      }
+
+      // The error colour is lost here; keep the state visible.
+      &.error > .label {
+        text-decoration: underline wavy;
+      }
+    }
+  }
+}

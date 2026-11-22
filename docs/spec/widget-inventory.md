@@ -142,7 +142,7 @@ decision and skip it.
 | Keyboard shortcuts | `AdwShortcutRegistry` binds and dispatches keys; Ctrl+? opens the shortcuts dialog | `shortcuts` | – | `adw-application.c` |
 | Wrap box | `AdwWrapBox` (justify, last-line justify, natural line length, wrap-reverse) | `layout` | – | `adw-wrap-box.c`, `adw-wrap-layout.c` |
 | Multi-layout view | `AdwMultiLayoutView`, `AdwLayout`, `AdwLayoutSlot` (children moved, not re-created) | `layout` | – | `adw-multi-layout-view.c`, `adw-layout.c`, `adw-layout-slot.c` |
-| Editable label | `AdwEditableLabel` (CVA) | `entry` ? | `_labels.scss` (`editablelabel`) | `gtkeditablelabel.c` |
+| Editable label | `AdwEditableLabel` (CVA) | `entry` | `_labels.scss` (`editablelabel`) | `gtkeditablelabel.c` |
 | Animations | `AdwTimedAnimation`, `AdwSpringAnimation`, easings (Web Animations API; CSS stays the default) | root (`adwaita-clinical`) ? | `_spring.scss` (ours) | `adw-timed-animation.c`, `adw-spring-animation.c`, `adw-easing.c` |
 | Swipe tracker | shared swipe engine generalised from `ɵSheetSwipe`; swipe-back in navigation and split views | `bottom-sheet` → own entry ? | – | `adw-swipe-tracker.c` |
 | Carousel | `AdwCarousel`, `AdwCarouselIndicatorDots`, `AdwCarouselIndicatorLines` | `carousel` | – (drawn in C) | `adw-carousel.c`, `adw-carousel-indicator-*.c`; APG Carousel |

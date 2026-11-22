@@ -1263,7 +1263,14 @@ key capture, push_subpage, add_toast), _preferences.scss; APG Dialog (Modal) and
     No strings.
 - [ ] `AdwWrapBox`
 - [ ] `AdwMultiLayoutView` / `AdwLayout` / `AdwLayoutSlot` (or a skip decision)
-- [ ] `AdwEditableLabel`
+- [x] `AdwEditableLabel`
+  - `entry` entry point (decision 0073). Click, Enter or Space edits; Enter keeps, Escape restores, leaving
+    keeps (after 100 ms, as stop_editing_soon); the field opens focused with its text selected and focus
+    returns to the label only if it was inside. Button named "label: text" with an edit hint; the field
+    named by `label` while editing. `[(text)]`, `[(editing)]`, `startEditing()` / `stopEditing(commit)`,
+    `(changed)`, `disabled`; CVA with `aria-invalid` and the error colours. Styles from `_labels.scss`
+    (view colours) and `_column-view.scss` (focus / editing outlines). 2 new strings. Harness
+    `AdwEditableLabelHarness`, 7 unit tests; stories States and Editing (play, `no-visual`).
 - [ ] Animation API (Web Animations; CSS stays the default)
 - [ ] Shared swipe tracker; swipe-back in navigation and split views
 - [ ] `AdwCarousel` + indicator dots / lines

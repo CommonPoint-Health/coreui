@@ -831,6 +831,24 @@
         <target>Search…</target>
       </segment>
     </unit>
+    <unit id="adw.editable-label.hint">
+      <notes>
+        <note category="location">entry/editable-label.ts</note>
+      </notes>
+      <segment state="final">
+        <source>Press Enter to edit</source>
+        <target>Press Enter to edit</target>
+      </segment>
+    </unit>
+    <unit id="adw.editable-label.name">
+      <notes>
+        <note category="location">entry/editable-label.ts</note>
+      </notes>
+      <segment state="final">
+        <source><ph id="0" equiv="label"/>: <ph id="1" equiv="text"/></source>
+        <target><ph id="0" equiv="label"/>: <ph id="1" equiv="text"/></target>
+      </segment>
+    </unit>
     <unit id="adw.entry-row.apply">
       <notes>
         <note category="location">list/entry-row.ts</note>
