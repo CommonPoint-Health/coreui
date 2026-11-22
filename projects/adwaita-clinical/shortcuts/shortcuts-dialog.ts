@@ -1,15 +1,21 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 // Behaviour modelled on libadwaita src/adw-shortcuts-dialog.c, adw-shortcuts-section.c and
 // adw-shortcuts-item.c (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
+import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
+  ElementRef,
   Injectable,
   Injector,
+  PLATFORM_ID,
   ViewEncapsulation,
   computed,
   inject,
+  provideEnvironmentInitializer,
   signal,
+  type EnvironmentProviders,
 } from '@angular/core';
 import { AdwToggleButton } from 'adwaita-clinical/button';
 import { ADW_DIALOG_DATA, AdwDialogRef, AdwDialogService } from 'adwaita-clinical/dialog';
@@ -21,6 +27,7 @@ import { AdwPreferencesGroup } from 'adwaita-clinical/preferences';
 import { AdwStatusPage } from 'adwaita-clinical/status-page';
 import { AdwToolbarView, AdwTopBar } from 'adwaita-clinical/toolbar-view';
 import { AdwShortcutLabel } from './shortcut-label';
+import { isApplePlatform, isBindableAccelerator, matchAccelerator } from './shortcut-match';
 
 /** A shortcut (AdwShortcutsItem). */
 export interface ShortcutsItem {
@@ -28,6 +35,8 @@ export interface ShortcutsItem {
   /** GTK accelerator format, e.g. `<Primary>n` (see AdwShortcutLabel). */
   accelerator: string;
   subtitle?: string;
+  /** Run when the shortcut is pressed; listing and binding the shortcut at once (see `AdwShortcutRegistry.bind`). */
+  action?: ShortcutHandler;
 }
 
 /** A group of shortcuts (AdwShortcutsSection); sections without a title continue the previous one. */
@@ -37,23 +46,141 @@ export interface ShortcutsSection {
 }
 
 /**
- * The app's shortcuts, shown by the shortcuts dialog. Register sections where
- * the shortcuts are defined; unregister them when they go away.
+ * Handles a pressed shortcut. Return `false` to leave the key to the next
+ * binding (and to the page); anything else marks it handled (`preventDefault`).
+ */
+export type ShortcutHandler = (event: KeyboardEvent) => boolean | void;
+
+/** Where and when a binding applies. */
+export interface ShortcutBindingOptions {
+  /** Only while focus is inside this element. Bindings in an inner scope go first. */
+  scope?: Element | ElementRef<Element>;
+  /** Also while a text field has focus. Off by default, so typing is never taken over. */
+  allowInEditable?: boolean;
+}
+
+interface Binding {
+  readonly accelerator: string;
+  readonly handler: ShortcutHandler;
+  readonly scope: Element | null;
+  readonly allowInEditable: boolean;
+  readonly order: number;
+}
+
+// Input types that take typed text (anything else, e.g. a checkbox, does not).
+const NOT_TEXT = new Set(['button', 'checkbox', 'color', 'file', 'hidden', 'image', 'radio', 'range', 'reset', 'submit']);
+
+function isEditable(target: Element): boolean {
+  if (target instanceof HTMLElement && target.isContentEditable) return true;
+  if (target.closest('textarea, select, [contenteditable]:not([contenteditable="false"])')) return true;
+  const input = target.closest('input');
+  return !!input && !NOT_TEXT.has(input.type);
+}
+
+/**
+ * The app's shortcuts: listed by the shortcuts dialog, and run when pressed.
+ * Register sections where the shortcuts are defined; unregister them when they
+ * go away. An item with an `action` is bound as well as listed.
  *
  * ```ts
- * const off = inject(AdwShortcutRegistry).register({ title: 'Orders', items: [{ title: 'New order', accelerator: '<Primary>n' }] });
+ * const registry = inject(AdwShortcutRegistry);
+ * const off = registry.register({ title: 'Orders', items: [{ title: 'New order', accelerator: '<Primary>n', action: () => this.create() }] });
+ * const unbind = registry.bind('<Primary>f', () => this.search.open(), { scope: this.el });
  * ```
+ *
+ * Accelerators use GTK's format (see AdwShortcutLabel); `<Primary>` is ⌘ on
+ * Apple systems and Ctrl elsewhere. Only single combinations are bound:
+ * sequences, ranges and keys pressed together are listed but never run.
+ * One keydown listener on the document dispatches every binding (in the browser
+ * only); events another handler already handled are left alone.
  */
 @Injectable({ providedIn: 'root' })
 export class AdwShortcutRegistry {
+  private readonly doc = inject(DOCUMENT);
+  private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
+  private readonly apple = isApplePlatform(this.doc.defaultView?.navigator);
   private readonly list = signal<ShortcutsSection[]>([]);
+  private bindings: Binding[] = [];
+  private count = 0;
+  private listening = false;
+  private readonly onKeydown = (event: Event) => this.dispatch(event as KeyboardEvent);
+
+  /** The registered sections, in order. */
   readonly sections = this.list.asReadonly();
 
-  /** Adds a section; returns a function that removes it. */
+  constructor() {
+    inject(DestroyRef).onDestroy(() => {
+      if (this.listening) this.doc.removeEventListener('keydown', this.onKeydown);
+    });
+  }
+
+  /** Adds a section, binding its items' actions; returns a function that removes it again. */
   register(section: ShortcutsSection): () => void {
     this.list.update((l) => [...l, section]);
-    return () => this.list.update((l) => l.filter((s) => s !== section));
+    const unbind = section.items.filter((i) => i.action).map((i) => this.bind(i.accelerator, i.action!));
+    return () => {
+      unbind.forEach((off) => off());
+      this.list.update((l) => l.filter((s) => s !== section));
+    };
   }
+
+  /**
+   * Runs `handler` when the shortcut is pressed; returns a function that unbinds it.
+   * Among bindings that match, those scoped to the innermost element containing
+   * focus go first, then the most recently bound.
+   */
+  bind(accelerator: string, handler: ShortcutHandler, options: ShortcutBindingOptions = {}): () => void {
+    if (!isBindableAccelerator(accelerator)) {
+      console.warn(`AdwShortcutRegistry: "${accelerator}" has no single combination to bind; it is only listed.`);
+    }
+    const scope = options.scope instanceof ElementRef ? options.scope.nativeElement : (options.scope ?? null);
+    const binding: Binding = {
+      accelerator,
+      handler,
+      scope,
+      allowInEditable: !!options.allowInEditable,
+      order: this.count++,
+    };
+    this.bindings = [...this.bindings, binding];
+    if (this.browser && !this.listening) {
+      this.doc.addEventListener('keydown', this.onKeydown);
+      this.listening = true;
+    }
+    return () => {
+      this.bindings = this.bindings.filter((b) => b !== binding);
+    };
+  }
+
+  /** Runs the first matching binding for a keydown event. Called by the document listener. */
+  dispatch(event: KeyboardEvent): boolean {
+    if (event.defaultPrevented || event.isComposing) return false;
+    const path = event.composedPath?.() ?? [];
+    const first = path[0] ?? event.target;
+    const target = first instanceof Element ? first : null;
+    const editable = !!target && isEditable(target);
+    const candidates = this.bindings
+      .filter(
+        (b) =>
+          (!editable || b.allowInEditable) &&
+          (!b.scope || (target !== null && (path.includes(b.scope) || b.scope.contains(target)))) &&
+          matchAccelerator(event, b.accelerator, { apple: this.apple }),
+      )
+      .sort((a, b) => depth(b.scope) - depth(a.scope) || b.order - a.order);
+    for (const binding of candidates) {
+      if (binding.handler(event) !== false) {
+        event.preventDefault();
+        return true;
+      }
+    }
+    return false;
+  }
+}
+
+/** How deep an element is in the document (-1 for none), so inner scopes sort first. */
+function depth(el: Element | null): number {
+  let n = -1;
+  for (let node: Node | null = el; node; node = node.parentNode) n++;
+  return n;
 }
 
 const TITLE = $localize`:@@adw.shortcuts-dialog.title:Keyboard Shortcuts`;
@@ -175,15 +302,19 @@ export class AdwShortcutsDialogContent {
  * inject(AdwShortcutsDialogService).open();
  * ```
  *
- * GTK apps open it with Ctrl+? (`<Primary>question`); bind that in the app.
+ * As in AdwApplication, Ctrl+? (⌘? on Apple systems) opens it once
+ * `provideShortcutsDialog()` is in the app's providers, or after
+ * `bindAccelerator()`.
  */
 @Injectable({ providedIn: 'root' })
 export class AdwShortcutsDialogService {
   private readonly dialogs = inject(AdwDialogService);
   private readonly registry = inject(AdwShortcutRegistry);
+  private current: AdwDialogRef<void> | null = null;
 
   open(sections?: ShortcutsSection[], injector?: Injector): AdwDialogRef<void> {
-    return this.dialogs.open<void>(AdwShortcutsDialogContent, {
+    if (this.current) return this.current;
+    const ref = this.dialogs.open<void>(AdwShortcutsDialogContent, {
       title: TITLE,
       contentWidth: 600,
       contentHeight: 640,
@@ -192,5 +323,33 @@ export class AdwShortcutsDialogService {
       focus: 'input[type=search]',
       injector,
     });
+    this.current = ref;
+    ref.closed.subscribe(() => {
+      if (this.current === ref) this.current = null;
+    });
+    return ref;
   }
+
+  /**
+   * Binds `<Primary>question` (Ctrl+?, ⌘? on Apple systems) to `open()`, as
+   * adw-application.c does for `app.shortcuts`; also while a text field has
+   * focus, since the combination types nothing. Returns the unbind function.
+   */
+  bindAccelerator(): () => void {
+    return this.registry.bind('<Primary>question', () => void this.open(), { allowInEditable: true });
+  }
+}
+
+/**
+ * Makes Ctrl+? (⌘? on Apple systems) open the shortcuts dialog with the
+ * registry's sections, as AdwApplication does for apps with a shortcuts dialog.
+ *
+ * ```ts
+ * bootstrapApplication(App, { providers: [provideAdwaitaClinical(), provideShortcutsDialog()] });
+ * ```
+ */
+export function provideShortcutsDialog(): EnvironmentProviders {
+  return provideEnvironmentInitializer(() => {
+    inject(AdwShortcutsDialogService).bindAccelerator();
+  });
 }

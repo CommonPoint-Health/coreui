@@ -1253,7 +1253,14 @@ key capture, push_subpage, add_toast), _preferences.scss; APG Dialog (Modal) and
     crosswise). `apply` / `unapply` outputs and an `applies` signal on `adwBreakpoint`. Harness
     `AdwBreakpointBinHarness`, 5 unit tests plus condition evaluation tests; stories Widths (play) and
     Resizable (`no-visual`). No strings.
-- [ ] Keyboard shortcut binding and dispatch; Ctrl+? opens the shortcuts dialog
+- [x] Keyboard shortcut binding and dispatch; Ctrl+? opens the shortcuts dialog
+  - Decision 0072. `matchAccelerator` (GTK accelerator format, `<Primary>` per platform, alternatives,
+    Shift consumed by the character, physical key for non-Latin layouts; sequences / ranges display-only).
+    `AdwShortcutRegistry.bind(accel, handler, {scope, allowInEditable})`: one document keydown listener,
+    inner scopes then latest binding first, text fields skipped by default, `false` passes the key on;
+    `ShortcutsItem.action` binds listed items. `provideShortcutsDialog()` / `bindAccelerator()` bind
+    Ctrl+? (⌘?) to the dialog, which opens once. 13 new unit tests; story Bindings (play, `no-visual`).
+    No strings.
 - [ ] `AdwWrapBox`
 - [ ] `AdwMultiLayoutView` / `AdwLayout` / `AdwLayoutSlot` (or a skip decision)
 - [ ] `AdwEditableLabel`
