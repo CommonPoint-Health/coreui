@@ -84,6 +84,25 @@ class ViewHost {
   readonly pageEvents: string[] = [];
 }
 
+/** A one-finger touch moving horizontally by `xs` px from 0 on `target`, `dt` ms apart. */
+function swipe(target: Element, xs: number[], dt = 16, end: 'touchend' | null = 'touchend', from = 0) {
+  const send = (type: string, x: number, time: number) => {
+    const t = { identifier: 7, clientX: from + x, clientY: 0, target } as unknown as Touch;
+    const event = new Event(type, { bubbles: true, cancelable: true });
+    Object.defineProperties(event, {
+      touches: { value: type === 'touchstart' || type === 'touchmove' ? [t] : [] },
+      changedTouches: { value: [t] },
+      timeStamp: { value: time },
+    });
+    target.dispatchEvent(event);
+  };
+  send('touchstart', 0, 0);
+  xs.forEach((x, i) => send('touchmove', x, (i + 1) * dt));
+  const release = () => send('touchend', xs.at(-1) ?? 0, (xs.length + 1) * dt);
+  if (end) release();
+  return release;
+}
+
 describe('AdwNavigationView', () => {
   function setup() {
     const fixture = TestBed.createComponent(ViewHost);
@@ -120,6 +139,71 @@ describe('AdwNavigationView', () => {
     fixture.detectChanges();
     expect(host.stack()).toEqual(['list']);
     expect(host.events).toEqual(['pushed chart', 'pushed details', 'popped details', 'popped chart']);
+  });
+
+  function widen(nav: AdwNavigationView) {
+    Object.defineProperty(nav.el, 'clientWidth', { configurable: true, value: 400 });
+  }
+
+  it('swipes back: the page follows the finger, then pops without a second slide', async () => {
+    const { fixture, el, host, nav } = setup();
+    widen(nav);
+    nav.push('chart');
+    fixture.detectChanges();
+    host.events.length = 0;
+    const chart = el.querySelector<HTMLElement>('[tag="chart"] .first')!;
+    // Slow, past half the width: snaps to the previous page.
+    swipe(chart, [5, 20, 60, 120, 180, 240, 260], 100, null);
+    fixture.detectChanges();
+    expect(nav.el.classList.contains('swiping')).toBe(true);
+    expect(Number(nav.el.style.getPropertyValue('--ac-swipe-progress'))).toBeCloseTo(0.6, 1);
+    const page = el.querySelector<HTMLElement>('.adw-navigation-page[tag="chart"]')!;
+    expect(page.classList.contains('leaving')).toBe(true);
+    const t = { identifier: 7, clientX: 260, clientY: 0, target: chart } as unknown as Touch;
+    const up = new Event('touchend', { bubbles: true });
+    Object.defineProperties(up, { touches: { value: [] }, changedTouches: { value: [t] }, timeStamp: { value: 900 } });
+    chart.dispatchEvent(up);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(host.stack()).toEqual(['list']);
+    expect(host.events).toEqual(['popped chart']);
+    expect(nav.el.classList.contains('swiping')).toBe(false);
+  });
+
+  it('a short slow swipe goes back to the page; the root and canPop false do not swipe', async () => {
+    const { fixture, el, host, nav } = setup();
+    widen(nav);
+    swipe(el.querySelector('.open')!, [10, 40, 120]); // the root: nothing below it
+    fixture.detectChanges();
+    expect(nav.el.classList.contains('swiping')).toBe(false);
+    nav.push('chart');
+    fixture.detectChanges();
+    swipe(el.querySelector('[tag="chart"] .first')!, [5, 20, 40, 60], 200);
+    fixture.detectChanges();
+    expect(host.stack()).toEqual(['list', 'chart']);
+    expect(nav.el.classList.contains('swiping')).toBe(false);
+    host.canPop.set(false);
+    nav.push('details');
+    fixture.detectChanges();
+    swipe(el.querySelector('[tag="details"]')!, [10, 100, 300]);
+    fixture.detectChanges();
+    expect(host.stack()).toEqual(['list', 'chart', 'details']);
+  });
+
+  it('swipes back the other way in RTL, and a fast short fling pops', async () => {
+    const { fixture, el, host, nav } = setup();
+    widen(nav);
+    host.dir.set('rtl');
+    nav.push('chart');
+    fixture.detectChanges();
+    const chart = el.querySelector('[tag="chart"] .first')!;
+    swipe(chart, [10, 30, 60]); // the wrong way in RTL
+    fixture.detectChanges();
+    expect(host.stack()).toEqual(['list', 'chart']);
+    swipe(chart, [-10, -30, -50, -70], 10); // 2 px/ms
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(host.stack()).toEqual(['list']);
   });
 
   it('gives the header a back button on pushed pages (convergence hook)', async () => {
@@ -301,7 +385,8 @@ describe('AdwNavigationSplitView', () => {
 @Component({
   imports: [AdwOverlaySplitView, AdwSplitSidebar, AdwSplitContent],
   template: `
-    <adw-overlay-split-view [collapsed]="collapsed()" [(showSidebar)]="showSidebar" [pinSidebar]="pin()">
+    <adw-overlay-split-view [collapsed]="collapsed()" [(showSidebar)]="showSidebar" [pinSidebar]="pin()"
+      [enableShowGesture]="gestures()">
       <nav adwSplitSidebar aria-label="Sections"><button class="in-sidebar">Section</button></nav>
       <main adwSplitContent><button class="toggle" (click)="showSidebar.set(true)">Show</button></main>
     </adw-overlay-split-view>
@@ -311,6 +396,7 @@ class OverlayHost {
   readonly collapsed = signal(false);
   readonly showSidebar = signal(true);
   readonly pin = signal(false);
+  readonly gestures = signal(true);
 }
 
 describe('AdwOverlaySplitView', () => {
@@ -362,6 +448,63 @@ describe('AdwOverlaySplitView', () => {
     host.showSidebar.set(true);
     fixture.detectChanges();
     await s.pressEscape();
+    expect(host.showSidebar()).toBe(false);
+  });
+
+  /** A collapsed view 600 px wide at x = 0 with a 200 px sidebar. */
+  function collapsedSetup(showSidebar: boolean) {
+    const t = setup();
+    t.host.collapsed.set(true);
+    t.fixture.detectChanges();
+    t.host.showSidebar.set(showSidebar);
+    t.fixture.detectChanges();
+    const view = t.el.querySelector<HTMLElement>('.adw-overlay-split-view')!;
+    view.getBoundingClientRect = () => new DOMRect(0, 0, 600, 400);
+    Object.defineProperty(t.el.querySelector('.adw-split-sidebar'), 'offsetWidth', { configurable: true, value: 200 });
+    return { ...t, view, content: t.el.querySelector('main')! };
+  }
+
+  it('collapsed: an edge swipe shows the sidebar, following the finger', () => {
+    const { fixture, host, view, content } = collapsedSetup(false);
+    const release = swipe(content, [10, 30, 90, 150], 100, null); // from x = 0, inside the 32 px strip
+    fixture.detectChanges();
+    expect(view.classList).toContain('swiping');
+    // 120 px past where the 16 px threshold was crossed, of a 200 px sidebar.
+    expect(Number(view.style.getPropertyValue('--ac-show-progress'))).toBeCloseTo(0.6, 2);
+    release();
+    fixture.detectChanges();
+    expect(host.showSidebar()).toBe(true);
+    expect(view.classList).not.toContain('swiping');
+  });
+
+  it('collapsed: a swipe on the sidebar hides it; a short slow one snaps back', () => {
+    const { fixture, host, el } = collapsedSetup(true);
+    const sidebar = el.querySelector('.in-sidebar')!;
+    swipe(sidebar, [-5, -10, -20, -30], 200, 'touchend', 150);
+    fixture.detectChanges();
+    expect(host.showSidebar()).toBe(true);
+    swipe(sidebar, [-10, -40, -100, -160], 16, 'touchend', 150);
+    fixture.detectChanges();
+    expect(host.showSidebar()).toBe(false);
+  });
+
+  it('no swipe away from the edge, side by side, or with the gesture off', () => {
+    const { fixture, host, content } = collapsedSetup(false);
+    swipe(content, [10, 60, 160], 16, 'touchend', 100); // from x = 100: not the edge
+    fixture.detectChanges();
+    expect(host.showSidebar()).toBe(false); // away from the edge
+    host.gestures.set(false);
+    fixture.detectChanges();
+    swipe(content, [10, 60, 160]);
+    fixture.detectChanges();
+    expect(host.showSidebar()).toBe(false); // gesture off
+    host.gestures.set(true);
+    host.collapsed.set(false);
+    fixture.detectChanges();
+    host.showSidebar.set(false);
+    fixture.detectChanges();
+    swipe(content, [10, 60, 160]);
+    fixture.detectChanges();
     expect(host.showSidebar()).toBe(false);
   });
 });

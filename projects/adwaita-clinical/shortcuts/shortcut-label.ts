@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
 import { Directionality } from '@angular/cdk/bidi';
+import { isApplePlatform } from './shortcut-match';
 
 /** A piece of a shortcut label: a keycap, or a dimmed separator. */
 export type ShortcutPart = { kind: 'key'; text: string } | { kind: 'dim'; text: string };
@@ -177,7 +178,7 @@ export function parseAccelerator(accelerator: string, options: { rtl?: boolean; 
 })
 export class AdwShortcutLabel {
   private readonly dir = inject(Directionality, { optional: true });
-  private readonly apple = /Mac|iPhone|iPad/.test(inject(DOCUMENT).defaultView?.navigator?.platform ?? '');
+  private readonly apple = isApplePlatform(inject(DOCUMENT).defaultView?.navigator);
 
   /** The shortcut, in GTK's accelerator format (AdwShortcutLabel:accelerator). */
   readonly accelerator = input('');

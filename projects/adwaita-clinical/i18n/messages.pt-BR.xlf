@@ -739,6 +739,22 @@
         <source>Search…</source>
       </segment>
     </unit>
+    <unit id="adw.editable-label.hint">
+      <notes>
+        <note category="location">entry/editable-label.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Press Enter to edit</source>
+      </segment>
+    </unit>
+    <unit id="adw.editable-label.name">
+      <notes>
+        <note category="location">entry/editable-label.ts</note>
+      </notes>
+      <segment state="initial">
+        <source><ph id="0" equiv="label"/>: <ph id="1" equiv="text"/></source>
+      </segment>
+    </unit>
     <unit id="adw.entry-row.apply">
       <notes>
         <note category="location">list/entry-row.ts</note>
@@ -941,6 +957,62 @@
       </notes>
       <segment state="initial">
         <source>Show Text</source>
+      </segment>
+    </unit>
+    <unit id="adw.preferences-dialog.empty-description">
+      <notes>
+        <note category="location">preferences-dialog/preferences-dialog.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Try a different search</source>
+      </segment>
+    </unit>
+    <unit id="adw.preferences-dialog.empty-title">
+      <notes>
+        <note category="location">preferences-dialog/preferences-dialog.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>No Results Found</source>
+      </segment>
+    </unit>
+    <unit id="adw.preferences-dialog.result-location">
+      <notes>
+        <note category="location">preferences-dialog/preferences-dialog.ts</note>
+      </notes>
+      <segment state="initial">
+        <source><ph id="0" equiv="PAGE"/> → <ph id="1" equiv="GROUP"/></source>
+      </segment>
+    </unit>
+    <unit id="adw.preferences-dialog.search">
+      <notes>
+        <note category="location">preferences-dialog/preferences-dialog.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Search</source>
+      </segment>
+    </unit>
+    <unit id="adw.preferences-dialog.search-placeholder">
+      <notes>
+        <note category="location">preferences-dialog/preferences-dialog.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Search preferences</source>
+      </segment>
+    </unit>
+    <unit id="adw.preferences-dialog.title">
+      <notes>
+        <note category="location">preferences-dialog/preferences-dialog.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Preferences</source>
+      </segment>
+    </unit>
+    <unit id="adw.preferences-dialog.untitled-page">
+      <notes>
+        <note category="location">preferences-dialog/preferences-dialog.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Untitled page</source>
       </segment>
     </unit>
     <unit id="adw.search-bar.close">

@@ -48,6 +48,27 @@ export const ADW_LIST = new InjectionToken<AdwListHost>('ADW_LIST');
 /** A row, for lists and activatable widgets to find. Internal. */
 export const ADW_LIST_ROW = new InjectionToken<AdwListRowBase>('ADW_LIST_ROW');
 
+/**
+ * Something rows register with when they are created inside it: a preferences
+ * page, whose dialog searches them (adw_preferences_page_get_rows). Rows in
+ * the views of components on the page register too. Internal.
+ */
+export interface AdwRowRegistry {
+  /** Adds a row; returns a function that removes it. */
+  register(row: AdwListRowBase): () => void;
+}
+
+/** The row registry rows are in, if any. Internal. */
+export const ADW_ROW_REGISTRY = new InjectionToken<AdwRowRegistry>('ADW_ROW_REGISTRY');
+
+/** What the preferences dialog's search matches in a row. Internal. */
+export interface RowSearchText {
+  /** AdwPreferencesRow:title. */
+  readonly title: string;
+  /** AdwActionRow:subtitle; empty for rows that are not action rows. */
+  readonly subtitle: string;
+}
+
 /** Elements a click on a row must leave alone (they handle it themselves). */
 export const INTERACTIVE =
   'a[href], button, input, select, textarea, label, summary, [tabindex], [contenteditable]:not([contenteditable="false"])';
@@ -139,6 +160,16 @@ export abstract class AdwListRowBase {
 
   /** Disabled by Angular forms (rows that are form controls). */
   protected readonly formDisabled = signal(false);
+
+  constructor() {
+    const registry = inject(ADW_ROW_REGISTRY, { optional: true });
+    if (registry) inject(DestroyRef).onDestroy(registry.register(this));
+  }
+
+  /** @internal The text the preferences dialog's search matches. Overridden by rows with a title. */
+  searchText(): RowSearchText {
+    return { title: '', subtitle: '' };
+  }
 
   readonly isOption = computed(() => !!this.list && this.list.selectionMode() !== 'none');
   readonly isDisabled = computed(() => this.disabled() || this.formDisabled() || (this.list?.isDisabled() ?? false));

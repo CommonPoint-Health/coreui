@@ -10,13 +10,14 @@
 // box). libadwaita sets .undershoot-top / -bottom and .collapse-spacing from
 // code; here :has() selectors do it. Not ported: :backdrop, window.devel.
 
+@use '../styles/easing' as e;
 @use '../styles/mixins' as *;
 @use '../styles/tokens/colors.generated' as c;
 @use '../styles/tokens/shape.generated' as s;
 @use '../header-bar/toolbar' as t;
 
 // GtkRevealer: 250ms ease-out-cubic (gtkrevealer.c), as AdwBanner.
-$ease-out-cubic: cubic-bezier(0.215, 0.61, 0.355, 1);
+$ease-out-cubic: e.easing('ease-out-cubic');
 // The page behind flat bars: the undershoot covers its scrolled edge with it.
 $content-bg: var(--ac-toolbar-view-bg, var(--window-bg-color));
 $raised-shadow-color: color-mix(in srgb, var(--headerbar-shade-color) 50%, transparent);

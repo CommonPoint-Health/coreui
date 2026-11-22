@@ -3,6 +3,10 @@ export { AdwShortcutLabel, parseAccelerator, type ShortcutPart } from './shortcu
 export {
   AdwShortcutRegistry,
   AdwShortcutsDialogService,
+  provideShortcutsDialog,
+  type ShortcutBindingOptions,
+  type ShortcutHandler,
   type ShortcutsItem,
   type ShortcutsSection,
 } from './shortcuts-dialog';
+export { matchAccelerator } from './shortcut-match';

@@ -1,8 +1,25 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 // Behaviour modelled on libadwaita src/adw-preferences-page.c (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
-import { ChangeDetectionStrategy, Component, Directive, ViewEncapsulation, booleanAttribute, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  Directive,
+  ElementRef,
+  ViewEncapsulation,
+  booleanAttribute,
+  forwardRef,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
+import { type IconName } from 'adwaita-clinical/icon';
 import { AdwClamp } from 'adwaita-clinical/layout';
-import { ɵuniqueId as uniqueId } from 'adwaita-clinical/list';
+import {
+  ɵADW_ROW_REGISTRY as ADW_ROW_REGISTRY,
+  type ɵAdwListRowBase as AdwListRowBase,
+  type ɵAdwRowRegistry as AdwRowRegistry,
+  ɵuniqueId as uniqueId,
+} from 'adwaita-clinical/list';
 
 /** A banner shown above a preferences page's scrolling content (AdwPreferencesPage:banner). */
 @Directive({ selector: '[adwBanner]', host: { class: 'adw-page-banner' } })
@@ -21,6 +38,8 @@ export class AdwPageBanner {}
  * ```
  *
  * The page scrolls itself: give it a height (e.g. inside a flex column).
+ * In an `adw-preferences-dialog`, `name` and `iconName` are what its view
+ * switchers use.
  */
 @Component({
   selector: 'adw-preferences-page',
@@ -44,6 +63,8 @@ export class AdwPageBanner {}
   styleUrl: './preferences.scss',
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
+  // Rows on the page, in its groups or in components' views, register here for the dialog's search.
+  providers: [{ provide: ADW_ROW_REGISTRY, useExisting: forwardRef(() => AdwPreferencesPage) }],
   host: {
     class: 'adw-preferences-page',
     role: 'group',
@@ -51,13 +72,29 @@ export class AdwPageBanner {}
     '[attr.aria-describedby]': 'description() ? descriptionId : null',
   },
 })
-export class AdwPreferencesPage {
+export class AdwPreferencesPage implements AdwRowRegistry {
   protected readonly descriptionId = uniqueId('adw-preferences-page-description');
+  /** @internal */
+  readonly el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
-  /** The page's name (AdwPreferencesPage:title); not shown on the page itself. */
+  /** The page's title (AdwPreferencesPage:title): its accessible name, and what view switchers show. */
   readonly title = input<string>('');
+  /** Identifies the page in a preferences dialog (AdwPreferencesPage:name). */
+  readonly name = input<string>('');
+  /** A symbolic icon for view switchers (AdwPreferencesPage:icon-name). */
+  readonly iconName = input<IconName | null>(null);
   /** Text at the top of the page. */
   readonly description = input<string>('');
   /** Centre the description (AdwPreferencesPage:description-centered). */
   readonly descriptionCentered = input(false, { transform: booleanAttribute });
+
+  private readonly rowList = signal<readonly AdwListRowBase[]>([]);
+  /** @internal The rows on the page, in creation order (adw_preferences_page_get_rows). */
+  readonly rows = this.rowList.asReadonly();
+
+  /** @internal */
+  register(row: AdwListRowBase): () => void {
+    this.rowList.update((rows) => [...rows, row]);
+    return () => this.rowList.update((rows) => rows.filter((r) => r !== row));
+  }
 }

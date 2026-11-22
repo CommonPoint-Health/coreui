@@ -129,12 +129,16 @@ describe('AdwBottomSheet touch swipes (anywhere on the sheet)', () => {
     host.open.set(true);
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
+    Object.defineProperty(el.querySelector('.sheet-page'), 'offsetHeight', { value: 400, configurable: true });
+    // A first move past the tracker's 16 px threshold, then `to` px further: the sheet follows by `to`.
     const swipe = (from: Element, to: number, end = 'touchend') => {
+      const lead = Math.sign(to) * 20;
       touch(from, 'touchstart', 100, 0);
-      const move = touch(from, 'touchmove', 100 + to, 50);
+      const move = touch(from, 'touchmove', 100 + lead, 10);
+      touch(from, 'touchmove', 100 + lead + to, 50);
       fixture.detectChanges();
       const during = el.querySelector<HTMLElement>('.sheet')!.style.getPropertyValue('--ac-bottom-sheet-drag');
-      touch(from, end, 100 + to, 50);
+      touch(from, end, 100 + lead + to, 50);
       fixture.detectChanges();
       return { move, during };
     };
@@ -161,16 +165,35 @@ describe('AdwBottomSheet touch swipes (anywhere on the sheet)', () => {
     expect(host.open()).toBe(true);
   });
 
-  it('does not swipe while it cannot close, and leaves the handle to its pointer drag', () => {
+  it('does not swipe while it cannot close', () => {
     const { fixture, host, el, swipe } = openSheet();
     host.canClose.set(false);
     fixture.detectChanges();
     expect(swipe(el.querySelector('#sheet-button')!, 200).move.defaultPrevented).toBe(false);
     expect(host.attempts).toBe(0);
     expect(host.open()).toBe(true);
-    host.canClose.set(true);
-    fixture.detectChanges();
-    expect(swipe(el.querySelector('.drag-handle-area')!, 200).move.defaultPrevented).toBe(false);
+  });
+
+  it('a mouse drags the handle only; a short slow drag springs back', () => {
+    const { fixture, host, el } = openSheet();
+    const mouse = (from: Element, ys: number[], dt: number) => {
+      const send = (type: string, y: number, time: number) => {
+        const event = new MouseEvent(type, { bubbles: true, cancelable: true, button: 0, clientX: 100, clientY: y });
+        Object.defineProperties(event, { pointerId: { value: 3 }, pointerType: { value: 'mouse' }, timeStamp: { value: time } });
+        from.dispatchEvent(event);
+      };
+      send('pointerdown', 100, 0);
+      ys.forEach((y, i) => send('pointermove', 100 + y, (i + 1) * dt));
+      send('pointerup', 100 + ys.at(-1)!, (ys.length + 1) * dt);
+      fixture.detectChanges();
+    };
+    mouse(el.querySelector('#sheet-button')!, [20, 120, 300], 10);
     expect(host.open()).toBe(true);
+    const handle = el.querySelector('.drag-handle-area')!;
+    mouse(handle, [20, 40, 60], 200);
+    expect(host.open()).toBe(true);
+    expect(el.querySelector<HTMLElement>('.sheet')!.style.getPropertyValue('--ac-bottom-sheet-drag')).toBe('');
+    mouse(handle, [20, 120, 300], 10);
+    expect(host.open()).toBe(false);
   });
 });

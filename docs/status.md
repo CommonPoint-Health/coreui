@@ -1225,14 +1225,73 @@ Domain D – API completeness
     `hasCustomTitle()`; story "Custom Title" (baselines in all modes). Decision 0060.
 
 Domain E – New widgets
-- [ ] `AdwPreferencesDialog`
-- [ ] `AdwBreakpointBin`; apply / unapply outputs on `adwBreakpoint`
-- [ ] Keyboard shortcut binding and dispatch; Ctrl+? opens the shortcuts dialog
+<!-- Plan (2026-11-22), decision 0070
+Sources: adw-preferences-dialog.c / .ui (search filter, result subtitle, view switcher breakpoint, Ctrl+F,
+key capture, push_subpage, add_toast), _preferences.scss; APG Dialog (Modal) and Tabs.
+- Own entry point `preferences-dialog` (view-stack → sidebar → preferences would make a cycle).
+- Wraps adw-dialog with lazy content: toast overlay > navigation view > root page > toolbar view (header bar
+  with search toggle and wide switcher / search entry; pages toolbar view with view stack + switcher bar).
+- Pages moved into view stack pages; rows register with their page via ADW_ROW_REGISTRY for search.
+- Subpages are ng-templates pushed onto the internal navigation view. -->
+- [x] `AdwPreferencesDialog`
+  - `preferences-dialog` entry point (decision 0070): `adw-preferences-dialog [(open)] title searchEnabled
+    [(visiblePageName)] contentWidth contentHeight canClose presentation`, `closed` / `closeAttempt`,
+    `pushSubpage()` / `popSubpage()` / `addToast()`; `ng-template[adwPreferencesSubpage]`. Pages gain `name` and
+    `iconName`. Wide view switcher in the header bar, bottom switcher bar at or below max(110pt × pages, 400px)
+    (measured on the dialog). Search (button, Ctrl/⌘+F, type to search): case-insensitive on row titles and
+    action-row subtitles, rows in components' views included; results name "Page → Group"; activating one shows
+    the page and focuses the row (focus-visible); Enter goes to the first result; Escape closes the search only.
+    "No Results Found" status page. 7 new strings (`adw.preferences-dialog.*`). Harness
+    `AdwPreferencesDialogHarness`, 13 unit tests; stories Pages / Narrow / Single Page / Search / No Results /
+    Subpage, plus Result Focuses Row (play, `no-visual`).
+- [x] `AdwBreakpointBin`; apply / unapply outputs on `adwBreakpoint`
+  - `<adw-breakpoint-bin>` in `layout` (decision 0071): `adwBreakpoint` directives inside it check their
+    conditions against the bin's size (ResizeObserver); the last matching one applies (`currentBreakpoint`,
+    `data-ac-breakpoint`); focus kept across a switch; nothing applies before measuring or on the server.
+    Conditions parsed once (`parseBreakpointCondition`) and either turned into media queries (unchanged) or
+    evaluated (`evaluateBreakpointCondition`: inclusive, pt at 96 dpi, sp with the root font size, ratios
+    crosswise). `apply` / `unapply` outputs and an `applies` signal on `adwBreakpoint`. Harness
+    `AdwBreakpointBinHarness`, 5 unit tests plus condition evaluation tests; stories Widths (play) and
+    Resizable (`no-visual`). No strings.
+- [x] Keyboard shortcut binding and dispatch; Ctrl+? opens the shortcuts dialog
+  - Decision 0072. `matchAccelerator` (GTK accelerator format, `<Primary>` per platform, alternatives,
+    Shift consumed by the character, physical key for non-Latin layouts; sequences / ranges display-only).
+    `AdwShortcutRegistry.bind(accel, handler, {scope, allowInEditable})`: one document keydown listener,
+    inner scopes then latest binding first, text fields skipped by default, `false` passes the key on;
+    `ShortcutsItem.action` binds listed items. `provideShortcutsDialog()` / `bindAccelerator()` bind
+    Ctrl+? (⌘?) to the dialog, which opens once. 13 new unit tests; story Bindings (play, `no-visual`).
+    No strings.
 - [ ] `AdwWrapBox`
 - [ ] `AdwMultiLayoutView` / `AdwLayout` / `AdwLayoutSlot` (or a skip decision)
-- [ ] `AdwEditableLabel`
-- [ ] Animation API (Web Animations; CSS stays the default)
-- [ ] Shared swipe tracker; swipe-back in navigation and split views
+- [x] `AdwEditableLabel`
+  - `entry` entry point (decision 0073). Click, Enter or Space edits; Enter keeps, Escape restores, leaving
+    keeps (after 100 ms, as stop_editing_soon); the field opens focused with its text selected and focus
+    returns to the label only if it was inside. Button named "label: text" with an edit hint; the field
+    named by `label` while editing. `[(text)]`, `[(editing)]`, `startEditing()` / `stopEditing(commit)`,
+    `(changed)`, `disabled`; CVA with `aria-invalid` and the error colours. Styles from `_labels.scss`
+    (view colours) and `_column-view.scss` (focus / editing outlines). 2 new strings. Harness
+    `AdwEditableLabelHarness`, 7 unit tests; stories States and Editing (play, `no-visual`).
+- [x] Animation API (Web Animations; CSS stays the default)
+  - Done as CSS, at the maintainer's request (decision 0074): `styles/_easing.scss` gives every AdwEasing
+    (35) as `easing(name)`: exact `cubic-bezier()` for quad / cubic / back in and out, `linear()` samples
+    of adw-easing.c otherwise. `easing()`, `$easing-names` and `spring()` are public from
+    `adwaita-clinical/styles` (README "Motion"). Toast, rows, toolbar view, banner and switch now use them
+    instead of their own Béziers. No TypeScript animation classes; velocity-dependent springs are decided
+    with the swipe tracker. `styles/motion.test.mjs` (in `npm run test:tools`) checks the easings and a
+    spring against the C formulas.
+- [x] Shared swipe tracker; swipe-back in navigation and split views
+  - Decision 0075. Internal entry `adwaita-clinical/swipe`: adw-swipe-tracker.c's logic (threshold,
+    velocity history, fling projection, snap points, long swipes, overshoot) and a touch binding that decides on
+    the first move, leaves scrollable content its drags and skips touches a nested swipeable took. While dragging,
+    progress custom properties drive the CSS; on release the existing transitions finish (no JavaScript
+    animation; velocity picks the end point only).
+  - Navigation view and collapsed navigation split view: swipe back when the top page can pop, RTL mirrored;
+    `popped` / `hiding` / `showing` only once it completes. Overlay split view (collapsed): edge strip shows the
+    sidebar, a swipe on it hides it; `enableShowGesture` / `enableHideGesture`. Bottom sheet and bottom-sheet
+    dialogs moved onto it (`ɵattachSheetSwipe`); a mouse drags the sheet's handle only.
+  - Tests: 10 tracker, 6 navigation / overlay swipe, sheet and dialog swipe specs updated; story play tests
+    pass; overlay swipes checked in headless Chromium. Not ported: swipe forward, velocity-seeded springs,
+    overlay overshoot.
 - [ ] `AdwCarousel` + indicator dots / lines
 - [ ] Tab overview + `AdwTabButton`
 - [ ] `AdwFadingLabel`

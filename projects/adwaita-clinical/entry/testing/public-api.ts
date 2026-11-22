@@ -5,3 +5,4 @@ export {
   AdwSearchEntryHarness,
   type EntryHarnessFilters,
 } from './entry-harness';
+export { AdwEditableLabelHarness, type EditableLabelHarnessFilters } from './editable-label-harness';

@@ -25,5 +25,13 @@ export {
   LocalPreferenceStorage,
   type PreferenceStorage,
 } from './lib/preference-storage';
-export { BreakpointService, AdwBreakpoint } from './lib/breakpoint';
-export { BreakpointConditionError } from './lib/breakpoint-condition';
+export { ADW_BREAKPOINT_HOST, AdwBreakpoint, BreakpointService, type AdwBreakpointHost } from './lib/breakpoint';
+export {
+  BreakpointConditionError,
+  breakpointLengthToPx,
+  evaluateBreakpointCondition,
+  parseBreakpointCondition,
+  type BreakpointCondition,
+  type BreakpointSize,
+  type BreakpointUnit,
+} from './lib/breakpoint-condition';

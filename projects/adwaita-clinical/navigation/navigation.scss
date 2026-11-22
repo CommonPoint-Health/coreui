@@ -82,8 +82,35 @@ $sidebar-easing: map.get($sidebar-spring, easing);
       animation: none;
     }
 
-    > .leaving {
+    &:not(.swiping) > .leaving {
       display: none !important;
+    }
+  }
+
+  // Swiping back (adw-navigation-view.c update_swipe_cb): the page follows the finger, set by
+  // --ac-swipe-progress (0–1), and the dimming under it lifts. Released, a transition with the page
+  // spring finishes it (from rest: CSS cannot take the release velocity; decision 0075).
+  &.swiping {
+    > .leaving {
+      animation: none;
+      translate: calc(var(--ac-slide-from) * var(--ac-swipe-progress, 0)) 0;
+    }
+
+    > .below-pop::after {
+      animation: none;
+      opacity: calc(1 - var(--ac-swipe-progress, 0));
+    }
+
+    &.swipe-settling {
+      @include motion {
+        > .leaving {
+          transition: translate $page-duration $page-easing;
+        }
+
+        > .below-pop::after {
+          transition: opacity $page-duration $page-easing;
+        }
+      }
     }
   }
 }
@@ -354,6 +381,21 @@ $sidebar-easing: map.get($sidebar-spring, easing);
           opacity: 1;
           pointer-events: auto;
         }
+      }
+    }
+
+    // Swiped (adw-overlay-split-view.c update_swipe_cb): the sidebar follows the finger through
+    // --ac-show-progress and the shield with it; released, the transitions above take over from there.
+    &.collapsed.swiping {
+      > .adw-split-sidebar {
+        transition: none;
+        visibility: visible;
+        translate: calc(var(--ac-slide-from) * (1 - var(--ac-show-progress, 0))) 0;
+      }
+
+      > .shield {
+        transition: none;
+        opacity: var(--ac-show-progress, 0);
       }
     }
 

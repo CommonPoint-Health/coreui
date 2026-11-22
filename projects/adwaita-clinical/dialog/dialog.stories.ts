@@ -197,17 +197,17 @@ export const BottomSheetSwipe: Story = {
     const height = sheet.getBoundingClientRect().height;
     const title = sheet.querySelector('.adw-header-bar .title')!;
     const { left, top } = title.getBoundingClientRect();
-    const drag = async (distance: number, steps: number) => {
+    const drag = async (distance: number, steps: number, ms = 40) => {
       touchAt(title, 'touchstart', left + 4, top + 4);
       for (let i = 1; i <= steps; i++) {
         touchAt(title, 'touchmove', left + 4, top + 4 + (distance * i) / steps);
-        await pause(40);
+        await pause(ms);
       }
       return sheet.getBoundingClientRect().top;
     };
     const restTop = sheet.getBoundingClientRect().top;
-    // Short and slow: the sheet follows the finger, then springs back.
-    expect(await drag(height * 0.2, 5)).toBeGreaterThan(restTop + height * 0.15);
+    // Short and slow: the sheet follows the finger (from where it passed the 16 px threshold), then springs back.
+    expect(await drag(height * 0.2, 5, 100)).toBeGreaterThan(restTop + height * 0.05);
     touchAt(title, 'touchend', left + 4, top + 4);
     await waitFor(() => expect(Math.abs(sheet.getBoundingClientRect().top - restTop)).toBeLessThan(1), { timeout: 2000 });
     expect(document.querySelector('.adw-dialog-host')).not.toBeNull();

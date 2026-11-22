@@ -1,60 +1,53 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-// Behaviour modelled on libadwaita src/adw-bottom-sheet.c (swipe to close) and src/adw-swipe-tracker.c
+// Derived from libadwaita src/adw-bottom-sheet.c (swipe to close, the AdwSwipeable side)
 // (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
 
-/** A release this far down (share of the sheet's height) or this fast (px/ms) closes the sheet. */
-export const SHEET_CLOSE_DISTANCE = 0.5;
-export const SHEET_CLOSE_VELOCITY = 0.5;
+import { ɵattachSwipeTracker as attachSwipeTracker, ɵscrollsAlong as scrollsAlong } from 'adwaita-clinical/swipe';
+import type { ɵSwipeStart as SwipeStart } from 'adwaita-clinical/swipe';
 
-/**
- * Follows a downward drag of a bottom sheet: the offset to show and, on
- * release, whether it closes. Only downwards (libadwaita's upward overshoot is
- * not ported). Shared by AdwBottomSheet's drag handle and bottom-sheet
- * dialogs. Internal.
- */
-export class SheetSwipe {
-  private readonly startY: number;
-  private lastY: number;
-  private lastTime: number;
-  private velocity = 0;
-
-  constructor(y: number, time: number) {
-    this.startY = y;
-    this.lastY = y;
-    this.lastTime = time;
-  }
-
-  /** The pointer moved: returns the sheet's offset in px (≥ 0). */
-  move(y: number, time: number): number {
-    const dt = time - this.lastTime;
-    if (dt > 0) this.velocity = (y - this.lastY) / dt;
-    this.lastY = y;
-    this.lastTime = time;
-    return this.offset;
-  }
-
-  get offset(): number {
-    return Math.max(0, this.lastY - this.startY);
-  }
-
-  /** Released: whether the sheet closes, given its height in px. */
-  closes(sheetHeight: number): boolean {
-    const offset = this.offset;
-    return offset / (sheetHeight || 1) >= SHEET_CLOSE_DISTANCE || (offset > 0 && this.velocity >= SHEET_CLOSE_VELOCITY);
-  }
+/** What a swipeable sheet tells the tracker and hears back from it. */
+export interface SheetSwipeHost {
+  /** The sheet's height in px: the distance from open to closed. */
+  height(): number;
+  /** Whether a downward drag from here may move the sheet (open and allowed to close, …). */
+  canStart(target: Element | null, start: SwipeStart): boolean;
+  /** The sheet's offset in px while it follows the finger; null when the swipe ends. */
+  drag(offset: number | null): void;
+  /** Released: whether the sheet closes (it was dragged far or fast enough). */
+  end(closes: boolean): void;
 }
 
 /**
- * Whether a downward touch drag starting at `target` may move the sheet instead
- * of scrolling: no scrolled element between it and the sheet is away from its
- * top (adw-swipe-tracker.c leaves the drag to a scrolled window that can scroll). Internal.
+ * adw-bottom-sheet.c as an AdwSwipeable: a vertical swipe between closed (0)
+ * and open (1); the finger moving down closes. Upward drags, and drags on
+ * content scrolled away from its top, are left to the page. Shared by
+ * AdwBottomSheet and bottom-sheet dialogs. Browser only; returns a function
+ * that detaches it. Internal.
  */
-export function canSwipeSheetFrom(target: EventTarget | null, sheet: HTMLElement): boolean {
-  let el = target instanceof Element ? target : null;
-  while (el && el !== sheet.parentElement) {
-    if (el.scrollTop > 0) return false;
-    if (el === sheet) break;
-    el = el.parentElement;
-  }
-  return true;
+export function attachSheetSwipe(element: HTMLElement, host: SheetSwipeHost, options: { mouse?: boolean } = {}): () => void {
+  let progress: number | null = null;
+  let height = 1;
+  return attachSwipeTracker(element, {
+    orientation: 'vertical',
+    distance: () => height,
+    snapPoints: () => [0, 1],
+    progress: () => progress ?? 1,
+    cancelProgress: () => 1,
+    allowMouseDrag: options.mouse ?? false,
+    canStart: (direction, target, start) =>
+      direction === -1 && host.canStart(target, start) && !scrollsAlong(target, element, 'y', 1),
+    prepare: () => (height = host.height() || 1),
+    begin: () => {
+      progress = 1;
+      host.drag(0);
+    },
+    update: (p) => {
+      progress = p;
+      host.drag(Math.max(0, (1 - p) * height));
+    },
+    end: (_velocity, to) => {
+      progress = null;
+      host.end(to === 0);
+    },
+  });
 }

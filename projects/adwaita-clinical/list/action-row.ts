@@ -13,7 +13,7 @@ import {
   numberAttribute,
 } from '@angular/core';
 import { AdwIcon, type IconName } from 'adwaita-clinical/icon';
-import { ADW_LIST_ROW, AdwListRowBase, ROW_ACTIVATOR, uniqueId } from './list-base';
+import { ADW_LIST_ROW, AdwListRowBase, ROW_ACTIVATOR, uniqueId, type RowSearchText } from './list-base';
 
 /** Content before the title (AdwActionRow prefix). */
 @Directive({ selector: '[adwRowPrefix]', host: { class: 'adw-row-prefix' } })
@@ -97,6 +97,11 @@ export abstract class AdwActionRowBase extends AdwListRowBase {
 
   descriptionId(): string | null {
     return this.hasSubtitle() ? this.subtitleId : null;
+  }
+
+  /** @internal */
+  override searchText(): RowSearchText {
+    return { title: this.title(), subtitle: this.subtitle() };
   }
 }
 

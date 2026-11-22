@@ -6,6 +6,7 @@
 // is GTK's fixed size (2 × 20px slider + 3px padding = 46 × 26), the same in
 // both densities: it already meets the 24px target size.
 
+@use '../styles/easing' as e;
 @use '../styles/mixins' as *;
 @use '../styles/tokens/colors.generated' as c;
 @use '../styles/tokens/shape.generated' as s;
@@ -15,7 +16,7 @@ $enabled: ':where(:not(:disabled))';
 $slider-size: 20px;
 $padding: 3px;
 // gtkswitch.c ANIMATION_DURATION, gtk_progress_tracker_get_ease_out_cubic.
-$handle-transition: inset-inline-start 100ms cubic-bezier(0.33, 1, 0.68, 1);
+$handle-transition: inset-inline-start 100ms e.easing('ease-out-cubic');
 
 @layer adw.components {
   .adw-switch {

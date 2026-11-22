@@ -1,15 +1,19 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 // Behaviour modelled on libadwaita src/adw-breakpoint.c and adw-breakpoint-bin.c (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
 import {
+  DestroyRef,
   Directive,
   Injectable,
+  InjectionToken,
   Injector,
   Signal,
   TemplateRef,
   ViewContainerRef,
+  computed,
   effect,
   inject,
   input,
+  output,
   runInInjectionContext,
   untracked,
 } from '@angular/core';
@@ -52,16 +56,35 @@ export class BreakpointService {
 }
 
 /**
+ * Something that decides which breakpoints apply instead of the viewport, e.g.
+ * `adw-breakpoint-bin` (AdwBreakpointBin), which checks them against its own
+ * size. Provide it with ADW_BREAKPOINT_HOST; `adwBreakpoint` uses the nearest one.
+ */
+export interface AdwBreakpointHost {
+  /** Adds a breakpoint (in document order); `applies` says whether it is the current one. */
+  register(breakpoint: AdwBreakpoint): { readonly applies: Signal<boolean>; unregister(): void };
+}
+
+/** The breakpoint host `adwBreakpoint` directives inside it use; the viewport when there is none. */
+export const ADW_BREAKPOINT_HOST = new InjectionToken<AdwBreakpointHost>('ADW_BREAKPOINT_HOST');
+
+/**
  * Renders its template while a breakpoint condition matches, with an optional
  * `else` template (like AdwBreakpoint setters, for structure instead of
- * properties).
+ * properties). Conditions apply to the viewport, or inside an
+ * `adw-breakpoint-bin` to the bin's size, where only the last matching
+ * breakpoint applies (AdwBreakpointBin:current-breakpoint).
  *
  * ```html
  * <adw-sidebar *adwBreakpoint="'min-width: 600sp'; else narrow" />
  * <ng-template #narrow>…</ng-template>
  * ```
+ *
+ * `apply` fires after the breakpoint starts to apply (its template is created),
+ * `unapply` before it stops (AdwBreakpoint::apply / ::unapply). Outputs need the
+ * long form: `<ng-template [adwBreakpoint]="'max-width: 400px'" (apply)="…">`.
  */
-@Directive({ selector: '[adwBreakpoint]' })
+@Directive({ selector: '[adwBreakpoint]', exportAs: 'adwBreakpoint' })
 export class AdwBreakpoint {
   private readonly breakpoints = inject(BreakpointService);
   private readonly template = inject(TemplateRef<unknown>);
@@ -72,12 +95,35 @@ export class AdwBreakpoint {
   /** Template shown while the condition does not match. */
   readonly elseTemplate = input<TemplateRef<unknown> | null>(null, { alias: 'adwBreakpointElse' });
 
+  /** The breakpoint started to apply (AdwBreakpoint::apply), after its template was created. */
+  readonly apply = output<void>();
+  /** The breakpoint stops applying (AdwBreakpoint::unapply), before its template is removed. */
+  readonly unapply = output<void>();
+
+  /** Whether the breakpoint applies. */
+  readonly applies: Signal<boolean>;
+
   constructor() {
+    const host = inject(ADW_BREAKPOINT_HOST, { optional: true });
+    if (host) {
+      const registration = host.register(this);
+      this.applies = registration.applies;
+      inject(DestroyRef).onDestroy(() => registration.unregister());
+    } else {
+      this.applies = computed(() => this.breakpoints.matches(this.condition())());
+    }
+
+    let applied = false;
     effect(() => {
-      const matches = this.breakpoints.matches(this.condition())();
+      const matches = this.applies();
       const template = matches ? this.template : this.elseTemplate();
-      this.container.clear();
-      if (template) this.container.createEmbeddedView(template);
+      untracked(() => {
+        if (applied && !matches) this.unapply.emit();
+        this.container.clear();
+        if (template) this.container.createEmbeddedView(template);
+        if (!applied && matches) this.apply.emit();
+        applied = matches;
+      });
     });
   }
 }
