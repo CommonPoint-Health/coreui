@@ -27,7 +27,8 @@ Decision 0016 makes the app own the pages: `adw-tab-view` never changes the app'
    closed; `menuPage()` holds the page meanwhile, so items act on it. Without a menu the browser's own context
    menu is left alone. Tabs get no `aria-haspopup`: activating a tab selects it, it does not open the menu.
 4. Keyboard reordering (Ctrl+Shift+Page Up / Down, Home / End) stays out of scope (decision 0016); the
-   programmatic API makes it easy for apps to add.
+   programmatic API makes it easy for apps to add. *Superseded by decision 0040: the tab bar
+   now has GTK's reorder keys and drag and drop.*
 
 ## Consequences
 
