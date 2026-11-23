@@ -37,7 +37,7 @@ const props = (open = false, charts = CHARTS) => ({
 
 const app = (attrs = '') => `
   <adw-popover-menu #menu>
-    <adw-menu-section><adw-menu-item>Reopen Closed Chart</adw-menu-item></adw-menu-section>
+    <adw-menu-section><button adw-menu-item>Reopen Closed Chart</button></adw-menu-section>
   </adw-popover-menu>
   <adw-tab-overview #overview [view]="view" [(open)]="open" enableNewTab [secondaryMenu]="menu"
                     (createTab)="charts = add(charts)" class="background" style="block-size: 480px" ${attrs}>

@@ -1423,9 +1423,22 @@ from 100); _tab-view.scss L183–306, _buttons.scss tabbutton L647–663.
     `AdwTabThumbnailHarness`, `AdwTabButtonHarness`; 7 unit tests; stories Closed, Open (play), Search (play), No
     Results (play), Empty, Inverted, Tab Buttons. RTL and dark checked in headless Chromium. GTK reference pair
     left to Domain G.
-- [ ] `AdwFadingLabel`
-- [ ] `AdwBin` (or a skip decision)
-- [ ] Adaptive preview as a Storybook addon / decorator
+<!-- Plan (2026-11-22): AdwFadingLabel, AdwBin, adaptive preview
+Sources: adw-fading-label.c (measure, size_allocate, snapshot, is_rtl), adw-bin.c, adw-adaptive-preview.c,
+adw-adaptive-preview-presets-private.h, _inspector.scss adaptive-preview.
+- Fading label in `layout`: placed by `align` in CSS, mask-image fade, ResizeObserver for "cut".
+- AdwBin: skip (`ng-content`). Adaptive preview: Storybook decorator + toolbar, off by default. Decision 0038. -->
+- [x] `AdwFadingLabel`
+  - `adw-fading-label [label] [align]` in `layout` (decision 0038): one line, placed by `align`, 18px mask fade on
+    each cut edge, `dir="auto"`, the full text as `title` while cut. Harness `AdwFadingLabelHarness`, 3 unit tests;
+    stories Align, Right To Left Text, In A Heading. Tab titles keep their ellipsis (maintainer's call). The
+    text-spacing check accepts a faded label with a title.
+- [x] `AdwBin` (or a skip decision)
+  - Skipped (decision 0038): `<ng-content>`, `@if` / `@switch` and the outlets do what AdwBin does.
+- [x] Adaptive preview as a Storybook addon / decorator
+  - `.storybook/adaptive-preview.ts` (decision 0038): toolbar Device / Shell / Orientation with libadwaita's
+    presets, frame styles from `_inspector.scss`, the screen a size container. Off by default; baselines
+    unchanged. Checked by eye on the tab overview stories (phone portrait, OnePlus 6 landscape).
 
 Domain F – Drag and drop and data views
 - [ ] Decision: `@angular/cdk/drag-drop`; keyboard alternatives (WCAG 2.5.7)

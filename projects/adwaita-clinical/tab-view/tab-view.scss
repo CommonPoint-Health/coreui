@@ -3,8 +3,8 @@
 //
 // AdwTabView (`.adw-tab-view`) and AdwTabBar (`.adw-tab-bar`, GTK's `tabbar`):
 // `.box`, `tabbox` (`.tabbox`, role tablist) and `tab` (`.tab`, role tab).
-// `:selected` is `[aria-selected='true']`. Only tabbar / tabbox / tab are
-// ported: no overview, thumbnails, tab grid or drag and drop.
+// `:selected` is `[aria-selected='true']`. The overview, thumbnails and tab
+// grid are in tab-overview.scss; no drag and drop.
 
 @use '../styles/mixins' as *;
 @use '../styles/tokens/colors.generated' as c;

@@ -146,10 +146,10 @@ decision and skip it.
 | Animations | Easings and springs as CSS easing values: `easing()`, `spring()` (decision 0032; no JavaScript animation classes) | Sass (`adwaita-clinical/styles`) | `_easing.scss`, `_spring.scss` (ours) | `adw-timed-animation.c`, `adw-spring-animation.c`, `adw-easing.c` |
 | Swipe tracker | shared swipe engine (internal; the sheets now use it); swipe-back in navigation and split views | `swipe` | – | `adw-swipe-tracker.c` |
 | Carousel | `AdwCarousel`, `AdwCarouselIndicatorDots`, `AdwCarouselIndicatorLines` | `carousel` | – (drawn in C) | `adw-carousel.c`, `adw-carousel-indicator-*.c`; APG Carousel |
-| Tab overview / tab button | `AdwTabOverview`, `AdwTabButton` | `tab-view` | `_tab-view.scss` (overview, thumbnails, tab grid), `_buttons.scss` (`tabbutton`) | `adw-tab-overview.c`, `adw-tab-grid.c`, `adw-tab-thumbnail.c`, `adw-tab-button.c` |
-| Fading label | `AdwFadingLabel` (mask fade, alongside ellipsis) | `layout` ? | – | `adw-fading-label.c` |
-| Bin | `AdwBin` (only if meaningful beside `ng-content`) | `layout` ? | – | `adw-bin.c` |
-| Adaptive preview | Storybook addon / decorator (device frames and sizes), not a library export | – | – | `adw-adaptive-preview.c` |
+| Tab overview / tab button | `AdwTabOverview`, `AdwTabButton` (thumbnails are copies taken on open, decision 0037) | `tab-view` | `_tab-view.scss` (overview, thumbnails, tab grid), `_buttons.scss` (`tabbutton`) | `adw-tab-overview.c`, `adw-tab-grid.c`, `adw-tab-thumbnail.c`, `adw-tab-button.c` |
+| Fading label | `AdwFadingLabel` (mask fade, alongside ellipsis; decision 0038) | `layout` | – | `adw-fading-label.c` |
+| Bin | ~~`AdwBin`~~ not ported: `ng-content` covers it (decision 0038) | – | – | `adw-bin.c` |
+| Adaptive preview | Storybook decorator `.storybook/adaptive-preview.ts` (device frames and sizes, decision 0038), not a library export | – | – | `adw-adaptive-preview.c` |
 
 ---
 
