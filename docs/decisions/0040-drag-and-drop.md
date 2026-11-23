@@ -31,8 +31,8 @@ reordering); tabs move within a bar and between tab bars on the page, not into a
   listed MIME types, sets `dropEffect`, counts enter / leave across children and emits `dropped`; it can
   also activate the hovered item after a delay (GTK's 500 ms `drag-motion-activate` / `DROP_SWITCH_TIMEOUT`).
 - **`[data-drop-active]` replaces `:drop(active)`** (inventory, Excluded). The generic rule from
-  `_common.scss` (border and 1px inset ring in `$drop_target_color`) is in the utilities layer, with the
-  widget exceptions upstream has; forced colours use a `Highlight` outline.
+  `_common.scss` (border and 1px inset ring in `$drop_target_color`) is in the `adw.base` layer, so the
+  widget exceptions upstream has (in `adw.components`) override it; forced colours use a `Highlight` outline.
 - **Every drag has a keyboard and a single-pointer alternative**, calling the same method:
 
   | Drag | Keyboard | Without dragging |

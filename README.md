@@ -123,6 +123,40 @@ applies, so write ranges where only one should, or style on the bin's
 `[data-ac-breakpoint]` attribute. Inside a bin, styles can only follow its
 width: the bin is an inline-size container.
 
+### Drag and drop
+
+Widgets never change your data when something is dragged: they emit a request
+and your app applies it, as for every other change (decision 0040).
+
+- **Moving items** (CDK drag-drop): tabs within a tab bar (`pageReordered`) and
+  between tab bars on the page (`pageTransferred` on the source view); column
+  view rows (`reorderableRows`, `rowReordered`) and columns
+  (`reorderableColumns`, `columnsReordered` with the new `order`).
+- **Dropping content** (HTML drag and drop): `[adwDropTarget]="['text/plain', 'Files']"`
+  from the root entry point works on any element, list rows included, and
+  emits `dropped` with the `DataTransfer`. `adw-sidebar` takes `dropTypes` and
+  emits `dropped` with the item index. A drag resting on a sidebar item or a tab
+  for 500 ms opens it. Colour swatches can be dragged onto custom colours.
+- The element under an accepted drag gets `[data-drop-active]`, which the
+  library styles.
+
+```html
+<table adw-column-view [dataSource]="rows" reorderableRows (rowReordered)="move($event)">…</table>
+<adw-sidebar [dropTypes]="['Files']" (dropped)="attach($event.index, $event.dataTransfer.files)">…</adw-sidebar>
+```
+
+Every drag also has a keyboard path and a path without dragging, for WCAG
+2.5.7:
+
+- Tabs: Shift+arrows on the tab, or Ctrl+Shift+Page Up/Down in the view.
+- Column view rows: Ctrl+Shift+Up/Down.
+- Column headers: Ctrl+Shift+Left/Right; the resize handle takes the arrow keys.
+- Colour swatches: the "Customize" menu.
+- Without dragging: each widget's request methods (`reorderForward()`,
+  `transferPage()`, `moveRow()`, `moveColumn()`) can be called from your own
+  menu items. Put them in a context menu with `[adwContextMenu]` from
+  `adwaita-clinical/menu`.
+
 ### Translations
 
 The library's strings use `$localize` (import

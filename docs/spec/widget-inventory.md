@@ -79,10 +79,10 @@ Split button and Dropdown open a popover; they moved to M3 (decision 0012).
 | Expander row | `AdwExpanderRow` | `list` | `_lists.scss` (`row.expander`) | `adw-expander-row.c`; APG Disclosure |
 | Preferences page / group | `AdwPreferencesPage`, `AdwPreferencesGroup` (title, description, header suffix) | `preferences` | `_preferences.scss` | `adw-preferences-page.c`, `adw-preferences-group.c` |
 | Expander | `AdwExpander` | `expander` | `_expanders.scss` | `gtkexpander.c`; APG Disclosure |
-| Column view (table) | `AdwColumnView` built on CDK table: sortable headers, selection, row activation, `.data-table` variant, compact density, tree expander | `column-view` | `_column-view.scss`, `_views.scss` (`%view`, `.view`) | `gtkcolumnview.c`, `gtktreeexpander.c`; APG Grid / Table |
+| Column view (table) | `AdwColumnView` built on CDK table: sortable headers, selection, row activation, `.data-table` variant, compact density, tree expander; row and column drag and drop, resizable columns (`AdwColumnHeader`), editable cells, sticky-header undershoot (M6, decision 0040) | `column-view` | `_column-view.scss`, `_views.scss` (`%view`, `.view`) | `gtkcolumnview.c`, `gtktreeexpander.c`; APG Grid / Table |
 | Status page | `AdwStatusPage` | `status-page` | `_misc.scss` (`statuspage`) | `adw-status-page.c` |
 | Banner | `AdwBanner` | `banner` | `_toolbars.scss` (`banner`) | `adw-banner.c` |
-| Flow box / grid view | `AdwFlowBox` (responsive wrap), only if Phase 2 needs it | `layout` | `_views.scss` (`flowbox`, `gridview`) | `gtkflowbox.c` |
+| Flow box / grid view | `AdwFlowBox` (responsive wrap); `AdwGridView` (GtkGridView: virtual scrolling on CDK scrolling, ARIA grid; M6, supersedes decision 0010 for the grid view) | `layout` | `_views.scss` (`flowbox`, `gridview`) | `gtkflowbox.c`, `gtkgridview.c`; APG Grid |
 
 Combo row opens a popover; it moved to M3 (decision 0012).
 
@@ -101,7 +101,7 @@ Combo row opens a popover; it moved to M3 (decision 0012).
 | Alert dialog | `AdwAlertDialog` (heading, body, responses with appearance) | `dialog` | `_message-dialog.scss` (`dialog.alert` only) | `adw-alert-dialog.c`; APG Alert Dialog |
 | Toast | `AdwToastService`, `AdwToastOverlay` (queue, action button, timeout, `aria-live`) | `toast` | `_misc.scss` (`toast`) | `adw-toast.c`, `adw-toast-overlay.c` |
 | Shortcuts dialog | `AdwShortcutsDialog` fed by a shortcut registry service | `shortcuts` | `_shortcuts-dialog.scss` | `adw-shortcuts-dialog.c`, `adw-shortcut-label.c` |
-| Color chooser | `AdwColorChooser` (swatch palette + custom editor), `AdwColorButton` (`button.color`) | `color-chooser` | `_color-chooser.scss`, `_buttons.scss` (`button.color`) | `gtkcolorchooserwidget.c`, `gtkcolorswatch.c`, `gtkcolorplane.c`, `gtkcolordialogbutton.c` |
+| Color chooser | `AdwColorChooser` (swatch palette + custom editor), `AdwColorButton` (`button.color`); checkerboard, "Customize" menu, colour drag and drop (M6) | `color-chooser` | `_color-chooser.scss`, `_buttons.scss` (`button.color`) | `gtkcolorchooserwidget.c`, `gtkcolorswatch.c`, `gtkcolorplane.c`, `gtkcolordialogbutton.c` |
 | Calendar | `AdwCalendar` (date-fns, `Intl` names, locale week start; CVA) | `calendar` | `_calendar.scss` | `gtkcalendar.c`; APG Date Picker Dialog grid |
 
 ## M4 – Layout and navigation
@@ -111,9 +111,9 @@ Combo row opens a popover; it moved to M3 (decision 0012).
 | Header bar | `AdwHeaderBar` (start/end/title slots, `AdwWindowTitle`); no window controls | `header-bar` | `_header-bar.scss` (`headerbar`, `windowtitle`) | `adw-header-bar.c`, `adw-window-title.c` |
 | Toolbar view | `AdwToolbarView` (top/bottom bars, raised/flat styles, scroll undershoot) | `toolbar-view` | `_toolbars.scss` (`toolbarview`) | `adw-toolbar-view.c` |
 | Toolbar / action bar / search bar | `AdwToolbar`, `AdwActionBar`, `AdwSearchBar` | `toolbar-view` | `_toolbars.scss` | `gtkactionbar.c`, `gtksearchbar.c` |
-| Sidebar | `AdwSidebar`, `.navigation-sidebar` list style | `sidebar` | `_sidebars.scss` | `adw-sidebar.c`, `gtkstacksidebar.c` |
+| Sidebar | `AdwSidebar`, `.navigation-sidebar` list style; drop targets and drag-motion-activate (M6) | `sidebar` | `_sidebars.scss` | `adw-sidebar.c`, `gtkstacksidebar.c` |
 | View stack + switchers | `AdwViewStack`, `AdwViewSwitcher`, `AdwViewSwitcherBar`, `AdwInlineViewSwitcher`, `AdwViewSwitcherSidebar` (router-aware option) | `view-stack` | `_view-switcher.scss`, `_toggle-group.scss` (`inline-view-switcher`), `_sidebars.scss` | `adw-view-stack.c`, `adw-view-switcher*.c`, `adw-inline-view-switcher.c`; APG Tabs |
-| Tab view / tab bar | `AdwTabView`, `AdwTabBar` (basic: no overview, thumbnails, tab grid or drag-and-drop) | `tab-view` | `_tab-view.scss` (`tabbar`, `tabbox`, `tab` only) | `adw-tab-view.c`, `adw-tab-bar.c`; APG Tabs |
+| Tab view / tab bar | `AdwTabView`, `AdwTabBar`; tab drag and drop within a bar and between bars, keyboard reordering (M6, decision 0040; no detaching into a new window) | `tab-view` | `_tab-view.scss` (`tabbar`, `tabbox`, `tab`, `dnd tab`) | `adw-tab-view.c`, `adw-tab-bar.c`; APG Tabs |
 | Navigation view | `AdwNavigationView`, `AdwNavigationPage` (push/pop, router integration) | `navigation` | `_misc.scss` (`navigation-view`) | `adw-navigation-view.c` |
 | Navigation split view | `AdwNavigationSplitView` (collapses at breakpoint) | `navigation` | `_sidebars.scss` (`.sidebar-pane`) | `adw-navigation-split-view.c` |
 | Overlay split view | `AdwOverlaySplitView` (sidebar overlays content when collapsed) | `navigation` | `_misc.scss` (`overlay-split-view`), `_sidebars.scss` (`.overlay-pane`) | `adw-overlay-split-view.c` |
@@ -173,5 +173,5 @@ decision and skip it.
 | `_compat-colors.scss` | GTK3-era public colour names |
 | `gtk4/` (GTK Default theme) | superseded by libadwaita's stylesheet; not in the reference bundle |
 | `:backdrop` everywhere | unfocused-window state has no web equivalent; drop those rules |
-| `:drop(active)` | only where a widget actually supports dropping; otherwise drop. M6 adds drag and drop wherever upstream supports it (`[data-drop-active]`) |
+| `:drop(active)` | only where a widget actually supports dropping; otherwise drop. Since M6: `[data-drop-active]`, set by `AdwDropTarget` and the drag-and-drop widgets (decision 0040) |
 | `use-markup`, `use-underline` (mnemonics) | HTML-injection risk; templates cover rich content (M6 review) |
