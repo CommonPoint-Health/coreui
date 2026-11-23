@@ -1088,7 +1088,7 @@ Convergence hooks (for the M4a header bar / toolbar view). Internal tokens, expo
 - Escape / Alt+Left handling lives on the views (keydown on the host), so a header bar needs no shortcuts.
 
 ### M5 - Code Cleanup/Prefer Platform Hierarchy
-#### Domain A – Rules and docs
+#### Preliminary – Rules and docs
 - [ ] CLAUDE.md §2, §5/§6, §6.3, §11 changes; “Platform first” decision; 0012 corrected; inventory Dropdown row fixed
 - [ ] Audit table filled in for every component
 

@@ -49,29 +49,7 @@ These are custom on purpose and documented. List them in the audit table with th
 
 ---
 
-## Domain A: The rule, docs and audit (one agent, first)
-- **CLAUDE.md:**
-  - §2: replace the "Headless help" row with the rule above.
-  - §5 / §6: add the rule as a convention.
-  - §6.3: let the `dark` mixin be written with `light-dark()` (Domain D) instead of requiring
-    the media query plus pinned-attribute form. `high-contrast` keeps its current form.
-  - §11: add to the definition of done: "built on the lowest layer that fits; exceptions
-    explained".
-- **Decision 0080 – Platform first:** the rule, and that it replaces the "may be used" framing
-  of 0012. Later M5 decisions go in the 0080s.
-- **Correct decision 0012:** it says the popover menu, menu button and menu bar sit on
-  CdkMenu. They do not; add a note pointing to the reason in `status.md` and update its row in
-  `decisions/README.md`.
-- **Inventory:** the Dropdown row says "CDK listbox in a popover"; correct it to what the
-  dropdown is built on after Domain B.
-- **Audit table** in `status.md` under M5: one row per entry point and component: what it is
-  built on (HTML / CSS / Angular / CDK module / own code) and, for own code, why. Fill it from
-  this spec, then let each domain update the rows it changes.
-- **Moved from M6 Domain F:** the drag-and-drop foundation decision (`@angular/cdk/drag-drop`,
-  keyboard alternatives for WCAG 2.5.7). The drag-and-drop work itself stays in M6.
-- **Review the proposed decisions 0070–0075** against the rule before they are accepted.
-
-## Domain B: Keyboard and selection on the CDK (one agent)
+## Domain A: Keyboard and selection on the CDK (one agent)
 - **Roving focus with `FocusKeyManager`** (wrap, Home / End, RTL through
   `withHorizontalOrientation`, skipping disabled items, typeahead where the APG pattern has it)
   in place of the hand-written arrow-key handling and `tabStop` bookkeeping in:
@@ -98,7 +76,7 @@ These are custom on purpose and documented. List them in the audit table with th
   `dialog/dialog.ts`, `popover/popover.ts`, `list/list-base.ts`, `menu/popover-menu.ts`,
   `menu/split-button.ts`.
 
-## Domain C: Observers, motion and media (one agent; avoid the files Domain B owns)
+## Domain B: Observers, motion and media (one agent; avoid the files Domain A owns)
 - **Observers:** 15 `ResizeObserver` / `MutationObserver` instances in 13 files (tooltip, paned,
   toolbar view, breakpoint bin, flow box, clamp, preferences dialog, alert dialog, popover,
   popover menu, avatar, bottom sheet, header bar).
@@ -120,7 +98,7 @@ These are custom on purpose and documented. List them in the audit table with th
 - **Disabled links:** the capture-phase click blocker is copied in `button/button.ts`,
   `link/link.ts` and `card/card.ts`; make it one internal directive.
 
-## Domain D: HTML and CSS (one agent)
+## Domain C: HTML and CSS (one agent)
 - **Expander and expander row:** collapsed content can't be found with the browser's
   find-in-page. Use `hidden="until-found"` (and `beforematch` to expand) or `<details>` /
   `<summary>` with `::details-content`, keeping the current look and animation. Check browser
@@ -138,7 +116,7 @@ These are custom on purpose and documented. List them in the audit table with th
   the platform covers, what the CDK would still add, browser support, and what moving would
   cost. If moving is worth it, schedule it as its own item.
 
-## Domain E: Angular (one agent, after A)
+## Domain D: Angular (one agent, after A)
 - **`@angular/aria`:** evaluate Angular's headless package (tabs, toolbar, listbox, grid, tree)
   against Domain B's results. Adding it is a new runtime dependency, so it needs a decision
   (CLAUDE.md §12) whatever the outcome.
@@ -149,11 +127,10 @@ These are custom on purpose and documented. List them in the audit table with th
 ---
 
 ## Order and parallelism
-1. **A** first: the rule, the corrected docs and the audit table.
-2. **B**, **C** and **D** in parallel, each in its own worktree. B owns the files it lists; C and
+1. **A**, **B** and **C** in parallel, each in its own worktree. B owns the files it lists; C and
    D avoid them until B is merged.
-3. **E** once B's CDK listbox and key manager results are in.
-4. Then M6 resumes with its open domains (E–H). Its remaining widgets (wrap box, carousel, tab
+2. **D** once B's CDK listbox and key manager results are in.
+3. Then M6 resumes with its open domains (E–H). Its remaining widgets (wrap box, carousel, tab
    overview, fading label …) are built under the rule from the start.
 
 ## Verification (per domain)
@@ -161,6 +138,6 @@ These are custom on purpose and documented. List them in the audit table with th
 - `npm run e2e` (visual / a11y / text-spacing in all eight modes) with **no** baseline changes,
   except where an item changes behaviour on purpose (find-in-page, autofill); commit those
   baselines with a note.
-- Keyboard checks per APG pattern for every component Domain B touches, including RTL.
+- Keyboard checks per APG pattern for every component Domain A touches, including RTL.
 - Tick the matching `docs/status.md` boxes, update the audit table rows, and add a decision record
   for every lower layer that was tried and rejected.
