@@ -1106,10 +1106,10 @@ navigation-page.ts:205: replace the focusable-element selector with Interactivit
 - [ ] The disabled-link click blocker in button.ts, link.ts and card.ts → one shared directive
 
 #### Domain D – HTML and CSS
-- [ ] Expander and expander row: hidden="until-found" or <details>, so collapsed content can be found with Ctrl+F
+- [ ] Expander and expander row: `hidden="until-found"` or `<details>`, so collapsed content can be found with Ctrl+F
 - [ ] Entry row: treat autofilled fields as non-empty (:autofill)
 - [ ] Dark-scheme rules → light-dark() (needs the §6.3 change)
-- [ ] Evaluate popover plus anchor positioning against the CDK overlay, and <dialog> against CDK Dialog. Decision only, no rewrite.
+- [ ] Evaluate popover plus anchor positioning against the CDK overlay, and `<dialog>` against CDK Dialog. Decision only, no rewrite.
 
 #### Domain E – Angular
 - [ ] Evaluate @angular/aria (it would be a new dependency, so §12 requires a decision)
