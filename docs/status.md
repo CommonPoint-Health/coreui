@@ -1439,6 +1439,11 @@ adw-adaptive-preview-presets-private.h, _inspector.scss adaptive-preview.
   - `.storybook/adaptive-preview.ts` (decision 0038): toolbar Device / Shell / Orientation with libadwaita's
     presets, frame styles from `_inspector.scss`, the screen a size container. Off by default; baselines
     unchanged. Checked by eye on the tab overview stories (phone portrait, OnePlus 6 landscape).
+- Domain E check (2026-11-22): unit 441, story tests 212, tools, i18n check and the library build pass; visual / a11y /
+  text-spacing pass for every story in all eight modes (3,640 screens). Existing baselines are unchanged, except the
+  icon aliases gallery, which gains the two new tab aliases. GTK reference pairs for the Domain E widgets are left to
+  Domain G. The text-spacing check skips carousel viewports, tab overview thumbnails and faded labels with a
+  title, as recorded in decisions 0036–0038.
 
 Domain F – Drag and drop and data views
 - [ ] Decision: `@angular/cdk/drag-drop`; keyboard alternatives (WCAG 2.5.7)
