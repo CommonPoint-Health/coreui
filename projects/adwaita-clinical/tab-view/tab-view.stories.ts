@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 import type { Meta, StoryObj } from '@storybook/angular-vite';
+import { expect, userEvent, waitFor } from 'storybook/test';
 import { moduleMetadata } from '@storybook/angular-vite';
 import { AdwButton } from 'adwaita-clinical/button';
 import { AdwHeaderBar, AdwHeaderBarEnd } from 'adwaita-clinical/header-bar';
@@ -91,7 +92,12 @@ const meta: Meta<AdwTabView> = {
           '`reorderBackward()` / `reorderForward()` / `reorderFirst()` / `reorderLast()` keep pinned pages first and ' +
           'emit `pageReordered` with the new `order` for the app to apply. Context menu: `[menuModel]` takes an ' +
           '`adw-popover-menu`; a right click, Shift+F10 or the Menu key opens it under the tab; `setupMenu` and ' +
-          '`menuPage()` give the page. Basic port: no overview, thumbnails, tab grid or drag and drop. Harnesses: ' +
+          '`menuPage()` give the page. Drag and drop (decision 0040): drag a tab to reorder it (pinned tabs among ' +
+          'pinned ones) or onto another tab bar on the page, which emits `pageTransferred` on the target view ' +
+          '(`transferPage()` does the same from a menu); Shift+arrows / Page Up / Down / Home / End on a tab and ' +
+          'Ctrl+Shift+Page Up / Down / Home / End in the view move the tab without dragging. `extraDropTypes` and ' +
+          '`extraDrop` take content dropped on a tab; a drag resting on a tab selects it. The overview is ' +
+          '`adw-tab-overview` (Tab Overview stories). Harnesses: ' +
           '`adwaita-clinical/tab-view/testing`.',
       },
     },
@@ -201,4 +207,79 @@ export const ContextMenu: Story = {
         </adw-menu-section>
       </adw-popover-menu>`,
   }),
+};
+
+const sortBy = (charts: Chart[], order: readonly string[]) =>
+  [...charts].sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+
+/**
+ * Two tab views: drag a tab to reorder it or onto the other bar (decision 0040). Without dragging:
+ * Shift+arrows on a tab, Ctrl+Shift+Page Up / Down in the view, or the tab menu's "Move to Other Group".
+ */
+export const DragAndDrop: Story = {
+  name: 'Drag and drop',
+  render: () => ({
+    props: {
+      groups: {
+        left: [{ id: 'inbox', title: 'Inbox', pinned: true }, ...CHARTS.slice(1, 3)],
+        right: [CHARTS[3]!, { id: 'dee', title: 'Dee Kay' }],
+      } as Record<'left' | 'right', Chart[]>,
+      selectedLeft: 'ada',
+      selectedRight: 'cy',
+      sortBy,
+      transfer(groups: Record<'left' | 'right', Chart[]>, from: 'left' | 'right', id: string, position: number) {
+        const to = from === 'left' ? 'right' : 'left';
+        const item = groups[from].find((c) => c.id === id)!;
+        const target = [...groups[to]];
+        target.splice(position, 0, item);
+        return { ...groups, [from]: groups[from].filter((c) => c !== item), [to]: target };
+      },
+      other(side: 'left' | 'right') {
+        return side === 'left' ? 'right' : 'left';
+      },
+    },
+    template: `
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 12px">
+        @for (side of ['left', 'right']; track side) {
+          <div class="card" style="display: flex; flex-direction: column; block-size: 300px; overflow: hidden">
+            <adw-tab-bar [view]="tv" [label]="side === 'left' ? 'First group' : 'Second group'" inline />
+            <adw-tab-view #tv [attr.data-side]="side" [menuModel]="menu" style="flex: 1 1 auto"
+                          [selected]="side === 'left' ? selectedLeft : selectedRight"
+                          (selectedChange)="side === 'left' ? (selectedLeft = $event) : (selectedRight = $event)"
+                          (pageReordered)="groups = { left: side === 'left' ? sortBy(groups.left, $event.order) : groups.left,
+                                                       right: side === 'right' ? sortBy(groups.right, $event.order) : groups.right }"
+                          (pageTransferred)="groups = transfer(groups, other(side), $event.page.name(), $event.position)">
+              @for (chart of groups[side]; track chart.id) {
+                <adw-tab-page [name]="chart.id" [title]="chart.title" [pinned]="!!chart.pinned"
+                              [iconName]="chart.pinned ? 'mail-unread-symbolic' : 'person-symbolic'">
+                  <adw-status-page iconName="person-symbolic" [title]="chart.title" compact
+                                   description="Drag the tab, or press Shift+Left / Right on it" />
+                </adw-tab-page>
+              }
+            </adw-tab-view>
+            <adw-popover-menu #menu aria-label="Tab">
+              <button adw-menu-item (activated)="tv.reorderBackward(tv.menuPage()!)">Move Back</button>
+              <button adw-menu-item (activated)="tv.reorderForward(tv.menuPage()!)">Move Forward</button>
+              <button adw-menu-item class="move-other" [disabled]="!!tv.menuPage()?.pinned() || groups[side].length < 2"
+                      (activated)="groups = transfer(groups, side, tv.menuPage()!.name(), groups[other(side)].length)">
+                Move to Other Group
+              </button>
+            </adw-popover-menu>
+          </div>
+        }
+      </div>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const titles = (bar: number) =>
+      [...canvasElement.querySelectorAll('.adw-tab-bar')[bar]!.querySelectorAll('.tab .tab-title')].map((t) =>
+        t.textContent?.trim(),
+      );
+    const ada = [...canvasElement.querySelectorAll<HTMLElement>('.tab')].find((t) => t.textContent?.includes('Ada'))!;
+    ada.focus();
+    await userEvent.keyboard('{Shift>}{ArrowRight}{/Shift}');
+    await waitFor(() => expect(titles(0)).toEqual(['Benjamin Franklin-Montgomery', 'Ada Lovelace']));
+    await waitFor(() => expect(document.activeElement?.textContent).toContain('Ada'));
+    await userEvent.keyboard('{Shift>}{ArrowLeft}{/Shift}');
+    await waitFor(() => expect(titles(0)).toEqual(['Ada Lovelace', 'Benjamin Franklin-Montgomery']));
+  },
 };

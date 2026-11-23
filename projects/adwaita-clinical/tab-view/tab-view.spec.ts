@@ -4,7 +4,8 @@ import { Dir } from '@angular/cdk/bidi';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
 import { AdwMenuItem, AdwPopoverMenu } from 'adwaita-clinical/menu';
-import { AdwTabBar, AdwTabPage, AdwTabView, type TabPageReorder } from './tab-view';
+import { CdkDropList } from '@angular/cdk/drag-drop';
+import { AdwTabBar, AdwTabPage, AdwTabView, type TabPageReorder, type TabPageTransfer } from './tab-view';
 import { AdwTabBarHarness, AdwTabViewHarness } from './testing/tab-view-harness';
 
 interface Chart {
@@ -279,5 +280,148 @@ describe('AdwTabView page management', () => {
     expect(event.defaultPrevented).toBe(false);
     expect(host.setups).toEqual([]);
     expect(await (await bar()).getTabTitles()).toEqual(['Pinned', 'Pinned 2', 'Ada', 'Ben', 'Cy', 'Dee']);
+  });
+});
+
+@Component({
+  imports: [AdwTabView, AdwTabPage, AdwTabBar],
+  template: `
+    @for (side of sides; track side) {
+      <adw-tab-bar [view]="view" [label]="side" [extraDropTypes]="['text/plain']" (extraDrop)="extra.push($event.page.name())" />
+      <adw-tab-view #view [attr.data-side]="side" (pageReordered)="reorder(side, $event)" (pageTransferred)="transfer($event)">
+        @for (chart of lists()[side]; track chart.id) {
+          <adw-tab-page [name]="chart.id" [title]="chart.title" [pinned]="!!chart.pinned" />
+        }
+      </adw-tab-view>
+    }
+  `,
+})
+class DragHost {
+  readonly sides = ['left', 'right'] as const;
+  readonly lists = signal<Record<'left' | 'right', Chart[]>>({
+    left: [
+      { id: 'p', title: 'Pinned', pinned: true },
+      { id: 'a', title: 'Ada' },
+      { id: 'b', title: 'Ben' },
+    ],
+    right: [{ id: 'c', title: 'Cy' }],
+  });
+  readonly transfers: TabPageTransfer[] = [];
+  readonly extra: string[] = [];
+  reorder(side: 'left' | 'right', event: TabPageReorder): void {
+    this.lists.update((lists) => ({
+      ...lists,
+      [side]: [...lists[side]].sort((x, y) => event.order.indexOf(x.id) - event.order.indexOf(y.id)),
+    }));
+  }
+  transfer(event: TabPageTransfer): void {
+    this.transfers.push(event);
+    const from = event.from.__element.dataset['side'] as 'left' | 'right';
+    const to = event.to.__element.dataset['side'] as 'left' | 'right';
+    this.lists.update((lists) => {
+      const item = lists[from].find((c) => c.id === event.page.name())!;
+      const target = [...lists[to]];
+      target.splice(event.position, 0, item);
+      return { ...lists, [from]: lists[from].filter((c) => c !== item), [to]: target };
+    });
+  }
+}
+
+describe('AdwTabBar drag and drop (decision 0040)', () => {
+  function setup() {
+    const fixture = TestBed.createComponent(DragHost);
+    fixture.detectChanges();
+    const loader = TestbedHarnessEnvironment.loader(fixture);
+    const views = fixture.debugElement
+      .queryAll((d) => d.componentInstance instanceof AdwTabView)
+      .map((d) => d.componentInstance as AdwTabView);
+    const lists = fixture.debugElement
+      .queryAll((d) => d.providerTokens.includes(CdkDropList))
+      .map((d) => d.injector.get(CdkDropList));
+    const ids = (side: 'left' | 'right') => fixture.componentInstance.lists()[side].map((c) => c.id);
+    const bar = (label: string) => loader.getHarness(AdwTabBarHarness.with({ label }));
+    return { fixture, host: fixture.componentInstance, views, lists, ids, bar };
+  }
+
+  it('moves the focused tab with Shift+arrows, Page Up / Down, Home / End, and keeps focus on it', async () => {
+    const { fixture, ids, bar } = setup();
+    const [ada] = await (await bar('left')).getTabs({ title: 'Ada' });
+    await ada!.focus();
+    await ada!.pressReorder('right');
+    fixture.detectChanges();
+    expect(ids('left')).toEqual(['p', 'b', 'a']);
+    await new Promise((r) => setTimeout(r));
+    expect(document.activeElement?.textContent).toContain('Ada');
+    const [ada2] = await (await bar('left')).getTabs({ title: 'Ada' });
+    await ada2!.pressReorder('home');
+    fixture.detectChanges();
+    expect(ids('left')).toEqual(['p', 'a', 'b']); // first after the pinned tab
+    await ada2!.pressReorder('page-down');
+    fixture.detectChanges();
+    expect(ids('left')).toEqual(['p', 'b', 'a']);
+  });
+
+  it('moves the selected page with Ctrl+Shift+Page Up / Down / Home / End anywhere in the view', () => {
+    const { fixture, views, ids } = setup();
+    views[0]!.selected.set('b');
+    fixture.detectChanges();
+    const key = (k: string) =>
+      views[0]!.__element.dispatchEvent(new KeyboardEvent('keydown', { key: k, ctrlKey: true, shiftKey: true, bubbles: true }));
+    key('PageUp');
+    fixture.detectChanges();
+    expect(ids('left')).toEqual(['p', 'b', 'a']);
+    key('End');
+    fixture.detectChanges();
+    expect(ids('left')).toEqual(['p', 'a', 'b']);
+  });
+
+  it('connects every tab bar, reorders on a drop in the same bar and transfers to another', () => {
+    const { fixture, host, views, lists, ids } = setup();
+    expect(lists.length).toBe(2);
+    expect(lists[0]!.connectedTo).toEqual([lists[1]]);
+    const page = (view: AdwTabView, name: string) => view.pages().find((p) => p.name() === name)!;
+    const drop = (from: number, to: number, name: string, previousIndex: number, currentIndex: number) =>
+      lists[to]!.dropped.emit({
+        item: { data: page(views[from]!, name) },
+        container: lists[to],
+        previousContainer: lists[from],
+        previousIndex,
+        currentIndex,
+        isPointerOverContainer: true,
+        distance: { x: 0, y: 0 },
+        dropPoint: { x: 0, y: 0 },
+        event: new MouseEvent('mouseup'),
+      } as never);
+    drop(0, 0, 'b', 2, 1);
+    fixture.detectChanges();
+    expect(ids('left')).toEqual(['p', 'b', 'a']);
+    drop(0, 1, 'a', 2, 0);
+    fixture.detectChanges();
+    expect(host.transfers.length).toBe(1);
+    expect(host.transfers[0]!.to).toBe(views[1]);
+    expect(ids('left')).toEqual(['p', 'b']);
+    expect(ids('right')).toEqual(['a', 'c']);
+    expect(views[1]!.selectedPage()?.name()).toBe('a');
+  });
+
+  it('keeps pinned pages and a view’s last page from leaving it', () => {
+    const { views } = setup();
+    const page = (view: AdwTabView, name: string) => view.pages().find((p) => p.name() === name)!;
+    expect(views[1]!.transferPage(page(views[0]!, 'p'), views[0]!, 0)).toBe(false);
+    expect(views[0]!.transferPage(page(views[1]!, 'c'), views[1]!, 0)).toBe(false);
+    expect(views[0]!.transferPage(page(views[0]!, 'a'), views[0]!, 0)).toBe(false);
+  });
+
+  it('takes content drops on tabs (extra-drag-drop)', () => {
+    const { fixture, host } = setup();
+    const tab = (fixture.nativeElement as HTMLElement).querySelectorAll('.tab')[1]!;
+    for (const type of ['dragenter', 'drop']) {
+      const event = new Event(type, { bubbles: true, cancelable: true });
+      Object.defineProperty(event, 'dataTransfer', {
+        value: { types: ['text/plain'], dropEffect: 'none', getData: () => 'x', files: [] },
+      });
+      tab.dispatchEvent(event);
+    }
+    expect(host.extra).toEqual(['a']);
   });
 });

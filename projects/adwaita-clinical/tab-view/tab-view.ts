@@ -3,8 +3,10 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   Directive,
   ElementRef,
+  Injectable,
   OnInit,
   ViewEncapsulation,
   booleanAttribute,
@@ -17,14 +19,22 @@ import {
   output,
   signal,
   untracked,
+  viewChild,
+  afterNextRender,
 } from '@angular/core';
 import { Directionality } from '@angular/cdk/bidi';
 import { FocusKeyManager } from '@angular/cdk/a11y';
+import { CdkDrag, CdkDragDrop, CdkDropList } from '@angular/cdk/drag-drop';
 import { AdwIcon, type IconName } from 'adwaita-clinical/icon';
 import type { AdwPopoverMenu } from 'adwaita-clinical/menu';
 import { AdwSpinner } from 'adwaita-clinical/spinner';
 import { AdwFadingLabel } from 'adwaita-clinical/layout';
-import { __uniqueId as uniqueId } from 'adwaita-clinical';
+import {
+  AdwDropTarget,
+  DROP_ACTIVATE_DELAY,
+  __uniqueId as uniqueId,
+  type AdwDropEvent,
+} from 'adwaita-clinical';
 
 /**
  * A reorder asked for by `reorderPage()` and friends (AdwTabView::page-reordered).
@@ -39,6 +49,49 @@ export interface TabPageReorder {
   position: number;
   /** The names of all pages in their new order: sort your pages by it. */
   order: readonly string[];
+}
+
+/**
+ * A page dragged from another tab view onto this one (AdwTabView::page-attached
+ * after ::page-detached on the source). Remove `page`'s item from `from`'s list and
+ * insert it into `to`'s at `position` (pinned pages first, as the tab bar counts).
+ */
+export interface TabPageTransfer {
+  /** The page that moves (still a child of `from`). */
+  page: AdwTabPage;
+  /** The view the page leaves. */
+  from: AdwTabView;
+  /** The view the page joins: the one emitting this. */
+  to: AdwTabView;
+  /** Where it goes in `to`. */
+  position: number;
+}
+
+/** Content dropped on a tab (AdwTabBar::extra-drag-drop). */
+export interface TabExtraDrop {
+  /** The tab's page. */
+  page: AdwTabPage;
+  /** The dropped content. */
+  dataTransfer: DataTransfer;
+  /** The offered types the bar accepts. */
+  types: readonly string[];
+}
+
+/**
+ * Every tab bar's drop list on the page, so tabs can move between them
+ * (adw-tab-box.c accepts ADW_TYPE_TAB_PAGE from any tab box).
+ * @internal
+ */
+@Injectable({ providedIn: 'root' })
+export class __TabDragRegistry {
+  private readonly lists = signal<readonly CdkDropList<AdwTabView>[]>([]);
+  readonly all = this.lists.asReadonly();
+  add(list: CdkDropList<AdwTabView>): void {
+    this.lists.update((lists) => [...lists, list]);
+  }
+  remove(list: CdkDropList<AdwTabView>): void {
+    this.lists.update((lists) => lists.filter((l) => l !== list));
+  }
 }
 
 // adw-tab.ui: tooltip of the close button on tabs.
@@ -162,6 +215,8 @@ export class AdwTabView {
   readonly closePage = output<AdwTabPage>();
   /** A page is to move; apply `order` to your pages (AdwTabView::page-reordered, decision 0025). */
   readonly pageReordered = output<TabPageReorder>();
+  /** A page was dragged onto this view from another (decision 0040); move it in your lists. */
+  readonly pageTransferred = output<TabPageTransfer>();
   /** The tabs' context menu (AdwTabView:menu-model). */
   readonly menuModel = input<AdwPopoverMenu | null>(null);
   /** The page a context menu opens for, then null once it closed (AdwTabView::setup-menu). */
@@ -276,6 +331,21 @@ export class AdwTabView {
   }
 
   /**
+   * Moves `page` from `from` into this view at `position` (adw_tab_view_transfer_page):
+   * emits `pageTransferred` on this view and selects the page here. Pinned pages stay before the others, so the
+   * position is at least the number of pinned pages here. False for a pinned page,
+   * the source's last page, or a page of this view.
+   */
+  transferPage(page: AdwTabPage, from: AdwTabView, position: number): boolean {
+    if (from === this || page.pinned() || from.pages().length < 2 || !from.pages().includes(page)) return false;
+    const clamped = Math.min(Math.max(position, this.nPinnedPages()), this.orderedPages().length);
+    this.pageTransferred.emit({ page, from, to: this, position: clamped });
+    // adw-tab-box.c do_drag_drop: the dropped page is selected in its new view.
+    this.selected.set(page.name());
+    return true;
+  }
+
+  /**
    * @internal Opens the context menu for `page` under `anchor` (adw-tab-box.c do_popup):
    * no arrow, start-aligned. False without a `menuModel`.
    */
@@ -318,6 +388,20 @@ export class AdwTabView {
       else if (event.key === 'End') (this.select(pages.at(-1)!), (handled = true));
     } else if (event.ctrlKey && event.shiftKey && !event.altKey && event.key === 'Tab') {
       handled = this.selectRelative(-1);
+    } else if (event.ctrlKey && event.shiftKey && !event.altKey && this.selectedPage()) {
+      // adw-tab-view.c add_reorder_shortcut: move the selected page (decision 0040).
+      const page = this.selectedPage()!;
+      const reorder: Record<string, (p: AdwTabPage) => boolean> = {
+        PageUp: (p) => this.reorderBackward(p),
+        PageDown: (p) => this.reorderForward(p),
+        Home: (p) => this.reorderFirst(p),
+        End: (p) => this.reorderLast(p),
+      };
+      const action = reorder[event.key];
+      if (action) {
+        action(page);
+        handled = true;
+      }
     } else if (event.altKey && !event.ctrlKey && !event.shiftKey && /^Digit[0-9]$/.test(event.code)) {
       const n = Number(event.code.slice(5));
       const page = n === 0 ? pages.at(-1) : pages[n - 1];
@@ -347,15 +431,22 @@ export class AdwTabBarEnd {}
 @Component({
   selector: 'adw-tab-bar',
   exportAs: 'adwTabBar',
-  imports: [AdwIcon, AdwSpinner, AdwFadingLabel],
+  imports: [AdwIcon, AdwSpinner, AdwFadingLabel, CdkDropList, CdkDrag, AdwDropTarget],
   template: `
     <div class="box">
       <div class="start-action"><ng-content select="[adwTabBarStart]" /></div>
       <div class="tabbox" role="tablist" [attr.aria-label]="label() || null"
            [class.single-tab]="pages().length === 1" [class.expand]="expandTabs()"
+           cdkDropList cdkDropListOrientation="horizontal" [cdkDropListData]="view()"
+           [cdkDropListConnectedTo]="otherLists()" [cdkDropListEnterPredicate]="canEnter"
+           [cdkDropListSortPredicate]="canSort" (cdkDropListDropped)="onDrop($event)"
            (keydown)="onKeydown($event)">
         @for (page of pages(); track page) {
           <div class="tab" role="tab" [id]="tabId(page)"
+               cdkDrag [cdkDragData]="page" cdkDragPreviewContainer="parent" [cdkDragStartDelay]="dragDelay"
+               (cdkDragStarted)="view().select(page)"
+               [adwDropTarget]="extraDropTypes()" [activateDelay]="dropActivateDelay"
+               (hoverActivate)="view().select(page)" (dropped)="onExtraDrop(page, $event)"
                [class.pinned]="page.pinned()" [class.needs-attention]="page.needsAttention()"
                [attr.aria-selected]="page.selected() ? 'true' : 'false'"
                [attr.aria-controls]="page.id"
@@ -422,13 +513,82 @@ export class AdwTabBar implements OnInit {
   readonly inverted = input(false, { transform: booleanAttribute });
   /** No background or border, for use inside other content (`.inline`). */
   readonly inline = input(false, { transform: booleanAttribute });
+  /** Content types tabs accept from drags (AdwTabBar:extra-drag-dest-targets); hovering selects the tab. */
+  readonly extraDropTypes = input<readonly string[]>([]);
+  /** Content was dropped on a tab (AdwTabBar::extra-drag-drop). */
+  readonly extraDrop = output<TabExtraDrop>();
+
+  /** Touch drags start on a long press, so a swipe still scrolls the tabs (GTK drags tabs only after the threshold). */
+  protected readonly dragDelay = { touch: 300, mouse: 0 };
+  /** adw-tab-box.c DROP_SWITCH_TIMEOUT. */
+  protected readonly dropActivateDelay = DROP_ACTIVATE_DELAY;
+  private readonly registry = inject(__TabDragRegistry);
+  private readonly dropList = viewChild.required(CdkDropList<AdwTabView>);
+  /** The other tab bars' drop lists, so tabs can move between bars. */
+  protected readonly otherLists = computed(() => {
+    const own = this.dropList();
+    return this.registry.all().filter((list) => list !== own);
+  });
 
   protected readonly pages = computed(() => this.view().orderedPages());
   private keyOptions: TabKeyOption[] = [];
   private keyManager: FocusKeyManager<TabKeyOption> | null = null;
 
+  constructor() {
+    afterNextRender(() => {
+      const list = this.dropList();
+      this.registry.add(list);
+      this.destroyRef.onDestroy(() => this.registry.remove(list));
+    });
+  }
+  private readonly destroyRef = inject(DestroyRef);
+
   ngOnInit(): void {
     this.refreshKeyManager();
+  }
+
+  /**
+   * A tab may enter this bar from another one when it can leave its view: not pinned, and not the
+   * view's last page (adw-tab-box.c L1666–1677).
+   */
+  protected readonly canEnter = (drag: CdkDrag<AdwTabPage>, drop: CdkDropList<AdwTabView>): boolean => {
+    const page = drag.data;
+    const from = drag.dropContainer?.data;
+    if (!from || from === drop.data) return true;
+    return !page.pinned() && from.pages().length > 1;
+  };
+
+  /** Pinned tabs sort among pinned ones, the others after them (decision 0025). */
+  protected readonly canSort = (index: number, drag: CdkDrag<AdwTabPage>, drop: CdkDropList<AdwTabView>): boolean => {
+    const view = drop.data;
+    const pinned = view.nPinnedPages();
+    if (drag.data.pinned() && drag.dropContainer === drop) return index < pinned;
+    return index >= pinned;
+  };
+
+  /** A drag ended over a bar: reorder within it or move between views (decision 0040). */
+  protected onDrop(event: CdkDragDrop<AdwTabView, AdwTabView, AdwTabPage>): void {
+    const page = event.item.data;
+    const to = event.container.data;
+    const from = event.previousContainer.data;
+    if (from === to) {
+      if (event.currentIndex !== event.previousIndex) to.reorderPage(page, event.currentIndex);
+      this.refocusAfterMove(page);
+      return;
+    }
+    to.transferPage(page, from, event.currentIndex);
+  }
+
+  protected onExtraDrop(page: AdwTabPage, event: AdwDropEvent): void {
+    this.extraDrop.emit({ page, dataTransfer: event.dataTransfer, types: event.types });
+  }
+
+  /** Keeps focus on a moved tab once the app has applied the new order (DOM moves drop focus). */
+  private refocusAfterMove(page: AdwTabPage): void {
+    const hadFocus = this.host.contains(this.host.ownerDocument.activeElement);
+    setTimeout(() => {
+      if (hadFocus && this.pages().includes(page)) this.focusTab(page);
+    });
   }
 
   private refreshKeyManager(): void {
@@ -468,6 +628,25 @@ export class AdwTabBar implements OnInit {
       (event.key === 'ContextMenu' && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey);
     if (menuKey) {
       if (this.view().openMenu(page, event.target as HTMLElement, 'keyboard')) event.preventDefault();
+      return;
+    }
+    // adw-tab-box.c add_reorder_bindings: Shift moves the tab (decision 0040).
+    if (event.shiftKey && !event.altKey && !event.ctrlKey && !event.metaKey) {
+      const rtl = this.dir?.value === 'rtl';
+      const view = this.view();
+      const reorder: Record<string, () => boolean> = {
+        ArrowLeft: () => (rtl ? view.reorderForward(page) : view.reorderBackward(page)),
+        ArrowRight: () => (rtl ? view.reorderBackward(page) : view.reorderForward(page)),
+        PageUp: () => view.reorderBackward(page),
+        PageDown: () => view.reorderForward(page),
+        Home: () => view.reorderFirst(page),
+        End: () => view.reorderLast(page),
+      };
+      const action = reorder[event.key];
+      if (!action) return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (action()) this.refocusAfterMove(page);
       return;
     }
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
