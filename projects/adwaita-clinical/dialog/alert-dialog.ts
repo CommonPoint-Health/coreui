@@ -27,7 +27,7 @@ import {
 import { NgTemplateOutlet } from '@angular/common';
 import { AdwButton } from 'adwaita-clinical/button';
 import { __uniqueId as uniqueId } from 'adwaita-clinical';
-import { ɵobserveResize } from 'adwaita-clinical';
+import { __observeResize } from 'adwaita-clinical';
 import { ADW_DIALOG_DATA, AdwDialogRef, AdwDialogService } from './dialog';
 
 /** How a response button looks (AdwResponseAppearance). */
@@ -200,7 +200,7 @@ export class AdwAlertDialogContent {
       const update = () => this.vertical.set(this.needsVertical(area));
       update();
       if (!observer && typeof ResizeObserver !== 'undefined') {
-        observer = ɵobserveResize(this.el, update, this.destroyRef);
+        observer = __observeResize(this.el, update, this.destroyRef);
       }
     });
   }
@@ -315,7 +315,6 @@ export class AdwAlertExtraChild {
 export class AdwAlertDialog {
   private readonly service = inject(AdwAlertDialogService);
   private readonly injector = inject(Injector);
-  private readonly destroyRef = inject(DestroyRef);
 
   readonly open = model(false);
   readonly heading = input<string | undefined>(undefined);

@@ -21,9 +21,9 @@ import {
 import { Directionality } from '@angular/cdk/bidi';
 import { FocusKeyManager } from '@angular/cdk/a11y';
 import { AdwIcon, type IconName } from 'adwaita-clinical/icon';
-import { __uniqueId as uniqueId } from 'adwaita-clinical/list';
 import type { AdwPopoverMenu } from 'adwaita-clinical/menu';
 import { AdwSpinner } from 'adwaita-clinical/spinner';
+import { __uniqueId as uniqueId } from 'adwaita-clinical';
 
 /**
  * A reorder asked for by `reorderPage()` and friends (AdwTabView::page-reordered).

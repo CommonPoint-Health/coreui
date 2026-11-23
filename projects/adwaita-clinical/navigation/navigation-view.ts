@@ -60,7 +60,6 @@ export class NavigationTransitions {
   /** The swipe completed a pop, which the container is carrying out (without another slide). */
   private swipePop = false;
   private swipeTimer: ReturnType<typeof setTimeout> | null = null;
-  private timer: ReturnType<typeof setTimeout> | null = null;
   /** The pages of the running switch, until their shown / hidden signals are emitted. */
   private pending: { from: AdwNavigationPage; to: AdwNavigationPage } | null = null;
   private readonly focusMemory = new WeakMap<AdwNavigationPage, HTMLElement>();
@@ -70,10 +69,7 @@ export class NavigationTransitions {
   private readonly destroyRef = inject(DestroyRef);
 
   constructor() {
-    this.destroyRef.onDestroy(() => {
-      this.clearTimer();
-      this.clearSwipeTimer();
-    });
+    this.destroyRef.onDestroy(() => this.clearSwipeTimer());
   }
 
   /** The state of `page`, which is `shown` when no transition runs and it is the visible page. */
@@ -104,7 +100,6 @@ export class NavigationTransitions {
     this.swipePop = false;
     const active = this.document.activeElement as HTMLElement | null;
     if (kind === 'push' && active && from.el.contains(active)) this.focusMemory.set(from, active);
-    this.clearTimer();
     // A switch interrupted by this one: finish the pages that are not part of the new one.
     const previous = this.pending;
     this.pending = null;
@@ -116,13 +111,12 @@ export class NavigationTransitions {
     to.showing.emit();
     this.pending = { from, to };
     if (animate) {
-      this.current.set(kind === 'push' ? { kind, moving: to, below: from } : { kind, moving: from, below: to });
-      afterNextRender(
-        () => {
-          if (this.current() && this.current()!.moving.el.getAnimations({ subtree: true }).length === 0) this.end();
-        },
-        { injector: this.injector },
-      );
+      const transition: NavigationTransition =
+        kind === 'push' ? { kind, moving: to, below: from } : { kind, moving: from, below: to };
+      this.current.set(transition);
+      this.afterAnimations(transition.moving.el, () => {
+        if (this.current() === transition) this.end();
+      });
     } else {
       this.current.set(null);
       this.finish();
@@ -138,14 +132,21 @@ export class NavigationTransitions {
     );
   }
 
-  /** A page's animation or transition ended (its slide, or a released swipe settling). */
-  pageEnded(page: AdwNavigationPage, event: Event): void {
-    const swipe = this.swipe();
-    if (event instanceof TransitionEvent) {
-      if (swipe?.settling && swipe.moving === page && event.propertyName === 'translate') this.swipeSettled();
-      return;
-    }
-    if (this.current()?.moving === page) this.end();
+  /**
+   * Runs `done` once `el`'s own animations and transitions (the slide, or a released swipe
+   * settling) have finished, or at once when there are none: under reduced motion the
+   * `motion` rules leave none. Web Animations instead of animationend / transitionend
+   * bookkeeping or a timer fallback (M5); the callers check the transition is still theirs.
+   */
+  private afterAnimations(el: HTMLElement, done: () => void): void {
+    afterNextRender(
+      () => {
+        const running = typeof el.getAnimations === 'function' ? el.getAnimations() : [];
+        if (running.length === 0) done();
+        else void Promise.allSettled(running.map((animation) => animation.finished)).then(done);
+      },
+      { injector: this.injector },
+    );
   }
 
   /**
@@ -212,17 +213,11 @@ export class NavigationTransitions {
       this.swipeSettled();
       return;
     }
-    this.swipe.set({ ...swipe, progress: target, settling: true });
-    if (typeof swipe.moving.el.getAnimations !== 'function') {
-      this.swipeSettled();
-      return;
-    }
-    afterNextRender(
-      () => {
-        if (swipe.moving.el.getAnimations({ subtree: true }).length === 0) this.swipeSettled();
-      },
-      { injector: this.injector },
-    );
+    const settling: NavigationSwipe = { ...swipe, progress: target, settling: true };
+    this.swipe.set(settling);
+    this.afterAnimations(swipe.moving.el, () => {
+      if (this.swipe() === settling) this.swipeSettled();
+    });
   }
 
   private swipeSettled(): void {
@@ -234,6 +229,8 @@ export class NavigationTransitions {
       // The page stays slid out until the stack changes (a routed view navigates asynchronously).
       this.swipePop = true;
       goBack();
+      // Own code: a routed view navigates asynchronously and a guard may cancel it, so no
+      // stack change is guaranteed to clear the slid-out state; give up on it after a second.
       this.swipeTimer = setTimeout(() => {
         this.swipePop = false;
         this.swipe.set(null);
@@ -250,7 +247,6 @@ export class NavigationTransitions {
 
   /** The slide ended. */
   end(): void {
-    this.clearTimer();
     this.current.set(null);
     this.finish();
   }
@@ -263,10 +259,6 @@ export class NavigationTransitions {
     pending.to.shown.emit();
   }
 
-  private clearTimer(): void {
-    if (this.timer !== null) clearTimeout(this.timer);
-    this.timer = null;
-  }
 
 }
 
@@ -502,10 +494,6 @@ export class AdwNavigationView implements AdwNavigationHost {
 
   pageState(page: AdwNavigationPage): NavigationPageState {
     return this.transitions.stateOf(page, this.visiblePage() === page);
-  }
-
-  transitionEnd(page: AdwNavigationPage, event: Event): void {
-    this.transitions.pageEnded(page, event);
   }
 
   private setStack(stack: AdwNavigationPage[]): boolean {

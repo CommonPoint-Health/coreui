@@ -27,7 +27,6 @@ import {
 import { ControlValueAccessor, NgControl } from '@angular/forms';
 import { FocusKeyManager } from '@angular/cdk/a11y';
 import { SelectionModel } from '@angular/cdk/collections';
-import { __uniqueId } from 'adwaita-clinical';
 
 /**
  * GtkSelectionMode. `none`: a plain list (role `list`). The others make the
@@ -77,11 +76,6 @@ export interface RowSearchText {
 /** Elements a click on a row must leave alone (they handle it themselves). */
 export const INTERACTIVE =
   'a[href], button, input, select, textarea, label, summary, [tabindex], [contenteditable]:not([contenteditable="false"])';
-
-/** A document-unique id with the given prefix. Internal. */
-export function uniqueId(prefix: string): string {
-  return __uniqueId(prefix);
-}
 
 /**
  * Marks the control a row activates (AdwActionRow:activatable-widget). The

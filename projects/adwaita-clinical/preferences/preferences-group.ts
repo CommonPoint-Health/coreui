@@ -19,8 +19,8 @@ import {
   type __AdwListRowBase as AdwListRowBase,
   type ListSelectionMode,
   __moveBetweenRows as moveBetweenRows,
-  __uniqueId as uniqueId,
 } from 'adwaita-clinical/list';
+import { __uniqueId as uniqueId } from 'adwaita-clinical';
 
 /** Content at the end of a preferences group's header (AdwPreferencesGroup:header-suffix). */
 @Directive({ selector: '[adwHeaderSuffix]', host: { class: 'adw-header-suffix' } })

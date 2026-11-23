@@ -11,7 +11,7 @@ import {
   inject,
   input,
 } from '@angular/core';
-import { ɵAdwDisabledLink } from 'adwaita-clinical';
+import { __AdwDisabledLink } from 'adwaita-clinical';
 
 /**
  * A link with libadwaita's link colours.
@@ -34,7 +34,7 @@ import { ɵAdwDisabledLink } from 'adwaita-clinical';
 @Component({
   selector: 'a[adw-link], button[adw-link]',
   exportAs: 'adwLink',
-  hostDirectives: [ɵAdwDisabledLink],
+  hostDirectives: [__AdwDisabledLink],
   template: '<ng-content />',
   styleUrl: './link.scss',
   encapsulation: ViewEncapsulation.None,
@@ -61,6 +61,6 @@ export class AdwLink {
   readonly disabled = input(false, { transform: booleanAttribute });
 
   constructor() {
-    // Disabled anchors are blocked by the shared ɵAdwDisabledLink directive.
+    // Disabled anchors are blocked by the shared __AdwDisabledLink directive.
   }
 }

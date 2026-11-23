@@ -21,7 +21,6 @@ export {
   AdwListRowBase as __AdwListRowBase,
   ROW_ACTIVATOR as __ROW_ACTIVATOR,
   moveBetweenRows as __moveBetweenRows,
-  uniqueId as __uniqueId,
   type AdwListHost as __AdwListHost,
   type AdwRowRegistry as __AdwRowRegistry,
 } from './list-base';

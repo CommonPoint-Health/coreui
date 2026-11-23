@@ -20,9 +20,10 @@ import {
 } from '@angular/core';
 import { FocusKeyManager } from '@angular/cdk/a11y';
 import { AdwIcon, type IconName } from 'adwaita-clinical/icon';
-import { AdwActionRow, AdwRowSuffix, __uniqueId as uniqueId } from 'adwaita-clinical/list';
+import { AdwActionRow, AdwRowSuffix } from 'adwaita-clinical/list';
 import { AdwPreferencesGroup } from 'adwaita-clinical/preferences';
 import { __STATUS_PAGE_COMPACT } from 'adwaita-clinical/status-page';
+import { __uniqueId as uniqueId } from 'adwaita-clinical';
 
 /** How an `adw-sidebar` looks and behaves (AdwSidebarMode). */
 export type SidebarMode = 'sidebar' | 'page';

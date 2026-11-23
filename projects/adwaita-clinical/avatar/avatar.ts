@@ -16,7 +16,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { AdwIcon, IconName } from 'adwaita-clinical/icon';
-import { ɵobserveResize } from 'adwaita-clinical';
+import { __observeResize } from 'adwaita-clinical';
 
 /** adw-avatar.c NUMBER_OF_COLORS */
 const NUMBER_OF_COLORS = 14;
@@ -145,7 +145,7 @@ export class AdwAvatar {
       if (!el) return;
       this.fit(el);
       if (typeof ResizeObserver !== 'undefined') {
-        observer = ɵobserveResize(el, () => this.fit(el), this.destroyRef);
+        observer = __observeResize(el, () => this.fit(el), this.destroyRef);
       }
     });
   }

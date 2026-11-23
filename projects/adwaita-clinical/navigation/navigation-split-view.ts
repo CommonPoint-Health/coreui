@@ -168,10 +168,6 @@ export class AdwNavigationSplitView implements AdwNavigationHost, AdwSplitViewHo
     return this.transitions.stateOf(page, visible === page);
   }
 
-  transitionEnd(page: AdwNavigationPage, event: Event): void {
-    this.transitions.pageEnded(page, event);
-  }
-
   protected onKeydown(event: KeyboardEvent): void {
     const content = this.contentPage();
     if (!content || !this.canGoBack(content) || event.defaultPrevented || !content.canPop()) return;

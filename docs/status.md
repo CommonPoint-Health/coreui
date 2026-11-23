@@ -1097,37 +1097,53 @@ Convergence hooks (for the M4a header bar / toolbar view). Internal tokens, expo
 `Foundation` means the primary implementation layer. “Own code” entries are retained only because
 the named lower layer does not cover an actual GTK/APG/Angular requirement.
 
-| Entry point / components | Foundation | M5 action or retained reason |
+| Entry point / components | Foundation | Own code kept, and why |
 |---|---|---|
-| `button`, `link`, `check`, `switch`, `entry`, `spin-button`, `scale` | HTML + Angular forms/CVA | Native elements remain the semantic and form foundation; add shared disabled-link directive in Domain C |
-| `toggle-group` | Angular + CDK a11y | Replace 1-D roving/tab-stop logic with `FocusKeyManager` |
-| `level-bar`, `progress-bar` | HTML/CSS + ARIA | Own ARIA roles because native `<progress>/<meter>` cannot draw GTK's separate level blocks |
-| `avatar`, `tooltip` | Angular/CDK | Tooltip stays on CDK Overlay; resize measurement is audited in Domain C |
-| `card`, `layout/expander`, `layout/clamp`, `layout/flow-box`, `layout/wrap-box` | HTML/CSS/Angular | Details/find-in-page or CSS layout where supported; flow-box widest-child measurement stays own code |
-| `list` / row components | Angular + CDK a11y collections | Trial CDK listbox and `SelectionModel`; row controls can keep list-base custom |
-| `column-view` | CDK table | Retain 2-D own key movement (`calendar`, `flow-box` and `column-view` also keep 2-D/reading-order traversal); CDK selection trial; scrolling foundation reserved for M6 |
-| `popover`, `tooltip`, `bottom-sheet` | CDK overlay/a11y | Overlays remain while decision 0080 records native anchor/dialog alternatives |
-| `menu` / popover menu, menu bar, split button | Angular + CDK a11y | Menus are not on CdkMenu because sliding submenus and the moved menu element require own tree/traversal |
-| `dropdown`, `combo row` | Angular + active-descendant + popover | Current foundation until Domain B proves CDK listbox fits |
-| `dialog`, `alert-dialog` | CDK Dialog | Retain modal focus, focus restore, stacking and alert behavior |
-| `toast` | Angular/ARIA | Own queue; direct motion checks move to `getAnimations()` and leave dismissal is prototyped |
-| `calendar` | Own date logic + 2-D keyboard | 2-D calendar grid has no CDK key-manager fit |
-| `color-chooser` | Angular + CDK a11y | Palette/custom-row 1-D movement moves to `FocusKeyManager` |
-| `header-bar`, `toolbar-view`, `sidebar`, `tab-view`, `view-stack`, `navigation` | Angular/CSS/CDK | CSS owns layout; 1-D tab/sidebar movement moves to CDK; navigation motion and observers are audited |
-| `paned` | Angular/CSS | Own separator behavior and keyboard steps; CSS resize is not keyboard-resizable |
-| `breakpoint/layout/bin`, `status-page`, `preferences` | CSS/Angular/ResizeObserver | Breakpoint conditions and template switching retain own/observer work |
-| `shortcuts`, `settings`, `preferences-dialog`, `editable label`, `carousel`, `tab-overview`, `swipe` | Angular/CDK/own code | Review 0070–0075 under the rule; keep only measured platform gaps |
+| `button`, `link`, `check`, `switch`, `entry`, `spin-button`, `scale` | HTML + Angular forms/CVA | Disabled anchors share the internal `__AdwDisabledLink` directive (0083): `<a>` has no `disabled` attribute |
+| `toggle-group` | Angular + CDK `FocusKeyManager` | None; 1-D movement is on the CDK |
+| `level-bar`, `progress-bar` | HTML/CSS + ARIA roles | Native `<progress>` / `<meter>` can't take GTK's look; the level bar draws separate blocks |
+| `avatar` | Angular + `__observeResize` | Initials scaled to fit the circle; CSS has no fit-to-width text (0083) |
+| `tooltip` | CDK Overlay + `AriaDescriber` + `__observeResize` | Reposition on resize: the overlay positions in script; anchor positioning deferred (0081) |
+| `card`, `layout/expander`, `list/expander-row` | HTML/CSS/Angular | Collapsed content is `hidden="until-found"` and opens on `beforematch` (0081) |
+| `layout/clamp`, `layout/flow-box`, `layout/wrap-box` | CSS + `__observeResize` + CDK `ContentObserver` (clamp) | Clamp's eased tightening curve and flow box's widest-child columns can't be done in CSS (0083) |
+| `list` / rows | Angular + CDK `FocusKeyManager` + CDK `SelectionModel` | CdkListbox not used: rows contain controls, and the click-target `INTERACTIVE` selector stays to leave those controls alone (0082) |
+| `list/entry-row` | HTML + CSS `:autofill` | None; `AutofillMonitor` not needed (0081) |
+| `column-view` | CDK table + `SelectionModel` | 2-D / reading-order key movement: the CDK key managers are 1-D (0082) |
+| `popover`, `bottom-sheet` | CDK Overlay / a11y (`InteractivityChecker`) + `__observeResize` | Native `popover` + anchor positioning reviewed, not adopted in M5 (0081); sheet heights are public signals |
+| `menu` / popover menu, menu bar, split button | Angular + CDK `FocusKeyManager` | Not on CdkMenu: sliding submenus and the moved menu element (decision 0012 note, M3) |
+| `dropdown`, `combo row` | Angular + CDK `ActiveDescendantKeyManager` in a popover | CdkListbox trial rejected: the external combobox trigger, search entry and Page Up/Down must move together (0082) |
+| `dialog`, `alert-dialog` | CDK Dialog | Native `<dialog>` reviewed, not adopted in M5 (0081); the alert's response layout measures button widths (0083) |
+| `toast` | Angular + ARIA live region | Own queue; motion waits on `getAnimations()`; `animate.leave` evaluated and not used (0083) |
+| `calendar` | Own date logic (date-fns, `Intl`) | 2-D grid movement: no CDK key-manager fit |
+| `color-chooser`, `settings` | Angular + CDK `FocusKeyManager` | None; 1-D movement is on the CDK |
+| `header-bar`, `toolbar-view` | CSS + `__observeResize` | Strict centring needs both sides' natural widths; toolbar bar heights are public signals and overflow sets `tabindex` (0083) |
+| `sidebar`, `tab-view`, `view-stack` | Angular + CDK `FocusKeyManager` | None; 1-D movement is on the CDK |
+| `navigation` | Angular + CDK `InteractivityChecker` + Web Animations | Motion waits on the page's `getAnimations()`; one routed-swipe timer, reason in code (0083) |
+| `paned` | Angular/CSS | Own separator behaviour and keyboard steps: CSS `resize` has no keyboard support (0015) |
+| `breakpoint`, `status-page`, `preferences`, `preferences-dialog` | CSS/Angular + `__observeResize` | Breakpoint conditions and template switching (0071) |
+| `shortcuts`, editable label, `carousel`, `tab-overview`, `swipe` | Angular/CDK + own code | Reviewed under the rule in 0080: shortcut dispatch (0072), editable label (0073), swipe tracker (0075) |
+| IDs (every entry point) | CDK `_IdGenerator` via `__uniqueId` | None; one shared helper replaces the module-level counters |
+
+**Foundations reserved for M6 and Phase 2 (M5 Domain E).** New widgets start from these CDK modules:
+
+| CDK module | Used for |
+|---|---|
+| `@angular/cdk/scrolling` | virtual scrolling for column view and, if Phase 2 needs it, the grid view (`layout`), for long data sets |
+| `@angular/cdk/stepper` | not yet needed: no inventory or Terra-mapping row is a stepper today. Any multi-step flow added later starts here |
+| `@angular/cdk/tree` | tree data for Phase 2 `terra-outline-view-table` (column view + tree expander) and the later `terra-folder-tree`; column view keeps its own 2-D movement (0082) |
+| `@angular/cdk/drag-drop` | M6 Domain F: column view rows, tab bar reorder, colour swatches, list and sidebar rows, column header reorder; each with a keyboard alternative (WCAG 2.5.7, 0080) |
 
 #### Domain B – Keyboard and selection on the CDK
 - [x] Use FocusKeyManager in the sidebar, tab view, toggle group, colour chooser, appearance settings, menu bar and list-base. Flow box, calendar and column view stay custom because they need 2-D movement; write that reason down.
 - [x] Try the CDK listbox for the dropdown and list-base, and record the outcome (decision 0082)
 - [x] Use SelectionModel for selection in list-base, flow box and column view
-- [x] navigation-page.ts:205: replace the focusable-element selector with InteractivityChecker
+- [x] navigation-page.ts:205: replace the focusable-element selector with InteractivityChecker (`isFocusable` + `isTabbable` over the subtree)
 - [x] One shared ID helper instead of the 13 nextId++ counters (root `_IdGenerator` helper)
 
 #### Domain C – Observers, motion, media
 - [x] The 15 ResizeObserver / MutationObserver instances (13 files) → one ResizeObserver helper, MutationObserver uses → ContentObserver (decision 0083)
-- [x] toast.ts:383 and navigation-view.ts:260: drop the matchMedia checks and wait on getAnimations() instead; this also removes navigation view’s 600 ms timer
+- [x] toast.ts:383 and navigation-view.ts:260: drop the matchMedia checks and wait on getAnimations() instead; this also removes navigation view’s 600 ms timer and the page's animationend / transitionend listeners (0083)
+- [x] Each observer checked against container queries / `:has()`; reasons per component in 0083
 - [x] Toast dismissal → animate.leave evaluated and retained explicit state; no behavior split (decision 0083)
 - [x] The disabled-link click blocker in button.ts, link.ts and card.ts → one shared directive
 
@@ -1138,7 +1154,8 @@ the named lower layer does not cover an actual GTK/APG/Angular requirement.
 - [x] Evaluate popover plus anchor positioning against the CDK overlay, and `<dialog>` against CDK Dialog. Decision only, no rewrite.
 
 #### Domain E – Angular
-- [x] Evaluate @angular/aria (it would be a new dependency, so §12 requires a decision)
+- [x] Evaluate @angular/aria (it would be a new dependency, so §12 requires a decision): not added (0081)
+- [x] Audit table: foundations for scrolling, stepper, tree and drag-drop recorded for M6 and Phase 2
 
 ### M6 – Phase 1 gap closure
 Renumbered from M5 on 2026-11-22. Domains A–D were finished before M5 existed; E–H resume after M5.

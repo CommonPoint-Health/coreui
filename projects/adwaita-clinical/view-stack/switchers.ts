@@ -16,7 +16,6 @@ import {
 import { Directionality } from '@angular/cdk/bidi';
 import { AdwButton } from 'adwaita-clinical/button';
 import { AdwIcon, type IconName } from 'adwaita-clinical/icon';
-import { __uniqueId as uniqueId } from 'adwaita-clinical/list';
 import {
   AdwSidebar,
   AdwSidebarItem,
@@ -28,6 +27,7 @@ import {
   type SidebarMode,
 } from 'adwaita-clinical/sidebar';
 import { AdwViewStack, type AdwViewStackPage } from './view-stack';
+import { __uniqueId as uniqueId } from 'adwaita-clinical';
 
 // adw-indicator-bin.c update_description
 const NEEDS_ATTENTION = $localize`:@@adw.view-switcher.needs-attention:Attention requested.`;

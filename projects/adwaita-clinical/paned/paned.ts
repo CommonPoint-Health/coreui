@@ -20,8 +20,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { __uniqueId as uniqueId } from 'adwaita-clinical/list';
-import { ɵobserveResize } from 'adwaita-clinical';
+import { __uniqueId as uniqueId, __observeResize } from 'adwaita-clinical';
 
 const HANDLE_LABEL = $localize`:@@adw.paned.handle:Resize Panes`;
 
@@ -191,7 +190,7 @@ export class AdwPaned {
     this.destroyRef.onDestroy(() => observer?.disconnect());
     afterNextRender(() => {
       if (typeof ResizeObserver === 'undefined') return;
-      observer = ɵobserveResize(this.host, () => this.allocate(), this.destroyRef);
+      observer = __observeResize(this.host, () => this.allocate(), this.destroyRef);
       this.allocate();
     });
     // The app set the position: clamp it to the limits (gtk_paned_set_position).

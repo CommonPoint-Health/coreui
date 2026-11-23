@@ -18,7 +18,7 @@ import { AriaDescriber } from '@angular/cdk/a11y';
 import { Directionality } from '@angular/cdk/bidi';
 import { ConnectedPosition, Overlay, OverlayRef } from '@angular/cdk/overlay';
 import { ComponentPortal } from '@angular/cdk/portal';
-import { ɵobserveResize } from 'adwaita-clinical';
+import { __observeResize } from 'adwaita-clinical';
 
 /** Where the tooltip sits; `start` / `end` follow the text direction. */
 export type TooltipPosition = 'below' | 'above' | 'start' | 'end';
@@ -230,7 +230,7 @@ export class AdwTooltip {
     // opens (a web font finishing loading, a new message, user text spacing).
     if (typeof ResizeObserver !== 'undefined') {
       const overlayRef = this.overlayRef;
-      this.resize = ɵobserveResize(ref.location.nativeElement as HTMLElement, () => overlayRef.updatePosition(), this.destroyRef);
+      this.resize = __observeResize(ref.location.nativeElement as HTMLElement, () => overlayRef.updatePosition(), this.destroyRef);
     }
     this.visible.set(true);
     visibleCount++;

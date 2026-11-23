@@ -24,9 +24,9 @@ import {
   AdwListRowBase,
   ListSelectionMode,
   moveBetweenRows,
-  uniqueId,
   type RowSearchText,
 } from './list-base';
+import { __uniqueId as uniqueId } from 'adwaita-clinical';
 
 /**
  * A row that reveals nested rows below it (AdwExpanderRow; APG Disclosure).

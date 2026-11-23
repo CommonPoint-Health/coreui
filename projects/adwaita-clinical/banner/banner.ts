@@ -2,7 +2,7 @@
 // Behaviour modelled on libadwaita src/adw-banner.c (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
 import { ChangeDetectionStrategy, Component, ViewEncapsulation, booleanAttribute, input, output } from '@angular/core';
 import { AdwButton } from 'adwaita-clinical/button';
-import { __uniqueId as uniqueId } from 'adwaita-clinical/list';
+import { __uniqueId as uniqueId } from 'adwaita-clinical';
 
 /** AdwBannerButtonStyle. */
 export type BannerButtonStyle = 'default' | 'suggested';

@@ -19,7 +19,7 @@ import {
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { AdwIcon } from 'adwaita-clinical/icon';
-import { ɵAdwDisabledLink } from 'adwaita-clinical';
+import { __AdwDisabledLink } from 'adwaita-clinical';
 import { AdwButtonContent } from './button-content';
 
 /** Button appearance (Terra emphasis → `suggested`, CLAUDE.md §2). */
@@ -89,7 +89,7 @@ export abstract class AdwButtonBase {
   });
 
   constructor() {
-    // Disabled anchors are blocked by the shared ɵAdwDisabledLink directive.
+    // Disabled anchors are blocked by the shared __AdwDisabledLink directive.
   }
 }
 
@@ -109,7 +109,7 @@ export abstract class AdwButtonBase {
 @Component({
   selector: 'button[adw-button], a[adw-button]',
   exportAs: 'adwButton',
-  hostDirectives: [ɵAdwDisabledLink],
+  hostDirectives: [__AdwDisabledLink],
   template: '<ng-content />',
   styleUrl: './button.scss',
   encapsulation: ViewEncapsulation.None,

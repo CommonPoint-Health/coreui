@@ -18,8 +18,8 @@ import {
   __ADW_ROW_REGISTRY as ADW_ROW_REGISTRY,
   type __AdwListRowBase as AdwListRowBase,
   type __AdwRowRegistry as AdwRowRegistry,
-  __uniqueId as uniqueId,
 } from 'adwaita-clinical/list';
+import { __uniqueId as uniqueId } from 'adwaita-clinical';
 
 /** A banner shown above a preferences page's scrolling content (AdwPreferencesPage:banner). */
 @Directive({ selector: '[adwBanner]', host: { class: 'adw-page-banner' } })

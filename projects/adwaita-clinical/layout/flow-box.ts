@@ -22,9 +22,8 @@ import {
   __AdwListBase as AdwListBase,
   __AdwListRowBase as AdwListRowBase,
   __ROW_ACTIVATOR as ROW_ACTIVATOR,
-  __uniqueId as uniqueId,
 } from 'adwaita-clinical/list';
-import { ɵobserveResize } from 'adwaita-clinical';
+import { __uniqueId as uniqueId, __observeResize } from 'adwaita-clinical';
 
 /**
  * A child of `adw-flow-box` (GtkFlowBoxChild): any content, selectable in a
@@ -143,7 +142,7 @@ export class AdwFlowBox extends AdwListBase {
         this.host.classList.remove('measuring');
         this.childSize.set(Math.ceil(widest));
       };
-      observer = ɵobserveResize(this.host, measure, destroyRef);
+      observer = __observeResize(this.host, measure, destroyRef);
       measure();
     });
   }

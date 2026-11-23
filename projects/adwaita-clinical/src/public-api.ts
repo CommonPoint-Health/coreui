@@ -36,5 +36,5 @@ export {
   type BreakpointUnit,
 } from './lib/breakpoint-condition';
 export { __uniqueId } from './lib/unique-id';
-export { ɵobserveResize } from './lib/resize-observer';
-export { AdwDisabledLink as ɵAdwDisabledLink } from './lib/disabled-link';
+export { __observeResize } from './lib/resize-observer';
+export { AdwDisabledLink as __AdwDisabledLink } from './lib/disabled-link';

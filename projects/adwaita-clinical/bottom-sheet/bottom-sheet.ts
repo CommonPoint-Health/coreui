@@ -25,8 +25,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { ADW_HEADER_BAR_CONTEXT, type AdwHeaderBarContext } from 'adwaita-clinical/header-bar';
-import { __uniqueId as uniqueId } from 'adwaita-clinical/list';
-import { ɵobserveResize } from 'adwaita-clinical';
+import { __uniqueId as uniqueId, __observeResize } from 'adwaita-clinical';
 import { attachSheetSwipe } from './sheet-swipe';
 
 const SHEET_LABEL = $localize`:@@adw.bottom-sheet.label:Bottom Sheet`;
@@ -183,7 +182,7 @@ export class AdwBottomSheet {
       const targets = [this.page().nativeElement];
       const barPage = this.barPage()?.nativeElement;
       if (barPage) targets.push(barPage);
-      observer = ɵobserveResize(targets, () => this.measure(), destroyRef);
+      observer = __observeResize(targets, () => this.measure(), destroyRef);
       this.measure();
     });
     // The bar appears with the content projection; observe it as well.

@@ -12,7 +12,7 @@ import {
   input,
   model,
 } from '@angular/core';
-import { ɵAdwDisabledLink } from 'adwaita-clinical';
+import { __AdwDisabledLink } from 'adwaita-clinical';
 
 /**
  * An activatable card (libadwaita's `button.card` / `.card.activatable`) on a
@@ -37,7 +37,7 @@ import { ɵAdwDisabledLink } from 'adwaita-clinical';
 @Component({
   selector: 'button[adw-card], a[adw-card]',
   exportAs: 'adwCard',
-  hostDirectives: [ɵAdwDisabledLink],
+  hostDirectives: [__AdwDisabledLink],
   template: '<ng-content />',
   styleUrl: './card.scss',
   encapsulation: ViewEncapsulation.None,
@@ -76,6 +76,6 @@ export class AdwCard {
   }
 
   constructor() {
-    // Disabled anchors are blocked by the shared ɵAdwDisabledLink directive.
+    // Disabled anchors are blocked by the shared __AdwDisabledLink directive.
   }
 }

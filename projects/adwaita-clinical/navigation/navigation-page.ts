@@ -26,8 +26,8 @@ import { InteractivityChecker } from '@angular/cdk/a11y';
 import { AdwButton } from 'adwaita-clinical/button';
 import { ADW_HEADER_BAR_CONTEXT, type AdwHeaderBarContext } from 'adwaita-clinical/header-bar';
 import { AdwIcon } from 'adwaita-clinical/icon';
-import { __uniqueId as uniqueId } from 'adwaita-clinical/list';
 import { AdwTooltip } from 'adwaita-clinical/tooltip';
+import { __uniqueId as uniqueId } from 'adwaita-clinical';
 
 /** Router commands or a URL, as `routerLink` takes them. */
 export type NavigationPageLink = string | readonly unknown[];
@@ -52,8 +52,6 @@ export interface AdwNavigationHost {
   backTitle(page: AdwNavigationPage): string;
   /** The page's place in the container's transition. */
   pageState(page: AdwNavigationPage): NavigationPageState;
-  /** A page's slide animation, or a swipe's settling transition, ended. */
-  transitionEnd(page: AdwNavigationPage, event: Event): void;
 }
 
 /** The navigation view or split view a page is in. Internal. */
@@ -113,8 +111,6 @@ export class AdwNavigationPageContent {
     '[class.leaving]': 'state() === "leaving"',
     '[class.below-push]': 'state() === "below-push"',
     '[class.below-pop]': 'state() === "below-pop"',
-    '(animationend)': 'onSlideEnd($event)',
-    '(transitionend)': 'onSlideEnd($event)',
   },
 })
 export class AdwNavigationPage {
@@ -194,20 +190,16 @@ export class AdwNavigationPage {
 
   /** @internal Whether the page's link is part of the active route. */
   readonly routeActive = computed(() => this.activeSignal()?.() ?? false);
-
-  protected onSlideEnd(event: AnimationEvent | TransitionEvent): void {
-    if (event.target === this.el) this.host?.transitionEnd(this, event);
-  }
 }
 
 /** The first element in `root` that takes keyboard focus, else `root` itself. Internal. */
 export function firstFocusable(root: HTMLElement, checker: InteractivityChecker): HTMLElement {
-  const candidates = root.querySelectorAll<HTMLElement>(
-    'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
-  );
-  for (const el of candidates) {
-    if (!el.closest('[hidden], [inert]') &&
-        (checker.isFocusable(el) || typeof el.checkVisibility !== 'function')) return el;
+  // The CDK decides focusability and visibility; without layout (`checkVisibility` missing,
+  // as in a DOM-only test environment) visibility can't be measured and is not required.
+  const ignoreVisibility = typeof root.checkVisibility !== 'function';
+  for (const el of root.querySelectorAll<HTMLElement>('*')) {
+    if (el.closest('[hidden], [inert]')) continue;
+    if (checker.isFocusable(el, { ignoreVisibility }) && checker.isTabbable(el)) return el;
   }
   return root;
 }
