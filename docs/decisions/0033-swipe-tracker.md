@@ -1,4 +1,4 @@
-# 0075 – Swipe tracker: one engine, touch input, CSS finishes the motion
+# 0033 – Swipe tracker: one engine, touch input, CSS finishes the motion
 
 Date: 2026-11-22 · Status: proposed (M6 Domain E)
 
@@ -7,7 +7,7 @@ Date: 2026-11-22 · Status: proposed (M6 Domain E)
 libadwaita has one swipe engine, AdwSwipeTracker, used by AdwNavigationView (swipe back),
 AdwOverlaySplitView (edge swipe to show or hide the sidebar), AdwBottomSheet, AdwCarousel and others.
 The library had a sheet-only `__SheetSwipe` (fixed 0.5 distance / 0.5 px/ms thresholds, downward
-only) used by AdwBottomSheet and bottom-sheet dialogs. Decision 0074 left velocity-dependent springs
+only) used by AdwBottomSheet and bottom-sheet dialogs. Decision 0032 left velocity-dependent springs
 to this package, and the maintainer asked for CSS before JavaScript in all motion.
 
 ## Decision

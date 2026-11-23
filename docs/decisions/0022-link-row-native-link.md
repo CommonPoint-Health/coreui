@@ -1,4 +1,4 @@
-# 0041 – Link row: a real link with the browser's context menu, new tab by default
+# 0022 – Link row: a real link with the browser's context menu, new tab by default
 
 Date: 2026-11-15 · Status: accepted
 

@@ -9,3 +9,65 @@
 );
 
 @include adw.core;
+
+// adw: widgets/_inspector.scss  adaptive-preview .device-view (L22–89). The adaptive
+// preview decorator (.storybook/adaptive-preview.ts, decision 0038); Storybook only.
+// The device body is a fixed near-black in both schemes, as upstream's.
+.ac-adaptive-preview {
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  min-block-size: 100vh;
+  box-sizing: border-box;
+
+  .device-view {
+    background: #101013;
+    box-shadow: 0 0 0 2px rgb(255 255 255 / 15%);
+    margin: 2px;
+    padding: var(--ac-preview-top-bezel) var(--ac-preview-side-bezel) var(--ac-preview-bottom-bezel);
+    border-radius: var(--ac-preview-top-device-corner) var(--ac-preview-top-device-corner)
+      var(--ac-preview-bottom-device-corner) var(--ac-preview-bottom-device-corner);
+
+    // A rotated phone: the bezels follow the rotation (top bezel at the inline start).
+    &.landscape {
+      padding: var(--ac-preview-side-bezel) var(--ac-preview-bottom-bezel) var(--ac-preview-side-bezel)
+        var(--ac-preview-top-bezel);
+      border-radius: var(--ac-preview-top-device-corner) var(--ac-preview-bottom-device-corner)
+        var(--ac-preview-bottom-device-corner) var(--ac-preview-top-device-corner);
+    }
+  }
+
+  .screen-view {
+    display: grid;
+    grid-template-rows: var(--ac-preview-top-bar) minmax(0, 1fr) var(--ac-preview-bottom-bar);
+    inline-size: var(--ac-preview-screen-width);
+    block-size: var(--ac-preview-screen-height);
+    overflow: hidden;
+    border-radius: var(--ac-preview-top-screen-corner) var(--ac-preview-top-screen-corner)
+      var(--ac-preview-bottom-screen-corner) var(--ac-preview-bottom-screen-corner);
+    background: var(--window-bg-color);
+    color: var(--window-fg-color);
+  }
+
+  .shell-top-bar,
+  .shell-bottom-bar {
+    background: black;
+  }
+
+  .screen {
+    min-block-size: 0;
+    overflow: auto;
+    container-type: size;
+  }
+}
+
+// The breakpoint bin's "Styles Follow The Bin" story: the Sass breakpoint() mixin against the bin (decision 0039).
+.ac-story-vitals {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+
+  @include adw.breakpoint(small, $in: bin) {
+    grid-template-columns: 1fr;
+  }
+}

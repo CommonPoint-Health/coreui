@@ -18,6 +18,7 @@ import '@angular/localize/init';
 import { clearTranslations, loadTranslations } from '@angular/localize';
 import { effect, inject, Injectable, provideEnvironmentInitializer, signal, untracked } from '@angular/core';
 import type { Decorator, Preview } from '@storybook/angular-vite';
+import { ADAPTIVE_PREVIEW_GLOBAL_TYPES, ADAPTIVE_PREVIEW_INITIAL_GLOBALS, adaptivePreview } from './adaptive-preview';
 // The root entry point has no $localize strings, so importing it before the
 // translations below are loaded is safe.
 import {
@@ -211,6 +212,7 @@ const preview: Preview = {
       description: 'Locale',
       toolbar: { title: 'Locale', icon: 'globe', items: [...LOCALES], dynamicTitle: true },
     },
+    ...ADAPTIVE_PREVIEW_GLOBAL_TYPES,
   },
   initialGlobals: {
     colorScheme: 'system',
@@ -220,8 +222,10 @@ const preview: Preview = {
     accent: 'blue',
     direction: 'ltr',
     locale: SOURCE_LOCALE,
+    ...ADAPTIVE_PREVIEW_INITIAL_GLOBALS,
   },
-  decorators: [applyGlobals],
+  // adaptivePreview runs first, so its frame wraps the story inside the application applyGlobals configures.
+  decorators: [adaptivePreview, applyGlobals],
   parameters: {
     controls: { matchers: { color: /(background|color)$/i, date: /Date$/i } },
     a11y: { test: 'error' },

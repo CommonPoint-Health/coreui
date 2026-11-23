@@ -6,3 +6,9 @@ export {
   type TabBarHarnessFilters,
   type TabHarnessFilters,
 } from './tab-view-harness';
+export {
+  AdwTabButtonHarness,
+  AdwTabOverviewHarness,
+  AdwTabThumbnailHarness,
+  type TabThumbnailHarnessFilters,
+} from './tab-overview-harness';

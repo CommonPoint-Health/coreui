@@ -55,6 +55,12 @@ for (const story of loadStories()) {
           // Adwaita truncation with an ellipsis is allowed where the full text is exposed (title attribute or aria-label).
           const ellipsis = cs.textOverflow === 'ellipsis' && (el.title || el.getAttribute('aria-label'));
           if (ellipsis) continue;
+          // So is Adwaita's fade (AdwFadingLabel), which sets the full text as its title while cut.
+          if (el.matches('.adw-fading-label[title]')) continue;
+          // A carousel hides its other pages, not their text; each page is still checked itself.
+          if (el.matches('.adw-carousel > .viewport')) continue;
+          // Tab overview thumbnails are scaled, decorative copies of pages taken before the overrides (decision 0037).
+          if (el.closest('.adw-tab-snapshot')) continue;
           if (hides(cs.overflowX) && el.scrollWidth > el.clientWidth + 1) out.push(`clipped-x ${describe(el)}`);
           if (hides(cs.overflowY) && el.scrollHeight > el.clientHeight + 1) out.push(`clipped-y ${describe(el)}`);
         }
@@ -67,6 +73,7 @@ for (const story of loadStories()) {
             el.textContent?.trim() &&
             !el.closest('.adw-icon') &&
             !el.closest('.visually-hidden') &&
+            !el.closest('.adw-tab-snapshot') &&
             // Not drawn: visibility hidden, or inside a skipped subtree such as
             // hidden="until-found" (content-visibility: hidden), which is still laid out.
             el.checkVisibility({ visibilityProperty: true, contentVisibilityAuto: false }),

@@ -1,4 +1,4 @@
-# 0060 – Popover menu button rows and the toast's custom title
+# 0027 – Popover menu button rows and the toast's custom title
 
 Date: 2026-11-15 · Status: accepted (M6 Domain D)
 

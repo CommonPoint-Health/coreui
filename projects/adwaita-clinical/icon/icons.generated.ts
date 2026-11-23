@@ -23,7 +23,9 @@ export type IconName =
   | 'adw-mail-send-symbolic'
   | 'adw-tab-counter-symbolic'
   | 'adw-tab-icon-missing-symbolic'
+  | 'adw-tab-new-symbolic'
   | 'adw-tab-overflow-symbolic'
+  | 'adw-tab-unpin-symbolic'
   | 'ai-symbolic'
   | 'airplane-no-symbolic'
   | 'airplane-symbolic'
@@ -1286,7 +1288,9 @@ export const ICON_GLYPHS: Readonly<Record<IconName, string>> = {
   'adw-mail-send-symbolic': 'e2cb',
   'adw-tab-counter-symbolic': 'e4b6',
   'adw-tab-icon-missing-symbolic': 'e4b7',
+  'adw-tab-new-symbolic': 'e38b',
   'adw-tab-overflow-symbolic': 'e4b9',
+  'adw-tab-unpin-symbolic': 'e531',
   'ai-symbolic': 'e008',
   'airplane-no-symbolic': 'e009',
   'airplane-symbolic': 'e00a',
@@ -2539,7 +2543,9 @@ export const ICON_ALIASES: Readonly<Partial<Record<IconName, IconName>>> = {
   'adw-mail-send-symbolic': 'mail-send-symbolic',
   'adw-tab-counter-symbolic': 'tab-counter-symbolic',
   'adw-tab-icon-missing-symbolic': 'tab-icon-missing-symbolic',
+  'adw-tab-new-symbolic': 'plus-framed-symbolic',
   'adw-tab-overflow-symbolic': 'tab-overflow-symbolic',
+  'adw-tab-unpin-symbolic': 'view-pin-symbolic',
   'color-select-symbolic': 'pipette-symbolic',
   'dialog-error-symbolic': 'status-error-symbolic',
   'edit-cut-symbolic': 'scissors-symbolic',

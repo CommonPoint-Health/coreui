@@ -37,10 +37,10 @@ audit table, and a decision if it is a pattern) and keeps the current code.
 These are custom on purpose and documented. List them in the audit table with their reason.
 - Popover menu and menu bar not on CdkMenu (`status.md`, M3 popover menu): sliding submenus and
   the moved menu element. They already use `FocusKeyManager`.
-- `AdwBreakpointBin` measuring with a ResizeObserver (decision 0071): container queries cannot
+- `AdwBreakpointBin` measuring with a ResizeObserver (decision 0029): container queries cannot
   evaluate libadwaita's conditions or switch templates.
-- The swipe tracker on touch events (decision 0075).
-- Motion in CSS, no animation classes (decision 0074).
+- The swipe tracker on touch events (decision 0033).
+- Motion in CSS, no animation classes (decision 0032).
 - Progress bar and level bar with ARIA roles instead of `<progress>` / `<meter>`: the native
   elements can't take GTK's look, and the level bar draws separate blocks.
 - Flow box measuring its widest child: CSS grid can't auto-fill columns sized to their content.
@@ -69,7 +69,7 @@ These are custom on purpose and documented. List them in the audit table with th
   this spec, then let each domain update the rows it changes.
 - **Moved from M6 Domain F:** the drag-and-drop foundation decision (`@angular/cdk/drag-drop`,
   keyboard alternatives for WCAG 2.5.7). The drag-and-drop work itself stays in M6.
-- **Review the proposed decisions 0070–0075** against the rule before they are accepted.
+- **Review the proposed decisions 0028–0033** against the rule before they are accepted.
 
 ## Domain B: Keyboard and selection on the CDK (one agent)
 - **Roving focus with `FocusKeyManager`** (wrap, Home / End, RTL through

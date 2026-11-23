@@ -8,5 +8,9 @@
     grid-template: minmax(0, 1fr) / minmax(0, 1fr);
     min-inline-size: 0;
     min-block-size: 0;
+    // A named container, so styles inside follow the bin too: `adw.breakpoint(…, $in: bin)` (decision 0039).
+    // Inline size only: size containment would collapse a bin without a set height. Its natural width
+    // becomes 0 as well, which the bin's own rule (size it from its container) already asks for.
+    container: adw-breakpoint-bin / inline-size;
   }
 }

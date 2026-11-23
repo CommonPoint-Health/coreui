@@ -40,6 +40,18 @@ export function clampUnitToPx(unit: ClampUnit, rootFontSize = 16): number {
   }
 }
 
+/** A length in an AdwLengthUnit as CSS: `pt` as CSS points, `sp` relative to the root font size. */
+export function lengthUnitCss(value: number, unit: ClampUnit): string {
+  switch (unit) {
+    case 'px':
+      return `${value}px`;
+    case 'pt':
+      return `${value}pt`;
+    case 'sp':
+      return `calc(${value} * 1rem / 16)`;
+  }
+}
+
 /**
  * The child's size for the clamp's size `forSize` (adw-clamp-layout.c
  * child_size_from_clamp, without the child's minimum): up to the tightening
@@ -121,17 +133,7 @@ export class AdwClamp {
   /** The children's size in px (null until measured). */
   protected readonly childSize = signal<number | null>(null);
 
-  protected readonly maximumCss = computed(() => {
-    const max = this.maximumSize();
-    switch (this.unit()) {
-      case 'px':
-        return `${max}px`;
-      case 'pt':
-        return `${max}pt`;
-      case 'sp':
-        return `calc(${max} * 1rem / 16)`;
-    }
-  });
+  protected readonly maximumCss = computed(() => lengthUnitCss(this.maximumSize(), this.unit()));
 
   constructor() {
     const destroyRef = inject(DestroyRef);

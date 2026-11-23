@@ -23,6 +23,9 @@
 // `adw.spring(0.8, 400)`).
 @forward 'easing' show easing, $easing-names;
 @forward 'spring' show spring;
+// Breakpoints with libadwaita's condition syntax: `@include adw.breakpoint('max-width: 550sp') { … }`
+// (the viewport) or `adw.breakpoint(small, $in: bin)` (the nearest adw-breakpoint-bin), decision 0039.
+@forward 'breakpoints' show breakpoint, breakpoint-query, resolve-breakpoint, $breakpoints;
 @forward 'tokens/palette.generated';
 @forward 'tokens/shape.generated';
 // The generated scheme mixins are internal to `core`; `mixins` provides the

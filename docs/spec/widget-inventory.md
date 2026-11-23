@@ -137,19 +137,19 @@ decision and skip it.
 | View switcher title | ~~`AdwViewSwitcherTitle`~~ skipped: deprecated upstream (decision 0020) | `view-stack` | `_view-switcher.scss` (`viewswitchertitle`) | `adw-view-switcher-title.c` |
 | Font button | ~~`AdwFontButton`~~ skipped: no font enumeration on the web (decision 0020) | – | `_buttons.scss` (`button.font`) | `gtkfontdialogbutton.c` |
 | Link row | `AdwLinkRow` | `list` | `_lists.scss` | `adw-link-row.c` |
-| Preferences dialog | `AdwPreferencesDialog` (pages, search, subpages, toasts); `AdwPreferencesSubpage` (decision 0070) | `preferences-dialog` | `_preferences.scss`, `_dialogs.scss` | `adw-preferences-dialog.c`; APG Dialog (Modal) |
-| Breakpoint bin | `AdwBreakpointBin` (container-size breakpoints); apply / unapply outputs on `adwBreakpoint` | `layout` | – | `adw-breakpoint-bin.c`, `adw-breakpoint.c` |
+| Preferences dialog | `AdwPreferencesDialog` (pages, search, subpages, toasts); `AdwPreferencesSubpage` (decision 0028) | `preferences-dialog` | `_preferences.scss`, `_dialogs.scss` | `adw-preferences-dialog.c`; APG Dialog (Modal) |
+| Breakpoint bin | `AdwBreakpointBin` (container-size breakpoints, also a CSS container for `adw.breakpoint($in: bin)`, decision 0039); apply / unapply outputs on `adwBreakpoint` | `layout` | – | `adw-breakpoint-bin.c`, `adw-breakpoint.c` |
 | Keyboard shortcuts | `AdwShortcutRegistry` binds and dispatches keys; Ctrl+? opens the shortcuts dialog | `shortcuts` | – | `adw-application.c` |
 | Wrap box | `AdwWrapBox` (justify, last-line justify, natural line length, wrap-reverse) | `layout` | – | `adw-wrap-box.c`, `adw-wrap-layout.c` |
 | Multi-layout view | `AdwMultiLayoutView`, `AdwLayout`, `AdwLayoutSlot` (children moved, not re-created) | `layout` | – | `adw-multi-layout-view.c`, `adw-layout.c`, `adw-layout-slot.c` |
 | Editable label | `AdwEditableLabel` (CVA) | `entry` | `_labels.scss` (`editablelabel`) | `gtkeditablelabel.c` |
-| Animations | Easings and springs as CSS easing values: `easing()`, `spring()` (decision 0074; no JavaScript animation classes) | Sass (`adwaita-clinical/styles`) | `_easing.scss`, `_spring.scss` (ours) | `adw-timed-animation.c`, `adw-spring-animation.c`, `adw-easing.c` |
+| Animations | Easings and springs as CSS easing values: `easing()`, `spring()` (decision 0032; no JavaScript animation classes) | Sass (`adwaita-clinical/styles`) | `_easing.scss`, `_spring.scss` (ours) | `adw-timed-animation.c`, `adw-spring-animation.c`, `adw-easing.c` |
 | Swipe tracker | shared swipe engine (internal; the sheets now use it); swipe-back in navigation and split views | `swipe` | – | `adw-swipe-tracker.c` |
 | Carousel | `AdwCarousel`, `AdwCarouselIndicatorDots`, `AdwCarouselIndicatorLines` | `carousel` | – (drawn in C) | `adw-carousel.c`, `adw-carousel-indicator-*.c`; APG Carousel |
-| Tab overview / tab button | `AdwTabOverview`, `AdwTabButton` | `tab-view` | `_tab-view.scss` (overview, thumbnails, tab grid), `_buttons.scss` (`tabbutton`) | `adw-tab-overview.c`, `adw-tab-grid.c`, `adw-tab-thumbnail.c`, `adw-tab-button.c` |
-| Fading label | `AdwFadingLabel` (mask fade, alongside ellipsis) | `layout` ? | – | `adw-fading-label.c` |
-| Bin | `AdwBin` (only if meaningful beside `ng-content`) | `layout` ? | – | `adw-bin.c` |
-| Adaptive preview | Storybook addon / decorator (device frames and sizes), not a library export | – | – | `adw-adaptive-preview.c` |
+| Tab overview / tab button | `AdwTabOverview`, `AdwTabButton` (thumbnails are copies taken on open, decision 0037) | `tab-view` | `_tab-view.scss` (overview, thumbnails, tab grid), `_buttons.scss` (`tabbutton`) | `adw-tab-overview.c`, `adw-tab-grid.c`, `adw-tab-thumbnail.c`, `adw-tab-button.c` |
+| Fading label | `AdwFadingLabel` (mask fade, alongside ellipsis; decision 0038) | `layout` | – | `adw-fading-label.c` |
+| Bin | ~~`AdwBin`~~ not ported: `ng-content` covers it (decision 0038) | – | – | `adw-bin.c` |
+| Adaptive preview | Storybook decorator `.storybook/adaptive-preview.ts` (device frames and sizes, decision 0038), not a library export | – | – | `adw-adaptive-preview.c` |
 
 ---
 

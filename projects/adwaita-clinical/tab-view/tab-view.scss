@@ -3,8 +3,8 @@
 //
 // AdwTabView (`.adw-tab-view`) and AdwTabBar (`.adw-tab-bar`, GTK's `tabbar`):
 // `.box`, `tabbox` (`.tabbox`, role tablist) and `tab` (`.tab`, role tab).
-// `:selected` is `[aria-selected='true']`. Only tabbar / tabbox / tab are
-// ported: no overview, thumbnails, tab grid or drag and drop.
+// `:selected` is `[aria-selected='true']`. The overview, thumbnails and tab
+// grid are in tab-overview.scss; no drag and drop.
 
 @use '../styles/mixins' as *;
 @use '../styles/tokens/colors.generated' as c;
@@ -24,6 +24,19 @@ $selected: '[aria-selected="true"]';
 
       &[hidden] {
         display: none !important;
+      }
+    }
+
+    // The tab overview lays hidden pages out, stacked and invisible, to copy them (decision 0037).
+    &.ac-measuring {
+      display: grid;
+
+      > .adw-tab-page {
+        grid-area: 1 / 1;
+      }
+
+      > [data-ac-measuring] {
+        visibility: hidden;
       }
     }
   }
@@ -182,16 +195,13 @@ $selected: '[aria-selected="true"]';
         margin-inline: 4px 2px;
       }
 
-      // adw-tab.ui: AdwFadingLabel, margin 4, centred. Not libadwaita: an
-      // ellipsis instead of the fade, so cut titles are marked (full text in `title`).
+      // adw-tab.ui: AdwFadingLabel, margin 4. adw-tab.c centres a title that fits;
+      // one that does not starts at the start and fades at the end (align 0):
+      // `safe center` falls back to the start on overflow.
       > .tab-title {
         flex: 1 1 auto;
-        min-inline-size: 0;
         margin-inline: 4px;
-        overflow-x: clip;
-        white-space: nowrap;
-        text-overflow: ellipsis;
-        text-align: center;
+        justify-content: safe center;
       }
 
       // adw: tab button.image-button (L162–168); a flat circular button, shown

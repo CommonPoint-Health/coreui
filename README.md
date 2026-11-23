@@ -94,7 +94,34 @@ Wrap them in `@include adw.motion { … }` so they stop under
 `prefers-reduced-motion`. For an animation that script has to start, put the
 easing in a custom property (`--panel-easing: #{adw.easing('ease-out-cubic')}`),
 read it with `getComputedStyle()` and pass it to `element.animate()`. There is
-no JavaScript animation class (decision 0074).
+no JavaScript animation class (decision 0032).
+
+### Breakpoints
+
+Templates and styles share libadwaita's condition syntax (`max-width: 550sp`,
+`min-width: 400px and max-aspect-ratio: 4/3`; units px, pt, sp) and two names,
+`small` (`max-width: 400sp`) and `medium` (`max-width: 550sp`), exported as
+`ADW_BREAKPOINTS` (decision 0039).
+
+```html
+<adw-sidebar *adwBreakpoint="'medium'; else wide" />   <!-- the window -->
+<adw-breakpoint-bin>
+  <p *adwBreakpoint="'max-width: 300px'">…</p>        <!-- the bin -->
+</adw-breakpoint-bin>
+```
+
+```scss
+@use 'adwaita-clinical/styles' as adw;
+
+.toolbar { @include adw.breakpoint(medium) { … } }               // @media (max-width: 34.375em)
+.vitals { @include adw.breakpoint(small, $in: bin) { … } }       // @container adw-breakpoint-bin (max-width: 25rem)
+```
+
+In templates only one breakpoint applies at a time, per window and per bin:
+the last matching one, as in libadwaita. In styles every matching block
+applies, so write ranges where only one should, or style on the bin's
+`[data-ac-breakpoint]` attribute. Inside a bin, styles can only follow its
+width: the bin is an inline-size container.
 
 ### Translations
 

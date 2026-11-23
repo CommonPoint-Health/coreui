@@ -23,6 +23,7 @@ import { FocusKeyManager } from '@angular/cdk/a11y';
 import { AdwIcon, type IconName } from 'adwaita-clinical/icon';
 import type { AdwPopoverMenu } from 'adwaita-clinical/menu';
 import { AdwSpinner } from 'adwaita-clinical/spinner';
+import { AdwFadingLabel } from 'adwaita-clinical/layout';
 import { __uniqueId as uniqueId } from 'adwaita-clinical';
 
 /**
@@ -98,6 +99,10 @@ export class AdwTabPage {
   readonly needsAttention = input(false, { transform: booleanAttribute });
   /** Pinned tabs come first, show only their icon and cannot be closed (AdwTabPage:pinned). */
   readonly pinned = input(false, { transform: booleanAttribute });
+  /** Extra text the tab overview's search matches, e.g. an MRN (AdwTabPage:keyword). */
+  readonly keyword = input<string>('');
+  /** @internal The page element, for the tab overview's thumbnails. */
+  readonly __element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
   /** Emitted when the user closes this tab; remove the page to close it. */
   readonly closeRequest = output<void>();
@@ -107,8 +112,8 @@ export class AdwTabPage {
 }
 
 /**
- * Pages with tabs (AdwTabView), shown with an `adw-tab-bar`. Basic: no tab
- * overview, thumbnails, tab grid or drag and drop.
+ * Pages with tabs (AdwTabView), shown with an `adw-tab-bar`, or with an
+ * `adw-tab-overview` and an `adw-tab-button` (decision 0037). No drag and drop.
  *
  * ```html
  * <adw-tab-bar [view]="view" label="Open charts" />
@@ -124,7 +129,7 @@ export class AdwTabPage {
  * close-page / close_page_finish). When the selected page goes away, its
  * neighbour is selected (the next one, else the previous). Reordering
  * (`reorderPage()`, `reorderForward()` …) emits `pageReordered` with the new
- * order; apply it to your pages (decision 0051).
+ * order; apply it to your pages (decision 0025).
  *
  * Context menu: give `menuModel` an `adw-popover-menu`; right-clicking a tab,
  * Shift+F10 or the Menu key opens it under the tab. `setupMenu` emits the page
@@ -149,11 +154,13 @@ export class AdwTabPage {
   },
 })
 export class AdwTabView {
+  /** @internal The view element, for the tab overview's thumbnail size. */
+  readonly __element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   /** Name of the selected page (AdwTabView:selected-page). The first page when unset or unknown. */
   readonly selected = model<string | null>(null);
   /** A tab was closed by the user; remove the page to close it (AdwTabView::close-page). */
   readonly closePage = output<AdwTabPage>();
-  /** A page is to move; apply `order` to your pages (AdwTabView::page-reordered, decision 0051). */
+  /** A page is to move; apply `order` to your pages (AdwTabView::page-reordered, decision 0025). */
   readonly pageReordered = output<TabPageReorder>();
   /** The tabs' context menu (AdwTabView:menu-model). */
   readonly menuModel = input<AdwPopoverMenu | null>(null);
@@ -340,7 +347,7 @@ export class AdwTabBarEnd {}
 @Component({
   selector: 'adw-tab-bar',
   exportAs: 'adwTabBar',
-  imports: [AdwIcon, AdwSpinner],
+  imports: [AdwIcon, AdwSpinner, AdwFadingLabel],
   template: `
     <div class="box">
       <div class="start-action"><ng-content select="[adwTabBarStart]" /></div>
@@ -354,7 +361,7 @@ export class AdwTabBarEnd {}
                [attr.aria-controls]="page.id"
                [attr.aria-label]="page.pinned() ? page.title() : null"
                [attr.aria-describedby]="page.pinned() ? null : hintId"
-               [attr.title]="page.pinned() ? page.tooltip() || page.title() || null : null"
+               [attr.title]="page.tooltip() || (page.pinned() ? page.title() : null) || null"
                [attr.tabindex]="tabStop() === page ? 0 : -1"
                (contextmenu)="onContextMenu($event, page)"
                (click)="view().select(page)"
@@ -368,7 +375,7 @@ export class AdwTabBarEnd {}
               <adw-icon class="tab-icon" name="adw-tab-icon-missing-symbolic" />
             }
             @if (!page.pinned()) {
-              <span class="tab-title" [attr.title]="page.tooltip() || page.title() || null">{{ page.title() }}</span>
+              <adw-fading-label class="tab-title" [label]="page.title()" />
               <span class="tab-close-button" aria-hidden="true" [attr.title]="closeLabel"
                     (click)="$event.stopPropagation(); view().close(page)">
                 <adw-icon name="window-close-symbolic" />

@@ -235,6 +235,30 @@
         <source>Week</source>
       </segment>
     </unit>
+    <unit id="adw.carousel.roledescription">
+      <notes>
+        <note category="location">carousel/carousel.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>carousel</source>
+      </segment>
+    </unit>
+    <unit id="adw.carousel.slide-label">
+      <notes>
+        <note category="location">carousel/carousel.ts</note>
+      </notes>
+      <segment state="initial">
+        <source><ph id="0" equiv="n"/> of <ph id="1" equiv="count"/></source>
+      </segment>
+    </unit>
+    <unit id="adw.carousel.slide-roledescription">
+      <notes>
+        <note category="location">carousel/carousel.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>slide</source>
+      </segment>
+    </unit>
     <unit id="adw.color-chooser.add">
       <notes>
         <note category="location">color-chooser/color-chooser.ts</note>
@@ -1107,8 +1131,105 @@
         <target>Mais opções</target>
       </segment>
     </unit>
+    <unit id="adw.tab-button.count">
+      <notes>
+        <note category="location">tab-view/tab-overview.ts</note>
+      </notes>
+      <segment state="initial">
+        <source><ph id="0" equiv="count"/> open tabs</source>
+      </segment>
+    </unit>
+    <unit id="adw.tab-button.tooltip">
+      <notes>
+        <note category="location">tab-view/tab-overview.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>View Open Tabs</source>
+      </segment>
+    </unit>
+    <unit id="adw.tab-overview.empty">
+      <notes>
+        <note category="location">tab-view/tab-overview.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>No Open Tabs</source>
+      </segment>
+    </unit>
+    <unit id="adw.tab-overview.label">
+      <notes>
+        <note category="location">tab-view/tab-overview.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Open Tabs</source>
+      </segment>
+    </unit>
+    <unit id="adw.tab-overview.menu">
+      <notes>
+        <note category="location">tab-view/tab-overview.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Main Menu</source>
+      </segment>
+    </unit>
+    <unit id="adw.tab-overview.needs-attention">
+      <notes>
+        <note category="location">tab-view/tab-overview.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Needs attention</source>
+      </segment>
+    </unit>
+    <unit id="adw.tab-overview.new-tab">
+      <notes>
+        <note category="location">tab-view/tab-overview.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>New Tab</source>
+      </segment>
+    </unit>
+    <unit id="adw.tab-overview.no-results">
+      <notes>
+        <note category="location">tab-view/tab-overview.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>No Tabs Found</source>
+      </segment>
+    </unit>
+    <unit id="adw.tab-overview.no-results-hint">
+      <notes>
+        <note category="location">tab-view/tab-overview.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Try a different search</source>
+      </segment>
+    </unit>
+    <unit id="adw.tab-overview.pinned">
+      <notes>
+        <note category="location">tab-view/tab-overview.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Pinned</source>
+      </segment>
+    </unit>
+    <unit id="adw.tab-overview.search">
+      <notes>
+        <note category="location">tab-view/tab-overview.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Search Tabs</source>
+      </segment>
+    </unit>
+    <unit id="adw.tab-overview.search-placeholder">
+      <notes>
+        <note category="location">tab-view/tab-overview.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Search tabs</source>
+      </segment>
+    </unit>
     <unit id="adw.tab.close">
       <notes>
+        <note category="location">tab-view/tab-overview.ts</note>
         <note category="location">tab-view/tab-view.ts</note>
       </notes>
       <segment state="initial">

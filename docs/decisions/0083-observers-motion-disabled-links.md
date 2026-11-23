@@ -21,7 +21,7 @@ Checked per observer (M5 Domain C): neither a container query nor `:has()` cover
 | `AdwTooltip`, `AdwPopover` | the overlay box | CDK Overlay positions in script and must be told to reposition; anchor positioning is deferred (decision 0081) |
 | `AdwPaned` | its own size | the position is a public model clamped to the children's minimum sizes (`gtk_paned_allocate`) |
 | `AdwToolbarView` | bar heights; content overflow | `topBarHeight` / `bottomBarHeight` are public signals (AdwToolbarView properties); overflow sets `tabindex` on the content (WCAG 2.1.1), which CSS can't |
-| `AdwBreakpointBin`, `AdwPreferencesDialog` | own width | libadwaita conditions and template switching (decision 0071); the dialog's width feeds its view-switcher breakpoint |
+| `AdwBreakpointBin`, `AdwPreferencesDialog` | own width | libadwaita conditions and template switching (decision 0029); the dialog's width feeds its view-switcher breakpoint |
 | `AdwFlowBox` | widest child | settled in `phase-1-cleanup.md`: grid can't auto-fill columns sized to content |
 | `AdwClamp` | own size | the eased tightening curve (`adw_clamp_layout_allocate`) needs unit division of the size, not yet in every evergreen browser; the size classes are public classes |
 | `AdwAlertDialogContent` | response buttons | side-by-side needs n × the widest button's natural width; a container query can't read children's widths |

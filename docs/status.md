@@ -730,10 +730,10 @@ widgets and are done once those land.
   mid page transition. Needs scene support for scrolling the sidebar further and waiting out page transitions (or
   turning "Transition Pages" off first).
 - [x] Toast: custom title widgets and markup in titles (AdwToast:custom-title, :use-markup); GTK action names.
-  Custom title done in M6 (a template, decision 0060); markup and action names stay out (templates and
+  Custom title done in M6 (a template, decision 0027); markup and action names stay out (templates and
   `buttonClicked` cover them).
 - [x] Popover menu: `inline-buttons` / `circular-buttons` sections (GMenu display hints), mnemonics. Sections done in
-  M6 (decision 0060); mnemonics stay out (no mnemonics on the web, per the M6 scope).
+  M6 (decision 0027); mnemonics stay out (no mnemonics on the web, per the M6 scope).
 - [ ] Color chooser: the checkerboard behind translucent swatches, the swatch context menu ("Customize"), drag and drop
   of colours.
 - [ ] Calendar: GtkCalendar's day details / extra rows are not ported; check whether Phase 2 (Terra date pickers)
@@ -1020,7 +1020,7 @@ yet** (the container was not run in this pass), so those widgets keep that box o
   - `adw-tab-bar [view]`: tablist, manual activation (arrows move focus, Enter / Space select), Delete / Backspace
     and middle click close; close button shown on selected / hovered tabs, not focusable; "removable" hint seeded
     from Terra (`Terra.tabs.hint.removable`). `autohide`, `expandTabs`, `inverted`, `inline`, start / end actions.
-  - Differs: titles end with an ellipsis (full text in `title`) instead of the fade.
+  - Differs: titles ended with an ellipsis instead of the fade until M6 Domain E; they now use AdwFadingLabel (decision 0038).
   <!-- Plan (2026-11-15)
   Sources: widgets/_tab-view.scss (tabbar L1–108, tab L155–181), adw-tab-view.c (pages, shortcuts L2195–2250),
   adw-tab-bar.c / .ui, adw-tab-box.c (keys L3740–3756), adw-tab.c / adw-tab.ui; APG Tabs.
@@ -1120,8 +1120,8 @@ the named lower layer does not cover an actual GTK/APG/Angular requirement.
 | `sidebar`, `tab-view`, `view-stack` | Angular + CDK `FocusKeyManager` | None; 1-D movement is on the CDK |
 | `navigation` | Angular + CDK `InteractivityChecker` + Web Animations | Motion waits on the page's `getAnimations()`; one routed-swipe timer, reason in code (0083) |
 | `paned` | Angular/CSS | Own separator behaviour and keyboard steps: CSS `resize` has no keyboard support (0015) |
-| `breakpoint`, `status-page`, `preferences`, `preferences-dialog` | CSS/Angular + `__observeResize` | Breakpoint conditions and template switching (0071) |
-| `shortcuts`, editable label, `carousel`, `tab-overview`, `swipe` | Angular/CDK + own code | Reviewed under the rule in 0080: shortcut dispatch (0072), editable label (0073), swipe tracker (0075) |
+| `breakpoint`, `status-page`, `preferences`, `preferences-dialog` | CSS/Angular + `__observeResize` | Breakpoint conditions and template switching (0029) |
+| `shortcuts`, editable label, `carousel`, `tab-overview`, `swipe` | Angular/CDK + own code | Reviewed under the rule in 0080: shortcut dispatch (0030), editable label (0031), swipe tracker (0033) |
 | IDs (every entry point) | CDK `_IdGenerator` via `__uniqueId` | None; one shared helper replaces the module-level counters |
 
 **Foundations reserved for M6 and Phase 2 (M5 Domain E).** New widgets start from these CDK modules:
@@ -1239,7 +1239,7 @@ empty statuspage), _buttons.scss (button.card:checked, menubutton.card, stackswi
     `card/_card-states.scss`; Highlight fill when pressed in forced colours. Story "Toggle Cards".
 - [x] `AdwTextArea` `inline` variant
   - `inline` input (`.inline`): no fill, inherited colour, focus ring kept (`_views.scss` L31–40); harness `isInline()`.
-- [x] List section headers: `adw-list-header` in `adw-list-box`, done in D1 (decision 0042)
+- [x] List section headers: `adw-list-header` in `adw-list-box`, done in D1 (decision 0023)
 - [x] `adwScrolledWindow` scroll-area hook
   - `[adwScrolledWindow] undershoot="top bottom start end"` sets `.adw-scrolled-window.undershoot-*`; the global
     utility draws the shades with the CSS-only `undershoot` mixin (every combination of edges, start / end mirrored
@@ -1269,12 +1269,12 @@ empty statuspage), _buttons.scss (button.card:checked, menubutton.card, stackswi
 
 Domain D – API completeness
 - [x] D1: alert dialog response `enabled` / label while open; `AdwDialogRef.canClose` signal; `followsContentSize`
-  (decision 0040)
+  (decision 0021)
 - [x] D1: spin button / spin row custom parse and format (GtkSpinButton input / output)
-- [x] D1: status page image slot; rows `titleSelectable`; `AdwLinkRow` (decision 0041)
-- [x] D2: view stack `hhomogeneous` / `vhomogeneous` (decision 0052)
-- [x] D2: navigation view `replaced`, page `showing` / `hiding`, forward navigation (decision 0050)
-- [x] D2: tab view context menu, close others / before / after, reorder + `pageReordered` (decision 0051)
+- [x] D1: status page image slot; rows `titleSelectable`; `AdwLinkRow` (decision 0022)
+- [x] D2: view stack `hhomogeneous` / `vhomogeneous` (decision 0026)
+- [x] D2: navigation view `replaced`, page `showing` / `hiding`, forward navigation (decision 0024)
+- [x] D2: tab view context menu, close others / before / after, reorder + `pageReordered` (decision 0025)
 - D1 / D2 integration (2026-11-17): visual baselines for the nine new stories in all eight modes committed; axe and
   text spacing pass. GTK reference pairs for the new states are left to Domain G. Two existing screens
   (`combo-row-open` forced-colors, `checks-and-radios` OpenDyslexic) differ by a few pixels only under full
@@ -1287,17 +1287,17 @@ Domain D – API completeness
     Checked row items get the flat button's checked fill (a 3px ring in forced colours). `_menus.scss` L10–56;
     `.osd` check / radio (L103–110) needs nothing (indicators have no fill). Harness: `getDisplayHint()`,
     `isIconOnly()`, `getIconName()`, `getTooltip()`; inline labels in `getSectionTitles()`.
-  - Keys (decision 0060): a row is one line for Up / Down / Home / End (entered on its first button), Left / Right
+  - Keys (decision 0027): a row is one line for Up / Down / Home / End (entered on its first button), Left / Right
     move along it (mirrored in RTL) and at its ends fall back to submenu back / menu bar moves. Story
     "Button Sections" (baselines in all modes); axe clean. Not ported: `horizontal-buttons`, keyboard-focus tooltips.
 - [x] Toast custom title as a template slot (M3 deferred item; no markup)
   - `ToastOptions.customTitle`: an `ng-template` (context `$implicit`: the toast) shown instead of the title, which
     it clears (adw_toast_set_custom_title); no `.heading`, one line. The announcement reads the rendered template's
     text after it is drawn (libadwaita says only "A toast appeared"), same `adw.toast.appeared-*` strings. Harness
-    `hasCustomTitle()`; story "Custom Title" (baselines in all modes). Decision 0060.
+    `hasCustomTitle()`; story "Custom Title" (baselines in all modes). Decision 0027.
 
 Domain E – New widgets
-<!-- Plan (2026-11-22), decision 0070
+<!-- Plan (2026-11-22), decision 0028
 Sources: adw-preferences-dialog.c / .ui (search filter, result subtitle, view switcher breakpoint, Ctrl+F,
 key capture, push_subpage, add_toast), _preferences.scss; APG Dialog (Modal) and Tabs.
 - Own entry point `preferences-dialog` (view-stack → sidebar → preferences would make a cycle).
@@ -1306,7 +1306,7 @@ key capture, push_subpage, add_toast), _preferences.scss; APG Dialog (Modal) and
 - Pages moved into view stack pages; rows register with their page via ADW_ROW_REGISTRY for search.
 - Subpages are ng-templates pushed onto the internal navigation view. -->
 - [x] `AdwPreferencesDialog`
-  - `preferences-dialog` entry point (decision 0070): `adw-preferences-dialog [(open)] title searchEnabled
+  - `preferences-dialog` entry point (decision 0028): `adw-preferences-dialog [(open)] title searchEnabled
     [(visiblePageName)] contentWidth contentHeight canClose presentation`, `closed` / `closeAttempt`,
     `pushSubpage()` / `popSubpage()` / `addToast()`; `ng-template[adwPreferencesSubpage]`. Pages gain `name` and
     `iconName`. Wide view switcher in the header bar, bottom switcher bar at or below max(110pt × pages, 400px)
@@ -1317,7 +1317,7 @@ key capture, push_subpage, add_toast), _preferences.scss; APG Dialog (Modal) and
     `AdwPreferencesDialogHarness`, 13 unit tests; stories Pages / Narrow / Single Page / Search / No Results /
     Subpage, plus Result Focuses Row (play, `no-visual`).
 - [x] `AdwBreakpointBin`; apply / unapply outputs on `adwBreakpoint`
-  - `<adw-breakpoint-bin>` in `layout` (decision 0071): `adwBreakpoint` directives inside it check their
+  - `<adw-breakpoint-bin>` in `layout` (decision 0029): `adwBreakpoint` directives inside it check their
     conditions against the bin's size (ResizeObserver); the last matching one applies (`currentBreakpoint`,
     `data-ac-breakpoint`); focus kept across a switch; nothing applies before measuring or on the server.
     Conditions parsed once (`parseBreakpointCondition`) and either turned into media queries (unchanged) or
@@ -1326,17 +1326,47 @@ key capture, push_subpage, add_toast), _preferences.scss; APG Dialog (Modal) and
     `AdwBreakpointBinHarness`, 5 unit tests plus condition evaluation tests; stories Widths (play) and
     Resizable (`no-visual`). No strings.
 - [x] Keyboard shortcut binding and dispatch; Ctrl+? opens the shortcuts dialog
-  - Decision 0072. `matchAccelerator` (GTK accelerator format, `<Primary>` per platform, alternatives,
+  - Decision 0030. `matchAccelerator` (GTK accelerator format, `<Primary>` per platform, alternatives,
     Shift consumed by the character, physical key for non-Latin layouts; sequences / ranges display-only).
     `AdwShortcutRegistry.bind(accel, handler, {scope, allowInEditable})`: one document keydown listener,
     inner scopes then latest binding first, text fields skipped by default, `false` passes the key on;
     `ShortcutsItem.action` binds listed items. `provideShortcutsDialog()` / `bindAccelerator()` bind
     Ctrl+? (⌘?) to the dialog, which opens once. 13 new unit tests; story Bindings (play, `no-visual`).
     No strings.
-- [ ] `AdwWrapBox`
-- [ ] `AdwMultiLayoutView` / `AdwLayout` / `AdwLayoutSlot` (or a skip decision)
+<!-- Plan (2026-11-22): AdwWrapBox
+Sources: adw-wrap-box.c, adw-wrap-layout.c (count_line_children, box_allocate, allocate_line), adw-length-unit.c.
+- Flexbox: flex-wrap (wrap-reverse), column-gap / row-gap from the spacings (px / pt / sp as the clamp),
+  `justify-content: start | center | end` for `align`, children `flex-grow: 1` for fill, space-between for spread,
+  row-reverse for end-to-start, column for vertical.
+- Last line unjustified: a zero-basis filler pseudo-element with a huge grow factor at the end of the last line.
+- Wrap policy minimum: children start at min-content and grow to max-content.
+- Natural line length: inline-size containment with contain-intrinsic-inline-size (only matters where the
+  box is sized to its content, as GTK's natural size).
+- Line homogeneous: CSS can't size flex lines alike, so a ResizeObserver pass sets every child's block size
+  to the largest child's (= GTK's equal lines).
+- Layout only: no role, no keys, no strings. -->
+- [x] `AdwWrapBox`
+  - `adw-wrap-box` in `layout` (decision 0034): `childSpacing` / `lineSpacing` (+ units), `justify` none / fill /
+    spread with `justifyLastLine`, `align`, `packDirection`, `wrapReverse`, `wrapPolicy`, `lineHomogeneous`,
+    `naturalLineLength` (+ unit), `orientation`. Flexbox does the layout; `align` rounds to start / centre / end,
+    the unjustified last line packs at its start (filler), homogeneous lines are measured (ResizeObserver).
+    `lengthUnitCss` shared with the clamp. Harness `AdwWrapBoxHarness`, 5 unit tests; stories Justify (play),
+    Align and Direction, Lines and Policy (play), Vertical and Natural Length; baselines in all modes, axe and
+    text spacing pass. No strings. GTK reference pair left to Domain G.
+<!-- Plan (2026-11-22): AdwMultiLayoutView
+Sources: adw-multi-layout-view.c, adw-layout.c, adw-layout-slot.c; adw-multi-layout-demo-dialog.ui.
+- Layouts and children as ng-templates; children created once as embedded views and moved between slot
+  ViewContainerRefs (detach / insert), so their state survives; focus restored after a move.
+- Slots find the view through DI (the layout template is declared inside it); display: contents.
+- No role, no keys, no strings. -->
+- [x] `AdwMultiLayoutView` / `AdwLayout` / `AdwLayoutSlot`
+  - In `layout` (decision 0035): `adw-multi-layout-view [(layoutName)]`, `ng-template adwLayout`,
+    `ng-template adwLayoutChild`, `adw-layout-slot slotId`; `getChild(id)`. Children are moved, not re-created
+    (state and focus kept; a child without a slot stays alive out of the document). Harness
+    `AdwMultiLayoutViewHarness`, 6 unit tests; stories Switching (play: typed text survives both moves) and
+    Follows Breakpoint Bin (`no-visual`). No strings. GTK reference pair left to Domain G.
 - [x] `AdwEditableLabel`
-  - `entry` entry point (decision 0073). Click, Enter or Space edits; Enter keeps, Escape restores, leaving
+  - `entry` entry point (decision 0031). Click, Enter or Space edits; Enter keeps, Escape restores, leaving
     keeps (after 100 ms, as stop_editing_soon); the field opens focused with its text selected and focus
     returns to the label only if it was inside. Button named "label: text" with an edit hint; the field
     named by `label` while editing. `[(text)]`, `[(editing)]`, `startEditing()` / `stopEditing(commit)`,
@@ -1344,7 +1374,7 @@ key capture, push_subpage, add_toast), _preferences.scss; APG Dialog (Modal) and
     (view colours) and `_column-view.scss` (focus / editing outlines). 2 new strings. Harness
     `AdwEditableLabelHarness`, 7 unit tests; stories States and Editing (play, `no-visual`).
 - [x] Animation API (Web Animations; CSS stays the default)
-  - Done as CSS, at the maintainer's request (decision 0074): `styles/_easing.scss` gives every AdwEasing
+  - Done as CSS, at the maintainer's request (decision 0032): `styles/_easing.scss` gives every AdwEasing
     (35) as `easing(name)`: exact `cubic-bezier()` for quad / cubic / back in and out, `linear()` samples
     of adw-easing.c otherwise. `easing()`, `$easing-names` and `spring()` are public from
     `adwaita-clinical/styles` (README "Motion"). Toast, rows, toolbar view, banner and switch now use them
@@ -1352,7 +1382,7 @@ key capture, push_subpage, add_toast), _preferences.scss; APG Dialog (Modal) and
     with the swipe tracker. `styles/motion.test.mjs` (in `npm run test:tools`) checks the easings and a
     spring against the C formulas.
 - [x] Shared swipe tracker; swipe-back in navigation and split views
-  - Decision 0075. Internal entry `adwaita-clinical/swipe`: adw-swipe-tracker.c's logic (threshold,
+  - Decision 0033. Internal entry `adwaita-clinical/swipe`: adw-swipe-tracker.c's logic (threshold,
     velocity history, fling projection, snap points, long swipes, overshoot) and a touch binding that decides on
     the first move, leaves scrollable content its drags and skips touches a nested swipeable took. While dragging,
     progress custom properties drive the CSS; on release the existing transitions finish (no JavaScript
@@ -1364,11 +1394,62 @@ key capture, push_subpage, add_toast), _preferences.scss; APG Dialog (Modal) and
   - Tests: 10 tracker, 6 navigation / overlay swipe, sheet and dialog swipe specs updated; story play tests
     pass; overlay swipes checked in headless Chromium. Not ported: swipe forward, velocity-seeded springs,
     overlay overshoot.
-- [ ] `AdwCarousel` + indicator dots / lines
-- [ ] Tab overview + `AdwTabButton`
-- [ ] `AdwFadingLabel`
-- [ ] `AdwBin` (or a skip decision)
-- [ ] Adaptive preview as a Storybook addon / decorator
+<!-- Plan (2026-11-22): AdwCarousel
+Sources: adw-carousel.c (keynav_cb, scroll_cb, scroll_to, page-changed), adw-carousel-indicator-dots.c /
+-lines.c (snapshot_*), demo/pages/carousel; APG Carousel.
+- New `carousel` entry point. Viewport with CSS scroll snapping (touch, touchpad, focus); swipe tracker for mouse
+  drags only; wheel steps a page; keys on the host.
+- Indicators are DOM + CSS from `position`, decorative. 3 strings (roledescriptions, "n of count"). -->
+- [x] `AdwCarousel` + indicator dots / lines
+  - `carousel` entry point (decision 0036): `adw-carousel label orientation spacing interactive allowMouseDrag
+    allowScrollWheel allowLongSwipes`, `position` / `nPages` / `currentPage`, `scrollTo(i, animate)`, `(pageChanged)`;
+    `adw-carousel-indicator-dots` / `-lines [carousel] orientation`. Native scroll snapping, mouse drag through the
+    swipe tracker, wheel pages, keys (arrows mirrored in RTL, Page Up / Down, Home / End). APG Carousel region and
+    slides ("n of count"). 3 new strings. Harness `AdwCarouselHarness`, 6 unit tests; stories Dots (play), Lines
+    (play), Vertical, Not Interactive. Keys, RTL and mouse drags checked in headless Chromium.
+<!-- Plan (2026-11-22): Tab overview + AdwTabButton
+Sources: adw-tab-overview.c / .ui (search, empty states, new tab button, Escape / Ctrl+F), adw-tab-grid.c
+(columns, focus moves), adw-tab-thumbnail.c / .ui (close / unpin, needs-attention), adw-tab-button.c (count, ∞
+from 100); _tab-view.scss L183–306, _buttons.scss tabbutton L647–663.
+- In `tab-view`: `adw-tab-overview` wraps the app part with the view; thumbnails are static copies (decision
+  0037). `button[adw-tab-button]` on the button base with the internal indicator bin.
+- Modal dialog, roving tab stop over thumbnail buttons, search on title / tooltip / new `keyword`. -->
+- [x] Tab overview + `AdwTabButton`
+  - `adw-tab-overview [view] [(open)] title enableSearch enableNewTab secondaryMenu inverted (createTab)` and
+    `button[adw-tab-button] [view] [overview]` in `tab-view` (decision 0037); `AdwTabPage` gains `keyword`.
+    Thumbnails are copies taken on open, hidden pages laid out first. Modal dialog, arrows / Home / End / Enter /
+    Delete, Escape, Ctrl+F, focus returned. Icon aliases `adw-tab-new-symbolic`, `adw-tab-unpin-symbolic`; 12 new
+    strings. The indicator bin now loads its own styles. Harnesses `AdwTabOverviewHarness`,
+    `AdwTabThumbnailHarness`, `AdwTabButtonHarness`; 7 unit tests; stories Closed, Open (play), Search (play), No
+    Results (play), Empty, Inverted, Tab Buttons. RTL and dark checked in headless Chromium. GTK reference pair
+    left to Domain G.
+<!-- Plan (2026-11-22): AdwFadingLabel, AdwBin, adaptive preview
+Sources: adw-fading-label.c (measure, size_allocate, snapshot, is_rtl), adw-bin.c, adw-adaptive-preview.c,
+adw-adaptive-preview-presets-private.h, _inspector.scss adaptive-preview.
+- Fading label in `layout`: placed by `align` in CSS, mask-image fade, ResizeObserver for "cut".
+- AdwBin: skip (`ng-content`). Adaptive preview: Storybook decorator + toolbar, off by default. Decision 0038. -->
+- [x] `AdwFadingLabel`
+  - `adw-fading-label [label] [align]` in `layout` (decision 0038): one line, placed by `align`, 18px mask fade on
+    each cut edge, `dir="auto"`, the full text as `title` while cut. Harness `AdwFadingLabelHarness`, 3 unit tests;
+    stories Align, Right To Left Text, In A Heading. Tab bar titles now use it (maintainer, 2026-11-22; 48 tab view baselines refreshed). The
+    text-spacing check accepts a faded label with a title.
+- [x] `AdwBin` (or a skip decision)
+  - Skipped (decision 0038): `<ng-content>`, `@if` / `@switch` and the outlets do what AdwBin does.
+- [x] Adaptive preview as a Storybook addon / decorator
+  - `.storybook/adaptive-preview.ts` (decision 0038): toolbar Device / Shell / Orientation with libadwaita's
+    presets, frame styles from `_inspector.scss`, the screen a size container. Off by default; baselines
+    unchanged. Checked by eye on the tab overview stories (phone portrait, OnePlus 6 landscape).
+- [x] Breakpoints in templates and styles (maintainer request, 2026-11-22)
+  - Decision 0039 (unit 444, story tests 213, tools 18, e2e 3,658 screens pass; no existing baseline changed): Sass `adw.breakpoint($condition, $in: viewport | bin)` and `breakpoint-query()` with libadwaita's
+    syntax; `adw-breakpoint-bin` is a named inline-size container; names `small` / `medium` (`ADW_BREAKPOINTS`,
+    `$breakpoints`); viewport `adwBreakpoint`s now apply last-match-wins through `BreakpointService`
+    (`currentBreakpoint`). Node test checks the Sass queries against the TypeScript parser; unit tests for names
+    and the viewport rule; story "Styles Follow The Bin" (CSS only). README section "Breakpoints".
+- Domain E check (2026-11-22): unit 441, story tests 212, tools, i18n check and the library build pass; visual / a11y /
+  text-spacing pass for every story in all eight modes (3,640 screens). Existing baselines are unchanged, except the
+  icon aliases gallery, which gains the two new tab aliases. GTK reference pairs for the Domain E widgets are left to
+  Domain G. The text-spacing check skips carousel viewports, tab overview thumbnails and faded labels with a
+  title, as recorded in decisions 0036–0038.
 
 Domain F – Drag and drop and data views
 - [ ] Decision: `@angular/cdk/drag-drop`; keyboard alternatives (WCAG 2.5.7)
