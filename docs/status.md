@@ -1087,6 +1087,33 @@ Convergence hooks (for the M4a header bar / toolbar view). Internal tokens, expo
   host it as a bottom bar). `ɵAdwIndicatorBin` / `ɵbadgeDescription` are exported for reuse.
 - Escape / Alt+Left handling lives on the views (keydown on the host), so a header bar needs no shortcuts.
 
+### M5 - Code Cleanup/Prefer Platform Hierarchy
+#### Domain A – Rules and docs
+- [ ] CLAUDE.md §2, §5/§6, §6.3, §11 changes; “Platform first” decision; 0012 corrected; inventory Dropdown row fixed
+- [ ] Audit table filled in for every component
+
+#### Domain B – Keyboard and selection on the CDK
+- [ ] Use FocusKeyManager in the sidebar, tab view, toggle group, colour chooser, appearance settings, menu bar and list-base. Flow box, calendar and column view stay custom because they need 2-D movement; write that reason down.
+- [ ] Try the CDK listbox for the dropdown and list-base, and record the outcome
+- [ ] Use SelectionModel for selection in list-base, flow box and column view
+navigation-page.ts:205: replace the focusable-element selector with InteractivityChecker
+- [ ] One shared ID helper instead of the 13 nextId++ counters
+
+#### Domain C – Observers, motion, media
+- [ ] The 15 ResizeObserver / MutationObserver instances (13 files) → ContentObserver, and a decision on SharedResizeObserver (semi-private API)
+- [ ] toast.ts:383 and navigation-view.ts:260: drop the matchMedia checks and wait on getAnimations() instead; this also removes navigation view’s 600 ms timer
+- [ ] Toast dismissal → animate.leave
+- [ ] The disabled-link click blocker in button.ts, link.ts and card.ts → one shared directive
+
+#### Domain D – HTML and CSS
+- [ ] Expander and expander row: hidden="until-found" or <details>, so collapsed content can be found with Ctrl+F
+- [ ] Entry row: treat autofilled fields as non-empty (:autofill)
+- [ ] Dark-scheme rules → light-dark() (needs the §6.3 change)
+- [ ] Evaluate popover plus anchor positioning against the CDK overlay, and <dialog> against CDK Dialog. Decision only, no rewrite.
+
+#### Domain E – Angular
+- [ ] Evaluate @angular/aria (it would be a new dependency, so §12 requires a decision)
+
 ### M6 – Phase 1 gap closure
 Renumbered from M5 on 2026-11-22. Domains A–D were finished before M5 existed; E–H resume after M5.
 
