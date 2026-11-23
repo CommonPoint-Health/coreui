@@ -313,30 +313,38 @@ export class AdwGridView<T> {
     if (count === 0) return;
     const target = Math.max(0, Math.min(count - 1, index));
     this.focusedIndex.set(target);
-    const row = Math.floor(target / this.columns());
+    this.scrollToItem(target);
+    this.focusWhenRendered(target, 30);
+  }
+
+  /** Scrolls by as little as needed to show the item's row: at the top when above, at the bottom when below. */
+  private scrollToItem(index: number): void {
+    const row = Math.floor(index / this.columns());
     const viewport = this.viewport();
     const { start, end } = viewport.getRenderedRange();
     const rowSize = this.rowHeight() + this.rowSpacing();
     const top = viewport.measureScrollOffset('top');
     const size = viewport.getViewportSize();
-    const visibleRows = size / rowSize;
     // Nothing laid out yet (no size): nothing to scroll.
-    if (size > 0 && (row < start || row >= end || row * rowSize < top || (row + 1) * rowSize > top + size)) {
-      // Scroll by as little as needed: the row at the top when above, at the bottom when below.
-      const offset = row * rowSize < top ? row * rowSize : Math.max(0, (row + 1 - visibleRows) * rowSize);
+    if (size <= 0) return;
+    if (row < start || row >= end || row * rowSize < top || (row + 1) * rowSize > top + size) {
+      const offset = row * rowSize < top ? row * rowSize : Math.max(0, (row + 1) * rowSize - size);
       viewport.scrollToOffset(offset);
     }
-    this.focusWhenRendered(target, 10);
   }
 
-  // The virtual scroll renders the new rows a frame later: focus once the cell exists.
+  // The virtual scroll renders the new rows a frame later: focus once the cell exists. Rows can change
+  // height meanwhile (a font loading), moving the item: scroll again with the current height.
   private focusWhenRendered(index: number, frames: number): void {
+    if (this.focusedIndex() !== index) return;
     const cell = this.host.querySelector<HTMLElement>(`.adw-grid-view-child[data-index="${index}"]`);
     if (cell) {
       cell.focus({ preventScroll: true });
       return;
     }
-    if (frames > 0) requestAnimationFrame(() => this.focusWhenRendered(index, frames - 1));
+    if (frames <= 0) return;
+    this.scrollToItem(index);
+    requestAnimationFrame(() => this.focusWhenRendered(index, frames - 1));
   }
 
   protected onFocusin(event: FocusEvent): void {

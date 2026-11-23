@@ -49,6 +49,14 @@ export async function openStory(page: Page, story: StoryEntry, mode: Mode): Prom
   const globals = [...Object.entries(mode.globals).map(([k, v]) => `${k}:${v}`), 'a11y.manual:!true'].join(';');
   await page.goto(`/iframe.html?id=${story.id}&viewMode=story&globals=${encodeURIComponent(globals)}`);
   await page.locator('#storybook-root').waitFor();
+  // Wait for the story's play function too: a screen taken mid-play (the grid view scrolling back
+  // to the top) differs from run to run.
+  await page.waitForFunction(() => {
+    const renders = (window as unknown as { __STORYBOOK_PREVIEW__?: { storyRenders?: { phase?: string }[] } })
+      .__STORYBOOK_PREVIEW__?.storyRenders;
+    const busy = ['preparing', 'loading', 'rendering', 'playing', 'played', 'completing'];
+    return !!renders?.length && renders.every((r) => !busy.includes(r.phase ?? 'preparing'));
+  });
   await page.evaluate(() => document.fonts.ready);
   await page.waitForFunction(() => !(window as unknown as { axe?: { _running?: boolean } }).axe?._running);
 }

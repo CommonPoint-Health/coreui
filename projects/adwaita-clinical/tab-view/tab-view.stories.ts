@@ -241,7 +241,7 @@ export const DragAndDrop: Story = {
     template: `
       <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 12px">
         @for (side of ['left', 'right']; track side) {
-          <div class="card" style="display: flex; flex-direction: column; block-size: 300px; overflow: hidden">
+          <div class="card" style="display: flex; flex-direction: column; min-block-size: 300px; overflow: hidden">
             <adw-tab-bar [view]="tv" [label]="side === 'left' ? 'First group' : 'Second group'" inline />
             <adw-tab-view #tv [attr.data-side]="side" [menuModel]="menu" style="flex: 1 1 auto"
                           [selected]="side === 'left' ? selectedLeft : selectedRight"

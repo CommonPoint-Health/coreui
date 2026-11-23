@@ -23,7 +23,7 @@ const ITEM = `
     <div style="display: grid; justify-items: center; gap: 4px; padding-block: 12px; text-align: center">
       <adw-icon [name]="bed.patient ? 'person-symbolic' : 'list-add-symbolic'" style="--ac-icon-size: 32px" />
       <span class="heading">{{ bed.label }}</span>
-      <span class="caption dimmed">{{ bed.patient ?? 'Free' }}</span>
+      <span class="caption">{{ bed.patient ?? 'Free' }}</span>
     </div>
   </ng-template>`;
 
@@ -70,10 +70,16 @@ export const VirtualScrolling: Story = {
     await waitFor(() => expect(grid.getAttribute('aria-rowcount')).not.toBe('0'));
     expect(canvasElement.querySelectorAll('.adw-grid-view-child').length).toBeLessThan(200);
     canvasElement.querySelector<HTMLElement>('.adw-grid-view-child[tabindex="0"]')!.focus();
+    const viewport = canvasElement.querySelector<HTMLElement>('cdk-virtual-scroll-viewport')!;
+    // Rows are measured: let the font settle first (OpenDyslexic loads late).
+    await document.fonts.ready;
+    const timeout = 3000;
     await userEvent.keyboard('{Control>}{End}{/Control}');
-    await waitFor(() => expect(document.activeElement?.textContent).toContain('Bed 1000'));
+    await waitFor(() => expect(document.activeElement?.getAttribute('data-index')).toBe('999'), { timeout });
+    expect(viewport.scrollTop).toBeGreaterThan(0);
     await userEvent.keyboard('{Control>}{Home}{/Control}');
-    await waitFor(() => expect(document.activeElement?.textContent).toContain('Bed 1'));
+    await waitFor(() => expect(document.activeElement?.getAttribute('data-index')).toBe('0'), { timeout });
+    await waitFor(() => expect(viewport.scrollTop).toBe(0), { timeout });
   },
 };
 
