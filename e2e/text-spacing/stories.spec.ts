@@ -55,6 +55,8 @@ for (const story of loadStories()) {
           // Adwaita truncation with an ellipsis is allowed where the full text is exposed (title attribute or aria-label).
           const ellipsis = cs.textOverflow === 'ellipsis' && (el.title || el.getAttribute('aria-label'));
           if (ellipsis) continue;
+          // A carousel hides its other pages, not their text; each page is still checked itself.
+          if (el.matches('.adw-carousel > .viewport')) continue;
           if (hides(cs.overflowX) && el.scrollWidth > el.clientWidth + 1) out.push(`clipped-x ${describe(el)}`);
           if (hides(cs.overflowY) && el.scrollHeight > el.clientHeight + 1) out.push(`clipped-y ${describe(el)}`);
         }

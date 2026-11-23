@@ -1,0 +1,115 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+import { Directionality } from '@angular/cdk/bidi';
+import { Component, signal, viewChild } from '@angular/core';
+import { TestKey } from '@angular/cdk/testing';
+import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
+import { TestBed } from '@angular/core/testing';
+import { AdwCarousel } from './carousel';
+import { AdwCarouselIndicatorDots, AdwCarouselIndicatorLines, carouselDots } from './carousel-indicators';
+import { AdwCarouselHarness } from './testing/carousel-harness';
+
+@Component({
+  imports: [AdwCarousel, AdwCarouselIndicatorDots, AdwCarouselIndicatorLines],
+  template: `
+    <adw-carousel #c label="Summary" [orientation]="orientation()" [interactive]="interactive()">
+      <div>Allergies</div>
+      <div aria-labelledby="meds">Medications <input /></div>
+      <div role="tabpanel">Problems</div>
+    </adw-carousel>
+    <adw-carousel-indicator-dots [carousel]="c" />
+    <adw-carousel-indicator-lines [carousel]="c" />
+  `,
+})
+class Host {
+  readonly carousel = viewChild.required(AdwCarousel);
+  readonly orientation = signal<'horizontal' | 'vertical'>('horizontal');
+  readonly interactive = signal(true);
+}
+
+async function setup(dir: 'ltr' | 'rtl' = 'ltr') {
+  TestBed.configureTestingModule({ providers: [{ provide: Directionality, useValue: { value: dir, change: signal(dir) } }] });
+  const fixture = TestBed.createComponent(Host);
+  fixture.detectChanges();
+  await fixture.whenStable();
+  const carousel = await TestbedHarnessEnvironment.loader(fixture).getHarness(AdwCarouselHarness);
+  const scrollTo = vi.spyOn(fixture.componentInstance.carousel(), 'scrollTo').mockImplementation(() => undefined);
+  return { fixture, host: fixture.componentInstance, carousel, scrollTo, el: fixture.nativeElement as HTMLElement };
+}
+
+describe('AdwCarousel', () => {
+  it('is a named carousel region whose pages are slides named "n of count" (APG Carousel)', async () => {
+    const { carousel, el } = await setup();
+    const host = el.querySelector('adw-carousel')!;
+    expect(host.getAttribute('role')).toBe('region');
+    expect(host.getAttribute('aria-roledescription')).toBe('carousel');
+    expect(await carousel.getLabel()).toBe('Summary');
+    expect(await carousel.getPageCount()).toBe(3);
+    const pages = el.querySelectorAll('.viewport > *');
+    expect(pages[0]!.getAttribute('role')).toBe('group');
+    expect(pages[0]!.getAttribute('aria-roledescription')).toBe('slide');
+    // The app's own name and role are kept.
+    expect(await carousel.getPageLabels()).toEqual(['1 of 3', null, null]);
+    expect(pages[2]!.getAttribute('role')).toBe('tabpanel');
+  });
+
+  it('turns pages with the arrows, Page Up / Down and Home / End', async () => {
+    const { carousel, scrollTo } = await setup();
+    await carousel.pressKey(TestKey.RIGHT_ARROW);
+    expect(scrollTo).toHaveBeenLastCalledWith(1);
+    await carousel.pressKey(TestKey.END);
+    expect(scrollTo).toHaveBeenLastCalledWith(2);
+    await carousel.pressKey(TestKey.PAGE_DOWN);
+    expect(scrollTo).toHaveBeenLastCalledWith(1);
+    await carousel.pressKey(TestKey.HOME);
+    expect(scrollTo).toHaveBeenLastCalledWith(0);
+    await carousel.pressKey(TestKey.LEFT_ARROW);
+    expect(scrollTo).toHaveBeenLastCalledWith(0);
+  });
+
+  it('mirrors the horizontal arrows in RTL', async () => {
+    const { carousel, scrollTo } = await setup('rtl');
+    await carousel.pressKey(TestKey.LEFT_ARROW);
+    expect(scrollTo).toHaveBeenLastCalledWith(1);
+  });
+
+  it('uses Up / Down when vertical and ignores keys when not interactive or in a text field', async () => {
+    const { fixture, host, carousel, scrollTo, el } = await setup();
+    host.orientation.set('vertical');
+    fixture.detectChanges();
+    expect(await carousel.getOrientation()).toBe('vertical');
+    await carousel.pressKey(TestKey.RIGHT_ARROW);
+    expect(scrollTo).not.toHaveBeenCalled();
+    await carousel.pressKey(TestKey.DOWN_ARROW);
+    expect(scrollTo).toHaveBeenLastCalledWith(1);
+    scrollTo.mockClear();
+    el.querySelector('input')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true }));
+    expect(scrollTo).not.toHaveBeenCalled();
+    host.interactive.set(false);
+    fixture.detectChanges();
+    expect(await carousel.isInteractive()).toBe(false);
+    await carousel.pressKey(TestKey.DOWN_ARROW);
+    expect(scrollTo).not.toHaveBeenCalled();
+  });
+
+  it('draws one decorative dot and line per page', async () => {
+    const { el } = await setup();
+    const dots = el.querySelector('adw-carousel-indicator-dots')!;
+    expect(dots.getAttribute('aria-hidden')).toBe('true');
+    expect(dots.querySelectorAll('.dot').length).toBe(3);
+    expect(dots.querySelector('.dot.current')).toBe(dots.querySelector('.dot'));
+    expect(el.querySelectorAll('adw-carousel-indicator-lines .line:not(.active)').length).toBe(3);
+  });
+
+  it('sizes the dots as snapshot_dots does', () => {
+    const start = carouselDots(0, 3);
+    expect(start.map((d) => d.radius)).toEqual([4, 3, 3]);
+    expect(start[0]!.opacity).toBeCloseTo(0.9);
+    expect(start[1]!.opacity).toBeCloseTo(0.3);
+    const half = carouselDots(0.5, 3);
+    expect(half[0]!.radius).toBeCloseTo(3.5);
+    expect(half[1]!.radius).toBeCloseTo(3.5);
+    expect(half[1]!.opacity).toBeCloseTo(0.6);
+    expect(carouselDots(2, 3)[2]!.radius).toBe(4);
+  });
+});
+

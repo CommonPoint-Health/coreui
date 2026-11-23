@@ -264,6 +264,33 @@
         <target>Week</target>
       </segment>
     </unit>
+    <unit id="adw.carousel.roledescription">
+      <notes>
+        <note category="location">carousel/carousel.ts</note>
+      </notes>
+      <segment state="final">
+        <source>carousel</source>
+        <target>carousel</target>
+      </segment>
+    </unit>
+    <unit id="adw.carousel.slide-label">
+      <notes>
+        <note category="location">carousel/carousel.ts</note>
+      </notes>
+      <segment state="final">
+        <source><ph id="0" equiv="n"/> of <ph id="1" equiv="count"/></source>
+        <target><ph id="0" equiv="n"/> of <ph id="1" equiv="count"/></target>
+      </segment>
+    </unit>
+    <unit id="adw.carousel.slide-roledescription">
+      <notes>
+        <note category="location">carousel/carousel.ts</note>
+      </notes>
+      <segment state="final">
+        <source>slide</source>
+        <target>slide</target>
+      </segment>
+    </unit>
     <unit id="adw.color-chooser.add">
       <notes>
         <note category="location">color-chooser/color-chooser.ts</note>

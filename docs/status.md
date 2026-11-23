@@ -1394,7 +1394,19 @@ Sources: adw-multi-layout-view.c, adw-layout.c, adw-layout-slot.c; adw-multi-lay
   - Tests: 10 tracker, 6 navigation / overlay swipe, sheet and dialog swipe specs updated; story play tests
     pass; overlay swipes checked in headless Chromium. Not ported: swipe forward, velocity-seeded springs,
     overlay overshoot.
-- [ ] `AdwCarousel` + indicator dots / lines
+<!-- Plan (2026-11-22): AdwCarousel
+Sources: adw-carousel.c (keynav_cb, scroll_cb, scroll_to, page-changed), adw-carousel-indicator-dots.c /
+-lines.c (snapshot_*), demo/pages/carousel; APG Carousel.
+- New `carousel` entry point. Viewport with CSS scroll snapping (touch, touchpad, focus); swipe tracker for mouse
+  drags only; wheel steps a page; keys on the host.
+- Indicators are DOM + CSS from `position`, decorative. 3 strings (roledescriptions, "n of count"). -->
+- [x] `AdwCarousel` + indicator dots / lines
+  - `carousel` entry point (decision 0036): `adw-carousel label orientation spacing interactive allowMouseDrag
+    allowScrollWheel allowLongSwipes`, `position` / `nPages` / `currentPage`, `scrollTo(i, animate)`, `(pageChanged)`;
+    `adw-carousel-indicator-dots` / `-lines [carousel] orientation`. Native scroll snapping, mouse drag through the
+    swipe tracker, wheel pages, keys (arrows mirrored in RTL, Page Up / Down, Home / End). APG Carousel region and
+    slides ("n of count"). 3 new strings. Harness `AdwCarouselHarness`, 6 unit tests; stories Dots (play), Lines
+    (play), Vertical, Not Interactive. Keys, RTL and mouse drags checked in headless Chromium.
 - [ ] Tab overview + `AdwTabButton`
 - [ ] `AdwFadingLabel`
 - [ ] `AdwBin` (or a skip decision)
