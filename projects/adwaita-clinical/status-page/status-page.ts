@@ -16,7 +16,7 @@ import {
 } from '@angular/core';
 import { AdwIcon, type IconName } from 'adwaita-clinical/icon';
 import { AdwClamp } from 'adwaita-clinical/layout';
-import { ɵuniqueId as uniqueId } from 'adwaita-clinical/list';
+import { __uniqueId as uniqueId } from 'adwaita-clinical/list';
 import { AdwSpinner } from 'adwaita-clinical/spinner';
 
 /**

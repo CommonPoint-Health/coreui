@@ -21,7 +21,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { ɵuniqueId as uniqueId } from 'adwaita-clinical/list';
+import { __uniqueId as uniqueId } from 'adwaita-clinical/list';
 import { AdwWindowTitle } from './window-title';
 
 /** AdwCenteringPolicy. */

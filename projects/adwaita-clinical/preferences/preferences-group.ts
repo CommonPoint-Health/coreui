@@ -13,13 +13,13 @@ import {
   signal,
 } from '@angular/core';
 import {
-  ɵADW_LIST as ADW_LIST,
-  ɵADW_LIST_ROW as ADW_LIST_ROW,
-  type ɵAdwListHost as AdwListHost,
-  type ɵAdwListRowBase as AdwListRowBase,
+  __ADW_LIST as ADW_LIST,
+  __ADW_LIST_ROW as ADW_LIST_ROW,
+  type __AdwListHost as AdwListHost,
+  type __AdwListRowBase as AdwListRowBase,
   type ListSelectionMode,
-  ɵmoveBetweenRows as moveBetweenRows,
-  ɵuniqueId as uniqueId,
+  __moveBetweenRows as moveBetweenRows,
+  __uniqueId as uniqueId,
 } from 'adwaita-clinical/list';
 
 /** Content at the end of a preferences group's header (AdwPreferencesGroup:header-suffix). */

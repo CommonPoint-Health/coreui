@@ -6,13 +6,13 @@ Date: 2026-11-22 · Status: proposed (M6 Domain E)
 
 libadwaita has one swipe engine, AdwSwipeTracker, used by AdwNavigationView (swipe back),
 AdwOverlaySplitView (edge swipe to show or hide the sidebar), AdwBottomSheet, AdwCarousel and others.
-The library had a sheet-only `ɵSheetSwipe` (fixed 0.5 distance / 0.5 px/ms thresholds, downward
+The library had a sheet-only `__SheetSwipe` (fixed 0.5 distance / 0.5 px/ms thresholds, downward
 only) used by AdwBottomSheet and bottom-sheet dialogs. Decision 0074 left velocity-dependent springs
 to this package, and the maintainer asked for CSS before JavaScript in all motion.
 
 ## Decision
 
-- **Entry point `adwaita-clinical/swipe`**, internal (`ɵ` exports only): `SwipeTracker` ports
+- **Entry point `adwaita-clinical/swipe`**, internal (`__` exports only): `SwipeTracker` ports
   adw-swipe-tracker.c's logic (16 px threshold, measured from where the drag crosses it as upstream;
   150 ms velocity history in px/ms; 0.3 px/ms fling threshold; the deceleration projection with
   `find_point_for_projection`; snap points, cancel progress, long swipes, overshoot rubber band).
@@ -36,8 +36,8 @@ to this package, and the maintainer asked for CSS before JavaScript in all motio
   - Overlay split view: only while collapsed, a 32 px edge strip (ADW_SWIPE_BORDER) shows the
     sidebar, a swipe on the shown sidebar hides it (`enableShowGesture` / `enableHideGesture`). No
     overshoot.
-  - Bottom sheet and bottom-sheet dialogs now run on the tracker (`ɵattachSheetSwipe` replaces
-    `ɵSheetSwipe` / `ɵcanSwipeSheetFrom`). Closing is the tracker's rule (past half, or a fling), not the
+  - Bottom sheet and bottom-sheet dialogs now run on the tracker (`__attachSheetSwipe` replaces
+    `__SheetSwipe` / `__canSwipeSheetFrom`). Closing is the tracker's rule (past half, or a fling), not the
     old fixed thresholds. Touch anywhere on the sheet, including the handle; a mouse drags only the
     handle.
 

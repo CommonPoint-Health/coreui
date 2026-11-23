@@ -349,7 +349,7 @@ Scope (decision 0010): Combo row waits for the M3 popover, with Dropdown; Flow b
 - [x] Preferences page / group (`preferences` entry point)
   - The group is its rows' list (the expander row's pattern): role group named / described by title /
     description, inner `role=list` boxed list hidden without rows, arrow keys between its rows. The list
-    internals are exported from `adwaita-clinical/list` as ɵ symbols for other entry points (not public API).
+    internals are exported from `adwaita-clinical/list` as __ symbols for other entry points (not public API).
   - Group titles wrap instead of ellipsizing (GTK ellipsizes; wrapping keeps the full text visible).
   - The page clamps to AdwClamp's default 600px with a plain max width; tightening comes with AdwClamp (M4).
   - Checked by eye; visual baselines with the e2e run at the end of M2.
@@ -402,7 +402,7 @@ Scope (decision 0010): Combo row waits for the M3 popover, with Dropdown; Flow b
   at their natural width; `homogeneous` (GtkFlowBox:homogeneous, also GtkGridView's look) switches to CSS grid
   with equal columns sized from the widest child, between `minChildrenPerLine` and `maxChildrenPerLine` (GTK
   0 / 7); `columnSpacing` / `rowSpacing`. adw-flow-box-child: padding 3px, 6px radius, focus ring, hover /
-  selected as libadwaita. Built on the list base (exported to library entry points as ɵ symbols): selection
+  selected as libadwaita. Built on the list base (exported to library entry points as __ symbols): selection
   modes, listbox roles, and 2-D keys (Left / Right in reading order, Up / Down to the nearest child in the
   line above / below). Default selection mode none (GTK: single), since the web uses it mostly for layout.
   GtkGridView's virtualization is not ported. -->
@@ -486,10 +486,10 @@ First group in this pass: Popover → Popover menu + Menu button → Split butto
     aria-label / aria-labelledby.
   - contents: 8px padding, $popover_radius, popover colours and shadows, high-contrast border, .osd.
     Forced colors: real border. No animation (GTK has none).
-  - Shared overlay helpers (positions, arrow placement) exported as ɵ symbols for menu and dropdown. -->
+  - Shared overlay helpers (positions, arrow placement) exported as __ symbols for menu and dropdown. -->
 - [x] Popover menu, Menu button (`menu` entry point)
   - `adw-popover-menu` (role menu) shown in an AdwPopover (`.menu` look): the popover moves the menu element into
-    its box while open (`ɵsetElement`). Items `button[adw-menu-item]` (`a` for links), `-check` / `-radio`
+    its box while open (`__setElement`). Items `button[adw-menu-item]` (`a` for links), `-check` / `-radio`
     (menuitemcheckbox / menuitemradio, `[(checked)]`), `accel` (dimmed, aria-hidden; `keyshortcuts` for
     aria-keyshortcuts), `disabled` (aria-disabled, still focusable per APG; a static `disabled` attribute is
     removed), `(activated)`. Activating closes the menu (GTK) and focus returns to the button. Radios are
@@ -504,7 +504,7 @@ First group in this pass: Popover → Popover menu + Menu button → Split butto
   - Panes with check or radio items indent the other labels (GTK's indicator size group). Labels follow their
     text's direction and stay at the item's start. New density property `--ac-menu-item-min-height` (32 / 28px).
     Check marks shared with AdwCheck (`styles/_check-marks.scss`).
-  - `button[adw-menu-button]` extends the button base (ɵAdwButtonBase): `menu` or `popover`, `iconName`,
+  - `button[adw-menu-button]` extends the button base (__AdwButtonBase): `menu` or `popover`, `iconName`,
     `label`, `direction` (arrow icon and side, update_arrow's rules), `alwaysShowArrow`, `primary` (F10,
     aria-keyshortcuts). Looks pressed while open (`[data-ac-open]` joins `[aria-pressed]` in the button styles).
     A click, Enter, Space or Down focus the first item (GTK selects it on open), Up the last (APG).
@@ -533,7 +533,7 @@ First group in this pass: Popover → Popover menu + Menu button → Split butto
     (object-select-symbolic) on the selected one; scrolls past 400px with undershoots. `enableSearch`: an
     AdwSearchEntry (`role=combobox`, takes focus) filters by `searchMatchMode` (prefix by default, as GTK;
     substring, exact); cleared when the popup closes (popover_closed). Escape in the search closes the popup.
-  - The selection, popup, keys and forms logic is `ɵAdwDropdownBase`, shared with the combo row.
+  - The selection, popup, keys and forms logic is `__AdwDropdownBase`, shared with the combo row.
   - New strings `adw.dropdown.none` ("(None)", GTK's empty label) and `adw.dropdown.search` ("Search…"); not in Terra.
   - Invalid: red text and a 1px red ring (GTK has no invalid dropdown; entries use red).
   - Checked in Storybook: open, search, states, dark, keyboard (open, typeahead, choose, focus stays on the button).
@@ -545,7 +545,7 @@ First group in this pass: Popover → Popover menu + Menu button → Split butto
     `[(value)]` + CVA, `aria-invalid`, `.has-open-popup` while open. With fewer than two options the arrow is
     hidden and the list does not open (model_changed).
   - Keys: closed, Up / Down / Home / End move between rows (GTK; APG would open), Enter / Space / Alt+Down open;
-    open, as the dropdown. The dropdown logic is now a controller object (`ɵDropdownController`) that the
+    open, as the dropdown. The dropdown logic is now a controller object (`__DropdownController`) that the
     dropdown and the combo row both hold.
   - Checked in Storybook: rows (value at the end, subtitle, icon, single option, disabled), open with search, dark.
 - First group, all modes: visual baselines committed (13 new stories × 8 modes), axe clean, text spacing passes
@@ -650,7 +650,7 @@ Second pass (rest of M3): Dialog → Alert dialog → Toast → Shortcuts dialog
   - Menus open as gtkpopovermenubar.c: below, no arrow, start-aligned, GTK_POPOVER_MENU_NESTED. The popover menu
     gained the nested mode: a submenu opens in its own popover to the end side of its item (no back item), on hover
     or Right; Left / Escape close one level; activating an item closes the chain. Nested boxes count as their
-    ancestors' own (outside clicks, focus) through the popover's new `ɵowners`.
+    ancestors' own (outside clicks, focus) through the popover's new `__owners`.
   - Look: _menus.scss menubar (bottom rule, 4px 8px items with the selected fill on hover / focus / open, high-contrast
     border); forced colors Highlight.
   <!-- Plan: _menus.scss menubar, gtkpopovermenubar.c; APG Menubar. adw-menu-bar with `button[adw-menu-bar-item]
@@ -721,7 +721,7 @@ widgets and are done once those land.
   as in AdwBottomSheet without a handle or bottom bar the swipe is touch only (allow-mouse-drag), anywhere on the
   sheet, and off while the dialog cannot close (prepare_cb). The sheet follows the finger and the dimming fades with
   it; it closes past half its height or on a 0.5 px/ms flick (AdwBottomSheet's thresholds, now shared from
-  `adwaita-clinical/bottom-sheet` as ɵSheetSwipe), else springs back. A swipe only starts on a first move that is
+  `adwaita-clinical/bottom-sheet` as __SheetSwipe), else springs back. A swipe only starts on a first move that is
   downward, mostly vertical, and where nothing under the finger is scrolled away from its top, so content still
   scrolls. Closing slides on from where the swipe left the sheet. Checked in Chromium by the dialog's "Bottom sheet,
   swipe to close" play test. Not ported: the upward overshoot.
@@ -1074,17 +1074,17 @@ yet** (the container was not run in this pass), so those widgets keep that box o
   committed for all eight modes, axe and text spacing clean (all run on a separate Storybook port). Strings run
   through `npm run i18n` (`adw.view-switcher.*`, `adw.tab.close`, `adw.tab.removable-hint`).
 
-Convergence hooks (for the M4a header bar / toolbar view). Internal tokens, exported with a `ɵ` prefix:
-- `ɵADW_NAVIGATION_PAGE` (`adwaita-clinical/navigation`): the AdwNavigationPage the header bar is in. Read
+Convergence hooks (for the M4a header bar / toolbar view). Internal tokens, exported with a `__` prefix:
+- `__ADW_NAVIGATION_PAGE` (`adwaita-clinical/navigation`): the AdwNavigationPage the header bar is in. Read
   `title()` for the title, `canGoBack()` to show a back button (pushed page that can pop, or the content of a
   collapsed navigation split view with content shown) and call `goBack()` from it. The stories' plain headers
   do exactly this.
-- `ɵADW_SPLIT_VIEW_PANE`: the split view pane the header bar is in (`pane` sidebar / content, `collapsed()`,
+- `__ADW_SPLIT_VIEW_PANE`: the split view pane the header bar is in (`pane` sidebar / content, `collapsed()`,
   `sidebarPosition()`, `sidebarShown()`), GTK's input for hiding title buttons on inner edges (no window buttons on
   the web) and for a sidebar toggle in an overlay split view's content.
 - `adw-view-switcher` (`policy="wide"`) is a self-contained tablist that can sit in the header bar's title slot;
   `adw-view-switcher-bar` is a self-contained bottom bar (today with its own action-bar look; the toolbar view can
-  host it as a bottom bar). `ɵAdwIndicatorBin` / `ɵbadgeDescription` are exported for reuse.
+  host it as a bottom bar). `__AdwIndicatorBin` / `__badgeDescription` are exported for reuse.
 - Escape / Alt+Left handling lives on the views (keydown on the host), so a header bar needs no shortcuts.
 
 ### M5 - Code Cleanup/Prefer Platform Hierarchy
@@ -1343,7 +1343,7 @@ key capture, push_subpage, add_toast), _preferences.scss; APG Dialog (Modal) and
   - Navigation view and collapsed navigation split view: swipe back when the top page can pop, RTL mirrored;
     `popped` / `hiding` / `showing` only once it completes. Overlay split view (collapsed): edge strip shows the
     sidebar, a swipe on it hides it; `enableShowGesture` / `enableHideGesture`. Bottom sheet and bottom-sheet
-    dialogs moved onto it (`ɵattachSheetSwipe`); a mouse drags the sheet's handle only.
+    dialogs moved onto it (`__attachSheetSwipe`); a mouse drags the sheet's handle only.
   - Tests: 10 tracker, 6 navigation / overlay swipe, sheet and dialog swipe specs updated; story play tests
     pass; overlay swipes checked in headless Chromium. Not ported: swipe forward, velocity-seeded springs,
     overlay overshoot.

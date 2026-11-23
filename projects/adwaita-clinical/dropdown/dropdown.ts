@@ -16,7 +16,7 @@ import { AdwEntry, AdwSearchEntry } from 'adwaita-clinical/entry';
 import { AdwIcon } from 'adwaita-clinical/icon';
 import { AdwDropdownBase, type DropdownPopupConfig } from './dropdown-base';
 import { ADW_OPTION_PARENT } from './option';
-import { ɵuniqueId as uniqueId } from 'adwaita-clinical';
+import { __uniqueId as uniqueId } from 'adwaita-clinical';
 
 /** Strings shared with the combo row. */
 export const NONE_LABEL = $localize`:@@adw.dropdown.none:(None)`;

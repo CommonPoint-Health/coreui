@@ -164,7 +164,7 @@ export class AdwMenuBar {
 
   private open(item: AdwMenuBarItem, focus: MenuFocus): void {
     const menu = item.menu();
-    menu.ɵbar = this.bar;
+    menu.__bar = this.bar;
     // gtkpopovermenubar.c: below, no arrow, start-aligned, nested submenus.
     menu.show(item.element, focus, 'below', { nested: true, hasArrow: false, align: 'start' });
   }

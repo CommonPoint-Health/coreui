@@ -10,7 +10,7 @@ import {
   model,
 } from '@angular/core';
 import { AdwIcon } from 'adwaita-clinical/icon';
-import { ɵuniqueId as uniqueId } from 'adwaita-clinical/list';
+import { __uniqueId as uniqueId } from 'adwaita-clinical/list';
 
 /** Rich content for an expander's title instead of `label` (GtkExpander:label-widget). */
 @Directive({ selector: '[adwExpanderLabel]', host: { class: 'adw-expander-label' } })

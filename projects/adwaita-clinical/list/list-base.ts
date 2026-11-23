@@ -23,7 +23,7 @@ import {
   type WritableSignal,
 } from '@angular/core';
 import { ControlValueAccessor, NgControl } from '@angular/forms';
-import { ɵuniqueId } from 'adwaita-clinical';
+import { __uniqueId } from 'adwaita-clinical';
 
 /**
  * GtkSelectionMode. `none`: a plain list (role `list`). The others make the
@@ -76,7 +76,7 @@ export const INTERACTIVE =
 
 /** A document-unique id with the given prefix. Internal. */
 export function uniqueId(prefix: string): string {
-  return ɵuniqueId(prefix);
+  return __uniqueId(prefix);
 }
 
 /**

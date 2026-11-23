@@ -11,7 +11,7 @@ import {
 } from '@angular/core';
 import { AdwButton, type ButtonVariant } from 'adwaita-clinical/button';
 import { AdwIcon, type IconName } from 'adwaita-clinical/icon';
-import { ɵuniqueId as uniqueId } from 'adwaita-clinical';
+import { __uniqueId as uniqueId } from 'adwaita-clinical';
 import type { AdwPopover } from 'adwaita-clinical/popover';
 import { AdwTooltip } from 'adwaita-clinical/tooltip';
 import { AdwMenuButton, type MenuButtonDirection } from './menu-button';

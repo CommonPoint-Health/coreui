@@ -9,7 +9,7 @@ import {
   contentChildren,
   input,
 } from '@angular/core';
-import { AdwButtonContent, ɵAdwButtonBase } from 'adwaita-clinical/button';
+import { AdwButtonContent, __AdwButtonBase } from 'adwaita-clinical/button';
 import { AdwIcon, type IconName } from 'adwaita-clinical/icon';
 import type { PopoverPosition } from 'adwaita-clinical/popover';
 import { AdwPopover } from 'adwaita-clinical/popover';
@@ -83,7 +83,7 @@ const ARROW: Record<MenuButtonDirection, IconName> = {
     }
   `,
 })
-export class AdwMenuButton extends ɵAdwButtonBase {
+export class AdwMenuButton extends __AdwButtonBase {
   /** The menu to open (GtkMenuButton:menu-model). */
   readonly menu = input<AdwPopoverMenu | null>(null);
   /** A popover to open instead of a menu (GtkMenuButton:popover). */
@@ -143,7 +143,7 @@ export class AdwMenuButton extends ɵAdwButtonBase {
     }
     const popover = this.popover();
     if (popover) {
-      popover.ɵposition.set(position);
+      popover.__position.set(position);
       popover.show(this.el, focus === 'none' ? 'none' : focus);
     }
   }

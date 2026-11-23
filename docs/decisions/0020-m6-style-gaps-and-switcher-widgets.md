@@ -22,7 +22,7 @@ for each widget the inventory had skipped, whether to add it or record a skip.
   a native range input cannot hit-test its thumb, so Shift-press anywhere on the scale starts it.
 - Toggle cards (`AdwCard [(active)]`, `aria-pressed`) and menu button cards (`.card` on
   `adw-menu-button`) for `button.card:checked` and `menubutton.card`.
-- The empty sidebar's status page is compact through DI (`ɵSTATUS_PAGE_COMPACT`, provided by
+- The empty sidebar's status page is compact through DI (`__STATUS_PAGE_COMPACT`, provided by
   `AdwSidebar`), because the title's `.title-1` / `.title-2` are utilities in a later cascade layer that
   component CSS cannot override.
 

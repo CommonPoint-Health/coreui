@@ -17,12 +17,12 @@ import {
 } from '@angular/core';
 import { NG_VALUE_ACCESSOR } from '@angular/forms';
 import {
-  ɵADW_LIST as ADW_LIST,
-  ɵADW_LIST_ROW as ADW_LIST_ROW,
-  ɵAdwListBase as AdwListBase,
-  ɵAdwListRowBase as AdwListRowBase,
-  ɵROW_ACTIVATOR as ROW_ACTIVATOR,
-  ɵuniqueId as uniqueId,
+  __ADW_LIST as ADW_LIST,
+  __ADW_LIST_ROW as ADW_LIST_ROW,
+  __AdwListBase as AdwListBase,
+  __AdwListRowBase as AdwListRowBase,
+  __ROW_ACTIVATOR as ROW_ACTIVATOR,
+  __uniqueId as uniqueId,
 } from 'adwaita-clinical/list';
 
 /**

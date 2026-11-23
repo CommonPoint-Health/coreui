@@ -22,7 +22,7 @@ import { BreakpointObserver } from '@angular/cdk/layout';
 import { CdkDialogContainer, DialogConfig } from '@angular/cdk/dialog';
 import { CdkPortalOutlet } from '@angular/cdk/portal';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ɵattachSheetSwipe as attachSheetSwipe } from 'adwaita-clinical/bottom-sheet';
+import { __attachSheetSwipe as attachSheetSwipe } from 'adwaita-clinical/bottom-sheet';
 import { AdwButton } from 'adwaita-clinical/button';
 import type { AdwHeaderBarContext } from 'adwaita-clinical/header-bar';
 import { AdwIcon } from 'adwaita-clinical/icon';

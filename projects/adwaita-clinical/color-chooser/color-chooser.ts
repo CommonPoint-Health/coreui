@@ -34,7 +34,7 @@ import {
   rgbToHsv,
   toHex,
 } from './color';
-import { ɵuniqueId as uniqueId } from 'adwaita-clinical';
+import { __uniqueId as uniqueId } from 'adwaita-clinical';
 
 const COLUMNS = 9;
 const ROWS = 5;

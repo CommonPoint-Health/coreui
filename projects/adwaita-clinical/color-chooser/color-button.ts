@@ -15,11 +15,11 @@ import {
   signal,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { AdwButton, ɵAdwButtonBase } from 'adwaita-clinical/button';
+import { AdwButton, __AdwButtonBase } from 'adwaita-clinical/button';
 import { ADW_DIALOG_DATA, AdwDialogDefault, AdwDialogRef, AdwDialogService } from 'adwaita-clinical/dialog';
 import { AdwHeaderBar } from 'adwaita-clinical/header-bar';
 import { AdwToolbarView, AdwTopBar } from 'adwaita-clinical/toolbar-view';
-import { ɵuniqueId as uniqueId } from 'adwaita-clinical';
+import { __uniqueId as uniqueId } from 'adwaita-clinical';
 import { describeColor, isLight, parseHex, toHex } from './color';
 import { AdwColorChooser } from './color-chooser';
 
@@ -112,7 +112,7 @@ export class AdwColorDialogContent {
     ></span>
   `,
 })
-export class AdwColorButton extends ɵAdwButtonBase implements ControlValueAccessor {
+export class AdwColorButton extends __AdwButtonBase implements ControlValueAccessor {
   private readonly dialogs = inject(AdwDialogService);
   private readonly injector = inject(Injector);
 

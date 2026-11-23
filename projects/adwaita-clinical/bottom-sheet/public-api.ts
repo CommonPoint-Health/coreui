@@ -2,4 +2,4 @@
 export { AdwBottomSheet, AdwBottomSheetBar, AdwBottomSheetSheet } from './bottom-sheet';
 
 // Internal: swipe to close, shared with bottom-sheet dialogs. Not public API.
-export { attachSheetSwipe as ɵattachSheetSwipe, type SheetSwipeHost as ɵSheetSwipeHost } from './sheet-swipe';
+export { attachSheetSwipe as __attachSheetSwipe, type SheetSwipeHost as __SheetSwipeHost } from './sheet-swipe';

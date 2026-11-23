@@ -20,7 +20,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { ɵuniqueId as uniqueId } from 'adwaita-clinical/list';
+import { __uniqueId as uniqueId } from 'adwaita-clinical/list';
 
 const HANDLE_LABEL = $localize`:@@adw.paned.handle:Resize Panes`;
 

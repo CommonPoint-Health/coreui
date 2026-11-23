@@ -19,7 +19,7 @@ import {
 } from '@angular/core';
 import { Directionality } from '@angular/cdk/bidi';
 import { AdwIcon, type IconName } from 'adwaita-clinical/icon';
-import { ɵuniqueId as uniqueId } from 'adwaita-clinical/list';
+import { __uniqueId as uniqueId } from 'adwaita-clinical/list';
 import type { AdwPopoverMenu } from 'adwaita-clinical/menu';
 import { AdwSpinner } from 'adwaita-clinical/spinner';
 

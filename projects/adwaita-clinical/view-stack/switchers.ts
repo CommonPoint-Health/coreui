@@ -16,7 +16,7 @@ import {
 import { Directionality } from '@angular/cdk/bidi';
 import { AdwButton } from 'adwaita-clinical/button';
 import { AdwIcon, type IconName } from 'adwaita-clinical/icon';
-import { ɵuniqueId as uniqueId } from 'adwaita-clinical/list';
+import { __uniqueId as uniqueId } from 'adwaita-clinical/list';
 import {
   AdwSidebar,
   AdwSidebarItem,

@@ -35,7 +35,7 @@ responses once when it opened, so `adw_alert_dialog_set_response_enabled` /
   `setResponseAppearance`, `getResponse…` and `hasResponse`; unknown ids warn
   (GTK's `g_return_if_fail`). `<adw-alert-dialog>` pushes changes of its
   `responses` input into the open alert. Internally the dialog service gained
-  `ɵopenWith(ref, …)` so a subclass ref can be used.
+  `__openWith(ref, …)` so a subclass ref can be used.
 
 ## Consequences
 

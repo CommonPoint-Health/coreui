@@ -25,7 +25,7 @@ import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { Directionality } from '@angular/cdk/bidi';
 import { InteractivityChecker } from '@angular/cdk/a11y';
 import { Router } from '@angular/router';
-import { ɵattachSwipeTracker as attachSwipeTracker, ɵscrollsAlong as scrollsAlong } from 'adwaita-clinical/swipe';
+import { __attachSwipeTracker as attachSwipeTracker, __scrollsAlong as scrollsAlong } from 'adwaita-clinical/swipe';
 import {
   ADW_NAVIGATION_HOST,
   AdwNavigationPage,

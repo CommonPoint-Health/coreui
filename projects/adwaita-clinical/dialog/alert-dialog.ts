@@ -26,7 +26,7 @@ import {
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { AdwButton } from 'adwaita-clinical/button';
-import { ɵuniqueId as uniqueId } from 'adwaita-clinical';
+import { __uniqueId as uniqueId } from 'adwaita-clinical';
 import { ADW_DIALOG_DATA, AdwDialogRef, AdwDialogService } from './dialog';
 
 /** How a response button looks (AdwResponseAppearance). */
@@ -268,7 +268,7 @@ export class AdwAlertDialogService {
     const focus = options.defaultResponse
       ? `button[data-response="${CSS.escape(options.defaultResponse)}"]:not(:disabled)`
       : undefined;
-    return this.dialogs.ɵopenWith<string, unknown, AdwAlertDialogContent, AdwAlertDialogRef>(new AdwAlertDialogRef(options.responses), AdwAlertDialogContent, {
+    return this.dialogs.__openWith<string, unknown, AdwAlertDialogContent, AdwAlertDialogRef>(new AdwAlertDialogRef(options.responses), AdwAlertDialogContent, {
       role: 'alertdialog',
       ariaLabelledBy: options.heading ? data.headingId : undefined,
       title: options.heading ? undefined : (options.body ?? undefined),

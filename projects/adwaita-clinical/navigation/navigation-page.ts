@@ -26,7 +26,7 @@ import { InteractivityChecker } from '@angular/cdk/a11y';
 import { AdwButton } from 'adwaita-clinical/button';
 import { ADW_HEADER_BAR_CONTEXT, type AdwHeaderBarContext } from 'adwaita-clinical/header-bar';
 import { AdwIcon } from 'adwaita-clinical/icon';
-import { ɵuniqueId as uniqueId } from 'adwaita-clinical/list';
+import { __uniqueId as uniqueId } from 'adwaita-clinical/list';
 import { AdwTooltip } from 'adwaita-clinical/tooltip';
 
 /** Router commands or a URL, as `routerLink` takes them. */

@@ -15,10 +15,10 @@ import {
 import { type IconName } from 'adwaita-clinical/icon';
 import { AdwClamp } from 'adwaita-clinical/layout';
 import {
-  ɵADW_ROW_REGISTRY as ADW_ROW_REGISTRY,
-  type ɵAdwListRowBase as AdwListRowBase,
-  type ɵAdwRowRegistry as AdwRowRegistry,
-  ɵuniqueId as uniqueId,
+  __ADW_ROW_REGISTRY as ADW_ROW_REGISTRY,
+  type __AdwListRowBase as AdwListRowBase,
+  type __AdwRowRegistry as AdwRowRegistry,
+  __uniqueId as uniqueId,
 } from 'adwaita-clinical/list';
 
 /** A banner shown above a preferences page's scrolling content (AdwPreferencesPage:banner). */

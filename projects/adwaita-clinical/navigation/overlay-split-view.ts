@@ -26,9 +26,9 @@ import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { Directionality } from '@angular/cdk/bidi';
 import { InteractivityChecker } from '@angular/cdk/a11y';
 import {
-  ɵSWIPE_BORDER as SWIPE_BORDER,
-  ɵattachSwipeTracker as attachSwipeTracker,
-  ɵscrollsAlong as scrollsAlong,
+  __SWIPE_BORDER as SWIPE_BORDER,
+  __attachSwipeTracker as attachSwipeTracker,
+  __scrollsAlong as scrollsAlong,
 } from 'adwaita-clinical/swipe';
 import { BreakpointService } from 'adwaita-clinical';
 import { firstFocusable } from './navigation-page';

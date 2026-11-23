@@ -5,7 +5,6 @@ import {
   ComponentRef,
   DestroyRef,
   Directive,
-  ElementRef,
   Injector,
   Signal,
   ViewContainerRef,
@@ -25,7 +24,7 @@ import { ActiveDescendantKeyManager, Highlightable } from '@angular/cdk/a11y';
 import { ControlValueAccessor, NgControl } from '@angular/forms';
 import { AdwPopover, type PopoverAlign, type PopoverPosition } from 'adwaita-clinical/popover';
 import { AdwOption, type AdwOptionParent } from './option';
-import { ɵuniqueId as uniqueId } from 'adwaita-clinical';
+import { __uniqueId as uniqueId } from 'adwaita-clinical';
 
 /** How search matches option labels (GtkStringFilterMatchMode; GtkDropDown's default is prefix). */
 export type DropdownSearchMatchMode = 'prefix' | 'substring' | 'exact';
@@ -62,7 +61,7 @@ export interface DropdownHost<T> {
 /**
  * Selection, popup and keyboard (APG Select-only Combobox) logic shared by
  * AdwDropdown and AdwComboRow (GtkDropDown / AdwComboRow). Create it in an
- * injection context. Internal: exported as ɵDropdownController.
+ * injection context. Internal: exported as __DropdownController.
  */
 export class DropdownController<T = unknown> implements AdwOptionParent {
   private readonly vcr = inject(ViewContainerRef);
@@ -145,7 +144,7 @@ export class DropdownController<T = unknown> implements AdwOptionParent {
     const popover = this.ensurePopover();
     // GtkDropDown makes the popup at least as wide as the button.
     popup.style.minInlineSize = this.host.popupConfig.align === 'start' ? `${anchor.offsetWidth}px` : '';
-    popover.ɵsetElement(popup);
+    popover.__setElement(popup);
     popover.show(anchor, this.host.enableSearch() ? 'first' : 'none');
     afterNextRender(
       () => {
@@ -184,11 +183,11 @@ export class DropdownController<T = unknown> implements AdwOptionParent {
     this.close();
   }
 
-  ɵoptionClicked(option: AdwOption): void {
+  __optionClicked(option: AdwOption): void {
     this.select(option);
   }
 
-  ɵoptionHovered(option: AdwOption): void {
+  __optionHovered(option: AdwOption): void {
     this.keys.setActiveItem(option as unknown as Highlightable);
   }
 
@@ -271,10 +270,10 @@ export class DropdownController<T = unknown> implements AdwOptionParent {
       this.popoverRef.setInput('hasArrow', config.hasArrow);
       const popover = this.popoverRef.instance;
       popover.menu.set(true);
-      popover.ɵalign.set(config.align);
-      popover.ɵgap.set(config.gap);
-      popover.ɵposition.set('below' satisfies PopoverPosition);
-      popover.ɵowner.set(this.host.trigger() ?? null);
+      popover.__align.set(config.align);
+      popover.__gap.set(config.gap);
+      popover.__position.set('below' satisfies PopoverPosition);
+      popover.__owner.set(this.host.trigger() ?? null);
       popover.closed.subscribe(() => {
         // The popover gives focus back to its anchor; a combo row's anchor is
         // its arrow, so focus goes to the trigger when it was left nowhere.
@@ -363,12 +362,12 @@ export abstract class AdwDropdownBase<T = unknown> implements ControlValueAccess
     this.onTouched();
   }
 
-  ɵoptionClicked(option: AdwOption): void {
-    this.dropdown.ɵoptionClicked(option);
+  __optionClicked(option: AdwOption): void {
+    this.dropdown.__optionClicked(option);
   }
 
-  ɵoptionHovered(option: AdwOption): void {
-    this.dropdown.ɵoptionHovered(option);
+  __optionHovered(option: AdwOption): void {
+    this.dropdown.__optionHovered(option);
   }
 
   writeValue(value: T | null): void {

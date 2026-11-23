@@ -37,7 +37,7 @@ import {
   startOfWeek,
 } from 'date-fns';
 import { AdwIcon } from 'adwaita-clinical/icon';
-import { ɵuniqueId as uniqueId } from 'adwaita-clinical';
+import { __uniqueId as uniqueId } from 'adwaita-clinical';
 
 type Weekday = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 

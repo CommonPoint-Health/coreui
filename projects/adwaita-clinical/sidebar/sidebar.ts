@@ -18,9 +18,9 @@ import {
   output,
 } from '@angular/core';
 import { AdwIcon, type IconName } from 'adwaita-clinical/icon';
-import { AdwActionRow, AdwRowSuffix, ɵuniqueId as uniqueId } from 'adwaita-clinical/list';
+import { AdwActionRow, AdwRowSuffix, __uniqueId as uniqueId } from 'adwaita-clinical/list';
 import { AdwPreferencesGroup } from 'adwaita-clinical/preferences';
-import { ɵSTATUS_PAGE_COMPACT } from 'adwaita-clinical/status-page';
+import { __STATUS_PAGE_COMPACT } from 'adwaita-clinical/status-page';
 
 /** How an `adw-sidebar` looks and behaves (AdwSidebarMode). */
 export type SidebarMode = 'sidebar' | 'page';
@@ -205,7 +205,7 @@ interface SectionView {
   // adw: _sidebars.scss  sidebar:not(.page).empty statuspage { @extend .compact } (L248–250)
   providers: [
     {
-      provide: ɵSTATUS_PAGE_COMPACT,
+      provide: __STATUS_PAGE_COMPACT,
       useFactory: () => {
         const sidebar = inject(AdwSidebar);
         return computed(() => sidebar.mode() !== 'page' && sidebar.empty());

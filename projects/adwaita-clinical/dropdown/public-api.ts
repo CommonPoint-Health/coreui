@@ -5,9 +5,9 @@ export { AdwOption } from './option';
 
 // Internal: for other adwaita-clinical entry points (combo row). Not public API.
 export {
-  DropdownController as ɵDropdownController,
-  type DropdownHost as ɵDropdownHost,
-  type DropdownPopupConfig as ɵDropdownPopupConfig,
+  DropdownController as __DropdownController,
+  type DropdownHost as __DropdownHost,
+  type DropdownPopupConfig as __DropdownPopupConfig,
 } from './dropdown-base';
-export { NONE_LABEL as ɵNONE_LABEL, SEARCH_PLACEHOLDER as ɵSEARCH_PLACEHOLDER } from './dropdown';
-export { ADW_OPTION_PARENT as ɵADW_OPTION_PARENT } from './option';
+export { NONE_LABEL as __NONE_LABEL, SEARCH_PLACEHOLDER as __SEARCH_PLACEHOLDER } from './dropdown';
+export { ADW_OPTION_PARENT as __ADW_OPTION_PARENT } from './option';

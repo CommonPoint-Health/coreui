@@ -25,7 +25,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { ADW_HEADER_BAR_CONTEXT, type AdwHeaderBarContext } from 'adwaita-clinical/header-bar';
-import { ɵuniqueId as uniqueId } from 'adwaita-clinical/list';
+import { __uniqueId as uniqueId } from 'adwaita-clinical/list';
 import { attachSheetSwipe } from './sheet-swipe';
 
 const SHEET_LABEL = $localize`:@@adw.bottom-sheet.label:Bottom Sheet`;

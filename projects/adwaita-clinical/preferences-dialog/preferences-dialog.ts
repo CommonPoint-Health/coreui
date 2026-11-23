@@ -34,7 +34,7 @@ import { AdwEntry, AdwSearchEntry } from 'adwaita-clinical/entry';
 import { ADW_HEADER_BAR_CONTEXT, AdwHeaderBar, AdwHeaderBarStart, AdwHeaderBarTitle, type AdwHeaderBarContext } from 'adwaita-clinical/header-bar';
 import { AdwIcon } from 'adwaita-clinical/icon';
 import { AdwClamp } from 'adwaita-clinical/layout';
-import { AdwActionRow, type ɵAdwListRowBase as AdwListRowBase } from 'adwaita-clinical/list';
+import { AdwActionRow, type __AdwListRowBase as AdwListRowBase } from 'adwaita-clinical/list';
 import { AdwNavigationPage, AdwNavigationPageContent, AdwNavigationView } from 'adwaita-clinical/navigation';
 import { AdwStatusPage } from 'adwaita-clinical/status-page';
 import { AdwToast, AdwToastOverlay, type ToastOptions } from 'adwaita-clinical/toast';
@@ -93,14 +93,14 @@ export class AdwPreferencesSubpage {
   readonly title = input<string>('');
 
   /** @internal The navigation page the dialog shows it in. */
-  readonly ɵpage = signal<AdwNavigationPage | null>(null);
+  readonly __page = signal<AdwNavigationPage | null>(null);
 
   /** @internal */
   readonly headerBarContext: AdwHeaderBarContext = {
-    title: computed(() => this.ɵpage()?.headerBarContext.title?.() ?? this.title()),
-    backButton: computed(() => this.ɵpage()?.headerBarContext.backButton?.() ?? null),
-    startTitleButtons: computed(() => this.ɵpage()?.headerBarContext.startTitleButtons?.() ?? null),
-    endTitleButtons: computed(() => this.ɵpage()?.headerBarContext.endTitleButtons?.() ?? null),
+    title: computed(() => this.__page()?.headerBarContext.title?.() ?? this.title()),
+    backButton: computed(() => this.__page()?.headerBarContext.backButton?.() ?? null),
+    startTitleButtons: computed(() => this.__page()?.headerBarContext.startTitleButtons?.() ?? null),
+    endTitleButtons: computed(() => this.__page()?.headerBarContext.endTitleButtons?.() ?? null),
   };
 }
 
@@ -113,8 +113,8 @@ export class AdwSubpageBinding {
     const page = inject(AdwNavigationPage);
     effect((onCleanup) => {
       const subpage = this.subpage();
-      subpage.ɵpage.set(page);
-      onCleanup(() => subpage.ɵpage.set(null));
+      subpage.__page.set(page);
+      onCleanup(() => subpage.__page.set(null));
     });
   }
 }

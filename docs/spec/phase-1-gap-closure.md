@@ -132,7 +132,7 @@ Dropped at review:
   CSS path. *Changed by decision 0074: the easing set is Sass (`easing()`), and there are no
   TypeScript animation classes; swipe-driven springs are decided with the swipe tracker.*
 - **`AdwCarousel`** with indicator dots / lines and a **shared swipe tracker**: generalise the
-  bottom sheet's `ɵSheetSwipe`, then reuse it for carousel and swipe-back in the navigation and
+  bottom sheet's `__SheetSwipe`, then reuse it for carousel and swipe-back in the navigation and
   split views.
 - **Tab overview + `AdwTabButton`:** remove `_tab-view.scss` overview / thumbnails / grid from the
   inventory's Excluded list; thumbnails need a decision on how to snapshot DOM content (or use a
