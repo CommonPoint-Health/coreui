@@ -81,6 +81,8 @@ export class AdwBottomBar {}
   },
 })
 export class AdwToolbarView {
+  private readonly destroyRef = inject(DestroyRef);
+
   /** Look of the top bar area (AdwToolbarView:top-bar-style). */
   readonly topBarStyle = input<ToolbarStyle>('flat');
   /** Look of the bottom bar area (AdwToolbarView:bottom-bar-style). */
@@ -109,7 +111,7 @@ export class AdwToolbarView {
   constructor() {
     let observer: ResizeObserver | null = null;
     let contentObserver: ResizeObserver | null = null;
-    inject(DestroyRef).onDestroy(() => {
+    this.destroyRef.onDestroy(() => {
       observer?.disconnect();
       contentObserver?.disconnect();
     });
@@ -117,16 +119,15 @@ export class AdwToolbarView {
       if (typeof ResizeObserver === 'undefined') return;
       const top = this.top().nativeElement;
       const bottom = this.bottom().nativeElement;
-      const destroyRef = inject(DestroyRef);
       observer = ɵobserveResize([top, bottom], () => {
         this.topBarHeight.set(Math.round(top.getBoundingClientRect().height));
         this.bottomBarHeight.set(Math.round(bottom.getBoundingClientRect().height));
-      }, destroyRef);
+      }, this.destroyRef);
       // Scrollable content must be reachable by keyboard (WCAG 2.1.1); check when it or its child resizes.
       const content = this.content().nativeElement;
       const check = () =>
         this.contentScrolls.set(content.scrollHeight > content.clientHeight + 1 || content.scrollWidth > content.clientWidth + 1);
-      contentObserver = ɵobserveResize([content, ...Array.from(content.children)], check, destroyRef);
+      contentObserver = ɵobserveResize([content, ...Array.from(content.children)], check, this.destroyRef);
       check();
     });
   }

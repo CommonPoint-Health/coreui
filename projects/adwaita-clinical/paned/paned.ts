@@ -123,6 +123,7 @@ export class AdwPaned {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly document = inject(DOCUMENT);
   private readonly dir = inject(Directionality, { optional: true });
+  private readonly destroyRef = inject(DestroyRef);
   protected readonly startId = uniqueId('adw-paned-start');
   protected readonly handleLabel = HANDLE_LABEL;
 
@@ -187,10 +188,10 @@ export class AdwPaned {
 
   constructor() {
     let observer: ResizeObserver | null = null;
-    inject(DestroyRef).onDestroy(() => observer?.disconnect());
+    this.destroyRef.onDestroy(() => observer?.disconnect());
     afterNextRender(() => {
       if (typeof ResizeObserver === 'undefined') return;
-      observer = ɵobserveResize(this.host, () => this.allocate(), inject(DestroyRef));
+      observer = ɵobserveResize(this.host, () => this.allocate(), this.destroyRef);
       this.allocate();
     });
     // The app set the position: clamp it to the limits (gtk_paned_set_position).

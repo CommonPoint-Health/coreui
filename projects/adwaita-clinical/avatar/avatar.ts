@@ -95,6 +95,8 @@ export function avatarInitials(text: string): string {
   },
 })
 export class AdwAvatar {
+  private readonly destroyRef = inject(DestroyRef);
+
   /** The name: the colour, the initials and the accessible name come from it (AdwAvatar:text). */
   readonly text = input('');
   /** Size in px (AdwAvatar:size). */
@@ -134,7 +136,7 @@ export class AdwAvatar {
     // inside the circle, less a padding that grows with the size. Re-fit when
     // their size changes for other reasons (font switch, user text spacing).
     let observer: ResizeObserver | null | undefined;
-    inject(DestroyRef).onDestroy(() => observer?.disconnect());
+    this.destroyRef.onDestroy(() => observer?.disconnect());
     afterRenderEffect(() => {
       const el = this.initialsEl()?.nativeElement;
       this.size();
@@ -143,8 +145,7 @@ export class AdwAvatar {
       if (!el) return;
       this.fit(el);
       if (typeof ResizeObserver !== 'undefined') {
-        const destroyRef = inject(DestroyRef);
-        observer = ɵobserveResize(el, () => this.fit(el), destroyRef);
+        observer = ɵobserveResize(el, () => this.fit(el), this.destroyRef);
       }
     });
   }

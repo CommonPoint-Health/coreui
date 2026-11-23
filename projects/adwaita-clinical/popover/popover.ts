@@ -149,6 +149,7 @@ export class AdwPopover {
   private readonly overlay = inject(Overlay);
   private readonly vcr = inject(ViewContainerRef);
   private readonly injector = inject(Injector);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly dir = inject(Directionality, { optional: true });
   private readonly checker = inject(InteractivityChecker);
   private readonly document = inject(DOCUMENT);
@@ -203,7 +204,7 @@ export class AdwPopover {
   private initialFocus: PopoverFocus = 'first';
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => {
+    this.destroyRef.onDestroy(() => {
       this.detach(false, false);
       this.overlayRef?.dispose();
     });
@@ -330,7 +331,7 @@ export class AdwPopover {
       this.resize = ɵobserveResize(ref.overlayElement, () => {
         ref.updatePosition();
         this.placeArrow();
-      }, inject(DestroyRef));
+      }, this.destroyRef);
     }
     afterNextRender(
       () => {

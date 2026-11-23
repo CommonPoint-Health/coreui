@@ -291,7 +291,6 @@ export class AdwAppearanceSettings {
     if (!current) return;
     const manager = new FocusKeyManager<AccentKeyOption>(options)
       .withHorizontalOrientation(this.dir?.value === 'rtl' ? 'rtl' : 'ltr')
-      .withVerticalOrientation(true)
       .withWrap()
       .withHomeAndEnd()
       .withTypeAhead()

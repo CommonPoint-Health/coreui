@@ -118,6 +118,7 @@ export class AdwTooltip {
   private readonly describer = inject(AriaDescriber);
   private readonly dir = inject(Directionality, { optional: true });
   private readonly el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly destroyRef = inject(DestroyRef);
 
   /** The tooltip text; empty for none. */
   readonly message = input('', { alias: 'adwTooltip' });
@@ -138,7 +139,7 @@ export class AdwTooltip {
   readonly visible = signal(false);
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => {
+    this.destroyRef.onDestroy(() => {
       this.clearTimers();
       this.hide();
       this.overlayRef?.dispose();
@@ -229,7 +230,7 @@ export class AdwTooltip {
     // opens (a web font finishing loading, a new message, user text spacing).
     if (typeof ResizeObserver !== 'undefined') {
       const overlayRef = this.overlayRef;
-      this.resize = ɵobserveResize(ref.location.nativeElement as HTMLElement, () => overlayRef.updatePosition(), inject(DestroyRef));
+      this.resize = ɵobserveResize(ref.location.nativeElement as HTMLElement, () => overlayRef.updatePosition(), this.destroyRef);
     }
     this.visible.set(true);
     visibleCount++;

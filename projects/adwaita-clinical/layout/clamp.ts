@@ -104,6 +104,7 @@ const SIZE_CLASSES: readonly ClampSizeClass[] = ['small', 'medium', 'large'];
 })
 export class AdwClamp {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly contentObserver = inject(ContentObserver);
   private readonly document = inject(DOCUMENT);
 
   /** The largest size the children get, in `unit` (AdwClamp:maximum-size, 600). */
@@ -144,7 +145,7 @@ export class AdwClamp {
     afterNextRender(() => {
       if (typeof ResizeObserver === 'undefined') return;
       resizeObserver = ɵobserveResize(this.host, () => this.allocate(), destroyRef);
-      const sub = inject(ContentObserver).observe(this.host).subscribe(() => this.applySizeClass());
+      const sub = this.contentObserver.observe(this.host).subscribe(() => this.applySizeClass());
       destroyRef.onDestroy(() => sub.unsubscribe());
       measured.set(true);
     });

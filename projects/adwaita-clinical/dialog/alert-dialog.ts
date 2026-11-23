@@ -177,6 +177,7 @@ const MAX_WIDE_WIDTH_REM = 37.5;
 export class AdwAlertDialogContent {
   protected readonly options = inject(ADW_DIALOG_DATA) as AlertDialogOptions & { headingId: string; bodyId: string };
   private readonly ref = inject(AdwDialogRef) as AdwAlertDialogRef;
+  private readonly destroyRef = inject(DestroyRef);
   protected readonly responses = this.ref.responses;
   private readonly el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
@@ -191,7 +192,7 @@ export class AdwAlertDialogContent {
     // Measure the buttons' natural widths: side by side they share the width
     // equally, so they need n × the widest plus the spacing and padding.
     let observer: ResizeObserver | null | undefined;
-    inject(DestroyRef).onDestroy(() => observer?.disconnect());
+    this.destroyRef.onDestroy(() => observer?.disconnect());
     afterRenderEffect(() => {
       this.short();
       this.responses(); // labels change the buttons' widths
@@ -199,7 +200,7 @@ export class AdwAlertDialogContent {
       const update = () => this.vertical.set(this.needsVertical(area));
       update();
       if (!observer && typeof ResizeObserver !== 'undefined') {
-        observer = ɵobserveResize(this.el, update, inject(DestroyRef));
+        observer = ɵobserveResize(this.el, update, this.destroyRef);
       }
     });
   }
@@ -314,6 +315,7 @@ export class AdwAlertExtraChild {
 export class AdwAlertDialog {
   private readonly service = inject(AdwAlertDialogService);
   private readonly injector = inject(Injector);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly open = model(false);
   readonly heading = input<string | undefined>(undefined);
