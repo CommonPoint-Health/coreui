@@ -1353,7 +1353,18 @@ Sources: adw-wrap-box.c, adw-wrap-layout.c (count_line_children, box_allocate, a
     `lengthUnitCss` shared with the clamp. Harness `AdwWrapBoxHarness`, 5 unit tests; stories Justify (play),
     Align and Direction, Lines and Policy (play), Vertical and Natural Length; baselines in all modes, axe and
     text spacing pass. No strings. GTK reference pair left to Domain G.
-- [ ] `AdwMultiLayoutView` / `AdwLayout` / `AdwLayoutSlot` (or a skip decision)
+<!-- Plan (2026-11-22): AdwMultiLayoutView
+Sources: adw-multi-layout-view.c, adw-layout.c, adw-layout-slot.c; adw-multi-layout-demo-dialog.ui.
+- Layouts and children as ng-templates; children created once as embedded views and moved between slot
+  ViewContainerRefs (detach / insert), so their state survives; focus restored after a move.
+- Slots find the view through DI (the layout template is declared inside it); display: contents.
+- No role, no keys, no strings. -->
+- [x] `AdwMultiLayoutView` / `AdwLayout` / `AdwLayoutSlot`
+  - In `layout` (decision 0035): `adw-multi-layout-view [(layoutName)]`, `ng-template adwLayout`,
+    `ng-template adwLayoutChild`, `adw-layout-slot slotId`; `getChild(id)`. Children are moved, not re-created
+    (state and focus kept; a child without a slot stays alive out of the document). Harness
+    `AdwMultiLayoutViewHarness`, 6 unit tests; stories Switching (play: typed text survives both moves) and
+    Follows Breakpoint Bin (`no-visual`). No strings. GTK reference pair left to Domain G.
 - [x] `AdwEditableLabel`
   - `entry` entry point (decision 0031). Click, Enter or Space edits; Enter keeps, Escape restores, leaving
     keeps (after 100 ms, as stop_editing_soon); the field opens focused with its text selected and focus
