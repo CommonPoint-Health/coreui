@@ -66,6 +66,8 @@ export function badgeDescription(page: AdwViewStackPage): string {
       </span>
     }
   `,
+  // Its own styles too: the tab button uses it without a switcher (Angular adds a stylesheet once).
+  styleUrl: './view-stack.scss',
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {

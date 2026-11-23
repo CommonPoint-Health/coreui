@@ -1125,8 +1125,105 @@
         <source>More Options</source>
       </segment>
     </unit>
+    <unit id="adw.tab-button.count">
+      <notes>
+        <note category="location">tab-view/tab-overview.ts</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count"/> open tabs</source>
+      </segment>
+    </unit>
+    <unit id="adw.tab-button.tooltip">
+      <notes>
+        <note category="location">tab-view/tab-overview.ts</note>
+      </notes>
+      <segment>
+        <source>View Open Tabs</source>
+      </segment>
+    </unit>
+    <unit id="adw.tab-overview.empty">
+      <notes>
+        <note category="location">tab-view/tab-overview.ts</note>
+      </notes>
+      <segment>
+        <source>No Open Tabs</source>
+      </segment>
+    </unit>
+    <unit id="adw.tab-overview.label">
+      <notes>
+        <note category="location">tab-view/tab-overview.ts</note>
+      </notes>
+      <segment>
+        <source>Open Tabs</source>
+      </segment>
+    </unit>
+    <unit id="adw.tab-overview.menu">
+      <notes>
+        <note category="location">tab-view/tab-overview.ts</note>
+      </notes>
+      <segment>
+        <source>Main Menu</source>
+      </segment>
+    </unit>
+    <unit id="adw.tab-overview.needs-attention">
+      <notes>
+        <note category="location">tab-view/tab-overview.ts</note>
+      </notes>
+      <segment>
+        <source>Needs attention</source>
+      </segment>
+    </unit>
+    <unit id="adw.tab-overview.new-tab">
+      <notes>
+        <note category="location">tab-view/tab-overview.ts</note>
+      </notes>
+      <segment>
+        <source>New Tab</source>
+      </segment>
+    </unit>
+    <unit id="adw.tab-overview.no-results">
+      <notes>
+        <note category="location">tab-view/tab-overview.ts</note>
+      </notes>
+      <segment>
+        <source>No Tabs Found</source>
+      </segment>
+    </unit>
+    <unit id="adw.tab-overview.no-results-hint">
+      <notes>
+        <note category="location">tab-view/tab-overview.ts</note>
+      </notes>
+      <segment>
+        <source>Try a different search</source>
+      </segment>
+    </unit>
+    <unit id="adw.tab-overview.pinned">
+      <notes>
+        <note category="location">tab-view/tab-overview.ts</note>
+      </notes>
+      <segment>
+        <source>Pinned</source>
+      </segment>
+    </unit>
+    <unit id="adw.tab-overview.search">
+      <notes>
+        <note category="location">tab-view/tab-overview.ts</note>
+      </notes>
+      <segment>
+        <source>Search Tabs</source>
+      </segment>
+    </unit>
+    <unit id="adw.tab-overview.search-placeholder">
+      <notes>
+        <note category="location">tab-view/tab-overview.ts</note>
+      </notes>
+      <segment>
+        <source>Search tabs</source>
+      </segment>
+    </unit>
     <unit id="adw.tab.close">
       <notes>
+        <note category="location">tab-view/tab-overview.ts</note>
         <note category="location">tab-view/tab-view.ts</note>
       </notes>
       <segment>

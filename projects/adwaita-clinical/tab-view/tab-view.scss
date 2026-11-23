@@ -26,6 +26,19 @@ $selected: '[aria-selected="true"]';
         display: none !important;
       }
     }
+
+    // The tab overview lays hidden pages out, stacked and invisible, to copy them (decision 0037).
+    &.ac-measuring {
+      display: grid;
+
+      > .adw-tab-page {
+        grid-area: 1 / 1;
+      }
+
+      > [data-ac-measuring] {
+        visibility: hidden;
+      }
+    }
   }
 
   // adw: _tab-view.scss  tabbar (L1–108)

@@ -1407,7 +1407,22 @@ Sources: adw-carousel.c (keynav_cb, scroll_cb, scroll_to, page-changed), adw-car
     swipe tracker, wheel pages, keys (arrows mirrored in RTL, Page Up / Down, Home / End). APG Carousel region and
     slides ("n of count"). 3 new strings. Harness `AdwCarouselHarness`, 6 unit tests; stories Dots (play), Lines
     (play), Vertical, Not Interactive. Keys, RTL and mouse drags checked in headless Chromium.
-- [ ] Tab overview + `AdwTabButton`
+<!-- Plan (2026-11-22): Tab overview + AdwTabButton
+Sources: adw-tab-overview.c / .ui (search, empty states, new tab button, Escape / Ctrl+F), adw-tab-grid.c
+(columns, focus moves), adw-tab-thumbnail.c / .ui (close / unpin, needs-attention), adw-tab-button.c (count, ∞
+from 100); _tab-view.scss L183–306, _buttons.scss tabbutton L647–663.
+- In `tab-view`: `adw-tab-overview` wraps the app part with the view; thumbnails are static copies (decision
+  0037). `button[adw-tab-button]` on the button base with the internal indicator bin.
+- Modal dialog, roving tab stop over thumbnail buttons, search on title / tooltip / new `keyword`. -->
+- [x] Tab overview + `AdwTabButton`
+  - `adw-tab-overview [view] [(open)] title enableSearch enableNewTab secondaryMenu inverted (createTab)` and
+    `button[adw-tab-button] [view] [overview]` in `tab-view` (decision 0037); `AdwTabPage` gains `keyword`.
+    Thumbnails are copies taken on open, hidden pages laid out first. Modal dialog, arrows / Home / End / Enter /
+    Delete, Escape, Ctrl+F, focus returned. Icon aliases `adw-tab-new-symbolic`, `adw-tab-unpin-symbolic`; 12 new
+    strings. The indicator bin now loads its own styles. Harnesses `AdwTabOverviewHarness`,
+    `AdwTabThumbnailHarness`, `AdwTabButtonHarness`; 7 unit tests; stories Closed, Open (play), Search (play), No
+    Results (play), Empty, Inverted, Tab Buttons. RTL and dark checked in headless Chromium. GTK reference pair
+    left to Domain G.
 - [ ] `AdwFadingLabel`
 - [ ] `AdwBin` (or a skip decision)
 - [ ] Adaptive preview as a Storybook addon / decorator

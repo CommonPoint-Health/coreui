@@ -40,6 +40,7 @@ One file per decision (CLAUDE.md §11). Ask the maintainer before revisiting one
 | [0034](0034-wrap-box-on-flexbox.md) | Wrap box on flexbox: `align` rounds to start / centre / end, unjustified last line via a filler, homogeneous lines measured, natural line length through `contain-intrinsic-inline-size` | proposed |
 | [0035](0035-multi-layout-view-moves-views.md) | Multi-layout view: layouts and children as templates, children created once and moved between slots with `ViewContainerRef` detach / insert, focus restored | proposed |
 | [0036](0036-carousel-scroll-snap.md) | Carousel: own `carousel` entry; native scroll snapping for touch and touchpads, the swipe tracker for mouse drags, wheel pages, APG Carousel roles; indicators from `position` in CSS | proposed |
+| [0037](0037-tab-overview-snapshots.md) | Tab overview: thumbnails are static copies of the pages taken on open (hidden pages laid out first), modal dialog with a roving grid of buttons, search by title / tooltip / `keyword`; `AdwTabButton` on the button base | proposed |
 | [0080](0080-platform-first.md) | Platform first: HTML, CSS, Angular, all Angular CDK modules, then library code; replaces the approved-CDK-list framing of 0012 | accepted |
 | [0081](0081-native-primitives-and-angular-aria.md) | Native find-in-page and autofill first; overlays and Angular ARIA reviewed but not migrated in M5 | accepted |
 | [0082](0082-dropdown-listbox-and-selection.md) | Dropdown retains ActiveDescendantKeyManager; SelectionModel adopted for list-base, flow-box and column-view | accepted |

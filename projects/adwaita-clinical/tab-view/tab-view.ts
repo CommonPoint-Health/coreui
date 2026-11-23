@@ -98,6 +98,10 @@ export class AdwTabPage {
   readonly needsAttention = input(false, { transform: booleanAttribute });
   /** Pinned tabs come first, show only their icon and cannot be closed (AdwTabPage:pinned). */
   readonly pinned = input(false, { transform: booleanAttribute });
+  /** Extra text the tab overview's search matches, e.g. an MRN (AdwTabPage:keyword). */
+  readonly keyword = input<string>('');
+  /** @internal The page element, for the tab overview's thumbnails. */
+  readonly __element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
   /** Emitted when the user closes this tab; remove the page to close it. */
   readonly closeRequest = output<void>();
@@ -107,8 +111,8 @@ export class AdwTabPage {
 }
 
 /**
- * Pages with tabs (AdwTabView), shown with an `adw-tab-bar`. Basic: no tab
- * overview, thumbnails, tab grid or drag and drop.
+ * Pages with tabs (AdwTabView), shown with an `adw-tab-bar`, or with an
+ * `adw-tab-overview` and an `adw-tab-button` (decision 0037). No drag and drop.
  *
  * ```html
  * <adw-tab-bar [view]="view" label="Open charts" />
@@ -149,6 +153,8 @@ export class AdwTabPage {
   },
 })
 export class AdwTabView {
+  /** @internal The view element, for the tab overview's thumbnail size. */
+  readonly __element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   /** Name of the selected page (AdwTabView:selected-page). The first page when unset or unknown. */
   readonly selected = model<string | null>(null);
   /** A tab was closed by the user; remove the page to close it (AdwTabView::close-page). */
