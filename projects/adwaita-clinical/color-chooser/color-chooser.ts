@@ -23,6 +23,7 @@ import { Directionality } from '@angular/cdk/bidi';
 import { FocusKeyManager } from '@angular/cdk/a11y';
 import { AdwEntry } from 'adwaita-clinical/entry';
 import { AdwIcon } from 'adwaita-clinical/icon';
+import { AdwContextMenu, AdwMenuItem, AdwPopoverMenu } from 'adwaita-clinical/menu';
 import {
   DEFAULT_PALETTE,
   type Hsv,
@@ -35,7 +36,7 @@ import {
   rgbToHsv,
   toHex,
 } from './color';
-import { __uniqueId as uniqueId } from 'adwaita-clinical';
+import { type AdwDropEvent, AdwDropTarget, __uniqueId as uniqueId } from 'adwaita-clinical';
 
 const COLUMNS = 9;
 const ROWS = 5;
@@ -49,6 +50,11 @@ const PLANE = $localize`:@@adw.color-editor.plane:Saturation and value`;
 const HUE = $localize`:@@adw.color-editor.hue:Hue`;
 const ALPHA = $localize`:@@adw.color-editor.alpha:Alpha`;
 const ENTRY = $localize`:@@adw.color-editor.entry:Color Name`;
+const CUSTOMIZE = $localize`:@@adw.color-chooser.customize:Customize`;
+const SWATCH_MENU = $localize`:@@adw.color-chooser.swatch-menu:Color`;
+/** GtkColorSwatch's drag content is a GdkRGBA; on the web a colour type plus plain text (hex). */
+const COLOR_TYPE = 'application/x-color';
+const DROP_TYPES = [COLOR_TYPE, 'text/plain'];
 const named = (name: string) => $localize`:@@adw.color-chooser.color:Color: ${name}:name:`;
 const customNamed = (n: number, desc: string) => $localize`:@@adw.color-chooser.custom-color:Custom color ${n}:n:: ${desc}:color:`;
 
@@ -57,6 +63,8 @@ interface Swatch {
   rgba: Rgba;
   label: string;
   light: boolean;
+  /** Not opaque: drawn over a checkerboard (gtkcolorswatch.c swatch_snapshot). */
+  translucent: boolean;
 }
 
 class CustomColorKeyOption {
@@ -76,7 +84,7 @@ class CustomColorKeyOption {
 
 const swatch = (hex: string, label: string): Swatch => {
   const rgba = parseHex(hex)!;
-  return { hex: toHex(rgba), rgba, label, light: isLight(rgba) };
+  return { hex: toHex(rgba), rgba, label, light: isLight(rgba), translucent: rgba.a < 1 };
 };
 
 /**
@@ -96,7 +104,7 @@ const swatch = (hex: string, label: string): Swatch => {
 @Component({
   selector: 'adw-color-chooser',
   exportAs: 'adwColorChooser',
-  imports: [AdwIcon, AdwEntry],
+  imports: [AdwIcon, AdwEntry, AdwContextMenu, AdwPopoverMenu, AdwMenuItem, AdwDropTarget],
   styleUrl: './color-chooser.scss',
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -119,6 +127,11 @@ const swatch = (hex: string, label: string): Swatch => {
             [attr.aria-checked]="selectedHex() === s.hex"
             [attr.tabindex]="paletteStop() === i ? 0 : -1"
             [disabled]="isDisabled()"
+            [attr.draggable]="isDisabled() ? null : 'true'"
+            [adwContextMenu]="isDisabled() ? null : swatchMenu"
+            (menuOpened)="menuTarget = { hex: s.hex, index: null }"
+            (keydown)="onSwatchKey($event, s.hex, null)"
+            (dragstart)="onDragStart($event, s.hex)"
             (click)="choose(s.hex)"
           >
             @if (selectedHex() === s.hex) {
@@ -140,11 +153,22 @@ const swatch = (hex: string, label: string): Swatch => {
               class="adw-color-swatch"
               [class.light]="s.light"
               [class.dark]="!s.light"
+              [class.translucent]="s.translucent"
               [style.background-color]="s.hex"
+              [style.--ac-swatch-color]="s.hex"
               [attr.aria-label]="s.label"
               [attr.aria-checked]="selectedHex() === s.hex"
               [attr.tabindex]="customStop() === i ? 0 : -1"
               [disabled]="isDisabled()"
+              [attr.draggable]="isDisabled() ? null : 'true'"
+              [adwContextMenu]="isDisabled() ? null : swatchMenu"
+              (menuOpened)="menuTarget = { hex: s.hex, index: i }"
+              [adwDropTarget]="dropTypes"
+              dropEffect="copy"
+              [dropDisabled]="isDisabled()"
+              (dropped)="onDrop(i, $event)"
+              (keydown)="onSwatchKey($event, s.hex, i)"
+              (dragstart)="onDragStart($event, s.hex)"
               (click)="choose(s.hex)"
             >
               @if (selectedHex() === s.hex) {
@@ -154,6 +178,9 @@ const swatch = (hex: string, label: string): Swatch => {
           }
         </div>
       </div>
+      <adw-popover-menu #swatchMenu [attr.aria-label]="swatchMenuLabel">
+        <button adw-menu-item (activated)="customizeTarget()">{{ customizeLabel }}</button>
+      </adw-popover-menu>
     } @else {
       <div class="editor">
         <div
@@ -197,7 +224,13 @@ const swatch = (hex: string, label: string): Swatch => {
           />
         }
         <div class="editor-row">
-          <span class="adw-color-swatch sample" [style.background-color]="selectedHex()" aria-hidden="true"></span>
+          <span
+            class="adw-color-swatch sample"
+            [class.translucent]="rgba().a < 1"
+            [style.background-color]="selectedHex()"
+            [style.--ac-swatch-color]="selectedHex()"
+            aria-hidden="true"
+          ></span>
           <input adw-entry [attr.aria-label]="entryLabel" [value]="selectedHex()" (change)="onText($event)" (keydown.enter)="onText($event)" />
         </div>
       </div>
@@ -227,6 +260,13 @@ export class AdwColorChooser implements ControlValueAccessor {
   protected readonly hueLabel = HUE;
   protected readonly alphaLabel = ALPHA;
   protected readonly entryLabel = ENTRY;
+  protected readonly customizeLabel = CUSTOMIZE;
+  protected readonly swatchMenuLabel = SWATCH_MENU;
+  protected readonly dropTypes = DROP_TYPES;
+  /** The swatch whose context menu is open. */
+  protected menuTarget: { hex: string; index: number | null } | null = null;
+  /** The custom colour the editor changes; null while it edits nothing stored. */
+  private readonly editIndex = signal<number | null>(null);
   protected readonly customId = uniqueId('adw-color-custom');
 
   protected readonly palette: Swatch[] = DEFAULT_PALETTE.map((hex, i) => swatch(hex, named(defaultPaletteNames()[i]!)));
@@ -305,10 +345,65 @@ export class AdwColorChooser implements ControlValueAccessor {
   addCustom(): void {
     const current = this.selectedHex() ?? '#ffffff';
     this.customColors.update((list) => [current, ...list].slice(0, MAX_CUSTOM));
-    this.set(parseHex(current)!);
+    this.edit(current, 0);
+  }
+
+  /**
+   * "Customize" (color.customize, gtkcolorchooserwidget.c): opens the editor on
+   * a colour. A custom colour is edited in place; a palette colour becomes a
+   * new custom colour first, as "+" does.
+   */
+  customize(hex: string, customIndex: number | null = null): void {
+    if (this.isDisabled()) return;
+    const c = parseHex(hex);
+    if (!c) return;
+    const value = toHex(c);
+    if (customIndex === null || customIndex >= this.customColors().length) {
+      this.customColors.update((list) => [value, ...list].slice(0, MAX_CUSTOM));
+      customIndex = 0;
+    }
+    this.edit(value, customIndex);
+  }
+
+  private edit(hex: string, index: number): void {
+    this.editIndex.set(index);
+    this.set(parseHex(hex)!);
     this.syncHsv();
     this.editing.set(true);
     afterNextRender(() => this.el.querySelector<HTMLElement>('.plane')?.focus(), { injector: this.injector });
+  }
+
+  protected customizeTarget(): void {
+    const target = this.menuTarget;
+    if (target) this.customize(target.hex, target.index);
+  }
+
+  /** gtkcolorswatch.c key_controller_key_pressed: Enter / Space on the selected swatch customizes it. */
+  protected onSwatchKey(event: KeyboardEvent, hex: string, customIndex: number | null): void {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (this.selectedHex() !== hex) return;
+    event.preventDefault();
+    event.stopPropagation();
+    this.customize(hex, customIndex);
+  }
+
+  /** gtkcolorswatch.c drag source: the colour, as a colour type and as hex text. */
+  protected onDragStart(event: DragEvent, hex: string): void {
+    const transfer = event.dataTransfer;
+    if (!transfer || this.isDisabled()) return;
+    transfer.setData(COLOR_TYPE, hex);
+    transfer.setData('text/plain', hex);
+    transfer.effectAllowed = 'copy';
+  }
+
+  /** gtkcolorswatch.c swatch_drag_drop: a colour dropped on a custom swatch replaces it. */
+  protected onDrop(index: number, event: AdwDropEvent): void {
+    const text = event.dataTransfer.getData(COLOR_TYPE) || event.dataTransfer.getData('text/plain');
+    const c = parseHex(text.trim());
+    if (!c) return;
+    const hex = toHex(this.useAlpha() ? c : { ...c, a: 1 });
+    this.customColors.update((list) => list.map((h, i) => (i === index ? hex : h)));
   }
 
   protected onEscape(event: Event): void {
@@ -316,6 +411,7 @@ export class AdwColorChooser implements ControlValueAccessor {
     event.stopPropagation();
     event.preventDefault();
     this.editing.set(false);
+    this.editIndex.set(null);
   }
 
   // ---- palette keys: 2-D radio group (columns are hues, rows shades)
@@ -436,8 +532,11 @@ export class AdwColorChooser implements ControlValueAccessor {
   /** The custom colour being edited follows the editor (GtkColorEditor edits the custom swatch). */
   private updateCustom(): void {
     const hex = this.selectedHex();
+    const index = this.editIndex() ?? 0;
     if (!this.editing() || !hex) return;
-    this.customColors.update((list) => (list.length ? [hex, ...list.slice(1)] : [hex]));
+    this.customColors.update((list) =>
+      list.length > index ? list.map((h, i) => (i === index ? hex : h)) : [hex, ...list].slice(0, MAX_CUSTOM),
+    );
   }
 
   private set(c: Rgba): void {
