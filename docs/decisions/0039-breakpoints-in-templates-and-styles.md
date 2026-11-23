@@ -1,0 +1,44 @@
+# 0039 – One breakpoint syntax for templates and styles
+
+Date: 2026-11-22 · Status: proposed (M6 Domain E, maintainer request)
+
+## Context
+
+Breakpoints reached apps three ways that did not agree: `*adwBreakpoint` outside a bin used
+`matchMedia` (each directive on its own), inside an `adw-breakpoint-bin` the bin's ResizeObserver
+(only the last matching breakpoint applies, as AdwBreakpointBin does), and app styles hand-written
+`@media` with their own numbers, with no way to follow a bin except its `[data-ac-breakpoint]`
+attribute. libadwaita has one model: breakpoints belong to a window (AdwWindow) or a bin, and in
+each only the last matching one applies.
+
+## Decision
+
+- **A Sass `breakpoint($condition, $in: viewport | bin)` mixin** (and `breakpoint-query()`) in
+  `adwaita-clinical/styles` takes libadwaita conditions and turns them into queries as
+  `breakpoint-condition.ts` does: `@media` for the viewport, `@container adw-breakpoint-bin` for the
+  nearest bin. `sp` becomes `em` in media queries and `rem` in container queries (a container
+  query's `em` is the container's font size; `rem` keeps sp in step with the text size). A bad
+  condition fails the build. `styles/breakpoints.test.mjs` checks the Sass output against the
+  TypeScript parser's cases.
+- **The bin is a named inline-size container** (`container: adw-breakpoint-bin / inline-size`).
+  Size containment would collapse a bin without a set height, so styles inside a bin can only follow
+  its width; height and aspect-ratio conditions with `$in: bin` are a build error (templates still
+  check them, through the ResizeObserver). Its natural width becomes 0, which the bin's documented
+  rule (size it from its container) already asked for; no existing screen changed.
+- **Named breakpoints**: `small` (`max-width: 400sp`) and `medium` (`max-width: 550sp`), libadwaita's
+  most used values (phones; split views collapsing). `ADW_BREAKPOINTS` in TypeScript and
+  `$breakpoints` in Sass, checked to be equal by the test. Any condition argument accepts a name.
+- **Viewport breakpoints follow the bin's rule**: `BreakpointService` is the default
+  `AdwBreakpointHost`, so of the `adwBreakpoint` directives outside any bin only the last created one
+  that matches applies (`currentBreakpoint`), as on an AdwWindow. `matches()` still answers for one
+  condition on its own. This changes behaviour for apps with several independent viewport
+  breakpoints: they now exclude each other; use `matches()` or a bin for independent ones.
+- **Styles keep CSS semantics**: every matching `@media` / `@container` block applies; there is no
+  CSS way to say "only the last". Write ranges, or use `[data-ac-breakpoint]` for exclusive styles.
+- The bin keeps its ResizeObserver for templates: there is no shipped JavaScript API to evaluate a
+  container query.
+
+## Consequences
+
+One syntax and one set of names from templates to styles. A media query sees the window, so in the
+Storybook adaptive preview (decision 0038) only bin and container queries follow the device screen.

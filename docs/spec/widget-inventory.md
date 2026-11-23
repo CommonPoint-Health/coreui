@@ -138,7 +138,7 @@ decision and skip it.
 | Font button | ~~`AdwFontButton`~~ skipped: no font enumeration on the web (decision 0020) | – | `_buttons.scss` (`button.font`) | `gtkfontdialogbutton.c` |
 | Link row | `AdwLinkRow` | `list` | `_lists.scss` | `adw-link-row.c` |
 | Preferences dialog | `AdwPreferencesDialog` (pages, search, subpages, toasts); `AdwPreferencesSubpage` (decision 0028) | `preferences-dialog` | `_preferences.scss`, `_dialogs.scss` | `adw-preferences-dialog.c`; APG Dialog (Modal) |
-| Breakpoint bin | `AdwBreakpointBin` (container-size breakpoints); apply / unapply outputs on `adwBreakpoint` | `layout` | – | `adw-breakpoint-bin.c`, `adw-breakpoint.c` |
+| Breakpoint bin | `AdwBreakpointBin` (container-size breakpoints, also a CSS container for `adw.breakpoint($in: bin)`, decision 0039); apply / unapply outputs on `adwBreakpoint` | `layout` | – | `adw-breakpoint-bin.c`, `adw-breakpoint.c` |
 | Keyboard shortcuts | `AdwShortcutRegistry` binds and dispatches keys; Ctrl+? opens the shortcuts dialog | `shortcuts` | – | `adw-application.c` |
 | Wrap box | `AdwWrapBox` (justify, last-line justify, natural line length, wrap-reverse) | `layout` | – | `adw-wrap-box.c`, `adw-wrap-layout.c` |
 | Multi-layout view | `AdwMultiLayoutView`, `AdwLayout`, `AdwLayoutSlot` (children moved, not re-created) | `layout` | – | `adw-multi-layout-view.c`, `adw-layout.c`, `adw-layout-slot.c` |

@@ -1439,6 +1439,12 @@ adw-adaptive-preview-presets-private.h, _inspector.scss adaptive-preview.
   - `.storybook/adaptive-preview.ts` (decision 0038): toolbar Device / Shell / Orientation with libadwaita's
     presets, frame styles from `_inspector.scss`, the screen a size container. Off by default; baselines
     unchanged. Checked by eye on the tab overview stories (phone portrait, OnePlus 6 landscape).
+- [x] Breakpoints in templates and styles (maintainer request, 2026-11-22)
+  - Decision 0039 (unit 444, story tests 213, tools 18, e2e 3,658 screens pass; no existing baseline changed): Sass `adw.breakpoint($condition, $in: viewport | bin)` and `breakpoint-query()` with libadwaita's
+    syntax; `adw-breakpoint-bin` is a named inline-size container; names `small` / `medium` (`ADW_BREAKPOINTS`,
+    `$breakpoints`); viewport `adwBreakpoint`s now apply last-match-wins through `BreakpointService`
+    (`currentBreakpoint`). Node test checks the Sass queries against the TypeScript parser; unit tests for names
+    and the viewport rule; story "Styles Follow The Bin" (CSS only). README section "Breakpoints".
 - Domain E check (2026-11-22): unit 441, story tests 212, tools, i18n check and the library build pass; visual / a11y /
   text-spacing pass for every story in all eight modes (3,640 screens). Existing baselines are unchanged, except the
   icon aliases gallery, which gains the two new tab aliases. GTK reference pairs for the Domain E widgets are left to

@@ -60,3 +60,14 @@
     container-type: size;
   }
 }
+
+// The breakpoint bin's "Styles Follow The Bin" story: the Sass breakpoint() mixin against the bin (decision 0039).
+.ac-story-vitals {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+
+  @include adw.breakpoint(small, $in: bin) {
+    grid-template-columns: 1fr;
+  }
+}

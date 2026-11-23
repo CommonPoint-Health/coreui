@@ -51,7 +51,9 @@ interface Entry {
  * until it has been measured (and never on the server). When the breakpoint
  * changes, focus inside the bin stays on the element that had it, if that
  * element is still there. `data-ac-breakpoint` on the bin holds the current
- * breakpoint's condition.
+ * breakpoint's condition. The bin is also a CSS container named
+ * `adw-breakpoint-bin` (inline size): in Sass, `@include adw.breakpoint(small,
+ * $in: bin) { … }` styles its contents by its width (decision 0039).
  */
 @Component({
   selector: 'adw-breakpoint-bin',

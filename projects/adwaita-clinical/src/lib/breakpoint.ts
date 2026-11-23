@@ -15,6 +15,7 @@ import {
   input,
   output,
   runInInjectionContext,
+  signal,
   untracked,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -28,10 +29,33 @@ import { breakpointConditionToMediaQuery } from './breakpoint-condition';
  * SSR-safe: conditions never match on the server.
  */
 @Injectable({ providedIn: 'root' })
-export class BreakpointService {
+export class BreakpointService implements AdwBreakpointHost {
   private readonly observer = inject(BreakpointObserver);
   private readonly injector = inject(Injector);
   private readonly cache = new Map<string, Signal<boolean>>();
+  private readonly entries = signal<readonly AdwBreakpoint[]>([]);
+
+  /**
+   * The viewport breakpoint that applies: of the `adwBreakpoint` directives
+   * outside any breakpoint bin, the last one created whose condition matches
+   * (AdwWindow:current-breakpoint; decision 0039). `matches()` stays independent.
+   */
+  readonly currentBreakpoint = computed<AdwBreakpoint | null>(() => {
+    const entries = this.entries();
+    for (let i = entries.length - 1; i >= 0; i--) {
+      if (this.matches(entries[i]!.condition())()) return entries[i]!;
+    }
+    return null;
+  });
+
+  /** @internal AdwBreakpointHost: the viewport is the host of breakpoints outside a bin. */
+  register(breakpoint: AdwBreakpoint): { readonly applies: Signal<boolean>; unregister(): void } {
+    this.entries.update((list) => [...list, breakpoint]);
+    return {
+      applies: computed(() => this.currentBreakpoint() === breakpoint),
+      unregister: () => this.entries.update((list) => list.filter((b) => b !== breakpoint)),
+    };
+  }
 
   /** The media query a condition becomes. */
   toMediaQuery(condition: string): string {
@@ -69,11 +93,12 @@ export interface AdwBreakpointHost {
 export const ADW_BREAKPOINT_HOST = new InjectionToken<AdwBreakpointHost>('ADW_BREAKPOINT_HOST');
 
 /**
- * Renders its template while a breakpoint condition matches, with an optional
- * `else` template (like AdwBreakpoint setters, for structure instead of
- * properties). Conditions apply to the viewport, or inside an
- * `adw-breakpoint-bin` to the bin's size, where only the last matching
- * breakpoint applies (AdwBreakpointBin:current-breakpoint).
+ * Renders its template while its breakpoint applies, with an optional `else`
+ * template (like AdwBreakpoint setters, for structure instead of properties).
+ * Conditions (or names from ADW_BREAKPOINTS) apply to the viewport, or inside
+ * an `adw-breakpoint-bin` to the bin's size. In both, as in libadwaita, only
+ * one breakpoint applies at a time: the last matching one (decision 0039).
+ * For styles, the Sass `adw.breakpoint()` mixin takes the same conditions.
  *
  * ```html
  * <adw-sidebar *adwBreakpoint="'min-width: 600sp'; else narrow" />
@@ -104,14 +129,11 @@ export class AdwBreakpoint {
   readonly applies: Signal<boolean>;
 
   constructor() {
-    const host = inject(ADW_BREAKPOINT_HOST, { optional: true });
-    if (host) {
-      const registration = host.register(this);
-      this.applies = registration.applies;
-      inject(DestroyRef).onDestroy(() => registration.unregister());
-    } else {
-      this.applies = computed(() => this.breakpoints.matches(this.condition())());
-    }
+    // A bin, or else the viewport: either way only the last matching breakpoint applies.
+    const host = inject(ADW_BREAKPOINT_HOST, { optional: true }) ?? this.breakpoints;
+    const registration = host.register(this);
+    this.applies = registration.applies;
+    inject(DestroyRef).onDestroy(() => registration.unregister());
 
     let applied = false;
     effect(() => {

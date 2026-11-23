@@ -16,6 +16,26 @@
 const LENGTH = /^(min-width|max-width|min-height|max-height)\s*:\s*(\d+(?:\.\d+)?|\.\d+)\s*(px|pt|sp)?/;
 const RATIO = /^(min-aspect-ratio|max-aspect-ratio)\s*:\s*(\d+)(?:\s*\/\s*(\d+))?/;
 
+/**
+ * Named conditions, usable wherever a condition is (`*adwBreakpoint="'small'"`)
+ * and in Sass (`adw.breakpoint(small)`), in the order "last match wins" reads
+ * them (decision 0039). From libadwaita's own breakpoints: 550sp collapses
+ * split views, 400sp is a phone. Kept equal to `$breakpoints` in
+ * styles/_breakpoints.scss (checked by styles/breakpoints.test.mjs).
+ */
+export const ADW_BREAKPOINTS = {
+  medium: 'max-width: 550sp',
+  small: 'max-width: 400sp',
+} as const;
+
+export type BreakpointName = keyof typeof ADW_BREAKPOINTS;
+
+/** The condition a name stands for, or the condition itself. */
+export function resolveBreakpointCondition(condition: string): string {
+  const name = condition.trim();
+  return Object.hasOwn(ADW_BREAKPOINTS, name) ? ADW_BREAKPOINTS[name as BreakpointName] : condition;
+}
+
 /** The size of 1sp in em at the default text scale (GTK: 1sp = 1px at 96 dpi, scaled with text). */
 const SP_PER_EM = 16;
 
@@ -39,10 +59,10 @@ export interface BreakpointSize {
   readonly rootFontSize?: number;
 }
 
-/** Parses a libadwaita breakpoint condition. Throws BreakpointConditionError on bad syntax. */
+/** Parses a libadwaita breakpoint condition or a name from ADW_BREAKPOINTS. Throws BreakpointConditionError on bad syntax. */
 export function parseBreakpointCondition(condition: string): BreakpointCondition {
   let pos = 0;
-  const src = condition;
+  const src = resolveBreakpointCondition(condition);
 
   const fail = (what: string): never => {
     throw new BreakpointConditionError(`Invalid breakpoint condition "${src}": ${what} at ${pos}`);

@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { AccentService } from './accent';
 import { AdwBreakpoint, BreakpointService } from './breakpoint';
 import {
+  ADW_BREAKPOINTS,
   BreakpointConditionError,
   breakpointConditionToMediaQuery,
   evaluateBreakpointCondition,
@@ -340,6 +341,12 @@ describe('breakpoint conditions', () => {
     expect(check('min-width: 1px and (max-width: 2px or min-height: 10px)', 5, 9)).toBe(false);
   });
 
+  it('resolves the named breakpoints', () => {
+    expect(breakpointConditionToMediaQuery('small')).toBe('(max-width: 25em)');
+    expect(breakpointConditionToMediaQuery(' medium ')).toBe('(max-width: 34.375em)');
+    expect(Object.keys(ADW_BREAKPOINTS)).toEqual(['medium', 'small']);
+  });
+
   it('rejects invalid conditions', () => {
     for (const bad of ['width: 3px', 'min-width: px', 'min-width: 3px and', '(min-width: 3px', 'min-width: 3em']) {
       expect(() => breakpointConditionToMediaQuery(bad)).toThrow(BreakpointConditionError);
@@ -374,5 +381,41 @@ describe('BreakpointService and adwBreakpoint', () => {
     expect(el.querySelector('#wide')).not.toBeNull();
     expect(el.querySelector('#narrow')).toBeNull();
     expect(TestBed.inject(BreakpointService).matches('min-width: 600px')()).toBe(true);
+  });
+});
+
+describe('viewport breakpoints: the last matching one applies (decision 0039)', () => {
+  @Component({
+    imports: [AdwBreakpoint],
+    template: `
+      <p *adwBreakpoint="'medium'" id="medium">medium</p>
+      <p *adwBreakpoint="'small'" id="small">small</p>
+    `,
+  })
+  class Host {}
+
+  it('applies only the last matching breakpoint, as AdwWindow does', async () => {
+    const media = new FakeMediaMatcher();
+    TestBed.configureTestingModule({ providers: [provideFakeMedia(media)] });
+    const fixture = TestBed.createComponent(Host);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    const service = TestBed.inject(BreakpointService);
+    expect(el.querySelector('#medium')).toBeNull();
+    expect(service.currentBreakpoint()).toBeNull();
+
+    media.set('(max-width: 34.375em)', true);
+    await settle();
+    await fixture.whenStable();
+    expect(el.querySelector('#medium')).not.toBeNull();
+
+    media.set('(max-width: 25em)', true);
+    await settle();
+    await fixture.whenStable();
+    expect(el.querySelector('#small')).not.toBeNull();
+    expect(el.querySelector('#medium')).toBeNull();
+    expect(service.currentBreakpoint()?.condition()).toBe('small');
+    // matches() still answers for each condition on its own.
+    expect(service.matches('medium')()).toBe(true);
   });
 });

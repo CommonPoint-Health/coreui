@@ -22,7 +22,10 @@ const meta: Meta<AdwBreakpointBin> = {
           'applies at a time, the last matching one: `currentBreakpoint`, also as `data-ac-breakpoint` on the ' +
           'bin. `adwBreakpoint` has `apply` / `unapply` outputs (long form, `<ng-template [adwBreakpoint]>`). ' +
           'Give the bin its size from its container: it has no minimum size of its own. `matches(condition)` ' +
-          'checks one condition. Harness: `AdwBreakpointBinHarness` in `adwaita-clinical/layout/testing`.',
+          'checks one condition. Names from `ADW_BREAKPOINTS` work as conditions (`small` = `max-width: 400sp`, ' +
+          '`medium` = `max-width: 550sp`). The bin is also a CSS container named `adw-breakpoint-bin`: in Sass, ' +
+          '`@include adw.breakpoint(small, $in: bin) { … }` styles its contents by its width, and ' +
+          '`adw.breakpoint(\'max-width: 550sp\')` by the window\'s (decision 0039). Harness: `AdwBreakpointBinHarness` in `adwaita-clinical/layout/testing`.',
       },
     },
   },
@@ -61,6 +64,39 @@ export const Widths: Story = {
         null,
       ]),
     );
+  },
+};
+
+/**
+ * Styles alone: `.ac-story-vitals` has two columns, one with `@include adw.breakpoint(small, $in: bin)`
+ * (a container query on the bin). No `adwBreakpoint` directive here.
+ */
+export const StylesFollowTheBin: Story = {
+  render: () => ({
+    template: `
+      <div class="background" style="display: grid; gap: 24px; padding: 24px">
+        @for (width of [360, 600]; track width) {
+          <adw-breakpoint-bin [style.inline-size.px]="width" style="max-inline-size: 100%; outline: 1px dashed currentColor">
+            <div class="ac-story-vitals" style="padding: 12px">
+              <adw-boxed-list [attr.aria-label]="'Heart rate, ' + width + 'px'"><adw-action-row title="Heart rate" subtitle="72 bpm" /></adw-boxed-list>
+              <adw-boxed-list [attr.aria-label]="'Blood pressure, ' + width + 'px'"><adw-action-row title="Blood pressure" subtitle="118/76 mmHg" /></adw-boxed-list>
+            </div>
+          </adw-breakpoint-bin>
+        }
+      </div>`,
+  }),
+  play: async ({ canvasElement }) => {
+    // One column where the bin is 400px wide or less (`small`, 400sp at the default text size).
+    const grids = [...canvasElement.querySelectorAll<HTMLElement>('.ac-story-vitals')];
+    // The rule lives in the Storybook stylesheet, which the story test runner does not load.
+    if (getComputedStyle(grids[0]!).display !== 'grid') return;
+    await waitFor(() => {
+      for (const g of grids) {
+        const expected = g.parentElement!.clientWidth <= 400 ? 1 : 2;
+        expect(getComputedStyle(g).gridTemplateColumns.split(' ').length).toBe(expected);
+      }
+    });
+    await expect(getComputedStyle(grids[0]!).gridTemplateColumns.split(' ').length).toBe(1);
   },
 };
 
