@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 import type { Meta, StoryObj } from '@storybook/angular-vite';
+import { expect, waitFor } from 'storybook/test';
 import { moduleMetadata } from '@storybook/angular-vite';
 import { AdwEntry, AdwSearchEntry } from 'adwaita-clinical/entry';
 import { AdwStatusPage } from 'adwaita-clinical/status-page';
@@ -63,7 +64,11 @@ const meta: Meta<AdwSidebar> = {
           'arrows / Home / End move and select) or `page` (boxed lists of activatable rows, for a collapsed split ' +
           'view). `filter` (item → boolean) with an `[adwSidebarPlaceholder]` shown when nothing is left; ' +
           '`[adwSidebarPrefix]` / `[adwSidebarSuffix]` content. Put it in a `.sidebar-pane` for the sidebar colours. ' +
-          'The `.navigation-sidebar` class is the styling hook. Harnesses: `adwaita-clinical/sidebar/testing`.',
+          'The `.navigation-sidebar` class is the styling hook. Drag and drop (decision 0040): `dropTypes` ' +
+          '(`DataTransfer` types such as `text/uri-list` or `Files`) and `dropEffect` make every item a drop target; ' +
+          '`dropped` emits `{ index, dataTransfer, types, effect }`. Any drag resting on an item for 500 ms selects and ' +
+          'activates it, unless the item sets `[dragMotionActivate]="false"`. ' +
+          'Harnesses: `adwaita-clinical/sidebar/testing`.',
       },
     },
   },
@@ -144,4 +149,40 @@ export const Panes: Story = {
         </div>
       </div>`,
   }),
+};
+
+export const DropTargets: Story = {
+  render: () => ({
+    props: { selected: 0, last: 'Drag the text below onto a folder.' },
+    template: `
+      <div class="background" style="display: flex; gap: 16px; padding: 16px; align-items: start">
+        <div class="sidebar-pane" style="${pane}">
+          <adw-sidebar label="Folders" [dropTypes]="['text/plain']" dropEffect="move" [(selected)]="selected"
+                       (dropped)="last = 'Moved “' + $event.dataTransfer.getData('text/plain') + '” to item ' + $event.index">
+            <adw-sidebar-section>
+              <adw-sidebar-item title="Inbox" iconName="mail-unread-symbolic" />
+              <adw-sidebar-item title="Results" iconName="beaker-symbolic" />
+              <adw-sidebar-item title="Archive" iconName="folder-symbolic" [dragMotionActivate]="false" />
+            </adw-sidebar-section>
+          </adw-sidebar>
+        </div>
+        <div style="display: grid; gap: 12px">
+          <span class="card" draggable="true" style="padding: 12px" (dragstart)="$event.dataTransfer.setData('text/plain', 'CBC panel')">CBC panel</span>
+          <span class="dimmed" role="status">{{ last }}</span>
+        </div>
+      </div>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const rows = () => [...canvasElement.querySelectorAll<HTMLElement>('[role="option"]')];
+    const dataTransfer = new DataTransfer();
+    dataTransfer.setData('text/plain', 'CBC panel');
+    const results = rows()[1]!;
+    results.dispatchEvent(new DragEvent('dragenter', { bubbles: true, cancelable: true, dataTransfer }));
+    results.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer }));
+    await waitFor(() => expect(results.hasAttribute('data-drop-active')).toBe(true));
+    // Resting on the item selects it (drag-motion-activate).
+    await waitFor(() => expect(rows()[1]!.getAttribute('aria-selected')).toBe('true'), { timeout: 2000 });
+    results.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer }));
+    await waitFor(() => expect(canvasElement.querySelector('[role="status"]')!.textContent).toContain('to item 1'));
+  },
 };

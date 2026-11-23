@@ -8,5 +8,6 @@ export {
   AdwSidebarPrefix,
   AdwSidebarSection,
   AdwSidebarSuffix,
+  type SidebarDropEvent,
   type SidebarMode,
 } from './sidebar';

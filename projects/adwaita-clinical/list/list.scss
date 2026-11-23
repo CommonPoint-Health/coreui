@@ -53,6 +53,11 @@
     &.separators > .adw-row {
       border-block-end: 1px solid c.$border_color;
     }
+
+    // adw: list:drop(active) (L34–37): a list that takes a drop draws no ring of its own.
+    &[data-drop-active] {
+      box-shadow: none;
+    }
   }
 
   // adw: _lists.scss  listview > header (L40–45): `@extend .heading`, a section header between rows.
@@ -233,6 +238,15 @@
       }
 
       @include focus-ring($offset: -1px, $transition: $row-transition, $focus-state: $row-focus);
+
+      // adw: boxed-list-separate > row:drop(active) (L583–596): the card keeps its shadow under the ring.
+      &[data-drop-active] {
+        box-shadow: u.$card-shadow, inset 0 0 0 1px c.$drop_target_color;
+
+        @include high-contrast {
+          box-shadow: u.$card-shadow-hc, inset 0 0 0 1px c.$drop_target_color;
+        }
+      }
 
       &#{$selected} {
         background-color: c.$view_selected_color;

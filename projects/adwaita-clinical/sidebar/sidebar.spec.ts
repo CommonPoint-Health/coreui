@@ -164,3 +164,73 @@ describe('AdwSidebar placeholder', () => {
     expect(page.classList).not.toContain('compact');
   });
 });
+
+/** A drag event with a fake DataTransfer (jsdom has neither). */
+function drag(type: string, target: Element, types: string[], data: Record<string, string> = {}): Event {
+  const event = new Event(type, { bubbles: true, cancelable: true });
+  Object.defineProperty(event, 'dataTransfer', {
+    value: { types, dropEffect: 'none', getData: (t: string) => data[t] ?? '', files: [] },
+  });
+  target.dispatchEvent(event);
+  return event;
+}
+
+@Component({
+  imports: [AdwSidebar, AdwSidebarSection, AdwSidebarItem],
+  template: `
+    <adw-sidebar label="Folders" [dropTypes]="['text/plain']" dropEffect="move" [(selected)]="selected"
+                 (activated)="activated.push($event)" (dropped)="drops.push($event.index + ':' + $event.dataTransfer.getData('text/plain'))">
+      <adw-sidebar-section>
+        <adw-sidebar-item title="Inbox" />
+        <adw-sidebar-item title="Archive" />
+        <adw-sidebar-item title="Trash" [dragMotionActivate]="false" />
+      </adw-sidebar-section>
+    </adw-sidebar>
+  `,
+})
+class DropHost {
+  readonly selected = signal(0);
+  readonly activated: number[] = [];
+  readonly drops: string[] = [];
+}
+
+describe('AdwSidebar drop targets', () => {
+  function setup() {
+    const fixture = TestBed.createComponent(DropHost);
+    fixture.detectChanges();
+    const rows = [...(fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('[role="option"]')];
+    return { fixture, host: fixture.componentInstance, rows };
+  }
+
+  it('takes accepted drops on items and reports the item', () => {
+    const { fixture, host, rows } = setup();
+    expect(drag('dragover', rows[1]!, ['text/plain']).defaultPrevented).toBe(true);
+    fixture.detectChanges();
+    expect(rows[1]!.hasAttribute('data-drop-active')).toBe(true);
+    drag('drop', rows[1]!, ['text/plain'], { 'text/plain': 'lab-result.pdf' });
+    fixture.detectChanges();
+    expect(rows[1]!.hasAttribute('data-drop-active')).toBe(false);
+    expect(host.drops).toEqual(['1:lab-result.pdf']);
+    expect(drag('dragover', rows[0]!, ['Files']).defaultPrevented).toBe(false);
+  });
+
+  it('selects and activates an item a drag rests on for 500 ms, unless turned off', () => {
+    vi.useFakeTimers();
+    try {
+      const { fixture, host, rows } = setup();
+      drag('dragenter', rows[1]!, ['Files']);
+      vi.advanceTimersByTime(499);
+      expect(host.activated).toEqual([]);
+      vi.advanceTimersByTime(1);
+      fixture.detectChanges();
+      expect(host.selected()).toBe(1);
+      expect(host.activated).toEqual([1]);
+      drag('dragleave', rows[1]!, ['Files']);
+      drag('dragenter', rows[2]!, ['Files']);
+      vi.advanceTimersByTime(600);
+      expect(host.activated).toEqual([1]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
