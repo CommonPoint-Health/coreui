@@ -23,6 +23,7 @@ import {
   type WritableSignal,
 } from '@angular/core';
 import { ControlValueAccessor, NgControl } from '@angular/forms';
+import { FocusKeyManager } from '@angular/cdk/a11y';
 import { __uniqueId } from 'adwaita-clinical';
 
 /**
@@ -286,6 +287,19 @@ export function moveBetweenRows(event: KeyboardEvent, rows: readonly AdwListRowB
   target.focus();
 }
 
+class ListKeyOption {
+  constructor(readonly row: AdwListRowBase) {}
+  get disabled(): boolean {
+    return this.row.isDisabled();
+  }
+  getLabel(): string {
+    return this.row.element.textContent?.trim() ?? '';
+  }
+  focus(): void {
+    (this.row.focusTarget() ?? this.row.element).focus();
+  }
+}
+
 /**
  * The list behaviour shared by AdwListBox and AdwBoxedList (GtkListBox).
  * Internal.
@@ -411,6 +425,11 @@ export abstract class AdwListBase implements AdwListHost, ControlValueAccessor, 
     else this.listboxKeydown(event);
   }
 
+  /** 1-D listbox navigation can use the CDK key manager; 2-D layouts override this. */
+  protected usesFocusKeyManager(): boolean {
+    return true;
+  }
+
   /**
    * The element a navigation key moves to from `current` among `items`, or
    * `undefined` when the key does not navigate. A list moves with Up / Down /
@@ -474,13 +493,35 @@ export abstract class AdwListBase implements AdwListHost, ControlValueAccessor, 
         return;
     }
 
-    const elements = options.map((r) => r.element);
-    const target = this.adjacent(event.key, current.element, elements);
-    if (target === undefined) return;
-    event.preventDefault();
-    const next = options[elements.indexOf(target as HTMLElement)];
+    if (!this.usesFocusKeyManager()) {
+      const elements = options.map((r) => r.element);
+      const target = this.adjacent(event.key, current.element, elements);
+      if (target === undefined) return;
+      event.preventDefault();
+      const next = options[elements.indexOf(target as HTMLElement)];
+      if (!next || next === current) return;
+      next.element.focus();
+      if (mode === 'multiple') {
+        if (event.shiftKey && this.anchor) this.selectRange(this.anchor, next, false);
+      } else if (!ctrl) {
+        this.selectRow(next);
+      }
+      return;
+    }
+
+    const keyOptions = options.map((r) => new ListKeyOption(r));
+    const keyCurrent = keyOptions.find((option) => option.row === current);
+    if (!keyCurrent) return;
+    const manager = new FocusKeyManager<ListKeyOption>(keyOptions)
+      .withVerticalOrientation(true)
+      .withWrap()
+      .withHomeAndEnd()
+      .withTypeAhead()
+      .skipPredicate((option) => option.disabled);
+    manager.setActiveItem(keyCurrent);
+    manager.onKeydown(event);
+    const next = manager.activeItem?.row;
     if (!next || next === current) return;
-    next.element.focus();
     if (mode === 'multiple') {
       if (event.shiftKey && this.anchor) this.selectRange(this.anchor, next, false);
     } else if (!ctrl) {

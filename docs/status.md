@@ -1105,7 +1105,7 @@ the named lower layer does not cover an actual GTK/APG/Angular requirement.
 | `avatar`, `tooltip` | Angular/CDK | Tooltip stays on CDK Overlay; resize measurement is audited in Domain C |
 | `card`, `layout/expander`, `layout/clamp`, `layout/flow-box`, `layout/wrap-box` | HTML/CSS/Angular | Details/find-in-page or CSS layout where supported; flow-box widest-child measurement stays own code |
 | `list` / row components | Angular + CDK a11y collections | Trial CDK listbox and `SelectionModel`; row controls can keep list-base custom |
-| `column-view` | CDK table | Retain 2-D own key movement; CDK selection trial; scrolling foundation reserved for M6 |
+| `column-view` | CDK table | Retain 2-D own key movement (`calendar`, `flow-box` and `column-view` also keep 2-D/reading-order traversal); CDK selection trial; scrolling foundation reserved for M6 |
 | `popover`, `tooltip`, `bottom-sheet` | CDK overlay/a11y | Overlays remain while decision 0080 records native anchor/dialog alternatives |
 | `menu` / popover menu, menu bar, split button | Angular + CDK a11y | Menus are not on CdkMenu because sliding submenus and the moved menu element require own tree/traversal |
 | `dropdown`, `combo row` | Angular + active-descendant + popover | Current foundation until Domain B proves CDK listbox fits |
@@ -1119,7 +1119,7 @@ the named lower layer does not cover an actual GTK/APG/Angular requirement.
 | `shortcuts`, `settings`, `preferences-dialog`, `editable label`, `carousel`, `tab-overview`, `swipe` | Angular/CDK/own code | Review 0070–0075 under the rule; keep only measured platform gaps |
 
 #### Domain B – Keyboard and selection on the CDK
-- [ ] Use FocusKeyManager in the sidebar, tab view, toggle group, colour chooser, appearance settings, menu bar and list-base. Flow box, calendar and column view stay custom because they need 2-D movement; write that reason down.
+- [x] Use FocusKeyManager in the sidebar, tab view, toggle group, colour chooser, appearance settings, menu bar and list-base. Flow box, calendar and column view stay custom because they need 2-D movement; write that reason down.
 - [ ] Try the CDK listbox for the dropdown and list-base, and record the outcome
 - [ ] Use SelectionModel for selection in list-base, flow box and column view
 - [x] navigation-page.ts:205: replace the focusable-element selector with InteractivityChecker

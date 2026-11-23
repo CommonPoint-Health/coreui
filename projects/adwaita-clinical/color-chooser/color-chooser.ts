@@ -20,6 +20,7 @@ import {
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { Directionality } from '@angular/cdk/bidi';
+import { FocusKeyManager } from '@angular/cdk/a11y';
 import { AdwEntry } from 'adwaita-clinical/entry';
 import { AdwIcon } from 'adwaita-clinical/icon';
 import {
@@ -56,6 +57,21 @@ interface Swatch {
   rgba: Rgba;
   label: string;
   light: boolean;
+}
+
+class CustomColorKeyOption {
+  constructor(
+    readonly swatch: Swatch,
+    readonly index: number,
+    private readonly host: HTMLElement,
+  ) {}
+  readonly disabled = false;
+  getLabel(): string {
+    return this.swatch.label;
+  }
+  focus(): void {
+    this.host.querySelectorAll<HTMLElement>('.custom-swatches button')[this.index]?.focus();
+  }
 }
 
 const swatch = (hex: string, label: string): Swatch => {
@@ -325,16 +341,23 @@ export class AdwColorChooser implements ControlValueAccessor {
   }
 
   protected onCustomKey(event: KeyboardEvent): void {
-    const rtl = this.dir?.value === 'rtl';
     const list = this.custom();
     const i = this.customStop();
-    const back = event.key === 'ArrowUp' || event.key === (rtl ? 'ArrowRight' : 'ArrowLeft');
-    const fwd = event.key === 'ArrowDown' || event.key === (rtl ? 'ArrowLeft' : 'ArrowRight');
-    if (!back && !fwd) return;
-    event.preventDefault();
-    const next = (i + (fwd ? 1 : -1) + list.length) % list.length;
-    this.choose(list[next]!.hex);
-    this.focusIn('.custom-swatches', next);
+    const options = list.map((swatch, index) => new CustomColorKeyOption(swatch, index, this.el));
+    if (options.length === 0) return;
+    const manager = new FocusKeyManager<CustomColorKeyOption>(options)
+      .withHorizontalOrientation(this.dir?.value === 'rtl' ? 'rtl' : 'ltr')
+      .withVerticalOrientation(true)
+      .withWrap()
+      .withHomeAndEnd()
+      .withTypeAhead()
+      .skipPredicate((option) => option.disabled);
+    manager.setActiveItem(options[i]!);
+    manager.onKeydown(event);
+    const target = manager.activeItem;
+    if (!target) return;
+    this.choose(target.swatch.hex);
+    target.focus();
   }
 
   private focusIn(selector: string, index: number): void {

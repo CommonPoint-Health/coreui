@@ -6,6 +6,7 @@ import {
   Component,
   Directive,
   ElementRef,
+  Injector,
   TemplateRef,
   ViewEncapsulation,
   booleanAttribute,
@@ -17,6 +18,7 @@ import {
   numberAttribute,
   output,
 } from '@angular/core';
+import { FocusKeyManager } from '@angular/cdk/a11y';
 import { AdwIcon, type IconName } from 'adwaita-clinical/icon';
 import { AdwActionRow, AdwRowSuffix, __uniqueId as uniqueId } from 'adwaita-clinical/list';
 import { AdwPreferencesGroup } from 'adwaita-clinical/preferences';
@@ -103,6 +105,20 @@ interface SectionView {
   items: AdwSidebarItem[];
   /** First visible section: no separator, no top margin (`.first`). */
   first: boolean;
+}
+
+class SidebarKeyOption {
+  constructor(
+    readonly item: AdwSidebarItem,
+    private readonly host: HTMLElement,
+  ) {}
+  readonly disabled = false;
+  getLabel(): string {
+    return this.item.title();
+  }
+  focus(): void {
+    this.host.querySelector<HTMLElement>(`#${this.item.id}`)?.focus();
+  }
 }
 
 /**
@@ -220,6 +236,7 @@ interface SectionView {
 })
 export class AdwSidebar {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly injector = inject(Injector);
 
   /** Sidebar or page of boxed lists (AdwSidebar:mode). */
   readonly mode = input<SidebarMode>('sidebar');
@@ -258,6 +275,15 @@ export class AdwSidebar {
   readonly empty = computed(() => this.shown().size === 0);
 
   private readonly navigable = computed(() => this.sectionViews().flatMap((v) => v.items).filter((i) => i.enabled()));
+  private readonly keyOptions = computed(() =>
+    this.navigable().map((item) => new SidebarKeyOption(item, this.host)),
+  );
+  private readonly keyManager = new FocusKeyManager(this.keyOptions, this.injector)
+    .withVerticalOrientation(true)
+    .withWrap()
+    .withHomeAndEnd()
+    .withTypeAhead()
+    .skipPredicate((option) => option.disabled);
 
   /** The option in the tab order: the selected one, else the first enabled. */
   protected readonly tabStop = computed<AdwSidebarItem | undefined>(() => {
@@ -281,25 +307,18 @@ export class AdwSidebar {
 
   protected onKeydown(event: KeyboardEvent): void {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
-    const items = this.navigable();
-    const current = items.findIndex((i) => i.id === (event.target as HTMLElement).id);
-    if (current < 0) return;
+    const option = this.keyOptions().find((key) => key.item.id === (event.target as HTMLElement).id);
+    if (!option) return;
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
-      this.activate(items[current]!);
+      this.activate(option.item);
       return;
     }
-    const next =
-      event.key === 'ArrowDown' ? current + 1
-      : event.key === 'ArrowUp' ? current - 1
-      : event.key === 'Home' ? 0
-      : event.key === 'End' ? items.length - 1
-      : null;
-    if (next === null) return;
-    event.preventDefault();
-    const item = items[Math.max(0, Math.min(items.length - 1, next))]!;
+    this.keyManager.setActiveItem(option);
+    this.keyManager.onKeydown(event);
+    const next = this.keyManager.activeItem?.item;
+    if (!next) return;
     // GtkListBox single selection: moving the cursor selects.
-    this.selected.set(this.items().indexOf(item));
-    this.host.querySelector<HTMLElement>(`#${item.id}`)?.focus();
+    this.selected.set(this.items().indexOf(next));
   }
 }

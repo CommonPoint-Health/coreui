@@ -149,6 +149,10 @@ export class AdwFlowBox extends AdwListBase {
   }
 
   /** 2-D movement (gtkflowbox.c gtk_flow_box_move_cursor). */
+  protected override usesFocusKeyManager(): boolean {
+    return false;
+  }
+
   protected override adjacent(
     key: string,
     current: HTMLElement,

@@ -5,6 +5,7 @@ import {
   Component,
   Directive,
   ElementRef,
+  OnInit,
   ViewEncapsulation,
   booleanAttribute,
   computed,
@@ -18,6 +19,7 @@ import {
   untracked,
 } from '@angular/core';
 import { Directionality } from '@angular/cdk/bidi';
+import { FocusKeyManager } from '@angular/cdk/a11y';
 import { AdwIcon, type IconName } from 'adwaita-clinical/icon';
 import { __uniqueId as uniqueId } from 'adwaita-clinical/list';
 import type { AdwPopoverMenu } from 'adwaita-clinical/menu';
@@ -47,6 +49,21 @@ const REMOVABLE_HINT = $localize`:@@adw.tab.removable-hint:item is removable via
  * One page of an `adw-tab-view` (AdwTabPage): a tab panel, shown while its
  * tab is selected. Hidden pages stay in the DOM and keep their state.
  */
+class TabKeyOption {
+  constructor(
+    readonly page: AdwTabPage,
+    private readonly host: HTMLElement,
+    private readonly tabId: (page: AdwTabPage) => string,
+  ) {}
+  readonly disabled = false;
+  getLabel(): string {
+    return this.page.title();
+  }
+  focus(): void {
+    this.host.querySelector<HTMLElement>(`#${this.tabId(this.page)}`)?.focus();
+  }
+}
+
 @Component({
   selector: 'adw-tab-page',
   exportAs: 'adwTabPage',
@@ -378,7 +395,7 @@ export class AdwTabBarEnd {}
     '(keydown)': 'view().onShortcut($event)',
   },
 })
-export class AdwTabBar {
+export class AdwTabBar implements OnInit {
   private readonly dir = inject(Directionality, { optional: true });
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly baseId = uniqueId('adw-tab-bar');
@@ -400,6 +417,24 @@ export class AdwTabBar {
   readonly inline = input(false, { transform: booleanAttribute });
 
   protected readonly pages = computed(() => this.view().orderedPages());
+  private keyOptions: TabKeyOption[] = [];
+  private keyManager: FocusKeyManager<TabKeyOption> | null = null;
+
+  ngOnInit(): void {
+    this.refreshKeyManager();
+  }
+
+  private refreshKeyManager(): void {
+    this.keyOptions = this.pages().map(
+      (page) => new TabKeyOption(page, this.host, (item) => this.tabId(item)),
+    );
+    this.keyManager = new FocusKeyManager<TabKeyOption>(this.keyOptions)
+      .withHorizontalOrientation(this.dir?.value === 'rtl' ? 'rtl' : 'ltr')
+      .withWrap()
+      .withHomeAndEnd()
+      .withTypeAhead()
+      .skipPredicate((option) => option.disabled);
+  }
 
   /** Whether the tabs are shown (AdwTabBar:tabs-revealed). */
   readonly tabsRevealed = computed(() => {
@@ -429,38 +464,26 @@ export class AdwTabBar {
       return;
     }
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-    const rtl = this.dir?.value === 'rtl';
-    let next: number | null = null;
-    switch (event.key) {
-      case 'ArrowRight':
-        next = current + (rtl ? -1 : 1);
-        break;
-      case 'ArrowLeft':
-        next = current + (rtl ? 1 : -1);
-        break;
-      case 'Home':
-        next = 0;
-        break;
-      case 'End':
-        next = pages.length - 1;
-        break;
-      case 'Enter':
-      case ' ':
-        event.preventDefault();
-        this.view().select(page);
-        return;
-      case 'Delete':
-      case 'Backspace':
-        if (page.pinned()) return;
-        event.preventDefault();
-        this.closeAndRefocus(page, current);
-        return;
-      default:
-        return;
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      this.view().select(page);
+      return;
     }
-    event.preventDefault();
-    const target = pages[(next + pages.length) % pages.length]!;
-    this.focusTab(target);
+    if (event.key === 'Delete' || event.key === 'Backspace') {
+      if (page.pinned()) return;
+      event.preventDefault();
+      this.closeAndRefocus(page, current);
+      return;
+    }
+    this.refreshKeyManager();
+    const option = this.keyOptions.find((key) => key.page === page);
+    if (!option || !this.keyManager) return;
+    this.keyManager
+      .withHorizontalOrientation(this.dir?.value === 'rtl' ? 'rtl' : 'ltr')
+      .setActiveItem(option);
+    this.keyManager.onKeydown(event);
+    const target = this.keyManager.activeItem?.page;
+    if (target) this.focusTab(target);
   }
 
   /** Middle click closes (adw-tab.c). */
