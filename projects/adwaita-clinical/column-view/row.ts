@@ -3,6 +3,7 @@
 import {
   Directive,
   ElementRef,
+  Injector,
   OnDestroy,
   booleanAttribute,
   computed,
@@ -11,6 +12,7 @@ import {
   model,
   numberAttribute,
 } from '@angular/core';
+import { type DragRef, createDragRef } from '@angular/cdk/drag-drop';
 import { AdwColumnView } from './column-view';
 
 /**
@@ -53,6 +55,42 @@ export class AdwColumnViewRow implements OnDestroy {
 
   readonly selected = computed(() => this.table.isSelected(this.value()));
 
+  private readonly injector = inject(Injector);
+  private dragRef: DragRef<AdwColumnViewRow> | null = null;
+
+  /** @internal The row's drag (CDK drag-drop), while the table's rows are reorderable (decision 0040). */
+  createDrag(): DragRef<AdwColumnViewRow> {
+    if (this.dragRef) return this.dragRef;
+    const ref = createDragRef<AdwColumnViewRow>(this.injector, this.element, {
+      dragStartThreshold: 5,
+      pointerDirectionChangeThreshold: 5,
+    });
+    ref.data = this;
+    ref.lockAxis = 'y';
+    ref.previewClass = 'adw-column-view-row-preview';
+    ref.withPreviewContainer('parent');
+    // Touch: a long press starts the drag, so a swipe still scrolls.
+    ref.dragStartDelay = { touch: 300, mouse: 0 };
+    // A table row lifted out of the table loses its column widths: give the preview's cells the row's.
+    ref.started.subscribe(() => {
+      const preview = this.element.parentElement?.querySelector<HTMLElement>(':scope > .adw-column-view-row-preview');
+      if (!preview) return;
+      const widths = [...this.element.cells].map((cell) => cell.getBoundingClientRect().width);
+      [...(preview as HTMLTableRowElement).cells].forEach((cell, i) => {
+        cell.style.inlineSize = `${widths[i]}px`;
+        cell.style.boxSizing = 'border-box';
+      });
+    });
+    this.dragRef = ref;
+    return ref;
+  }
+
+  /** @internal */
+  disposeDrag(): void {
+    this.dragRef?.dispose();
+    this.dragRef = null;
+  }
+
   constructor() {
     this.table.registerRow(this);
   }
@@ -63,6 +101,7 @@ export class AdwColumnViewRow implements OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.disposeDrag();
     this.table.unregisterRow(this);
   }
 }

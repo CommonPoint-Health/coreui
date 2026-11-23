@@ -48,6 +48,17 @@ export class AdwColumnViewRowHarness extends ComponentHarness {
     return (await this.host()).sendKeys(modifiers, key);
   }
 
+  /** Moves the row with Ctrl+Shift+Up / Down / Home / End (`reorderableRows`, decision 0040). */
+  async pressReorder(key: 'up' | 'down' | 'home' | 'end'): Promise<void> {
+    const keys = { up: TestKey.UP_ARROW, down: TestKey.DOWN_ARROW, home: TestKey.HOME, end: TestKey.END };
+    return (await this.host()).sendKeys({ control: true, shift: true }, keys[key]);
+  }
+
+  /** Starts editing the row's first editable cell with F2. */
+  async editWithKeyboard(): Promise<void> {
+    return (await this.host()).sendKeys(TestKey.F2);
+  }
+
   /** Clicks the tree expander's arrow. */
   async toggleExpanded(): Promise<void> {
     const expander = await this.expander();
@@ -87,6 +98,41 @@ export class AdwColumnViewHarness extends ComponentHarness {
       const button = await this.locatorForOptional(`thead th:nth-child(${i + 1}) > button`)();
       if (!button) throw Error(`Header "${text}" is not sortable.`);
       return button.click();
+    }
+    throw Error(`No header "${text}".`);
+  }
+
+  /** The widths set on `adwColumnHeader`s (px), or null for natural widths, in display order. */
+  async getColumnWidths(): Promise<(number | null)[]> {
+    const headers = await this.locatorForAll('thead th.adw-column-header')();
+    return Promise.all(
+      headers.map(async (h) => {
+        const match = /(?:^|;)\s*inline-size:\s*([\d.]+)px/.exec((await h.getAttribute('style')) ?? '');
+        return match ? Number(match[1]) : null;
+      }),
+    );
+  }
+
+  /** Presses a key on a resizable header's grip (Left / Right, Shift for larger steps, Home, End). */
+  async resizeColumn(text: string, key: TestKey, modifiers: { shift?: boolean } = {}): Promise<void> {
+    const headers = await this.headers();
+    for (let i = 0; i < headers.length; i++) {
+      if ((await headers[i]!.text({ exclude: '.adw-icon' })).trim() !== text) continue;
+      const grip = await this.locatorForOptional(`thead th:nth-child(${i + 1}) > .adw-column-resize-handle`)();
+      if (!grip) throw Error(`Header "${text}" is not resizable.`);
+      return grip.sendKeys(modifiers, key);
+    }
+    throw Error(`No header "${text}".`);
+  }
+
+  /** Moves a column with Ctrl+Shift+Left / Right on its header (`reorderableColumns`). */
+  async pressReorderOnHeader(text: string, key: 'left' | 'right'): Promise<void> {
+    const headers = await this.headers();
+    for (let i = 0; i < headers.length; i++) {
+      if ((await headers[i]!.text({ exclude: '.adw-icon' })).trim() !== text) continue;
+      const target =
+        (await this.locatorForOptional(`thead th:nth-child(${i + 1}) > button`)()) ?? headers[i]!;
+      return target.sendKeys({ control: true, shift: true }, key === 'left' ? TestKey.LEFT_ARROW : TestKey.RIGHT_ARROW);
     }
     throw Error(`No header "${text}".`);
   }
