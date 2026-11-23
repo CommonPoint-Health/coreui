@@ -28,7 +28,7 @@ import { Directionality } from '@angular/cdk/bidi';
 import { ConnectedPosition, ConnectionPositionPair, Overlay, OverlayRef } from '@angular/cdk/overlay';
 import { TemplatePortal } from '@angular/cdk/portal';
 import { Subscription } from 'rxjs';
-import { __uniqueId as uniqueId } from 'adwaita-clinical';
+import { __uniqueId as uniqueId, ɵobserveResize } from 'adwaita-clinical';
 
 /** Where the popover opens relative to its anchor; `start` / `end` follow the text direction. */
 export type PopoverPosition = 'below' | 'above' | 'start' | 'end';
@@ -199,7 +199,7 @@ export class AdwPopover {
   private placeholder: Comment | null = null;
   private overlayRef: OverlayRef | null = null;
   private subs = new Subscription();
-  private resize: ResizeObserver | undefined;
+  private resize: ResizeObserver | null | undefined;
   private initialFocus: PopoverFocus = 'first';
 
   constructor() {
@@ -327,11 +327,10 @@ export class AdwPopover {
       }),
     );
     if (typeof ResizeObserver !== 'undefined') {
-      this.resize = new ResizeObserver(() => {
+      this.resize = ɵobserveResize(ref.overlayElement, () => {
         ref.updatePosition();
         this.placeArrow();
-      });
-      this.resize.observe(ref.overlayElement);
+      }, inject(DestroyRef));
     }
     afterNextRender(
       () => {

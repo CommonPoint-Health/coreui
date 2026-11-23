@@ -40,3 +40,4 @@ One file per decision (CLAUDE.md §11). Ask the maintainer before revisiting one
 | [0080](0080-platform-first.md) | Platform first: HTML, CSS, Angular, all Angular CDK modules, then library code; replaces the approved-CDK-list framing of 0012 | accepted |
 | [0081](0081-native-primitives-and-angular-aria.md) | Native find-in-page and autofill first; overlays and Angular ARIA reviewed but not migrated in M5 | accepted |
 | [0082](0082-dropdown-listbox-and-selection.md) | Dropdown retains ActiveDescendantKeyManager; SelectionModel adopted for list-base, flow-box and column-view | accepted |
+| [0083](0083-observers-motion-disabled-links.md) | ResizeObserver centralized in a helper, MutationObserver moved to ContentObserver, disabled links share a directive, toast leave motion remains explicit | accepted |

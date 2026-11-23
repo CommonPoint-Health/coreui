@@ -42,6 +42,7 @@ import { AdwBottomBar, AdwToolbarView, AdwTopBar } from 'adwaita-clinical/toolba
 import { AdwTooltip } from 'adwaita-clinical/tooltip';
 import { AdwViewStack, AdwViewStackPage, AdwViewSwitcher, AdwViewSwitcherBar } from 'adwaita-clinical/view-stack';
 import { AdwPreferencesGroup, AdwPreferencesPage } from 'adwaita-clinical/preferences';
+import { ɵobserveResize } from 'adwaita-clinical';
 
 
 const TITLE = $localize`:@@adw.preferences-dialog.title:Preferences`;
@@ -362,11 +363,10 @@ export class AdwPreferencesDialog {
       observer?.disconnect();
       observed = el;
       if (!el || typeof ResizeObserver === 'undefined') return;
-      observer ??= new ResizeObserver((entries) => {
+      observer ??= ɵobserveResize(el, (entries) => {
         const entry = entries.at(-1);
         if (entry) this.width.set(entry.contentRect.width);
-      });
-      observer.observe(el);
+      }, destroyRef);
     });
     destroyRef.onDestroy(() => observer?.disconnect());
 

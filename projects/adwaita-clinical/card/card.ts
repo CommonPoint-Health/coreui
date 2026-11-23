@@ -12,6 +12,7 @@ import {
   input,
   model,
 } from '@angular/core';
+import { ɵAdwDisabledLink } from 'adwaita-clinical';
 
 /**
  * An activatable card (libadwaita's `button.card` / `.card.activatable`) on a
@@ -36,6 +37,7 @@ import {
 @Component({
   selector: 'button[adw-card], a[adw-card]',
   exportAs: 'adwCard',
+  hostDirectives: [ɵAdwDisabledLink],
   template: '<ng-content />',
   styleUrl: './card.scss',
   encapsulation: ViewEncapsulation.None,
@@ -74,18 +76,6 @@ export class AdwCard {
   }
 
   constructor() {
-    // As AdwButton: a disabled link still fires clicks; block them first.
-    if (!this.isNative) {
-      const destroyRef = inject(DestroyRef);
-      afterNextRender(() => {
-        const block = (event: Event) => {
-          if (!this.disabled()) return;
-          event.preventDefault();
-          event.stopImmediatePropagation();
-        };
-        this.el.addEventListener('click', block, { capture: true });
-        destroyRef.onDestroy(() => this.el.removeEventListener('click', block, { capture: true }));
-      });
-    }
+    // Disabled anchors are blocked by the shared ɵAdwDisabledLink directive.
   }
 }

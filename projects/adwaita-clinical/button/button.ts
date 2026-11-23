@@ -19,6 +19,7 @@ import {
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { AdwIcon } from 'adwaita-clinical/icon';
+import { ɵAdwDisabledLink } from 'adwaita-clinical';
 import { AdwButtonContent } from './button-content';
 
 /** Button appearance (Terra emphasis → `suggested`, CLAUDE.md §2). */
@@ -88,20 +89,7 @@ export abstract class AdwButtonBase {
   });
 
   constructor() {
-    // A disabled native button fires no click; a link does. Block it in the
-    // capture phase so it runs before any (click) listener on the element.
-    if (!this.isNative) {
-      const destroyRef = inject(DestroyRef);
-      afterNextRender(() => {
-        const block = (event: Event) => {
-          if (!this.isDisabled()) return;
-          event.preventDefault();
-          event.stopImmediatePropagation();
-        };
-        this.el.addEventListener('click', block, { capture: true });
-        destroyRef.onDestroy(() => this.el.removeEventListener('click', block, { capture: true }));
-      });
-    }
+    // Disabled anchors are blocked by the shared ɵAdwDisabledLink directive.
   }
 }
 
@@ -121,6 +109,7 @@ export abstract class AdwButtonBase {
 @Component({
   selector: 'button[adw-button], a[adw-button]',
   exportAs: 'adwButton',
+  hostDirectives: [ɵAdwDisabledLink],
   template: '<ng-content />',
   styleUrl: './button.scss',
   encapsulation: ViewEncapsulation.None,

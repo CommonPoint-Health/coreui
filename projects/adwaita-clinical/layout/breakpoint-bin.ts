@@ -24,6 +24,7 @@ import {
   type AdwBreakpointHost,
   type BreakpointCondition,
   type BreakpointSize,
+  ɵobserveResize,
 } from 'adwaita-clinical';
 
 interface Entry {
@@ -92,12 +93,11 @@ export class AdwBreakpointBin implements AdwBreakpointHost {
   constructor() {
     // Observed from the start (in the browser only): the first measurement decides what is created.
     if (isPlatformBrowser(inject(PLATFORM_ID)) && typeof ResizeObserver !== 'undefined') {
-      const observer = new ResizeObserver((records) => {
+      const destroyRef = inject(DestroyRef);
+      const observer = ɵobserveResize(this.host, (records) => {
         const record = records.at(-1);
         if (record) this.resize(record.contentRect.width, record.contentRect.height);
-      });
-      observer.observe(this.host);
-      inject(DestroyRef).onDestroy(() => observer.disconnect());
+      }, destroyRef);
     }
   }
 

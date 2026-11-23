@@ -14,6 +14,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { ɵobserveResize } from 'adwaita-clinical';
 
 /** AdwToolbarStyle: `flat` (no background; a shadow when content scrolls under it), `raised`, `raised-border`. */
 export type ToolbarStyle = 'flat' | 'raised' | 'raised-border';
@@ -116,19 +117,16 @@ export class AdwToolbarView {
       if (typeof ResizeObserver === 'undefined') return;
       const top = this.top().nativeElement;
       const bottom = this.bottom().nativeElement;
-      observer = new ResizeObserver(() => {
+      const destroyRef = inject(DestroyRef);
+      observer = ɵobserveResize([top, bottom], () => {
         this.topBarHeight.set(Math.round(top.getBoundingClientRect().height));
         this.bottomBarHeight.set(Math.round(bottom.getBoundingClientRect().height));
-      });
-      observer.observe(top);
-      observer.observe(bottom);
+      }, destroyRef);
       // Scrollable content must be reachable by keyboard (WCAG 2.1.1); check when it or its child resizes.
       const content = this.content().nativeElement;
       const check = () =>
         this.contentScrolls.set(content.scrollHeight > content.clientHeight + 1 || content.scrollWidth > content.clientWidth + 1);
-      contentObserver = new ResizeObserver(check);
-      contentObserver.observe(content);
-      for (const child of Array.from(content.children)) contentObserver.observe(child);
+      contentObserver = ɵobserveResize([content, ...Array.from(content.children)], check, destroyRef);
       check();
     });
   }

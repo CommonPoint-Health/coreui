@@ -27,6 +27,7 @@ import { Directionality } from '@angular/cdk/bidi';
 import { AdwIcon, type IconName } from 'adwaita-clinical/icon';
 import { __uniqueId as uniqueId } from 'adwaita-clinical';
 import { AdwPopover, type PopoverAlign, type PopoverPosition } from 'adwaita-clinical/popover';
+import { ContentObserver } from '@angular/cdk/observers';
 
 /** How a menu was opened: keyboard opening focuses an item, a click focuses the menu. */
 export type MenuFocus = 'first' | 'last' | 'none';
@@ -155,15 +156,14 @@ export class AdwMenuItem {
 
   constructor() {
     const destroyRef = inject(DestroyRef);
+    const contentObserver = inject(ContentObserver);
     afterNextRender(() => {
       const label = this.el.querySelector('.label');
       if (!label) return;
       const read = () => this.labelText.set(label.textContent?.trim() ?? '');
       read();
-      if (typeof MutationObserver === 'undefined') return;
-      const observer = new MutationObserver(read);
-      observer.observe(label, { childList: true, characterData: true, subtree: true });
-      destroyRef.onDestroy(() => observer.disconnect());
+      const sub = contentObserver.observe(label).subscribe(read);
+      destroyRef.onDestroy(() => sub.unsubscribe());
     });
   }
 

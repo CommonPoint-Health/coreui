@@ -27,6 +27,7 @@ import {
 import { NgTemplateOutlet } from '@angular/common';
 import { AdwButton } from 'adwaita-clinical/button';
 import { __uniqueId as uniqueId } from 'adwaita-clinical';
+import { ɵobserveResize } from 'adwaita-clinical';
 import { ADW_DIALOG_DATA, AdwDialogRef, AdwDialogService } from './dialog';
 
 /** How a response button looks (AdwResponseAppearance). */
@@ -189,7 +190,7 @@ export class AdwAlertDialogContent {
   constructor() {
     // Measure the buttons' natural widths: side by side they share the width
     // equally, so they need n × the widest plus the spacing and padding.
-    let observer: ResizeObserver | undefined;
+    let observer: ResizeObserver | null | undefined;
     inject(DestroyRef).onDestroy(() => observer?.disconnect());
     afterRenderEffect(() => {
       this.short();
@@ -198,8 +199,7 @@ export class AdwAlertDialogContent {
       const update = () => this.vertical.set(this.needsVertical(area));
       update();
       if (!observer && typeof ResizeObserver !== 'undefined') {
-        observer = new ResizeObserver(update);
-        observer.observe(this.el);
+        observer = ɵobserveResize(this.el, update, inject(DestroyRef));
       }
     });
   }

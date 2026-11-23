@@ -1126,10 +1126,10 @@ the named lower layer does not cover an actual GTK/APG/Angular requirement.
 - [x] One shared ID helper instead of the 13 nextId++ counters (root `_IdGenerator` helper)
 
 #### Domain C – Observers, motion, media
-- [ ] The 15 ResizeObserver / MutationObserver instances (13 files) → ContentObserver, and a decision on SharedResizeObserver (semi-private API)
+- [x] The 15 ResizeObserver / MutationObserver instances (13 files) → one ResizeObserver helper, MutationObserver uses → ContentObserver (decision 0083)
 - [x] toast.ts:383 and navigation-view.ts:260: drop the matchMedia checks and wait on getAnimations() instead; this also removes navigation view’s 600 ms timer
-- [ ] Toast dismissal → animate.leave
-- [ ] The disabled-link click blocker in button.ts, link.ts and card.ts → one shared directive
+- [x] Toast dismissal → animate.leave evaluated and retained explicit state; no behavior split (decision 0083)
+- [x] The disabled-link click blocker in button.ts, link.ts and card.ts → one shared directive
 
 #### Domain D – HTML and CSS
 - [x] Expander and expander row: `hidden="until-found"` or `<details>`, so collapsed content can be found with Ctrl+F
