@@ -1,4 +1,4 @@
-# 0071 – Container breakpoints: AdwBreakpointBin and apply / unapply
+# 0029 – Container breakpoints: AdwBreakpointBin and apply / unapply
 
 Date: 2026-11-22 · Status: proposed (M6 Domain E)
 

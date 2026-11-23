@@ -1,4 +1,4 @@
-# 0052 – View stack: homogeneous by default, with CSS grid stacking
+# 0026 – View stack: homogeneous by default, with CSS grid stacking
 
 Date: 2026-11-15 · Status: accepted
 

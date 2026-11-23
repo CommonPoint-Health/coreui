@@ -1,4 +1,4 @@
-# 0051 – Tab view: app-owned reordering, closing several pages, and the context menu
+# 0025 – Tab view: app-owned reordering, closing several pages, and the context menu
 
 Date: 2026-11-15 · Status: accepted
 

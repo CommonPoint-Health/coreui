@@ -1,4 +1,4 @@
-# 0040 – Dialog size follows GTK (measured once); `canClose` and alert responses are live
+# 0021 – Dialog size follows GTK (measured once); `canClose` and alert responses are live
 
 Date: 2026-11-15 · Status: accepted
 

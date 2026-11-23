@@ -1,4 +1,4 @@
-# 0072 – Keyboard shortcut binding and dispatch
+# 0030 – Keyboard shortcut binding and dispatch
 
 Date: 2026-11-22 · Status: proposed (M6 Domain E)
 

@@ -1,4 +1,4 @@
-# 0050 – Navigation view: forward navigation, `replaced`, and the router
+# 0024 – Navigation view: forward navigation, `replaced`, and the router
 
 Date: 2026-11-15 · Status: accepted
 

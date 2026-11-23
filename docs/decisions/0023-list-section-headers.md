@@ -1,4 +1,4 @@
-# 0042 – List section headers: `adw-list-header` in `adw-list-box`
+# 0023 – List section headers: `adw-list-header` in `adw-list-box`
 
 Date: 2026-11-15 · Status: accepted
 

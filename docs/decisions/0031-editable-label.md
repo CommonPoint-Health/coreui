@@ -1,4 +1,4 @@
-# 0073 – Editable label: entry point, roles and focus
+# 0031 – Editable label: entry point, roles and focus
 
 Date: 2026-11-22 · Status: proposed (M6 Domain E)
 

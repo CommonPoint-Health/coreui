@@ -94,7 +94,7 @@ Wrap them in `@include adw.motion { … }` so they stop under
 `prefers-reduced-motion`. For an animation that script has to start, put the
 easing in a custom property (`--panel-easing: #{adw.easing('ease-out-cubic')}`),
 read it with `getComputedStyle()` and pass it to `element.animate()`. There is
-no JavaScript animation class (decision 0074).
+no JavaScript animation class (decision 0032).
 
 ### Translations
 

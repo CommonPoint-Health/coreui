@@ -1,4 +1,4 @@
-# 0074 – Motion: CSS and the platform, no JavaScript animation classes
+# 0032 – Motion: CSS and the platform, no JavaScript animation classes
 
 Date: 2026-11-22 · Status: proposed (M6 Domain E)
 

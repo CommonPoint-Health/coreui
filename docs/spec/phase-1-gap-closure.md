@@ -129,7 +129,7 @@ Dropped at review:
 - **Animation API:** `AdwTimedAnimation`, `AdwSpringAnimation` and the easing set in TypeScript,
   built on the Web Animations API. Prefer CSS transitions and animations everywhere; use the API only
   where CSS can't follow the motion (swipes, drags, interrupted springs). Keep `_spring.scss` as the
-  CSS path. *Changed by decision 0074: the easing set is Sass (`easing()`), and there are no
+  CSS path. *Changed by decision 0032: the easing set is Sass (`easing()`), and there are no
   TypeScript animation classes; swipe-driven springs are decided with the swipe tracker.*
 - **`AdwCarousel`** with indicator dots / lines and a **shared swipe tracker**: generalise the
   bottom sheet's `__SheetSwipe`, then reuse it for carousel and swipe-back in the navigation and

@@ -35,7 +35,7 @@ $indicator-label: var(--window-bg-color);
       }
     }
 
-    // adw-view-stack.c measure (L1320–1400), AdwViewStack:hhomogeneous / vhomogeneous (decision 0052): every page
+    // adw-view-stack.c measure (L1320–1400), AdwViewStack:hhomogeneous / vhomogeneous (decision 0026): every page
     // sits in the same grid cell, so the stack takes the largest page's size on the homogeneous
     // axes. Hidden pages stay laid out but invisible (and inert); `contain` drops their size on an
     // axis that is not homogeneous. Pages with `visible` false never count, as in GTK.

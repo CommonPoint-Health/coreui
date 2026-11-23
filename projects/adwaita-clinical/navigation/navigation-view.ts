@@ -288,7 +288,7 @@ export class NavigationTransitions {
  * links are part of the active route, in page order (`/patients`,
  * `/patients/42`): the browser's back button pops, and push / pop navigate.
  * The Back and Forward keys and mouse buttons are then left to the browser's
- * history, which the stack follows (decision 0050).
+ * history, which the stack follows (decision 0024).
  */
 @Component({
   selector: 'adw-navigation-view',
@@ -449,7 +449,7 @@ export class AdwNavigationView implements AdwNavigationHost {
   /**
    * Replaces the whole stack with these tags, without a slide, and emits `replaced`
    * (adw_navigation_view_replace_with_tags). A routed view navigates to the last
-   * page's link instead: its stack follows the route (decision 0050).
+   * page's link instead: its stack follows the route (decision 0024).
    */
   replace(tags: readonly string[]): void {
     if (this.routed()) {

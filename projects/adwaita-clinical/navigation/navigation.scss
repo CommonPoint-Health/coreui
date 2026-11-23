@@ -89,7 +89,7 @@ $sidebar-easing: map.get($sidebar-spring, easing);
 
   // Swiping back (adw-navigation-view.c update_swipe_cb): the page follows the finger, set by
   // --ac-swipe-progress (0–1), and the dimming under it lifts. Released, a transition with the page
-  // spring finishes it (from rest: CSS cannot take the release velocity; decision 0075).
+  // spring finishes it (from rest: CSS cannot take the release velocity; decision 0033).
   &.swiping {
     > .leaving {
       animation: none;

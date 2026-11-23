@@ -124,7 +124,7 @@ export class AdwTabPage {
  * close-page / close_page_finish). When the selected page goes away, its
  * neighbour is selected (the next one, else the previous). Reordering
  * (`reorderPage()`, `reorderForward()` …) emits `pageReordered` with the new
- * order; apply it to your pages (decision 0051).
+ * order; apply it to your pages (decision 0025).
  *
  * Context menu: give `menuModel` an `adw-popover-menu`; right-clicking a tab,
  * Shift+F10 or the Menu key opens it under the tab. `setupMenu` emits the page
@@ -153,7 +153,7 @@ export class AdwTabView {
   readonly selected = model<string | null>(null);
   /** A tab was closed by the user; remove the page to close it (AdwTabView::close-page). */
   readonly closePage = output<AdwTabPage>();
-  /** A page is to move; apply `order` to your pages (AdwTabView::page-reordered, decision 0051). */
+  /** A page is to move; apply `order` to your pages (AdwTabView::page-reordered, decision 0025). */
   readonly pageReordered = output<TabPageReorder>();
   /** The tabs' context menu (AdwTabView:menu-model). */
   readonly menuModel = input<AdwPopoverMenu | null>(null);

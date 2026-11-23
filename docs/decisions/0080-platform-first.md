@@ -19,20 +19,20 @@ the M5 audit table, and becomes a decision record when it applies across compone
 M5 refactors foundations rather than behavior: public API, keyboard behavior, ARIA, visuals and
 existing baselines do not change unless an M5 item explicitly permits it.
 
-## M5 review of decisions 0070–0075
+## M5 review of decisions 0028–0033
 
-- **0070 Preferences dialog:** platform-first only; Angular templates and CDK Dialog/Navigation
+- **0028 Preferences dialog:** platform-first only; Angular templates and CDK Dialog/Navigation
   foundations remain the starting implementation, while DI row registries and DOM moving are the
   measured library-owned parts. Its proposed status is not changed here.
-- **0071 Breakpoint bin:** CSS container queries cannot evaluate the libadwaita condition language
+- **0029 Breakpoint bin:** CSS container queries cannot evaluate the libadwaita condition language
   or switch Angular templates; the one parser and two back ends in this decision remain justified.
-- **0072 Shortcut dispatch:** the browser has no GTK-style action map or accelerator matcher, so a
+- **0030 Shortcut dispatch:** the browser has no GTK-style action map or accelerator matcher, so a
   shared document keydown listener and matching helper are the lowest viable library layer.
-- **0073 Editable label:** native button and text-field behavior can cover the visible/edit states;
+- **0031 Editable label:** native button and text-field behavior can cover the visible/edit states;
   CVA and focus handoff remain necessary Angular/library behavior.
-- **0074 Motion:** accepted under the platform-first rule. CSS easing and animation primitives carry
+- **0032 Motion:** accepted under the platform-first rule. CSS easing and animation primitives carry
   normal motion; Web Animations is only used for script-driven or measured values.
-- **0075 Swipe tracker:** touch gestures, velocity and nested-scroll arbitration have no sufficient
+- **0033 Swipe tracker:** touch gestures, velocity and nested-scroll arbitration have no sufficient
   HTML/CSS primitive, so the shared gesture engine is retained. Its release decides the snap
   target, while CSS performs the transition curve.
 
