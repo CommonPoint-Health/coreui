@@ -11,6 +11,8 @@ import {
   afterNextRender,
   booleanAttribute,
   computed,
+  effect,
+  linkedSignal,
   contentChild,
   contentChildren,
   inject,
@@ -24,6 +26,7 @@ import {
 } from '@angular/core';
 import { ControlValueAccessor, NgControl } from '@angular/forms';
 import { FocusKeyManager } from '@angular/cdk/a11y';
+import { SelectionModel } from '@angular/cdk/collections';
 import { __uniqueId } from 'adwaita-clinical';
 
 /**
@@ -344,10 +347,13 @@ export abstract class AdwListBase implements AdwListHost, ControlValueAccessor, 
   /** Shift+click / Shift+arrow extend from here (GTK's selected_row anchor). */
   private anchor: AdwListRowBase | null = null;
 
+  private readonly selectionModel = linkedSignal(
+    () => new SelectionModel<unknown>(this.selectionMode() === 'multiple', [], false),
+  );
+  private readonly selectionRevision = signal(0);
   private readonly selectedValues = computed<readonly unknown[]>(() => {
-    const v = this.value();
-    if (this.selectionMode() === 'multiple') return Array.isArray(v) ? v : [];
-    return v === null || v === undefined ? [] : [v];
+    this.selectionRevision();
+    return this.selectionModel().selected;
   });
 
   /** The option that takes Tab (roving tabindex): focused, else first selected, else first. */
@@ -362,6 +368,16 @@ export abstract class AdwListBase implements AdwListHost, ControlValueAccessor, 
   private onTouched: () => void = () => {};
 
   constructor() {
+    effect(() => {
+      const mode = this.selectionMode();
+      const value = this.value();
+      const model = this.selectionModel();
+      const values = mode === 'multiple'
+        ? (Array.isArray(value) ? value : [])
+        : (value === null || value === undefined ? [] : [value]);
+      model.setSelection(...values);
+      this.selectionRevision.update((revision) => revision + 1);
+    });
     afterNextRender(() => {
       if (!isDevMode() || this.selectionMode() === 'none') return;
       for (const row of this.rows()) {
@@ -387,7 +403,8 @@ export abstract class AdwListBase implements AdwListHost, ControlValueAccessor, 
   }
 
   isSelected(row: AdwListRowBase): boolean {
-    return this.selectedValues().includes(row.selectionValue());
+    this.selectionRevision();
+    return this.selectionModel().isSelected(row.selectionValue());
   }
 
   /** Selects one row (replacing the selection), as a plain click does. */
@@ -567,6 +584,12 @@ export abstract class AdwListBase implements AdwListHost, ControlValueAccessor, 
 
   private commit(value: unknown): void {
     if (this.isDisabled()) return;
+    const model = this.selectionModel();
+    const values = this.selectionMode() === 'multiple'
+      ? (Array.isArray(value) ? value : [])
+      : (value === null || value === undefined ? [] : [value]);
+    model.setSelection(...values);
+    this.selectionRevision.update((revision) => revision + 1);
     this.value.set(value);
     this.onChange(value);
   }

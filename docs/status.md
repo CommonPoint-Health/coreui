@@ -1120,8 +1120,8 @@ the named lower layer does not cover an actual GTK/APG/Angular requirement.
 
 #### Domain B – Keyboard and selection on the CDK
 - [x] Use FocusKeyManager in the sidebar, tab view, toggle group, colour chooser, appearance settings, menu bar and list-base. Flow box, calendar and column view stay custom because they need 2-D movement; write that reason down.
-- [ ] Try the CDK listbox for the dropdown and list-base, and record the outcome
-- [ ] Use SelectionModel for selection in list-base, flow box and column view
+- [x] Try the CDK listbox for the dropdown and list-base, and record the outcome (decision 0082)
+- [x] Use SelectionModel for selection in list-base, flow box and column view
 - [x] navigation-page.ts:205: replace the focusable-element selector with InteractivityChecker
 - [x] One shared ID helper instead of the 13 nextId++ counters (root `_IdGenerator` helper)
 

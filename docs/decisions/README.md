@@ -39,3 +39,4 @@ One file per decision (CLAUDE.md §11). Ask the maintainer before revisiting one
 | [0033](0033-swipe-tracker.md) | Swipe tracker: internal `swipe` entry porting adw-swipe-tracker.c; touch input decided on the first move; CSS transitions finish from the drag (velocity picks the end, not the curve); swipe-back in navigation views, edge swipes in the overlay split view; sheets moved onto it | proposed |
 | [0080](0080-platform-first.md) | Platform first: HTML, CSS, Angular, all Angular CDK modules, then library code; replaces the approved-CDK-list framing of 0012 | accepted |
 | [0081](0081-native-primitives-and-angular-aria.md) | Native find-in-page and autofill first; overlays and Angular ARIA reviewed but not migrated in M5 | accepted |
+| [0082](0082-dropdown-listbox-and-selection.md) | Dropdown retains ActiveDescendantKeyManager; SelectionModel adopted for list-base, flow-box and column-view | accepted |
