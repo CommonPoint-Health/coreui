@@ -22,11 +22,11 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import {
   AdwOption,
   type DropdownSearchMatchMode,
-  ɵADW_OPTION_PARENT,
-  ɵDropdownController,
-  type ɵDropdownHost,
-  type ɵDropdownPopupConfig,
-  ɵSEARCH_PLACEHOLDER,
+  __ADW_OPTION_PARENT,
+  __DropdownController,
+  type __DropdownHost,
+  type __DropdownPopupConfig,
+  __SEARCH_PLACEHOLDER,
 } from 'adwaita-clinical/dropdown';
 import { AdwEntry, AdwSearchEntry } from 'adwaita-clinical/entry';
 import { AdwIcon } from 'adwaita-clinical/icon';
@@ -139,7 +139,7 @@ import { ADW_LIST_ROW, trackInvalid } from './list-base';
   providers: [
     { provide: ADW_LIST_ROW, useExisting: forwardRef(() => AdwComboRow) },
     { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => AdwComboRow), multi: true },
-    { provide: ɵADW_OPTION_PARENT, useExisting: forwardRef(() => AdwComboRow) },
+    { provide: __ADW_OPTION_PARENT, useExisting: forwardRef(() => AdwComboRow) },
   ],
   host: {
     class: 'adw-combo-row combo',
@@ -148,7 +148,7 @@ import { ADW_LIST_ROW, trackInvalid } from './list-base';
 })
 export class AdwComboRow<T = unknown>
   extends AdwActionRowBase
-  implements ControlValueAccessor, OnInit, ɵDropdownHost<T>
+  implements ControlValueAccessor, OnInit, __DropdownHost<T>
 {
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
@@ -166,15 +166,15 @@ export class AdwComboRow<T = unknown>
   readonly searchMatchMode = input<DropdownSearchMatchMode>('prefix');
 
   readonly options = contentChildren(AdwOption, { descendants: true });
-  readonly popupConfig: ɵDropdownPopupConfig = { align: 'center', hasArrow: true, gap: 0 };
+  readonly popupConfig: __DropdownPopupConfig = { align: 'center', hasArrow: true, gap: 0 };
   readonly controlDisabled = computed(() => this.isDisabled() || this.options().length < 2);
 
   private readonly triggerEl = viewChild.required<ElementRef<HTMLElement>>('trigger');
   private readonly arrowEl = viewChild.required<ElementRef<HTMLElement>>('arrow');
   private readonly popupEl = viewChild.required<ElementRef<HTMLElement>>('popup');
 
-  protected readonly dropdown = new ɵDropdownController<T>(this);
-  protected readonly searchPlaceholder = ɵSEARCH_PLACEHOLDER;
+  protected readonly dropdown = new __DropdownController<T>(this);
+  protected readonly searchPlaceholder = __SEARCH_PLACEHOLDER;
   protected readonly selectedLabel = computed(() => this.dropdown.selectedOption()?.displayLabel() ?? '');
   protected readonly shownSubtitle = computed(() => (this.useSubtitle() ? this.selectedLabel() : this.subtitle()));
   protected readonly invalid = signal(false);
@@ -216,12 +216,12 @@ export class AdwComboRow<T = unknown>
     this.onTouched();
   }
 
-  ɵoptionClicked(option: AdwOption): void {
-    this.dropdown.ɵoptionClicked(option);
+  __optionClicked(option: AdwOption): void {
+    this.dropdown.__optionClicked(option);
   }
 
-  ɵoptionHovered(option: AdwOption): void {
-    this.dropdown.ɵoptionHovered(option);
+  __optionHovered(option: AdwOption): void {
+    this.dropdown.__optionHovered(option);
   }
 
   protected onTriggerClick(): void {

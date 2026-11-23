@@ -5,7 +5,7 @@ Date: 2026-11-15 · Status: accepted
 ## Context
 
 `AdwViewStack:hhomogeneous` / `:vhomogeneous` (adw-view-stack.c L1320–1400, L1525–1560) size the stack to its
-largest page on each axis; both default to true. Until M5 the web stack showed only the visible page
+largest page on each axis; both default to true. Until M6 the web stack showed only the visible page
 (`display: none` on the others), so it was sized to that page.
 
 ## Decision

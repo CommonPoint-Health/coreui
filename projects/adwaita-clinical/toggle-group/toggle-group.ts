@@ -18,6 +18,7 @@ import {
   signal,
 } from '@angular/core';
 import { Directionality } from '@angular/cdk/bidi';
+import { FocusKeyManager } from '@angular/cdk/a11y';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR, NgControl } from '@angular/forms';
 import { AdwButtonContent } from 'adwaita-clinical/button';
 import { AdwIcon } from 'adwaita-clinical/icon';
@@ -70,6 +71,29 @@ export class AdwToggle {
     if (this.icons().length > 0) return 'image';
     return 'text';
   });
+
+  /** @internal */
+  getLabel(): string {
+    return this.el.textContent?.trim() ?? '';
+  }
+
+  /** @internal */
+  focus(): void {
+    this.el.focus();
+  }
+}
+
+class ToggleKeyOption {
+  constructor(readonly toggle: AdwToggle) {}
+  get disabled(): boolean {
+    return this.toggle.isDisabled();
+  }
+  getLabel(): string {
+    return this.toggle.getLabel();
+  }
+  focus(): void {
+    this.toggle.focus();
+  }
 }
 
 /**
@@ -143,6 +167,8 @@ export class AdwToggleGroup implements ControlValueAccessor, OnInit {
   protected readonly invalid = signal(false);
 
   private readonly toggles = contentChildren(AdwToggle, { descendants: true });
+  private keyManager: FocusKeyManager<ToggleKeyOption> | null = null;
+  private keyOptions: ToggleKeyOption[] = [];
 
   /** @internal The toggle that is in the tab order: the active one, else the first enabled. */
   readonly tabStop = computed<AdwToggle | undefined>(() => {
@@ -154,6 +180,12 @@ export class AdwToggleGroup implements ControlValueAccessor, OnInit {
   private onTouched: () => void = () => {};
 
   ngOnInit(): void {
+    this.keyOptions = [...this.toggles()].map((toggle) => new ToggleKeyOption(toggle));
+    this.keyManager = new FocusKeyManager<ToggleKeyOption>(this.keyOptions)
+      .withWrap()
+      .withHomeAndEnd()
+      .withTypeAhead()
+      .skipPredicate((option) => option.disabled);
     // Looked up here, not injected: NgControl depends on this accessor.
     const control = this.injector.get(NgControl, null, { self: true, optional: true })?.control;
     if (!control) return;
@@ -171,19 +203,25 @@ export class AdwToggleGroup implements ControlValueAccessor, OnInit {
   }
 
   protected onKeydown(event: KeyboardEvent): void {
-    const keys: Record<string, number> = { ArrowDown: 1, ArrowUp: -1 };
+    const manager = this.keyManager;
+    if (!manager) return;
     const rtl = this.dir?.value === 'rtl';
-    keys['ArrowRight'] = rtl ? -1 : 1;
-    keys['ArrowLeft'] = rtl ? 1 : -1;
-    const step = keys[event.key];
-    if (step === undefined) return;
-    const enabled = this.toggles().filter((t) => !t.isDisabled());
-    const current = enabled.findIndex((t) => t.el === event.target);
-    if (current < 0 || enabled.length === 0) return;
-    event.preventDefault();
-    const next = enabled[(current + step + enabled.length) % enabled.length]!;
-    next.el.focus();
-    this.select(next);
+    manager
+      .withVerticalOrientation(true)
+      .withHorizontalOrientation(rtl ? 'rtl' : 'ltr');
+    const currentToggle = this.toggles().find((toggle) => toggle.el === event.target);
+    if (!currentToggle) return;
+    const current = this.keyOptions.find((option) => option.toggle === currentToggle);
+    if (!current) return;
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      this.select(current.toggle);
+      return;
+    }
+    manager.setActiveItem(current);
+    manager.onKeydown(event);
+    const next = manager.activeItem;
+    if (next) this.select(next.toggle);
   }
 
   protected onFocusout(event: FocusEvent): void {

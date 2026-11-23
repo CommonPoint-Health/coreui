@@ -78,13 +78,20 @@ export const AccentKeyboard: Story = {
   }),
   play: async ({ canvasElement }) => {
     const swatches = [...canvasElement.querySelectorAll<HTMLElement>('.adw-accent-swatch')];
-    const press = (el: Element | null, key: string) =>
-      el?.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+    const press = (el: Element | null, key: string) => {
+      const keyCodes: Record<string, number> = { ArrowRight: 39, ArrowLeft: 37, Home: 36 };
+      const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+      Object.defineProperty(event, 'keyCode', { value: keyCodes[key] });
+      el?.dispatchEvent(event);
+    };
     const start = swatches.find((s) => s.getAttribute('tabindex') === '0')!;
     start.focus();
     const rtl = document.documentElement.dir === 'rtl';
     press(start, rtl ? 'ArrowLeft' : 'ArrowRight');
-    const next = swatches[swatches.indexOf(start) + 1]!;
+    const startIndex = swatches.indexOf(start);
+    // In RTL, ArrowLeft moves forward in the visual row, while ArrowRight moves backward.
+    // Both physical directions are handled by FocusKeyManager's horizontal RTL orientation.
+    const next = swatches[(startIndex + 1) % swatches.length]!;
     await expect(document.activeElement).toBe(next);
     // The state is rendered at the next change detection.
     await waitFor(() => expect(next.getAttribute('aria-checked')).toBe('true'));

@@ -8,7 +8,7 @@ AdwDialog measures its content once, when it is presented (adw-dialog.c
 `adw_dialog_root` → `set_content_size`): `content-width` / `-height`, else the
 content's natural size, stay the dialog's natural size afterwards. With
 `follows-content-size` the dialog always takes its content's size instead
-(AdwAlertDialog sets it in its .ui file). Until M5 every web dialog followed its
+(AdwAlertDialog sets it in its .ui file). Until M6 every web dialog followed its
 content, because CSS sizes the sheet from its content by default.
 
 `AdwDialogRef.canClose` was a plain boolean field, and AdwAlertDialog copied its
@@ -35,7 +35,7 @@ responses once when it opened, so `adw_alert_dialog_set_response_enabled` /
   `setResponseAppearance`, `getResponse…` and `hasResponse`; unknown ids warn
   (GTK's `g_return_if_fail`). `<adw-alert-dialog>` pushes changes of its
   `responses` input into the open alert. Internally the dialog service gained
-  `ɵopenWith(ref, …)` so a subclass ref can be used.
+  `__openWith(ref, …)` so a subclass ref can be used.
 
 ## Consequences
 

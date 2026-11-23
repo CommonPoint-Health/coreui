@@ -28,6 +28,7 @@ import { Directionality } from '@angular/cdk/bidi';
 import { ConnectedPosition, ConnectionPositionPair, Overlay, OverlayRef } from '@angular/cdk/overlay';
 import { TemplatePortal } from '@angular/cdk/portal';
 import { Subscription } from 'rxjs';
+import { __uniqueId as uniqueId, __observeResize } from 'adwaita-clinical';
 
 /** Where the popover opens relative to its anchor; `start` / `end` follow the text direction. */
 export type PopoverPosition = 'below' | 'above' | 'start' | 'end';
@@ -42,8 +43,6 @@ const TAIL_HEIGHT = 12;
 const TAIL_GAP_WIDTH = 24;
 /** $popover_radius (adw: _common.scss): the arrow stays clear of the corners. */
 const POPOVER_RADIUS = 15;
-
-let nextId = 0;
 
 /** How the popover lines up with its anchor along the side it is on. */
 export type PopoverAlign = 'center' | 'start';
@@ -150,6 +149,7 @@ export class AdwPopover {
   private readonly overlay = inject(Overlay);
   private readonly vcr = inject(ViewContainerRef);
   private readonly injector = inject(Injector);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly dir = inject(Directionality, { optional: true });
   private readonly checker = inject(InteractivityChecker);
   private readonly document = inject(DOCUMENT);
@@ -157,17 +157,17 @@ export class AdwPopover {
   /** Preferred side (GtkPopover:position; GTK's default is below). */
   readonly position = input<PopoverPosition>('below');
   /** Internal: menus and dropdowns pick the side when opening. */
-  readonly ɵposition = signal<PopoverPosition | null>(null);
+  readonly __position = signal<PopoverPosition | null>(null);
   /**
    * Internal: an element that belongs with the anchor (a combo row whose arrow
    * is the anchor): clicks and focus there do not count as outside.
    */
-  readonly ɵowner = signal<HTMLElement | null>(null);
+  readonly __owner = signal<HTMLElement | null>(null);
   /** Internal: boxes of nested popovers opened from this one (nested menus): theirs count as this one's. */
-  readonly ɵowners = signal<readonly HTMLElement[]>([]);
+  readonly __owners = signal<readonly HTMLElement[]>([]);
   /** Internal: dropdowns line up with the button's start, with a gap. */
-  readonly ɵalign = signal<PopoverAlign>('center');
-  readonly ɵgap = signal(0);
+  readonly __align = signal<PopoverAlign>('center');
+  readonly __gap = signal(0);
   /** Draw the arrow (GtkPopover:has-arrow). */
   readonly hasArrow = input(true, { transform: booleanAttribute });
   /** Close on outside clicks and when focus leaves; take focus when opening (GtkPopover:autohide). */
@@ -187,7 +187,7 @@ export class AdwPopover {
   readonly menu = signal(false);
   /** The side it is on now (after flipping). */
   readonly side = signal<PopoverPosition>('below');
-  readonly id = `adw-popover-${nextId++}`;
+  readonly id = uniqueId('adw-popover');
 
   protected readonly lazy = contentChild(AdwPopoverContent);
   private readonly panel = viewChild.required<TemplateRef<unknown>>('panel');
@@ -200,11 +200,11 @@ export class AdwPopover {
   private placeholder: Comment | null = null;
   private overlayRef: OverlayRef | null = null;
   private subs = new Subscription();
-  private resize: ResizeObserver | undefined;
+  private resize: ResizeObserver | null | undefined;
   private initialFocus: PopoverFocus = 'first';
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => {
+    this.destroyRef.onDestroy(() => {
       this.detach(false, false);
       this.overlayRef?.dispose();
     });
@@ -271,7 +271,7 @@ export class AdwPopover {
    * Internal (popover menus): shows `el` in the box instead of the projected
    * content. The element is moved into the box while open and put back after.
    */
-  ɵsetElement(el: HTMLElement | null): void {
+  __setElement(el: HTMLElement | null): void {
     this.unmountElement();
     this.hosted = el;
     this.mountElement();
@@ -296,11 +296,11 @@ export class AdwPopover {
       panelClass: 'adw-popover-pane',
     });
     const ref = this.overlayRef;
-    const position = this.ɵposition() ?? this.position();
+    const position = this.__position() ?? this.position();
     const strategy = ref.getConfig().positionStrategy as ReturnType<
       ReturnType<Overlay['position']>['flexibleConnectedTo']
     >;
-    strategy.withPositions(popoverPositions(position, this.ɵalign(), this.ɵgap()));
+    strategy.withPositions(popoverPositions(position, this.__align(), this.__gap()));
     this.side.set(position);
     ref.attach(new TemplatePortal(this.panel(), this.vcr));
     this.mountElement();
@@ -328,11 +328,10 @@ export class AdwPopover {
       }),
     );
     if (typeof ResizeObserver !== 'undefined') {
-      this.resize = new ResizeObserver(() => {
+      this.resize = __observeResize(ref.overlayElement, () => {
         ref.updatePosition();
         this.placeArrow();
-      });
-      this.resize.observe(ref.overlayElement);
+      }, this.destroyRef);
     }
     afterNextRender(
       () => {
@@ -363,7 +362,7 @@ export class AdwPopover {
 
   private isOwn(node: Node): boolean {
     return (
-      !!this.anchor?.contains(node) || !!this.ɵowner()?.contains(node) || this.ɵowners().some((o) => o.contains(node))
+      !!this.anchor?.contains(node) || !!this.__owner()?.contains(node) || this.__owners().some((o) => o.contains(node))
     );
   }
 

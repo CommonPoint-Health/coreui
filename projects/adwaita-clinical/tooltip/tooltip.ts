@@ -18,6 +18,7 @@ import { AriaDescriber } from '@angular/cdk/a11y';
 import { Directionality } from '@angular/cdk/bidi';
 import { ConnectedPosition, Overlay, OverlayRef } from '@angular/cdk/overlay';
 import { ComponentPortal } from '@angular/cdk/portal';
+import { __observeResize } from 'adwaita-clinical';
 
 /** Where the tooltip sits; `start` / `end` follow the text direction. */
 export type TooltipPosition = 'below' | 'above' | 'start' | 'end';
@@ -117,6 +118,7 @@ export class AdwTooltip {
   private readonly describer = inject(AriaDescriber);
   private readonly dir = inject(Directionality, { optional: true });
   private readonly el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly destroyRef = inject(DestroyRef);
 
   /** The tooltip text; empty for none. */
   readonly message = input('', { alias: 'adwTooltip' });
@@ -131,13 +133,13 @@ export class AdwTooltip {
   private showTimer: ReturnType<typeof setTimeout> | undefined;
   private hideTimer: ReturnType<typeof setTimeout> | undefined;
   private described: string | null = null;
-  private resize: ResizeObserver | undefined;
+  private resize: ResizeObserver | null | undefined;
 
   /** Whether the tooltip is on screen. */
   readonly visible = signal(false);
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => {
+    this.destroyRef.onDestroy(() => {
       this.clearTimers();
       this.hide();
       this.overlayRef?.dispose();
@@ -228,8 +230,7 @@ export class AdwTooltip {
     // opens (a web font finishing loading, a new message, user text spacing).
     if (typeof ResizeObserver !== 'undefined') {
       const overlayRef = this.overlayRef;
-      this.resize = new ResizeObserver(() => overlayRef.updatePosition());
-      this.resize.observe(ref.location.nativeElement as HTMLElement);
+      this.resize = __observeResize(ref.location.nativeElement as HTMLElement, () => overlayRef.updatePosition(), this.destroyRef);
     }
     this.visible.set(true);
     visibleCount++;

@@ -15,10 +15,11 @@ import {
   signal,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { AdwButton, ɵAdwButtonBase } from 'adwaita-clinical/button';
+import { AdwButton, __AdwButtonBase } from 'adwaita-clinical/button';
 import { ADW_DIALOG_DATA, AdwDialogDefault, AdwDialogRef, AdwDialogService } from 'adwaita-clinical/dialog';
 import { AdwHeaderBar } from 'adwaita-clinical/header-bar';
 import { AdwToolbarView, AdwTopBar } from 'adwaita-clinical/toolbar-view';
+import { __uniqueId as uniqueId } from 'adwaita-clinical';
 import { describeColor, isLight, parseHex, toHex } from './color';
 import { AdwColorChooser } from './color-chooser';
 
@@ -75,8 +76,6 @@ export class AdwColorDialogContent {
   }
 }
 
-let nextId = 0;
-
 /**
  * A button showing a colour that opens a colour chooser dialog
  * (GtkColorDialogButton, `button.color`).
@@ -113,7 +112,7 @@ let nextId = 0;
     ></span>
   `,
 })
-export class AdwColorButton extends ɵAdwButtonBase implements ControlValueAccessor {
+export class AdwColorButton extends __AdwButtonBase implements ControlValueAccessor {
   private readonly dialogs = inject(AdwDialogService);
   private readonly injector = inject(Injector);
 
@@ -125,7 +124,7 @@ export class AdwColorButton extends ɵAdwButtonBase implements ControlValueAcces
   readonly customColors = model<string[]>([]);
   readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
 
-  protected readonly swatchId = `adw-color-button-swatch-${nextId++}`;
+  protected readonly swatchId = uniqueId('adw-color-button-swatch');
   protected readonly rgba = computed(() => parseHex(this.value() ?? ''));
   protected readonly light = computed(() => (this.rgba() ? isLight(this.rgba()!) : true));
   protected readonly description = computed(() => (this.rgba() ? describeColor(this.rgba()!) : ''));

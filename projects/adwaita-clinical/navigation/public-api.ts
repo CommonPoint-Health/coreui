@@ -8,14 +8,14 @@ export { AdwSplitContent, AdwSplitSidebar, type SidebarPosition } from './split-
 // Internal: for other adwaita-clinical entry points (the header bar reads the page it is in and the
 // split view pane around it). Not public API.
 export {
-  ADW_NAVIGATION_HOST as ɵADW_NAVIGATION_HOST,
-  ADW_NAVIGATION_PAGE as ɵADW_NAVIGATION_PAGE,
-  type AdwNavigationHost as ɵAdwNavigationHost,
-  type NavigationPageState as ɵNavigationPageState,
+  ADW_NAVIGATION_HOST as __ADW_NAVIGATION_HOST,
+  ADW_NAVIGATION_PAGE as __ADW_NAVIGATION_PAGE,
+  type AdwNavigationHost as __AdwNavigationHost,
+  type NavigationPageState as __NavigationPageState,
 } from './navigation-page';
 export {
-  ADW_SPLIT_VIEW as ɵADW_SPLIT_VIEW,
-  ADW_SPLIT_VIEW_PANE as ɵADW_SPLIT_VIEW_PANE,
-  type AdwSplitViewHost as ɵAdwSplitViewHost,
-  type AdwSplitViewPane as ɵAdwSplitViewPane,
+  ADW_SPLIT_VIEW as __ADW_SPLIT_VIEW,
+  ADW_SPLIT_VIEW_PANE as __ADW_SPLIT_VIEW_PANE,
+  type AdwSplitViewHost as __AdwSplitViewHost,
+  type AdwSplitViewPane as __AdwSplitViewPane,
 } from './split-view-base';

@@ -2,8 +2,8 @@
 // Derived from libadwaita src/adw-bottom-sheet.c (swipe to close, the AdwSwipeable side)
 // (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
 
-import { ɵattachSwipeTracker as attachSwipeTracker, ɵscrollsAlong as scrollsAlong } from 'adwaita-clinical/swipe';
-import type { ɵSwipeStart as SwipeStart } from 'adwaita-clinical/swipe';
+import { __attachSwipeTracker as attachSwipeTracker, __scrollsAlong as scrollsAlong } from 'adwaita-clinical/swipe';
+import type { __SwipeStart as SwipeStart } from 'adwaita-clinical/swipe';
 
 /** What a swipeable sheet tells the tracker and hears back from it. */
 export interface SheetSwipeHost {

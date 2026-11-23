@@ -21,7 +21,9 @@ Two phases, one library:
    Where Terra and Adwaita both have a component, the Adwaita one is used and
    Terra's is not ported. Terra never contributes styles.
 
-Phase 2 does not start until every Phase 1 milestone (M0–M5) is done. M5 (gap closure) is planned in `docs/spec/phase-1-gap-closure.md`.
+Phase 2 does not start until every Phase 1 milestone (M0–M6) is done.
+M5 (platform-first cleanup) is planned in docs/spec/phase-1-cleanup.md
+M6 (gap closure) is planned in `docs/spec/phase-1-gap-closure.md`.
 
 ### Reference sources (read-only)
 
@@ -66,7 +68,7 @@ Do not revisit these without the maintainer.
 | Publishing | Do not publish to any registry. Consumed from the repo / local builds |
 | Angular | Latest stable at project setup; record the version in `docs/decisions/0001-angular-version.md` |
 | Workspace | Angular CLI workspace, **one** library package `adwaita-clinical` with secondary entry points |
-| Headless help | Angular CDK (overlay, a11y, portal, listbox, table, scrolling, bidi, layout) |
+| Platform-First Order | HTML → CSS → Angular → Angular CDK (any module) → our own code. Use the lowest layer that fits; build on the layer below rather than replacing it. See decision 0080 |
 | Forms | Angular forms; every input component implements `ControlValueAccessor` |
 | i18n | `$localize`; Terra's locales |
 | Dates | date-fns (+ `@date-fns/tz` where time zones matter) and the browser `Intl` API. No moment |
@@ -157,7 +159,30 @@ Secondary entry point names are listed in the inventory's "Entry point" column.
 
 ---
 
-## 5. Angular conventions
+## 5. Conventions
+
+### 5.1 Platform-First Hierarchy
+Use the lowest layer that does the job. When a higher layer is needed, build on the layer below instead
+of replacing it. This replaces the earlier practice of treating a short list of CDK modules as approved
+or of reaching for custom code before checking HTML, CSS, Angular and all of the CDK.
+
+The following hierarchy should be used:
+1. **HTML**: native elements and attributes (`button`, `input`, `dialog`, `popover`, `inert`,
+   `hidden="until-found"`).
+2. **CSS**: layout, state, responsiveness and motion (container queries, `:has()`, `:autofill`,
+   `light-dark()`, `linear()`, `interpolate-size`).
+3. **Angular**: core, forms, router and animation enter/leave support.
+4. **Angular CDK**: any module, by default. There is no approved module list.
+5. **Our own code**: only for what the lower layers leave. It extends the layer below and states
+   the reason briefly where it is written. A reason shared by several components belongs in a
+   decision record.
+
+Refactors preserve keyboard behavior, ARIA, visuals and public API unless a milestone item explicitly
+changes behavior. Keep the current implementation when a lower layer fails a real APG, GTK or API
+requirement, and record the rejected layer and reason in code, the M5 audit table and a decision when
+the exception is a reusable pattern.
+
+### 5.2 Angular
 
 - Standalone components only. No NgModules.
 - Signals: `input()`, `input.required()`, `output()`, `model()`, `computed()`,
@@ -240,9 +265,11 @@ Port it **by hand, one widget at a time**, following these rules.
   App styles are unlayered and therefore always win.
 - `_mixins.scss` provides: `dark`, `high-contrast`, `forced-colors`,
   `compact`, `motion`, `focus-ring`, `undershoot`/`overshoot` (CSS-only). The
-  `dark` and `high-contrast` mixins must emit both the media query (guarded by
+  `high-contrast` mixin must emit both the media query (guarded by
   `:not([data-ac-color-scheme='light'])` / `:not([data-ac-contrast='normal'])`)
   and the pinned attribute selector, matching how `_colors.generated.scss` does it.
+  The `dark` mixin may be replaced by `light-dark()` where pinned scheme state is
+  resolved by `color-scheme` on `:root`.
 
 ### 6.4 Traceability
 
@@ -447,7 +474,7 @@ from a container):
 
 ## 11. How to work
 
-- Work milestone by milestone (M0 → M5, then Phase 2), one widget per commit or
+- Work milestone by milestone (M0 → M6, then Phase 2), one widget per commit or
   small group of commits. Do not start a widget whose dependencies are unfinished.
 - For each widget, before writing code: read its style source, its C sources
   and the APG pattern; write a short plan as a comment in `docs/status.md`.
@@ -459,6 +486,7 @@ from a container):
   - [ ] stories for every variant and state; visual baselines committed
   - [ ] compared against the GTK reference screenshot
   - [ ] strings localised; public API exported and documented in the story
+  - [ ] built on the lowest layer that fits; exceptions explained
 - When something in this file is unclear or wrong, stop and ask the maintainer
   instead of guessing. Record answers in `docs/decisions/`.
 

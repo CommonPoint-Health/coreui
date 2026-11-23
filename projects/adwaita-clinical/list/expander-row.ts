@@ -24,9 +24,9 @@ import {
   AdwListRowBase,
   ListSelectionMode,
   moveBetweenRows,
-  uniqueId,
   type RowSearchText,
 } from './list-base';
+import { __uniqueId as uniqueId } from 'adwaita-clinical';
 
 /**
  * A row that reveals nested rows below it (AdwExpanderRow; APG Disclosure).
@@ -75,7 +75,10 @@ import {
     </div>
     <div class="revealer" [class.revealed]="expanded()">
       <div class="revealer-child">
-        <div class="adw-list nested" role="list" [id]="nestedId" (keydown)="onNestedKeydown($event)">
+        <div class="adw-list nested" role="list" [id]="nestedId"
+             [attr.hidden]="expanded() ? null : 'until-found'"
+             (beforematch)="expanded.set(true)"
+             (keydown)="onNestedKeydown($event)">
           <ng-content />
         </div>
       </div>

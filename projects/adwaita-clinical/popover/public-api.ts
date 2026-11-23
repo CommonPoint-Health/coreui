@@ -9,4 +9,4 @@ export {
 } from './popover';
 
 // Internal: for other adwaita-clinical entry points (menu, dropdown). Not public API.
-export { popoverPositions as ɵpopoverPositions, popoverSide as ɵpopoverSide } from './popover';
+export { popoverPositions as __popoverPositions, popoverSide as __popoverSide } from './popover';

@@ -29,6 +29,7 @@ import {
 import { Dialog, DialogConfig, DialogRef } from '@angular/cdk/dialog';
 import { Overlay } from '@angular/cdk/overlay';
 import { ADW_HEADER_BAR_CONTEXT, type AdwHeaderBarContext } from 'adwaita-clinical/header-bar';
+import { __uniqueId as uniqueId } from 'adwaita-clinical';
 import { Observable, Subject } from 'rxjs';
 import { AdwDialogContainer, type AdwDialogConfig, type DialogPresentation } from './dialog-container';
 
@@ -100,7 +101,7 @@ export class AdwDialogRef<R = unknown> {
   }
 
   /** Internal. */
-  ɵattach(cdk: DialogRef<R>, container: AdwDialogContainer): void {
+  __attach(cdk: DialogRef<R>, container: AdwDialogContainer): void {
     this.cdk = cdk;
     this.containerSig.set(container);
     cdk.closed.subscribe((r) => {
@@ -120,7 +121,7 @@ export class AdwDialogRef<R = unknown> {
   }
 
   /** Internal: AdwDialogDefault registers its button. */
-  ɵsetDefault(el: HTMLElement | null, previous?: HTMLElement): void {
+  __setDefault(el: HTMLElement | null, previous?: HTMLElement): void {
     if (el === null && this.defaultButton !== previous) return;
     this.defaultButton = el;
   }
@@ -137,7 +138,7 @@ export class AdwDialogRef<R = unknown> {
   }
 
   /** Internal: the close button the dialog gives its header bars. */
-  readonly ɵcloseButton = computed(() => this.containerSig()?.headerBarContext.endTitleButtons?.() ?? null);
+  readonly __closeButton = computed(() => this.containerSig()?.headerBarContext.endTitleButtons?.() ?? null);
 
   /** Whether it is a bottom sheet now (signal). */
   readonly isBottomSheet = computed(() => this.containerSig()?.bottomSheet() ?? false);
@@ -161,8 +162,6 @@ export class AdwDialogRef<R = unknown> {
   }
 }
 
-let nextId = 0;
-
 /**
  * Opens dialogs (AdwDialog presented over the app; APG Dialog, modal).
  *
@@ -179,23 +178,24 @@ let nextId = 0;
 export class AdwDialogService {
   private readonly dialog = inject(Dialog);
   private readonly overlay = inject(Overlay);
+  private readonly injector = inject(Injector);
 
   open<R = unknown, D = unknown, C = unknown>(
     content: Type<C> | TemplateRef<unknown>,
     options: AdwDialogOpenOptions<D> = {},
   ): AdwDialogRef<R> {
-    return this.ɵopenWith<R, D, C, AdwDialogRef<R>>(new AdwDialogRef<R>(options.canClose ?? true, options.followsContentSize ?? false), content, options);
+    return this.__openWith<R, D, C, AdwDialogRef<R>>(new AdwDialogRef<R>(options.canClose ?? true, options.followsContentSize ?? false), content, options);
   }
 
   /** Internal: opens with a given ref (the alert dialog's own ref type). */
-  ɵopenWith<R, D, C, T extends AdwDialogRef<R>>(
+  __openWith<R, D, C, T extends AdwDialogRef<R>>(
     ref: T,
     content: Type<C> | TemplateRef<unknown>,
     options: AdwDialogOpenOptions<D> = {},
   ): T {
     const config: AdwDialogConfig = {
       container: AdwDialogContainer,
-      id: `adw-dialog-${nextId++}`,
+      id: uniqueId('adw-dialog', this.injector),
       role: options.role ?? 'dialog',
       ariaModal: true,
       ariaLabel: options.ariaLabelledBy ? null : (options.title ?? null),
@@ -233,7 +233,7 @@ export class AdwDialogService {
       },
     };
     const cdk = this.dialog.open<R, D, C>(content as Type<C>, config as DialogConfig<D, DialogRef<R, C>>);
-    ref.ɵattach(cdk as unknown as DialogRef<R>, cdk.containerInstance as AdwDialogContainer);
+    ref.__attach(cdk as unknown as DialogRef<R>, cdk.containerInstance as AdwDialogContainer);
     return ref;
   }
 }
@@ -304,7 +304,7 @@ export class AdwDialog {
   /** @internal What header bars in the content get: the title and the close button. */
   readonly headerBarContext: AdwHeaderBarContext = {
     title: computed(() => this.title() ?? ''),
-    endTitleButtons: computed(() => this.openRef()?.ɵcloseButton() ?? null),
+    endTitleButtons: computed(() => this.openRef()?.__closeButton() ?? null),
   };
 
   /** The open dialog, if any. */
@@ -313,10 +313,10 @@ export class AdwDialog {
   }
 
   /** Internal: a default button among the (projected) content. */
-  ɵsetDefault(el: HTMLElement | null, previous?: HTMLElement): void {
+  __setDefault(el: HTMLElement | null, previous?: HTMLElement): void {
     if (el === null && this.defaultButton !== previous) return;
     this.defaultButton = el;
-    this.ref?.ɵsetDefault(el, previous);
+    this.ref?.__setDefault(el, previous);
   }
 
   constructor() {
@@ -351,7 +351,7 @@ export class AdwDialog {
     });
     this.ref = ref;
     this.openRef.set(ref);
-    if (this.defaultButton) ref.ɵsetDefault(this.defaultButton);
+    if (this.defaultButton) ref.__setDefault(this.defaultButton);
     ref.closeAttempt.subscribe(() => this.closeAttempt.emit());
     ref.closed.subscribe((result) => {
       this.ref = null;
@@ -396,7 +396,7 @@ export class AdwDialogDefault {
   constructor() {
     const el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     const owner = inject(AdwDialogRef, { optional: true }) ?? inject(AdwDialog, { optional: true });
-    owner?.ɵsetDefault(el);
-    inject(DestroyRef).onDestroy(() => owner?.ɵsetDefault(null, el));
+    owner?.__setDefault(el);
+    inject(DestroyRef).onDestroy(() => owner?.__setDefault(null, el));
   }
 }

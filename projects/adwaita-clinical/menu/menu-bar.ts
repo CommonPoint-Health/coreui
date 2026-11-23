@@ -5,6 +5,7 @@ import {
   Component,
   Directive,
   ElementRef,
+  OnInit,
   ViewEncapsulation,
   computed,
   contentChildren,
@@ -14,6 +15,7 @@ import {
   signal,
 } from '@angular/core';
 import { Directionality } from '@angular/cdk/bidi';
+import { FocusKeyManager } from '@angular/cdk/a11y';
 import { AdwPopoverMenu, type MenuFocus } from './popover-menu';
 
 /**
@@ -45,6 +47,17 @@ export class AdwMenuBarItem {
   readonly isOpen = computed(() => this.menu().isOpen() && this.menu().anchor() === this.element);
 }
 
+class MenuBarKeyOption {
+  constructor(readonly item: AdwMenuBarItem) {}
+  readonly disabled = false;
+  getLabel(): string {
+    return this.item.element.textContent?.trim() ?? '';
+  }
+  focus(): void {
+    this.item.element.focus();
+  }
+}
+
 /**
  * A menu bar (GtkPopoverMenuBar; APG Menubar).
  *
@@ -74,9 +87,25 @@ export class AdwMenuBarItem {
   },
   template: '<ng-content />',
 })
-export class AdwMenuBar {
+export class AdwMenuBar implements OnInit {
   private readonly dir = inject(Directionality, { optional: true });
   private readonly items = contentChildren(AdwMenuBarItem);
+  private keyOptions: MenuBarKeyOption[] = [];
+  private keyManager: FocusKeyManager<MenuBarKeyOption> | null = null;
+
+  ngOnInit(): void {
+    this.refreshKeyManager();
+  }
+
+  private refreshKeyManager(): void {
+    this.keyOptions = this.items().map((item) => new MenuBarKeyOption(item));
+    this.keyManager = new FocusKeyManager<MenuBarKeyOption>(this.keyOptions)
+      .withHorizontalOrientation(this.dir?.value === 'rtl' ? 'rtl' : 'ltr')
+      .withWrap()
+      .withHomeAndEnd()
+      .withTypeAhead()
+      .skipPredicate((option) => option.disabled);
+  }
   private readonly focusedItem = signal<AdwMenuBarItem | null>(null);
   /** The item in the tab order: the last focused one, or the first. */
   readonly tabStop = computed(() => {
@@ -123,37 +152,24 @@ export class AdwMenuBar {
 
   /** Internal. */
   onKeydown(item: AdwMenuBarItem, event: KeyboardEvent): void {
-    const rtl = this.dir?.value === 'rtl';
-    const items = this.items();
-    let target: AdwMenuBarItem | undefined;
-    switch (event.key) {
-      case 'ArrowRight':
-        target = this.step(item, rtl ? -1 : 1);
-        break;
-      case 'ArrowLeft':
-        target = this.step(item, rtl ? 1 : -1);
-        break;
-      case 'Home':
-        target = items[0];
-        break;
-      case 'End':
-        target = items.at(-1);
-        break;
-      case 'ArrowDown':
-      case 'Enter':
-      case ' ':
-        event.preventDefault();
-        this.open(item, 'first');
-        return;
-      case 'ArrowUp':
-        event.preventDefault();
-        this.open(item, 'last');
-        return;
-      default:
-        return;
+    if (event.key === 'ArrowDown' || event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      this.open(item, 'first');
+      return;
     }
-    event.preventDefault();
-    target?.element.focus();
+    if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      this.open(item, 'last');
+      return;
+    }
+    this.refreshKeyManager();
+    const option = this.keyOptions.find((key) => key.item === item);
+    if (!option || !this.keyManager) return;
+    this.keyManager
+      .withHorizontalOrientation(this.dir?.value === 'rtl' ? 'rtl' : 'ltr')
+      .setActiveItem(option);
+    this.keyManager.onKeydown(event);
+    this.keyManager.activeItem?.item.element.focus();
   }
 
   private step(from: AdwMenuBarItem, delta: 1 | -1): AdwMenuBarItem {
@@ -164,7 +180,7 @@ export class AdwMenuBar {
 
   private open(item: AdwMenuBarItem, focus: MenuFocus): void {
     const menu = item.menu();
-    menu.ɵbar = this.bar;
+    menu.__bar = this.bar;
     // gtkpopovermenubar.c: below, no arrow, start-aligned, nested submenus.
     menu.show(item.element, focus, 'below', { nested: true, hasArrow: false, align: 'start' });
   }

@@ -11,4 +11,4 @@ export {
 } from './switchers';
 
 // Internal: for other adwaita-clinical entry points (the header bar can host a view switcher). Not public API.
-export { AdwIndicatorBin as ɵAdwIndicatorBin, badgeDescription as ɵbadgeDescription } from './switchers';
+export { AdwIndicatorBin as __AdwIndicatorBin, badgeDescription as __badgeDescription } from './switchers';

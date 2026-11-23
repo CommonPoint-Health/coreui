@@ -1,7 +1,7 @@
-# M5 – Phase 1 gap closure
+# M6 – Phase 1 gap closure
 
-Accepted by the maintainer on 2026-11-15. Milestone M5 in `widget-inventory.md`; progress in `status.md`.
-Phase 2 waits for M5 as it did for M0–M4.
+Accepted by the maintainer on 2026-11-15. Milestone M6 in `widget-inventory.md`; progress in `status.md`.
+Phase 2 waits for M6 as it did for M0–M5.
 
 ## Context
 M0–M4 are marked done in `docs/status.md`, but three read-only sweeps (stylesheet selectors,
@@ -132,7 +132,7 @@ Dropped at review:
   CSS path. *Changed by decision 0074: the easing set is Sass (`easing()`), and there are no
   TypeScript animation classes; swipe-driven springs are decided with the swipe tracker.*
 - **`AdwCarousel`** with indicator dots / lines and a **shared swipe tracker**: generalise the
-  bottom sheet's `ɵSheetSwipe`, then reuse it for carousel and swipe-back in the navigation and
+  bottom sheet's `__SheetSwipe`, then reuse it for carousel and swipe-back in the navigation and
   split views.
 - **Tab overview + `AdwTabButton`:** remove `_tab-view.scss` overview / thumbnails / grid from the
   inventory's Excluded list; thumbnails need a decision on how to snapshot DOM content (or use a

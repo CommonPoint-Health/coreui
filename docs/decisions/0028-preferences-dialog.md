@@ -1,6 +1,6 @@
 # 0070 – Preferences dialog: its own entry point, pages moved in, rows found through DI
 
-Date: 2026-11-22 · Status: proposed (M5 Domain E)
+Date: 2026-11-22 · Status: proposed (M6 Domain E)
 
 ## Context
 

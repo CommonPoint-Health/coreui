@@ -17,13 +17,13 @@ import {
 } from '@angular/core';
 import { NG_VALUE_ACCESSOR } from '@angular/forms';
 import {
-  ɵADW_LIST as ADW_LIST,
-  ɵADW_LIST_ROW as ADW_LIST_ROW,
-  ɵAdwListBase as AdwListBase,
-  ɵAdwListRowBase as AdwListRowBase,
-  ɵROW_ACTIVATOR as ROW_ACTIVATOR,
-  ɵuniqueId as uniqueId,
+  __ADW_LIST as ADW_LIST,
+  __ADW_LIST_ROW as ADW_LIST_ROW,
+  __AdwListBase as AdwListBase,
+  __AdwListRowBase as AdwListRowBase,
+  __ROW_ACTIVATOR as ROW_ACTIVATOR,
 } from 'adwaita-clinical/list';
+import { __uniqueId as uniqueId, __observeResize } from 'adwaita-clinical';
 
 /**
  * A child of `adw-flow-box` (GtkFlowBoxChild): any content, selectable in a
@@ -142,13 +142,16 @@ export class AdwFlowBox extends AdwListBase {
         this.host.classList.remove('measuring');
         this.childSize.set(Math.ceil(widest));
       };
-      observer = new ResizeObserver(measure);
-      observer.observe(this.host);
+      observer = __observeResize(this.host, measure, destroyRef);
       measure();
     });
   }
 
   /** 2-D movement (gtkflowbox.c gtk_flow_box_move_cursor). */
+  protected override usesFocusKeyManager(): boolean {
+    return false;
+  }
+
   protected override adjacent(
     key: string,
     current: HTMLElement,

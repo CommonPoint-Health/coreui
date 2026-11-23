@@ -13,7 +13,7 @@ import { AdwExpanderHarness } from './testing/expander-harness';
   `,
 })
 class Host {
-  readonly open = signal(false);
+  open = signal(false);
 }
 
 describe('AdwExpander', () => {
@@ -44,5 +44,15 @@ describe('AdwExpander', () => {
     expect(await locked.isDisabled()).toBe(true);
     await locked.toggle();
     expect(await locked.isExpanded()).toBe(false);
+  });
+
+  it('uses until-found for find-in-page and expands on beforematch', () => {
+    const { fixture } = setup();
+    const el = fixture.nativeElement as HTMLElement;
+    const content = el.querySelector('adw-expander .child') as HTMLElement;
+    expect(content.getAttribute('hidden')).toBe('until-found');
+    content.dispatchEvent(new Event('beforematch'));
+    fixture.detectChanges();
+    expect(content.hasAttribute('hidden')).toBe(false);
   });
 });

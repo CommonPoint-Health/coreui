@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 // Behaviour modelled on GTK gtk/gtkframe.c (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
 import { ChangeDetectionStrategy, Component, ViewEncapsulation, input } from '@angular/core';
-
-let nextId = 0;
+import { __uniqueId as uniqueId } from 'adwaita-clinical';
 
 /**
  * A border around content with an optional label inside its top edge
@@ -35,7 +34,7 @@ let nextId = 0;
   },
 })
 export class AdwFrame {
-  protected readonly labelId = `adw-frame-label-${nextId++}`;
+  protected readonly labelId = uniqueId('adw-frame-label');
 
   /** Text shown inside the top edge; also the group's accessible name. */
   readonly label = input<string>('');

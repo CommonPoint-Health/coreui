@@ -16,6 +16,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { AdwIcon, IconName } from 'adwaita-clinical/icon';
+import { __observeResize } from 'adwaita-clinical';
 
 /** adw-avatar.c NUMBER_OF_COLORS */
 const NUMBER_OF_COLORS = 14;
@@ -94,6 +95,8 @@ export function avatarInitials(text: string): string {
   },
 })
 export class AdwAvatar {
+  private readonly destroyRef = inject(DestroyRef);
+
   /** The name: the colour, the initials and the accessible name come from it (AdwAvatar:text). */
   readonly text = input('');
   /** Size in px (AdwAvatar:size). */
@@ -132,8 +135,8 @@ export class AdwAvatar {
     // adw-avatar.c update_font_size: fit the initials in the largest square
     // inside the circle, less a padding that grows with the size. Re-fit when
     // their size changes for other reasons (font switch, user text spacing).
-    let observer: ResizeObserver | undefined;
-    inject(DestroyRef).onDestroy(() => observer?.disconnect());
+    let observer: ResizeObserver | null | undefined;
+    this.destroyRef.onDestroy(() => observer?.disconnect());
     afterRenderEffect(() => {
       const el = this.initialsEl()?.nativeElement;
       this.size();
@@ -142,8 +145,7 @@ export class AdwAvatar {
       if (!el) return;
       this.fit(el);
       if (typeof ResizeObserver !== 'undefined') {
-        observer = new ResizeObserver(() => this.fit(el));
-        observer.observe(el);
+        observer = __observeResize(el, () => this.fit(el), this.destroyRef);
       }
     });
   }

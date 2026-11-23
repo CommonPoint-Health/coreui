@@ -26,6 +26,8 @@ import {
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { AdwButton } from 'adwaita-clinical/button';
+import { __uniqueId as uniqueId } from 'adwaita-clinical';
+import { __observeResize } from 'adwaita-clinical';
 import { ADW_DIALOG_DATA, AdwDialogRef, AdwDialogService } from './dialog';
 
 /** How a response button looks (AdwResponseAppearance). */
@@ -132,8 +134,6 @@ const RESPONSE_HORZ_PADDING_SHORT = 36;
 /** DIALOG_MAX_WIDE_WIDTH, 600sp, in rem (alert-dialog.scss). */
 const MAX_WIDE_WIDTH_REM = 37.5;
 
-let nextId = 0;
-
 /** The alert's contents inside the dialog sheet (GtkWindowHandle box). Internal. */
 @Component({
   selector: 'adw-alert-dialog-content',
@@ -177,6 +177,7 @@ let nextId = 0;
 export class AdwAlertDialogContent {
   protected readonly options = inject(ADW_DIALOG_DATA) as AlertDialogOptions & { headingId: string; bodyId: string };
   private readonly ref = inject(AdwDialogRef) as AdwAlertDialogRef;
+  private readonly destroyRef = inject(DestroyRef);
   protected readonly responses = this.ref.responses;
   private readonly el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
@@ -190,8 +191,8 @@ export class AdwAlertDialogContent {
   constructor() {
     // Measure the buttons' natural widths: side by side they share the width
     // equally, so they need n × the widest plus the spacing and padding.
-    let observer: ResizeObserver | undefined;
-    inject(DestroyRef).onDestroy(() => observer?.disconnect());
+    let observer: ResizeObserver | null | undefined;
+    this.destroyRef.onDestroy(() => observer?.disconnect());
     afterRenderEffect(() => {
       this.short();
       this.responses(); // labels change the buttons' widths
@@ -199,8 +200,7 @@ export class AdwAlertDialogContent {
       const update = () => this.vertical.set(this.needsVertical(area));
       update();
       if (!observer && typeof ResizeObserver !== 'undefined') {
-        observer = new ResizeObserver(update);
-        observer.observe(this.el);
+        observer = __observeResize(this.el, update, this.destroyRef);
       }
     });
   }
@@ -254,6 +254,7 @@ export class AdwAlertDialogContent {
  */
 @Injectable({ providedIn: 'root' })
 export class AdwAlertDialogService {
+  private readonly injector = inject(Injector);
   private readonly dialogs = inject(AdwDialogService);
 
   /**
@@ -261,12 +262,14 @@ export class AdwAlertDialogService {
    * responses while it is open (`setResponseEnabled`, `setResponseLabel`).
    */
   open(options: AlertDialogOptions, injector?: Injector): AdwAlertDialogRef {
-    const id = nextId++;
-    const data = { ...options, headingId: `adw-alert-heading-${id}`, bodyId: `adw-alert-body-${id}` };
+    const context = injector ?? this.injector;
+    const headingId = uniqueId('adw-alert-heading', context);
+    const bodyId = uniqueId('adw-alert-body', context);
+    const data = { ...options, headingId, bodyId };
     const focus = options.defaultResponse
       ? `button[data-response="${CSS.escape(options.defaultResponse)}"]:not(:disabled)`
       : undefined;
-    return this.dialogs.ɵopenWith<string, unknown, AdwAlertDialogContent, AdwAlertDialogRef>(new AdwAlertDialogRef(options.responses), AdwAlertDialogContent, {
+    return this.dialogs.__openWith<string, unknown, AdwAlertDialogContent, AdwAlertDialogRef>(new AdwAlertDialogRef(options.responses), AdwAlertDialogContent, {
       role: 'alertdialog',
       ariaLabelledBy: options.heading ? data.headingId : undefined,
       title: options.heading ? undefined : (options.body ?? undefined),

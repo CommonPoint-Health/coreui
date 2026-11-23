@@ -84,7 +84,7 @@ export class AdwToast {
   private readonly dismissedSubject = new Subject<void>();
   private readonly clickedSubject = new Subject<void>();
   /** Internal: the overlay showing or queueing it. */
-  ɵoverlay: AdwToastOverlay | null = null;
+  __overlay: AdwToastOverlay | null = null;
 
   /** Emitted once it is dismissed: timeout, close button, Escape or `dismiss()` (AdwToast::dismissed). */
   readonly dismissed: Observable<void> = this.dismissedSubject.asObservable();
@@ -102,15 +102,15 @@ export class AdwToast {
 
   /** Hides it, or takes it out of the queue (adw_toast_dismiss). */
   dismiss(): void {
-    this.ɵoverlay?.ɵdismissed(this);
-    this.ɵoverlay = null;
+    this.__overlay?.__dismissed(this);
+    this.__overlay = null;
     this.dismissedSubject.next();
     this.dismissedSubject.complete();
     this.clickedSubject.complete();
   }
 
   /** Internal. */
-  ɵclick(): void {
+  __click(): void {
     this.clickedSubject.next();
     this.dismiss();
   }
@@ -161,12 +161,12 @@ export class AdwToastWidget {
   readonly inhibitChange = output<boolean>();
 
   /** Internal: the title's text as shown, custom titles included. */
-  ɵtitleText(): string {
+  __titleText(): string {
     return this.el.querySelector('.title')?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
   }
 
   protected onButton(): void {
-    this.toast().ɵclick();
+    this.toast().__click();
   }
 
   protected inhibit(reason: string, on: boolean): void {
@@ -222,6 +222,7 @@ let nextKey = 0;
 export class AdwToastOverlay {
   private readonly announcer = inject(LiveAnnouncer);
   private readonly document = inject(DOCUMENT);
+  private readonly element = inject(ElementRef).nativeElement as HTMLElement;
   private readonly service = inject(AdwToastService);
   private readonly injector = inject(Injector);
   private readonly widgets = viewChildren(AdwToastWidget);
@@ -235,10 +236,10 @@ export class AdwToastOverlay {
   private inhibited = false;
 
   constructor() {
-    this.service.ɵregister(this);
+    this.service.__register(this);
     const destroyRef = inject(DestroyRef);
     destroyRef.onDestroy(() => {
-      this.service.ɵunregister(this);
+      this.service.__unregister(this);
       clearTimeout(this.timer);
     });
     afterNextRender(() => {
@@ -251,13 +252,13 @@ export class AdwToastOverlay {
 
   /** Shows `toast`, or queues it (adw_toast_overlay_add_toast). Adding the shown toast again restarts its timeout. */
   add(toast: AdwToast): void {
-    if (toast.ɵoverlay === this) {
+    if (toast.__overlay === this) {
       if (this.current?.toast === toast) this.restartTimer();
       else this.bump(toast);
       return;
     }
-    if (toast.ɵoverlay) throw new Error(`adw-toast-overlay: "${toast.title()}" was already added to another overlay.`);
-    toast.ɵoverlay = this;
+    if (toast.__overlay) throw new Error(`adw-toast-overlay: "${toast.title()}" was already added to another overlay.`);
+    toast.__overlay = this;
     if (!this.current) {
       this.show(toast, false);
     } else if (toast.priority === 'high') {
@@ -276,7 +277,7 @@ export class AdwToastOverlay {
   }
 
   /** Internal: a toast was dismissed. */
-  ɵdismissed(toast: AdwToast): void {
+  __dismissed(toast: AdwToast): void {
     this.queue = this.queue.filter((t) => t !== toast);
     if (this.current?.toast !== toast) return;
     this.hideCurrent();
@@ -306,8 +307,11 @@ export class AdwToastOverlay {
     this.inhibited = false;
     this.restartTimer();
     this.announce(s);
-    // Without motion no animation ends: settle at once.
-    if (this.reducedMotion()) queueMicrotask(() => this.setState(s, 'shown'));
+    // Wait on rendered animations; reduced motion has none, so settle at once.
+    afterNextRender(
+      () => this.settleWithoutMotion(s, 'shown'),
+      { injector: this.injector },
+    );
   }
 
   /**
@@ -326,7 +330,7 @@ export class AdwToastOverlay {
         // The newest widget: an earlier one for the same toast may still be hiding.
         const widget = [...this.widgets()].reverse().find((w) => w.toast() === toast);
         if (this.current !== s) return; // replaced before it was drawn
-        this.announcer.announce(appeared(widget?.ɵtitleText() ?? '', toast.buttonLabel()), 'polite');
+        this.announcer.announce(appeared(widget?.__titleText() ?? '', toast.buttonLabel()), 'polite');
       },
       { injector: this.injector },
     );
@@ -337,8 +341,7 @@ export class AdwToastOverlay {
     this.current = null;
     clearTimeout(this.timer);
     if (!s) return;
-    if (this.reducedMotion()) this.shown.update((list) => list.filter((x) => x !== s));
-    else this.setState(s, 'hiding');
+    this.settleWithoutMotion(s, 'hiding');
   }
 
   private bump(toast: AdwToast): void {
@@ -367,6 +370,18 @@ export class AdwToastOverlay {
     this.updateTimer();
   }
 
+  private settleWithoutMotion(s: Shown, state: 'shown' | 'hiding'): void {
+    const animations = typeof this.element.getAnimations === 'function'
+      ? this.element.getAnimations({ subtree: true })
+      : [];
+    if (animations.length === 0) {
+      if (state === 'shown') this.setState(s, 'shown');
+      else this.shown.update((list) => list.filter((x) => x !== s));
+    } else {
+      this.setState(s, state);
+    }
+  }
+
   private updateTimer(): void {
     if (this.timer !== undefined) {
       clearTimeout(this.timer);
@@ -379,9 +394,6 @@ export class AdwToastOverlay {
     this.timer = setTimeout(() => toast.dismiss(), Math.max(0, this.remaining));
   }
 
-  private reducedMotion(): boolean {
-    return !!this.document.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  }
 }
 
 /**
@@ -409,12 +421,12 @@ export class AdwToastService {
   }
 
   /** Internal. */
-  ɵregister(overlay: AdwToastOverlay): void {
+  __register(overlay: AdwToastOverlay): void {
     if (overlay !== this.pageOverlay) this.overlays.push(overlay);
   }
 
   /** Internal. */
-  ɵunregister(overlay: AdwToastOverlay): void {
+  __unregister(overlay: AdwToastOverlay): void {
     const i = this.overlays.indexOf(overlay);
     if (i >= 0) this.overlays.splice(i, 1);
   }
@@ -426,7 +438,7 @@ export class AdwToastService {
       this.document.body.append(host);
       const ref = createComponent(AdwToastOverlay, { environmentInjector: this.envInjector, hostElement: host });
       this.pageOverlay = ref.instance;
-      this.ɵunregister(ref.instance);
+      this.__unregister(ref.instance);
       this.appRef.attachView(ref.hostView);
     }
     return this.pageOverlay;

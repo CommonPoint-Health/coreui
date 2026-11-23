@@ -21,7 +21,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { ɵuniqueId as uniqueId } from 'adwaita-clinical/list';
+import { __uniqueId as uniqueId, __observeResize } from 'adwaita-clinical';
 import { AdwWindowTitle } from './window-title';
 
 /** AdwCenteringPolicy. */
@@ -178,11 +178,8 @@ export class AdwHeaderBar {
       }
       const sides = [this.start().nativeElement, this.end().nativeElement];
       const measure = () => this.sideSize.set(Math.ceil(Math.max(...sides.map(naturalWidth))));
-      observer = new ResizeObserver(measure);
-      for (const side of sides) {
-        observer.observe(side);
-        for (const child of Array.from(side.children)) observer.observe(child);
-      }
+      const targets = sides.flatMap((side) => [side, ...Array.from(side.children)]);
+      observer = __observeResize(targets, measure, destroyRef);
       measure();
     });
   }

@@ -349,7 +349,7 @@ Scope (decision 0010): Combo row waits for the M3 popover, with Dropdown; Flow b
 - [x] Preferences page / group (`preferences` entry point)
   - The group is its rows' list (the expander row's pattern): role group named / described by title /
     description, inner `role=list` boxed list hidden without rows, arrow keys between its rows. The list
-    internals are exported from `adwaita-clinical/list` as ɵ symbols for other entry points (not public API).
+    internals are exported from `adwaita-clinical/list` as __ symbols for other entry points (not public API).
   - Group titles wrap instead of ellipsizing (GTK ellipsizes; wrapping keeps the full text visible).
   - The page clamps to AdwClamp's default 600px with a plain max width; tightening comes with AdwClamp (M4).
   - Checked by eye; visual baselines with the e2e run at the end of M2.
@@ -402,7 +402,7 @@ Scope (decision 0010): Combo row waits for the M3 popover, with Dropdown; Flow b
   at their natural width; `homogeneous` (GtkFlowBox:homogeneous, also GtkGridView's look) switches to CSS grid
   with equal columns sized from the widest child, between `minChildrenPerLine` and `maxChildrenPerLine` (GTK
   0 / 7); `columnSpacing` / `rowSpacing`. adw-flow-box-child: padding 3px, 6px radius, focus ring, hover /
-  selected as libadwaita. Built on the list base (exported to library entry points as ɵ symbols): selection
+  selected as libadwaita. Built on the list base (exported to library entry points as __ symbols): selection
   modes, listbox roles, and 2-D keys (Left / Right in reading order, Up / Down to the nearest child in the
   line above / below). Default selection mode none (GTK: single), since the web uses it mostly for layout.
   GtkGridView's virtualization is not ported. -->
@@ -446,7 +446,7 @@ Scope (decision 0010): Combo row waits for the M3 popover, with Dropdown; Flow b
 
 M2 is complete. Combo row moved to M3 (decisions 0010, 0012).
 
-Deferred from M2 (not ported yet; each needs its own plan before it is built). All open ones are scheduled in M5, domain F:
+Deferred from M2 (not ported yet; each needs its own plan before it is built). All open ones are scheduled in M6, domain F:
 - [ ] Column view: the undershoot (scroll shadow) under a sticky header. The table is not its own scroll
   container, so it needs a scroll wrapper (or the M4 toolbar view's undershoot) to attach to.
 - [ ] Column view: editable cells (GTK's `editablelabel` in cells, `_column-view.scss` L117–125).
@@ -486,10 +486,10 @@ First group in this pass: Popover → Popover menu + Menu button → Split butto
     aria-label / aria-labelledby.
   - contents: 8px padding, $popover_radius, popover colours and shadows, high-contrast border, .osd.
     Forced colors: real border. No animation (GTK has none).
-  - Shared overlay helpers (positions, arrow placement) exported as ɵ symbols for menu and dropdown. -->
+  - Shared overlay helpers (positions, arrow placement) exported as __ symbols for menu and dropdown. -->
 - [x] Popover menu, Menu button (`menu` entry point)
   - `adw-popover-menu` (role menu) shown in an AdwPopover (`.menu` look): the popover moves the menu element into
-    its box while open (`ɵsetElement`). Items `button[adw-menu-item]` (`a` for links), `-check` / `-radio`
+    its box while open (`__setElement`). Items `button[adw-menu-item]` (`a` for links), `-check` / `-radio`
     (menuitemcheckbox / menuitemradio, `[(checked)]`), `accel` (dimmed, aria-hidden; `keyshortcuts` for
     aria-keyshortcuts), `disabled` (aria-disabled, still focusable per APG; a static `disabled` attribute is
     removed), `(activated)`. Activating closes the menu (GTK) and focus returns to the button. Radios are
@@ -504,7 +504,7 @@ First group in this pass: Popover → Popover menu + Menu button → Split butto
   - Panes with check or radio items indent the other labels (GTK's indicator size group). Labels follow their
     text's direction and stay at the item's start. New density property `--ac-menu-item-min-height` (32 / 28px).
     Check marks shared with AdwCheck (`styles/_check-marks.scss`).
-  - `button[adw-menu-button]` extends the button base (ɵAdwButtonBase): `menu` or `popover`, `iconName`,
+  - `button[adw-menu-button]` extends the button base (__AdwButtonBase): `menu` or `popover`, `iconName`,
     `label`, `direction` (arrow icon and side, update_arrow's rules), `alwaysShowArrow`, `primary` (F10,
     aria-keyshortcuts). Looks pressed while open (`[data-ac-open]` joins `[aria-pressed]` in the button styles).
     A click, Enter, Space or Down focus the first item (GTK selects it on open), Up the last (APG).
@@ -533,7 +533,7 @@ First group in this pass: Popover → Popover menu + Menu button → Split butto
     (object-select-symbolic) on the selected one; scrolls past 400px with undershoots. `enableSearch`: an
     AdwSearchEntry (`role=combobox`, takes focus) filters by `searchMatchMode` (prefix by default, as GTK;
     substring, exact); cleared when the popup closes (popover_closed). Escape in the search closes the popup.
-  - The selection, popup, keys and forms logic is `ɵAdwDropdownBase`, shared with the combo row.
+  - The selection, popup, keys and forms logic is `__AdwDropdownBase`, shared with the combo row.
   - New strings `adw.dropdown.none` ("(None)", GTK's empty label) and `adw.dropdown.search` ("Search…"); not in Terra.
   - Invalid: red text and a 1px red ring (GTK has no invalid dropdown; entries use red).
   - Checked in Storybook: open, search, states, dark, keyboard (open, typeahead, choose, focus stays on the button).
@@ -545,7 +545,7 @@ First group in this pass: Popover → Popover menu + Menu button → Split butto
     `[(value)]` + CVA, `aria-invalid`, `.has-open-popup` while open. With fewer than two options the arrow is
     hidden and the list does not open (model_changed).
   - Keys: closed, Up / Down / Home / End move between rows (GTK; APG would open), Enter / Space / Alt+Down open;
-    open, as the dropdown. The dropdown logic is now a controller object (`ɵDropdownController`) that the
+    open, as the dropdown. The dropdown logic is now a controller object (`__DropdownController`) that the
     dropdown and the combo row both hold.
   - Checked in Storybook: rows (value at the end, subtitle, icon, single option, disabled), open with search, dark.
 - First group, all modes: visual baselines committed (13 new stories × 8 modes), axe clean, text spacing passes
@@ -650,7 +650,7 @@ Second pass (rest of M3): Dialog → Alert dialog → Toast → Shortcuts dialog
   - Menus open as gtkpopovermenubar.c: below, no arrow, start-aligned, GTK_POPOVER_MENU_NESTED. The popover menu
     gained the nested mode: a submenu opens in its own popover to the end side of its item (no back item), on hover
     or Right; Left / Escape close one level; activating an item closes the chain. Nested boxes count as their
-    ancestors' own (outside clicks, focus) through the popover's new `ɵowners`.
+    ancestors' own (outside clicks, focus) through the popover's new `__owners`.
   - Look: _menus.scss menubar (bottom rule, 4px 8px items with the selected fill on hover / focus / open, high-contrast
     border); forced colors Highlight.
   <!-- Plan: _menus.scss menubar, gtkpopovermenubar.c; APG Menubar. adw-menu-bar with `button[adw-menu-bar-item]
@@ -704,7 +704,7 @@ Second pass (rest of M3): Dialog → Alert dialog → Toast → Shortcuts dialog
 
 M3 is complete.
 
-Deferred from M3 (not done yet; each needs its own plan before it is built; open ones except dialog breakpoints and calendar day details are scheduled in M5, domains D, F, G). Items marked *after M4* depend on M4
+Deferred from M3 (not done yet; each needs its own plan before it is built; open ones except dialog breakpoints and calendar day details are scheduled in M6, domains D, F, G). Items marked *after M4* depend on M4
 widgets and are done once those land.
 - [x] Dialog: a header bar with the title and a close button. Done after M4: dialogs (`open()` and `adw-dialog`)
   provide `ADW_HEADER_BAR_CONTEXT`, so an `adw-header-bar` in the content shows the dialog's `title` and a close
@@ -721,7 +721,7 @@ widgets and are done once those land.
   as in AdwBottomSheet without a handle or bottom bar the swipe is touch only (allow-mouse-drag), anywhere on the
   sheet, and off while the dialog cannot close (prepare_cb). The sheet follows the finger and the dimming fades with
   it; it closes past half its height or on a 0.5 px/ms flick (AdwBottomSheet's thresholds, now shared from
-  `adwaita-clinical/bottom-sheet` as ɵSheetSwipe), else springs back. A swipe only starts on a first move that is
+  `adwaita-clinical/bottom-sheet` as __SheetSwipe), else springs back. A swipe only starts on a first move that is
   downward, mostly vertical, and where nothing under the finger is scrolled away from its top, so content still
   scrolls. Closing slides on from where the swipe left the sheet. Checked in Chromium by the dialog's "Bottom sheet,
   swipe to close" play test. Not ported: the upward overshoot.
@@ -730,10 +730,10 @@ widgets and are done once those land.
   mid page transition. Needs scene support for scrolling the sidebar further and waiting out page transitions (or
   turning "Transition Pages" off first).
 - [x] Toast: custom title widgets and markup in titles (AdwToast:custom-title, :use-markup); GTK action names.
-  Custom title done in M5 (a template, decision 0060); markup and action names stay out (templates and
+  Custom title done in M6 (a template, decision 0060); markup and action names stay out (templates and
   `buttonClicked` cover them).
 - [x] Popover menu: `inline-buttons` / `circular-buttons` sections (GMenu display hints), mnemonics. Sections done in
-  M5 (decision 0060); mnemonics stay out (no mnemonics on the web, per the M5 scope).
+  M6 (decision 0060); mnemonics stay out (no mnemonics on the web, per the M6 scope).
 - [ ] Color chooser: the checkerboard behind translucent swatches, the swatch context menu ("Customize"), drag and drop
   of colours.
 - [ ] Calendar: GtkCalendar's day details / extra rows are not ported; check whether Phase 2 (Terra date pickers)
@@ -1074,22 +1074,94 @@ yet** (the container was not run in this pass), so those widgets keep that box o
   committed for all eight modes, axe and text spacing clean (all run on a separate Storybook port). Strings run
   through `npm run i18n` (`adw.view-switcher.*`, `adw.tab.close`, `adw.tab.removable-hint`).
 
-Convergence hooks (for the M4a header bar / toolbar view). Internal tokens, exported with a `ɵ` prefix:
-- `ɵADW_NAVIGATION_PAGE` (`adwaita-clinical/navigation`): the AdwNavigationPage the header bar is in. Read
+Convergence hooks (for the M4a header bar / toolbar view). Internal tokens, exported with a `__` prefix:
+- `__ADW_NAVIGATION_PAGE` (`adwaita-clinical/navigation`): the AdwNavigationPage the header bar is in. Read
   `title()` for the title, `canGoBack()` to show a back button (pushed page that can pop, or the content of a
   collapsed navigation split view with content shown) and call `goBack()` from it. The stories' plain headers
   do exactly this.
-- `ɵADW_SPLIT_VIEW_PANE`: the split view pane the header bar is in (`pane` sidebar / content, `collapsed()`,
+- `__ADW_SPLIT_VIEW_PANE`: the split view pane the header bar is in (`pane` sidebar / content, `collapsed()`,
   `sidebarPosition()`, `sidebarShown()`), GTK's input for hiding title buttons on inner edges (no window buttons on
   the web) and for a sidebar toggle in an overlay split view's content.
 - `adw-view-switcher` (`policy="wide"`) is a self-contained tablist that can sit in the header bar's title slot;
   `adw-view-switcher-bar` is a self-contained bottom bar (today with its own action-bar look; the toolbar view can
-  host it as a bottom bar). `ɵAdwIndicatorBin` / `ɵbadgeDescription` are exported for reuse.
+  host it as a bottom bar). `__AdwIndicatorBin` / `__badgeDescription` are exported for reuse.
 - Escape / Alt+Left handling lives on the views (keydown on the host), so a header bar needs no shortcuts.
 
-### M5 – Phase 1 gap closure
+### M5 - Code Cleanup/Prefer Platform Hierarchy
+#### Domain A – Rules and docs
+- [x] CLAUDE.md §2, §5/§6, §6.3, §11 changes; “Platform first” decision; 0012 corrected; inventory Dropdown row fixed
+- [x] Audit table filled in for every component
+
+#### M5 platform-foundation audit
+
+`Foundation` means the primary implementation layer. “Own code” entries are retained only because
+the named lower layer does not cover an actual GTK/APG/Angular requirement.
+
+| Entry point / components | Foundation | Own code kept, and why |
+|---|---|---|
+| `button`, `link`, `check`, `switch`, `entry`, `spin-button`, `scale` | HTML + Angular forms/CVA | Disabled anchors share the internal `__AdwDisabledLink` directive (0083): `<a>` has no `disabled` attribute |
+| `toggle-group` | Angular + CDK `FocusKeyManager` | None; 1-D movement is on the CDK |
+| `level-bar`, `progress-bar` | HTML/CSS + ARIA roles | Native `<progress>` / `<meter>` can't take GTK's look; the level bar draws separate blocks |
+| `avatar` | Angular + `__observeResize` | Initials scaled to fit the circle; CSS has no fit-to-width text (0083) |
+| `tooltip` | CDK Overlay + `AriaDescriber` + `__observeResize` | Reposition on resize: the overlay positions in script; anchor positioning deferred (0081) |
+| `card`, `layout/expander`, `list/expander-row` | HTML/CSS/Angular | Collapsed content is `hidden="until-found"` and opens on `beforematch` (0081) |
+| `layout/clamp`, `layout/flow-box`, `layout/wrap-box` | CSS + `__observeResize` + CDK `ContentObserver` (clamp) | Clamp's eased tightening curve and flow box's widest-child columns can't be done in CSS (0083) |
+| `list` / rows | Angular + CDK `FocusKeyManager` + CDK `SelectionModel` | CdkListbox not used: rows contain controls, and the click-target `INTERACTIVE` selector stays to leave those controls alone (0082) |
+| `list/entry-row` | HTML + CSS `:autofill` | None; `AutofillMonitor` not needed (0081) |
+| `column-view` | CDK table + `SelectionModel` | 2-D / reading-order key movement: the CDK key managers are 1-D (0082) |
+| `popover`, `bottom-sheet` | CDK Overlay / a11y (`InteractivityChecker`) + `__observeResize` | Native `popover` + anchor positioning reviewed, not adopted in M5 (0081); sheet heights are public signals |
+| `menu` / popover menu, menu bar, split button | Angular + CDK `FocusKeyManager` | Not on CdkMenu: sliding submenus and the moved menu element (decision 0012 note, M3) |
+| `dropdown`, `combo row` | Angular + CDK `ActiveDescendantKeyManager` in a popover | CdkListbox trial rejected: the external combobox trigger, search entry and Page Up/Down must move together (0082) |
+| `dialog`, `alert-dialog` | CDK Dialog | Native `<dialog>` reviewed, not adopted in M5 (0081); the alert's response layout measures button widths (0083) |
+| `toast` | Angular + ARIA live region | Own queue; motion waits on `getAnimations()`; `animate.leave` evaluated and not used (0083) |
+| `calendar` | Own date logic (date-fns, `Intl`) | 2-D grid movement: no CDK key-manager fit |
+| `color-chooser`, `settings` | Angular + CDK `FocusKeyManager` | None; 1-D movement is on the CDK |
+| `header-bar`, `toolbar-view` | CSS + `__observeResize` | Strict centring needs both sides' natural widths; toolbar bar heights are public signals and overflow sets `tabindex` (0083) |
+| `sidebar`, `tab-view`, `view-stack` | Angular + CDK `FocusKeyManager` | None; 1-D movement is on the CDK |
+| `navigation` | Angular + CDK `InteractivityChecker` + Web Animations | Motion waits on the page's `getAnimations()`; one routed-swipe timer, reason in code (0083) |
+| `paned` | Angular/CSS | Own separator behaviour and keyboard steps: CSS `resize` has no keyboard support (0015) |
+| `breakpoint`, `status-page`, `preferences`, `preferences-dialog` | CSS/Angular + `__observeResize` | Breakpoint conditions and template switching (0071) |
+| `shortcuts`, editable label, `carousel`, `tab-overview`, `swipe` | Angular/CDK + own code | Reviewed under the rule in 0080: shortcut dispatch (0072), editable label (0073), swipe tracker (0075) |
+| IDs (every entry point) | CDK `_IdGenerator` via `__uniqueId` | None; one shared helper replaces the module-level counters |
+
+**Foundations reserved for M6 and Phase 2 (M5 Domain E).** New widgets start from these CDK modules:
+
+| CDK module | Used for |
+|---|---|
+| `@angular/cdk/scrolling` | virtual scrolling for column view and, if Phase 2 needs it, the grid view (`layout`), for long data sets |
+| `@angular/cdk/stepper` | not yet needed: no inventory or Terra-mapping row is a stepper today. Any multi-step flow added later starts here |
+| `@angular/cdk/tree` | tree data for Phase 2 `terra-outline-view-table` (column view + tree expander) and the later `terra-folder-tree`; column view keeps its own 2-D movement (0082) |
+| `@angular/cdk/drag-drop` | M6 Domain F: column view rows, tab bar reorder, colour swatches, list and sidebar rows, column header reorder; each with a keyboard alternative (WCAG 2.5.7, 0080) |
+
+#### Domain B – Keyboard and selection on the CDK
+- [x] Use FocusKeyManager in the sidebar, tab view, toggle group, colour chooser, appearance settings, menu bar and list-base. Flow box, calendar and column view stay custom because they need 2-D movement; write that reason down.
+- [x] Try the CDK listbox for the dropdown and list-base, and record the outcome (decision 0082)
+- [x] Use SelectionModel for selection in list-base, flow box and column view
+- [x] navigation-page.ts:205: replace the focusable-element selector with InteractivityChecker (`isFocusable` + `isTabbable` over the subtree)
+- [x] One shared ID helper instead of the 13 nextId++ counters (root `_IdGenerator` helper)
+
+#### Domain C – Observers, motion, media
+- [x] The 15 ResizeObserver / MutationObserver instances (13 files) → one ResizeObserver helper, MutationObserver uses → ContentObserver (decision 0083)
+- [x] toast.ts:383 and navigation-view.ts:260: drop the matchMedia checks and wait on getAnimations() instead; this also removes navigation view’s 600 ms timer and the page's animationend / transitionend listeners (0083)
+- [x] Each observer checked against container queries / `:has()`; reasons per component in 0083
+- [x] Toast dismissal → animate.leave evaluated and retained explicit state; no behavior split (decision 0083)
+- [x] The disabled-link click blocker in button.ts, link.ts and card.ts → one shared directive
+
+#### Domain D – HTML and CSS
+- [x] Expander and expander row: `hidden="until-found"` or `<details>`, so collapsed content can be found with Ctrl+F
+- [x] Entry row: treat autofilled fields as non-empty (:autofill)
+- [x] Dark-scheme rules → `light-dark()` (generated by `extract-adw-tokens.mjs`; no component `@include dark` usages remain)
+- [x] Evaluate popover plus anchor positioning against the CDK overlay, and `<dialog>` against CDK Dialog. Decision only, no rewrite.
+
+#### Domain E – Angular
+- [x] Evaluate @angular/aria (it would be a new dependency, so §12 requires a decision): not added (0081)
+- [x] Audit table: foundations for scrolling, stepper, tree and drag-drop recorded for M6 and Phase 2
+
+### M6 – Phase 1 gap closure
+Renumbered from M5 on 2026-11-22. Domains A–D were finished before M5 existed; E–H resume after M5.
+
 Plan and details: `docs/spec/phase-1-gap-closure.md` (accepted 2026-11-15). Each new widget gets its inventory
-row (already added under M5) and a plan comment here before it is built. Order: A (with C's two bugs) → B, C, D1, D2
+row (already added under M6) and a plan comment here before it is built. Order: A (with C's two bugs) → B, C, D1, D2
 in parallel → E → F → G → H.
 
 Domain A – Repo hygiene and docs
@@ -1288,7 +1360,7 @@ key capture, push_subpage, add_toast), _preferences.scss; APG Dialog (Modal) and
   - Navigation view and collapsed navigation split view: swipe back when the top page can pop, RTL mirrored;
     `popped` / `hiding` / `showing` only once it completes. Overlay split view (collapsed): edge strip shows the
     sidebar, a swipe on it hides it; `enableShowGesture` / `enableHideGesture`. Bottom sheet and bottom-sheet
-    dialogs moved onto it (`ɵattachSheetSwipe`); a mouse drags the sheet's handle only.
+    dialogs moved onto it (`__attachSheetSwipe`); a mouse drags the sheet's handle only.
   - Tests: 10 tracker, 6 navigation / overlay swipe, sheet and dialog swipe specs updated; story play tests
     pass; overlay swipes checked in headless Chromium. Not ported: swipe forward, velocity-seeded springs,
     overlay overshoot.
@@ -1309,7 +1381,7 @@ Domain G – GTK reference screenshots
 - [ ] Capture `bottom-sheet`, `navigation-view`, `split-views`, `view-switcher`, `tab-view` (closes the open M4 boxes)
 - [ ] Scene support for scrolling the demo sidebar and page transitions; dialog, alert dialog, toast, shortcuts
   dialog, calendar, paned, expander (M3 deferred item)
-- [ ] Pairs for preferences, flow box, clamp, card, menu bar, search / action bar, and every M5 widget
+- [ ] Pairs for preferences, flow box, clamp, card, menu bar, search / action bar, and every M6 widget
 - [ ] `compare.spec.ts` fails on missing screens
 
 Domain H – CI, browsers, i18n
@@ -1320,4 +1392,4 @@ Domain H – CI, browsers, i18n
 - [ ] `i18n:check` reports completeness; seed remaining strings from Terra; mark the rest for translation
 
 ## Phase 2
-Not started (waits for M5).
+Not started (waits for M6).

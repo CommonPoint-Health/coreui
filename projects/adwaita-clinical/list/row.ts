@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 // Behaviour modelled on GTK gtk/gtklistbox.c (GtkListBoxRow) (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
 import { ChangeDetectionStrategy, Component, ViewEncapsulation, forwardRef, input } from '@angular/core';
-import { ADW_LIST_ROW, AdwListRowBase, ROW_ACTIVATOR, uniqueId } from './list-base';
+import { ADW_LIST_ROW, AdwListRowBase, ROW_ACTIVATOR } from './list-base';
+import { __uniqueId as uniqueId } from 'adwaita-clinical';
 
 /**
  * A row with any content (GtkListBoxRow), for lists whose rows are not

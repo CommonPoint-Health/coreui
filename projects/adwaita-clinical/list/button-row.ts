@@ -2,7 +2,8 @@
 // Behaviour modelled on libadwaita src/adw-button-row.c (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
 import { ChangeDetectionStrategy, Component, ViewEncapsulation, forwardRef, input } from '@angular/core';
 import { AdwIcon, type IconName } from 'adwaita-clinical/icon';
-import { ADW_LIST_ROW, AdwListRowBase, ROW_ACTIVATOR, uniqueId, type RowSearchText } from './list-base';
+import { ADW_LIST_ROW, AdwListRowBase, ROW_ACTIVATOR, type RowSearchText } from './list-base';
+import { __uniqueId as uniqueId } from 'adwaita-clinical';
 
 /** Button row appearance, as AdwButton's. */
 export type ButtonRowVariant = 'default' | 'suggested' | 'destructive';

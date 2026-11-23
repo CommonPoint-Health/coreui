@@ -14,16 +14,15 @@ import {
   signal,
 } from '@angular/core';
 import { AdwIcon } from 'adwaita-clinical/icon';
+import { __uniqueId as uniqueId } from 'adwaita-clinical';
 
 /** What an option reports to: the dropdown or combo row it is in. Internal. */
 export interface AdwOptionParent {
-  ɵoptionClicked(option: AdwOption): void;
-  ɵoptionHovered(option: AdwOption): void;
+  __optionClicked(option: AdwOption): void;
+  __optionHovered(option: AdwOption): void;
 }
 
 export const ADW_OPTION_PARENT = new InjectionToken<AdwOptionParent>('ADW_OPTION_PARENT');
-
-let nextId = 0;
 
 /**
  * A choice in an `adw-dropdown` or `adw-combo-row` (an item of GtkDropDown's
@@ -69,7 +68,7 @@ export class AdwOption<T = unknown> {
   readonly label = input<string | null>(null);
   readonly disabled = input(false, { transform: booleanAttribute });
 
-  readonly id = `adw-option-${nextId++}`;
+  readonly id = uniqueId('adw-option');
   /** Set by the parent. */
   readonly selected = signal(false);
   /** The active descendant (keyboard or pointer). Set by the parent. */
@@ -110,10 +109,10 @@ export class AdwOption<T = unknown> {
   }
 
   protected onClick(): void {
-    if (!this.disabled()) this.parent?.ɵoptionClicked(this as AdwOption);
+    if (!this.disabled()) this.parent?.__optionClicked(this as AdwOption);
   }
 
   protected onPointerEnter(event: Event): void {
-    if ((event as PointerEvent).pointerType === 'mouse' && !this.disabled()) this.parent?.ɵoptionHovered(this as AdwOption);
+    if ((event as PointerEvent).pointerType === 'mouse' && !this.disabled()) this.parent?.__optionHovered(this as AdwOption);
   }
 }

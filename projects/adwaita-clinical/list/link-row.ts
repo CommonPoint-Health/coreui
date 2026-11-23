@@ -14,7 +14,8 @@ import {
 import { DOCUMENT } from '@angular/common';
 import { AdwIcon, type IconName } from 'adwaita-clinical/icon';
 import { AdwActionRowBase, ROW_TITLE } from './action-row';
-import { ADW_LIST_ROW, uniqueId } from './list-base';
+import { ADW_LIST_ROW } from './list-base';
+import { __uniqueId as uniqueId } from 'adwaita-clinical';
 
 const NEW_TAB = $localize`:@@adw.link-row.new-tab:Opens in a new tab`;
 

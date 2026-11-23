@@ -23,7 +23,7 @@ import {
 } from '@angular/core';
 import { ActivatedRoute, Router, isActive, type UrlTree } from '@angular/router';
 import { type IconName } from 'adwaita-clinical/icon';
-import { ɵuniqueId as uniqueId } from 'adwaita-clinical/list';
+import { __uniqueId as uniqueId } from 'adwaita-clinical';
 
 /** Router commands or a URL, as `routerLink` takes them. */
 export type ViewStackPageLink = string | readonly unknown[];

@@ -14,14 +14,13 @@ export { AdwSwitchRow } from './switch-row';
 
 // Internal: for other adwaita-clinical entry points (preferences group, flow box). Not public API.
 export {
-  ADW_LIST as ɵADW_LIST,
-  ADW_LIST_ROW as ɵADW_LIST_ROW,
-  ADW_ROW_REGISTRY as ɵADW_ROW_REGISTRY,
-  AdwListBase as ɵAdwListBase,
-  AdwListRowBase as ɵAdwListRowBase,
-  ROW_ACTIVATOR as ɵROW_ACTIVATOR,
-  moveBetweenRows as ɵmoveBetweenRows,
-  uniqueId as ɵuniqueId,
-  type AdwListHost as ɵAdwListHost,
-  type AdwRowRegistry as ɵAdwRowRegistry,
+  ADW_LIST as __ADW_LIST,
+  ADW_LIST_ROW as __ADW_LIST_ROW,
+  ADW_ROW_REGISTRY as __ADW_ROW_REGISTRY,
+  AdwListBase as __AdwListBase,
+  AdwListRowBase as __AdwListRowBase,
+  ROW_ACTIVATOR as __ROW_ACTIVATOR,
+  moveBetweenRows as __moveBetweenRows,
+  type AdwListHost as __AdwListHost,
+  type AdwRowRegistry as __AdwRowRegistry,
 } from './list-base';

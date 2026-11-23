@@ -13,7 +13,8 @@ import {
   numberAttribute,
 } from '@angular/core';
 import { AdwIcon, type IconName } from 'adwaita-clinical/icon';
-import { ADW_LIST_ROW, AdwListRowBase, ROW_ACTIVATOR, uniqueId, type RowSearchText } from './list-base';
+import { ADW_LIST_ROW, AdwListRowBase, ROW_ACTIVATOR, type RowSearchText } from './list-base';
+import { __uniqueId as uniqueId } from 'adwaita-clinical';
 
 /** Content before the title (AdwActionRow prefix). */
 @Directive({ selector: '[adwRowPrefix]', host: { class: 'adw-row-prefix' } })

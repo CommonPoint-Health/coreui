@@ -20,7 +20,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { ɵuniqueId as uniqueId } from 'adwaita-clinical/list';
+import { __uniqueId as uniqueId, __observeResize } from 'adwaita-clinical';
 
 const HANDLE_LABEL = $localize`:@@adw.paned.handle:Resize Panes`;
 
@@ -122,6 +122,7 @@ export class AdwPaned {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly document = inject(DOCUMENT);
   private readonly dir = inject(Directionality, { optional: true });
+  private readonly destroyRef = inject(DestroyRef);
   protected readonly startId = uniqueId('adw-paned-start');
   protected readonly handleLabel = HANDLE_LABEL;
 
@@ -186,11 +187,10 @@ export class AdwPaned {
 
   constructor() {
     let observer: ResizeObserver | null = null;
-    inject(DestroyRef).onDestroy(() => observer?.disconnect());
+    this.destroyRef.onDestroy(() => observer?.disconnect());
     afterNextRender(() => {
       if (typeof ResizeObserver === 'undefined') return;
-      observer = new ResizeObserver(() => this.allocate());
-      observer.observe(this.host);
+      observer = __observeResize(this.host, () => this.allocate(), this.destroyRef);
       this.allocate();
     });
     // The app set the position: clamp it to the limits (gtk_paned_set_position).

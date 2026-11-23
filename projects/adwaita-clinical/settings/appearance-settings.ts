@@ -11,6 +11,7 @@ import {
   input,
 } from '@angular/core';
 import { Directionality } from '@angular/cdk/bidi';
+import { FocusKeyManager } from '@angular/cdk/a11y';
 import {
   ACCENT_CONFIG,
   AccentService,
@@ -72,6 +73,20 @@ interface AccentSwatch {
   label: string;
   bg: string;
   fg: string;
+}
+
+class AccentKeyOption {
+  constructor(
+    readonly swatch: AccentSwatch,
+    private readonly host: HTMLElement,
+  ) {}
+  readonly disabled = false;
+  getLabel(): string {
+    return this.swatch.label;
+  }
+  focus(): void {
+    this.host.querySelector<HTMLElement>(`.adw-accent-swatch[data-accent="${this.swatch.name}"]`)?.focus();
+  }
 }
 
 /**
@@ -270,36 +285,22 @@ export class AdwAppearanceSettings {
   protected onAccentKey(event: KeyboardEvent): void {
     const swatches = this.swatches();
     if (swatches.length === 0 || event.altKey || event.ctrlKey || event.metaKey) return;
-    const rtl = this.dir?.value === 'rtl';
-    const current = swatches.findIndex((s) => s.name === (event.target as HTMLElement).dataset['accent']);
-    if (current < 0) return;
-    let next: number;
-    switch (event.key) {
-      case 'ArrowRight':
-        next = current + (rtl ? -1 : 1);
-        break;
-      case 'ArrowLeft':
-        next = current + (rtl ? 1 : -1);
-        break;
-      case 'ArrowDown':
-        next = current + 1;
-        break;
-      case 'ArrowUp':
-        next = current - 1;
-        break;
-      case 'Home':
-        next = 0;
-        break;
-      case 'End':
-        next = swatches.length - 1;
-        break;
-      default:
-        return;
-    }
-    event.preventDefault();
-    event.stopPropagation(); // not also a move between rows
-    const target = swatches[(next + swatches.length) % swatches.length]!;
+    const options = swatches.map((swatch) => new AccentKeyOption(swatch, this.host));
+    const currentName = (event.target as HTMLElement).dataset['accent'];
+    const current = options.find((option) => option.swatch.name === currentName);
+    if (!current) return;
+    const manager = new FocusKeyManager<AccentKeyOption>(options)
+      .withHorizontalOrientation(this.dir?.value === 'rtl' ? 'rtl' : 'ltr')
+      .withWrap()
+      .withHomeAndEnd()
+      .withTypeAhead()
+      .skipPredicate((option) => option.disabled);
+    manager.setActiveItem(current);
+    manager.onKeydown(event);
+    const target = manager.activeItem?.swatch;
+    if (!target) return;
+    event.stopPropagation();
     this.setAccent(target.name);
-    this.host.querySelector<HTMLElement>(`.adw-accent-swatch[data-accent="${target.name}"]`)?.focus();
+    manager.activeItem?.focus();
   }
 }

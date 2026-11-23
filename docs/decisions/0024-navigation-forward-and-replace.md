@@ -4,7 +4,7 @@ Date: 2026-11-15 · Status: accepted
 
 ## Context
 
-M5 (D2) adds libadwaita's `AdwNavigationView::replaced`, `::get-next-page` (forward navigation: Alt+Right,
+M6 (D2) adds libadwaita's `AdwNavigationView::replaced`, `::get-next-page` (forward navigation: Alt+Right,
 Alt+Left in RTL, the Forward key and mouse button), and `AdwNavigationPage::showing` / `::hiding`
 (adw-navigation-view.c L700–790, L1105–1230, L2069–2130). Three things have no direct web counterpart:
 
@@ -25,9 +25,9 @@ Alt+Left in RTL, the Forward key and mouse button), and `AdwNavigationPage::show
 2. **`replaced`**: emitted by `replace()`, and by any `navigationStack` change that is neither a push (the old
    stack is a prefix of the new) nor a pop (the new stack is a prefix of the old). As in
    `adw_navigation_view_replace`, a replace switches without a slide and emits neither `pushed` nor `popped`.
-   Before M5, such changes slid as a push and emitted `pushed`.
+   Before M6, such changes slid as a push and emitted `pushed`.
 3. **`showing` / `hiding`** are emitted as a switch starts and **`shown` / `hidden`** when its slide ends (at
-   once without animation). Before M5, `shown` / `hidden` were emitted at the start. An interrupted switch
+   once without animation). Before M6, `shown` / `hidden` were emitted at the start. An interrupted switch
    finishes the pages that are not part of the new one. The collapsed navigation split view shares this.
 4. **Router: follow the router.** When the pages have `link`s:
    - the Back / Forward keys and mouse buttons are left to the browser; the stack follows the route as it

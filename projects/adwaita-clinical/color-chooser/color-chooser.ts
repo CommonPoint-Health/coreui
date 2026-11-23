@@ -20,6 +20,7 @@ import {
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { Directionality } from '@angular/cdk/bidi';
+import { FocusKeyManager } from '@angular/cdk/a11y';
 import { AdwEntry } from 'adwaita-clinical/entry';
 import { AdwIcon } from 'adwaita-clinical/icon';
 import {
@@ -34,8 +35,8 @@ import {
   rgbToHsv,
   toHex,
 } from './color';
+import { __uniqueId as uniqueId } from 'adwaita-clinical';
 
-let nextId = 0;
 const COLUMNS = 9;
 const ROWS = 5;
 /** gtkcolorchooserwidget.c max_custom for the default palette: one per column. */
@@ -56,6 +57,21 @@ interface Swatch {
   rgba: Rgba;
   label: string;
   light: boolean;
+}
+
+class CustomColorKeyOption {
+  constructor(
+    readonly swatch: Swatch,
+    readonly index: number,
+    private readonly host: HTMLElement,
+  ) {}
+  readonly disabled = false;
+  getLabel(): string {
+    return this.swatch.label;
+  }
+  focus(): void {
+    this.host.querySelectorAll<HTMLElement>('.custom-swatches button')[this.index]?.focus();
+  }
 }
 
 const swatch = (hex: string, label: string): Swatch => {
@@ -211,7 +227,7 @@ export class AdwColorChooser implements ControlValueAccessor {
   protected readonly hueLabel = HUE;
   protected readonly alphaLabel = ALPHA;
   protected readonly entryLabel = ENTRY;
-  protected readonly customId = `adw-color-custom-${nextId++}`;
+  protected readonly customId = uniqueId('adw-color-custom');
 
   protected readonly palette: Swatch[] = DEFAULT_PALETTE.map((hex, i) => swatch(hex, named(defaultPaletteNames()[i]!)));
   protected readonly custom = computed(() =>
@@ -325,16 +341,23 @@ export class AdwColorChooser implements ControlValueAccessor {
   }
 
   protected onCustomKey(event: KeyboardEvent): void {
-    const rtl = this.dir?.value === 'rtl';
     const list = this.custom();
     const i = this.customStop();
-    const back = event.key === 'ArrowUp' || event.key === (rtl ? 'ArrowRight' : 'ArrowLeft');
-    const fwd = event.key === 'ArrowDown' || event.key === (rtl ? 'ArrowLeft' : 'ArrowRight');
-    if (!back && !fwd) return;
-    event.preventDefault();
-    const next = (i + (fwd ? 1 : -1) + list.length) % list.length;
-    this.choose(list[next]!.hex);
-    this.focusIn('.custom-swatches', next);
+    const options = list.map((swatch, index) => new CustomColorKeyOption(swatch, index, this.el));
+    if (options.length === 0) return;
+    const manager = new FocusKeyManager<CustomColorKeyOption>(options)
+      .withHorizontalOrientation(this.dir?.value === 'rtl' ? 'rtl' : 'ltr')
+      .withVerticalOrientation(true)
+      .withWrap()
+      .withHomeAndEnd()
+      .withTypeAhead()
+      .skipPredicate((option) => option.disabled);
+    manager.setActiveItem(options[i]!);
+    manager.onKeydown(event);
+    const target = manager.activeItem;
+    if (!target) return;
+    this.choose(target.swatch.hex);
+    target.focus();
   }
 
   private focusIn(selector: string, index: number): void {
@@ -447,4 +470,3 @@ export class AdwColorChooser implements ControlValueAccessor {
     this.formDisabled.set(disabled);
   }
 }
-

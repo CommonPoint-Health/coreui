@@ -25,7 +25,8 @@ import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { AdwButton } from 'adwaita-clinical/button';
 import { AdwIcon } from 'adwaita-clinical/icon';
-import { ADW_LIST_ROW, AdwListRowBase, trackInvalid, uniqueId, type RowSearchText } from './list-base';
+import { ADW_LIST_ROW, AdwListRowBase, trackInvalid, type RowSearchText } from './list-base';
+import { __uniqueId as uniqueId } from 'adwaita-clinical';
 
 const APPLY = $localize`:@@adw.entry-row.apply:Apply`;
 // Shared with AdwPasswordEntry: the same strings, translated once.

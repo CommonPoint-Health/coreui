@@ -10,7 +10,7 @@ import {
   model,
 } from '@angular/core';
 import { AdwIcon } from 'adwaita-clinical/icon';
-import { ɵuniqueId as uniqueId } from 'adwaita-clinical/list';
+import { __uniqueId as uniqueId } from 'adwaita-clinical';
 
 /** Rich content for an expander's title instead of `label` (GtkExpander:label-widget). */
 @Directive({ selector: '[adwExpanderLabel]', host: { class: 'adw-expander-label' } })
@@ -45,7 +45,9 @@ export class AdwExpanderLabel {}
         <ng-content select="[adwExpanderLabel]" />
       </span>
     </button>
-    <div class="child" [id]="childId" [hidden]="!expanded()">
+    <div class="child" [id]="childId"
+         [attr.hidden]="expanded() ? null : 'until-found'"
+         (beforematch)="expanded.set(true)">
       <ng-content />
     </div>
   `,

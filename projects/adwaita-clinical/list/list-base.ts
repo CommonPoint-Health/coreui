@@ -11,6 +11,8 @@ import {
   afterNextRender,
   booleanAttribute,
   computed,
+  effect,
+  linkedSignal,
   contentChild,
   contentChildren,
   inject,
@@ -23,6 +25,8 @@ import {
   type WritableSignal,
 } from '@angular/core';
 import { ControlValueAccessor, NgControl } from '@angular/forms';
+import { FocusKeyManager } from '@angular/cdk/a11y';
+import { SelectionModel } from '@angular/cdk/collections';
 
 /**
  * GtkSelectionMode. `none`: a plain list (role `list`). The others make the
@@ -72,12 +76,6 @@ export interface RowSearchText {
 /** Elements a click on a row must leave alone (they handle it themselves). */
 export const INTERACTIVE =
   'a[href], button, input, select, textarea, label, summary, [tabindex], [contenteditable]:not([contenteditable="false"])';
-
-let nextId = 0;
-/** A document-unique id with the given prefix. Internal. */
-export function uniqueId(prefix: string): string {
-  return `${prefix}-${nextId++}`;
-}
 
 /**
  * Marks the control a row activates (AdwActionRow:activatable-widget). The
@@ -286,6 +284,19 @@ export function moveBetweenRows(event: KeyboardEvent, rows: readonly AdwListRowB
   target.focus();
 }
 
+class ListKeyOption {
+  constructor(readonly row: AdwListRowBase) {}
+  get disabled(): boolean {
+    return this.row.isDisabled();
+  }
+  getLabel(): string {
+    return this.row.element.textContent?.trim() ?? '';
+  }
+  focus(): void {
+    (this.row.focusTarget() ?? this.row.element).focus();
+  }
+}
+
 /**
  * The list behaviour shared by AdwListBox and AdwBoxedList (GtkListBox).
  * Internal.
@@ -330,10 +341,13 @@ export abstract class AdwListBase implements AdwListHost, ControlValueAccessor, 
   /** Shift+click / Shift+arrow extend from here (GTK's selected_row anchor). */
   private anchor: AdwListRowBase | null = null;
 
+  private readonly selectionModel = linkedSignal(
+    () => new SelectionModel<unknown>(this.selectionMode() === 'multiple', [], false),
+  );
+  private readonly selectionRevision = signal(0);
   private readonly selectedValues = computed<readonly unknown[]>(() => {
-    const v = this.value();
-    if (this.selectionMode() === 'multiple') return Array.isArray(v) ? v : [];
-    return v === null || v === undefined ? [] : [v];
+    this.selectionRevision();
+    return this.selectionModel().selected;
   });
 
   /** The option that takes Tab (roving tabindex): focused, else first selected, else first. */
@@ -348,6 +362,16 @@ export abstract class AdwListBase implements AdwListHost, ControlValueAccessor, 
   private onTouched: () => void = () => {};
 
   constructor() {
+    effect(() => {
+      const mode = this.selectionMode();
+      const value = this.value();
+      const model = this.selectionModel();
+      const values = mode === 'multiple'
+        ? (Array.isArray(value) ? value : [])
+        : (value === null || value === undefined ? [] : [value]);
+      model.setSelection(...values);
+      this.selectionRevision.update((revision) => revision + 1);
+    });
     afterNextRender(() => {
       if (!isDevMode() || this.selectionMode() === 'none') return;
       for (const row of this.rows()) {
@@ -373,7 +397,8 @@ export abstract class AdwListBase implements AdwListHost, ControlValueAccessor, 
   }
 
   isSelected(row: AdwListRowBase): boolean {
-    return this.selectedValues().includes(row.selectionValue());
+    this.selectionRevision();
+    return this.selectionModel().isSelected(row.selectionValue());
   }
 
   /** Selects one row (replacing the selection), as a plain click does. */
@@ -409,6 +434,11 @@ export abstract class AdwListBase implements AdwListHost, ControlValueAccessor, 
   protected onKeydown(event: KeyboardEvent): void {
     if (this.selectionMode() === 'none') this.plainKeydown(event);
     else this.listboxKeydown(event);
+  }
+
+  /** 1-D listbox navigation can use the CDK key manager; 2-D layouts override this. */
+  protected usesFocusKeyManager(): boolean {
+    return true;
   }
 
   /**
@@ -474,13 +504,35 @@ export abstract class AdwListBase implements AdwListHost, ControlValueAccessor, 
         return;
     }
 
-    const elements = options.map((r) => r.element);
-    const target = this.adjacent(event.key, current.element, elements);
-    if (target === undefined) return;
-    event.preventDefault();
-    const next = options[elements.indexOf(target as HTMLElement)];
+    if (!this.usesFocusKeyManager()) {
+      const elements = options.map((r) => r.element);
+      const target = this.adjacent(event.key, current.element, elements);
+      if (target === undefined) return;
+      event.preventDefault();
+      const next = options[elements.indexOf(target as HTMLElement)];
+      if (!next || next === current) return;
+      next.element.focus();
+      if (mode === 'multiple') {
+        if (event.shiftKey && this.anchor) this.selectRange(this.anchor, next, false);
+      } else if (!ctrl) {
+        this.selectRow(next);
+      }
+      return;
+    }
+
+    const keyOptions = options.map((r) => new ListKeyOption(r));
+    const keyCurrent = keyOptions.find((option) => option.row === current);
+    if (!keyCurrent) return;
+    const manager = new FocusKeyManager<ListKeyOption>(keyOptions)
+      .withVerticalOrientation(true)
+      .withWrap()
+      .withHomeAndEnd()
+      .withTypeAhead()
+      .skipPredicate((option) => option.disabled);
+    manager.setActiveItem(keyCurrent);
+    manager.onKeydown(event);
+    const next = manager.activeItem?.row;
     if (!next || next === current) return;
-    next.element.focus();
     if (mode === 'multiple') {
       if (event.shiftKey && this.anchor) this.selectRange(this.anchor, next, false);
     } else if (!ctrl) {
@@ -526,6 +578,12 @@ export abstract class AdwListBase implements AdwListHost, ControlValueAccessor, 
 
   private commit(value: unknown): void {
     if (this.isDisabled()) return;
+    const model = this.selectionModel();
+    const values = this.selectionMode() === 'multiple'
+      ? (Array.isArray(value) ? value : [])
+      : (value === null || value === undefined ? [] : [value]);
+    model.setSelection(...values);
+    this.selectionRevision.update((revision) => revision + 1);
     this.value.set(value);
     this.onChange(value);
   }

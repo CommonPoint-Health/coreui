@@ -61,9 +61,6 @@
       }
     }
 
-    > .child[hidden] {
-      display: none;
-    }
 
     @include forced-colors {
       > .title {

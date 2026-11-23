@@ -15,11 +15,13 @@ import {
   OnInit,
   ViewEncapsulation,
   booleanAttribute,
+  effect,
   input,
   model,
   output,
   signal,
 } from '@angular/core';
+import { SelectionModel } from '@angular/cdk/collections';
 import type { AdwColumnViewRow } from './row';
 
 /** GtkSelectionModel: NoSelection, SingleSelection, MultiSelection. */
@@ -116,6 +118,20 @@ export class AdwColumnView<T> extends CdkTable<T> implements OnInit {
   /** The sort direction. */
   readonly sortDirection = model<SortDirection>('ascending');
 
+  private readonly selectionModel = new SelectionModel<unknown>(true, [], false);
+  private readonly selectionRevision = signal(0);
+
+  constructor() {
+    super();
+    effect(() => {
+      const mode = this.selectionMode();
+      const selection = this.selection();
+      const values = mode === 'none' ? [] : mode === 'single' ? selection.slice(0, 1) : selection;
+      this.selectionModel.setSelection(...values);
+      this.selectionRevision.update((revision) => revision + 1);
+    });
+  }
+
   /** A row was activated (Enter or double click), with its value. */
   readonly rowActivated = output<unknown>();
   /** A header asked for a new sort order. */
@@ -172,7 +188,8 @@ export class AdwColumnView<T> extends CdkTable<T> implements OnInit {
 
   /** @internal */
   isSelected(value: unknown): boolean {
-    return this.selection().includes(value);
+    this.selectionRevision();
+    return this.selectionModel.isSelected(value);
   }
 
   // ---------------------------------------------------------------- selection
@@ -180,27 +197,36 @@ export class AdwColumnView<T> extends CdkTable<T> implements OnInit {
   /** Selects one row's value, replacing the selection. */
   select(value: unknown): void {
     if (this.selectionMode() === 'none') return;
-    this.selection.set([value]);
+    this.selectionModel.setSelection(value);
+    this.selectionRevision.update((revision) => revision + 1);
+    this.selection.set(this.selectionModel.selected);
   }
 
   /** Adds or removes a value (`multiple`), or toggles the single selection. */
   toggle(value: unknown): void {
     if (this.selectionMode() === 'none') return;
-    const current = this.selection();
-    if (current.includes(value)) this.selection.set(current.filter((v) => v !== value));
-    else this.selection.set(this.selectionMode() === 'multiple' ? [...current, value] : [value]);
+    if (this.selectionMode() === 'multiple') this.selectionModel.toggle(value);
+    else if (this.selectionModel.isSelected(value)) this.selectionModel.clear(false);
+    else this.selectionModel.setSelection(value);
+    this.selectionRevision.update((revision) => revision + 1);
+    this.selection.set(this.selectionModel.selected);
   }
 
   /** Selects every row (`multiple`). */
   selectAll(): void {
     if (this.selectionMode() !== 'multiple') return;
-    this.selection.set(this.orderedRows().map((r) => r.value()));
+    const values = this.orderedRows().map((r) => r.value());
+    this.selectionModel.setSelection(...values);
+    this.selectionRevision.update((revision) => revision + 1);
+    this.selection.set(values);
   }
 
   private selectRange(from: AdwColumnViewRow, to: AdwColumnViewRow): void {
     const rows = this.orderedRows();
     const [a, b] = [rows.indexOf(from), rows.indexOf(to)].sort((x, y) => x - y);
-    this.selection.set(rows.slice(a, b + 1).map((r) => r.value()));
+    this.selectionModel.setSelection(...rows.slice(a, b + 1).map((r) => r.value()));
+    this.selectionRevision.update((revision) => revision + 1);
+    this.selection.set(this.selectionModel.selected);
   }
 
   /** @internal Click on a row (GTK: plain = select, Ctrl = toggle, Shift = range). */

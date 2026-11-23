@@ -24,10 +24,11 @@ import {
 } from '@angular/core';
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { Directionality } from '@angular/cdk/bidi';
+import { InteractivityChecker } from '@angular/cdk/a11y';
 import {
-  ɵSWIPE_BORDER as SWIPE_BORDER,
-  ɵattachSwipeTracker as attachSwipeTracker,
-  ɵscrollsAlong as scrollsAlong,
+  __SWIPE_BORDER as SWIPE_BORDER,
+  __attachSwipeTracker as attachSwipeTracker,
+  __scrollsAlong as scrollsAlong,
 } from 'adwaita-clinical/swipe';
 import { BreakpointService } from 'adwaita-clinical';
 import { firstFocusable } from './navigation-page';
@@ -83,6 +84,7 @@ import {
   },
 })
 export class AdwOverlaySplitView implements AdwSplitViewHost {
+  private readonly interactivity = inject(InteractivityChecker);
   private readonly breakpoints = inject(BreakpointService);
   private readonly injector = inject(Injector);
   private readonly document = inject(DOCUMENT);
@@ -163,7 +165,7 @@ export class AdwOverlaySplitView implements AdwSplitViewHost {
         if (!sidebar) return;
         if (shown) {
           this.returnFocus = this.document.activeElement as HTMLElement | null;
-          afterNextRender(() => firstFocusable(sidebar).focus({ preventScroll: true }), { injector: this.injector });
+          afterNextRender(() => firstFocusable(sidebar, this.interactivity).focus({ preventScroll: true }), { injector: this.injector });
         } else {
           const target = this.returnFocus;
           this.returnFocus = null;

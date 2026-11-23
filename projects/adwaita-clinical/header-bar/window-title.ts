@@ -2,7 +2,7 @@
 // Behaviour modelled on libadwaita src/adw-window-title.c and adw-window-title.ui (LGPL-2.1-or-later),
 // used under LGPL-3.0-or-later.
 import { ChangeDetectionStrategy, Component, ViewEncapsulation, input, numberAttribute } from '@angular/core';
-import { ɵuniqueId as uniqueId } from 'adwaita-clinical/list';
+import { __uniqueId as uniqueId } from 'adwaita-clinical';
 
 /**
  * A title and subtitle for a header bar (AdwWindowTitle), each on one line

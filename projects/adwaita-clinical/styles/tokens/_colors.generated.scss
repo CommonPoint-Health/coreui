@@ -360,6 +360,65 @@ $scheme-values: (
   --overview-fg-color: #ffffff;
 }
 
+@mixin scheme-tokens {
+  --accent-bg-color: #{$accent-bg-color};
+  --accent-color: oklab( from var(--accent-bg-color) var(--standalone-color-oklab) );
+  --accent-fg-color: #{$accent-fg-color};
+  --active-toggle-bg-color: light-dark(#ffffff, rgb(255 255 255 / 20%));
+  --active-toggle-fg-color: light-dark(rgb(0 0 6 / 80%), #ffffff);
+  --border-color: #{$border_color};
+  --border-opacity: #{$border_opacity};
+  --card-bg-color: light-dark(#ffffff, rgb(255 255 255 / 8%));
+  --card-fg-color: light-dark(rgb(0 0 6 / 80%), white);
+  --card-shade-color: light-dark(rgb(0 0 6 / 7%), rgb(0 0 6 / 36%));
+  --destructive-bg-color: light-dark(var(--red-3), var(--red-4));
+  --destructive-color: oklab( from var(--destructive-bg-color) var(--standalone-color-oklab) );
+  --destructive-fg-color: white;
+  --dialog-bg-color: light-dark(#fafafb, #36363a);
+  --dialog-fg-color: light-dark(rgb(0 0 6 / 80%), white);
+  --dim-opacity: 55%;
+  --disabled-opacity: 50%;
+  --error-bg-color: light-dark(var(--red-3), var(--red-4));
+  --error-color: oklab( from var(--error-bg-color) var(--standalone-color-oklab) );
+  --error-fg-color: white;
+  --headerbar-backdrop-color: var(--window-bg-color);
+  --headerbar-bg-color: light-dark(#ffffff, #2e2e32);
+  --headerbar-border-color: light-dark(rgb(0 0 6 / 80%), white);
+  --headerbar-darker-shade-color: light-dark(rgb(0 0 6 / 12%), rgb(0 0 12 / 90%));
+  --headerbar-fg-color: light-dark(rgb(0 0 6 / 80%), white);
+  --headerbar-shade-color: light-dark(rgb(0 0 6 / 12%), rgb(0 0 6 / 36%));
+  --overview-bg-color: light-dark(#f3f3f5, #28282c);
+  --overview-fg-color: light-dark(rgb(0 0 6 / 80%), #ffffff);
+  --popover-bg-color: light-dark(#ffffff, #36363a);
+  --popover-fg-color: light-dark(rgb(0 0 6 / 80%), white);
+  --popover-shade-color: light-dark(rgb(0 0 6 / 7%), rgb(0 0 6 / 25%));
+  --scrollbar-outline-color: light-dark(white, rgb(0 0 12 / 95%));
+  --secondary-sidebar-backdrop-color: light-dark(#f6f6fa, #252529);
+  --secondary-sidebar-bg-color: light-dark(#f3f3f5, #28282c);
+  --secondary-sidebar-border-color: light-dark(rgb(0 0 6 / 7%), rgb(0 0 6 / 36%));
+  --secondary-sidebar-fg-color: light-dark(rgb(0 0 6 / 80%), white);
+  --secondary-sidebar-shade-color: light-dark(rgb(0 0 6 / 7%), rgb(0 0 6 / 25%));
+  --shade-color: light-dark(rgb(0 0 6 / 7%), rgb(0 0 6 / 25%));
+  --sidebar-backdrop-color: light-dark(#f2f2f4, #28282c);
+  --sidebar-bg-color: light-dark(#ebebed, #2e2e32);
+  --sidebar-border-color: light-dark(rgb(0 0 6 / 7%), rgb(0 0 6 / 36%));
+  --sidebar-fg-color: light-dark(rgb(0 0 6 / 80%), white);
+  --sidebar-shade-color: light-dark(rgb(0 0 6 / 7%), rgb(0 0 6 / 25%));
+  --standalone-color-oklab: min(l, 0.5) a b;
+  --success-bg-color: light-dark(var(--green-4), var(--green-5));
+  --success-color: oklab( from var(--success-bg-color) var(--standalone-color-oklab) );
+  --success-fg-color: white;
+  --thumbnail-bg-color: light-dark(#ffffff, #39393d);
+  --thumbnail-fg-color: light-dark(rgb(0 0 6 / 80%), white);
+  --view-bg-color: light-dark(#ffffff, #1d1d20);
+  --view-fg-color: light-dark(rgb(0 0 6 / 80%), white);
+  --warning-bg-color: light-dark(var(--yellow-5), #cd9309);
+  --warning-color: oklab( from var(--warning-bg-color) var(--standalone-color-oklab) );
+  --warning-fg-color: rgb(0 0 0 / 80%);
+  --window-bg-color: light-dark(#fafafb, #222226);
+  --window-fg-color: light-dark(rgb(0 0 6 / 80%), white);
+}
+
 @mixin high-contrast {
   --border-opacity: #{$border_opacity_hc};
   --dim-opacity: 90%;
@@ -369,19 +428,23 @@ $scheme-values: (
 @mixin color-tokens {
   :root {
     color-scheme: light;
-    @include light-scheme;
+    @include scheme-tokens;
+  }
+
+  :root[data-ac-color-scheme='light'] {
+    color-scheme: light;
   }
 
   @media (prefers-color-scheme: dark) {
     :root:not([data-ac-color-scheme='light']) {
       color-scheme: dark;
-      @include dark-scheme;
+      --standalone-color-oklab: max(l, 0.85) a b;
     }
   }
 
   :root[data-ac-color-scheme='dark'] {
     color-scheme: dark;
-    @include dark-scheme;
+    --standalone-color-oklab: max(l, 0.85) a b;
   }
 
   @media (prefers-contrast: more) {

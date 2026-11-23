@@ -15,6 +15,8 @@ import {
   numberAttribute,
   signal,
 } from '@angular/core';
+import { ContentObserver } from '@angular/cdk/observers';
+import { __observeResize } from 'adwaita-clinical';
 
 /** AdwLengthUnit: `px` as is; `pt` and `sp` follow the text size (adw-length-unit.c). */
 export type ClampUnit = 'px' | 'pt' | 'sp';
@@ -102,6 +104,7 @@ const SIZE_CLASSES: readonly ClampSizeClass[] = ['small', 'medium', 'large'];
 })
 export class AdwClamp {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly contentObserver = inject(ContentObserver);
   private readonly document = inject(DOCUMENT);
 
   /** The largest size the children get, in `unit` (AdwClamp:maximum-size, 600). */
@@ -133,20 +136,17 @@ export class AdwClamp {
   constructor() {
     const destroyRef = inject(DestroyRef);
     let resizeObserver: ResizeObserver | null = null;
-    let mutationObserver: MutationObserver | null = null;
     const measured = signal(false);
     destroyRef.onDestroy(() => {
       resizeObserver?.disconnect();
-      mutationObserver?.disconnect();
     });
 
     // Measure in the browser only (SSR: the plain maximum applies).
     afterNextRender(() => {
       if (typeof ResizeObserver === 'undefined') return;
-      resizeObserver = new ResizeObserver(() => this.allocate());
-      resizeObserver.observe(this.host);
-      mutationObserver = new MutationObserver(() => this.applySizeClass());
-      mutationObserver.observe(this.host, { childList: true });
+      resizeObserver = __observeResize(this.host, () => this.allocate(), destroyRef);
+      const sub = this.contentObserver.observe(this.host).subscribe(() => this.applySizeClass());
+      destroyRef.onDestroy(() => sub.unsubscribe());
       measured.set(true);
     });
     effect(() => {

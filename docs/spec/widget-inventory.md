@@ -94,7 +94,7 @@ Combo row opens a popover; it moved to M3 (decision 0012).
 | Popover menu | `AdwPopoverMenu`, `AdwMenuItem`, sections, submenus, check/radio items | `menu` | `_menus.scss` (`popover.menu`) | `gtkpopovermenu.c`, `gtkmodelbutton.c`; APG Menu |
 | Menu button | `AdwMenuButton` `button[adw-menu-button]` | `menu` | `_buttons.scss` (`menubutton`) | `gtkmenubutton.c`; APG Menu Button |
 | Split button | `AdwSplitButton` `adw-split-button` | `menu` (needs the menu button; `button` cannot import `menu`) | `_buttons.scss` (`splitbutton`) | `adw-split-button.c` |
-| Dropdown | `AdwDropdown` (CDK listbox in a popover) | `dropdown` | `_dropdowns.scss` | `gtkdropdown.c`; APG Select-only Combobox |
+| Dropdown | `AdwDropdown` (CDK `ActiveDescendantKeyManager` in a popover; CdkListbox trial rejected because it cannot own the external trigger/search model cleanly) | `dropdown` | `_dropdowns.scss` | `gtkdropdown.c`; APG Select-only Combobox |
 | Combo row | `AdwComboRow` (CVA) | `list` | `_lists.scss` (`row.combo`) | `adw-combo-row.c` |
 | Menu bar | `AdwMenuBar` (low priority) | `menu` | `_menus.scss` (`menubar`) | `gtkpopovermenubar.c`; APG Menubar |
 | Dialog | `AdwDialogService.open()` + `AdwDialog` (floating; becomes bottom sheet below the breakpoint, as libadwaita does) | `dialog` | `_dialogs.scss` (`dialog-host > dialog…`, `floating-sheet`, `dialog.bottom-sheet`) | `adw-dialog.c`, `adw-floating-sheet.c`; APG Dialog (Modal) |
@@ -121,7 +121,7 @@ Combo row opens a popover; it moved to M3 (decision 0012).
 | Clamp | `AdwClamp` (max width + tightening threshold); then use it in `AdwPreferencesPage` and `AdwStatusPage`, which use a plain max width until then | `layout` | – (layout only) | `adw-clamp.c`, `adw-clamp-layout.c` |
 | Bottom sheet | `AdwBottomSheet` | `bottom-sheet` | `_bottom-sheet.scss` | `adw-bottom-sheet.c` |
 
-## M5 – Phase 1 gap closure
+## M6 – Phase 1 gap closure
 
 The full plan, grouped into domains A–H, is in `phase-1-gap-closure.md`. The rows below are the new
 widgets and services from it; API and style additions to existing widgets are listed there only.
@@ -166,12 +166,12 @@ decision and skip it.
 | `_text-selection.scss` | browser draws touch handles and magnifier; `selection` colour becomes a `::selection` rule in `styles/_utilities.scss` |
 | `_notebook.scss` | duplicates tab view / view switcher |
 | `_misc.scss`: `dialog.about`, `window.about`, `video` | GNOME About dialog and video player |
-| ~~`_tab-view.scss`: overview, thumbnails, tab grid, drag-and-drop~~ | back in scope in M5 (tab overview, tab bar reorder) |
+| ~~`_tab-view.scss`: overview, thumbnails, tab grid, drag-and-drop~~ | back in scope in M6 (tab overview, tab bar reorder) |
 | `_views.scss`: `rubberband` | not needed |
 | `_scrolling.scss` overlay scrollbars | use native scrollbars with `scrollbar-color`/`scrollbar-width` |
 | `_header-bar.scss`/`_buttons.scss`: `windowcontrols`, `.titlebar`, CSD rules, `window.devel` | no window chrome in a browser |
 | `_compat-colors.scss` | GTK3-era public colour names |
 | `gtk4/` (GTK Default theme) | superseded by libadwaita's stylesheet; not in the reference bundle |
 | `:backdrop` everywhere | unfocused-window state has no web equivalent; drop those rules |
-| `:drop(active)` | only where a widget actually supports dropping; otherwise drop. M5 adds drag and drop wherever upstream supports it (`[data-drop-active]`) |
-| `use-markup`, `use-underline` (mnemonics) | HTML-injection risk; templates cover rich content (M5 review) |
+| `:drop(active)` | only where a widget actually supports dropping; otherwise drop. M6 adds drag and drop wherever upstream supports it (`[data-drop-active]`) |
+| `use-markup`, `use-underline` (mnemonics) | HTML-injection risk; templates cover rich content (M6 review) |

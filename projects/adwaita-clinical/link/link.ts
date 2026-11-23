@@ -11,6 +11,7 @@ import {
   inject,
   input,
 } from '@angular/core';
+import { __AdwDisabledLink } from 'adwaita-clinical';
 
 /**
  * A link with libadwaita's link colours.
@@ -33,6 +34,7 @@ import {
 @Component({
   selector: 'a[adw-link], button[adw-link]',
   exportAs: 'adwLink',
+  hostDirectives: [__AdwDisabledLink],
   template: '<ng-content />',
   styleUrl: './link.scss',
   encapsulation: ViewEncapsulation.None,
@@ -59,18 +61,6 @@ export class AdwLink {
   readonly disabled = input(false, { transform: booleanAttribute });
 
   constructor() {
-    if (!this.isButton) {
-      const destroyRef = inject(DestroyRef);
-      afterNextRender(() => {
-        // Capture phase: runs before any (click) listener on the element.
-        const block = (event: Event) => {
-          if (!this.disabled()) return;
-          event.preventDefault();
-          event.stopImmediatePropagation();
-        };
-        this.el.addEventListener('click', block, { capture: true });
-        destroyRef.onDestroy(() => this.el.removeEventListener('click', block, { capture: true }));
-      });
-    }
+    // Disabled anchors are blocked by the shared __AdwDisabledLink directive.
   }
 }
