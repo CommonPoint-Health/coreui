@@ -1496,6 +1496,10 @@ TIMEOUT_ACTIVATE). Maintainer: list and sidebar rows are drop targets only; tabs
     sample, the alpha scale and the colour button; GTK's greys replaced by `--light-5` / `--dark-2`.
   - "Customize" on every swatch (`[adwContextMenu]`; Enter / Space on the selected swatch): a custom colour is
     edited in place, a palette colour becomes a new custom colour. Stories "Translucent", "Customize", "Drag".
+- Domain F check (2026-11-22): unit 472, story tests 225, tools 18, i18n check and the library build pass; visual / a11y /
+  text-spacing pass for every story in all eight modes (3,927 screens). Changed baselines: colour chooser Palette and
+  Editor (checkerboard), grid view (captions no longer dimmed). e2e screens now wait for a story's play function, and
+  the text-spacing check skips scroll-driven animations. GTK reference pairs for the Domain F widgets are left to Domain G.
 
 Domain G – GTK reference screenshots
 - [ ] Capture `bottom-sheet`, `navigation-view`, `split-views`, `view-switcher`, `tab-view` (closes the open M4 boxes)
