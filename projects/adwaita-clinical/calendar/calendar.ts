@@ -37,6 +37,7 @@ import {
   startOfWeek,
 } from 'date-fns';
 import { AdwIcon } from 'adwaita-clinical/icon';
+import { ɵuniqueId as uniqueId } from 'adwaita-clinical';
 
 type Weekday = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 
@@ -63,8 +64,6 @@ const NEXT_MONTH = $localize`:@@adw.calendar.next-month:Next Month`;
 const PREV_YEAR = $localize`:@@adw.calendar.previous-year:Previous Year`;
 const NEXT_YEAR = $localize`:@@adw.calendar.next-year:Next Year`;
 const WEEK = $localize`:@@adw.calendar.week:Week`;
-
-let nextId = 0;
 
 interface Day {
   date: Date;
@@ -193,7 +192,7 @@ export class AdwCalendar implements ControlValueAccessor {
   readonly month = linkedSignal<Date>(() => startOfMonth(this.value() ?? this.todayDate()));
   private readonly todayDate = computed(() => startOfDay(this.today() ?? new Date()));
 
-  protected readonly headingId = `adw-calendar-heading-${nextId++}`;
+  protected readonly headingId = uniqueId('adw-calendar-heading');
   protected readonly prevMonth = PREV_MONTH;
   protected readonly nextMonth = NEXT_MONTH;
   protected readonly prevYear = PREV_YEAR;

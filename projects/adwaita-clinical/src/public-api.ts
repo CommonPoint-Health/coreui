@@ -35,3 +35,4 @@ export {
   type BreakpointSize,
   type BreakpointUnit,
 } from './lib/breakpoint-condition';
+export { ɵuniqueId } from './lib/unique-id';

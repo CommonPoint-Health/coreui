@@ -25,6 +25,7 @@ import { ActiveDescendantKeyManager, Highlightable } from '@angular/cdk/a11y';
 import { ControlValueAccessor, NgControl } from '@angular/forms';
 import { AdwPopover, type PopoverAlign, type PopoverPosition } from 'adwaita-clinical/popover';
 import { AdwOption, type AdwOptionParent } from './option';
+import { ɵuniqueId as uniqueId } from 'adwaita-clinical';
 
 /** How search matches option labels (GtkStringFilterMatchMode; GtkDropDown's default is prefix). */
 export type DropdownSearchMatchMode = 'prefix' | 'substring' | 'exact';
@@ -37,8 +38,6 @@ export interface DropdownPopupConfig {
 }
 
 const PAGE = 10;
-let nextId = 0;
-
 /** What a DropdownController works for: AdwDropdown or AdwComboRow. Internal. */
 export interface DropdownHost<T> {
   readonly value: WritableSignal<T | null>;
@@ -69,7 +68,7 @@ export class DropdownController<T = unknown> implements AdwOptionParent {
   private readonly vcr = inject(ViewContainerRef);
   private readonly injector = inject(Injector);
 
-  readonly listId = `adw-dropdown-list-${nextId++}`;
+  readonly listId = uniqueId('adw-dropdown-list');
   /** Search text while the popup is open. */
   readonly search = signal('');
   /** The option holding the value. */

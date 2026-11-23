@@ -23,6 +23,7 @@ import {
 } from '@angular/core';
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { Directionality } from '@angular/cdk/bidi';
+import { InteractivityChecker } from '@angular/cdk/a11y';
 import { Router } from '@angular/router';
 import { ɵattachSwipeTracker as attachSwipeTracker, ɵscrollsAlong as scrollsAlong } from 'adwaita-clinical/swipe';
 import {
@@ -65,6 +66,7 @@ export class NavigationTransitions {
   private readonly focusMemory = new WeakMap<AdwNavigationPage, HTMLElement>();
   private readonly document = inject(DOCUMENT);
   private readonly injector = inject(Injector);
+  private readonly interactivity = inject(InteractivityChecker);
   private readonly destroyRef = inject(DestroyRef);
 
   constructor() {
@@ -113,10 +115,14 @@ export class NavigationTransitions {
     from.hiding.emit();
     to.showing.emit();
     this.pending = { from, to };
-    if (animate && this.motionAllowed()) {
+    if (animate) {
       this.current.set(kind === 'push' ? { kind, moving: to, below: from } : { kind, moving: from, below: to });
-      // Fallback in case no animationend arrives (e.g. the element is not rendered).
-      this.timer = setTimeout(() => this.end(), 600);
+      afterNextRender(
+        () => {
+          if (this.current() && this.current()!.moving.el.getAnimations({ subtree: true }).length === 0) this.end();
+        },
+        { injector: this.injector },
+      );
     } else {
       this.current.set(null);
       this.finish();
@@ -124,7 +130,7 @@ export class NavigationTransitions {
     afterNextRender(
       () => {
         const remembered = kind === 'pop' ? this.focusMemory.get(to) : undefined;
-        const target = remembered?.isConnected ? remembered : firstFocusable(to.el);
+        const target = remembered?.isConnected ? remembered : firstFocusable(to.el, this.interactivity);
         if (target === to.el && !to.el.hasAttribute('tabindex')) to.el.tabIndex = -1;
         target.focus({ preventScroll: true });
       },
@@ -202,14 +208,21 @@ export class NavigationTransitions {
     if (!swipe) return;
     this.swipeGoBack = pop ? goBack : null;
     const target = pop ? 1 : 0;
-    if (!this.motionAllowed() || swipe.progress === target) {
+    if (swipe.progress === target) {
       this.swipeSettled();
       return;
     }
     this.swipe.set({ ...swipe, progress: target, settling: true });
-    // Fallback in case no transitionend arrives.
-    this.clearSwipeTimer();
-    this.swipeTimer = setTimeout(() => this.swipeSettled(), 600);
+    if (typeof swipe.moving.el.getAnimations !== 'function') {
+      this.swipeSettled();
+      return;
+    }
+    afterNextRender(
+      () => {
+        if (swipe.moving.el.getAnimations({ subtree: true }).length === 0) this.swipeSettled();
+      },
+      { injector: this.injector },
+    );
   }
 
   private swipeSettled(): void {
@@ -255,10 +268,6 @@ export class NavigationTransitions {
     this.timer = null;
   }
 
-  private motionAllowed(): boolean {
-    const view = this.document.defaultView;
-    return !!view?.matchMedia && !view.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  }
 }
 
 /**
@@ -309,6 +318,7 @@ export class NavigationTransitions {
 })
 export class AdwNavigationView implements AdwNavigationHost {
   private readonly injector = inject(Injector);
+  private readonly interactivity = inject(InteractivityChecker);
   private readonly dir = inject(Directionality, { optional: true });
   /** @internal */
   readonly el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;

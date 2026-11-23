@@ -26,6 +26,7 @@ import {
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { AdwButton } from 'adwaita-clinical/button';
+import { ɵuniqueId as uniqueId } from 'adwaita-clinical';
 import { ADW_DIALOG_DATA, AdwDialogRef, AdwDialogService } from './dialog';
 
 /** How a response button looks (AdwResponseAppearance). */
@@ -131,8 +132,6 @@ const RESPONSE_HORZ_PADDING = 48;
 const RESPONSE_HORZ_PADDING_SHORT = 36;
 /** DIALOG_MAX_WIDE_WIDTH, 600sp, in rem (alert-dialog.scss). */
 const MAX_WIDE_WIDTH_REM = 37.5;
-
-let nextId = 0;
 
 /** The alert's contents inside the dialog sheet (GtkWindowHandle box). Internal. */
 @Component({
@@ -254,6 +253,7 @@ export class AdwAlertDialogContent {
  */
 @Injectable({ providedIn: 'root' })
 export class AdwAlertDialogService {
+  private readonly injector = inject(Injector);
   private readonly dialogs = inject(AdwDialogService);
 
   /**
@@ -261,8 +261,10 @@ export class AdwAlertDialogService {
    * responses while it is open (`setResponseEnabled`, `setResponseLabel`).
    */
   open(options: AlertDialogOptions, injector?: Injector): AdwAlertDialogRef {
-    const id = nextId++;
-    const data = { ...options, headingId: `adw-alert-heading-${id}`, bodyId: `adw-alert-body-${id}` };
+    const context = injector ?? this.injector;
+    const headingId = uniqueId('adw-alert-heading', context);
+    const bodyId = uniqueId('adw-alert-body', context);
+    const data = { ...options, headingId, bodyId };
     const focus = options.defaultResponse
       ? `button[data-response="${CSS.escape(options.defaultResponse)}"]:not(:disabled)`
       : undefined;

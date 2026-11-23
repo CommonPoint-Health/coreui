@@ -11,12 +11,11 @@ import {
 } from '@angular/core';
 import { AdwButton, type ButtonVariant } from 'adwaita-clinical/button';
 import { AdwIcon, type IconName } from 'adwaita-clinical/icon';
+import { ɵuniqueId as uniqueId } from 'adwaita-clinical';
 import type { AdwPopover } from 'adwaita-clinical/popover';
 import { AdwTooltip } from 'adwaita-clinical/tooltip';
 import { AdwMenuButton, type MenuButtonDirection } from './menu-button';
 import type { AdwPopoverMenu } from './popover-menu';
-
-let nextId = 0;
 
 /**
  * A button with a menu button beside it (AdwSplitButton): the main action,
@@ -112,7 +111,7 @@ export class AdwSplitButton {
   /** The main button was clicked (AdwSplitButton::clicked). */
   readonly clicked = output<void>();
 
-  protected readonly labelId = `adw-split-button-label-${nextId++}`;
+  protected readonly labelId = uniqueId('adw-split-button-label');
   /** Suggested and opaque split buttons fill the whole box; the halves are opaque buttons on it. */
   protected readonly inner = computed(() =>
     this.variant() === 'suggested' || this.opaque() ? 'opaque' : 'plain',

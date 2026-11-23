@@ -45,7 +45,9 @@ export class AdwExpanderLabel {}
         <ng-content select="[adwExpanderLabel]" />
       </span>
     </button>
-    <div class="child" [id]="childId" [hidden]="!expanded()">
+    <div class="child" [id]="childId"
+         [attr.hidden]="expanded() ? null : 'until-found'"
+         (beforematch)="expanded.set(true)">
       <ng-content />
     </div>
   `,

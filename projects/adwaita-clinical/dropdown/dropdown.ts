@@ -16,12 +16,11 @@ import { AdwEntry, AdwSearchEntry } from 'adwaita-clinical/entry';
 import { AdwIcon } from 'adwaita-clinical/icon';
 import { AdwDropdownBase, type DropdownPopupConfig } from './dropdown-base';
 import { ADW_OPTION_PARENT } from './option';
+import { ɵuniqueId as uniqueId } from 'adwaita-clinical';
 
 /** Strings shared with the combo row. */
 export const NONE_LABEL = $localize`:@@adw.dropdown.none:(None)`;
 export const SEARCH_PLACEHOLDER = $localize`:@@adw.dropdown.search:Search…`;
-
-let nextId = 0;
 
 /**
  * A button that shows one of a list of options and opens the list to change
@@ -114,7 +113,7 @@ export class AdwDropdown<T = unknown> extends AdwDropdownBase<T> {
   /** Text when nothing is selected; GTK's is "(None)". */
   readonly placeholder = input<string>(NONE_LABEL);
   /** Id of the button, for `<label for>`. */
-  readonly buttonId = input(`adw-dropdown-${nextId++}`);
+  readonly buttonId = input(uniqueId('adw-dropdown'));
   readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
   readonly ariaLabelledby = input<string | null>(null, { alias: 'aria-labelledby' });
   readonly ariaDescribedby = input<string | null>(null, { alias: 'aria-describedby' });

@@ -182,6 +182,18 @@ $ease-out-cubic: e.easing('ease-out-cubic');
           align-self: center;
         }
 
+        // CSS first: autofilled values exist before Angular or the user updates
+        // the text signal, so :autofill keeps the entry title in its compact state.
+        &.empty:has(> .text:autofill) > .text {
+          position: static;
+          opacity: 1;
+        }
+
+        &.empty:has(> .text:autofill) > .title {
+          grid-row: 1;
+          align-self: end;
+        }
+
         > .edit-icon,
         > .indicator,
         > .apply-button {

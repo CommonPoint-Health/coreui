@@ -34,8 +34,8 @@ import {
   rgbToHsv,
   toHex,
 } from './color';
+import { ɵuniqueId as uniqueId } from 'adwaita-clinical';
 
-let nextId = 0;
 const COLUMNS = 9;
 const ROWS = 5;
 /** gtkcolorchooserwidget.c max_custom for the default palette: one per column. */
@@ -211,7 +211,7 @@ export class AdwColorChooser implements ControlValueAccessor {
   protected readonly hueLabel = HUE;
   protected readonly alphaLabel = ALPHA;
   protected readonly entryLabel = ENTRY;
-  protected readonly customId = `adw-color-custom-${nextId++}`;
+  protected readonly customId = uniqueId('adw-color-custom');
 
   protected readonly palette: Swatch[] = DEFAULT_PALETTE.map((hex, i) => swatch(hex, named(defaultPaletteNames()[i]!)));
   protected readonly custom = computed(() =>
@@ -447,4 +447,3 @@ export class AdwColorChooser implements ControlValueAccessor {
     this.formDisabled.set(disabled);
   }
 }
-

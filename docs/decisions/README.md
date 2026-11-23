@@ -15,7 +15,7 @@ One file per decision (CLAUDE.md §11). Ask the maintainer before revisiting one
 | [0009](0009-translation-catalogue.md) | Translation catalogue: XLIFF 2.0 per Terra locale, kept and checked by `tools/i18n.mjs`; Terra seeds by explicit key | accepted |
 | [0010](0010-m2-scope.md) | M2: combo row waits for the M3 popover; flow box is built (flexbox) | accepted (maintainer) |
 | [0011](0011-column-view-header-contrast.md) | Column view header text at `--dim-opacity` (AA) instead of libadwaita's 40 % | accepted |
-| [0012](0012-m3-scope-and-cdk-modules.md) | M3: CDK menu and dialog allowed; split button, dropdown and combo row move into M3 | accepted (maintainer) |
+| [0012](0012-m3-scope-and-cdk-modules.md) | M3: CDK dialog allowed; popover menu/menu bar stay custom on FocusKeyManager; split button, dropdown and combo row move into M3 | accepted (maintainer), corrected by 0080 |
 | [0013](0013-dim-opacity-for-usable-text.md) | Usable text that libadwaita dims below AA (e.g. other-month calendar days) uses `--dim-opacity` | accepted |
 | [0014](0014-header-bar-context-and-bar-styles.md) | Header bars learn about their container through `ADW_HEADER_BAR_CONTEXT`; toolbar view states via `:has()`; `%toolbar` as a mixin | accepted |
 | [0015](0015-paned-separator-accessibility.md) | Paned divider: percentage value, 24px pointer area, GTK's key steps | accepted |
@@ -37,3 +37,5 @@ One file per decision (CLAUDE.md §11). Ask the maintainer before revisiting one
 | [0031](0031-editable-label.md) | Editable label: `entry` entry point, button role while not editing (Enter / Space / click), column-view focus outlines everywhere, focus returns only if it was inside, no custom context menu, CVA writes on commit | proposed |
 | [0032](0032-motion-css-first.md) | Motion: CSS first; every AdwEasing as `easing()` (exact `cubic-bezier()` where possible, else sampled `linear()`), `spring()` public, no JavaScript animation classes; velocity springs decided with the swipe tracker | proposed |
 | [0033](0033-swipe-tracker.md) | Swipe tracker: internal `swipe` entry porting adw-swipe-tracker.c; touch input decided on the first move; CSS transitions finish from the drag (velocity picks the end, not the curve); swipe-back in navigation views, edge swipes in the overlay split view; sheets moved onto it | proposed |
+| [0080](0080-platform-first.md) | Platform first: HTML, CSS, Angular, all Angular CDK modules, then library code; replaces the approved-CDK-list framing of 0012 | accepted |
+| [0081](0081-native-primitives-and-angular-aria.md) | Native find-in-page and autofill first; overlays and Angular ARIA reviewed but not migrated in M5 | accepted |

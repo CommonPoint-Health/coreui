@@ -22,6 +22,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { ActivatedRoute, Router, isActive, type UrlTree } from '@angular/router';
+import { InteractivityChecker } from '@angular/cdk/a11y';
 import { AdwButton } from 'adwaita-clinical/button';
 import { ADW_HEADER_BAR_CONTEXT, type AdwHeaderBarContext } from 'adwaita-clinical/header-bar';
 import { AdwIcon } from 'adwaita-clinical/icon';
@@ -200,12 +201,13 @@ export class AdwNavigationPage {
 }
 
 /** The first element in `root` that takes keyboard focus, else `root` itself. Internal. */
-export function firstFocusable(root: HTMLElement): HTMLElement {
+export function firstFocusable(root: HTMLElement, checker: InteractivityChecker): HTMLElement {
   const candidates = root.querySelectorAll<HTMLElement>(
     'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
   );
   for (const el of candidates) {
-    if (!el.closest('[hidden], [inert]') && (typeof el.checkVisibility !== 'function' || el.checkVisibility())) return el;
+    if (!el.closest('[hidden], [inert]') &&
+        (checker.isFocusable(el) || typeof el.checkVisibility !== 'function')) return el;
   }
   return root;
 }

@@ -28,6 +28,7 @@ import { Directionality } from '@angular/cdk/bidi';
 import { ConnectedPosition, ConnectionPositionPair, Overlay, OverlayRef } from '@angular/cdk/overlay';
 import { TemplatePortal } from '@angular/cdk/portal';
 import { Subscription } from 'rxjs';
+import { ɵuniqueId as uniqueId } from 'adwaita-clinical';
 
 /** Where the popover opens relative to its anchor; `start` / `end` follow the text direction. */
 export type PopoverPosition = 'below' | 'above' | 'start' | 'end';
@@ -42,8 +43,6 @@ const TAIL_HEIGHT = 12;
 const TAIL_GAP_WIDTH = 24;
 /** $popover_radius (adw: _common.scss): the arrow stays clear of the corners. */
 const POPOVER_RADIUS = 15;
-
-let nextId = 0;
 
 /** How the popover lines up with its anchor along the side it is on. */
 export type PopoverAlign = 'center' | 'start';
@@ -187,7 +186,7 @@ export class AdwPopover {
   readonly menu = signal(false);
   /** The side it is on now (after flipping). */
   readonly side = signal<PopoverPosition>('below');
-  readonly id = `adw-popover-${nextId++}`;
+  readonly id = uniqueId('adw-popover');
 
   protected readonly lazy = contentChild(AdwPopoverContent);
   private readonly panel = viewChild.required<TemplateRef<unknown>>('panel');

@@ -29,6 +29,7 @@ import {
 import { Dialog, DialogConfig, DialogRef } from '@angular/cdk/dialog';
 import { Overlay } from '@angular/cdk/overlay';
 import { ADW_HEADER_BAR_CONTEXT, type AdwHeaderBarContext } from 'adwaita-clinical/header-bar';
+import { ɵuniqueId as uniqueId } from 'adwaita-clinical';
 import { Observable, Subject } from 'rxjs';
 import { AdwDialogContainer, type AdwDialogConfig, type DialogPresentation } from './dialog-container';
 
@@ -161,8 +162,6 @@ export class AdwDialogRef<R = unknown> {
   }
 }
 
-let nextId = 0;
-
 /**
  * Opens dialogs (AdwDialog presented over the app; APG Dialog, modal).
  *
@@ -179,6 +178,7 @@ let nextId = 0;
 export class AdwDialogService {
   private readonly dialog = inject(Dialog);
   private readonly overlay = inject(Overlay);
+  private readonly injector = inject(Injector);
 
   open<R = unknown, D = unknown, C = unknown>(
     content: Type<C> | TemplateRef<unknown>,
@@ -195,7 +195,7 @@ export class AdwDialogService {
   ): T {
     const config: AdwDialogConfig = {
       container: AdwDialogContainer,
-      id: `adw-dialog-${nextId++}`,
+      id: uniqueId('adw-dialog', this.injector),
       role: options.role ?? 'dialog',
       ariaModal: true,
       ariaLabel: options.ariaLabelledBy ? null : (options.title ?? null),

@@ -25,6 +25,7 @@ import {
 import { FocusKeyManager, FocusableOption } from '@angular/cdk/a11y';
 import { Directionality } from '@angular/cdk/bidi';
 import { AdwIcon, type IconName } from 'adwaita-clinical/icon';
+import { ɵuniqueId as uniqueId } from 'adwaita-clinical';
 import { AdwPopover, type PopoverAlign, type PopoverPosition } from 'adwaita-clinical/popover';
 
 /** How a menu was opened: keyboard opening focuses an item, a click focuses the menu. */
@@ -39,8 +40,6 @@ type ItemKind = 'normal' | 'check' | 'radio';
  * icon buttons.
  */
 export type MenuSectionDisplayHint = 'inline-buttons' | 'circular-buttons';
-
-let nextId = 0;
 
 /** Anything that groups radio items: a section, or the menu itself. */
 abstract class RadioScope {
@@ -279,7 +278,7 @@ export class AdwMenuSection extends RadioScope {
   readonly label = input<string | null>(null);
   /** Show the items as a row of icon buttons (GMenu `display-hint`). */
   readonly displayHint = input<MenuSectionDisplayHint | null>(null);
-  protected readonly titleId = `adw-menu-section-${nextId++}`;
+  protected readonly titleId = uniqueId('adw-menu-section');
   private readonly items = contentChildren(AdwMenuItem, { descendants: true });
   readonly radios = () => this.items().filter((item) => item.kind === 'radio');
 }
@@ -350,7 +349,7 @@ export class AdwPopoverMenu extends RadioScope {
   private readonly injector = inject(Injector);
   private readonly dir = inject(Directionality, { optional: true });
 
-  readonly id = input(`adw-popover-menu-${nextId++}`);
+  readonly id = input(uniqueId('adw-popover-menu'));
   /** Title of a submenu, shown on its back item (GMenu submenu label). Also names the menu. */
   readonly label = input<string | null>(null);
   readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });

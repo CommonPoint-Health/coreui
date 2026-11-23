@@ -222,6 +222,7 @@ let nextKey = 0;
 export class AdwToastOverlay {
   private readonly announcer = inject(LiveAnnouncer);
   private readonly document = inject(DOCUMENT);
+  private readonly element = inject(ElementRef).nativeElement as HTMLElement;
   private readonly service = inject(AdwToastService);
   private readonly injector = inject(Injector);
   private readonly widgets = viewChildren(AdwToastWidget);
@@ -306,8 +307,11 @@ export class AdwToastOverlay {
     this.inhibited = false;
     this.restartTimer();
     this.announce(s);
-    // Without motion no animation ends: settle at once.
-    if (this.reducedMotion()) queueMicrotask(() => this.setState(s, 'shown'));
+    // Wait on rendered animations; reduced motion has none, so settle at once.
+    afterNextRender(
+      () => this.settleWithoutMotion(s, 'shown'),
+      { injector: this.injector },
+    );
   }
 
   /**
@@ -337,8 +341,7 @@ export class AdwToastOverlay {
     this.current = null;
     clearTimeout(this.timer);
     if (!s) return;
-    if (this.reducedMotion()) this.shown.update((list) => list.filter((x) => x !== s));
-    else this.setState(s, 'hiding');
+    this.settleWithoutMotion(s, 'hiding');
   }
 
   private bump(toast: AdwToast): void {
@@ -367,6 +370,18 @@ export class AdwToastOverlay {
     this.updateTimer();
   }
 
+  private settleWithoutMotion(s: Shown, state: 'shown' | 'hiding'): void {
+    const animations = typeof this.element.getAnimations === 'function'
+      ? this.element.getAnimations({ subtree: true })
+      : [];
+    if (animations.length === 0) {
+      if (state === 'shown') this.setState(s, 'shown');
+      else this.shown.update((list) => list.filter((x) => x !== s));
+    } else {
+      this.setState(s, state);
+    }
+  }
+
   private updateTimer(): void {
     if (this.timer !== undefined) {
       clearTimeout(this.timer);
@@ -379,9 +394,6 @@ export class AdwToastOverlay {
     this.timer = setTimeout(() => toast.dismiss(), Math.max(0, this.remaining));
   }
 
-  private reducedMotion(): boolean {
-    return !!this.document.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  }
 }
 
 /**

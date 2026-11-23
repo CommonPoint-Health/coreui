@@ -75,7 +75,10 @@ import {
     </div>
     <div class="revealer" [class.revealed]="expanded()">
       <div class="revealer-child">
-        <div class="adw-list nested" role="list" [id]="nestedId" (keydown)="onNestedKeydown($event)">
+        <div class="adw-list nested" role="list" [id]="nestedId"
+             [attr.hidden]="expanded() ? null : 'until-found'"
+             (beforematch)="expanded.set(true)"
+             (keydown)="onNestedKeydown($event)">
           <ng-content />
         </div>
       </div>

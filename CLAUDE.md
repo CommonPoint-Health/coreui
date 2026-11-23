@@ -68,7 +68,7 @@ Do not revisit these without the maintainer.
 | Publishing | Do not publish to any registry. Consumed from the repo / local builds |
 | Angular | Latest stable at project setup; record the version in `docs/decisions/0001-angular-version.md` |
 | Workspace | Angular CLI workspace, **one** library package `adwaita-clinical` with secondary entry points |
-| Platform-First Order | HTML → CSS → Angular → CDK (any module) → our own code|
+| Platform-First Order | HTML → CSS → Angular → Angular CDK (any module) → our own code. Use the lowest layer that fits; build on the layer below rather than replacing it. See decision 0080 |
 | Forms | Angular forms; every input component implements `ControlValueAccessor` |
 | i18n | `$localize`; Terra's locales |
 | Dates | date-fns (+ `@date-fns/tz` where time zones matter) and the browser `Intl` API. No moment |
@@ -162,17 +162,25 @@ Secondary entry point names are listed in the inventory's "Entry point" column.
 ## 5. Conventions
 
 ### 5.1 Platform-First Hierarchy
-Solutions provided by HTML5, CSS or Angular should be preferred and used before building our own code. Implementation should only be written by hand (or ported from GTK/Adwaita C) when it cannot be reasonably accomplished with platform-native or Angular tools. When writing implementation from scratch, it should be built **on top of** Angular/HTML5/CSS provided tools wherever possible.
+Use the lowest layer that does the job. When a higher layer is needed, build on the layer below instead
+of replacing it. This replaces the earlier practice of treating a short list of CDK modules as approved
+or of reaching for custom code before checking HTML, CSS, Angular and all of the CDK.
 
 The following hierarchy should be used:
-1. HTML5
-2. CSS
-3. Angular
-    * Forms
-    * CDK
-    * etc.
+1. **HTML**: native elements and attributes (`button`, `input`, `dialog`, `popover`, `inert`,
+   `hidden="until-found"`).
+2. **CSS**: layout, state, responsiveness and motion (container queries, `:has()`, `:autofill`,
+   `light-dark()`, `linear()`, `interpolate-size`).
+3. **Angular**: core, forms, router and animation enter/leave support.
+4. **Angular CDK**: any module, by default. There is no approved module list.
+5. **Our own code**: only for what the lower layers leave. It extends the layer below and states
+   the reason briefly where it is written. A reason shared by several components belongs in a
+   decision record.
 
-Justification for any exceptions should be noted with brief reasoning as to why.
+Refactors preserve keyboard behavior, ARIA, visuals and public API unless a milestone item explicitly
+changes behavior. Keep the current implementation when a lower layer fails a real APG, GTK or API
+requirement, and record the rejected layer and reason in code, the M5 audit table and a decision when
+the exception is a reusable pattern.
 
 ### 5.2 Angular
 
@@ -257,9 +265,11 @@ Port it **by hand, one widget at a time**, following these rules.
   App styles are unlayered and therefore always win.
 - `_mixins.scss` provides: `dark`, `high-contrast`, `forced-colors`,
   `compact`, `motion`, `focus-ring`, `undershoot`/`overshoot` (CSS-only). The
-  `dark` and `high-contrast` mixins must emit both the media query (guarded by
+  `high-contrast` mixin must emit both the media query (guarded by
   `:not([data-ac-color-scheme='light'])` / `:not([data-ac-contrast='normal'])`)
   and the pinned attribute selector, matching how `_colors.generated.scss` does it.
+  The `dark` mixin may be replaced by `light-dark()` where pinned scheme state is
+  resolved by `color-scheme` on `:root`.
 
 ### 6.4 Traceability
 
