@@ -67,7 +67,9 @@ for (const story of loadStories()) {
             el.textContent?.trim() &&
             !el.closest('.adw-icon') &&
             !el.closest('.visually-hidden') &&
-            getComputedStyle(el).visibility !== 'hidden',
+            // Not drawn: visibility hidden, or inside a skipped subtree such as
+            // hidden="until-found" (content-visibility: hidden), which is still laid out.
+            el.checkVisibility({ visibilityProperty: true, contentVisibilityAuto: false }),
         );
         // Per line fragment: an inline element that wraps has a bounding box as
         // wide as its paragraph, which would "overlap" its neighbours. Inline
