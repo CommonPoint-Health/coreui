@@ -68,7 +68,7 @@ Do not revisit these without the maintainer.
 | Publishing | Do not publish to any registry. Consumed from the repo / local builds |
 | Angular | Latest stable at project setup; record the version in `docs/decisions/0001-angular-version.md` |
 | Workspace | Angular CLI workspace, **one** library package `adwaita-clinical` with secondary entry points |
-| Headless help | Angular CDK (overlay, a11y, portal, listbox, table, scrolling, bidi, layout) |
+| Platform-First Order | HTML → CSS → Angular → CDK (any module) → our own code|
 | Forms | Angular forms; every input component implements `ControlValueAccessor` |
 | i18n | `$localize`; Terra's locales |
 | Dates | date-fns (+ `@date-fns/tz` where time zones matter) and the browser `Intl` API. No moment |
@@ -159,7 +159,22 @@ Secondary entry point names are listed in the inventory's "Entry point" column.
 
 ---
 
-## 5. Angular conventions
+## 5. Conventions
+
+### 5.1 Platform-First Hierarchy
+Solutions provided by HTML5, CSS or Angular should be preferred and used before building our own code. Implementation should only be written by hand (or ported from GTK/Adwaita C) when it cannot be reasonably accomplished with platform-native or Angular tools. When writing implementation from scratch, it should be built **on top of** Angular/HTML5/CSS provided tools wherever possible.
+
+The following hierarchy should be used:
+1. HTML5
+2. CSS
+3. Angular
+    * Forms
+    * CDK
+    * etc.
+
+Justification for any exceptions should be noted with brief reasoning as to why.
+
+### 5.2 Angular
 
 - Standalone components only. No NgModules.
 - Signals: `input()`, `input.required()`, `output()`, `model()`, `computed()`,
@@ -461,6 +476,7 @@ from a container):
   - [ ] stories for every variant and state; visual baselines committed
   - [ ] compared against the GTK reference screenshot
   - [ ] strings localised; public API exported and documented in the story
+  - [ ] built on the lowest layer that fits; exceptions explained
 - When something in this file is unclear or wrong, stop and ask the maintainer
   instead of guessing. Record answers in `docs/decisions/`.
 
