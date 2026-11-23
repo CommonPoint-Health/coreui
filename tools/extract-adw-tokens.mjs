@@ -190,6 +190,24 @@ const hc = propsFor('hc');
 const block = (map, indent = '  ') =>
   [...map].map(([k, v]) => `${indent}${k}: ${v};`).join('\n');
 
+// Emit one property with two scheme values. CSS's light-dark() reads the
+// `color-scheme` set by color-tokens, including ThemeService pinned values.
+const lightDarkBlock = (lightMap, darkMap, indent = '  ') => {
+  const keys = new Set([...lightMap.keys(), ...darkMap.keys()]);
+  return [...keys].sort().map((key) => {
+    const lightValue = lightMap.get(key);
+    const darkValue = darkMap.get(key);
+    // Oklab component lists (for example `min(l, 0.5) a b`) are not CSS
+    // colours and cannot be light-dark() arguments. They are pinned separately
+    // in color-tokens below.
+    if (key === '--standalone-color-oklab') return `${indent}${key}: ${lightValue};`;
+    if (lightValue !== undefined && darkValue !== undefined && lightValue !== darkValue) {
+      return `${indent}${key}: light-dark(${lightValue}, ${darkValue});`;
+    }
+    return `${indent}${key}: ${darkValue ?? lightValue};`;
+  }).join('\n');
+};
+
 const sassVarLines = sassVars
   .map(([n, v]) => `$${n}: ${webValue(v, 'light')};`)
   .join('\n');
@@ -264,6 +282,10 @@ ${block(light)}
 ${block(dark)}
 }
 
+@mixin scheme-tokens {
+${lightDarkBlock(light, dark)}
+}
+
 @mixin high-contrast {
 ${block(hc)}
 }
@@ -271,19 +293,23 @@ ${block(hc)}
 @mixin color-tokens {
   :root {
     color-scheme: light;
-    @include light-scheme;
+    @include scheme-tokens;
+  }
+
+  :root[data-ac-color-scheme='light'] {
+    color-scheme: light;
   }
 
   @media (prefers-color-scheme: dark) {
     :root:not([data-ac-color-scheme='light']) {
       color-scheme: dark;
-      @include dark-scheme;
+      --standalone-color-oklab: max(l, 0.85) a b;
     }
   }
 
   :root[data-ac-color-scheme='dark'] {
     color-scheme: dark;
-    @include dark-scheme;
+    --standalone-color-oklab: max(l, 0.85) a b;
   }
 
   @media (prefers-contrast: more) {
