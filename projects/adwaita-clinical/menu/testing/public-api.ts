@@ -3,3 +3,4 @@ export { AdwMenuButtonHarness, type MenuButtonHarnessFilters } from './menu-butt
 export { AdwMenuItemHarness, type MenuItemHarnessFilters } from './menu-item-harness';
 export { AdwPopoverMenuHarness, type PopoverMenuHarnessFilters } from './popover-menu-harness';
 export { AdwSplitButtonHarness, type SplitButtonHarnessFilters } from './split-button-harness';
+export { AdwContextMenuHarness, type ContextMenuHarnessFilters } from './context-menu-harness';
