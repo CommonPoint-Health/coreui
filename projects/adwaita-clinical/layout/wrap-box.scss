@@ -1,0 +1,127 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Derived from libadwaita src/adw-wrap-layout.c (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
+//
+// AdwWrapBox (`.adw-wrap-box`). libadwaita's stylesheet has no `wrapbox` rules; the
+// layout is adw_wrap_layout_allocate, done here by flexbox (decision 0034).
+
+@layer adw.components {
+  .adw-wrap-box {
+    // adw: adw-wrap-layout.c  child-spacing / line-spacing (no border-spacing, as GTK)
+    --ac-wrap-main-gap: var(--ac-wrap-child-spacing, 0px);
+    --ac-wrap-cross-gap: var(--ac-wrap-line-spacing, 0px);
+
+    display: flex;
+    flex-flow: row wrap;
+    column-gap: var(--ac-wrap-main-gap);
+    row-gap: var(--ac-wrap-cross-gap);
+    // allocate_line: lines that aren't justified sit at `align` (0 start, 1 end), in the
+    // writing direction even when packed end-to-start (`start`, not `flex-start`).
+    justify-content: start;
+    // Lines take their largest child's size; children fill the line (allocate_line h = line_size).
+    align-items: stretch;
+    align-content: start;
+    min-inline-size: 0;
+
+    &[data-ac-align='center'] {
+      justify-content: center;
+    }
+
+    &[data-ac-align='end'] {
+      justify-content: end;
+    }
+
+    > * {
+      box-sizing: border-box;
+      flex: 0 1 auto;
+      min-inline-size: 0;
+    }
+
+    // adw: adw-wrap-layout.c  ADW_WRAP_MINIMUM: start at the minimum, grow back towards natural.
+    &.wrap-minimum > * {
+      flex: 1 1 min-content;
+      max-inline-size: max-content;
+    }
+
+    // adw: adw-wrap-layout.c  ADW_PACK_END_TO_START
+    &.end-to-start {
+      flex-direction: row-reverse;
+    }
+
+    // adw: adw-wrap-layout.c  wrap-reverse
+    &.wrap-reverse {
+      flex-wrap: wrap-reverse;
+      align-content: end;
+    }
+
+    // adw: adw-wrap-layout.c  box_allocate, ADW_JUSTIFY_FILL: every child grows alike.
+    &.justify-fill > * {
+      flex-grow: 1;
+      max-inline-size: none;
+    }
+
+    // ADW_JUSTIFY_SPREAD: the space goes between children; a lone child is stretched.
+    &.justify-spread {
+      justify-content: space-between;
+
+      > :only-child {
+        flex-grow: 1;
+      }
+    }
+
+    // compute_line: the last line isn't justified unless justify-last-line. A filler at the end
+    // of the last line takes its free space (and cancels the gap before it, so it always fits).
+    &:is(.justify-fill, .justify-spread):not(.justify-last-line)::after {
+      content: '';
+      flex: 1e6 1 0;
+      min-inline-size: 0;
+      margin-inline-start: calc(-1 * var(--ac-wrap-main-gap));
+    }
+
+    // adw: adw-wrap-layout.c  line-homogeneous: AdwWrapBox measures the largest child.
+    &.line-homogeneous > * {
+      min-block-size: var(--ac-wrap-line-size, auto);
+    }
+
+    // adw: adw-wrap-layout.c  natural-line-length: the size the box asks for where it is sized to
+    // its content; a stretched box ignores it, as GTK allocates past the natural size.
+    &.natural-line-length:not(.vertical) {
+      contain: inline-size;
+      contain-intrinsic-inline-size: var(--ac-wrap-natural-line-length);
+      max-inline-size: 100%;
+    }
+
+    // Vertical: lines are columns. Children fill the column's width.
+    &.vertical {
+      flex-direction: column;
+      column-gap: var(--ac-wrap-cross-gap);
+      row-gap: var(--ac-wrap-main-gap);
+      min-block-size: 0;
+
+      &.end-to-start {
+        flex-direction: column-reverse;
+      }
+
+      > * {
+        min-inline-size: auto;
+        min-block-size: 0;
+      }
+
+      &.wrap-minimum > * {
+        flex-basis: min-content;
+        max-inline-size: none;
+        max-block-size: max-content;
+      }
+
+      &:is(.justify-fill, .justify-spread):not(.justify-last-line)::after {
+        min-block-size: 0;
+        margin-inline-start: 0;
+        margin-block-start: calc(-1 * var(--ac-wrap-main-gap));
+      }
+
+      &.line-homogeneous > * {
+        min-block-size: 0;
+        min-inline-size: var(--ac-wrap-line-size, auto);
+      }
+    }
+  }
+}

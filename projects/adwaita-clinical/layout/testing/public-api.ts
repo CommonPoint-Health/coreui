@@ -3,3 +3,4 @@ export { AdwBreakpointBinHarness } from './breakpoint-bin-harness';
 export { AdwClampHarness } from './clamp-harness';
 export { AdwFlowBoxChildHarness, AdwFlowBoxHarness } from './flow-box-harness';
 export { AdwScrolledWindowHarness } from './scrolled-window-harness';
+export { AdwWrapBoxHarness } from './wrap-box-harness';

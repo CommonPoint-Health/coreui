@@ -1333,7 +1333,26 @@ key capture, push_subpage, add_toast), _preferences.scss; APG Dialog (Modal) and
     `ShortcutsItem.action` binds listed items. `provideShortcutsDialog()` / `bindAccelerator()` bind
     Ctrl+? (⌘?) to the dialog, which opens once. 13 new unit tests; story Bindings (play, `no-visual`).
     No strings.
-- [ ] `AdwWrapBox`
+<!-- Plan (2026-11-22): AdwWrapBox
+Sources: adw-wrap-box.c, adw-wrap-layout.c (count_line_children, box_allocate, allocate_line), adw-length-unit.c.
+- Flexbox: flex-wrap (wrap-reverse), column-gap / row-gap from the spacings (px / pt / sp as the clamp),
+  `justify-content: start | center | end` for `align`, children `flex-grow: 1` for fill, space-between for spread,
+  row-reverse for end-to-start, column for vertical.
+- Last line unjustified: a zero-basis filler pseudo-element with a huge grow factor at the end of the last line.
+- Wrap policy minimum: children start at min-content and grow to max-content.
+- Natural line length: inline-size containment with contain-intrinsic-inline-size (only matters where the
+  box is sized to its content, as GTK's natural size).
+- Line homogeneous: CSS can't size flex lines alike, so a ResizeObserver pass sets every child's block size
+  to the largest child's (= GTK's equal lines).
+- Layout only: no role, no keys, no strings. -->
+- [x] `AdwWrapBox`
+  - `adw-wrap-box` in `layout` (decision 0034): `childSpacing` / `lineSpacing` (+ units), `justify` none / fill /
+    spread with `justifyLastLine`, `align`, `packDirection`, `wrapReverse`, `wrapPolicy`, `lineHomogeneous`,
+    `naturalLineLength` (+ unit), `orientation`. Flexbox does the layout; `align` rounds to start / centre / end,
+    the unjustified last line packs at its start (filler), homogeneous lines are measured (ResizeObserver).
+    `lengthUnitCss` shared with the clamp. Harness `AdwWrapBoxHarness`, 5 unit tests; stories Justify (play),
+    Align and Direction, Lines and Policy (play), Vertical and Natural Length; baselines in all modes, axe and
+    text spacing pass. No strings. GTK reference pair left to Domain G.
 - [ ] `AdwMultiLayoutView` / `AdwLayout` / `AdwLayoutSlot` (or a skip decision)
 - [x] `AdwEditableLabel`
   - `entry` entry point (decision 0031). Click, Enter or Space edits; Enter keeps, Escape restores, leaving
