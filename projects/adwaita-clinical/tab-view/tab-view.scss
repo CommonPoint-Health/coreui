@@ -195,16 +195,13 @@ $selected: '[aria-selected="true"]';
         margin-inline: 4px 2px;
       }
 
-      // adw-tab.ui: AdwFadingLabel, margin 4, centred. Not libadwaita: an
-      // ellipsis instead of the fade, so cut titles are marked (full text in `title`).
+      // adw-tab.ui: AdwFadingLabel, margin 4. adw-tab.c centres a title that fits;
+      // one that does not starts at the start and fades at the end (align 0):
+      // `safe center` falls back to the start on overflow.
       > .tab-title {
         flex: 1 1 auto;
-        min-inline-size: 0;
         margin-inline: 4px;
-        overflow-x: clip;
-        white-space: nowrap;
-        text-overflow: ellipsis;
-        text-align: center;
+        justify-content: safe center;
       }
 
       // adw: tab button.image-button (L162–168); a flat circular button, shown

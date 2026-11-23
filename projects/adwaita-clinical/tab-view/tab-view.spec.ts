@@ -76,6 +76,13 @@ describe('AdwTabView / AdwTabBar', () => {
     expect(el.querySelector('.tab.pinned')!.hasAttribute('aria-describedby')).toBe(false);
   });
 
+  it('shows titles in fading labels (adw-tab.ui) with the full title as text', async () => {
+    const { el } = setup();
+    const titles = [...el.querySelectorAll('.tab .tab-title')];
+    expect(titles.every((t) => t.matches('adw-fading-label'))).toBe(true);
+    expect(titles.map((t) => t.textContent?.trim())).toEqual(['Ada', 'Ben', 'Cy']);
+  });
+
   it('selects on click and shows the page', async () => {
     const { host, bar, view } = setup();
     expect(await (await view()).getSelectedPageTitle()).toBe('Ben');

@@ -1020,7 +1020,7 @@ yet** (the container was not run in this pass), so those widgets keep that box o
   - `adw-tab-bar [view]`: tablist, manual activation (arrows move focus, Enter / Space select), Delete / Backspace
     and middle click close; close button shown on selected / hovered tabs, not focusable; "removable" hint seeded
     from Terra (`Terra.tabs.hint.removable`). `autohide`, `expandTabs`, `inverted`, `inline`, start / end actions.
-  - Differs: titles end with an ellipsis (full text in `title`) instead of the fade.
+  - Differs: titles ended with an ellipsis instead of the fade until M6 Domain E; they now use AdwFadingLabel (decision 0038).
   <!-- Plan (2026-11-15)
   Sources: widgets/_tab-view.scss (tabbar L1–108, tab L155–181), adw-tab-view.c (pages, shortcuts L2195–2250),
   adw-tab-bar.c / .ui, adw-tab-box.c (keys L3740–3756), adw-tab.c / adw-tab.ui; APG Tabs.
@@ -1431,7 +1431,7 @@ adw-adaptive-preview-presets-private.h, _inspector.scss adaptive-preview.
 - [x] `AdwFadingLabel`
   - `adw-fading-label [label] [align]` in `layout` (decision 0038): one line, placed by `align`, 18px mask fade on
     each cut edge, `dir="auto"`, the full text as `title` while cut. Harness `AdwFadingLabelHarness`, 3 unit tests;
-    stories Align, Right To Left Text, In A Heading. Tab titles keep their ellipsis (maintainer's call). The
+    stories Align, Right To Left Text, In A Heading. Tab bar titles now use it (maintainer, 2026-11-22; 48 tab view baselines refreshed). The
     text-spacing check accepts a faded label with a title.
 - [x] `AdwBin` (or a skip decision)
   - Skipped (decision 0038): `<ng-content>`, `@if` / `@switch` and the outlets do what AdwBin does.

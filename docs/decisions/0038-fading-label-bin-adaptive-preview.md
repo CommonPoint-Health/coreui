@@ -21,8 +21,10 @@ on a phone or tablet).
   (`__observeResize`) on the line and the label sets `.fade-start` / `.fade-end`. The full text is
   the `title` while cut and always in the DOM.
 - Direction from the text (`dir="auto"`), as is_rtl() reads the label's base direction first.
-- Offered beside the ellipsis; the tab bar's titles keep their ellipsis for now (switching them is a
-  visual change to the tab view, left to the maintainer; the inventory's "Differs" note stays).
+- Offered beside the ellipsis. The tab bar's titles use it, as adw-tab.ui does (maintainer, 2026-11-22):
+  a title that fits is centred, one that does not starts at the start and fades at the end
+  (`justify-content: safe center`, align 0). The page's `tooltip` moved to the tab; a cut title is
+  the label's own tooltip.
 - The text-spacing check accepts a fading label with a `title`, as it accepts an ellipsis with one.
 
 **AdwBin: not ported.** AdwBin is a widget with one child, used in GTK as a base class and to swap a

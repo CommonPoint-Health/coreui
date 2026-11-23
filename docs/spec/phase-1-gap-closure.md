@@ -138,7 +138,7 @@ Dropped at review:
   inventory's Excluded list; thumbnails need a decision on how to snapshot DOM content (or use a
   live scaled clone).
 - **`AdwFadingLabel`:** a mask-image fade, offered alongside the current ellipsis (the tab title
-  "Differs" note may switch back to the fade).
+  "Differs" note may switch back to the fade). *Done: tab titles use the fading label (decision 0038).*
 - **`AdwBin`:** check that it is meaningful in Angular (`ng-content` already covers it); record a
   skip if not.
 - **`AdwAdaptivePreview`:** a dev tool, probably a Storybook addon or decorator (device frames and

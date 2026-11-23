@@ -23,6 +23,7 @@ import { FocusKeyManager } from '@angular/cdk/a11y';
 import { AdwIcon, type IconName } from 'adwaita-clinical/icon';
 import type { AdwPopoverMenu } from 'adwaita-clinical/menu';
 import { AdwSpinner } from 'adwaita-clinical/spinner';
+import { AdwFadingLabel } from 'adwaita-clinical/layout';
 import { __uniqueId as uniqueId } from 'adwaita-clinical';
 
 /**
@@ -346,7 +347,7 @@ export class AdwTabBarEnd {}
 @Component({
   selector: 'adw-tab-bar',
   exportAs: 'adwTabBar',
-  imports: [AdwIcon, AdwSpinner],
+  imports: [AdwIcon, AdwSpinner, AdwFadingLabel],
   template: `
     <div class="box">
       <div class="start-action"><ng-content select="[adwTabBarStart]" /></div>
@@ -360,7 +361,7 @@ export class AdwTabBarEnd {}
                [attr.aria-controls]="page.id"
                [attr.aria-label]="page.pinned() ? page.title() : null"
                [attr.aria-describedby]="page.pinned() ? null : hintId"
-               [attr.title]="page.pinned() ? page.tooltip() || page.title() || null : null"
+               [attr.title]="page.tooltip() || (page.pinned() ? page.title() : null) || null"
                [attr.tabindex]="tabStop() === page ? 0 : -1"
                (contextmenu)="onContextMenu($event, page)"
                (click)="view().select(page)"
@@ -374,7 +375,7 @@ export class AdwTabBarEnd {}
               <adw-icon class="tab-icon" name="adw-tab-icon-missing-symbolic" />
             }
             @if (!page.pinned()) {
-              <span class="tab-title" [attr.title]="page.tooltip() || page.title() || null">{{ page.title() }}</span>
+              <adw-fading-label class="tab-title" [label]="page.title()" />
               <span class="tab-close-button" aria-hidden="true" [attr.title]="closeLabel"
                     (click)="$event.stopPropagation(); view().close(page)">
                 <adw-icon name="window-close-symbolic" />
