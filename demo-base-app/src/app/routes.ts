@@ -85,6 +85,14 @@ export const PAGES: readonly DemoPage[] = [
     load: () => import('./pages/data').then((m) => m.DataPage),
   },
   {
+    path: 'icons',
+    title: 'Icons',
+    subtitle: 'Every icon in the icon font',
+    icon: 'image-symbolic',
+    section: 'Widgets',
+    load: () => import('./pages/icons').then((m) => m.IconsPage),
+  },
+  {
     path: 'test-controls',
     title: 'Test Controls',
     subtitle: 'Appearance, locale, direction',
