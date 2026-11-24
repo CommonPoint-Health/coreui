@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 // Behaviour modelled on libadwaita src/adw-breakpoint-bin.c (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
-import { DOCUMENT, isPlatformBrowser } from '@angular/common';
+import { isPlatformBrowser } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -9,28 +9,18 @@ import {
   Injector,
   PLATFORM_ID,
   ViewEncapsulation,
-  afterNextRender,
-  computed,
   forwardRef,
   inject,
-  signal,
   type Signal,
 } from '@angular/core';
 import {
   ADW_BREAKPOINT_HOST,
   AdwBreakpoint,
-  evaluateBreakpointCondition,
-  parseBreakpointCondition,
   type AdwBreakpointHost,
-  type BreakpointCondition,
   type BreakpointSize,
+  __SizeBreakpointHost as SizeBreakpointHost,
   __observeResize,
 } from 'adwaita-clinical';
-
-interface Entry {
-  readonly breakpoint: AdwBreakpoint;
-  readonly condition: Signal<BreakpointCondition>;
-}
 
 /**
  * A container whose breakpoints follow its own size, not the window's
@@ -71,32 +61,20 @@ interface Entry {
 })
 export class AdwBreakpointBin implements AdwBreakpointHost {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-  private readonly document = inject(DOCUMENT);
   private readonly injector = inject(Injector);
+  private readonly breakpoints = new SizeBreakpointHost();
 
-  private readonly measured = signal<BreakpointSize | null>(null);
   /** The bin's size in CSS px, once measured. */
-  readonly size = this.measured.asReadonly();
-
-  private readonly entries = signal<readonly Entry[]>([]);
+  readonly size: Signal<BreakpointSize | null> = this.breakpoints.size;
 
   /** The breakpoint that applies (AdwBreakpointBin:current-breakpoint): the last one that matches. */
-  readonly currentBreakpoint = computed<AdwBreakpoint | null>(() => {
-    const size = this.measured();
-    if (!size) return null;
-    const entries = this.entries();
-    for (let i = entries.length - 1; i >= 0; i--) {
-      const entry = entries[i]!;
-      if (evaluateBreakpointCondition(entry.condition(), size)) return entry.breakpoint;
-    }
-    return null;
-  });
+  readonly currentBreakpoint: Signal<AdwBreakpoint | null> = this.breakpoints.currentBreakpoint;
 
   constructor() {
     // Observed from the start (in the browser only): the first measurement decides what is created.
     if (isPlatformBrowser(inject(PLATFORM_ID)) && typeof ResizeObserver !== 'undefined') {
       const destroyRef = inject(DestroyRef);
-      const observer = __observeResize(this.host, (records) => {
+      __observeResize(this.host, (records) => {
         const record = records.at(-1);
         if (record) this.resize(record.contentRect.width, record.contentRect.height);
       }, destroyRef);
@@ -105,39 +83,16 @@ export class AdwBreakpointBin implements AdwBreakpointHost {
 
   /** Whether a condition matches the bin's size, regardless of the other breakpoints. */
   matches(condition: string): Signal<boolean> {
-    const parsed = parseBreakpointCondition(condition);
-    return computed(() => {
-      const size = this.measured();
-      return !!size && evaluateBreakpointCondition(parsed, size);
-    });
+    return this.breakpoints.matches(condition);
   }
 
   /** @internal AdwBreakpointHost */
   register(breakpoint: AdwBreakpoint): { readonly applies: Signal<boolean>; unregister(): void } {
-    const entry: Entry = { breakpoint, condition: computed(() => parseBreakpointCondition(breakpoint.condition())) };
-    this.entries.update((list) => [...list, entry]);
-    return {
-      applies: computed(() => this.currentBreakpoint() === breakpoint),
-      unregister: () => this.entries.update((list) => list.filter((e) => e !== entry)),
-    };
+    return this.breakpoints.register(breakpoint);
   }
 
   /** @internal Sets the measured size (the ResizeObserver calls it; tests may too). */
   resize(width: number, height: number): void {
-    const previous = this.measured();
-    if (previous && previous.width === width && previous.height === height) return;
-    const before = this.currentBreakpoint();
-    const rootFontSize = parseFloat(this.document.defaultView?.getComputedStyle(this.document.documentElement).fontSize ?? '') || 16;
-    // adw-breakpoint-bin.c keeps the focus across a breakpoint change.
-    const active = this.document.activeElement as HTMLElement | null;
-    const focused = active && this.host.contains(active) ? active : null;
-    this.measured.set({ width, height, rootFontSize });
-    if (!focused || this.currentBreakpoint() === before) return;
-    afterNextRender(
-      () => {
-        if (focused.isConnected && this.document.activeElement !== focused) focused.focus({ preventScroll: true });
-      },
-      { injector: this.injector },
-    );
+    this.breakpoints.resizeElement(this.host, width, height, this.injector);
   }
 }

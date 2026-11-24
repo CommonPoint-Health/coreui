@@ -38,4 +38,4 @@ for each widget the inventory had skipped, whether to add it or record a skip.
 
 ## Consequences
 
-Domain G adds GTK reference pairs for the stack switcher and the new card and split-button states.
+Domain G was to add GTK reference pairs for the stack switcher and the new card and split-button states; it was dropped with the GTK reference (decision 0084).

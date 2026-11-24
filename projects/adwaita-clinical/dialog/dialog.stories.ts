@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
+import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { moduleMetadata } from '@storybook/angular-vite';
@@ -8,6 +9,7 @@ import { AdwEntry } from 'adwaita-clinical/entry';
 import { AdwHeaderBar } from 'adwaita-clinical/header-bar';
 import { AdwActionRow, AdwBoxedList, AdwEntryRow, AdwSwitchRow } from 'adwaita-clinical/list';
 import { AdwToolbarView, AdwTopBar } from 'adwaita-clinical/toolbar-view';
+import { AdwBreakpoint } from 'adwaita-clinical';
 import { AdwDialog, AdwDialogClose, AdwDialogContent, AdwDialogDefault } from './dialog';
 import type { DialogPresentation } from './dialog-container';
 
@@ -111,10 +113,53 @@ class DialogSizeDemo {
   protected readonly attempts = signal(0);
 }
 
+/**
+ * Breakpoints in a dialog follow the dialog's size, not the window's (adw_dialog_add_breakpoint):
+ * the two sections sit side by side in a wide dialog and stack below 500px.
+ */
+@Component({
+  selector: 'adw-dialog-breakpoint-demo',
+  imports: [AdwDialog, AdwDialogClose, AdwDialogContent, AdwBreakpoint, NgTemplateOutlet, AdwButton, AdwBoxedList, AdwEntryRow, AdwToolbarView, AdwTopBar, AdwHeaderBar],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <adw-dialog title="New Order" [(open)]="open" [contentWidth]="width()" [contentHeight]="360">
+      <ng-template adwDialogContent>
+        <adw-toolbar-view>
+          <adw-header-bar adwTopBar />
+          <div class="breakpoint-demo-body" style="padding: 6px 24px 24px">
+            <div *adwBreakpoint="'max-width: 500px'; else wide" class="layout stacked" style="display: grid; gap: 18px">
+              <ng-container [ngTemplateOutlet]="sections" />
+            </div>
+            <ng-template #wide>
+              <div class="layout columns" style="display: grid; grid-template-columns: 1fr 1fr; gap: 18px">
+                <ng-container [ngTemplateOutlet]="sections" />
+              </div>
+            </ng-template>
+            <ng-template #sections>
+              <adw-boxed-list>
+                <adw-entry-row title="Medication" text="Amoxicillin" />
+                <adw-entry-row title="Dose" text="500 mg" />
+              </adw-boxed-list>
+              <adw-boxed-list>
+                <adw-entry-row title="Route" text="Oral" />
+                <adw-entry-row title="Frequency" text="Every 8 hours" />
+              </adw-boxed-list>
+            </ng-template>
+          </div>
+        </adw-toolbar-view>
+      </ng-template>
+    </adw-dialog>
+  `,
+})
+class DialogBreakpointDemo {
+  readonly width = input(640);
+  protected readonly open = signal(true);
+}
+
 const meta: Meta<AdwDialog> = {
   title: 'Overlays/Dialog',
   tags: ['autodocs'],
-  decorators: [moduleMetadata({ imports: [DialogDemo, DialogSizeDemo, AdwButton, AdwEntry, AdwActionRow] })],
+  decorators: [moduleMetadata({ imports: [DialogDemo, DialogSizeDemo, DialogBreakpointDemo, AdwButton, AdwEntry, AdwActionRow] })],
   parameters: {
     docs: {
       description: {
@@ -131,6 +176,10 @@ const meta: Meta<AdwDialog> = {
           'dialog (usually the top bar of an `adw-toolbar-view`) shows its `title` and a close button (\'Close\'; ' +
           'like Escape, it emits `closeAttempt` when the dialog cannot close; hide it with `showEndTitleButtons` false). ' +
           'As a bottom sheet it closes with a touch swipe down (unless it cannot close). ' +
+          'Breakpoints: `adwBreakpoint` directives in the content follow the dialog\'s own size, not the window\'s ' +
+          '(adw_dialog_add_breakpoint); only the last matching one applies (`currentBreakpoint` on `adw-dialog` and ' +
+          '`AdwDialogRef`), none while closed, and the sheet carries `data-ac-breakpoint`. Give such a dialog ' +
+          '`contentWidth` / `contentHeight`: as in libadwaita it has no minimum size. ' +
           'Harness: `adwaita-clinical/dialog/testing`.',
       },
     },
@@ -272,5 +321,42 @@ export const FollowsContentSize: Story = {
     await toggle('Show details');
     expect(sheet.offsetWidth).toBe(width);
     expect(sheet.offsetHeight).toBe(height);
+  },
+};
+
+const openBreakpointDemo = async () => {
+  const sheet = await waitFor(() => {
+    const el = document.querySelector<HTMLElement>('.adw-dialog-sheet');
+    expect(el?.querySelector('.layout')).toBeTruthy();
+    return el!;
+  });
+  return sheet;
+};
+
+/** A wide dialog: no breakpoint applies, so the sections sit side by side. */
+export const Breakpoints: Story = {
+  render: () => ({ template: `<div class="background" style="block-size: 100vh"><adw-dialog-breakpoint-demo /></div>` }),
+  play: async () => {
+    const sheet = await openBreakpointDemo();
+    // The breakpoint follows the sheet's layout width (offsetWidth: the open animation scales it),
+    // measured by the container; the sheet is that wide only in a wide window.
+    const wide = sheet.offsetWidth > 520;
+    await waitFor(() => expect(sheet.querySelector(wide ? '.layout.columns' : '.layout.stacked')).not.toBeNull());
+    expect(sheet.getAttribute('data-ac-breakpoint')).toBe(wide ? null : 'max-width: 500px');
+  },
+};
+
+/**
+ * The same dialog at 420px: `max-width: 500px` applies to the dialog, so the sections stack,
+ * while the window is wider than that.
+ */
+export const BreakpointsNarrow: Story = {
+  name: 'Breakpoints, narrow dialog',
+  render: () => ({ template: `<div class="background" style="block-size: 100vh"><adw-dialog-breakpoint-demo [width]="420" /></div>` }),
+  play: async () => {
+    const sheet = await openBreakpointDemo();
+    await waitFor(() => expect(sheet.getAttribute('data-ac-breakpoint')).toBe('max-width: 500px'));
+    expect(sheet.querySelector('.layout.stacked')).not.toBeNull();
+    expect(sheet.querySelector('.layout.columns')).toBeNull();
   },
 };

@@ -425,3 +425,62 @@ describe('AdwTabBar drag and drop (decision 0040)', () => {
     expect(host.extra).toEqual(['a']);
   });
 });
+
+@Component({
+  imports: [AdwTabView, AdwTabPage, AdwTabBar],
+  template: `
+    <adw-tab-bar [view]="view" label="Media" />
+    <adw-tab-view #view [(selected)]="selected" (indicatorActivated)="activated.push($event.name())">
+      <adw-tab-page name="pin" title="Pinned" pinned iconName="person-symbolic"
+                    indicatorIcon="bell-no-symbolic" indicatorTooltip="Alerts muted" indicatorActivatable />
+      <adw-tab-page name="a" title="Ada" iconName="person-symbolic"
+                    indicatorIcon="bell-symbolic" indicatorTooltip="Alerts on" [indicatorActivatable]="activatable()" />
+      <adw-tab-page name="b" title="Ben" />
+    </adw-tab-view>
+  `,
+})
+class IndicatorHost {
+  readonly selected = signal<string | null>('b');
+  readonly activatable = signal(true);
+  readonly activated: string[] = [];
+}
+
+describe('AdwTabPage indicator', () => {
+  function setup() {
+    const fixture = TestBed.createComponent(IndicatorHost);
+    fixture.detectChanges();
+    const loader = TestbedHarnessEnvironment.loader(fixture);
+    return { fixture, host: fixture.componentInstance, el: fixture.nativeElement as HTMLElement, bar: () => loader.getHarness(AdwTabBarHarness) };
+  }
+
+  it('shows the indicator at the start, describes the tab with its tooltip and emits indicatorActivated', async () => {
+    const { fixture, host, el, bar } = setup();
+    const [pinned, ada, ben] = await (await bar()).getTabs();
+    expect(await ada!.getIndicatorTooltip()).toBe("Alerts on");
+    expect(await ben!.getIndicatorTooltip()).toBeNull();
+    const adaTab = el.querySelectorAll<HTMLElement>('.tab')[1]!;
+    const described = adaTab.getAttribute('aria-describedby')!.split(' ');
+    expect(el.querySelector(`#${described[0]}`)?.textContent).toBe("Alerts on");
+    expect(described).toHaveLength(2);
+    expect(await ada!.isIndicatorActivatable()).toBe(true);
+    await ada!.clickIndicator();
+    expect(host.activated).toEqual(['a']);
+    // The click does not select the tab.
+    expect(host.selected()).toBe('b');
+    // Not activatable: the click selects the tab instead.
+    host.activatable.set(false);
+    fixture.detectChanges();
+    expect(await ada!.isIndicatorActivatable()).toBe(false);
+    await ada!.clickIndicator();
+    expect(host.activated).toEqual(['a']);
+    expect(host.selected()).toBe('a');
+    // A pinned tab shows the indicator instead of its icon; activatable only while selected.
+    const pinnedTab = el.querySelectorAll<HTMLElement>('.tab')[0]!;
+    expect(pinnedTab.querySelector('.tab-icon')).toBeNull();
+    expect(await pinned!.isIndicatorActivatable()).toBe(false);
+    await pinned!.click();
+    expect(await pinned!.isIndicatorActivatable()).toBe(true);
+    await pinned!.clickIndicator();
+    expect(host.activated).toEqual(['a', 'pin']);
+  });
+});

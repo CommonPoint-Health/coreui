@@ -41,7 +41,7 @@ const meta: Meta<AdwGridView<Bed>> = {
           'view (CDK virtual scrolling); give it a height. Columns: as many as fit `minColumnWidth` (120), ' +
           'between `minColumns` (1) and `maxColumns` (7); `columnSpacing` / `rowSpacing` (px). Rows are as ' +
           'tall as the tallest rendered item, or `itemHeight`. `selectionMode` none / single / multiple with ' +
-          '`[(selection)]`; `itemActivated` (Enter, double click). APG Grid: one tab stop, arrows (mirrored in ' +
+          '`[(selection)]`; `itemActivated` (Enter, double click; `singleClickActivate`: a click, and hover selects). APG Grid: one tab stop, arrows (mirrored in ' +
           'RTL), Home / End, Ctrl+Home / End, Page Up / Down; `aria-rowcount` gives the full size. For a few ' +
           'items that need no virtual scrolling, `adw-flow-box homogeneous` has the same look. Harnesses: ' +
           '`adwaita-clinical/layout/testing`.',

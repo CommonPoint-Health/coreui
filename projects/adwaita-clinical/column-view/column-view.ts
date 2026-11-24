@@ -81,7 +81,7 @@ export interface ColumnViewSort {
  * Read-only (no selection, activation or tree): a native table. Otherwise a
  * `treegrid` whose rows take focus, as GTK's do: Up / Down / Home / End /
  * Page Up / Page Down move, Space selects (Ctrl toggles, Shift extends in
- * `multiple`), Enter or a double click activates, Right / Left expand and
+ * `multiple`), Enter or a double click (a single click with `singleClickActivate`) activates, Right / Left expand and
  * collapse tree rows (`adw-tree-expander`). The mode is decided when the
  * table starts.
  */
@@ -132,6 +132,11 @@ export class AdwColumnView<T> extends CdkTable<T> implements OnInit {
   readonly selection = model<readonly unknown[]>([]);
   /** Rows can be activated (Enter, double click) without selection. */
   readonly activatableRows = input(false, { transform: booleanAttribute });
+  /**
+   * A single click activates a row, and hovering selects it (GtkColumnView:single-click-activate).
+   * Off (GTK's default), a double click activates.
+   */
+  readonly singleClickActivate = input(false, { transform: booleanAttribute });
   /** The table holds tree rows (`adw-tree-expander`, `[adwRowLevel]`). */
   readonly tree = input(false, { transform: booleanAttribute });
   /** Less cell padding, for dense data (`.data-table`). */
@@ -176,7 +181,7 @@ export class AdwColumnView<T> extends CdkTable<T> implements OnInit {
     });
   }
 
-  /** A row was activated (Enter or double click), with its value. */
+  /** A row was activated (Enter, or a double / single click), with its value. */
   readonly rowActivated = output<unknown>();
   /** A header asked for a new sort order. */
   readonly sortChange = output<ColumnViewSort>();
@@ -449,6 +454,12 @@ export class AdwColumnView<T> extends CdkTable<T> implements OnInit {
     );
     if (control && row.element.contains(control)) return;
     row.element.focus({ preventScroll: true });
+    this.selectOnClick(row, event);
+    // gtklistfactorywidget.c click_gesture_released: select, then activate on the first press.
+    if (this.singleClickActivate() && event.detail <= 1) this.activate(row);
+  }
+
+  private selectOnClick(row: AdwColumnViewRow, event: MouseEvent): void {
     const mode = this.selectionMode();
     if (mode === 'none') return;
     const ctrl = event.ctrlKey || event.metaKey;
@@ -458,6 +469,19 @@ export class AdwColumnView<T> extends CdkTable<T> implements OnInit {
     }
     if (ctrl) this.toggle(row.value());
     else this.select(row.value());
+    this.anchor = row;
+  }
+
+  /** @internal gtklistfactorywidget.c click_gesture_pressed: a double click activates unless single clicks do. */
+  rowDoubleClicked(row: AdwColumnViewRow): void {
+    if (this.interactive() && !this.singleClickActivate()) this.activate(row);
+  }
+
+  /** @internal gtklistfactorywidget.c hover_cb: in single-click mode the hovered row is selected. */
+  rowHovered(row: AdwColumnViewRow, event: PointerEvent): void {
+    if (!this.interactive() || !this.singleClickActivate() || event.pointerType !== 'mouse') return;
+    if (this.selectionMode() === 'none' || row.selected()) return;
+    this.select(row.value());
     this.anchor = row;
   }
 

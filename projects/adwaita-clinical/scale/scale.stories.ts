@@ -25,6 +25,8 @@ const meta: Meta<AdwScale> = {
           "arrows / Page / Home / End, Angular's range accessor, decision 0008); `min`, `max`, `step`, `vertical`, " +
           '`[(value)]`. `adw-scale` adds GTK marks (`{ value, label?, position: before | after }`) and a value ' +
           'label (`drawValue`, `valuePosition`, `digits`, formatted for `LOCALE_ID`), both visual only. ' +
+          '`fillLevel` + `showFillLevel` draw a second fill up to a value (e.g. how much has loaded); the slider ' +
+          'stops there unless `restrictToFillLevel` is off. `hasOrigin` (on) draws the highlight from the minimum. ' +
           'Harnesses: `adwaita-clinical/scale/testing`.',
       },
     },
@@ -83,6 +85,19 @@ export const Vertical: Story = {
         <adw-scale drawValue valuePosition="bottom" [digits]="0" style="block-size: 100%">
           <input type="range" adw-scale vertical aria-label="Gain" [value]="30" />
         </adw-scale>
+      </div>`,
+  }),
+};
+
+export const FillLevelAndOrigin: Story = {
+  name: 'Fill level and origin',
+  render: () => ({
+    template: `
+      <div class="background" style="${grid}">
+        <label for="sf1">Playback</label><input type="range" adw-scale id="sf1" [max]="60" [value]="15" [fillLevel]="40" showFillLevel />
+        <label for="sf2">Unrestricted</label><input type="range" adw-scale id="sf2" [max]="60" [value]="50" [fillLevel]="25" showFillLevel [restrictToFillLevel]="false" />
+        <label for="sf3">No origin</label><input type="range" adw-scale id="sf3" [value]="40" [hasOrigin]="false" />
+        <label for="sf4">Disabled</label><input type="range" adw-scale id="sf4" [max]="60" [value]="15" [fillLevel]="40" showFillLevel disabled />
       </div>`,
   }),
 };

@@ -15,6 +15,7 @@ interface Chart {
   mrn: string;
   pinned?: boolean;
   attention?: boolean;
+  indicator?: 'bell-no-symbolic' | 'padlock-closed-symbolic';
 }
 
 const CHARTS: Chart[] = [
@@ -48,7 +49,8 @@ const app = (attrs = '') => `
       <adw-tab-view #view [(selected)]="selected" (closePage)="charts = remove(charts, $event.name())" style="block-size: 100%">
         @for (chart of charts; track chart.id) {
           <adw-tab-page [name]="chart.id" [title]="chart.title" [keyword]="chart.mrn" [pinned]="!!chart.pinned"
-                        [needsAttention]="!!chart.attention" [iconName]="chart.pinned ? 'mail-unread-symbolic' : 'person-symbolic'">
+                        [needsAttention]="!!chart.attention" [iconName]="chart.pinned ? 'mail-unread-symbolic' : 'person-symbolic'"
+                        [indicatorIcon]="chart.indicator ?? null" indicatorTooltip="Alerts muted">
             <adw-status-page [iconName]="chart.pinned ? 'mail-unread-symbolic' : 'person-symbolic'" [title]="chart.title"
                              [description]="chart.mrn || 'Messages'" />
           </adw-tab-page>
@@ -169,5 +171,16 @@ export const TabButtons: Story = {
           </adw-tab-view>
         }
       </div>`,
+  }),
+};
+
+export const Indicators: Story = {
+  render: () => ({
+    props: props(true, [
+      { ...CHARTS[0]!, indicator: 'bell-no-symbolic' },
+      { ...CHARTS[1]!, indicator: 'bell-no-symbolic' },
+      ...CHARTS.slice(2),
+    ]),
+    template: app(),
   }),
 };

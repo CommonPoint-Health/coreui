@@ -17,9 +17,7 @@
     "icons": "node tools/build-icon-font.mjs",
     "test:tools": "node --test \"tools/*.test.mjs\" \"projects/adwaita-clinical/styles/*.test.mjs\"",
     "i18n": "node tools/i18n.mjs extract",
-    "i18n:check": "node tools/i18n.mjs check",
-    "gtk-reference:build": "node containers/gtk-reference/capture.mjs build",
-    "gtk-reference:capture": "node containers/gtk-reference/capture.mjs capture"
+    "i18n:check": "node tools/i18n.mjs check"
   },
   "private": true,
   "packageManager": "npm@11.13.0",

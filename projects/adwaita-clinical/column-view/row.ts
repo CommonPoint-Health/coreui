@@ -37,7 +37,8 @@ import { AdwColumnView } from './column-view';
     '[attr.aria-expanded]': 'table.tree() && expandable() ? (expanded() ? "true" : "false") : null',
     '[class.activatable]': 'table.interactive()',
     '(click)': 'table.rowClicked(this, $event)',
-    '(dblclick)': 'table.interactive() && table.activate(this)',
+    '(dblclick)': 'table.rowDoubleClicked(this)',
+    '(pointerenter)': 'table.rowHovered(this, $event)',
   },
 })
 export class AdwColumnViewRow implements OnDestroy {

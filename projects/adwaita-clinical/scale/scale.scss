@@ -22,11 +22,16 @@ $fine-tune-increase: 3px; // adw: $_fine_tune_increase
 
 $enabled: ':where(:not(:disabled))';
 $fill: calc(var(--ac-scale-fill, 0) * 100%);
+$level: calc(var(--ac-scale-level, 0) * 100%);
 $highlight-hover: color-mix(in srgb, var(--accent-bg-color) 90%, var(--accent-fg-color)); // image(currentColor 10%) over the highlight
 
-// The trough with its highlight from the minimum to the value.
+// The trough with its highlight from the minimum to the value, over the fill
+// up to the fill level (adw: > trough > fill, %scale_trough on the trough: L50–52).
 @mixin _trough($trough, $highlight) {
-  background: linear-gradient(var(--ac-scale-direction), $highlight $fill, $trough $fill);
+  background:
+    linear-gradient(var(--ac-scale-direction), $highlight $fill, transparent $fill),
+    linear-gradient(var(--ac-scale-direction), $trough $level, transparent $level),
+    $trough;
 }
 
 @mixin _track {
@@ -206,7 +211,10 @@ $highlight-hover: color-mix(in srgb, var(--accent-bg-color) 90%, var(--accent-fg
 
       @include _on-track {
         border: 1px solid ButtonText;
-        background: linear-gradient(var(--ac-scale-direction), Highlight $fill, Canvas $fill) !important;
+        background:
+          linear-gradient(var(--ac-scale-direction), Highlight $fill, transparent $fill),
+          linear-gradient(var(--ac-scale-direction), GrayText $level, transparent $level),
+          Canvas !important;
         box-shadow: none !important;
       }
 

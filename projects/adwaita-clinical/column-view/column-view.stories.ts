@@ -85,7 +85,7 @@ const meta: Meta<AdwColumnView<Patient>> = {
           'Import from `adwaita-clinical/column-view`. `table[adw-column-view]` (GtkColumnView) is a CDK table: ' +
           'use `cdkColumnDef`, `cdk-header-cell`, `cdk-cell`, `cdk-header-row` (sticky) and `cdk-row`. Read-only ' +
           'tables are native tables. `selectionMode` (single / multiple, `[(selection)]`), `activatableRows` ' +
-          '(`rowActivated`) or `tree` make a treegrid of focusable rows; put `[adwRow]="value"` on the data row. ' +
+          '(`rowActivated` on Enter or double click; `singleClickActivate`: a click, and hover selects) or `tree` make a treegrid of focusable rows; put `[adwRow]="value"` on the data row. ' +
           '`th[adwSortHeader]="column"` sorts (`[(sortColumn)]`, `[(sortDirection)]`, `sortChange`; the app ' +
           'sorts its data). `adw-tree-expander` with `adwRowLevel` / `adwRowExpandable` / `[(adwRowExpanded)]` ' +
           'for trees. Variants: `dataTable`, `showColumnSeparators`, `showRowSeparators`. Decision 0040: ' +

@@ -81,7 +81,8 @@ const meta: Meta<AdwTabView> = {
       description: {
         component:
           'Import from `adwaita-clinical/tab-view`. `adw-tab-view [(selected)]` holds `adw-tab-page`s (`name`, ' +
-          '`title`, `tooltip`, `iconName`, `loading`, `needsAttention`, `pinned`; tab panels that keep their state ' +
+          '`title`, `tooltip`, `iconName`, `loading`, `needsAttention`, `pinned`, `indicatorIcon` / ' +
+          '`indicatorTooltip` / `indicatorActivatable`; tab panels that keep their state ' +
           'while hidden). `adw-tab-bar [view]` shows the tabs (`label`, `autohide`, `expandTabs`, `inverted`, ' +
           '`inline`; `[adwTabBarStart]` / `[adwTabBarEnd]` actions). The app owns the pages: closing a tab (close ' +
           'button, Delete / Backspace, middle click) emits `closePage` and the page\'s `closeRequest`; remove the page ' +
@@ -96,7 +97,10 @@ const meta: Meta<AdwTabView> = {
           'pinned ones) or onto another tab bar on the page, which emits `pageTransferred` on the target view ' +
           '(`transferPage()` does the same from a menu); Shift+arrows / Page Up / Down / Home / End on a tab and ' +
           'Ctrl+Shift+Page Up / Down / Home / End in the view move the tab without dragging. `extraDropTypes` and ' +
-          '`extraDrop` take content dropped on a tab; a drag resting on a tab selects it. The overview is ' +
+          '`extraDrop` take content dropped on a tab; a drag resting on a tab selects it. Indicator: an icon at the ' +
+          'tab\'s start (in place of a pinned tab\'s icon); its tooltip is also the tab\'s description; clicking an ' +
+          'activatable one emits the view\'s `indicatorActivated`. As in GTK it is not a tab stop, so offer its action ' +
+          'elsewhere too (e.g. the context menu). The overview is ' +
           '`adw-tab-overview` (Tab Overview stories). Harnesses: ' +
           '`adwaita-clinical/tab-view/testing`.',
       },
@@ -282,4 +286,45 @@ export const DragAndDrop: Story = {
     await userEvent.keyboard('{Shift>}{ArrowLeft}{/Shift}');
     await waitFor(() => expect(titles(0)).toEqual(['Ada Lovelace', 'Benjamin Franklin-Montgomery']));
   },
+};
+const indicatorView = (extraBar = '') => `
+  <div class="background" style="display: flex; flex-direction: column; block-size: 240px">
+    <adw-tab-bar [view]="view" label="Open charts" ${extraBar} />
+    <adw-tab-view #view [(selected)]="selected" (indicatorActivated)="muted = toggle(muted, $event.name())" style="flex: 1 1 auto">
+      <adw-tab-page name="inbox" title="Inbox" pinned iconName="mail-unread-symbolic"
+                    [indicatorIcon]="muted.includes('inbox') ? 'bell-no-symbolic' : null" indicatorTooltip="Alerts muted" indicatorActivatable>
+        <adw-status-page iconName="mail-unread-symbolic" title="Inbox" compact />
+      </adw-tab-page>
+      <adw-tab-page name="ada" title="Ada Lovelace" iconName="person-symbolic"
+                    [indicatorIcon]="muted.includes('ada') ? 'bell-no-symbolic' : 'bell-symbolic'"
+                    [indicatorTooltip]="muted.includes('ada') ? 'Alerts muted' : 'Alerts on'" indicatorActivatable>
+        <adw-status-page iconName="person-symbolic" title="Ada Lovelace" description="Click the bell to mute alerts" compact />
+      </adw-tab-page>
+      <adw-tab-page name="ben" title="Benjamin Franklin-Montgomery" iconName="person-symbolic"
+                    indicatorIcon="padlock-closed-symbolic" indicatorTooltip="Restricted chart">
+        <adw-status-page iconName="person-symbolic" title="Benjamin Franklin-Montgomery" compact />
+      </adw-tab-page>
+    </adw-tab-view>
+  </div>`;
+
+const indicatorProps = () => ({
+  selected: 'ada',
+  muted: ['inbox'],
+  toggle: (muted: string[], id: string) => (muted.includes(id) ? muted.filter((m) => m !== id) : [...muted, id]),
+});
+
+export const Indicators: Story = {
+  render: () => ({ props: indicatorProps(), template: indicatorView() }),
+  play: async ({ canvasElement }) => {
+    const tab = canvasElement.querySelectorAll<HTMLElement>('.tab')[1]!;
+    await userEvent.click(tab.querySelector<HTMLElement>('.tab-indicator')!);
+    await waitFor(() => expect(tab.querySelector('.tab-indicator')!.getAttribute('title')).toBe('Alerts muted'));
+    await userEvent.click(tab.querySelector<HTMLElement>('.tab-indicator')!);
+    await waitFor(() => expect(tab.querySelector('.tab-indicator')!.getAttribute('title')).toBe('Alerts on'));
+  },
+};
+
+export const IndicatorsInverted: Story = {
+  name: 'Indicators, inverted',
+  render: () => ({ props: indicatorProps(), template: indicatorView('inverted') }),
 };

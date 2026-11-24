@@ -26,6 +26,7 @@ import { __attachSheetSwipe as attachSheetSwipe } from 'adwaita-clinical/bottom-
 import { AdwButton } from 'adwaita-clinical/button';
 import type { AdwHeaderBarContext } from 'adwaita-clinical/header-bar';
 import { AdwIcon } from 'adwaita-clinical/icon';
+import { __SizeBreakpointHost as SizeBreakpointHost, __observeResize as observeResize } from 'adwaita-clinical';
 
 /** How a dialog is shown (AdwDialogPresentationMode). */
 export type DialogPresentation = 'auto' | 'floating' | 'bottom-sheet';
@@ -49,6 +50,8 @@ export interface AdwDialogOptions {
   swipeClose: () => void;
   /** AdwDialog:follows-content-size. */
   followsContentSize: Signal<boolean>;
+  /** The dialog's breakpoints (AdwDialog's child breakpoint bin), checked against the sheet's size. */
+  breakpoints: SizeBreakpointHost;
 }
 
 export interface AdwDialogConfig extends DialogConfig {
@@ -86,7 +89,8 @@ const SHORT = '(max-height: 360px)';
   },
   template: `
     <div class="adw-dialog-dimming" aria-hidden="true"></div>
-    <div class="adw-dialog-sheet" #sheet [class]="sheetClasses()">
+    <div class="adw-dialog-sheet" #sheet [class]="sheetClasses()"
+         [attr.data-ac-breakpoint]="options.breakpoints.currentBreakpoint()?.condition() ?? null">
       <ng-template cdkPortalOutlet />
     </div>
     <!-- The close button header bars in the dialog show at their end (adw-header-bar.c in an AdwDialog).
@@ -154,7 +158,27 @@ export class AdwDialogContainer extends CdkDialogContainer<AdwDialogConfig> {
       untracked(() => afterNextRender(() => this.measure(), { injector }));
     });
     const destroyRef = inject(DestroyRef);
-    afterNextRender(() => destroyRef.onDestroy(this.enableSwipe()));
+    afterNextRender(() => {
+      destroyRef.onDestroy(this.enableSwipe());
+      this.observeBreakpoints(injector, destroyRef);
+    });
+  }
+
+  /**
+   * adw-dialog.c wraps the child in an AdwBreakpointBin: the dialog's breakpoints follow the sheet's
+   * size, not the window's. The sheet has no minimum size (min-inline-size 0), so as in libadwaita a
+   * dialog with breakpoints should set contentWidth / contentHeight. Nothing applies once it closes.
+   */
+  private observeBreakpoints(injector: Injector, destroyRef: DestroyRef): void {
+    const breakpoints = this.options.breakpoints;
+    const sheet = this.sheetEl().nativeElement;
+    if (typeof ResizeObserver !== 'undefined') {
+      observeResize(sheet, (records) => {
+        const rect = records.at(-1)?.contentRect;
+        if (rect && !this.closing()) breakpoints.resizeElement(sheet, rect.width, rect.height, injector);
+      }, destroyRef);
+    }
+    destroyRef.onDestroy(() => breakpoints.resize(null));
   }
 
   /** Records the floating sheet's current size as its natural size, once the fonts are in. */

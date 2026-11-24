@@ -12,7 +12,7 @@ Planning notes for the widget in progress go under its line.
 - [x] Typography, density, forced-colors design values (`styles/_typography.scss`, `_density.scss`, `_forced-colors.scss`)
 - [x] Workspace, library, Storybook, Vitest, Playwright (decision 0001)
   - `npm test` (unit), `npm run test:stories` (stories in Chromium), `npm run test:tools` (build scripts),
-    `npm run e2e` (visual / a11y / text-spacing / gtk-reference against `npm run build-storybook`).
+    `npm run e2e` (visual / a11y / text-spacing against `npm run build-storybook`).
   - Visual baselines are per platform (`e2e/visual/__screenshots__/<platform>/`); darwin committed.
 - [x] `_mixins.scss`, `_utilities.scss`, `adwLinked` (`styles/_linked.scss`)
   - Typography/colour foundation stories; axe clean in all modes.
@@ -35,7 +35,8 @@ Planning notes for the widget in progress go under its line.
   - Open: licence/provenance of the Adwaita-style part for NOTICE (maintainer).
 - [x] Web font build: Adwaita Sans/Mono, OpenDyslexic (`tools/build-fonts.mjs` → `fonts/`, `_fonts.generated.scss`)
   - Null-transform WOFF2, byte-identical tables verified (decision 0003). Loads in Chromium; Firefox/Safari not yet tested.
-- [x] GTK reference screenshot container (`containers/gtk-reference/`, `npm run gtk-reference:build|capture`)
+- [x] GTK reference screenshot container (`containers/gtk-reference/`, `npm run gtk-reference:build|capture`).
+  Removed in M6 (2026-11-23, decision 0084); the notes below are history.
   - GTK 4.25.1 and libadwaita main built from the upstream trees on Fedora rawhide (GLib 2.90.1); ministream fetched at the pinned tag (decision 0005).
   - Widget factory gets libadwaita's stylesheet through an LD_PRELOAD shim calling `adw_init()`.
   - Captures run `--privileged` (glycin's bwrap sandbox needs namespaces).
@@ -717,8 +718,14 @@ widgets and are done once those land.
   and the close button; contents in a 600px AdwClamp. The dialog is named by its title (no visible heading, as GTK).
 - [x] Color dialog (colour button): a header bar with "Pick a Color" and the close button (closing = Cancel); Cancel /
   Select stay below the chooser, as in GTK.
-- [ ] Dialog: AdwDialog's own breakpoints for its content (adw_dialog_add_breakpoint) on top of `.narrow` / `.short`.
-  *After M4* only if the breakpoint work there needs it.
+- [x] Dialog: AdwDialog's own breakpoints for its content (adw_dialog_add_breakpoint) on top of `.narrow` / `.short`.
+  Done 2026-11-23 (M6 gap review). As adw-dialog.c's child breakpoint bin: `adwBreakpoint` in the content (service
+  or `adw-dialog`) follows the sheet's size, measured by the container's ResizeObserver; only the last matching one
+  applies (`currentBreakpoint` on `AdwDialogRef` and `adw-dialog`), none while closed; `data-ac-breakpoint` on the
+  sheet; focus is kept across a change. The matching moved from `adw-breakpoint-bin` into a shared internal
+  `__SizeBreakpointHost` (root entry), which both use. No minimum size, as upstream: such dialogs set
+  `contentWidth` / `contentHeight`. Stories "Breakpoints" and "Breakpoints, narrow dialog" (play tests measure a
+  real sheet in Chromium); baselines in all eight modes; a11y and text spacing pass. Unit 475, stories 227.
 - [x] Bottom sheet dialogs: swipe down to close. adw-dialog.c hides the drag handle (show-drag-handle FALSE), so
   as in AdwBottomSheet without a handle or bottom bar the swipe is touch only (allow-mouse-drag), anywhere on the
   sheet, and off while the dialog cannot close (prepare_cb). The sheet follows the finger and the dimming fades with
@@ -727,10 +734,8 @@ widgets and are done once those land.
   downward, mostly vertical, and where nothing under the finger is scrolled away from its top, so content still
   scrolls. Closing slides on from where the swipe left the sheet. Checked in Chromium by the dialog's "Bottom sheet,
   swipe to close" play test. Not ported: the upward overshoot.
-- [ ] GTK reference screens for the dialog, alert dialog, toast, shortcuts dialog and calendar: the demo's Toasts and
-  Dialogs pages are below where the sidebar scene clicks reliably, and widget factory page 2 (calendar) is captured
-  mid page transition. Needs scene support for scrolling the sidebar further and waiting out page transitions (or
-  turning "Transition Pages" off first).
+- [x] ~~GTK reference screens for the dialog, alert dialog, toast, shortcuts dialog and calendar~~: dropped with the
+  GTK reference (decision 0084); they were compared with libadwaita's styles and the demo sources instead.
 - [x] Toast: custom title widgets and markup in titles (AdwToast:custom-title, :use-markup); GTK action names.
   Custom title done in M6 (a template, decision 0027); markup and action names stay out (templates and
   `buttonClicked` cover them).
@@ -772,7 +777,7 @@ M4a (layout) and M4b (navigation) were built in parallel and merged; the integra
   without any router provider when no page has a `link`. Decision 0017 accepted as written.
 - [x] Text-spacing e2e waits for finite animations before measuring: the bottom sheet's Keyboard story (M4a) was
   measured mid crossfade after its play function closed the sheet and failed in OpenDyslexic.
-- [ ] GTK reference captures for the new M4 scenes (not run yet; coordinates unverified).
+- [x] ~~GTK reference captures for the new M4 scenes~~: dropped with the GTK reference (decision 0084).
 
 #### M4a – Layout
 Header bar, toolbar view and bars, paned, clamp, bottom sheet. Built alongside M4b (navigation), which owns the
@@ -986,8 +991,8 @@ yet** (the container was not run in this pass), so those widgets keep that box o
   - `[(selected)]` index (-1 = none, GTK_INVALID_LIST_POSITION), `filter` predicate, placeholder slot shown when no
     item is visible (`.empty`), prefix / suffix slots. Not ported: context menus, drop targets.
   - `.sidebar-pane` (sidebar colours, inner border at the end edge) as a utility hook for split views. -->
-- [ ] View stack + switchers (`view-stack` entry point) — all done except the GTK reference comparison (scene
-  `view-switcher` not captured yet).
+- [x] View stack + switchers (`view-stack` entry point). Ticked 2026-11-23: the GTK reference comparison it waited
+  for was dropped (decision 0084).
   - `adw-view-stack [(activePage)]` with `adw-view-stack-page` tab panels (hidden pages keep state; lazy
     `ng-template adwViewStackPageContent`), `enableTransitions` (200ms crossfade, motion only). Router-aware through
     page `link`s (decision 0016).
@@ -1013,8 +1018,8 @@ yet** (the container was not run in this pass), so those widgets keep that box o
   - Badges as AdwIndicatorBin: number (999+), needs-attention dot; described with libadwaita's strings.
   - Router-aware: pages with `link` (router commands); the stack follows the active route and switching navigates
     (decision 0016). -->
-- [ ] Tab view / tab bar (`tab-view` entry point) — all done except the GTK reference comparison (scene `tab-view`
-  not captured yet).
+- [x] Tab view / tab bar (`tab-view` entry point). Ticked 2026-11-23: the GTK reference comparison it waited for was
+  dropped (decision 0084).
   - `adw-tab-view [(selected)]` with `adw-tab-page` tab panels (name, title, tooltip, iconName, loading → spinner,
     needsAttention → accent line, pinned → first, icon only, not closable). The app removes closed pages
     (`closePage` / `closeRequest`); the neighbour is selected (decision 0016). Shortcuts: Ctrl+Page Up / Down,
@@ -1032,8 +1037,8 @@ yet** (the container was not run in this pass), so those widgets keep that box o
     Delete closes, APG), autohide, inline style, start / end action slots. Pinned tabs first, icon only.
   - Keys: Left / Right / Home / End in the tab bar (APG, mirrored in RTL); Ctrl+Page Up / Down, Ctrl+Tab,
     Alt+1…9 in the view (adw-tab-view.c). No overview, thumbnails, tab grid, drag and drop. -->
-- [ ] Navigation view (`navigation` entry point) — all done except the GTK reference comparison (scene
-  `navigation-view` not captured yet).
+- [x] Navigation view (`navigation` entry point). Ticked 2026-11-23: the GTK reference comparison it waited for was
+  dropped (decision 0084).
   - `adw-navigation-view [(navigationStack)]` (tags), `push` / `pop` / `popToTag` / `replace`, `pushed` / `popped`,
     `popOnEscape`, `animateTransitions`. Pages: `title`, `tag`, `canPop`, `link`, `shown` / `hidden`; lazy content
     created on push, destroyed on pop. Escape, Alt+Left (Alt+Right in RTL), BrowserBack pop.
@@ -1060,8 +1065,8 @@ yet** (the container was not run in this pass), so those widgets keep that box o
   - `adw-navigation-split-view [collapsed] [(showContent)]`: sidebar + content AdwNavigationPages side by side
     (width fraction 0.25, 180–280sp); collapsed: an AdwNavigationView with the content pushed. `collapsed` from
     the app or `collapseAt` (a breakpoint condition through BreakpointService). -->
-- [ ] Overlay split view (`navigation` entry point) — all done except the GTK reference comparison (scene
-  `split-views` not captured yet).
+- [x] Overlay split view (`navigation` entry point). Ticked 2026-11-23: the GTK reference comparison it waited for
+  was dropped (decision 0084).
   - `adw-overlay-split-view` with any `adwSplitSidebar` / `adwSplitContent`: `[(showSidebar)]` (side by side the
     column closes with the spring 1 / 0.5 / 500), `pinSidebar`, `sidebarPosition`, `collapsed` / `collapseAt`.
     Collapsed: the sidebar (`.overlay-pane`) slides over the content, which is dimmed (shield) and `inert`; a click on
@@ -1164,7 +1169,7 @@ Renumbered from M5 on 2026-11-22. Domains A–D were finished before M5 existed;
 
 Plan and details: `docs/spec/phase-1-gap-closure.md` (accepted 2026-11-15). Each new widget gets its inventory
 row (already added under M6) and a plan comment here before it is built. Order: A (with C's two bugs) → B, C, D1, D2
-in parallel → E → F → G → H.
+in parallel → E → F (G and H dropped 2026-11-23).
 
 Domain A – Repo hygiene and docs
 - [x] Drop the `COPYING` requirement (NOTICE, README, CLAUDE.md §3)
@@ -1501,19 +1506,41 @@ TIMEOUT_ACTIVATE). Maintainer: list and sidebar rows are drop targets only; tabs
   Editor (checkerboard), grid view (captions no longer dimmed). e2e screens now wait for a story's play function, and
   the text-spacing check skips scroll-driven animations. GTK reference pairs for the Domain F widgets are left to Domain G.
 
-Domain G – GTK reference screenshots
-- [ ] Capture `bottom-sheet`, `navigation-view`, `split-views`, `view-switcher`, `tab-view` (closes the open M4 boxes)
-- [ ] Scene support for scrolling the demo sidebar and page transitions; dialog, alert dialog, toast, shortcuts
-  dialog, calendar, paned, expander (M3 deferred item)
-- [ ] Pairs for preferences, flow box, clamp, card, menu bar, search / action bar, and every M6 widget
-- [ ] `compare.spec.ts` fails on missing screens
+API gap review (2026-11-23): every libadwaita `adw-*.c` and the ported GTK widgets' properties, signals and public
+functions checked against the library. Most misses are covered the Angular way (content projection for children and
+`buildable`, templates and outputs for GActions / GMenu models, CSS for measure / snapshot) or are out of scope
+(markup, mnemonics, About dialog, JS animation classes, font button, view switcher title, live thumbnails, window /
+application / settings back ends, deprecated widgets). Real gaps left:
+- [x] Tab page indicator (AdwTabPage:indicator-icon, -tooltip, -activatable; AdwTabView::indicator-activated).
+  `indicatorIcon` / `indicatorTooltip` / `indicatorActivatable` on `adw-tab-page`, `indicatorActivated` on the view.
+  At the tab's start (end when inverted), in place of a pinned tab's icon, top start on overview thumbnails. Not a tab
+  stop, as in GTK (the docs ask apps to offer the action elsewhere too); its tooltip is the tab's description.
+- [x] Sidebar item context menu: `menuModel` on `adw-sidebar` and `adw-sidebar-section` (the section's wins),
+  `setupMenu` / `menuItem`, through `[adwContextMenu]` (right click, long press, Shift+F10, Menu) in both modes.
+- [x] Search entry: `nextMatch` / `previousMatch` on Ctrl+G / Shift+Ctrl+G (⌘ on Apple systems) and `searchStarted`,
+  which the search bar's key capture fires through an internal `adw-search-started` event.
+- [x] Dropdown and combo row sections: `adw-option-section [title]` (role group named by its header, listview >
+  header style lined up with the options' text); a search hides sections it empties.
+- [x] Scale: `fillLevel`, `showFillLevel`, `restrictToFillLevel` (clamped in the input's capture phase, before forms
+  see it; a lower level pulls the value back) and `hasOrigin`.
+- [x] Calendar: `showHeading`, `showDayNames` (hidden from sight; the grid keeps its name and column headers).
+- [x] Single-click activation. Defaults already matched GTK: column / grid view activate on a double click, list box /
+  flow box on a single click. Added `singleClickActivate` to the column view and grid view (a click activates, hover
+  selects, as gtklistfactorywidget.c) and `activateOnSingleClick` to the list box and flow box (default on; a click on
+  an option now also emits the row's `activated`, as GTK; Ctrl / Shift clicks still only change the selection).
+  Checked: unit 487, stories 234, library build, i18n; e2e visual / a11y / text-spacing for the changed groups.
+- Low value, candidates to skip with a note: navigation view `hhomogeneous` / `vhomogeneous`, a public
+  `visibleSubmenu` on popover menus, menu button `active` as a model, switch delayed state (GtkSwitch:state).
+- Phase 2 if needed (already noted under M5): virtual scrolling for long lists and the column view (GtkListView).
 
-Domain H – CI, browsers, i18n
-- [ ] GitHub Actions workflow (`npm install`; lint, unit, stories, build, strict-contrast Storybook, e2e in a container)
-- [ ] Linux visual baselines
-- [ ] Firefox and WebKit Playwright projects (a11y, fonts / icon-font smoke test)
-- [ ] Non-default accent in the e2e modes
-- [ ] `i18n:check` reports completeness; seed remaining strings from Terra; mark the rest for translation
+Domain G – GTK reference screenshots: dropped on 2026-11-23 with the GTK reference itself (decision 0084).
+- Gap review before dropping it (2026-11-23): the 53 existing pairs matched apart from the dropdown label, which
+  was regular weight while GTK draws it bold like every button label. Fixed: `dropdown.scss` keeps the button's
+  bold weight; the 24 dropdown baselines are regenerated and unit, story, a11y and text-spacing checks pass.
+- The capture had also stopped working: Broadway's client script threw during the demo's Boxed Lists scroll and
+  froze every later scene.
+
+Domain H – CI, browsers, i18n: dropped by the maintainer on 2026-11-23 (no longer needed; see the M6 spec).
 
 ## Phase 2
 Not started (waits for M6).

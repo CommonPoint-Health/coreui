@@ -21,7 +21,8 @@ const meta: Meta<AdwCalendar> = {
         component:
           'Import from `adwaita-clinical/calendar`. `<adw-calendar [(value)]>` (a `Date`, local day): month and year ' +
           'steppers, Intl weekday and month names, the locale\'s first day of the week (`weekStart` to override), ' +
-          '`min` / `max`, `markedDays` (dates or a function), `showWeekNumbers` (ISO), `today` (pass the facility\'s ' +
+          '`min` / `max`, `markedDays` (dates or a function), `showWeekNumbers` (ISO), `showHeading` / `showDayNames` ' +
+          '(on by default; off, they are hidden from sight but still name the grid for screen readers), `today` (pass the facility\'s ' +
           'today when its time zone is not the browser\'s). Keys as the APG date picker grid. Angular forms. ' +
           'Harness: `adwaita-clinical/calendar/testing`.',
       },
@@ -50,5 +51,13 @@ export const Disabled: Story = {
   render: () => ({
     props,
     template: `<div class="background" style="padding: 24px"><adw-calendar [value]="value" [today]="today" disabled /></div>`,
+  }),
+};
+
+export const NoHeadingOrDayNames: Story = {
+  name: 'No heading or day names',
+  render: () => ({
+    props,
+    template: `<div class="background" style="padding: 24px"><adw-calendar [value]="value" [today]="today" [markedDays]="marked" [showHeading]="false" [showDayNames]="false" /></div>`,
   }),
 };

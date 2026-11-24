@@ -65,6 +65,12 @@ export class AdwSidebarRowHarness extends ComponentHarness {
     return (await this.target()).click();
   }
 
+  /** Opens the item's context menu with a right click or Shift+F10. */
+  async openContextMenu(via: 'mouse' | 'keyboard' = 'mouse'): Promise<void> {
+    if (via === 'keyboard') return (await this.target()).sendKeys({ shift: true }, TestKey.F10);
+    return (await this.host()).dispatchEvent('contextmenu', { button: 2 });
+  }
+
   async press(key: 'up' | 'down' | 'home' | 'end' | 'enter' | 'space'): Promise<void> {
     const target = await this.target();
     if (key === 'space') return target.sendKeys(' ');

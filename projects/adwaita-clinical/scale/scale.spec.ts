@@ -19,12 +19,18 @@ registerLocaleData(localeDe);
       <input type="range" adw-scale aria-label="Volume" [min]="0" [max]="200" [step]="0.5" [(value)]="volume" />
     </adw-scale>
     <input type="range" adw-scale vertical aria-label="Level" [(value)]="level" disabled />
+    <input type="range" adw-scale id="play" aria-label="Position" [max]="60" [formControl]="position"
+      [fillLevel]="loaded()" showFillLevel [restrictToFillLevel]="restrict()" [hasOrigin]="origin()" />
   `,
 })
 class Host {
   readonly pain = new FormControl(3, { nonNullable: true, validators: Validators.min(1) });
   readonly volume = signal<number | null>(50);
   readonly level = signal<number | null>(25);
+  readonly position = new FormControl(10, { nonNullable: true });
+  readonly loaded = signal<number | null>(30);
+  readonly restrict = signal(true);
+  readonly origin = signal(true);
   readonly marks = signal<ScaleMark[]>([
     { value: 0, label: 'Off' },
     { value: 100, position: 'before' },
@@ -87,6 +93,34 @@ describe('AdwScale', () => {
     fixture.detectChanges();
     expect(el.classList).not.toContain('fine-tune');
     expect(changes.length).toBe(1);
+  });
+
+  it('draws the fill level and keeps the value within it (GtkRange:fill-level)', async () => {
+    const { fixture, host, loader } = setup();
+    const play = await loader.getHarness(AdwScaleHarness.with({ selector: '#play' }));
+    expect(await play.getFill()).toBeCloseTo(10 / 60);
+    expect(await play.getFillLevel()).toBeCloseTo(0.5);
+    // Past the level: clamped before forms see it.
+    await play.setValue(45);
+    expect(host.position.value).toBe(30);
+    expect(await play.getValue()).toBe(30);
+    // A lower level pulls the value back (gtk_range_set_fill_level).
+    host.loaded.set(20.5);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(host.position.value).toBe(20);
+    // Not restricting: the value can pass it.
+    host.restrict.set(false);
+    fixture.detectChanges();
+    await play.setValue(45);
+    expect(host.position.value).toBe(45);
+    // No origin: no highlight.
+    host.origin.set(false);
+    fixture.detectChanges();
+    expect(await play.getFill()).toBe(0);
+    host.loaded.set(null);
+    fixture.detectChanges();
+    expect(await play.getFillLevel()).toBe(0);
   });
 
   it('binds [(value)]', async () => {

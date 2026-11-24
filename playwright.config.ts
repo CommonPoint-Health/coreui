@@ -30,7 +30,6 @@ export default defineConfig({
     { name: 'visual', testMatch: 'visual/**/*.spec.ts' },
     { name: 'a11y', testMatch: 'a11y/**/*.spec.ts' },
     { name: 'text-spacing', testMatch: 'text-spacing/**/*.spec.ts' },
-    { name: 'gtk-reference', testMatch: 'gtk-reference/**/*.spec.ts' },
   ],
   webServer: {
     command: `node e2e/support/serve-static.mjs dist/storybook ${PORT}`,

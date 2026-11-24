@@ -39,10 +39,10 @@ location. **Never modify anything in it**.
 | `libadwaita-main/src/stylesheet/` | libadwaita stylesheet (SCSS + GTK CSS) | all visuals |
 | `libadwaita-main/src/` (`adw-*.c`, `*.ui`) | libadwaita widgets | behaviour, states, keyboard, ARIA roles |
 | `libadwaita-main/src/icons/` | libadwaita's internal icons (`adw-*.svg`) | which icon a widget draws (the font itself comes from `icons/`, §8) |
-| `libadwaita-main/demo/` | Adwaita demo app | how widgets are meant to be used; screenshot source |
+| `libadwaita-main/demo/` | Adwaita demo app | how widgets are meant to be used |
 | `gtk-main/gtk/` (`gtk*.c`, `ui/*.ui`) | GTK 4 widgets | behaviour of GTK widgets |
 | `gtk-main/gtk/icons/` | GTK's internal symbolic icons | which icon a widget draws (§8) |
-| `gtk-main/demos/widget-factory/` | GTK widget factory | screenshot source |
+| `gtk-main/demos/widget-factory/` | GTK widget factory | how GTK widgets are meant to be used |
 | `adwaita-fonts-main/` | Adwaita Sans (variable) and Adwaita Mono | bundled web fonts (default) |
 | `opendyslexic-0/` | OpenDyslexic Regular, Italic, Bold, Bold Italic (`.otf`) | bundled web fonts (accessibility alternative, §8a) |
 | `terra-core-main/`, `terra-framework-main/`, `terra-clinical-main/` | Terra (React 16) | Phase 2 API shape, behaviour, a11y, translation strings. Read `packages/*/src`, `translations/`, READMEs and the docs examples in `src/terra-dev-site/`; ignore `tests/` (wdio screenshots and Jest snapshots) |
@@ -147,8 +147,7 @@ Adwaita Clinical Web/                   # repository root
 │   ├── extract-adw-tokens.mjs          # libadwaita SCSS → design values (already written)
 │   ├── build-icon-font.mjs             # icons/ → icon font (M0, decision 0006)
 │   └── build-fonts.mjs                 # Adwaita + OpenDyslexic fonts → WOFF2 (M0)
-├── containers/gtk-reference/           # Containerfile + capture script (§10)
-├── e2e/                                # Playwright: visual, a11y, gtk-reference
+├── e2e/                                # Playwright: visual, a11y, text-spacing
 └── docs/
     ├── spec/widget-inventory.md  spec/terra-mapping.md
     ├── decisions/NNNN-title.md         # one file per decision you make
@@ -421,7 +420,7 @@ Two font families ship with the library. Nothing is loaded from a CDN.
 
 ---
 
-## 10. Testing and reference screenshots
+## 10. Testing
 
 **Unit (Vitest):** behaviour, keyboard, ARIA attributes, CVA integration,
 harness methods. Test through the harness.
@@ -438,37 +437,11 @@ OpenDyslexic), accent, direction, locale. Stories are the source of truth for vi
   both fonts; fail on clipped or overlapping text.
 - `e2e/a11y`: `@axe-core/playwright` on every story in the same modes; zero
   violations.
-- `e2e/gtk-reference`: side-by-side pages pairing our story with the GTK
-  reference screenshot. Reviewed by eye, not pixel-diffed (fonts differ).
 
-**GTK reference screenshots** (the maintainer develops on macOS, so these come
-from a container):
-- `containers/gtk-reference/Containerfile`: a Fedora image that **builds GTK
-  and libadwaita from the upstream trees** (`gtk-main/`, `libadwaita-main/` under
-  `AC_REFERENCE_DIR`, mounted read-only), so the screenshots match the exact stylesheet we port.
-  Distribution packages are a different version; don't use them for GTK or
-  libadwaita. Install the build dependencies (`dnf builddep gtk4 libadwaita`,
-  meson, ninja, sassc), build GTK with its demos (widget factory), then
-  libadwaita with its demo, against that GTK. Take option names from
-  `gtk-main/meson.options` and `libadwaita-main/meson_options.txt`; don't guess.
-  Put build output in a named volume so it is built once.
-- Install `adwaita-fonts-main/` into the image, and install the
-  Adwaita Clinical icon set (`icons/`, decision 0006) as GTK's icon theme,
-  named Adwaita, with the `icons/aliases.json` names as links. GTK then
-  renders with the same fonts and icons the web library uses.
-  `containers/gtk-reference/run.sh` does this at container start.
-- Per-widget scenes: when a widget lands, add a scene to `SCENES` in
-    `containers/gtk-reference/capture.mjs` that opens its page in the
-    libadwaita demo or widget factory. The scene clicks a fixed point, because
-    Broadway draws on a canvas, so re-check the coordinates when the upstream
-    trees change. Then pair the screenshot with the story in
-    `e2e/gtk-reference/pairs.ts`.
-- Run them on GTK's **Broadway** backend (`gtk4-broadwayd`, `GDK_BACKEND=broadway`)
-  so they render in a browser, and capture with Playwright. Use libadwaita's
-  debug variables to switch modes: `ADW_DEBUG_COLOR_SCHEME=prefer-dark`,
-  `ADW_DEBUG_HIGH_CONTRAST=1`, `ADW_DEBUG_ACCENT_COLOR=<name>`.
-- Must run with Podman (`podman build`, `podman run`); no Docker-only features.
-- Output goes to `e2e/gtk-reference/screens/` and is committed.
+**Visual fidelity** comes from the hand port of libadwaita's stylesheet (§6,
+with traceability comments), the libadwaita demo and GTK widget factory
+sources (`.ui`, `.c`) for how widgets are used, and the visual baselines above.
+There are no GTK reference screenshots (removed by decision 0084).
 
 ---
 
@@ -484,7 +457,7 @@ from a container):
   - [ ] keyboard and ARIA per the APG pattern; axe clean
   - [ ] CVA (if an input), harness, unit tests
   - [ ] stories for every variant and state; visual baselines committed
-  - [ ] compared against the GTK reference screenshot
+  - [ ] checked against libadwaita's stylesheet and the demo / widget factory sources
   - [ ] strings localised; public API exported and documented in the story
   - [ ] built on the lowest layer that fits; exceptions explained
 - When something in this file is unclear or wrong, stop and ask the maintainer

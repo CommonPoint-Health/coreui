@@ -25,9 +25,9 @@ $popup-max-height: 400px;
       gap: 6px;
       min-inline-size: 0;
       max-inline-size: 100%;
-      // GtkDropDown's button has no text-button class: plain button padding.
+      // GtkDropDown's button has no text-button class: plain button padding. The label keeps
+      // the button's bold weight (%button_basic, _buttons.scss L24), as in the widget factory.
       padding-inline: var(--ac-control-padding-inline);
-      font-weight: normal;
 
       > .label {
         flex: 1 1 auto;
@@ -85,6 +85,18 @@ $popup-max-height: 400px;
   }
 
   // The search bar's undershoot (adw: L37–39) is the list's top undershoot above.
+
+  // adw: listview > header (_lists.scss L40–45): heading, 18px above, 6px below. libadwaita pads
+  // it 2px across; here it lines up with the options' text (menu margin + padding), as header
+  // factories in GNOME apps do with their own label margins.
+  .adw-option-section > .header {
+    margin-inline: s.$menu_margin;
+    padding: 18px s.$menu_padding 6px;
+  }
+
+  .adw-option-section[hidden] {
+    display: none;
+  }
 
   // adw: popover.menu listview > row (_menus.scss L185–245), dropdown listview > row (min-width 0)
   .adw-option {

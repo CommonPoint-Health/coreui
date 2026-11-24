@@ -12,6 +12,7 @@ import {
   output,
 } from '@angular/core';
 import { AdwIcon } from 'adwaita-clinical/icon';
+import { DOCUMENT } from '@angular/common';
 import { AdwEntryIcon, AdwEntryWrapperBase } from './entry-wrapper';
 
 // Terra's string (Terra.searchField.clear), so its translations apply.
@@ -31,7 +32,10 @@ const CLEAR = $localize`:@@adw.search-entry.clear:Clear`;
  * The clear button is not a tab stop (Escape does the same); `searchChanged`
  * fires `searchDelay` ms (150, GTK's default) after the last change, and at
  * once when the text is cleared. `stopSearch` fires on Escape
- * (GtkSearchEntry::stop-search), e.g. to close a search bar.
+ * (GtkSearchEntry::stop-search), e.g. to close a search bar. `nextMatch` and
+ * `previousMatch` fire on Ctrl+G and Shift+Ctrl+G (⌘G and Shift+⌘G on Apple
+ * systems), for moving between results. `searchStarted` fires when an
+ * `adw-search-bar`'s key capture starts a search by typing into the entry.
  */
 @Component({
   selector: 'adw-search-entry',
@@ -54,6 +58,8 @@ const CLEAR = $localize`:@@adw.search-entry.clear:Clear`;
     class: 'search',
     '(input)': 'onInput($event)',
     '(keydown.escape)': 'onEscape($event)',
+    '(keydown)': 'onKeydown($event)',
+    '(adw-search-started)': 'onSearchStarted($event)',
   },
 })
 export class AdwSearchEntry extends AdwEntryWrapperBase {
@@ -63,11 +69,19 @@ export class AdwSearchEntry extends AdwEntryWrapperBase {
   readonly searchChanged = output<string>();
   /** Escape was pressed (GtkSearchEntry::stop-search). */
   readonly stopSearch = output<void>();
+  /** Ctrl+G, ⌘G on Apple systems (GtkSearchEntry::next-match): go to the next result. */
+  readonly nextMatch = output<void>();
+  /** Shift+Ctrl+G, Shift+⌘G on Apple systems (GtkSearchEntry::previous-match). */
+  readonly previousMatch = output<void>();
+  /** A search bar's key capture started a search in this entry (GtkSearchEntry::search-started). */
+  readonly searchStarted = output<void>();
 
   protected readonly clearLabel = CLEAR;
   protected readonly hasText = computed(() => (this.entry()?.value() ?? '').length > 0);
   private timer: ReturnType<typeof setTimeout> | undefined;
   private lastText = '';
+  // gtksearchentry.c binds <Control>g / <Shift><Control>g, and <Meta> on macOS (the primary modifier).
+  private readonly apple = /Mac|iPhone|iPad/.test(inject(DOCUMENT).defaultView?.navigator.platform ?? '');
 
   constructor() {
     super();
@@ -103,5 +117,20 @@ export class AdwSearchEntry extends AdwEntryWrapperBase {
     event.preventDefault();
     if (this.hasText()) this.clear();
     this.stopSearch.emit();
+  }
+
+  // gtk: gtksearchentry.c next-match / previous-match key bindings (class_init).
+  protected onKeydown(event: KeyboardEvent): void {
+    if (event.target !== this.entry()?.el || event.altKey || event.key.toLowerCase() !== 'g') return;
+    const primary = this.apple ? event.metaKey && !event.ctrlKey : event.ctrlKey && !event.metaKey;
+    if (!primary) return;
+    event.preventDefault();
+    if (event.shiftKey) this.previousMatch.emit();
+    else this.nextMatch.emit();
+  }
+
+  // gtk: gtksearchentry.c input_intercepted_cb – the search bar's capture typed into the entry.
+  protected onSearchStarted(event: Event): void {
+    if (event.target === this.entry()?.el) this.searchStarted.emit();
   }
 }

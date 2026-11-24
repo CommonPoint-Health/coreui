@@ -128,7 +128,12 @@ describe('AdwToolbarView and its bars', () => {
     expect(await bar.hasCloseButton()).toBe(true);
     const page = fixture.nativeElement.querySelector('#page') as HTMLElement;
     page.focus();
+    const field = fixture.nativeElement.querySelector('adw-search-bar input') as HTMLInputElement;
+    let started = 0;
+    field.addEventListener('adw-search-started', () => started++);
     page.dispatchEvent(new KeyboardEvent('keydown', { key: 'w', bubbles: true }));
+    // adw-search-entry turns this into searchStarted (GtkSearchEntry::search-started).
+    expect(started).toBe(1);
     await fixture.whenStable();
     expect(host.searching()).toBe(true);
     expect(document.activeElement).toBe(fixture.nativeElement.querySelector('adw-search-bar input'));

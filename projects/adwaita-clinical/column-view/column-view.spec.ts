@@ -32,7 +32,7 @@ const PATIENTS: Patient[] = [
 @Component({
   imports: [CdkTableModule, AdwColumnView, AdwColumnViewRow, AdwSortHeader],
   template: `
-    <table adw-column-view [dataSource]="patients" [selectionMode]="mode" [(selection)]="selection"
+    <table adw-column-view [dataSource]="patients" [selectionMode]="mode" [(selection)]="selection" [singleClickActivate]="singleClick"
            [(sortColumn)]="sortColumn" [(sortDirection)]="sortDirection" (rowActivated)="activated = $event">
       <ng-container cdkColumnDef="name">
         <th cdk-header-cell *cdkHeaderCellDef adwSortHeader="name">Name</th>
@@ -55,6 +55,7 @@ class SelectHost {
   readonly sortColumn = signal<string | null>(null);
   readonly sortDirection = signal<SortDirection>('ascending');
   activated: unknown = null;
+  singleClick = false;
 }
 
 @Component({
@@ -131,6 +132,19 @@ describe('AdwColumnView', () => {
     const tabindex = [...fixture.nativeElement.querySelectorAll('tbody tr')].map((r: Element) => r.getAttribute('tabindex'));
     expect(tabindex).toEqual(['0', '-1', '-1']);
     expect(await table.getHeaderTexts()).toEqual(['Name', 'Ward']);
+  });
+
+  it('single-click-activate: a click activates, hovering selects, a double click adds nothing', async () => {
+    const { host, loader } = await setup(SelectHost, (h) => (h.singleClick = true));
+    const rows = await (await loader.getHarness(AdwColumnViewHarness)).getRows();
+    await rows[1].hover();
+    expect(host.selection()).toEqual([PATIENTS[1]]);
+    await rows[2].click();
+    expect(host.selection()).toEqual([PATIENTS[2]]);
+    expect(host.activated).toBe(PATIENTS[2]);
+    host.activated = null;
+    await rows[2].doubleClick();
+    expect(host.activated).toBeNull();
   });
 
   it('single: click selects, selection follows the arrows, Enter activates', async () => {

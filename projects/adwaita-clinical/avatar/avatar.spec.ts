@@ -22,7 +22,7 @@ class Host {
 
 describe('avatarColorIndex', () => {
   it('matches libadwaita: g_str_hash (text) % 14 + 1', () => {
-    // Golden values from GLib's own g_str_hash (computed in the GTK reference container).
+    // Golden values from GLib's own g_str_hash (computed once with GLib 2.90).
     const glib: Record<string, number> = {
       a: 11,
       'Ada Lovelace': 11,

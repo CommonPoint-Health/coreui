@@ -4,6 +4,7 @@ import { expect, waitFor } from 'storybook/test';
 import { moduleMetadata } from '@storybook/angular-vite';
 import { AdwEntry, AdwSearchEntry } from 'adwaita-clinical/entry';
 import { AdwStatusPage } from 'adwaita-clinical/status-page';
+import { AdwMenuItem, AdwPopoverMenu } from 'adwaita-clinical/menu';
 import {
   AdwSidebar,
   AdwSidebarItem,
@@ -49,6 +50,8 @@ const meta: Meta<AdwSidebar> = {
         AdwSearchEntry,
         AdwEntry,
         AdwStatusPage,
+        AdwPopoverMenu,
+        AdwMenuItem,
       ],
     }),
   ],
@@ -67,7 +70,9 @@ const meta: Meta<AdwSidebar> = {
           'The `.navigation-sidebar` class is the styling hook. Drag and drop (decision 0040): `dropTypes` ' +
           '(`DataTransfer` types such as `text/uri-list` or `Files`) and `dropEffect` make every item a drop target; ' +
           '`dropped` emits `{ index, dataTransfer, types, effect }`. Any drag resting on an item for 500 ms selects and ' +
-          'activates it, unless the item sets `[dragMotionActivate]="false"`. ' +
+          'activates it, unless the item sets `[dragMotionActivate]="false"`. Context menu: `menuModel` (or a section\'s ' +
+          '`menuModel`, which wins) takes an `adw-popover-menu`; a right click, long press, Shift+F10 or the Menu key ' +
+          'opens it under the item; `setupMenu` emits the item, then null when it closes, and `menuItem` holds it. ' +
           'Harnesses: `adwaita-clinical/sidebar/testing`.',
       },
     },
@@ -184,5 +189,31 @@ export const DropTargets: Story = {
     await waitFor(() => expect(rows()[1]!.getAttribute('aria-selected')).toBe('true'), { timeout: 2000 });
     results.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer }));
     await waitFor(() => expect(canvasElement.querySelector('[role="status"]')!.textContent).toContain('to item 1'));
+  },
+};
+
+export const ContextMenu: Story = {
+  name: 'Context menu',
+  render: () => ({
+    props: { selected: 0, last: '' },
+    template: `
+      <div class="background" style="display: flex; gap: 16px; padding: 16px; align-items: start">
+        <div class="sidebar-pane" style="${pane}">
+          <adw-sidebar #sidebar label="Chart" [(selected)]="selected" [menuModel]="itemMenu">${items}</adw-sidebar>
+        </div>
+        <span class="dimmed">Right-click an item, or press Shift+F10. Last: {{ last || '–' }}</span>
+        <adw-popover-menu #itemMenu aria-label="Item">
+          <button adw-menu-item (activated)="last = 'Open ' + sidebar.menuItem()?.title()">Open in New Window</button>
+          <button adw-menu-item (activated)="last = 'Pin ' + sidebar.menuItem()?.title()">Pin to Top</button>
+        </adw-popover-menu>
+      </div>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const row = canvasElement.querySelector<HTMLElement>('.navigation-sidebar .row:nth-of-type(2)')!;
+    row.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, button: 2 }));
+    await waitFor(() => expect(row.classList.contains('has-open-popup')).toBe(true));
+    await waitFor(() => expect(document.querySelector('.adw-popover-menu [adw-menu-item]')).not.toBeNull());
+    document.querySelector<HTMLButtonElement>('.adw-popover-menu [adw-menu-item]')!.click();
+    await waitFor(() => expect(canvasElement.textContent).toContain('Open Results'));
   },
 };

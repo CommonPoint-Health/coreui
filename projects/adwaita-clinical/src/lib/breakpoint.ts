@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 // Behaviour modelled on libadwaita src/adw-breakpoint.c and adw-breakpoint-bin.c (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
+import { DOCUMENT } from '@angular/common';
 import {
   DestroyRef,
   Directive,
@@ -9,6 +10,7 @@ import {
   Signal,
   TemplateRef,
   ViewContainerRef,
+  afterNextRender,
   computed,
   effect,
   inject,
@@ -21,7 +23,13 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { map } from 'rxjs';
-import { breakpointConditionToMediaQuery } from './breakpoint-condition';
+import {
+  breakpointConditionToMediaQuery,
+  evaluateBreakpointCondition,
+  parseBreakpointCondition,
+  type BreakpointCondition,
+  type BreakpointSize,
+} from './breakpoint-condition';
 
 /**
  * Viewport breakpoints with libadwaita's condition syntax
@@ -91,6 +99,81 @@ export interface AdwBreakpointHost {
 
 /** The breakpoint host `adwBreakpoint` directives inside it use; the viewport when there is none. */
 export const ADW_BREAKPOINT_HOST = new InjectionToken<AdwBreakpointHost>('ADW_BREAKPOINT_HOST');
+
+/**
+ * @internal A breakpoint host that checks conditions against a size it is given
+ * (adw-breakpoint-bin.c): the breakpoint bin and dialogs (AdwDialog's child
+ * breakpoint bin) measure an element and call `resize`. Only one breakpoint
+ * applies, the last registered whose condition matches; none before the first
+ * size. Plain signals and no DI, so a host can exist before what it measures.
+ */
+export class __SizeBreakpointHost implements AdwBreakpointHost {
+  private readonly measured = signal<BreakpointSize | null>(null);
+  private readonly entries = signal<readonly { breakpoint: AdwBreakpoint; condition: Signal<BreakpointCondition> }[]>([]);
+
+  /** The measured size in CSS px, or null before the first measurement. */
+  readonly size = this.measured.asReadonly();
+
+  /** The breakpoint that applies: the last registered one whose condition matches. */
+  readonly currentBreakpoint = computed<AdwBreakpoint | null>(() => {
+    const size = this.measured();
+    if (!size) return null;
+    const entries = this.entries();
+    for (let i = entries.length - 1; i >= 0; i--) {
+      if (evaluateBreakpointCondition(entries[i]!.condition(), size)) return entries[i]!.breakpoint;
+    }
+    return null;
+  });
+
+  /** Whether a condition matches the measured size, regardless of the other breakpoints. */
+  matches(condition: string): Signal<boolean> {
+    const parsed = parseBreakpointCondition(condition);
+    return computed(() => {
+      const size = this.measured();
+      return !!size && evaluateBreakpointCondition(parsed, size);
+    });
+  }
+
+  register(breakpoint: AdwBreakpoint): { readonly applies: Signal<boolean>; unregister(): void } {
+    const entry = { breakpoint, condition: computed(() => parseBreakpointCondition(breakpoint.condition())) };
+    this.entries.update((list) => [...list, entry]);
+    return {
+      applies: computed(() => this.currentBreakpoint() === breakpoint),
+      unregister: () => this.entries.update((list) => list.filter((e) => e !== entry)),
+    };
+  }
+
+  /**
+   * Sets the size measured on `element`. As adw-breakpoint-bin.c, focus inside the element stays on
+   * the element that had it when the breakpoint changes, if that element is still there.
+   */
+  resizeElement(element: HTMLElement, width: number, height: number, injector: Injector): void {
+    const document = injector.get(DOCUMENT);
+    const before = this.currentBreakpoint();
+    const rootFontSize = parseFloat(document.defaultView?.getComputedStyle(document.documentElement).fontSize ?? '') || 16;
+    const active = document.activeElement as HTMLElement | null;
+    const focused = active && element.contains(active) ? active : null;
+    if (!this.resize({ width, height, rootFontSize })) return;
+    if (!focused || this.currentBreakpoint() === before) return;
+    afterNextRender(
+      () => {
+        if (focused.isConnected && document.activeElement !== focused) focused.focus({ preventScroll: true });
+      },
+      { injector },
+    );
+  }
+
+  /** Sets the size; returns whether it changed. `null` forgets it (nothing applies). */
+  resize(size: BreakpointSize | null): boolean {
+    const previous = this.measured();
+    if (previous === size) return false;
+    if (previous && size && previous.width === size.width && previous.height === size.height && previous.rootFontSize === size.rootFontSize) {
+      return false;
+    }
+    this.measured.set(size);
+    return true;
+  }
+}
 
 /**
  * Renders its template while its breakpoint applies, with an optional `else`

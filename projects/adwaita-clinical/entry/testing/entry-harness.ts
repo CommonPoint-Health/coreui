@@ -126,4 +126,21 @@ export class AdwSearchEntryHarness extends ComponentHarness {
     if (!button) throw new Error('The search entry is empty: there is no clear button.');
     return button.click();
   }
+
+  /** Presses Ctrl+G (⌘G on Apple systems) in the entry: `nextMatch`. */
+  async nextMatch(): Promise<void> {
+    return this.pressFindKey(false);
+  }
+
+  /** Presses Shift+Ctrl+G (Shift+⌘G on Apple systems) in the entry: `previousMatch`. */
+  async previousMatch(): Promise<void> {
+    return this.pressFindKey(true);
+  }
+
+  private async pressFindKey(shift: boolean): Promise<void> {
+    const apple = /Mac|iPhone|iPad/.test(globalThis.navigator?.platform ?? '');
+    const input = await this.locatorFor('input, textarea')();
+    await input.focus();
+    return input.sendKeys({ control: !apple, meta: apple, shift }, 'g');
+  }
 }

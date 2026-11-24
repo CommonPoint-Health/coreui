@@ -50,6 +50,15 @@ export class AdwComboRowHarness extends AdwActionRowHarness {
   }
 
   /** The options of the open list. */
+  /** Titles of the open list's shown sections (`adw-option-section`), in order. */
+  async getSectionTitles(): Promise<string[]> {
+    const listId = await (await this.trigger()).getAttribute('aria-controls');
+    const headers = await this.documentRootLocatorFactory().locatorForAll(
+      `.adw-popover #${listId} .adw-option-section:not([hidden]) > .header`,
+    )();
+    return Promise.all(headers.map((h) => h.text()));
+  }
+
   async getOptions(filters: OptionHarnessFilters = {}): Promise<AdwOptionHarness[]> {
     const listId = await (await this.trigger()).getAttribute('aria-controls');
     return this.documentRootLocatorFactory().locatorForAll(

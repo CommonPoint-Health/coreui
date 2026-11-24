@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 export { AdwDropdown } from './dropdown';
 export { type DropdownSearchMatchMode } from './dropdown-base';
-export { AdwOption } from './option';
+export { AdwOption, AdwOptionSection } from './option';
 
 // Internal: for other adwaita-clinical entry points (combo row). Not public API.
 export {

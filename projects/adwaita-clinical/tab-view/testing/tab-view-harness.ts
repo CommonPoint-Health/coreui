@@ -24,6 +24,7 @@ export class AdwTabHarness extends ComponentHarness {
 
   private readonly titleEl = this.locatorForOptional('.tab-title');
   private readonly closeButton = this.locatorForOptional('.tab-close-button');
+  private readonly indicator = this.locatorForOptional('.tab-indicator');
 
   /** The title (the `aria-label` of a pinned tab). */
   async getTitle(): Promise<string> {
@@ -75,6 +76,24 @@ export class AdwTabHarness extends ComponentHarness {
    * Opens the view's context menu for this tab: a right click (`mouse`) or Shift+F10
    * (`keyboard`). Read the menu with `AdwPopoverMenuHarness` from `adwaita-clinical/menu/testing`.
    */
+  /** The indicator's tooltip, or null without an indicator (AdwTabPage:indicator-icon). */
+  async getIndicatorTooltip(): Promise<string | null> {
+    const indicator = await this.indicator();
+    return indicator ? ((await indicator.getAttribute('title')) ?? '') : null;
+  }
+
+  /** Whether clicking the indicator activates it (AdwTabPage:indicator-activatable). */
+  async isIndicatorActivatable(): Promise<boolean> {
+    return (await (await this.indicator())?.hasClass('activatable')) ?? false;
+  }
+
+  /** Clicks the indicator. */
+  async clickIndicator(): Promise<void> {
+    const indicator = await this.indicator();
+    if (!indicator) throw new Error('The tab has no indicator.');
+    return indicator.click();
+  }
+
   async openContextMenu(via: 'mouse' | 'keyboard' = 'mouse'): Promise<void> {
     const host = await this.host();
     if (via === 'keyboard') return host.sendKeys({ shift: true }, TestKey.F10);

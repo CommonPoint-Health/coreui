@@ -237,6 +237,40 @@ $selected: '[aria-selected="true"]';
         }
       }
 
+      // adw: tab button.image-button (L162–168) as the close button, always shown: the
+      // indicator (adw-tab.ui indicator_btn, .flat .tab-indicator), at the tab's start.
+      > .tab-indicator {
+        flex: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+        inline-size: 24px;
+        block-size: 24px;
+        border-radius: 99px;
+        order: -2;
+        // adw-tab.c update_indicator: only an activatable indicator takes clicks.
+        pointer-events: none;
+
+        &.activatable {
+          pointer-events: auto;
+
+          @include motion {
+            transition: background 200ms s.$ease-out-quad;
+          }
+
+          @media (hover: hover) {
+            &:hover {
+              background: c.$hover_color;
+            }
+          }
+
+          &:active {
+            background: c.$active_color;
+          }
+        }
+      }
+
       &#{$selected} > .tab-close-button,
       &:focus-visible > .tab-close-button {
         opacity: 1;
@@ -323,9 +357,13 @@ $selected: '[aria-selected="true"]';
       flex: 1 1 0;
     }
 
-    // AdwTabBar:inverted: close buttons at the start.
+    // AdwTabBar:inverted: close buttons at the start, indicators at the end (adw-tab.c size_allocate).
     &.inverted .tab > .tab-close-button {
       order: -1;
+    }
+
+    &.inverted .tab:not(.pinned) > .tab-indicator {
+      order: 1;
     }
 
     // adw: tabbox.single-tab tab (L80–88)

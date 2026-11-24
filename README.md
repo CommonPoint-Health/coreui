@@ -255,8 +255,6 @@ The tools that read them:
   first argument.
 - `npm run i18n`: Terra translation seeds. Without the folder, seeding is
   skipped.
-- `npm run gtk-reference:build` and `npm run gtk-reference:capture`: the GTK
-  reference screenshots (`containers/gtk-reference/`).
 
 The icon font (`npm run icons`) reads only `icons/`. Unit tests (`npm test`,
 `npm run test:tools`) don't need the folder. The font round-trip tests skip

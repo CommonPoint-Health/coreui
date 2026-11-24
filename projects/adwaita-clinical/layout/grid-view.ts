@@ -11,6 +11,7 @@ import {
   ViewEncapsulation,
   afterNextRender,
   afterRenderEffect,
+  booleanAttribute,
   computed,
   contentChild,
   effect,
@@ -72,7 +73,7 @@ interface GridRow<T> {
  * APG Grid: one tab stop; arrows move (Left / Right mirrored in RTL), Home /
  * End to the row's ends, Ctrl+Home / End to the first / last item, Page Up /
  * Down by a screenful; Space selects (Ctrl toggles, Shift extends in
- * `multiple`), Enter or a double click activates. `aria-rowcount` and
+ * `multiple`), Enter or a double click (a single click with `singleClickActivate`) activates. `aria-rowcount` and
  * `aria-rowindex` give the full size while only some rows exist.
  */
 @Component({
@@ -112,7 +113,8 @@ interface GridRow<T> {
                [attr.aria-selected]="selectionMode() !== 'none' ? (isSelected(cell.item) ? 'true' : 'false') : null"
                [attr.tabindex]="tabStop() === cell.index ? 0 : -1"
                (click)="onClick(cell.index, $event)"
-               (dblclick)="activate(cell.index)">
+               (dblclick)="onDblclick(cell.index)"
+               (pointerenter)="onPointerEnter(cell.index, $event)">
             <div class="adw-grid-view-child-content">
               @if (itemTemplate(); as tpl) {
                 <ng-container
@@ -152,7 +154,12 @@ export class AdwGridView<T> {
   readonly selection = model<readonly T[]>([]);
   readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
   readonly ariaLabelledby = input<string | null>(null, { alias: 'aria-labelledby' });
-  /** An item was activated (Enter or double click): its index (GtkGridView::activate). */
+  /**
+   * A single click activates an item, and hovering selects it (GtkGridView:single-click-activate).
+   * Off (GTK's default), a double click activates.
+   */
+  readonly singleClickActivate = input(false, { transform: booleanAttribute });
+  /** An item was activated (Enter, or a double / single click): its index (GtkGridView::activate). */
   readonly itemActivated = output<number>();
 
   protected readonly itemTemplate = contentChild(AdwGridViewItem<T>);
@@ -354,6 +361,12 @@ export class AdwGridView<T> {
 
   protected onClick(index: number, event: MouseEvent): void {
     this.focusedIndex.set(index);
+    this.selectOnClick(index, event);
+    // gtklistfactorywidget.c click_gesture_released: select, then activate on the first press.
+    if (this.singleClickActivate() && event.detail <= 1) this.activate(index);
+  }
+
+  private selectOnClick(index: number, event: MouseEvent): void {
     const mode = this.selectionMode();
     if (mode === 'none') return;
     if (mode === 'multiple' && event.shiftKey && this.anchor !== null) {
@@ -362,6 +375,19 @@ export class AdwGridView<T> {
     }
     if (event.ctrlKey || event.metaKey) this.toggle(index);
     else this.select(index);
+    this.anchor = index;
+  }
+
+  // gtklistfactorywidget.c click_gesture_pressed: a double click activates unless single clicks do.
+  protected onDblclick(index: number): void {
+    if (!this.singleClickActivate()) this.activate(index);
+  }
+
+  // gtklistfactorywidget.c hover_cb: in single-click mode the hovered item is selected.
+  protected onPointerEnter(index: number, event: PointerEvent): void {
+    if (!this.singleClickActivate() || event.pointerType !== 'mouse' || this.selectionMode() === 'none') return;
+    if (this.isSelected(this.items()[index]!)) return;
+    this.select(index);
     this.anchor = index;
   }
 

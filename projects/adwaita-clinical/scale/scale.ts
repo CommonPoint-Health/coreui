@@ -41,6 +41,11 @@ export interface ScaleMark {
  * ```
  *
  * `[(value)]` works too. Invalid form controls set `aria-invalid`.
+ *
+ * `fillLevel` with `showFillLevel` draws a second fill on the trough up to that
+ * value, e.g. how much of a recording has loaded (GtkRange:fill-level); by
+ * default the slider cannot pass it (`restrictToFillLevel`). `hasOrigin`
+ * (on by default) draws the highlight from the minimum to the value.
  */
 @Component({
   selector: 'input[type=range][adw-scale]',
@@ -59,6 +64,7 @@ export interface ScaleMark {
     '[attr.aria-orientation]': 'vertical() ? "vertical" : null',
     '[attr.aria-invalid]': 'invalid() ? "true" : null',
     '[style.--ac-scale-fill]': 'fill()',
+    '[style.--ac-scale-level]': 'level()',
     '(input)': 'onInput()',
     '[class.fine-tune]': 'fineTune() !== null',
     '(pointerdown)': 'onPointerDown($event)',
@@ -81,15 +87,47 @@ export class AdwScale implements OnInit {
   readonly vertical = input(false, { transform: booleanAttribute });
   /** The value, when bound with `[(value)]` rather than forms. */
   readonly value = model<number | null>(null);
+  /** Highlight the trough from the minimum to the value (GtkScale:has-origin). */
+  readonly hasOrigin = input(true, { transform: booleanAttribute });
+  /** The fill level, or null for none (GtkRange:fill-level). */
+  readonly fillLevel = input<number | null>(null);
+  /** Draw the fill level on the trough (GtkRange:show-fill-level). */
+  readonly showFillLevel = input(false, { transform: booleanAttribute });
+  /** The value cannot pass the fill level (GtkRange:restrict-to-fill-level). */
+  readonly restrictToFillLevel = input(true, { transform: booleanAttribute });
 
   /** @internal The value the element shows. */
   readonly current = signal(0);
   protected readonly invalid = signal(false);
   /** Highlighted share of the trough, 0–1 (GtkScale's highlight node). */
-  protected readonly fill = computed(() => {
-    const min = this.min(), max = this.max();
-    return max > min ? Math.min(1, Math.max(0, (this.current() - min) / (max - min))) : 0;
+  protected readonly fill = computed(() => (this.hasOrigin() ? this.share(this.current()) : 0));
+  /** The fill level's share of the trough, 0–1 (GtkRange's fill node; gtkrange.c L1525–1550). */
+  protected readonly level = computed(() => {
+    const level = this.fillLevel();
+    return this.showFillLevel() && level !== null ? this.share(level) : 0;
   });
+
+  private share(value: number): number {
+    const min = this.min(), max = this.max();
+    return max > min ? Math.min(1, Math.max(0, (value - min) / (max - min))) : 0;
+  }
+
+  /** The highest value allowed: the fill level when it restricts, on a step (gtkrange.c L1121, L1153). */
+  private limit(): number | null {
+    const level = this.fillLevel();
+    if (level === null || !this.restrictToFillLevel()) return null;
+    const min = this.min(), step = this.step();
+    const snapped = step === 'any' || step <= 0 ? level : min + Math.floor((level - min) / step) * step;
+    return Math.max(min, snapped);
+  }
+
+  /** Clamps the element's value to the fill level; returns whether it changed. */
+  private clampToLevel(): boolean {
+    const limit = this.limit();
+    if (limit === null || Number(this.el.value) <= limit) return false;
+    this.el.value = String(limit);
+    return true;
+  }
 
   constructor() {
     // After render, so min / max / step are on the element before the value is clamped to them.
@@ -99,8 +137,18 @@ export class AdwScale implements OnInit {
       this.step();
       const v = this.value();
       if (v !== null && Number(this.el.value) !== v) this.el.value = String(v);
+      // gtk_range_set_fill_level re-sets the value when the level restricts it: tell forms and [(value)].
+      if (this.clampToLevel()) {
+        this.el.dispatchEvent(new Event('input', { bubbles: true }));
+        this.el.dispatchEvent(new Event('change', { bubbles: true }));
+      }
       this.current.set(Number(this.el.value));
     });
+    // The native input has no fill level: clamp in the capture phase, which runs before
+    // Angular's own input listeners at the target, so forms only ever see allowed values.
+    const clamp = () => void this.clampToLevel();
+    this.el.addEventListener('input', clamp, { capture: true });
+    this.destroyRef.onDestroy(() => this.el.removeEventListener('input', clamp, { capture: true }));
   }
 
   ngOnInit(): void {
@@ -141,7 +189,7 @@ export class AdwScale implements OnInit {
     const raw = drag.from + (0.25 * (this.coordinate(event) - drag.start) * (max - min)) / length;
     const step = this.step();
     const snapped = step === 'any' || step <= 0 ? raw : min + Math.round((raw - min) / step) * step;
-    const next = Math.min(max, Math.max(min, snapped));
+    const next = Math.min(this.limit() ?? max, max, Math.max(min, snapped));
     if (next === Number(this.el.value)) return;
     this.el.value = String(next);
     // As a native drag: forms and [(value)] listen to these.
