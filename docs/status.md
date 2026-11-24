@@ -1181,7 +1181,7 @@ Domain A – Repo hygiene and docs
   (generated SCSS re-run; the icon font binary was kept as committed, since its build embeds timestamps)
 - [x] README: install, peer dependencies, services, entry-point imports, icon font asset, upstream sources
   (`AC_REFERENCE_DIR`). The settings component is documented when Domain B builds it.
-- [ ] Maintainer: icon-set provenance for NOTICE
+- [x] Maintainer: icon-set provenance for NOTICE (2026-11-24: CC-BY-SA-3.0, decision 0006)
 
 Domain B – Theming services and settings component
 - [x] ThemeService follows `prefers-color-scheme` / `prefers-contrast` live; `color-scheme` on `:root`; prefer-light /
@@ -1545,7 +1545,31 @@ Domain G – GTK reference screenshots: dropped on 2026-11-23 with the GTK refer
 Domain H – CI, browsers, i18n: dropped by the maintainer on 2026-11-23 (no longer needed; see the M6 spec).
 
 ## Phase 2a – Web framework parity, bug fixes and QoL
-Not started (waits for M6). Plan: `docs/spec/phase-2a-parity-and-qol.md` (draft, decision 0046).
+In progress since 2026-11-23, ahead of the formal M6 close (see "M6 close-out" below). Plan:
+`docs/spec/phase-2a-parity-and-qol.md` (draft, decision 0046). Work so far came from a hands-on review in a new demo
+app, not from the Domain B / C reviews the spec asks for; it is recorded here under the domain it belongs to.
+
+M6 close-out (the roadmap has 2a wait for M6; these are what keeps M6 and Phase 1 from being marked done)
+- [x] Maintainer: icon-set provenance for NOTICE (M6 Domain A, CLAUDE.md §14): derived from GNOME's Adwaita icons,
+  CC-BY-SA-3.0; the set and icon font ship under CC-BY-SA-3.0 (NOTICE, decision 0006)
+- [x] Icon font metadata: `tools/build-icon-font.mjs` writes CC-BY-SA-3.0 (and the GNOME attribution) into the
+  font's `name` table; font rebuilt (2026-11-24). Only `name` and `head` (build date) changed; outlines, `cmap`,
+  metrics and the generated tables are unchanged
+- [ ] Decide the "low value, candidates to skip" API items from the M6 gap review (navigation view
+  `hhomogeneous` / `vhomogeneous`, popover menu `visibleSubmenu`, menu button `active` model, switch delayed state)
+- [ ] Calendar day details / extra rows: confirm it moves to Phase 4 (M3 note), then tick or move it
+- [ ] Mark M6 and Phase 1 done
+
+Testing surface (supports C1; not a spec item)
+- [x] Demo app `demo-base-app` (`npm run demo`, port 4300; `npm run build:demo`): a shell built from the library
+  (resizable sidebar, preferences, toast overlay) with a page per widget group and a test-controls page (the
+  appearance settings, locale and direction, read-outs of the browser-controlled media features). Every exported widget has a demo (b7c1bee); the clinical scenario and
+  event-log pages were removed again. Icon gallery: every glyph, searchable, filters for multi-colour / aliases /
+  32 px, 16 or 32 px (3a45b56). It reads the generated glyph table by relative path; the library still exports no
+  runtime icon list (a Phase 3 docs question).
+- [x] Regression suite `e2e/regressions/toolkit-ui.spec.ts` in Chromium, WebKit and Firefox (`npm run
+  e2e:regressions`, local only, against the Storybook build): one test per fix below. Two carousel touchpad tests
+  skip Chromium (it cannot synthesise precise wheel deltas).
 
 Domain A – Skeleton loader (accepted)
 - [ ] `AdwSkeleton` (`skeleton`): inventory row, plan comment, decision for the design
@@ -1555,14 +1579,34 @@ Domain B – Framework parity review
 - [ ] Classify (covered / composed / platform / gap / not wanted); propose gaps; maintainer review
 
 Domain C – Quality of life and bug fixes
-- [ ] C1 bug sweep (incl. a permanent console-error check over every story)
+- [ ] C1 bug sweep (incl. a permanent console-error check over every story). Partly done: fixes from the demo
+  review below. Still open: the console-error / `NG0` check (no e2e suite listens for `console` or `pageerror`
+  yet), the TODO / skip sweep (none in tracked code apart from the two Chromium skips above), and the systematic
+  per-widget pass (keyboard, pointer, touch, focus return, RTL, compact, OpenDyslexic, 400 % zoom, text spacing).
+  - [x] Popover: only keyboard focus leaving closes it (WebKit moved focus on a press, so the next click reopened
+    it); autohide popovers trap Tab (f66397a)
+  - [x] Column view drag: the CDK placeholder stands in for the dragged header or row, no rebuild mid-drag,
+    neighbours slide aside; tab and column drag previews lose the 250 ms slide; a lone tab bar keeps its dragged
+    tab (f66397a)
+  - [x] Carousel: steps count from the target page, wheel gestures classed once per gesture, a settled scroll snaps
+    to the nearest page (f66397a); one page per swipe, `allowLongSwipes` removed (decision 0048, e10625e)
+  - [x] Spin row's last button circular; entries capped at 100 % width; alert dialog no wider than its content;
+    homogeneous toggle groups on equal grid tracks (f66397a)
+  - [x] OpenDyslexic line metrics: `normal` line 1.30 em instead of 1.82 em (decision 0047, f66397a)
+  - [x] Hidden view stack pages kept their measured size: `__observeResize` gains `skipHidden`; clamp, flow box,
+    wrap box, grid view and paned use it, so switching pages no longer flashes one-letter-per-line text (a84c41d)
 - [ ] C2 leftovers from generated code
-- [ ] C3 fluid UX (motion against libadwaita, layout shift, performance)
+- [ ] C3 fluid UX (motion against libadwaita, layout shift, performance). Partly done:
+  - [x] Scale track animates only its colour, not the fill gradient (f66397a)
+  - [x] Toolbar view compiled to 82.9 kB and failed the 64 kB `anyComponentStyle` budget in the demo's production
+    build; `%toolbar` included once under `:is()`: 47 kB (894a0fc). Still open: per-entry-point bundle sizes, and
+    other component styles near the budget (the library build itself has no style budget; only the demo does)
 - [ ] C4 consistency
 - [x] Resizable split view sidebar (`navigation`): opt-in `resizable` and `[(sidebarWidth)]` (sp) on
   `adw-navigation-split-view` and `adw-overlay-split-view`; a separator over the sidebar's inner edge built
   like the paned divider (shared key helper), within the min / max widths, side by side only. Not in
-  libadwaita: decision 0049 (proposed). Unit tests, harness methods, stories; the demo shell uses it.
+  libadwaita: decision 0049 (**proposed**: needs the maintainer). Unit tests, harness methods, stories; the demo
+  shell uses it. A feature outside the three domains; no Phase 2a inventory section exists yet.
 - [ ] Findings accepted by the maintainer
 
 ## Phase 2b – Icon refinement

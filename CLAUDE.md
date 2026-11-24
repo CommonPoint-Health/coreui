@@ -121,7 +121,8 @@ Do not revisit these without the maintainer.
   `// Derived from Terra <package>/<file>. Copyright 2017 - 2024 Cerner Innovation, Inc. Apache-2.0.`
 - `NOTICE` lists: Terra (Apache-2.0, with Terra's NOTICE text), libadwaita and
   GTK (LGPL-2.1-or-later), the Adwaita Clinical icon set (its provenance, and
-  Terra for the redrawn Cerner icons; decision 0006), and Adwaita
+  Terra as the design source of the redrawn Cerner icons, which share the
+  set's CC-BY-SA-3.0 licence; decision 0006), and Adwaita
   Sans / Mono (`adwaita-fonts-main/LICENSE`) and OpenDyslexic (SIL Open
   Font License). The fonts are bundled into the application; no separate license
   file ships with them (see §8a for the embedded notices).
@@ -521,5 +522,6 @@ WebAssembly modules are restricted to two approved paths:
       reviewed (2026-11-15).
 - [x] Decide which Cerner/Terra icons to redraw: done in the Adwaita Clinical
       icon set (`icons/`, decision 0006, 2026-11-14).
-- [ ] Confirm the licence and provenance of the Adwaita-style part of the icon
-      set, for NOTICE (decision 0006).
+- [x] Confirm the licence and provenance of the Adwaita-style part of the icon
+      set, for NOTICE: derived from GNOME's Adwaita icons, CC-BY-SA-3.0; the
+      set and icon font ship under CC-BY-SA-3.0 (decision 0006, 2026-11-24).
