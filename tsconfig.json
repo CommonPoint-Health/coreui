@@ -40,6 +40,9 @@
     },
     {
       "path": "./projects/adwaita-clinical/tsconfig.spec.json"
+    },
+    {
+      "path": "./demo-base-app/tsconfig.app.json"
     }
   ]
 }

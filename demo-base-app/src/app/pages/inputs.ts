@@ -1,0 +1,355 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+//
+// Every input widget, each bound both ways: through a signal ([(value)] /
+// [(active)]) and through Angular forms, so ControlValueAccessor, disabled
+// from forms and aria-invalid can be checked side by side.
+import { JsonPipe } from '@angular/common';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AdwButton } from 'adwaita-clinical/button';
+import { AdwCalendar } from 'adwaita-clinical/calendar';
+import { AdwCheck } from 'adwaita-clinical/check';
+import { AdwColorButton, AdwColorChooser } from 'adwaita-clinical/color-chooser';
+import { AdwDropdown, AdwOption, AdwOptionSection } from 'adwaita-clinical/dropdown';
+import {
+  AdwEditableLabel,
+  AdwEntry,
+  AdwEntryIcon,
+  AdwEntryWrapper,
+  AdwPasswordEntry,
+  AdwSearchEntry,
+  AdwTextArea,
+} from 'adwaita-clinical/entry';
+import { AdwIcon } from 'adwaita-clinical/icon';
+import { AdwScale, AdwScaleWrapper, type ScaleMark } from 'adwaita-clinical/scale';
+import { AdwSpinButton } from 'adwaita-clinical/spin-button';
+import { AdwSwitch } from 'adwaita-clinical/switch';
+import { AdwToggle, AdwToggleGroup } from 'adwaita-clinical/toggle-group';
+import { EventLog } from '../shared/event-log';
+
+@Component({
+  selector: 'demo-inputs-page',
+  imports: [
+    AdwButton,
+    AdwCalendar,
+    AdwCheck,
+    AdwColorButton,
+    AdwColorChooser,
+    AdwDropdown,
+    AdwEditableLabel,
+    AdwEntry,
+    AdwEntryIcon,
+    AdwEntryWrapper,
+    AdwIcon,
+    AdwOption,
+    AdwOptionSection,
+    AdwPasswordEntry,
+    AdwScale,
+    AdwScaleWrapper,
+    AdwSearchEntry,
+    AdwSpinButton,
+    AdwSwitch,
+    AdwTextArea,
+    AdwToggle,
+    AdwToggleGroup,
+    JsonPipe,
+    ReactiveFormsModule,
+  ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <div class="demo-page">
+      <section class="demo-section" aria-labelledby="in-text">
+        <h2 class="title-4" id="in-text">Text entry</h2>
+        <div class="demo-columns">
+          <label class="demo-field">
+            <span>Plain entry</span>
+            <input adw-entry [value]="text()" (input)="text.set(value($event))" placeholder="Type here" />
+          </label>
+          <label class="demo-field">
+            <span>Flat entry</span>
+            <input adw-entry flat placeholder="No box" />
+          </label>
+          <div class="demo-field">
+            <label for="in-wrapped">Entry with icons and progress</label>
+            <adw-entry [progress]="0.4">
+              <adw-icon adwEntryStart name="person-symbolic" />
+              <input adw-entry id="in-wrapped" placeholder="Patient name" [value]="text()" (input)="text.set(value($event))" />
+              <button adwEntryIcon adwEntryEnd aria-label="Clear" (click)="text.set('')"><adw-icon name="edit-clear-symbolic" /></button>
+            </adw-entry>
+          </div>
+          <div class="demo-field">
+            <label for="in-password">Password entry</label>
+            <adw-password-entry>
+              <input adw-entry id="in-password" type="password" autocomplete="new-password" />
+            </adw-password-entry>
+          </div>
+          <div class="demo-field">
+            <span id="in-search-label">Search entry (debounced)</span>
+            <adw-search-entry (searchChanged)="searched($event)" (stopSearch)="log.log('Inputs', 'stop search')">
+              <input adw-entry type="search" aria-labelledby="in-search-label" placeholder="Search orders" />
+            </adw-search-entry>
+            <span class="caption dimmed">Last search: {{ search() || '–' }}</span>
+          </div>
+          <div class="demo-field">
+            <span>Editable label</span>
+            <adw-editable-label label="Room" [(text)]="room" (changed)="log.log('Inputs', 'room changed', $event)" />
+          </div>
+          <label class="demo-field demo-wide">
+            <span>Text area</span>
+            <textarea adw-text-area rows="3" placeholder="Clinical note"></textarea>
+          </label>
+        </div>
+      </section>
+
+      <section class="demo-section" aria-labelledby="in-choice">
+        <h2 class="title-4" id="in-choice">Choices</h2>
+        <div class="demo-columns">
+          <div class="demo-field">
+            <span>Check boxes</span>
+            <label class="demo-row"><input type="checkbox" adw-check [checked]="true" /> Allergies reviewed</label>
+            <label class="demo-row"><input type="checkbox" adw-check [indeterminate]="true" /> Some orders signed</label>
+            <label class="demo-row"><input type="checkbox" adw-check disabled /> Disabled</label>
+            <label class="demo-row"><input type="checkbox" adw-check selectionMode /> Selection mode</label>
+          </div>
+          <div class="demo-field" role="radiogroup" aria-labelledby="in-radio-label">
+            <span id="in-radio-label">Radio buttons</span>
+            @for (option of ['Oral', 'Intravenous', 'Subcutaneous']; track option) {
+              <label class="demo-row">
+                <input type="radio" adw-check name="route" [value]="option" [checked]="route() === option" (change)="pick(option)" />
+                {{ option }}
+              </label>
+            }
+          </div>
+          <div class="demo-field">
+            <span id="in-switch-label">Switches</span>
+            <div class="demo-row">
+              <button adw-switch aria-labelledby="in-switch-label" [(active)]="switchOn" (activeChange)="log.log('Inputs', 'switch', $event)"></button>
+              <span>{{ switchOn() ? 'On' : 'Off' }}</span>
+              <button adw-switch aria-label="Disabled switch" disabled [active]="true"></button>
+            </div>
+          </div>
+          <div class="demo-field">
+            <label for="in-dropdown">Dropdown</label>
+            <adw-dropdown buttonId="in-dropdown" [(value)]="ward" (valueChange)="log.log('Inputs', 'ward', $event)">
+              <adw-option-section title="Cardiology">
+                <adw-option value="4a">Ward 4A</adw-option>
+                <adw-option value="4b">Ward 4B</adw-option>
+              </adw-option-section>
+              <adw-option-section title="Oncology">
+                <adw-option value="2b">Ward 2B</adw-option>
+                <adw-option value="2c" disabled>Ward 2C (closed)</adw-option>
+              </adw-option-section>
+            </adw-dropdown>
+          </div>
+          <div class="demo-field">
+            <label for="in-dropdown-search">Dropdown with search</label>
+            <adw-dropdown buttonId="in-dropdown-search" enableSearch searchMatchMode="substring" [(value)]="drug">
+              @for (d of drugs; track d) {
+                <adw-option [value]="d">{{ d }}</adw-option>
+              }
+            </adw-dropdown>
+          </div>
+          <div class="demo-field">
+            <span id="in-toggle-label">Toggle group</span>
+            <adw-toggle-group aria-labelledby="in-toggle-label" homogeneous [(active)]="priority">
+              <button adw-toggle name="routine">Routine</button>
+              <button adw-toggle name="urgent">Urgent</button>
+              <button adw-toggle name="stat">STAT</button>
+            </adw-toggle-group>
+          </div>
+        </div>
+      </section>
+
+      <section class="demo-section" aria-labelledby="in-num">
+        <h2 class="title-4" id="in-num">Numbers</h2>
+        <div class="demo-columns">
+          <div class="demo-field">
+            <label for="in-spin">Spin button (mg, step 50)</label>
+            <adw-spin-button inputId="in-spin" [min]="0" [max]="1000" [step]="50" [(value)]="dose" (valueChange)="log.log('Inputs', 'dose', $event)" />
+          </div>
+          <div class="demo-field">
+            <label for="in-spin-temp">Spin button, 1 decimal (°C)</label>
+            <adw-spin-button inputId="in-spin-temp" [min]="34" [max]="42" [step]="0.1" [digits]="1" [(value)]="temperature" />
+          </div>
+          <div class="demo-field">
+            <label for="in-spin-time">Spin button, formatted (minutes as h:mm)</label>
+            <adw-spin-button inputId="in-spin-time" [min]="0" [max]="1440" [step]="15" wrap [(value)]="minutes" [format]="formatTime" [parse]="parseTime" />
+          </div>
+          <div class="demo-field">
+            <label for="in-scale">Native scale</label>
+            <input id="in-scale" type="range" adw-scale [min]="0" [max]="10" [step]="1" [(value)]="pain" />
+            <span class="caption dimmed">Pain score {{ pain() }}</span>
+          </div>
+          <div class="demo-field demo-wide">
+            <span id="in-scale-marks">Scale with marks and value</span>
+            <adw-scale [marks]="marks" drawValue [digits]="0">
+              <input type="range" adw-scale aria-labelledby="in-scale-marks" [min]="0" [max]="100" [step]="5" [(value)]="volume" />
+            </adw-scale>
+          </div>
+        </div>
+      </section>
+
+      <section class="demo-section" aria-labelledby="in-pickers">
+        <h2 class="title-4" id="in-pickers">Date and colour</h2>
+        <div class="demo-columns">
+          <div class="demo-field">
+            <span>Calendar</span>
+            <adw-calendar showWeekNumbers [(value)]="date" [markedDays]="marked" (valueChange)="log.log('Inputs', 'date', $event)" />
+            <span class="caption dimmed">Selected: {{ date()?.toLocaleDateString() ?? '–' }}</span>
+          </div>
+          <div class="demo-field">
+            <span>Colour button</span>
+            <div class="demo-row">
+              <button adw-color-button aria-label="Label colour" [(value)]="color" (valueChange)="log.log('Inputs', 'colour', $event)"></button>
+              <span class="numeric">{{ color() }}</span>
+            </div>
+          </div>
+          <div class="demo-field demo-wide">
+            <span>Colour chooser (bound to the same value)</span>
+            <adw-color-chooser [(value)]="color" />
+          </div>
+        </div>
+      </section>
+
+      <section class="demo-section" aria-labelledby="in-forms">
+        <h2 class="title-4" id="in-forms">Angular forms (ControlValueAccessor)</h2>
+        <p class="dimmed">
+          The same widgets driven by a FormGroup. Required controls show aria-invalid once touched. Toggle
+          "Disable all" to check that disabled state comes through from forms.
+        </p>
+        <form class="demo-columns" [formGroup]="form" (ngSubmit)="submit()">
+          <label class="demo-field">
+            <span>Name (required)</span>
+            <input adw-entry formControlName="name" />
+          </label>
+          <div class="demo-field">
+            <label for="f-dose">Dose (required, 1–500)</label>
+            <adw-spin-button inputId="f-dose" formControlName="dose" [min]="0" [max]="1000" />
+          </div>
+          <div class="demo-field">
+            <label for="f-ward">Ward (required)</label>
+            <adw-dropdown buttonId="f-ward" formControlName="ward">
+              <adw-option value="4a">Ward 4A</adw-option>
+              <adw-option value="4b">Ward 4B</adw-option>
+            </adw-dropdown>
+          </div>
+          <div class="demo-field">
+            <span id="f-priority">Priority</span>
+            <adw-toggle-group aria-labelledby="f-priority" formControlName="priority">
+              <button adw-toggle name="routine">Routine</button>
+              <button adw-toggle name="urgent">Urgent</button>
+            </adw-toggle-group>
+          </div>
+          <div class="demo-field">
+            <span id="f-consent">Consent (required)</span>
+            <button adw-switch aria-labelledby="f-consent" formControlName="consent"></button>
+          </div>
+          <label class="demo-row">
+            <input type="checkbox" adw-check formControlName="reviewed" /> Reviewed
+          </label>
+          <div class="demo-field">
+            <span>Date (required)</span>
+            <adw-calendar formControlName="date" />
+          </div>
+          <div class="demo-field">
+            <span>Room (editable label)</span>
+            <adw-editable-label label="Room" formControlName="room" />
+            <span>Colour</span>
+            <div class="demo-row">
+              <button adw-color-button aria-label="Form colour" formControlName="color"></button>
+            </div>
+          </div>
+          <div class="demo-row demo-wide">
+            <button adw-button variant="suggested" type="submit">Submit</button>
+            <button adw-button type="button" (click)="form.markAllAsTouched()">Mark All Touched</button>
+            <button adw-button type="button" (click)="toggleDisabled()">{{ form.disabled ? 'Enable All' : 'Disable All' }}</button>
+            <button adw-button flat type="button" (click)="form.reset()">Reset</button>
+          </div>
+        </form>
+        <pre class="demo-state" aria-label="Form state">status: {{ status() }}
+{{ formValue() | json }}</pre>
+      </section>
+    </div>
+  `,
+  styles: `
+    .demo-wide {
+      grid-column: 1 / -1;
+    }
+  `,
+})
+export class InputsPage {
+  protected readonly log = inject(EventLog);
+
+  protected readonly text = signal('');
+  protected readonly search = signal('');
+  protected readonly room = signal('4B-12');
+  protected readonly route = signal('Oral');
+  protected readonly switchOn = signal(true);
+  protected readonly ward = signal<string | null>('4b');
+  protected readonly drug = signal<string | null>(null);
+  protected readonly priority = signal<string | null>('routine');
+  protected readonly dose = signal<number | null>(250);
+  protected readonly temperature = signal<number | null>(37);
+  protected readonly minutes = signal<number | null>(510);
+  protected readonly pain = signal(3);
+  protected readonly volume = signal(40);
+  protected readonly date = signal<Date | null>(new Date());
+  protected readonly color = signal('#3584e4');
+
+  protected readonly drugs = [
+    'Amoxicillin', 'Atorvastatin', 'Enoxaparin', 'Furosemide', 'Heparin', 'Insulin glargine',
+    'Lisinopril', 'Metformin', 'Metoprolol', 'Morphine', 'Omeprazole', 'Paracetamol', 'Warfarin',
+  ];
+  protected readonly marks: ScaleMark[] = [
+    { value: 0, label: '0', position: 'after' },
+    { value: 50, label: '50', position: 'after' },
+    { value: 100, label: '100', position: 'after' },
+  ];
+  protected readonly marked = (d: Date) => d.getDate() === 1 || d.getDate() === 15;
+
+  protected readonly formatTime = (v: number) =>
+    `${Math.floor(v / 60)}:${String(Math.round(v % 60)).padStart(2, '0')}`;
+  protected readonly parseTime = (text: string) => {
+    const m = /^(\d{1,2}):(\d{2})$/.exec(text.trim());
+    return m ? Number(m[1]) * 60 + Number(m[2]) : null;
+  };
+
+  protected readonly form = new FormGroup({
+    name: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+    dose: new FormControl<number | null>(null, [Validators.required, Validators.min(1), Validators.max(500)]),
+    ward: new FormControl<string | null>(null, Validators.required),
+    priority: new FormControl<string | null>('routine'),
+    consent: new FormControl(false, { nonNullable: true, validators: [Validators.requiredTrue] }),
+    reviewed: new FormControl(false, { nonNullable: true }),
+    date: new FormControl<Date | null>(null, Validators.required),
+    room: new FormControl('Unassigned', { nonNullable: true }),
+    color: new FormControl('#2ec27e', { nonNullable: true }),
+  });
+  protected readonly formValue = toSignal(this.form.valueChanges, { initialValue: this.form.value });
+  protected readonly status = toSignal(this.form.statusChanges, { initialValue: this.form.status });
+
+  protected value(event: Event): string {
+    return (event.target as HTMLInputElement).value;
+  }
+
+  protected searched(query: string): void {
+    this.search.set(query);
+    this.log.log('Inputs', 'search changed', query);
+  }
+
+  protected pick(route: string): void {
+    this.route.set(route);
+    this.log.log('Inputs', 'route', route);
+  }
+
+  protected toggleDisabled(): void {
+    if (this.form.disabled) this.form.enable();
+    else this.form.disable();
+  }
+
+  protected submit(): void {
+    this.form.markAllAsTouched();
+    this.log.log('Inputs', `form submitted (${this.form.status})`, this.form.getRawValue());
+  }
+}
