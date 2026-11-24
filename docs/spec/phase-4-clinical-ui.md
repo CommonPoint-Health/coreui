@@ -47,6 +47,16 @@ The other dispositions in `terra-mapping.md` (Pattern, Drop, Later) stay as they
 existing "fold in" notes in the mapping are first-pass guesses; each is confirmed or changed to
 Adapt during the review.
 
+### Carried over from Phase 1
+
+- **Date picker: disabling single days.** Terra's date picker has `excludeDates`, `includeDates`
+  and `filterDate`; `AdwCalendar` only limits a range (`min` / `max`) and marks days
+  (`markedDays`). Decide whether per-day disabling is folded into `AdwCalendar` (e.g. a
+  `disabledDays` list or function, like `markedDays`). Phase 1's "calendar day details" item
+  was closed: GTK 4 has no day details to port (`status.md`, M3 deferred items).
+- **Dialog-style date picker.** Whether a date picker built from AdwDialog + AdwCalendar is
+  needed beside the planned popover one (`terra-mapping.md`, terra-date-picker), or is a recipe.
+
 ## Rules
 
 - CLAUDE.md conventions, §11 definition of done, and the Phase 3 docs page from the first commit.

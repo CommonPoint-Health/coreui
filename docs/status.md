@@ -707,7 +707,7 @@ Second pass (rest of M3): Dialog → Alert dialog → Toast → Shortcuts dialog
 
 M3 is complete.
 
-Deferred from M3 (not done yet; each needs its own plan before it is built; open ones except dialog breakpoints and calendar day details are scheduled in M6, domains D, F, G). Items marked *after M4* depend on M4
+Deferred from M3 (not done yet; each needs its own plan before it is built; open ones except dialog breakpoints and calendar day details (closed 2026-11-24, see below) are scheduled in M6, domains D, F, G). Items marked *after M4* depend on M4
 widgets and are done once those land.
 - [x] Dialog: a header bar with the title and a close button. Done after M4: dialogs (`open()` and `adw-dialog`)
   provide `ADW_HEADER_BAR_CONTEXT`, so an `adw-header-bar` in the content shows the dialog's `title` and a close
@@ -743,8 +743,11 @@ widgets and are done once those land.
   M6 (decision 0027); mnemonics stay out (no mnemonics on the web, per the M6 scope).
 - [x] Color chooser (M6 Domain F): the checkerboard behind translucent swatches, the swatch context menu ("Customize"), drag and drop
   of colours.
-- [ ] Calendar: GtkCalendar's day details / extra rows are not ported; check whether Phase 4 (Terra date pickers)
-  needs more than the grid (e.g. a date-picker dialog built from AdwDialog + AdwCalendar).
+- [x] ~~Calendar: GtkCalendar's day details / extra rows~~: nothing to port. Day details (detail func,
+  `show-details`, detail rows) were GTK 3 only; GTK 4's gtkcalendar.c has none. Closed by the maintainer on
+  2026-11-24. The real gap for Terra's date picker (`excludeDates` / `includeDates` / `filterDate`: disabling single
+  days; `AdwCalendar` has only `min` / `max` and `markedDays`) and a dialog-style date picker (AdwDialog +
+  AdwCalendar) go to the Phase 4 review (`phase-4-clinical-ui.md`, carried-over questions).
 
 ### M4 – Layout and navigation
 - Clamp: once AdwClamp exists, use it in AdwPreferencesPage and AdwStatusPage (deferred from M2, above).
@@ -1531,8 +1534,14 @@ application / settings back ends, deprecated widgets). Real gaps left:
   selects, as gtklistfactorywidget.c) and `activateOnSingleClick` to the list box and flow box (default on; a click on
   an option now also emits the row's `activated`, as GTK; Ctrl / Shift clicks still only change the selection).
   Checked: unit 487, stories 234, library build, i18n; e2e visual / a11y / text-spacing for the changed groups.
-- Low value, candidates to skip with a note: navigation view `hhomogeneous` / `vhomogeneous`, a public
-  `visibleSubmenu` on popover menus, menu button `active` as a model, switch delayed state (GtkSwitch:state).
+- Low value (maintainer's call, 2026-11-24):
+  - [x] ~~Navigation view `hhomogeneous` / `vhomogeneous`~~: skipped. Pages fill their container on the web, so
+    sizing the view to its largest page has almost no effect.
+  - [x] ~~Public `visibleSubmenu` on popover menus~~: skipped. Submenus open from keyboard and pointer; opening one
+    from code is rarely needed.
+  - [x] ~~Menu button `active` as a model~~: skipped. Rarely needed; a small addition if an app asks for it.
+  - [ ] Switch delayed state (GtkSwitch:state, ::state-set): build. `active` is what the user asked for, `state`
+    what took effect, so an async save (e.g. a setting stored on a server) can hold the switch until it finishes.
 - Phase 2a candidate (already noted under M5): virtual scrolling for long lists and the column view (GtkListView).
 
 Domain G – GTK reference screenshots: dropped on 2026-11-23 with the GTK reference itself (decision 0045).
