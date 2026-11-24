@@ -32,14 +32,28 @@ $monospace-font-family: 'Adwaita Mono', ui-monospace, 'SF Mono', 'Cascadia Mono'
 $document-font-size: math.div(11, 12) * 1rem !default;
 $monospace-font-size: math.div(11, 12) * 1rem !default;
 
+// Line metrics overridden per family (decision 0047). OpenDyslexic's own
+// ascent + descent (1.30 + 0.52 em) make a `normal` line 1.82 em against Adwaita
+// Sans's 1.21 em, so every control grew by half. These values give 1.30 em,
+// about the fonts' x-height ratio (1.08×). Glyphs, widths and spacing are untouched.
+$font-metric-overrides: (
+  'OpenDyslexic': (ascent: 100%, descent: 30%, line-gap: 0%),
+) !default;
+
 @mixin font-faces {
   @each $face in generated.$font-faces {
+    $metrics: map.get($font-metric-overrides, map.get($face, 'family'));
     @font-face {
       font-family: map.get($face, 'family');
       src: url('#{$font-path}/#{map.get($face, "file")}') format('woff2');
       font-weight: map.get($face, 'weight');
       font-style: map.get($face, 'style');
       font-display: swap;
+      @if $metrics {
+        ascent-override: map.get($metrics, 'ascent');
+        descent-override: map.get($metrics, 'descent');
+        line-gap-override: map.get($metrics, 'line-gap');
+      }
     }
   }
 }

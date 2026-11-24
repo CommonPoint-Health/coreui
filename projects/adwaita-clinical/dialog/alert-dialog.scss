@@ -20,6 +20,14 @@ $max-wide-width: 37.5rem; // 600sp
 
     .adw-dialog-host.floating > & {
       border-radius: $alert-radius;
+      // The width cap sits on the sheet: the alert's own percentage cap is
+      // ignored while the auto-sized sheet measures it, which sized the sheet
+      // to the body on one line and left trailing space.
+      max-inline-size: min($max-width, 100%);
+
+      &:has(.adw-alert-dialog.wide) {
+        max-inline-size: min($max-wide-width, 100%);
+      }
 
       @include high-contrast {
         outline: none;

@@ -458,6 +458,8 @@ export class AdwTabBarEnd {}
         @for (page of pages(); track page) {
           <div class="tab" role="tab" [id]="tabId(page)"
                cdkDrag [cdkDragData]="page" cdkDragPreviewContainer="parent" [cdkDragStartDelay]="dragDelay"
+               [cdkDragLockAxis]="otherLists().length ? null : 'x'"
+               [cdkDragBoundary]="otherLists().length ? '' : '.tabbox'"
                (cdkDragStarted)="view().select(page)"
                [adwDropTarget]="extraDropTypes()" [activateDelay]="dropActivateDelay"
                (hoverActivate)="view().select(page)" (dropped)="onExtraDrop(page, $event)"

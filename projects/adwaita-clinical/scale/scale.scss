@@ -41,8 +41,11 @@ $highlight-hover: color-mix(in srgb, var(--accent-bg-color) 90%, var(--accent-fg
   border-radius: 99px;
   @include _trough(c.$trough_color, var(--accent-bg-color));
 
+  // GTK's $button_transition animates `background`; here that would include
+  // the fill gradient, which WebKit interpolates, so the fill trails the thumb.
+  // Only the trough colour animates.
   @include motion {
-    transition: s.$button_transition;
+    transition: background-color 200ms s.$ease-out-quad, box-shadow 200ms s.$ease-out-quad;
   }
 }
 

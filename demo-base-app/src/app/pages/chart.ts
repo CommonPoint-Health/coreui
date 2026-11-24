@@ -28,17 +28,15 @@ import { AdwButton, AdwButtonContent } from 'adwaita-clinical/button';
 import { AdwCalendar } from 'adwaita-clinical/calendar';
 import { AdwColumnView } from 'adwaita-clinical/column-view';
 import { AdwAlertDialogService } from 'adwaita-clinical/dialog';
-import { AdwDropdown, AdwOption } from 'adwaita-clinical/dropdown';
 import { AdwEntry, AdwSearchEntry } from 'adwaita-clinical/entry';
 import { AdwHeaderBar, AdwHeaderBarEnd, AdwHeaderBarTitle, AdwWindowTitle } from 'adwaita-clinical/header-bar';
 import { AdwIcon, type IconName } from 'adwaita-clinical/icon';
 import { AdwBreakpointBin } from 'adwaita-clinical/layout';
-import { AdwLevelBar } from 'adwaita-clinical/level-bar';
-import { AdwActionRow, AdwBoxedList, AdwRowBody, AdwRowPrefix, AdwRowSuffix } from 'adwaita-clinical/list';
+import { AdwActionRow, AdwBoxedList, AdwRowPrefix, AdwRowSuffix } from 'adwaita-clinical/list';
 import { AdwMenuButton, AdwMenuItem, AdwPopoverMenu } from 'adwaita-clinical/menu';
 import { AdwNavigationPage, AdwNavigationView } from 'adwaita-clinical/navigation';
 import { AdwPopover, AdwPopoverTrigger } from 'adwaita-clinical/popover';
-import { AdwHeaderSuffix, AdwPreferencesGroup } from 'adwaita-clinical/preferences';
+import { AdwPreferencesGroup } from 'adwaita-clinical/preferences';
 import { AdwStatusPage } from 'adwaita-clinical/status-page';
 import { AdwToastService } from 'adwaita-clinical/toast';
 import { AdwToggle, AdwToggleGroup } from 'adwaita-clinical/toggle-group';
@@ -193,24 +191,19 @@ const SECTION_TITLES: Record<string, string> = {
     AdwButtonContent,
     AdwCalendar,
     AdwColumnView,
-    AdwDropdown,
     AdwEntry,
     AdwHeaderBar,
     AdwHeaderBarEnd,
     AdwHeaderBarTitle,
-    AdwHeaderSuffix,
     AdwIcon,
-    AdwLevelBar,
     AdwMenuButton,
     AdwMenuItem,
     AdwNavigationPage,
     AdwNavigationView,
-    AdwOption,
     AdwPopover,
     AdwPopoverMenu,
     AdwPopoverTrigger,
     AdwPreferencesGroup,
-    AdwRowBody,
     AdwRowPrefix,
     AdwRowSuffix,
     AdwSearchEntry,

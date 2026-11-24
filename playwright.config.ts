@@ -30,6 +30,19 @@ export default defineConfig({
     { name: 'visual', testMatch: 'visual/**/*.spec.ts' },
     { name: 'a11y', testMatch: 'a11y/**/*.spec.ts' },
     { name: 'text-spacing', testMatch: 'text-spacing/**/*.spec.ts' },
+    // Behaviour regressions, in Chromium, WebKit (Safari's engine) and Firefox: several bugs
+    // showed only in WebKit. Local only, like the other suites (`npm run e2e:regressions`).
+    { name: 'regressions', testMatch: 'regressions/**/*.spec.ts' },
+    {
+      name: 'regressions-webkit',
+      testMatch: 'regressions/**/*.spec.ts',
+      use: { ...devices['Desktop Safari'], viewport: { width: 800, height: 600 }, deviceScaleFactor: 1 },
+    },
+    {
+      name: 'regressions-firefox',
+      testMatch: 'regressions/**/*.spec.ts',
+      use: { ...devices['Desktop Firefox'], viewport: { width: 800, height: 600 }, deviceScaleFactor: 1 },
+    },
   ],
   webServer: {
     command: `node e2e/support/serve-static.mjs dist/storybook ${PORT}`,

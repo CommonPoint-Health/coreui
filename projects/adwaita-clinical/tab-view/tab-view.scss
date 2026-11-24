@@ -340,7 +340,8 @@ $selected: '[aria-selected="true"]';
     }
 
     // The other tabs slide aside (adw-tab-box.c REORDER_ANIMATION_DURATION 250ms).
-    .tabbox.cdk-drop-list-dragging > .tab:not(.cdk-drag-placeholder),
+    // Not the dragged tab itself (the .cdk-drag-preview, kept in the parent): it must track the pointer.
+    .tabbox.cdk-drop-list-dragging > .tab:not(.cdk-drag-placeholder, .cdk-drag-preview),
     .tab.cdk-drag-animating {
       @include motion {
         transition: transform 250ms e.easing('ease-out-cubic');
