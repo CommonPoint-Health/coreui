@@ -7,7 +7,15 @@ Adwaita Clinical is Adwaita-styled. It is not an official GNOME or Adwaita
 product.
 
 - **Phase 1:** libadwaita's stylesheet and widgets as Angular components.
-- **Phase 2:** clinical, form and data components built only from Phase 1 widgets.
+- **Phase 2a:** web framework parity, bug fixes and quality of life.
+- **Phase 2b:** icon refinement.
+- **Phase 3:** documentation (Storybook as the user-facing docs).
+- **Phase 4:** clinical UI: clinical, form and data components built only from
+  the general widgets.
+- **Phase 5:** graphing and charts.
+
+See [docs/spec/roadmap.md](docs/spec/roadmap.md) for the order and the spec of
+each phase.
 
 Contributors: read [CLAUDE.md](CLAUDE.md), then
 [docs/spec/widget-inventory.md](docs/spec/widget-inventory.md) and

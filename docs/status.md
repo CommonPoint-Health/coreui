@@ -743,7 +743,7 @@ widgets and are done once those land.
   M6 (decision 0027); mnemonics stay out (no mnemonics on the web, per the M6 scope).
 - [x] Color chooser (M6 Domain F): the checkerboard behind translucent swatches, the swatch context menu ("Customize"), drag and drop
   of colours.
-- [ ] Calendar: GtkCalendar's day details / extra rows are not ported; check whether Phase 2 (Terra date pickers)
+- [ ] Calendar: GtkCalendar's day details / extra rows are not ported; check whether Phase 4 (Terra date pickers)
   needs more than the grid (e.g. a date-picker dialog built from AdwDialog + AdwCalendar).
 
 ### M4 – Layout and navigation
@@ -1131,13 +1131,13 @@ the named lower layer does not cover an actual GTK/APG/Angular requirement.
 | `shortcuts`, editable label, `carousel`, `tab-overview`, `swipe` | Angular/CDK + own code | Reviewed under the rule in 0080: shortcut dispatch (0030), editable label (0031), swipe tracker (0033) |
 | IDs (every entry point) | CDK `_IdGenerator` via `__uniqueId` | None; one shared helper replaces the module-level counters |
 
-**Foundations reserved for M6 and Phase 2 (M5 Domain E).** New widgets start from these CDK modules:
+**Foundations reserved for M6 and later phases (M5 Domain E; the former Phase 2 is now Phase 4).** New widgets start from these CDK modules:
 
 | CDK module | Used for |
 |---|---|
-| `@angular/cdk/scrolling` | `adw-grid-view` (`layout`, M6 Domain F: `CdkVirtualScrollViewport`, fixed-size strategy over rows); column view for long data sets if Phase 2 needs it |
+| `@angular/cdk/scrolling` | `adw-grid-view` (`layout`, M6 Domain F: `CdkVirtualScrollViewport`, fixed-size strategy over rows); column view for long data sets (Phase 2a parity candidate) |
 | `@angular/cdk/stepper` | not yet needed: no inventory or Terra-mapping row is a stepper today. Any multi-step flow added later starts here |
-| `@angular/cdk/tree` | tree data for Phase 2 `terra-outline-view-table` (column view + tree expander) and the later `terra-folder-tree`; column view keeps its own 2-D movement (0082) |
+| `@angular/cdk/tree` | tree data for Phase 4 `terra-outline-view-table` (column view + tree expander) and the later `terra-folder-tree`; column view keeps its own 2-D movement (0082) |
 | `@angular/cdk/drag-drop` | M6 Domain F (decision 0040): tab bar (directives, connected bars), column view rows and headers (`createDragRef` / `createDropListRef`: rows and headers are app templates). Content drops (colours, files, text) use HTML drag and drop through `AdwDropTarget`, since CDK cannot take drops from other apps. Every drag has a keyboard alternative (WCAG 2.5.7) |
 
 #### Domain B – Keyboard and selection on the CDK
@@ -1531,7 +1531,7 @@ application / settings back ends, deprecated widgets). Real gaps left:
   Checked: unit 487, stories 234, library build, i18n; e2e visual / a11y / text-spacing for the changed groups.
 - Low value, candidates to skip with a note: navigation view `hhomogeneous` / `vhomogeneous`, a public
   `visibleSubmenu` on popover menus, menu button `active` as a model, switch delayed state (GtkSwitch:state).
-- Phase 2 if needed (already noted under M5): virtual scrolling for long lists and the column view (GtkListView).
+- Phase 2a candidate (already noted under M5): virtual scrolling for long lists and the column view (GtkListView).
 
 Domain G – GTK reference screenshots: dropped on 2026-11-23 with the GTK reference itself (decision 0084).
 - Gap review before dropping it (2026-11-23): the 53 existing pairs matched apart from the dropdown label, which
@@ -1542,5 +1542,35 @@ Domain G – GTK reference screenshots: dropped on 2026-11-23 with the GTK refer
 
 Domain H – CI, browsers, i18n: dropped by the maintainer on 2026-11-23 (no longer needed; see the M6 spec).
 
-## Phase 2
-Not started (waits for M6).
+## Phase 2a – Web framework parity, bug fixes and QoL
+Not started (waits for M6). Plan: `docs/spec/phase-2a-parity-and-qol.md` (draft, decision 0085).
+
+Domain A – Skeleton loader (accepted)
+- [ ] `AdwSkeleton` (`skeleton`): inventory row, plan comment, decision for the design
+
+Domain B – Framework parity review
+- [ ] Capability checklist from `reference/docs/` (Angular Material, Bootstrap, Yeti)
+- [ ] Classify (covered / composed / platform / gap / not wanted); propose gaps; maintainer review
+
+Domain C – Quality of life and bug fixes
+- [ ] C1 bug sweep (incl. a permanent console-error check over every story)
+- [ ] C2 leftovers from generated code
+- [ ] C3 fluid UX (motion against libadwaita, layout shift, performance)
+- [ ] C4 consistency
+- [ ] Findings accepted by the maintainer
+
+## Phase 2b – Icon refinement
+Not started (waits for M6; may run beside 2a). Plan: `docs/spec/phase-2b-icon-refinement.md` (draft).
+- [ ] Review against `icon-library-master/`: SVG sources, font metrics, side-by-side rendering page,
+  recolouring, browser settings
+- [ ] Findings accepted by the maintainer
+
+## Phase 3 – Documentation
+Not started (waits for 2a and 2b). Plan: `docs/spec/phase-3-documentation.md` (draft).
+
+## Phase 4 – Clinical UI
+Not started (waits for Phase 3). Formerly Phase 2. Plan: `docs/spec/phase-4-clinical-ui.md` (draft);
+starting draft of the mapping: `docs/spec/terra-mapping.md`.
+
+## Phase 5 – Graphing and charts
+Not started (waits for Phase 4). Plan: `docs/spec/phase-5-charts.md` (draft).

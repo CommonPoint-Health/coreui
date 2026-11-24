@@ -49,3 +49,4 @@ One file per decision (CLAUDE.md §11). Ask the maintainer before revisiting one
 | [0082](0082-dropdown-listbox-and-selection.md) | Dropdown retains ActiveDescendantKeyManager; SelectionModel adopted for list-base, flow-box and column-view | accepted |
 | [0083](0083-observers-motion-disabled-links.md) | ResizeObserver centralized in a helper, MutationObserver moved to ContentObserver, disabled links share a directive, toast leave motion remains explicit | accepted |
 | [0084](0084-remove-gtk-reference.md) | GTK reference screenshots removed (container, screens, pairs, Playwright project); fidelity rests on the stylesheet port, upstream sources and our visual baselines | accepted (maintainer) |
+| [0085](0085-roadmap-after-phase-1.md) | Roadmap after Phase 1: 2a parity and QoL, 2b icons, 3 docs, 4 clinical UI (was Phase 2), 5 charts | accepted (maintainer) |

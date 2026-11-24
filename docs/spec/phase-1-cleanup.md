@@ -1,7 +1,7 @@
 # M5 – Phase 1 platform-first cleanup
 
 Draft, 2026-11-22. Milestone M5 in `widget-inventory.md`; progress in `status.md`.
-M6 (gap closure, `phase-1-gap-closure.md`) resumes after M5, and Phase 2 waits for both.
+M6 (gap closure, `phase-1-gap-closure.md`) resumes after M5, and Phase 2a waits for both (decision 0085).
 
 ## Context
 M0–M4 and M6 domains A–D were built with a short list of CDK modules the library *may* use

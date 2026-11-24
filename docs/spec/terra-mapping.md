@@ -1,15 +1,21 @@
-# Phase 2 – Terra mapping
+# Phase 4 – Terra mapping
 
 Every package in `terra-core-main/`, `terra-framework-main/` and
-`terra-clinical-main/` and what happens to it. Phase 2 starts only
-after Phase 1 M0–M6 are done.
+`terra-clinical-main/` and what happens to it. This was the Phase 2 plan; since
+decision 0085 it is the starting draft for Phase 4 (Clinical UI), which runs
+after Phases 2a, 2b and 3. Phase 4 re-reviews every row
+(`phase-4-clinical-ui.md`) before anything is built.
 
 Dispositions:
 
-- **Adwaita** – an Adwaita widget from Phase 1 covers it. Nothing to port. Where
-  Terra has a behaviour the Adwaita widget lacks and that clinical apps need,
-  it is listed under "Fold in" and added to the Phase 1 widget.
-- **Port** – a new Adwaita Clinical component, built only from Phase 1 widgets,
+- **Adwaita** – an Adwaita widget covers it. Nothing to port. Where Terra has a
+  behaviour the widget lacks and clinical apps need it, the row says either
+  "fold in" (added to the Adwaita widget) or Adapt; the choice is made case by
+  case (`phase-4-clinical-ui.md`).
+- **Adapt** – last resort: a separate clinical widget that wraps or composes an
+  Adwaita widget to add clinical behaviour. The row says why folding in is not
+  the better fit.
+- **Port** – a new Adwaita Clinical component, built only from Adwaita Clinical widgets,
   design values and mixins. Terra supplies the API shape, behaviour,
   accessibility and translation strings; never its styles.
 - **Pattern** – an Angular service, directive or guard that keeps what the
@@ -17,7 +23,7 @@ Dispositions:
 - **Drop** – not needed in Angular or superseded.
 - **Later** – out of scope for now.
 
-Phase 2 component prefix is still `adw-` (one library, one prefix). Clinical
+Phase 4 component prefix is still `adw-` (one library, one prefix). Clinical
 components live under the `adwaita-clinical/clinical/…` entry points.
 
 ## terra-core
@@ -93,7 +99,7 @@ components live under the `adwaita-clinical/clinical/…` entry points.
 | terra-brand-footer | Later | |
 | terra-collapsible-menu-view | Port | `AdwOverflowToolbar`: toolbar items collapse into a menu button as width shrinks |
 | terra-compact-interactive-list | Later | |
-| terra-data-grid | Port | `AdwDataGrid`: the largest Phase 2 item. Built on `AdwColumnView`; keyboard grid navigation, pinned columns, column resize, row/column selection, compact density |
+| terra-data-grid | Port | `AdwDataGrid`: the largest Phase 4 item. Built on `AdwColumnView`; keyboard grid navigation, pinned columns, column resize, row/column selection, compact density |
 | terra-date-input | Port | `AdwDateInput` (segmented, locale order from `Intl`) |
 | terra-date-picker | Port | `AdwDatePicker` (entry + `AdwCalendar` in popover; date-fns, `@date-fns/tz` where time zones matter) |
 | terra-date-time-picker | Port | `AdwDateTimePicker` |
@@ -139,13 +145,9 @@ components live under the `adwaita-clinical/clinical/…` entry points.
 
 ## carbon-graphs
 
-Later. Charting is out of scope for Phase 1 and 2.
+Phase 5 (`phase-5-charts.md`).
 
 ## Terra themes
 
-Terra's `orion-fusion` and `clinical-lowlight` themes are not ported as themes.
-Adwaita's light / dark / high contrast replace them. Before Phase 2 starts, the
-maintainer and the agent review both themes for elements worth keeping (for
-example clinical status colours, low-light behaviour for night shifts). Anything
-kept is added to the design values under an `--ac-` name and documented in
-`docs/decisions/`.
+Terra's `orion-fusion` and `clinical-lowlight` themes are dropped: not ported,
+not reviewed (CLAUDE.md §14). Adwaita's light / dark / high contrast replace them.

@@ -3,27 +3,42 @@
 Angular UI toolkit with GNOME Adwaita's look and behaviour, plus the clinical and
 data-heavy components of Cerner's Terra UI, for all CommonPoint web apps.
 
-Read this whole file before writing code. Then read `docs/spec/widget-inventory.md`
-(Phase 1) or `docs/spec/terra-mapping.md` (Phase 2) for the work itself, and
+Read this whole file before writing code. Then read `docs/spec/roadmap.md` for
+the phase order, the spec for the current phase (`docs/spec/widget-inventory.md`
+for Phase 1, `docs/spec/phase-*.md` after it) for the work itself, and
 `docs/status.md` for where things stand.
 
 ---
 
 ## 1. What we are building
 
-Two phases, one library:
+One library, built in these phases, in order (`docs/spec/roadmap.md`, decision 0085):
 
 1. **Phase 1 – Adwaita for Angular.** Port the libadwaita stylesheet and the
    GTK/libadwaita widgets to Angular components for the web. The result must be
-   usable on its own.
-2. **Phase 2 – Terra for Angular.** Port Terra's clinical, form and data
-   components, **built only from Phase 1 widgets, design values and mixins**.
-   Where Terra and Adwaita both have a component, the Adwaita one is used and
-   Terra's is not ported. Terra never contributes styles.
+   usable on its own. M5 (platform-first cleanup) is planned in
+   `docs/spec/phase-1-cleanup.md`, M6 (gap closure) in `docs/spec/phase-1-gap-closure.md`.
+2. **Phase 2a – Web framework parity, bug fixes and QoL.** Skeleton loader; close
+   the gaps a web framework is expected to fill; remove leftover bugs; make the
+   UX as fluid as GNOME, Apple or Material. `docs/spec/phase-2a-parity-and-qol.md`.
+3. **Phase 2b – Icon refinement.** Compare our icon rendering with GNOME's Icon
+   Library and fix what costs quality. Can run beside 2a.
+   `docs/spec/phase-2b-icon-refinement.md`.
+4. **Phase 3 – Documentation.** Storybook as the user-facing documentation site.
+   `docs/spec/phase-3-documentation.md`.
+5. **Phase 4 – Clinical UI** (formerly Phase 2, "Terra for Angular"). Clinical,
+   form and data components, **built only from Adwaita Clinical widgets, design
+   values and mixins**. Adwaita widgets replace Terra components wherever they
+   can; missing behaviour is folded into the Adwaita widget or added through a
+   separate clinical widget, decided case by case; Terra is ported only where
+   Adwaita has no answer. Terra never contributes styles or themes.
+   `docs/spec/phase-4-clinical-ui.md`, `docs/spec/terra-mapping.md`.
+6. **Phase 5 – Graphing and charts.** Port carbon-graphs, styled after GNOME's
+   Graphs app. `docs/spec/phase-5-charts.md`.
 
-Phase 2 does not start until every Phase 1 milestone (M0–M6) is done.
-M5 (platform-first cleanup) is planned in docs/spec/phase-1-cleanup.md
-M6 (gap closure) is planned in `docs/spec/phase-1-gap-closure.md`.
+A phase does not start until the one before it is done (2b may run beside 2a).
+Phases 2a, 2b, 4 and 5 open with a review; building starts when the maintainer
+accepts its findings.
 
 ### Reference sources (read-only)
 
@@ -45,8 +60,11 @@ location. **Never modify anything in it**.
 | `gtk-main/demos/widget-factory/` | GTK widget factory | how GTK widgets are meant to be used |
 | `adwaita-fonts-main/` | Adwaita Sans (variable) and Adwaita Mono | bundled web fonts (default) |
 | `opendyslexic-0/` | OpenDyslexic Regular, Italic, Bold, Bold Italic (`.otf`) | bundled web fonts (accessibility alternative, §8a) |
-| `terra-core-main/`, `terra-framework-main/`, `terra-clinical-main/` | Terra (React 16) | Phase 2 API shape, behaviour, a11y, translation strings. Read `packages/*/src`, `translations/`, READMEs and the docs examples in `src/terra-dev-site/`; ignore `tests/` (wdio screenshots and Jest snapshots) |
-| `carbon-graphs-main/` | Cerner charting library | later, not in Phase 1 or 2 |
+| `terra-core-main/`, `terra-framework-main/`, `terra-clinical-main/` | Terra (React 16) | Phase 4 API shape, behaviour, a11y, translation strings. Read `packages/*/src`, `translations/`, READMEs and the docs examples in `src/terra-dev-site/`; ignore `tests/` (wdio screenshots and Jest snapshots) |
+| `carbon-graphs-main/` | Cerner charting library | Phase 5 chart types, API, a11y, locales. Never its LESS styles |
+| `Graphs-main/` | GNOME Graphs (GNOME Circle) | Phase 5 figure style (`data/styles/adwaita*.mplstyle`), interaction, export |
+| `icon-library-master/` | GNOME Icon Library (gtk-rs) | Phase 2b: how GTK sizes, recolours and renders symbolic icons |
+| `docs/angular-material/`, `docs/bootstrap/`, `docs/yeti/` | other frameworks' documentation (Markdown) | Phase 2a parity checklist; Phase 3 documentation structure. Never copy their text |
 
 Versions: these are `main`/`master` snapshots taken 2026-11-14. If a needed
 file is missing, stop and say which one; never fetch a different version from
@@ -85,7 +103,7 @@ Do not revisit these without the maintainer.
 | Names | Adwaita's names kept: selectors `adw-*`, classes `Adw*`, CSS variables exactly as libadwaita names them (`--accent-bg-color`) |
 | RTL | Required (Terra's locales include Arabic) |
 | SSR | Not planned, but components must be SSR-safe (§7) so it stays possible |
-| Charts | Terra's carbon-graphs: later, not in Phase 1 or 2 |
+| Charts | carbon-graphs, ported in Phase 5 (styled after GNOME Graphs) |
 
 ---
 
@@ -142,14 +160,15 @@ Adwaita Clinical Web/                   # repository root
 │   │   ├── button.ts  button.scss  button.spec.ts  button.stories.ts
 │   │   └── testing/button-harness.ts   # CDK component harness, exported as adwaita-clinical/button/testing
 │   ├── …
-│   └── clinical/<name>/                # Phase 2 clinical entry points
+│   ├── clinical/<name>/                # Phase 4 clinical entry points
+│   └── charts/<name>/                  # Phase 5 chart entry points
 ├── tools/
 │   ├── extract-adw-tokens.mjs          # libadwaita SCSS → design values (already written)
 │   ├── build-icon-font.mjs             # icons/ → icon font (M0, decision 0006)
 │   └── build-fonts.mjs                 # Adwaita + OpenDyslexic fonts → WOFF2 (M0)
 ├── e2e/                                # Playwright: visual, a11y, text-spacing
 └── docs/
-    ├── spec/widget-inventory.md  spec/terra-mapping.md
+    ├── spec/roadmap.md  spec/widget-inventory.md  spec/phase-*.md  spec/terra-mapping.md
     ├── decisions/NNNN-title.md         # one file per decision you make
     └── status.md                       # per-widget checklist (§11)
 ```
@@ -447,7 +466,8 @@ There are no GTK reference screenshots (removed by decision 0084).
 
 ## 11. How to work
 
-- Work milestone by milestone (M0 → M6, then Phase 2), one widget per commit or
+- Work milestone by milestone (M0 → M6), then phase by phase (2a and 2b → 3 → 4 → 5),
+  one widget per commit or
   small group of commits. Do not start a widget whose dependencies are unfinished.
 - For each widget, before writing code: read its style source, its C sources
   and the APG pattern; write a short plan as a comment in `docs/status.md`.
