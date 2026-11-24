@@ -1566,10 +1566,12 @@ Domain C – Quality of life and bug fixes
 - [ ] Findings accepted by the maintainer
 
 ## Phase 2b – Icon refinement
-Not started (waits for M6; may run beside 2a). Plan: `docs/spec/phase-2b-icon-refinement.md` (draft).
-- [ ] Review against `icon-library-master/`: SVG sources, font metrics, side-by-side rendering page,
-  recolouring, browser settings
-- [ ] Findings accepted by the maintainer
+Closed 2026-11-23: no changes needed. Findings: `docs/spec/phase-2b-icon-refinement.md`.
+- [x] Review against `icon-library-master/`: the app draws nothing itself (GTK does); our font
+  metrics are pixel-aligned; recolouring covers GTK's roles; icons render well in every target
+  browser (maintainer). Side-by-side QA page not built (nothing to chase). Search tags and
+  copy-as-SVG moved to Phase 3.
+- [x] Findings accepted by the maintainer
 
 ## Phase 3 – Documentation
 Not started (waits for 2a and 2b). Plan: `docs/spec/phase-3-documentation.md` (draft).
