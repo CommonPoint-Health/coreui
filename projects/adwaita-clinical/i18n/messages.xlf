@@ -1149,6 +1149,14 @@
         <source>More Options</source>
       </segment>
     </unit>
+    <unit id="adw.split-view.resize-sidebar">
+      <notes>
+        <note category="location">navigation/split-view-base.ts</note>
+      </notes>
+      <segment>
+        <source>Resize Sidebar</source>
+      </segment>
+    </unit>
     <unit id="adw.tab-button.count">
       <notes>
         <note category="location">tab-view/tab-overview.ts</note>

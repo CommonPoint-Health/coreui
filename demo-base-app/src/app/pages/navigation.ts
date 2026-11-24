@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { AdwButton } from 'adwaita-clinical/button';
+import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import { AdwButton, AdwToggleButton } from 'adwaita-clinical/button';
 import { AdwEntry, AdwSearchEntry } from 'adwaita-clinical/entry';
 import { AdwHeaderBar, AdwHeaderBarEnd, AdwHeaderBarStart, AdwHeaderBarTitle } from 'adwaita-clinical/header-bar';
 import { AdwIcon } from 'adwaita-clinical/icon';
@@ -9,20 +9,40 @@ import { AdwMenuItem, AdwPopoverMenu } from 'adwaita-clinical/menu';
 import {
   AdwNavigationPage,
   AdwNavigationPageContent,
+  AdwNavigationSplitView,
   AdwNavigationView,
   AdwOverlaySplitView,
   AdwSplitContent,
   AdwSplitSidebar,
 } from 'adwaita-clinical/navigation';
-import { AdwSidebar, AdwSidebarItem, AdwSidebarSection } from 'adwaita-clinical/sidebar';
+import {
+  AdwSidebar,
+  AdwSidebarItem,
+  AdwSidebarItemPrefix,
+  AdwSidebarItemSuffix,
+  AdwSidebarPlaceholder,
+  AdwSidebarPrefix,
+  AdwSidebarSection,
+  AdwSidebarSuffix,
+} from 'adwaita-clinical/sidebar';
 import { AdwStatusPage } from 'adwaita-clinical/status-page';
-import { AdwTabBar, AdwTabBarEnd, AdwTabPage, AdwTabView, type TabPageReorder } from 'adwaita-clinical/tab-view';
+import {
+  AdwTabBar,
+  AdwTabBarEnd,
+  AdwTabBarStart,
+  AdwTabButton,
+  AdwTabOverview,
+  AdwTabPage,
+  AdwTabView,
+  type TabPageReorder,
+} from 'adwaita-clinical/tab-view';
 import {
   AdwActionBar,
   AdwActionBarEnd,
   AdwActionBarStart,
   AdwBottomBar,
   AdwSearchBar,
+  AdwToolbar,
   AdwToolbarView,
   AdwTopBar,
 } from 'adwaita-clinical/toolbar-view';
@@ -35,8 +55,8 @@ import {
   AdwViewStackPageContent,
   AdwViewSwitcher,
   AdwViewSwitcherBar,
+  AdwViewSwitcherSidebar,
 } from 'adwaita-clinical/view-stack';
-import { EventLog } from '../shared/event-log';
 
 interface Chart {
   id: string;
@@ -67,6 +87,7 @@ const NAMES = ['Carmen Ruiz', 'Dmitri Volkov', 'Emeka Obi', 'Fatima Khan', 'Grac
     AdwMenuItem,
     AdwNavigationPage,
     AdwNavigationPageContent,
+    AdwNavigationSplitView,
     AdwNavigationView,
     AdwOverlaySplitView,
     AdwPopoverMenu,
@@ -75,15 +96,25 @@ const NAMES = ['Carmen Ruiz', 'Dmitri Volkov', 'Emeka Obi', 'Fatima Khan', 'Grac
     AdwSearchEntry,
     AdwSidebar,
     AdwSidebarItem,
+    AdwSidebarItemPrefix,
+    AdwSidebarItemSuffix,
+    AdwSidebarPlaceholder,
+    AdwSidebarPrefix,
     AdwSidebarSection,
+    AdwSidebarSuffix,
     AdwSplitContent,
     AdwSplitSidebar,
     AdwStackSwitcher,
     AdwStatusPage,
     AdwTabBar,
     AdwTabBarEnd,
+    AdwTabBarStart,
+    AdwTabButton,
+    AdwTabOverview,
     AdwTabPage,
     AdwTabView,
+    AdwToggleButton,
+    AdwToolbar,
     AdwToolbarView,
     AdwTooltip,
     AdwTopBar,
@@ -92,6 +123,7 @@ const NAMES = ['Carmen Ruiz', 'Dmitri Volkov', 'Emeka Obi', 'Fatima Khan', 'Grac
     AdwViewStackPageContent,
     AdwViewSwitcher,
     AdwViewSwitcherBar,
+    AdwViewSwitcherSidebar,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -100,9 +132,7 @@ const NAMES = ['Carmen Ruiz', 'Dmitri Volkov', 'Emeka Obi', 'Fatima Khan', 'Grac
         <h2 class="title-4" id="nv-nav">Navigation view</h2>
         <p class="dimmed">Push pages by activating rows. Escape, Alt+Left and the back button pop. Stack: {{ stack().join(' › ') }}</p>
         <div class="demo-stage demo-tall">
-          <adw-navigation-view #nav class="demo-grow" [(navigationStack)]="stack"
-                               (pushed)="log.log('Navigation', 'pushed', $event.tag())"
-                               (popped)="log.log('Navigation', 'popped', $event.tag())">
+          <adw-navigation-view #nav class="demo-grow" [(navigationStack)]="stack">
             <adw-navigation-page title="Patients" tag="list">
               <adw-toolbar-view class="demo-grow">
                 <adw-header-bar adwTopBar />
@@ -154,7 +184,7 @@ const NAMES = ['Carmen Ruiz', 'Dmitri Volkov', 'Emeka Obi', 'Fatima Khan', 'Grac
             <adw-header-bar adwTopBar centeringPolicy="strict">
               <adw-view-switcher adwHeaderBarTitle [stack]="stack1" policy="wide" aria-label="Chart" />
             </adw-header-bar>
-            <adw-view-stack #stack1 enableTransitions [(activePage)]="activePage" (activePageChange)="log.log('Navigation', 'view stack page', $event)">
+            <adw-view-stack #stack1 enableTransitions [(activePage)]="activePage">
               <adw-view-stack-page name="summary" title="Summary" iconName="go-home-symbolic">
                 <adw-status-page iconName="go-home-symbolic" title="Summary" compact />
               </adw-view-stack-page>
@@ -175,11 +205,60 @@ const NAMES = ['Carmen Ruiz', 'Dmitri Volkov', 'Emeka Obi', 'Fatima Khan', 'Grac
         </div>
       </section>
 
+      <section class="demo-section" aria-labelledby="nv-split">
+        <h2 class="title-4" id="nv-split">Resizable split view and view switcher sidebar</h2>
+        <p class="dimmed">
+          Drag the sidebar's edge, or focus it and use the arrow keys (Ctrl or Page Up / Down for 75px, Home / End for the
+          limits, Escape to undo). Sidebar width: {{ splitWidth() === null ? 'default' : splitWidth() + 'sp' }}
+        </p>
+        <div class="demo-row">
+          <button adw-button flat [disabled]="splitWidth() === null" (click)="splitWidth.set(null)">Reset Width</button>
+        </div>
+        <div class="demo-stage demo-tall">
+          <adw-navigation-split-view class="demo-grow" resizable [(sidebarWidth)]="splitWidth"
+                                     [minSidebarWidth]="160" [maxSidebarWidth]="400">
+            <adw-navigation-page adwSplitSidebar title="Chart">
+              <adw-toolbar-view class="demo-grow">
+                <adw-header-bar adwTopBar />
+                <adw-view-switcher-sidebar class="demo-grow" [stack]="stack2" label="Chart sections" />
+              </adw-toolbar-view>
+            </adw-navigation-page>
+            <adw-navigation-page adwSplitContent [title]="sectionTitles[section() ?? ''] ?? 'Chart'">
+              <adw-toolbar-view class="demo-grow">
+                <adw-header-bar adwTopBar />
+                <adw-view-stack #stack2 [(activePage)]="section">
+                  <adw-view-stack-page name="summary" title="Summary" iconName="go-home-symbolic">
+                    <adw-status-page iconName="go-home-symbolic" title="Summary" compact />
+                  </adw-view-stack-page>
+                  <adw-view-stack-page name="results" title="Results" iconName="beaker-symbolic" [badgeNumber]="2"
+                                       startsSection sectionTitle="Clinical">
+                    <adw-status-page iconName="beaker-symbolic" title="Results" description="2 unread" compact />
+                  </adw-view-stack-page>
+                  <adw-view-stack-page name="orders" title="Orders" iconName="pill-symbolic" needsAttention>
+                    <adw-status-page iconName="pill-symbolic" title="Orders" description="Awaiting signature" compact />
+                  </adw-view-stack-page>
+                  <adw-view-stack-page name="notes" title="Notes" iconName="document-edit-symbolic">
+                    <adw-status-page iconName="document-edit-symbolic" title="Notes" compact />
+                  </adw-view-stack-page>
+                </adw-view-stack>
+              </adw-toolbar-view>
+            </adw-navigation-page>
+          </adw-navigation-split-view>
+        </div>
+      </section>
+
       <section class="demo-section" aria-labelledby="nv-tabs">
         <h2 class="title-4" id="nv-tabs">Tabs</h2>
-        <p class="dimmed">Close with the × button, middle click or Delete; reorder by dragging or Ctrl+Shift+arrows; right-click a tab for its menu.</p>
+        <p class="dimmed">
+          Close with the × button, middle click or Delete; reorder by dragging or Ctrl+Shift+arrows; right-click a tab for its
+          menu. The tab button at the start opens the tab overview.
+        </p>
         <div class="demo-stage demo-tall">
+          <adw-tab-overview #overview="adwTabOverview" class="demo-grow" [view]="tabs" title="Open Charts" enableNewTab
+                            (createTab)="addChart()">
+          <div class="demo-column demo-grow">
           <adw-tab-bar [view]="tabs" label="Open charts">
+            <button adw-tab-button flat adwTabBarStart [view]="tabs" [overview]="overview"></button>
             <button adw-button flat adwTabBarEnd aria-label="New Tab" adwTooltip="New Tab" (click)="addChart()">
               <adw-icon name="list-add-symbolic" />
             </button>
@@ -193,6 +272,8 @@ const NAMES = ['Carmen Ruiz', 'Dmitri Volkov', 'Emeka Obi', 'Fatima Khan', 'Grac
               </adw-tab-page>
             }
           </adw-tab-view>
+          </div>
+          </adw-tab-overview>
         </div>
         <adw-popover-menu #tabMenu aria-label="Tab">
           <button adw-menu-item (activated)="togglePin(tabs.menuPage()?.name())">Pin or Unpin</button>
@@ -201,16 +282,31 @@ const NAMES = ['Carmen Ruiz', 'Dmitri Volkov', 'Emeka Obi', 'Fatima Khan', 'Grac
       </section>
 
       <section class="demo-section" aria-labelledby="nv-overlay">
-        <h2 class="title-4" id="nv-overlay">Overlay split view, search bar and action bar</h2>
+        <h2 class="title-4" id="nv-overlay">Overlay split view, sidebar search, toolbar, search bar and action bar</h2>
         <div class="demo-stage demo-tall">
           <adw-overlay-split-view #ov="adwOverlaySplitView" class="demo-grow" [(showSidebar)]="showOutline">
             <nav adwSplitSidebar aria-label="Outline" class="demo-column">
-              <adw-sidebar label="Outline" [(selected)]="outline" (activated)="showOutline.set(ov.isCollapsed() ? false : showOutline())">
+              <adw-sidebar label="Outline" [(selected)]="outline" [filter]="outlineFilter()"
+                           (activated)="showOutline.set(ov.isCollapsed() ? false : showOutline())">
+                <adw-search-entry adwSidebarPrefix class="demo-sidebar-search">
+                  <input adw-entry type="search" aria-label="Filter sections" placeholder="Filter sections"
+                         [value]="outlineQuery()" (input)="outlineQuery.set($any($event.target).value)" />
+                </adw-search-entry>
                 <adw-sidebar-section>
-                  <adw-sidebar-item title="History" />
-                  <adw-sidebar-item title="Examination" />
+                  <adw-sidebar-item title="History">
+                    <ng-template adwSidebarItemPrefix><adw-icon name="object-select-symbolic" class="success" /></ng-template>
+                  </adw-sidebar-item>
+                  <adw-sidebar-item title="Examination">
+                    <ng-template adwSidebarItemSuffix><span class="dimmed numeric">2</span></ng-template>
+                  </adw-sidebar-item>
                   <adw-sidebar-item title="Plan" />
                 </adw-sidebar-section>
+                <adw-status-page adwSidebarPlaceholder compact iconName="edit-find-symbolic" title="No Sections" />
+                <div adwSidebarSuffix class="demo-sidebar-suffix">
+                  <button adw-button flat>
+                    <adw-icon name="list-add-symbolic" /> Add Section
+                  </button>
+                </div>
               </adw-sidebar>
             </nav>
             <adw-toolbar-view adwSplitContent class="demo-grow">
@@ -224,15 +320,23 @@ const NAMES = ['Carmen Ruiz', 'Dmitri Volkov', 'Emeka Obi', 'Fatima Khan', 'Grac
                   <adw-icon name="edit-find-symbolic" />
                 </button>
               </adw-header-bar>
+              <adw-toolbar adwTopBar label="Editing">
+                <button adw-button aria-label="Cut" adwTooltip="Cut"><adw-icon name="edit-cut-symbolic" /></button>
+                <button adw-button aria-label="Copy" adwTooltip="Copy"><adw-icon name="edit-copy-symbolic" /></button>
+                <button adw-button aria-label="Paste" adwTooltip="Paste"><adw-icon name="edit-paste-symbolic" /></button>
+                <button adw-toggle-button aria-label="Bulleted List" adwTooltip="Bulleted List" [(active)]="bullets">
+                  <adw-icon name="view-list-bullet-symbolic" />
+                </button>
+              </adw-toolbar>
               <adw-search-bar adwTopBar [(searchModeEnabled)]="searching" showCloseButton>
-                <adw-search-entry (searchChanged)="log.log('Navigation', 'note search', $event)">
+                <adw-search-entry>
                   <input adw-entry type="search" aria-label="Search note" placeholder="Search note" />
                 </adw-search-entry>
               </adw-search-bar>
               <adw-status-page iconName="text-symbolic" [title]="outlineTitles[outline()] ?? 'Note'" compact />
               <adw-action-bar adwBottomBar>
-                <button adw-button adwActionBarStart (click)="log.log('Navigation', 'action bar: Discard')">Discard</button>
-                <button adw-button adwActionBarEnd variant="suggested" (click)="log.log('Navigation', 'action bar: Sign')">Sign</button>
+                <button adw-button adwActionBarStart>Discard</button>
+                <button adw-button adwActionBarEnd variant="suggested">Sign</button>
               </adw-action-bar>
             </adw-toolbar-view>
           </adw-overlay-split-view>
@@ -245,16 +349,31 @@ const NAMES = ['Carmen Ruiz', 'Dmitri Volkov', 'Emeka Obi', 'Fatima Khan', 'Grac
     .demo-grow { flex: 1 1 auto; min-block-size: 0; }
     .demo-pad { padding: 12px; }
     .demo-column { display: flex; flex-direction: column; }
+    .demo-sidebar-search { margin: 6px; }
+    .demo-sidebar-suffix { padding: 6px; }
   `,
 })
 export class NavigationPage {
-  protected readonly log = inject(EventLog);
   protected readonly stack = signal<string[]>(['list']);
   protected readonly activePage = signal<string | null>('summary');
   protected readonly showOutline = signal(true);
   protected readonly outline = signal(0);
   protected readonly searching = signal(false);
   protected readonly outlineTitles = ['History', 'Examination', 'Plan'];
+  protected readonly outlineQuery = signal('');
+  protected readonly outlineFilter = computed(() => {
+    const query = this.outlineQuery().trim().toLowerCase();
+    return query ? (item: AdwSidebarItem) => item.title().toLowerCase().includes(query) : null;
+  });
+  protected readonly bullets = signal(false);
+  protected readonly splitWidth = signal<number | null>(null);
+  protected readonly section = signal<string | null>('summary');
+  protected readonly sectionTitles: Record<string, string> = {
+    summary: 'Summary',
+    results: 'Results',
+    orders: 'Orders',
+    notes: 'Notes',
+  };
 
   private nextName = 0;
   protected readonly charts = signal<Chart[]>([
@@ -269,18 +388,15 @@ export class NavigationPage {
     const id = `${title.toLowerCase().replace(/\W+/g, '-')}-${this.nextName}`;
     this.charts.update((c) => [...c, { id, title }]);
     this.selectedChart.set(id);
-    this.log.log('Navigation', 'tab opened', title);
   }
 
   protected closeChart(id: string): void {
     this.charts.update((c) => c.filter((x) => x.id !== id));
-    this.log.log('Navigation', 'tab closed', id);
   }
 
   protected reorder(event: TabPageReorder): void {
     const order = event.order;
     this.charts.update((c) => [...c].sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id)));
-    this.log.log('Navigation', 'tabs reordered', order);
   }
 
   protected togglePin(id: string | undefined): void {

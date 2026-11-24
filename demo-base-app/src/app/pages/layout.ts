@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { AdwBreakpoint } from 'adwaita-clinical';
+import { AdwBreakpoint, AdwDropTarget, BreakpointService, type AdwDropEvent } from 'adwaita-clinical';
 import { AdwAvatar } from 'adwaita-clinical/avatar';
 import { AdwCard, AdwFrame, AdwSeparator } from 'adwaita-clinical/card';
 import { AdwCarousel, AdwCarouselIndicatorDots, AdwCarouselIndicatorLines } from 'adwaita-clinical/carousel';
 import { AdwEntry } from 'adwaita-clinical/entry';
-import { AdwExpander } from 'adwaita-clinical/expander';
+import { AdwExpander, AdwExpanderLabel } from 'adwaita-clinical/expander';
 import { AdwHeaderBar } from 'adwaita-clinical/header-bar';
 import { AdwIcon } from 'adwaita-clinical/icon';
 import {
@@ -26,7 +26,6 @@ import { AdwPaned, AdwPanedEnd, AdwPanedStart } from 'adwaita-clinical/paned';
 import { AdwScale } from 'adwaita-clinical/scale';
 import { AdwStatusPage } from 'adwaita-clinical/status-page';
 import { AdwBottomBar, AdwToolbarView, AdwTopBar } from 'adwaita-clinical/toolbar-view';
-import { EventLog } from '../shared/event-log';
 
 @Component({
   selector: 'demo-layout-page',
@@ -43,7 +42,9 @@ import { EventLog } from '../shared/event-log';
     AdwCarouselIndicatorLines,
     AdwClamp,
     AdwEntry,
+    AdwDropTarget,
     AdwExpander,
+    AdwExpanderLabel,
     AdwFadingLabel,
     AdwFlowBox,
     AdwFlowBoxChild,
@@ -76,11 +77,11 @@ import { EventLog } from '../shared/event-log';
             <h3 class="heading">Static card</h3>
             <p>The global <code>.card</code> class on any element.</p>
           </div>
-          <button adw-card class="demo-pad" (click)="log.log('Layout', 'card activated')">
+          <button adw-card class="demo-pad">
             <span class="heading">Activatable card</span>
             <span class="dimmed">The whole card is one button</span>
           </button>
-          <button adw-card class="demo-pad" [(active)]="cardOn" (activeChange)="log.log('Layout', 'toggle card', $event)">
+          <button adw-card class="demo-pad" [(active)]="cardOn">
             <span class="heading">Toggle card</span>
             <span class="dimmed">aria-pressed = {{ cardOn() }}</span>
           </button>
@@ -108,9 +109,34 @@ import { EventLog } from '../shared/event-log';
 
       <section class="demo-section" aria-labelledby="ly-expander">
         <h2 class="title-4" id="ly-expander">Expander</h2>
-        <adw-expander label="Medication history" [(expanded)]="expanded" (expandedChange)="log.log('Layout', 'expander', $event)">
+        <adw-expander label="Medication history" [(expanded)]="expanded">
           <p>Penicillin allergy recorded 2019. Statin started 2022. No anticoagulants.</p>
         </adw-expander>
+        <adw-expander>
+          <span adwExpanderLabel class="heading">Problems <span class="dimmed numeric">(3)</span></span>
+          <p>Type 2 diabetes, hypertension, chronic kidney disease stage 2.</p>
+        </adw-expander>
+      </section>
+
+      <section class="demo-section" aria-labelledby="ly-breakpoints">
+        <h2 class="title-4" id="ly-breakpoints">Breakpoint service</h2>
+        <p class="dimmed">Window conditions read as signals, in libadwaita's breakpoint syntax; resize the window.</p>
+        <adw-boxed-list>
+          @for (condition of conditions; track condition) {
+            <adw-action-row [title]="condition" [subtitle]="breakpoints.matches(condition)() ? 'Matches' : 'Does not match'" property />
+          }
+        </adw-boxed-list>
+      </section>
+
+      <section class="demo-section" aria-labelledby="ly-drop">
+        <h2 class="title-4" id="ly-drop">Drop target</h2>
+        <p class="dimmed">Drop text or files from this page or another app; the row highlights while a drop is accepted.</p>
+        <adw-boxed-list>
+          <adw-action-row title="Attachments" iconName="folder-symbolic" [subtitle]="dropped()"
+                          [adwDropTarget]="['Files', 'text/plain', 'text/uri-list']" (dropped)="onDrop($event)" />
+        </adw-boxed-list>
+        <p class="dimmed demo-draggable" draggable="true"
+           (dragstart)="$event.dataTransfer?.setData('text/plain', 'Discharge letter.pdf')">Drag this sentence onto the row.</p>
       </section>
 
       <section class="demo-section" aria-labelledby="ly-clamp">
@@ -133,7 +159,7 @@ import { EventLog } from '../shared/event-log';
           }
         </adw-wrap-box>
         <adw-flow-box selectionMode="single" homogeneous [maxChildrenPerLine]="4" [columnSpacing]="6" [rowSpacing]="6"
-                      aria-label="Beds" [(value)]="bed" (valueChange)="log.log('Layout', 'bed', $event)">
+                      aria-label="Beds" [(value)]="bed">
           @for (b of beds; track b) {
             <adw-flow-box-child [value]="b">
               <div class="demo-bed"><adw-icon name="bed-symbolic" /> {{ b }}</div>
@@ -166,8 +192,7 @@ import { EventLog } from '../shared/event-log';
 
       <section class="demo-section" aria-labelledby="ly-carousel">
         <h2 class="title-4" id="ly-carousel">Carousel</h2>
-        <adw-carousel #carousel label="Patient summary" [spacing]="12" allowLongSwipes class="demo-carousel"
-                      (pageChanged)="log.log('Layout', 'carousel page', $event)">
+        <adw-carousel #carousel label="Patient summary" [spacing]="12" allowLongSwipes class="demo-carousel">
           <adw-status-page iconName="heart-symbolic" title="Vitals" description="Stable overnight" compact />
           <adw-status-page iconName="beaker-symbolic" title="Results" description="3 new results" compact />
           <adw-status-page iconName="pill-symbolic" title="Medications" description="2 to sign" compact />
@@ -215,6 +240,7 @@ import { EventLog } from '../shared/event-log';
   `,
   styles: `
     .demo-pad { padding: 12px; }
+    .demo-draggable { cursor: grab; }
     button[adw-card].demo-pad { display: grid; gap: 4px; justify-items: start; }
     .demo-fade { display: grid; gap: 6px; inline-size: 240px; max-inline-size: 100%; }
     .demo-tag { padding: 4px 10px; }
@@ -232,7 +258,9 @@ import { EventLog } from '../shared/event-log';
   `,
 })
 export class LayoutPage {
-  protected readonly log = inject(EventLog);
+  protected readonly breakpoints = inject(BreakpointService);
+  protected readonly conditions = ['max-width: 600sp', 'max-width: 900sp', 'min-aspect-ratio: 4/3'];
+  protected readonly dropped = signal('Nothing dropped yet');
   protected readonly cardOn = signal(false);
   protected readonly expanded = signal(false);
   protected readonly bed = signal<string | null>('B2');
@@ -244,4 +272,15 @@ export class LayoutPage {
     'Ada Lovelace', 'Ben Franklin', 'Carmen Ruiz', 'Dmitri Volkov', 'Emeka Obi', 'Fatima Khan', 'Grace Hopper',
     'Hiro Tanaka',
   ];
+
+  protected onDrop(event: AdwDropEvent): void {
+    const files = event.dataTransfer.files;
+    if (files.length) {
+      this.dropped.set(`${files.length} file${files.length === 1 ? '' : 's'}: ${[...files].map((f) => f.name).join(', ')}`);
+      return;
+    }
+    const text = event.dataTransfer.getData('text/plain') || event.dataTransfer.getData('text/uri-list');
+    this.dropped.set(text ? `Text: ${text.slice(0, 80)}` : 'Dropped');
+  }
+
 }

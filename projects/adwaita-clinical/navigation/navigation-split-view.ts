@@ -14,6 +14,7 @@ import {
   input,
   model,
   numberAttribute,
+  signal,
   untracked,
   type Signal,
 } from '@angular/core';
@@ -23,6 +24,7 @@ import { ADW_NAVIGATION_HOST, AdwNavigationPage, type AdwNavigationHost, type Na
 import { NavigationTransitions } from './navigation-view';
 import {
   ADW_SPLIT_VIEW,
+  AdwSplitHandle,
   AdwSplitContent,
   AdwSplitSidebar,
   sidebarWidth,
@@ -49,6 +51,8 @@ import {
  * matches) only one pane shows: the content slides in over the sidebar when
  * `showContent` turns true, and its back button, Escape or Alt+Left bring the
  * sidebar back. Panes get libadwaita's `.sidebar-pane` / `.content-pane` hooks.
+ * With `resizable` the user can drag the sidebar's edge (or focus it and use
+ * the arrow keys) to set `sidebarWidth`, within the min / max widths.
  */
 @Component({
   selector: 'adw-navigation-split-view',
@@ -56,7 +60,11 @@ import {
   template: `
     <ng-content select="[adwSplitSidebar]" />
     <ng-content select="[adwSplitContent]" />
+    @if (resizable() && !isCollapsed() && sidebarShown()) {
+      <div adwSplitHandle><div class="handle-line"></div></div>
+    }
   `,
+  imports: [AdwSplitHandle],
   styleUrls: ['../sidebar/sidebar.scss', './navigation.scss'],
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -73,6 +81,8 @@ import {
     '[class.swipe-settling]': 'transitions.swipe()?.settling',
     '[style.--ac-swipe-progress]': 'transitions.swipe()?.progress ?? null',
     '[style.--ac-sidebar-width]': 'width()',
+    '[class.resizable]': 'resizable()',
+    '[class.resizing]': 'resizing()',
     '(keydown)': 'onKeydown($event)',
   },
 })
@@ -95,11 +105,25 @@ export class AdwNavigationSplitView implements AdwNavigationHost, AdwSplitViewHo
   readonly maxSidebarWidth = input(280, { transform: numberAttribute });
   /** Preferred sidebar width as a fraction of the view (AdwNavigationSplitView:sidebar-width-fraction). */
   readonly sidebarWidthFraction = input(0.25, { transform: numberAttribute });
+  /**
+   * Side by side, the user can resize the sidebar by dragging its edge or with
+   * the keyboard (not in libadwaita; decision 0049). Off by default.
+   */
+  readonly resizable = input(false, { transform: booleanAttribute });
+  /**
+   * The sidebar width the user set, sp, kept between `minSidebarWidth` and
+   * `maxSidebarWidth`; null (default) follows `sidebarWidthFraction`. Only
+   * used while `resizable`; bind it to save the width.
+   */
+  readonly sidebarWidth = model<number | null>(null);
   /** Slide between the panes when collapsed. Off with reduced motion. */
   readonly animateTransitions = input(true, { transform: booleanAttribute });
 
   private readonly sidebarPage = contentChild(AdwSplitSidebar, { read: AdwNavigationPage });
   private readonly contentPage = contentChild(AdwSplitContent, { read: AdwNavigationPage });
+  private readonly sidebarPane = contentChild(AdwSplitSidebar);
+  /** @internal */
+  readonly sidebarEl = computed(() => this.sidebarPane()?.el);
 
   private readonly matchesCollapse = computed<Signal<boolean> | null>(() => {
     const condition = this.collapseAt();
@@ -114,15 +138,24 @@ export class AdwNavigationSplitView implements AdwNavigationHost, AdwSplitViewHo
   readonly sidebarShown = computed(() => !this.isCollapsed() || !this.showContent());
 
   protected readonly width = computed(() =>
-    sidebarWidth(this.minSidebarWidth(), this.maxSidebarWidth(), this.sidebarWidthFraction()),
+    sidebarWidth(
+      this.minSidebarWidth(),
+      this.maxSidebarWidth(),
+      this.sidebarWidthFraction(),
+      this.resizable() ? this.sidebarWidth() : null,
+    ),
   );
+  /** @internal */
+  readonly resizing = signal(false);
+  /** @internal */
+  readonly el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
   private wasShowing: boolean | null = null;
 
   constructor() {
     // Collapsed: swipe back from the content to the sidebar, as in a navigation view.
     this.transitions.enableSwipeBack(
-      inject<ElementRef<HTMLElement>>(ElementRef).nativeElement,
+      this.el,
       () => {
         const content = this.contentPage();
         const sidebar = this.sidebarPage();

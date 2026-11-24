@@ -19,34 +19,7 @@
   min-block-size: 0;
 }
 
-.demo-recent {
-  display: grid;
-  gap: 12px;
-  padding: 6px;
-  inline-size: min(360px, 80vw);
-
-  h2 {
-    margin: 0;
-  }
-
-  p {
-    margin: 0;
-  }
-}
-
-.demo-recent-list {
-  display: grid;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  max-block-size: 260px;
-  overflow: auto;
-
-  li {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 6px;
-    align-items: baseline;
-  }
+.demo-toast-overlay {
+  display: flex;
+  flex-direction: column;
 }

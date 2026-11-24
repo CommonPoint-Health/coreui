@@ -1,14 +1,22 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { AdwButton, AdwButtonContent, AdwToggleButton } from 'adwaita-clinical/button';
 import { AdwIcon } from 'adwaita-clinical/icon';
 import { AdwLink } from 'adwaita-clinical/link';
 import { AdwLinked } from 'adwaita-clinical/linked';
-import { AdwMenuButton, AdwMenuItem, AdwMenuSection, AdwPopoverMenu, AdwSplitButton } from 'adwaita-clinical/menu';
+import {
+  AdwContextMenu,
+  AdwMenuBar,
+  AdwMenuBarItem,
+  AdwMenuButton,
+  AdwMenuItem,
+  AdwMenuSection,
+  AdwPopoverMenu,
+  AdwSplitButton,
+} from 'adwaita-clinical/menu';
 import { AdwShortcutLabel } from 'adwaita-clinical/shortcuts';
 import { AdwToggle, AdwToggleGroup } from 'adwaita-clinical/toggle-group';
 import { AdwTooltip } from 'adwaita-clinical/tooltip';
-import { EventLog } from '../shared/event-log';
 
 @Component({
   selector: 'demo-buttons-page',
@@ -18,6 +26,9 @@ import { EventLog } from '../shared/event-log';
     AdwIcon,
     AdwLink,
     AdwLinked,
+    AdwContextMenu,
+    AdwMenuBar,
+    AdwMenuBarItem,
     AdwMenuButton,
     AdwMenuItem,
     AdwMenuSection,
@@ -36,21 +47,21 @@ import { EventLog } from '../shared/event-log';
         <h2 class="title-4" id="btn-variants">Variants</h2>
         <p class="dimmed">Terra emphasis maps to suggested, de-emphasis to flat, neutral to default.</p>
         <div class="demo-row">
-          <button adw-button (click)="click('Default')">Default</button>
-          <button adw-button variant="suggested" (click)="click('Suggested')">Suggested</button>
-          <button adw-button variant="destructive" (click)="click('Destructive')">Destructive</button>
-          <button adw-button flat (click)="click('Flat')">Flat</button>
-          <button adw-button raised (click)="click('Raised')">Raised</button>
-          <button adw-button pill variant="suggested" (click)="click('Pill')">Pill</button>
+          <button adw-button>Default</button>
+          <button adw-button variant="suggested">Suggested</button>
+          <button adw-button variant="destructive">Destructive</button>
+          <button adw-button flat>Flat</button>
+          <button adw-button raised>Raised</button>
+          <button adw-button pill variant="suggested">Pill</button>
           <button adw-button disabled>Disabled</button>
           <button adw-button variant="suggested" disabled>Disabled suggested</button>
         </div>
         <div class="demo-row">
-          <button adw-button aria-label="Add" adwTooltip="Add" (click)="click('Add icon')"><adw-icon name="list-add-symbolic" /></button>
-          <button adw-button circular aria-label="Edit" adwTooltip="Edit" (click)="click('Edit icon')"><adw-icon name="document-edit-symbolic" /></button>
-          <button adw-button flat aria-label="Delete" adwTooltip="Delete" (click)="click('Delete icon')"><adw-icon name="user-trash-symbolic" /></button>
-          <button adw-button (click)="click('Print')"><adw-button-content icon="printer-symbolic" label="Print" /></button>
-          <button adw-button variant="suggested" (click)="click('New Order')"><adw-button-content icon="list-add-symbolic" label="New Order" /></button>
+          <button adw-button aria-label="Add" adwTooltip="Add"><adw-icon name="list-add-symbolic" /></button>
+          <button adw-button circular aria-label="Edit" adwTooltip="Edit"><adw-icon name="document-edit-symbolic" /></button>
+          <button adw-button flat aria-label="Delete" adwTooltip="Delete"><adw-icon name="user-trash-symbolic" /></button>
+          <button adw-button><adw-button-content icon="printer-symbolic" label="Print" /></button>
+          <button adw-button variant="suggested"><adw-button-content icon="list-add-symbolic" label="New Order" /></button>
           <a adw-button href="#/overview">Link as button</a>
         </div>
         <div class="demo-row osd-row">
@@ -64,14 +75,14 @@ import { EventLog } from '../shared/event-log';
       <section class="demo-section" aria-labelledby="btn-toggle">
         <h2 class="title-4" id="btn-toggle">Toggle buttons and toggle groups</h2>
         <div class="demo-row">
-          <button adw-toggle-button [(active)]="bold" (activeChange)="log.log('Buttons', 'Bold toggle', $event)">Bold</button>
-          <button adw-toggle-button flat aria-label="Pin" adwTooltip="Pin" [(active)]="pinned" (activeChange)="log.log('Buttons', 'Pin toggle', $event)">
+          <button adw-toggle-button [(active)]="bold">Bold</button>
+          <button adw-toggle-button flat aria-label="Pin" adwTooltip="Pin" [(active)]="pinned">
             <adw-icon name="view-pin-symbolic" />
           </button>
           <span class="dimmed">bold = {{ bold() }}, pinned = {{ pinned() }}</span>
         </div>
         <div class="demo-row">
-          <adw-toggle-group aria-label="View" [(active)]="view" (activeChange)="log.log('Buttons', 'View toggle group', $event)">
+          <adw-toggle-group aria-label="View" [(active)]="view">
             <button adw-toggle name="day">Day</button>
             <button adw-toggle name="week">Week</button>
             <button adw-toggle name="month">Month</button>
@@ -111,10 +122,30 @@ import { EventLog } from '../shared/event-log';
           <button adw-menu-button label="Sort" [menu]="sortMenu"></button>
           <button adw-menu-button label="Up" direction="up" [menu]="signMenu"></button>
           <button adw-menu-button iconName="view-more-symbolic" aria-label="More" flat [menu]="chartMenu"></button>
-          <adw-split-button label="Sign" variant="suggested" [menu]="signMenu" (clicked)="click('Split button: Sign')" />
-          <adw-split-button iconName="printer-symbolic" aria-label="Print" [menu]="signMenu" (clicked)="click('Split button: Print')" />
+          <adw-split-button label="Sign" variant="suggested" [menu]="signMenu" />
+          <adw-split-button iconName="printer-symbolic" aria-label="Print" [menu]="signMenu" />
         </div>
         <p class="dimmed">Sort: {{ sortBy() }} ({{ ascending() ? 'ascending' : 'descending' }}), show inactive: {{ showInactive() }}</p>
+      </section>
+
+      <section class="demo-section" aria-labelledby="btn-menubar">
+        <h2 class="title-4" id="btn-menubar">Menu bar and context menu</h2>
+        <p class="dimmed">
+          The menu bar is one tab stop: Left / Right move between menus, Down or Enter opens one. Right-click a patient
+          (or focus it and press Shift+F10 or the Menu key) for its context menu.
+        </p>
+        <adw-menu-bar aria-label="Chart">
+          <button adw-menu-bar-item [menu]="chartMenu">Chart</button>
+          <button adw-menu-bar-item [menu]="sortMenu">View</button>
+          <button adw-menu-bar-item [menu]="signMenu">Sign</button>
+        </adw-menu-bar>
+        <div class="demo-row">
+          @for (patient of patients; track patient) {
+            <button adw-button [adwContextMenu]="patientMenu" [adwContextMenuContext]="patient"
+                    (menuOpened)="menuPatient.set($any($event))">{{ patient }}</button>
+          }
+        </div>
+        <p class="dimmed">Context menu last opened for: {{ menuPatient() ?? '–' }}</p>
       </section>
 
       <section class="demo-section" aria-labelledby="btn-links">
@@ -126,7 +157,7 @@ import { EventLog } from '../shared/event-log';
         </p>
         <div class="demo-row">
           <a adw-link standalone href="#/feedback">Standalone link</a>
-          <button adw-link (click)="click('Link-styled button')">Link-styled button</button>
+          <button adw-link>Link-styled button</button>
         </div>
       </section>
 
@@ -143,8 +174,8 @@ import { EventLog } from '../shared/event-log';
 
     <adw-popover-menu #chartMenu aria-label="Chart">
       <adw-menu-section>
-        <button adw-menu-item accel="Ctrl+N" (activated)="click('Menu: New Note')">New Note</button>
-        <button adw-menu-item (activated)="click('Menu: Print Chart')">Print Chart</button>
+        <button adw-menu-item accel="Ctrl+N">New Note</button>
+        <button adw-menu-item>Print Chart</button>
         <button adw-menu-item disabled>Export (disabled)</button>
       </adw-menu-section>
       <adw-menu-section>
@@ -152,8 +183,8 @@ import { EventLog } from '../shared/event-log';
       </adw-menu-section>
     </adw-popover-menu>
     <adw-popover-menu #shareMenu label="Share" aria-label="Share">
-      <button adw-menu-item (activated)="click('Menu: Share by Message')">Secure Message</button>
-      <button adw-menu-item (activated)="click('Menu: Share by Referral')">Referral</button>
+      <button adw-menu-item>Secure Message</button>
+      <button adw-menu-item>Referral</button>
     </adw-popover-menu>
     <adw-popover-menu #sortMenu aria-label="Sort">
       <adw-menu-section label="Sort by">
@@ -166,9 +197,16 @@ import { EventLog } from '../shared/event-log';
         <button adw-menu-item-check [(checked)]="showInactive">Show inactive</button>
       </adw-menu-section>
     </adw-popover-menu>
+    <adw-popover-menu #patientMenu aria-label="Patient">
+      <button adw-menu-item>Open Chart</button>
+      <button adw-menu-item>Copy MRN</button>
+      <adw-menu-section>
+        <button adw-menu-item>Discharge</button>
+      </adw-menu-section>
+    </adw-popover-menu>
     <adw-popover-menu #signMenu aria-label="Sign options">
-      <button adw-menu-item (activated)="click('Menu: Sign and Close')">Sign and Close</button>
-      <button adw-menu-item (activated)="click('Menu: Sign and Send')">Sign and Send</button>
+      <button adw-menu-item>Sign and Close</button>
+      <button adw-menu-item>Sign and Send</button>
     </adw-popover-menu>
   `,
   styles: `
@@ -181,7 +219,6 @@ import { EventLog } from '../shared/event-log';
   `,
 })
 export class ButtonsPage {
-  protected readonly log = inject(EventLog);
   protected readonly bold = signal(false);
   protected readonly pinned = signal(true);
   protected readonly view = signal<string | null>('week');
@@ -190,13 +227,10 @@ export class ButtonsPage {
   protected readonly sortBy = signal('name');
   protected readonly ascending = signal(true);
   protected readonly showInactive = signal(false);
-
-  protected click(what: string): void {
-    this.log.log('Buttons', `clicked ${what}`);
-  }
+  protected readonly patients = ['Ada Lovelace', 'Ben Franklin', 'Carmen Ruiz'];
+  protected readonly menuPatient = signal<string | null>(null);
 
   protected sort(by: string): void {
     this.sortBy.set(by);
-    this.log.log('Buttons', 'sort by', by);
   }
 }
