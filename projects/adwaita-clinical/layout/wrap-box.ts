@@ -122,7 +122,7 @@ export class AdwWrapBox {
     // Flex lines can't be sized alike in CSS: measure the children and give each the
     // largest one's size, as box_allocate_homogeneous gives each line the same share.
     afterNextRender(() => {
-      observer = __observeResize(this.host, () => this.measureLines(), destroyRef);
+      observer = __observeResize(this.host, () => this.measureLines(), destroyRef, { skipHidden: true });
       if (!observer) return;
       const sub = contentObserver.observe(this.host).subscribe(() => {
         this.observeChildren(observer!);

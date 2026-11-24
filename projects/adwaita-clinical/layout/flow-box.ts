@@ -23,7 +23,7 @@ import {
   __AdwListRowBase as AdwListRowBase,
   __ROW_ACTIVATOR as ROW_ACTIVATOR,
 } from 'adwaita-clinical/list';
-import { __uniqueId as uniqueId, __observeResize } from 'adwaita-clinical';
+import { __uniqueId as uniqueId, __isRendered, __observeResize } from 'adwaita-clinical';
 
 /**
  * A child of `adw-flow-box` (GtkFlowBoxChild): any content, selectable in a
@@ -132,6 +132,7 @@ export class AdwFlowBox extends AdwListBase {
       observer = null;
       if (!this.homogeneous() || typeof ResizeObserver === 'undefined') return;
       const measure = () => {
+        if (!__isRendered(this.host)) return; // hidden: keep the last size (see __observeResize)
         this.host.classList.add('measuring');
         let widest = 0;
         for (const content of this.host.querySelectorAll<HTMLElement>(
@@ -142,7 +143,7 @@ export class AdwFlowBox extends AdwListBase {
         this.host.classList.remove('measuring');
         this.childSize.set(Math.ceil(widest));
       };
-      observer = __observeResize(this.host, measure, destroyRef);
+      observer = __observeResize(this.host, measure, destroyRef, { skipHidden: true });
       measure();
     });
   }

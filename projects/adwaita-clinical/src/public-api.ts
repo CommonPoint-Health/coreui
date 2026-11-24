@@ -39,7 +39,7 @@ export {
   type BreakpointUnit,
 } from './lib/breakpoint-condition';
 export { __uniqueId } from './lib/unique-id';
-export { __observeResize } from './lib/resize-observer';
+export { __isRendered, __observeResize, type __ObserveResizeOptions } from './lib/resize-observer';
 export { AdwDisabledLink as __AdwDisabledLink } from './lib/disabled-link';
 export {
   AdwDropTarget,
