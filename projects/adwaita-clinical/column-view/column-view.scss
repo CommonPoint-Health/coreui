@@ -3,15 +3,29 @@
 // widgets/_lists.scss and widgets/_expanders.scss (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
 //
 // AdwColumnView (`table.adw-column-view`, GTK's `columnview`): header cells
-// are GTK's `header > button`, data rows `listview > row`, cells `cell`.
+// are GTK's `header > button`, data rows `listview > row`, cells `cell`. Drag and drop,
+// column resizing and the header undershoot: decision 0040.
 
 @use '../styles/mixins' as *;
 @use '../styles/tokens/colors.generated' as c;
 @use '../styles/tokens/shape.generated' as s;
+@use '../styles/utilities' as u;
+@use '../styles/easing' as e;
 
 $selected: '[aria-selected="true"]';
 
 @layer adw.components {
+  // The header undershoot's scroll-driven fade (below).
+  @keyframes ac-column-view-undershoot {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
+
   .adw-column-view {
     // adw: .view (_views.scss L1–6)
     color: var(--view-fg-color);
@@ -19,6 +33,11 @@ $selected: '[aria-selected="true"]';
     inline-size: 100%;
     border-collapse: separate;
     border-spacing: 0;
+
+    // adw: columnview:drop(active) (L8–10): no ring around the whole view.
+    &[data-drop-active] {
+      box-shadow: none;
+    }
 
     // ---------------------------------------------------------- header
 
@@ -82,6 +101,111 @@ $selected: '[aria-selected="true"]';
         &:active {
           color: currentColor;
         }
+      }
+    }
+
+    // ---------------------------------------------------------- header undershoot
+
+    // adw: columnview  @include undershoot(top, true) (L112). GTK's list scrolls under the
+    // header; here the sticky header cells (CDK `cdk-table-sticky`) draw the 4px shade below
+    // themselves once the nearest scroller has moved (a scroll-driven animation). Browsers
+    // without scroll timelines show no shade: it is decorative.
+    > thead > tr > th.cdk-table-sticky::after {
+      content: '';
+      position: absolute;
+      inset-inline: 0;
+      inset-block-start: 100%;
+      block-size: 4px;
+      background: linear-gradient(to bottom, color-mix(in srgb, var(--shade-color) 75%, transparent), transparent 4px);
+      opacity: 0;
+      pointer-events: none;
+
+      @supports (animation-timeline: scroll()) {
+        animation: ac-column-view-undershoot linear both;
+        animation-timeline: scroll(nearest block);
+        animation-range: 0 4px;
+      }
+
+      @include high-contrast {
+        block-size: 1px;
+        background: c.$border_color;
+      }
+    }
+
+    // ---------------------------------------------------------- column headers (decision 0040)
+
+    > thead > tr > th.adw-column-header {
+      position: relative;
+
+      &.reorderable {
+        cursor: grab;
+      }
+
+      // The header's focus target when it has no sort button.
+      &[tabindex] {
+        @include focus-ring;
+      }
+    }
+
+    // GtkColumnViewColumn:resizable: the grip at the header's end (gtkcolumnview.c DRAG_WIDTH),
+    // 8px wide inside the cell plus the separator; a 24px target with its margin (WCAG 2.5.8).
+    .adw-column-resize-handle {
+      position: absolute;
+      inset-block: 0;
+      inset-inline-end: -4px;
+      z-index: 1;
+      inline-size: 8px;
+      min-block-size: 24px;
+      cursor: col-resize;
+      touch-action: none;
+
+      &::before {
+        content: '';
+        position: absolute;
+        inset-block: 4px;
+        inset-inline-start: 3px;
+        inline-size: 2px;
+        border-radius: 1px;
+        background: transparent;
+      }
+
+      @media (hover: hover) {
+        &:hover::before {
+          background: c.$border_color;
+        }
+      }
+
+      @include focus-ring;
+
+      &:focus-visible::before {
+        background: var(--accent-color);
+      }
+
+      @include forced-colors {
+        &::before {
+          background: CanvasText;
+        }
+
+        &:focus-visible::before {
+          background: Highlight;
+        }
+      }
+    }
+
+    > thead > tr > th.adw-column-header:last-child > .adw-column-resize-handle {
+      inset-inline-end: 0;
+    }
+
+    // Drags: the old place stays empty; neighbours slide aside.
+    .cdk-drag-placeholder {
+      opacity: 0;
+    }
+
+    > tbody.cdk-drop-list-dragging > tr:not(.cdk-drag-placeholder),
+    > thead > tr.cdk-drop-list-dragging > th:not(.cdk-drag-placeholder),
+    .cdk-drag-animating {
+      @include motion {
+        transition: transform 250ms e.easing('ease-out-cubic');
       }
     }
 
@@ -186,6 +310,59 @@ $selected: '[aria-selected="true"]';
         background-color: Highlight;
         color: HighlightText;
       }
+    }
+  }
+
+  // adw: columnview button.dnd, header.button.dnd (L63–69): the dragged header, in the accent colours.
+  .adw-column-view th.adw-column-header.dnd {
+    display: flex;
+    align-items: center;
+    padding-block: 3px;
+    padding-inline: 6px;
+    border-radius: s.$button_radius;
+    color: var(--accent-fg-color);
+    background-color: var(--accent-bg-color);
+    box-shadow: u.$card-shadow;
+    font-weight: 700;
+    font-size: 82%;
+    cursor: grabbing;
+
+    > .adw-sort-header-button {
+      padding: 0;
+    }
+
+    > .adw-column-resize-handle {
+      display: none;
+    }
+
+    @include forced-colors {
+      forced-color-adjust: none;
+      color: HighlightText;
+      background-color: Highlight;
+    }
+  }
+
+  // A dragged row, raised over the table (not in libadwaita: GtkColumnView rows have no built-in drag).
+  .adw-column-view tr.adw-column-view-row-preview {
+    display: flex;
+    align-items: center;
+    color: var(--view-fg-color);
+    background-color: var(--view-bg-color);
+    border-radius: s.$button_radius;
+    box-shadow: u.$card-shadow;
+    cursor: grabbing;
+
+    > td {
+      padding-block: 8px;
+      padding-inline: 6px;
+    }
+
+    @include high-contrast {
+      outline: 1px solid c.$border_color;
+    }
+
+    @include forced-colors {
+      outline: 2px solid Highlight;
     }
   }
 

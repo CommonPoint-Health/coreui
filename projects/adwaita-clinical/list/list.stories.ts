@@ -5,6 +5,8 @@ import { moduleMetadata } from '@storybook/angular-vite';
 import { AdwButton } from 'adwaita-clinical/button';
 import { AdwCheck } from 'adwaita-clinical/check';
 import { AdwIcon } from 'adwaita-clinical/icon';
+import { AdwDropTarget } from 'adwaita-clinical';
+import { expect, waitFor } from 'storybook/test';
 import { AdwSwitch } from 'adwaita-clinical/switch';
 import { AdwActionRow, AdwRowBody, AdwRowPrefix, AdwRowSuffix } from './action-row';
 import { AdwBoxedList, AdwListBox } from './list';
@@ -75,6 +77,7 @@ const meta: Meta<AdwBoxedList> = {
         AdwExpanderRow,
         AdwLinkRow,
         AdwListHeader,
+        AdwDropTarget,
       ],
     }),
   ],
@@ -399,4 +402,42 @@ export const SelectableTitlesAndCustomText: Story = {
         </adw-boxed-list>
       </div>`,
   }),
+};
+
+/**
+ * Rows as drop targets (decision 0040): `[adwDropTarget]` on any row takes content dragged with HTML drag and
+ * drop (files, text) and marks the row with `data-drop-active`. Moving rows within a list is not upstream.
+ */
+export const DropOnRows: Story = {
+  render: () => ({
+    props: { last: 'Drag the note onto a row.' },
+    template: `
+      <div class="background" style="display: grid; gap: 18px; padding: 24px; max-inline-size: 480px">
+        <span class="card" draggable="true" style="padding: 12px; justify-self: start"
+              (dragstart)="$event.dataTransfer.setData('text/plain', 'Discharge note')">Discharge note</span>
+        <adw-boxed-list>
+          <adw-action-row title="Attach to visit" subtitle="Drop text here" [adwDropTarget]="['text/plain', 'Files']"
+                          (dropped)="last = 'Attached to visit: ' + $event.dataTransfer.getData('text/plain')" />
+          <adw-action-row title="Attach to order" subtitle="Drop text here" [adwDropTarget]="['text/plain', 'Files']"
+                          (dropped)="last = 'Attached to order: ' + $event.dataTransfer.getData('text/plain')" />
+        </adw-boxed-list>
+        <adw-boxed-list separate>
+          <adw-action-row title="Send to care team" [adwDropTarget]="['text/plain']"
+                          (dropped)="last = 'Sent: ' + $event.dataTransfer.getData('text/plain')" />
+          <adw-action-row title="Not a drop target" />
+        </adw-boxed-list>
+        <span class="dimmed" role="status">{{ last }}</span>
+      </div>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const row = canvasElement.querySelectorAll<HTMLElement>('adw-action-row')[2]!;
+    const dataTransfer = new DataTransfer();
+    dataTransfer.setData('text/plain', 'Discharge note');
+    row.dispatchEvent(new DragEvent('dragenter', { bubbles: true, cancelable: true, dataTransfer }));
+    row.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer }));
+    await waitFor(() => expect(row.hasAttribute('data-drop-active')).toBe(true));
+    row.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer }));
+    await waitFor(() => expect(canvasElement.querySelector('[role="status"]')!.textContent).toContain('Sent: Discharge note'));
+    expect(row.hasAttribute('data-drop-active')).toBe(false);
+  },
 };

@@ -394,6 +394,7 @@ Scope (decision 0010): Combo row waits for the M3 popover, with Dropdown; Flow b
     ((100% − gaps) / n); `homogeneous` = CSS grid with auto-fill equal columns as wide as the widest child's
     natural width (measured with the content briefly at max-content, on child changes and host resize).
     GtkGridView's look is the homogeneous flow box; its virtualization is not ported (decision 0010).
+    Since M6 Domain F `adw-grid-view` is the virtualized grid view, on CDK virtual scrolling.
   - Navigation keys are now a hook on the list base (`adjacent`): the flow box adds Left / Right (mirrored in
     RTL) and Up / Down to the nearest child in the line above / below by layout. Up / Down are checked by the
     Keyboard story's play function in Chromium (unit tests have no layout); that story is `no-visual`.
@@ -424,8 +425,8 @@ Scope (decision 0010): Combo row waits for the M3 popover, with Dropdown; Flow b
   - Header text at --dim-opacity, not 40 % (decision 0011). `.data-table` and compact density: 2px cell
     padding; row height from --ac-table-row-min-height. Forced colors: Highlight rows, header rule, the
     spacing borders painted Canvas (forced colors would draw them).
-  - Not ported: the undershoot under the sticky header (the table is not its own scroll container),
-    editable labels, drag and drop, column resizing / reordering.
+  - Not ported in M2: the undershoot under the sticky header, editable labels, drag and drop, column
+    resizing / reordering. All done in M6 Domain F (decision 0040).
   <!-- Plan: widgets/_column-view.scss, _views.scss (.view), gtkcolumnview.c (role tree grid), gtktreeexpander.c;
   APG Table / Treegrid. table[adw-column-view] extends CdkTable (columns, rows, sticky header from the CDK).
   No selection and no activation: a native table. Otherwise role treegrid with focusable rows (GTK focuses
@@ -447,12 +448,12 @@ Scope (decision 0010): Combo row waits for the M3 popover, with Dropdown; Flow b
 M2 is complete. Combo row moved to M3 (decisions 0010, 0012).
 
 Deferred from M2 (not ported yet; each needs its own plan before it is built). All open ones are scheduled in M6, domain F:
-- [ ] Column view: the undershoot (scroll shadow) under a sticky header. The table is not its own scroll
+- [x] Column view: the undershoot (scroll shadow) under a sticky header (M6 Domain F: a scroll-driven animation). The table is not its own scroll
   container, so it needs a scroll wrapper (or the M4 toolbar view's undershoot) to attach to.
-- [ ] Column view: editable cells (GTK's `editablelabel` in cells, `_column-view.scss` L117–125).
-- [ ] Column view: drag and drop (`button.dnd`, `:drop(active)`; only with a widget that accepts drops).
-- [ ] Column view: resizing and reordering columns (GtkColumnViewColumn:resizable, header drag).
-- [ ] Grid view: virtual scrolling, rendering only the visible items (GtkGridView is a list-model view;
+- [x] Column view: editable cells (M6 Domain F; GTK's `editablelabel` in cells, `_column-view.scss` L117–125).
+- [x] Column view: drag and drop (M6 Domain F; `button.dnd`, `:drop(active)`; only with a widget that accepts drops).
+- [x] Column view: resizing and reordering columns (M6 Domain F) (GtkColumnViewColumn:resizable, header drag).
+- [x] Grid view: virtual scrolling (M6 Domain F, `adw-grid-view`), rendering only the visible items (GtkGridView is a list-model view;
   the homogeneous flow box gives its look but renders every child; decision 0010).
 - [x] Preferences page and status page: the full AdwClamp behaviour (tightening threshold, `.small` /
   `.medium` / `.large` classes). Both use AdwClamp since M4 (600 / 400 and 400 / 400, as their .ui files).
@@ -669,7 +670,8 @@ Second pass (rest of M3): Dialog → Alert dialog → Toast → Shortcuts dialog
     is described by it) sized like the text "Black"; opens "Pick a Color" in an AdwDialog with Cancel
     (back to the palette from the editor, gtkcolorchooserdialog.c) and Select (default). CVA on both.
   - Swatch colours are data (gtkcolorchooserwidget.c), not styles; the mark colours are Sass values in `_mixins.scss`.
-  - Not ported: the checkerboard behind translucent swatches, the swatch context menu ("Customize"), drag and drop.
+  - Not ported in M3: the checkerboard behind translucent swatches, the swatch context menu ("Customize"), drag and
+    drop. All done in M6 Domain F.
   <!-- Plan: _color-chooser.scss, _buttons.scss button.color, gtkcolorchooserwidget.c (default palette), gtkcolorswatch.c,
   gtkcolorplane.c, gtkcolordialogbutton.c. adw-color-chooser: GTK's palette swatches (radiogroup, arrows), custom
   colours, "+" opens the editor: plane (saturation / value, 2-D slider with keys), hue scale, alpha scale (optional),
@@ -734,7 +736,7 @@ widgets and are done once those land.
   `buttonClicked` cover them).
 - [x] Popover menu: `inline-buttons` / `circular-buttons` sections (GMenu display hints), mnemonics. Sections done in
   M6 (decision 0027); mnemonics stay out (no mnemonics on the web, per the M6 scope).
-- [ ] Color chooser: the checkerboard behind translucent swatches, the swatch context menu ("Customize"), drag and drop
+- [x] Color chooser (M6 Domain F): the checkerboard behind translucent swatches, the swatch context menu ("Customize"), drag and drop
   of colours.
 - [ ] Calendar: GtkCalendar's day details / extra rows are not ported; check whether Phase 2 (Terra date pickers)
   needs more than the grid (e.g. a date-picker dialog built from AdwDialog + AdwCalendar).
@@ -1128,10 +1130,10 @@ the named lower layer does not cover an actual GTK/APG/Angular requirement.
 
 | CDK module | Used for |
 |---|---|
-| `@angular/cdk/scrolling` | virtual scrolling for column view and, if Phase 2 needs it, the grid view (`layout`), for long data sets |
+| `@angular/cdk/scrolling` | `adw-grid-view` (`layout`, M6 Domain F: `CdkVirtualScrollViewport`, fixed-size strategy over rows); column view for long data sets if Phase 2 needs it |
 | `@angular/cdk/stepper` | not yet needed: no inventory or Terra-mapping row is a stepper today. Any multi-step flow added later starts here |
 | `@angular/cdk/tree` | tree data for Phase 2 `terra-outline-view-table` (column view + tree expander) and the later `terra-folder-tree`; column view keeps its own 2-D movement (0082) |
-| `@angular/cdk/drag-drop` | M6 Domain F: column view rows, tab bar reorder, colour swatches, list and sidebar rows, column header reorder; each with a keyboard alternative (WCAG 2.5.7, 0080) |
+| `@angular/cdk/drag-drop` | M6 Domain F (decision 0040): tab bar (directives, connected bars), column view rows and headers (`createDragRef` / `createDropListRef`: rows and headers are app templates). Content drops (colours, files, text) use HTML drag and drop through `AdwDropTarget`, since CDK cannot take drops from other apps. Every drag has a keyboard alternative (WCAG 2.5.7) |
 
 #### Domain B – Keyboard and selection on the CDK
 - [x] Use FocusKeyManager in the sidebar, tab view, toggle group, colour chooser, appearance settings, menu bar and list-base. Flow box, calendar and column view stay custom because they need 2-D movement; write that reason down.
@@ -1452,11 +1454,52 @@ adw-adaptive-preview-presets-private.h, _inspector.scss adaptive-preview.
   title, as recorded in decisions 0036–0038.
 
 Domain F – Drag and drop and data views
-- [ ] Decision: `@angular/cdk/drag-drop`; keyboard alternatives (WCAG 2.5.7)
-- [ ] Drag and drop: column view rows, tab bar reorder, colour swatches, list and sidebar rows, column headers
-- [ ] Column view: sticky-header undershoot, resizing and reordering, editable cells (M2 deferred items)
-- [ ] Grid view virtual scrolling (M2 deferred item)
-- [ ] Colour chooser checkerboard and "Customize" context menu (M3 deferred item)
+<!-- Plan (2026-11-22): decision 0040 first. CDK drag-drop moves items (tab bar, column view rows and headers) and
+emits requests the app applies (0016); HTML drag and drop transfers content through one AdwDropTarget directive
+([data-drop-active] for :drop(active)). Shared [adwContextMenu] in `menu`. Then tab bar (adw-tab-box.c reorder
+bindings, between bars via a root registry), column view (row / header drag, resize handle, editable cells,
+scroll-driven undershoot), adw-grid-view on CDK virtual scrolling (gtkgridview.c, APG Grid), colour chooser
+(gtkcolorswatch.c checkerboard, customize, drag source / drop), list rows and sidebar (adw_sidebar_setup_drop_target,
+TIMEOUT_ACTIVATE). Maintainer: list and sidebar rows are drop targets only; tabs move between bars, not windows. -->
+- [x] Decision: `@angular/cdk/drag-drop`; keyboard alternatives (WCAG 2.5.7)
+  - Decision 0040: CDK drag-drop moves items, HTML drag and drop (`AdwDropTarget`, root entry point) takes
+    content; `[data-drop-active]` in adw.base with per-widget exceptions; a keyboard and a no-drag path for every
+    drag. `[adwContextMenu]` (menu entry point): right click, Shift+F10, Menu key. Supersedes 0025 point 4.
+- [x] Drag and drop: column view rows, tab bar reorder, colour swatches, list and sidebar rows, column headers
+  - Tab bar: drag within a bar and between bars on the page (`pageTransferred`; pinned tabs and a view's last page
+    stay), `dnd tab` preview, a drag resting on a tab selects it (`extraDropTypes` / `extraDrop`). Keys: Shift+arrows
+    / Page Up / Page Down / Home / End on a tab (mirrored in RTL), Ctrl+Shift+Page Up / Down / Home / End in the view.
+    Story "Drag And Drop" (keyboard play test; pointer drags checked in the browser).
+  - Column view: `reorderableRows` (`rowReordered`; tree rows move among siblings; Ctrl+Shift+arrows / Home / End)
+    and `reorderableColumns` (`th[adwColumnHeader]`, `columnsReordered` with the new order; Ctrl+Shift+Left / Right).
+  - Colour swatches drag as `application/x-color` and hex text; custom swatches take drops (2px ring).
+  - List rows take `[adwDropTarget]` (story "Drop On Rows"); `adw-sidebar` `dropTypes` / `dropEffect` / `dropped`,
+    and `dragMotionActivate` on items (500 ms, adw-sidebar.c). Not ported: detaching a tab into a new window,
+    drags between overview thumbnails, list and sidebar reordering (not upstream).
+- [x] Column view: sticky-header undershoot, resizing and reordering, editable cells (M2 deferred items)
+  - Undershoot: `th.cdk-table-sticky::after`, faded in by a scroll-driven animation (`scroll(nearest block)`), so it
+    works in any scroller, `[adwScrolledWindow]` included; high contrast draws a 1px line. Story "Scrolling".
+  - Resizing: `resizable` and `[(width)]` on `th[adwColumnHeader]`; a separator handle (pointer capture; arrows by
+    10px, Shift 50px, mirrored in RTL; Home minimum 40px; End or a double click natural width). Own code, as the
+    paned (0015): CSS `resize` has no keyboard and does not apply to table cells.
+  - Editable cells: `adw-editable-label` in cells; F2 on a row edits its first label, Escape returns to the row,
+    clicks on a label do not activate the row. Stories "Reorder Rows", "Reorder And Resize Columns", "Editable Cells".
+- [x] Grid view virtual scrolling (M2 deferred item)
+  - `adw-grid-view` (`layout`): `items`, `ng-template[adwGridViewItem]`, `minColumnWidth`, `minColumns` /
+    `maxColumns` (1 / 7, GtkGridView), `itemHeight` (measured when null), selection modes, `[(selection)]`,
+    `itemActivated`. CDK virtual scroll viewport over rows; columns follow the width (`__observeResize`).
+    ARIA grid with `aria-rowcount` / `aria-colcount` / `aria-rowindex`; arrows (RTL), Home / End, Ctrl+Home / End,
+    Page Up / Down scroll to the target and focus it once rendered (own code: CDK has no virtual 2-D focus
+    manager). Stories "Virtual Scrolling" (1,000 items, play test), "Selection".
+- [x] Colour chooser checkerboard and "Customize" context menu (M3 deferred item)
+  - Checkerboard (10px cells, 20px repeat, `repeating-conic-gradient`) behind translucent swatches, the editor
+    sample, the alpha scale and the colour button; GTK's greys replaced by `--light-5` / `--dark-2`.
+  - "Customize" on every swatch (`[adwContextMenu]`; Enter / Space on the selected swatch): a custom colour is
+    edited in place, a palette colour becomes a new custom colour. Stories "Translucent", "Customize", "Drag".
+- Domain F check (2026-11-22): unit 472, story tests 225, tools 18, i18n check and the library build pass; visual / a11y /
+  text-spacing pass for every story in all eight modes (3,927 screens). Changed baselines: colour chooser Palette and
+  Editor (checkerboard), grid view (captions no longer dimmed). e2e screens now wait for a story's play function, and
+  the text-spacing check skips scroll-driven animations. GTK reference pairs for the Domain F widgets are left to Domain G.
 
 Domain G – GTK reference screenshots
 - [ ] Capture `bottom-sheet`, `navigation-view`, `split-views`, `view-switcher`, `tab-view` (closes the open M4 boxes)

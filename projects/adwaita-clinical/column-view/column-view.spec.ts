@@ -4,7 +4,15 @@ import { CdkTableModule } from '@angular/cdk/table';
 import { TestKey } from '@angular/cdk/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
-import { AdwColumnView, ColumnViewSelectionMode, SortDirection } from './column-view';
+import { AdwEditableLabel } from 'adwaita-clinical/entry';
+import { AdwColumnHeader } from './column-header';
+import {
+  AdwColumnView,
+  ColumnViewColumnReorder,
+  ColumnViewRowReorder,
+  ColumnViewSelectionMode,
+  SortDirection,
+} from './column-view';
 import { AdwColumnViewRow } from './row';
 import { AdwSortHeader } from './sort-header';
 import { AdwTreeExpander } from './tree-expander';
@@ -193,5 +201,127 @@ describe('AdwColumnView', () => {
     rows = await table.getRows();
     await rows[0].toggleExpanded();
     expect(host.open()).toBe(true);
+  });
+});
+
+@Component({
+  imports: [CdkTableModule, AdwColumnView, AdwColumnViewRow, AdwSortHeader, AdwColumnHeader, AdwEditableLabel],
+  template: `
+    <table adw-column-view [dataSource]="rows()" selectionMode="single" reorderableRows reorderableColumns
+           (rowReordered)="moveRow($event)" (columnsReordered)="cols.set([...$event.order])">
+      <ng-container cdkColumnDef="name">
+        <th cdk-header-cell *cdkHeaderCellDef adwSortHeader="name" adwColumnHeader resizable [(width)]="nameWidth">Name</th>
+        <td cdk-cell *cdkCellDef="let p"><adw-editable-label label="Name" [(text)]="p.name" /></td>
+      </ng-container>
+      <ng-container cdkColumnDef="ward">
+        <th cdk-header-cell *cdkHeaderCellDef adwColumnHeader>Ward</th>
+        <td cdk-cell *cdkCellDef="let p">{{ p.ward }}</td>
+      </ng-container>
+      <tr cdk-header-row *cdkHeaderRowDef="cols(); sticky: true"></tr>
+      <tr cdk-row *cdkRowDef="let p; columns: cols()" [adwRow]="p"></tr>
+    </table>
+  `,
+})
+class DragHost {
+  readonly rows = signal<Patient[]>(PATIENTS.map((p) => ({ ...p })));
+  readonly cols = signal(['name', 'ward']);
+  readonly nameWidth = signal<number | null>(null);
+  readonly rowMoves: ColumnViewRowReorder[] = [];
+  moveRow(event: ColumnViewRowReorder): void {
+    this.rowMoves.push(event);
+    this.rows.update((rows) => {
+      const next = rows.filter((r) => r !== event.value);
+      next.splice(event.index, 0, event.value as Patient);
+      return next;
+    });
+  }
+}
+
+describe('AdwColumnView drag and drop, resizing and editing (decision 0040)', () => {
+  function setup() {
+    const fixture = TestBed.createComponent(DragHost);
+    fixture.detectChanges();
+    const loader = TestbedHarnessEnvironment.loader(fixture);
+    const table = fixture.debugElement.query((d) => d.componentInstance instanceof AdwColumnView)
+      .componentInstance as AdwColumnView<Patient>;
+    const names = () => fixture.componentInstance.rows().map((r) => r.name);
+    return { fixture, host: fixture.componentInstance, table, names, view: () => loader.getHarness(AdwColumnViewHarness) };
+  }
+
+  it('moves the focused row with Ctrl+Shift+Up / Down / Home / End and keeps focus on it', async () => {
+    const { fixture, host, names, view } = setup();
+    const rows = await (await view()).getRows();
+    await rows[0]!.focus();
+    await rows[0]!.pressReorder('down');
+    fixture.detectChanges();
+    expect(names()).toEqual(['Ben', 'Ana', 'Cleo']);
+    expect(host.rowMoves[0]).toEqual(expect.objectContaining({ previousIndex: 0, index: 1 }));
+    await new Promise((r) => setTimeout(r));
+    expect((document.activeElement as HTMLElement).textContent).toContain('Ana');
+    const [, ana] = await (await view()).getRows();
+    await ana!.pressReorder('end');
+    fixture.detectChanges();
+    expect(names()).toEqual(['Ben', 'Cleo', 'Ana']);
+    expect(host.rowMoves.length).toBe(2);
+  });
+
+  it('asks to move columns with moveColumn() and Ctrl+Shift+Left / Right on a header', async () => {
+    const { fixture, table, view } = setup();
+    const seen: ColumnViewColumnReorder[] = [];
+    table.columnsReordered.subscribe((e) => seen.push(e));
+    expect(table.columnOrder()).toEqual(['name', 'ward']);
+    await (await view()).pressReorderOnHeader('Name', 'right');
+    fixture.detectChanges();
+    expect(seen[0]!.order).toEqual(['ward', 'name']);
+    expect(await (await view()).getHeaderTexts()).toEqual(['Ward', 'Name']);
+    expect(table.moveColumn('name', 1)).toBe(false); // already there
+    expect(table.moveColumn('ward', 5)).toBe(false);
+  });
+
+  it('resizes a column from its grip with the keyboard and resets with End', async () => {
+    const { fixture, host, view } = setup();
+    const harness = await view();
+    const grip = (fixture.nativeElement as HTMLElement).querySelector('.adw-column-resize-handle')!;
+    expect(grip.getAttribute('role')).toBe('separator');
+    expect(grip.getAttribute('aria-label')).toBe('Resize Name');
+    host.nameWidth.set(100);
+    fixture.detectChanges();
+    await harness.resizeColumn('Name', TestKey.RIGHT_ARROW);
+    fixture.detectChanges();
+    expect(host.nameWidth()).toBe(110);
+    await harness.resizeColumn('Name', TestKey.LEFT_ARROW, { shift: true });
+    expect(host.nameWidth()).toBe(60);
+    await harness.resizeColumn('Name', TestKey.HOME);
+    expect(host.nameWidth()).toBe(40);
+    fixture.detectChanges();
+    expect((await harness.getColumnWidths())[0]).toBe(40);
+    await harness.resizeColumn('Name', TestKey.END);
+    fixture.detectChanges();
+    expect(host.nameWidth()).toBeNull();
+    expect(await harness.getColumnWidths()).toEqual([null, null]);
+  });
+
+  it('edits a cell with F2 without selecting by click, and Escape returns to the row', async () => {
+    const { fixture, view } = setup();
+    const el = fixture.nativeElement as HTMLElement;
+    const [row] = await (await view()).getRows();
+    await row!.focus();
+    await row!.editWithKeyboard();
+    fixture.detectChanges();
+    expect(el.querySelector('.adw-editable-label.editing')).not.toBeNull();
+    const label = el.querySelectorAll<HTMLElement>('.adw-editable-label')[1]!;
+    label.click();
+    fixture.detectChanges();
+    expect(await (await (await view()).getRows())[1]!.isSelected()).toBe(false);
+    // A label that is not editing: Escape goes back to its row.
+    const other = el.querySelectorAll<HTMLElement>('.adw-editable-label')[2]!;
+    other.focus();
+    other.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    expect(document.activeElement).toBe(other.closest('tr'));
+  });
+
+  it('marks sticky header cells for the undershoot', () => {
+    const { fixture } = setup();
+    expect((fixture.nativeElement as HTMLElement).querySelector('thead th.cdk-table-sticky')).not.toBeNull();
   });
 });

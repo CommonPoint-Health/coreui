@@ -81,6 +81,22 @@ export class AdwTabHarness extends ComponentHarness {
     return host.dispatchEvent('contextmenu', { button: 2 });
   }
 
+  /**
+   * Moves the tab with GTK's reorder keys: Shift+Left / Right (mirrored in RTL),
+   * Shift+Page Up / Down, Shift+Home / End (decision 0040).
+   */
+  async pressReorder(key: 'left' | 'right' | 'page-up' | 'page-down' | 'home' | 'end'): Promise<void> {
+    const keys = {
+      left: TestKey.LEFT_ARROW,
+      right: TestKey.RIGHT_ARROW,
+      'page-up': TestKey.PAGE_UP,
+      'page-down': TestKey.PAGE_DOWN,
+      home: TestKey.HOME,
+      end: TestKey.END,
+    };
+    return (await this.host()).sendKeys({ shift: true }, keys[key]);
+  }
+
   async press(key: 'left' | 'right' | 'home' | 'end' | 'enter' | 'space' | 'delete'): Promise<void> {
     const host = await this.host();
     if (key === 'space') return host.sendKeys(' ');

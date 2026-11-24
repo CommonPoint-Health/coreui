@@ -41,3 +41,9 @@ export {
 export { __uniqueId } from './lib/unique-id';
 export { __observeResize } from './lib/resize-observer';
 export { AdwDisabledLink as __AdwDisabledLink } from './lib/disabled-link';
+export {
+  AdwDropTarget,
+  DROP_ACTIVATE_DELAY,
+  type AdwDropEvent,
+  type DropEffect,
+} from './lib/drop-target';

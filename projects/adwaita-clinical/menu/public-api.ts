@@ -9,3 +9,4 @@ export {
   type MenuSectionDisplayHint,
 } from './popover-menu';
 export { AdwSplitButton } from './split-button';
+export { AdwContextMenu, isContextMenuKey } from './context-menu';

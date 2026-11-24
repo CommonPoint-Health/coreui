@@ -23,7 +23,19 @@ import { AdwIcon, type IconName } from 'adwaita-clinical/icon';
 import { AdwActionRow, AdwRowSuffix } from 'adwaita-clinical/list';
 import { AdwPreferencesGroup } from 'adwaita-clinical/preferences';
 import { __STATUS_PAGE_COMPACT } from 'adwaita-clinical/status-page';
-import { __uniqueId as uniqueId } from 'adwaita-clinical';
+import {
+  type AdwDropEvent,
+  AdwDropTarget,
+  DROP_ACTIVATE_DELAY,
+  type DropEffect,
+  __uniqueId as uniqueId,
+} from 'adwaita-clinical';
+
+/** Content dropped on a sidebar item (AdwSidebar::drop). */
+export interface SidebarDropEvent extends AdwDropEvent {
+  /** The item's index among all items. */
+  index: number;
+}
 
 /** How an `adw-sidebar` looks and behaves (AdwSidebarMode). */
 export type SidebarMode = 'sidebar' | 'page';
@@ -67,6 +79,11 @@ export class AdwSidebarItem {
   readonly titleLines = input(0, { transform: numberAttribute });
   /** Lines after which the subtitle is cut off; 0 = no limit. */
   readonly subtitleLines = input(0, { transform: numberAttribute });
+  /**
+   * A drag resting on the item for 500 ms selects and activates it
+   * (AdwSidebarItem:drag-motion-activate). Turn it off for items that take drops themselves.
+   */
+  readonly dragMotionActivate = input(true, { transform: booleanAttribute });
 
   private readonly prefixes = contentChildren(AdwSidebarItemPrefix);
   private readonly suffixes = contentChildren(AdwSidebarItemSuffix);
@@ -148,7 +165,7 @@ class SidebarKeyOption {
 @Component({
   selector: 'adw-sidebar',
   exportAs: 'adwSidebar',
-  imports: [AdwIcon, AdwActionRow, AdwRowSuffix, AdwPreferencesGroup, NgTemplateOutlet],
+  imports: [AdwIcon, AdwActionRow, AdwRowSuffix, AdwPreferencesGroup, NgTemplateOutlet, AdwDropTarget],
   template: `
     <div class="scrolled-window">
       <div class="prefix"><ng-content select="[adwSidebarPrefix]" /></div>
@@ -171,6 +188,9 @@ class SidebarKeyOption {
                      [attr.aria-disabled]="item.enabled() ? null : 'true'"
                      [attr.tabindex]="tabStop() === item ? 0 : -1"
                      [attr.title]="item.tooltip() || null"
+                     [adwDropTarget]="dropTypes()" [dropEffect]="dropEffect()" [dropDisabled]="!item.enabled()"
+                     [activateDelay]="item.dragMotionActivate() ? activateDelay : 0"
+                     (hoverActivate)="onDragMotion(item)" (dropped)="onDrop(item, $event)"
                      (click)="activate(item)">
                   <div class="box">
                     @if (item.prefix(); as prefix) { <span class="prefixes"><ng-container [ngTemplateOutlet]="prefix" /></span> }
@@ -201,6 +221,9 @@ class SidebarKeyOption {
                                 [iconName]="item.iconName()" [disabled]="!item.enabled()"
                                 [titleLines]="item.titleLines()" [subtitleLines]="item.subtitleLines()"
                                 [attr.title]="item.tooltip() || null"
+                                [adwDropTarget]="dropTypes()" [dropEffect]="dropEffect()" [dropDisabled]="!item.enabled()"
+                                [activateDelay]="item.dragMotionActivate() ? activateDelay : 0"
+                                (hoverActivate)="onDragMotion(item)" (dropped)="onDrop(item, $event)"
                                 (activated)="activate(item)">
                   @if (item.suffix(); as suffix) {
                     <span adwRowSuffix class="suffixes"><ng-container [ngTemplateOutlet]="suffix" /></span>
@@ -249,6 +272,17 @@ export class AdwSidebar {
   readonly label = input<string>('');
   /** An item was activated (click, Enter, Space); its index (AdwSidebar::activated). */
   readonly activated = output<number>();
+  /**
+   * `DataTransfer` types items accept as drops (adw_sidebar_setup_drop_target):
+   * MIME types, or `Files`. Empty: no drops (decision 0040).
+   */
+  readonly dropTypes = input<readonly string[]>([]);
+  /** The effect a drop has (the setup's GdkDragAction). */
+  readonly dropEffect = input<DropEffect>('copy');
+  /** Content was dropped on an item (AdwSidebar::drop); the app reads it from `dataTransfer`. */
+  readonly dropped = output<SidebarDropEvent>();
+
+  protected readonly activateDelay = DROP_ACTIVATE_DELAY;
 
   private readonly sections = contentChildren(AdwSidebarSection);
   /** Every item, in order; `selected` indexes into this (AdwSidebar:items). */
@@ -304,6 +338,17 @@ export class AdwSidebar {
     if (index < 0) return;
     this.selected.set(index);
     this.activated.emit(index);
+  }
+
+  /** adw-sidebar.c activate_timeout_cb: any drag resting on another item selects and activates it. */
+  protected onDragMotion(item: AdwSidebarItem): void {
+    if (!item.dragMotionActivate() || this.isSelected(item)) return;
+    this.activate(item);
+  }
+
+  protected onDrop(item: AdwSidebarItem, event: AdwDropEvent): void {
+    const index = this.items().indexOf(item);
+    if (index >= 0) this.dropped.emit({ ...event, index });
   }
 
   protected onKeydown(event: KeyboardEvent): void {

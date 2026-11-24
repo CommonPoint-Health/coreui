@@ -327,6 +327,15 @@
         <target>Custom color <ph id="0" equiv="n"/>: <ph id="1" equiv="color"/></target>
       </segment>
     </unit>
+    <unit id="adw.color-chooser.customize">
+      <notes>
+        <note category="location">color-chooser/color-chooser.ts</note>
+      </notes>
+      <segment state="final">
+        <source>Customize</source>
+        <target>Customize</target>
+      </segment>
+    </unit>
     <unit id="adw.color-chooser.palette">
       <notes>
         <note category="location">color-chooser/color-chooser.ts</note>
@@ -334,6 +343,15 @@
       <segment state="final">
         <source>Colors</source>
         <target>Colors</target>
+      </segment>
+    </unit>
+    <unit id="adw.color-chooser.swatch-menu">
+      <notes>
+        <note category="location">color-chooser/color-chooser.ts</note>
+      </notes>
+      <segment state="final">
+        <source>Color</source>
+        <target>Color</target>
       </segment>
     </unit>
     <unit id="adw.color-dialog.cancel">
@@ -829,6 +847,15 @@
       <segment state="final">
         <source>Yellow</source>
         <target>Yellow</target>
+      </segment>
+    </unit>
+    <unit id="adw.column-view.resize">
+      <notes>
+        <note category="location">column-view/column-header.ts</note>
+      </notes>
+      <segment state="final">
+        <source>Resize <ph id="0" equiv="column"/></source>
+        <target>Resize <ph id="0" equiv="column"/></target>
       </segment>
     </unit>
     <unit id="adw.dialog.close">

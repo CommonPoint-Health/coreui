@@ -12,22 +12,49 @@ import {
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
+  Injector,
   OnInit,
   ViewEncapsulation,
+  afterRenderEffect,
   booleanAttribute,
   effect,
+  inject,
   input,
   model,
   output,
   signal,
 } from '@angular/core';
 import { SelectionModel } from '@angular/cdk/collections';
+import { Directionality } from '@angular/cdk/bidi';
+import { type DragRef, type DropListRef, createDropListRef } from '@angular/cdk/drag-drop';
+import type { AdwColumnHeader } from './column-header';
 import type { AdwColumnViewRow } from './row';
 
 /** GtkSelectionModel: NoSelection, SingleSelection, MultiSelection. */
 export type ColumnViewSelectionMode = 'none' | 'single' | 'multiple';
 /** GtkSortType, as the sort indicator shows it. */
 export type SortDirection = 'ascending' | 'descending';
+
+/** A row move asked for by a drag, the keyboard or `moveRow()` (decision 0040); the app moves its data. */
+export interface ColumnViewRowReorder {
+  /** The row's value (`adwRow`). */
+  value: unknown;
+  /** Its index among the rows shown. */
+  previousIndex: number;
+  /** The index it goes to among the rows shown. */
+  index: number;
+}
+
+/** A column move asked for by a header drag, the keyboard or `moveColumn()` (decision 0040). */
+export interface ColumnViewColumnReorder {
+  /** The column's id (`cdkColumnDef`). */
+  column: string;
+  previousIndex: number;
+  index: number;
+  /** Every column id in the new order: use it for `cdkHeaderRowDef` and `cdkRowDef` columns. */
+  order: readonly string[];
+}
 
 /** A sort request from a header (the app sorts its data). */
 export interface ColumnViewSort {
@@ -117,12 +144,29 @@ export class AdwColumnView<T> extends CdkTable<T> implements OnInit {
   readonly sortColumn = model<string | null>(null);
   /** The sort direction. */
   readonly sortDirection = model<SortDirection>('ascending');
+  /** Rows can be moved by dragging or Ctrl+Shift+Up / Down / Home / End (decision 0040); handle `rowReordered`. */
+  readonly reorderableRows = input(false, { transform: booleanAttribute });
+  /**
+   * Columns with an `adwColumnHeader` can be moved by dragging their header or Ctrl+Shift+Left / Right on it
+   * (GtkColumnView:reorderable); handle `columnsReordered`.
+   */
+  readonly reorderableColumns = input(false, { transform: booleanAttribute });
 
   private readonly selectionModel = new SelectionModel<unknown>(true, [], false);
   private readonly selectionRevision = signal(0);
 
   constructor() {
     super();
+    // Drags follow the rendered rows and headers (decision 0040).
+    afterRenderEffect(() => {
+      this.dragRevision();
+      this.syncRowDrags(this.reorderableRows());
+      this.syncHeaderDrags(this.reorderableColumns());
+    });
+    inject(DestroyRef).onDestroy(() => {
+      this.rowDropList?.dispose();
+      this.headerDropList?.dispose();
+    });
     effect(() => {
       const mode = this.selectionMode();
       const selection = this.selection();
@@ -136,6 +180,10 @@ export class AdwColumnView<T> extends CdkTable<T> implements OnInit {
   readonly rowActivated = output<unknown>();
   /** A header asked for a new sort order. */
   readonly sortChange = output<ColumnViewSort>();
+  /** A row is to move; move it in your data (decision 0040). */
+  readonly rowReordered = output<ColumnViewRowReorder>();
+  /** A column is to move; apply `order` to your columns (decision 0040). */
+  readonly columnsReordered = output<ColumnViewColumnReorder>();
 
   /** Treegrid with focusable rows; fixed at start (cells take their role then). */
   readonly interactive = signal(false);
@@ -145,7 +193,8 @@ export class AdwColumnView<T> extends CdkTable<T> implements OnInit {
 
   override ngOnInit(): void {
     // Before the CDK renders any cell: cells read the table's role once (CdkTable._getCellRole).
-    const interactive = this.selectionMode() !== 'none' || this.activatableRows() || this.tree();
+    const interactive =
+      this.selectionMode() !== 'none' || this.activatableRows() || this.tree() || this.reorderableRows();
     this.interactive.set(interactive);
     if (interactive) this._elementRef.nativeElement.setAttribute('role', 'treegrid');
     super.ngOnInit();
@@ -156,12 +205,14 @@ export class AdwColumnView<T> extends CdkTable<T> implements OnInit {
   /** @internal */
   registerRow(row: AdwColumnViewRow): void {
     this.rowDirectives.add(row);
+    this.dragRevision.update((r) => r + 1);
   }
 
   /** @internal */
   unregisterRow(row: AdwColumnViewRow): void {
     this.rowDirectives.delete(row);
     if (this.focusedRow() === row) this.focusedRow.set(null);
+    this.dragRevision.update((r) => r + 1);
   }
 
   /** The row directive on a `<tr>`, for cells (the tree expander). @internal */
@@ -190,6 +241,166 @@ export class AdwColumnView<T> extends CdkTable<T> implements OnInit {
   isSelected(value: unknown): boolean {
     this.selectionRevision();
     return this.selectionModel.isSelected(value);
+  }
+
+  // ---------------------------------------------------------------- drag and drop (decision 0040)
+  // CDK drag-drop through DragRef / DropListRef: rows and header cells are declared in the app's
+  // templates, so the CdkDrag directives could not find drop lists inside this table's own template.
+
+  private readonly injector = inject(Injector);
+  private readonly dir = inject(Directionality, { optional: true });
+  private readonly headerDirectives = new Set<AdwColumnHeader>();
+  private readonly dragRevision = signal(0);
+  private rowDropList: DropListRef<AdwColumnView<T>> | null = null;
+  private headerDropList: DropListRef<AdwColumnView<T>> | null = null;
+  private headerRowElement: HTMLElement | null = null;
+
+  /** @internal */
+  registerHeader(header: AdwColumnHeader): void {
+    this.headerDirectives.add(header);
+    this.dragRevision.update((r) => r + 1);
+  }
+
+  /** @internal */
+  unregisterHeader(header: AdwColumnHeader): void {
+    this.headerDirectives.delete(header);
+    this.dragRevision.update((r) => r + 1);
+  }
+
+
+  private syncRowDrags(enabled: boolean): void {
+    if (!enabled) {
+      for (const row of this.rowDirectives) row.disposeDrag();
+      return;
+    }
+    const tbody = (this._elementRef.nativeElement as HTMLElement).querySelector<HTMLElement>(':scope > tbody');
+    if (!tbody) return;
+    if (!this.rowDropList) {
+      const list = createDropListRef<AdwColumnView<T>>(this.injector, tbody);
+      list.data = this;
+      list.withOrientation('vertical');
+      list.sortPredicate = (index, drag) => this.canDropRowAt(drag.data as AdwColumnViewRow, index);
+      list.beforeStarted.subscribe(() => list.withItems(this.orderedRows().map((r) => r.createDrag())));
+      list.dropped.subscribe((event) => {
+        const row = event.item.data as AdwColumnViewRow;
+        if (event.currentIndex !== event.previousIndex) this.moveRow(row.value(), event.currentIndex);
+        this.refocusRow(row.value());
+      });
+      this.rowDropList = list;
+    }
+    this.rowDropList.withItems(this.orderedRows().map((r) => r.createDrag()));
+  }
+
+  private syncHeaderDrags(enabled: boolean): void {
+    const headers = this.orderedHeaders();
+    if (!enabled) {
+      for (const header of this.headerDirectives) header.disposeDrag();
+      return;
+    }
+    const row = headers[0]?.element.parentElement ?? null;
+    if (row !== this.headerRowElement) {
+      this.headerDropList?.dispose();
+      this.headerDropList = null;
+      this.headerRowElement = row;
+    }
+    if (!row) return;
+    if (!this.headerDropList) {
+      const list = createDropListRef<AdwColumnView<T>>(this.injector, row);
+      list.data = this;
+      list.withOrientation('horizontal');
+      list.beforeStarted.subscribe(() => {
+        list.withDirection(this.dir?.value === 'rtl' ? 'rtl' : 'ltr');
+        list.withItems(this.orderedHeaders().map((h) => h.createDrag()));
+      });
+      list.dropped.subscribe((event) => {
+        const header = event.item.data as AdwColumnHeader;
+        if (event.currentIndex !== event.previousIndex) {
+          const target = this.orderedHeaders()[event.currentIndex];
+          const order = this.columnOrder();
+          this.moveColumn(header.column, target ? order.indexOf(target.column) : event.currentIndex);
+        }
+        setTimeout(() => header.focusTarget().focus({ preventScroll: true }));
+      });
+      this.headerDropList = list;
+    }
+    this.headerDropList.withDirection(this.dir?.value === 'rtl' ? 'rtl' : 'ltr');
+    this.headerDropList.withItems(headers.map((h) => h.createDrag()));
+  }
+
+  /** Headers with `adwColumnHeader`, in display order. */
+  private orderedHeaders(): AdwColumnHeader[] {
+    const cells = [...this._elementRef.nativeElement.querySelectorAll(':scope > thead > tr:first-child > th')];
+    return cells
+      .map((cell) => [...this.headerDirectives].find((h) => h.element === cell))
+      .filter((h): h is AdwColumnHeader => !!h);
+  }
+
+  /** The column ids of the `adwColumnHeader` headers, in display order. */
+  columnOrder(): string[] {
+    return this.orderedHeaders().map((h) => h.column);
+  }
+
+  /**
+   * Asks to move `column` to `index` among the columns (GtkColumnView:reorderable): emits
+   * `columnsReordered` with the new order. False when it cannot or need not move.
+   */
+  moveColumn(column: string, index: number): boolean {
+    const order = this.columnOrder();
+    const from = order.indexOf(column);
+    if (from < 0 || !Number.isInteger(index) || index < 0 || index >= order.length || index === from) return false;
+    const next = order.filter((c) => c !== column);
+    next.splice(index, 0, column);
+    this.columnsReordered.emit({ column, previousIndex: from, index, order: next });
+    return true;
+  }
+
+  /** The tree parent of `row` (the nearest row above with a lower level), or null. */
+  private parentOf(row: AdwColumnViewRow, rows: AdwColumnViewRow[]): AdwColumnViewRow | null {
+    const index = rows.indexOf(row);
+    return rows.slice(0, index).reverse().find((r) => r.level() < row.level()) ?? null;
+  }
+
+  /** Tree rows move only among their siblings. */
+  private canDropRowAt(row: AdwColumnViewRow, index: number): boolean {
+    if (!this.tree()) return true;
+    const rows = this.orderedRows();
+    const target = rows[index];
+    return !!target && target.level() === row.level() && this.parentOf(target, rows) === this.parentOf(row, rows);
+  }
+
+  /**
+   * Asks to move the row with `value` to `index` among the rows shown: emits `rowReordered`.
+   * Tree rows move only among their siblings. False when it cannot or need not move.
+   */
+  moveRow(value: unknown, index: number): boolean {
+    const rows = this.orderedRows();
+    const row = rows.find((r) => r.value() === value);
+    if (!row || !Number.isInteger(index) || index === rows.indexOf(row) || !this.canDropRowAt(row, index)) return false;
+    this.rowReordered.emit({ value, previousIndex: rows.indexOf(row), index });
+    return true;
+  }
+
+  /** Ctrl+Shift+arrows / Home / End: the sibling row before / after, or the first / last sibling. */
+  private moveRowByKey(row: AdwColumnViewRow, key: string): boolean {
+    const rows = this.orderedRows();
+    const siblings = this.tree()
+      ? rows.filter((r) => r.level() === row.level() && this.parentOf(r, rows) === this.parentOf(row, rows))
+      : rows;
+    const at = siblings.indexOf(row);
+    const target =
+      key === 'ArrowUp' ? siblings[at - 1] : key === 'ArrowDown' ? siblings[at + 1] : key === 'Home' ? siblings[0] : siblings.at(-1);
+    if (!target || target === row) return false;
+    const moved = this.moveRow(row.value(), rows.indexOf(target));
+    if (moved) this.refocusRow(row.value());
+    return moved;
+  }
+
+  /** Keeps focus on a moved row once the app has re-rendered (DOM moves drop focus). */
+  private refocusRow(value: unknown): void {
+    setTimeout(() => {
+      const row = [...this.rowDirectives].find((r) => r.value() === value);
+      row?.element.focus({ preventScroll: true });
+    });
   }
 
   // ---------------------------------------------------------------- selection
@@ -234,7 +445,7 @@ export class AdwColumnView<T> extends CdkTable<T> implements OnInit {
     if (!this.interactive()) return;
     // A click on a control in a cell is the control's.
     const control = (event.target as Element | null)?.closest(
-      'a[href], button, input, select, textarea, label, [contenteditable]:not([contenteditable="false"])',
+      'a[href], button, input, select, textarea, label, [contenteditable]:not([contenteditable="false"]), .adw-editable-label',
     );
     if (control && row.element.contains(control)) return;
     row.element.focus({ preventScroll: true });
@@ -275,8 +486,38 @@ export class AdwColumnView<T> extends CdkTable<T> implements OnInit {
 
   protected onKeydown(event: KeyboardEvent): void {
     if (!this.interactive()) return;
-    const row = this.rowFor(event.target as Element);
+    const target = event.target as Element;
+    // Escape on an editable label that is not editing goes back to its row (decision 0040).
+    if (event.key === 'Escape' && target.matches('.adw-editable-label:not(.editing)')) {
+      const owner = this.rowFor(target.closest('tr'));
+      if (owner) {
+        event.preventDefault();
+        owner.element.focus();
+      }
+      return;
+    }
+    const row = this.rowFor(target);
     if (!row) return; // keys inside cell widgets are theirs
+    // F2 edits the row's first editable cell (GtkEditableLabel in a cell).
+    if (event.key === 'F2' && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
+      const label = row.element.querySelector<HTMLElement>('.adw-editable-label:not([aria-disabled="true"])');
+      if (label) {
+        event.preventDefault();
+        label.click();
+      }
+      return;
+    }
+    if (
+      this.reorderableRows() &&
+      (event.ctrlKey || event.metaKey) &&
+      event.shiftKey &&
+      !event.altKey &&
+      ['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)
+    ) {
+      event.preventDefault();
+      this.moveRowByKey(row, event.key);
+      return;
+    }
     const rows = this.orderedRows();
     const index = rows.indexOf(row);
     const mode = this.selectionMode();

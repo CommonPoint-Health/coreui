@@ -1,0 +1,102 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+import type { Meta, StoryObj } from '@storybook/angular-vite';
+import { moduleMetadata } from '@storybook/angular-vite';
+import { expect, userEvent, waitFor } from 'storybook/test';
+import { AdwIcon } from 'adwaita-clinical/icon';
+import { AdwGridView, AdwGridViewItem } from './grid-view';
+
+interface Bed {
+  id: number;
+  label: string;
+  patient: string | null;
+}
+
+const NAMES = ['Okafor, I.', 'Lindqvist, S.', 'Haddad, R.', 'Moreau, É.', 'Tanaka, H.', null, 'Novak, P.'];
+const BEDS: Bed[] = Array.from({ length: 1000 }, (_, i) => ({
+  id: i + 1,
+  label: `Bed ${i + 1}`,
+  patient: NAMES[i % NAMES.length]!,
+}));
+
+const ITEM = `
+  <ng-template adwGridViewItem let-bed [adwGridViewItemOf]="beds">
+    <div style="display: grid; justify-items: center; gap: 4px; padding-block: 12px; text-align: center">
+      <adw-icon [name]="bed.patient ? 'person-symbolic' : 'list-add-symbolic'" style="--ac-icon-size: 32px" />
+      <span class="heading">{{ bed.label }}</span>
+      <span class="caption">{{ bed.patient ?? 'Free' }}</span>
+    </div>
+  </ng-template>`;
+
+const meta: Meta<AdwGridView<Bed>> = {
+  title: 'Containers/Grid view',
+  component: AdwGridView,
+  tags: ['autodocs'],
+  decorators: [moduleMetadata({ imports: [AdwGridView, AdwGridViewItem, AdwIcon] })],
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Import from `adwaita-clinical/layout`. `adw-grid-view` (GtkGridView) shows `[items]` through an ' +
+          '`ng-template adwGridViewItem` (context: the item, `index`, `selected`) and renders only the rows in ' +
+          'view (CDK virtual scrolling); give it a height. Columns: as many as fit `minColumnWidth` (120), ' +
+          'between `minColumns` (1) and `maxColumns` (7); `columnSpacing` / `rowSpacing` (px). Rows are as ' +
+          'tall as the tallest rendered item, or `itemHeight`. `selectionMode` none / single / multiple with ' +
+          '`[(selection)]`; `itemActivated` (Enter, double click). APG Grid: one tab stop, arrows (mirrored in ' +
+          'RTL), Home / End, Ctrl+Home / End, Page Up / Down; `aria-rowcount` gives the full size. For a few ' +
+          'items that need no virtual scrolling, `adw-flow-box homogeneous` has the same look. Harnesses: ' +
+          '`adwaita-clinical/layout/testing`.',
+      },
+    },
+  },
+};
+export default meta;
+
+type Story = StoryObj<AdwGridView<Bed>>;
+
+/** A thousand beds; only the rows in view exist. Arrow keys move; Ctrl+End goes to the last bed. */
+export const VirtualScrolling: Story = {
+  name: 'Virtual scrolling',
+  render: () => ({
+    props: { beds: BEDS },
+    template: `
+      <div class="background" style="padding: 16px">
+        <adw-grid-view class="card" [items]="beds" [minColumnWidth]="140" aria-label="Beds" style="block-size: 360px">
+          ${ITEM}
+        </adw-grid-view>
+      </div>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const grid = canvasElement.querySelector('[role="grid"]')!;
+    await waitFor(() => expect(grid.getAttribute('aria-rowcount')).not.toBe('0'));
+    expect(canvasElement.querySelectorAll('.adw-grid-view-child').length).toBeLessThan(200);
+    canvasElement.querySelector<HTMLElement>('.adw-grid-view-child[tabindex="0"]')!.focus();
+    const viewport = canvasElement.querySelector<HTMLElement>('cdk-virtual-scroll-viewport')!;
+    // Rows are measured: let the font settle first (OpenDyslexic loads late).
+    await document.fonts.ready;
+    const timeout = 3000;
+    await userEvent.keyboard('{Control>}{End}{/Control}');
+    await waitFor(() => expect(document.activeElement?.getAttribute('data-index')).toBe('999'), { timeout });
+    expect(viewport.scrollTop).toBeGreaterThan(0);
+    await userEvent.keyboard('{Control>}{Home}{/Control}');
+    await waitFor(() => expect(document.activeElement?.getAttribute('data-index')).toBe('0'), { timeout });
+    await waitFor(() => expect(viewport.scrollTop).toBe(0), { timeout });
+  },
+};
+
+/** Single selection follows focus; multiple selection with Ctrl / Shift clicks, Space and Ctrl+A. */
+export const Selection: Story = {
+  render: () => ({
+    props: { beds: BEDS.slice(0, 60), one: [BEDS[3]], many: [BEDS[0], BEDS[1]] },
+    template: `
+      <div class="background" style="padding: 16px; display: grid; gap: 16px; grid-template-columns: 1fr 1fr">
+        <adw-grid-view class="card" [items]="beds" selectionMode="single" [(selection)]="one" [columnSpacing]="6"
+                       [rowSpacing]="6" aria-label="Pick a bed" style="block-size: 320px">
+          ${ITEM}
+        </adw-grid-view>
+        <adw-grid-view class="card" [items]="beds" selectionMode="multiple" [(selection)]="many" [columnSpacing]="6"
+                       [rowSpacing]="6" aria-label="Pick beds" style="block-size: 320px">
+          ${ITEM}
+        </adw-grid-view>
+      </div>`,
+  }),
+};

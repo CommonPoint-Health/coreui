@@ -64,6 +64,21 @@ $card-shadow-hc:
       color: HighlightText;
     }
   }
+
+  // adw: _common.scss  :not(window):drop(active) (L62–66). GTK's :drop(active) is
+  // [data-drop-active], set by AdwDropTarget and the drag-and-drop widgets (decision 0040).
+  // In adw.base, so widgets that draw their own drop state (adw.components) override it,
+  // as upstream resets it per widget.
+  [data-drop-active] {
+    border-color: c.$drop_target_color;
+    box-shadow: inset 0 0 0 1px c.$drop_target_color;
+    caret-color: c.$drop_target_color;
+
+    @include forced-colors {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+  }
 }
 
 // ---------------------------------------------------------------- adw.utilities

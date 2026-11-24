@@ -29,11 +29,13 @@ for (const story of loadStories()) {
           }),
       );
       // And let transitions finish (a play function may have just closed a sheet).
-      // Finite ones only: spinners run for ever.
+      // Finite, time-based ones only: spinners run for ever, and scroll-driven ones (the column
+      // view's header undershoot) follow the scroll position, never finishing on their own.
       await page.evaluate(() =>
         Promise.all(
           document
             .getAnimations()
+            .filter((a) => a.timeline instanceof DocumentTimeline)
             .filter((a) => a.effect?.getTiming().iterations !== Infinity)
             .map((a) => a.finished.catch(() => undefined)),
         ),

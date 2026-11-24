@@ -2,6 +2,12 @@
 export { AdwBreakpointBin } from './breakpoint-bin';
 export { AdwClamp, type ClampSizeClass, type ClampUnit } from './clamp';
 export { AdwFlowBox, AdwFlowBoxChild } from './flow-box';
+export {
+  AdwGridView,
+  AdwGridViewItem,
+  type GridViewItemContext,
+  type GridViewSelectionMode,
+} from './grid-view';
 export { AdwScrolledWindow, type UndershootEdge } from './scrolled-window';
 export {
   AdwWrapBox,

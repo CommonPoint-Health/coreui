@@ -47,6 +47,34 @@ export class AdwColorChooserHarness extends ComponentHarness {
     await input.sendKeys(hex, TestKey.ENTER);
   }
 
+  /** Whether the swatch whose name contains `label` is drawn over a checkerboard (not opaque). */
+  async isTranslucent(label: string): Promise<boolean> {
+    return (await this.swatch(label)).hasClass('translucent');
+  }
+
+  /**
+   * "Customize" on the swatch whose name contains `label`: opens its context
+   * menu with Shift+F10 and activates the item (the editor opens on the colour).
+   */
+  async customize(label: string): Promise<void> {
+    const swatch = await this.swatch(label);
+    await swatch.sendKeys({ shift: true }, TestKey.F10);
+    const item = await this.documentRootLocatorFactory().locatorFor('.adw-popover-menu .adw-menu-item')();
+    await item.click();
+  }
+
+  /** Presses Enter on the swatch whose name contains `label` (customizes it when selected). */
+  async pressEnterOn(label: string): Promise<void> {
+    return (await this.swatch(label)).sendKeys(TestKey.ENTER);
+  }
+
+  private async swatch(label: string) {
+    for (const s of await this.locatorForAll('[role=radio].adw-color-swatch')()) {
+      if (((await s.getAttribute('aria-label')) ?? '').includes(label)) return s;
+    }
+    throw new Error(`No swatch named "${label}".`);
+  }
+
   /** Presses a key on the editor's plane. */
   async pressPlaneKey(key: TestKey, modifiers: { shift?: boolean } = {}): Promise<void> {
     return (await this.locatorFor('.plane')()).sendKeys(modifiers, key);

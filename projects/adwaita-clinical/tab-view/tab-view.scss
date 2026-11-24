@@ -4,11 +4,14 @@
 // AdwTabView (`.adw-tab-view`) and AdwTabBar (`.adw-tab-bar`, GTK's `tabbar`):
 // `.box`, `tabbox` (`.tabbox`, role tablist) and `tab` (`.tab`, role tab).
 // `:selected` is `[aria-selected='true']`. The overview, thumbnails and tab
-// grid are in tab-overview.scss; no drag and drop.
+// grid are in tab-overview.scss. Drag and drop is CDK drag-drop (decision 0040):
+// the preview is GTK's `dnd tab`, the placeholder the gap the tab leaves.
 
 @use '../styles/mixins' as *;
 @use '../styles/tokens/colors.generated' as c;
 @use '../styles/tokens/shape.generated' as s;
+@use '../styles/utilities' as u;
+@use '../styles/easing' as e;
 
 $selected: '[aria-selected="true"]';
 
@@ -279,6 +282,42 @@ $selected: '[aria-selected="true"]';
       }
     }
 
+    // adw: dnd tab (L138–151). The dragged tab, raised over the bar while it moves;
+    // the CDK preview stays inside the bar (cdkDragPreviewContainer="parent").
+    .tab.cdk-drag-preview {
+      background-color: var(--headerbar-bg-color);
+      background-image: linear-gradient(c.$selected_active_color, c.$selected_active_color);
+      color: var(--headerbar-fg-color);
+      box-shadow: u.$card-shadow;
+
+      @include high-contrast {
+        outline: 1px solid c.$border_color;
+        outline-offset: -1px;
+      }
+
+      &::before {
+        display: none;
+      }
+    }
+
+    // The tab's old place while it is dragged: an empty gap (adw-tab-box.c reorder placeholder).
+    .tab.cdk-drag-placeholder {
+      opacity: 0;
+    }
+
+    // The other tabs slide aside (adw-tab-box.c REORDER_ANIMATION_DURATION 250ms).
+    .tabbox.cdk-drop-list-dragging > .tab:not(.cdk-drag-placeholder),
+    .tab.cdk-drag-animating {
+      @include motion {
+        transition: transform 250ms e.easing('ease-out-cubic');
+      }
+    }
+
+    // adw: tabview:drop(active), tabbox:drop(active) (L300–302): no ring on the bar itself.
+    .tabbox[data-drop-active] {
+      box-shadow: none;
+    }
+
     // AdwTabBar:expand-tabs: tabs share the width.
     .tabbox.expand > .tab:not(.pinned) {
       flex: 1 1 0;
@@ -333,6 +372,10 @@ $selected: '[aria-selected="true"]';
 
         > .indicator {
           background: currentColor;
+        }
+
+        &.cdk-drag-preview {
+          outline: 2px solid Highlight;
         }
       }
     }

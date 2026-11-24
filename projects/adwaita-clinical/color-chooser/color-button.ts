@@ -107,7 +107,9 @@ export class AdwColorDialogContent {
       role="img"
       [id]="swatchId"
       [class.light]="light()"
+      [class.translucent]="(rgba()?.a ?? 1) < 1"
       [style.background-color]="value()"
+      [style.--ac-swatch-color]="value()"
       [attr.aria-label]="description()"
     ></span>
   `,
