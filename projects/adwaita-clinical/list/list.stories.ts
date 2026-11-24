@@ -92,7 +92,7 @@ const meta: Meta<AdwBoxedList> = {
           'controls; `activatable` rows get an activator (`activated`, or a link with `href`); ' +
           '`adwActivatableWidget` makes a click on the row click that control. Up / Down / Home / End move ' +
           'between activatable rows. `single` / `browse` / `multiple` make an APG listbox with `[(value)]` or ' +
-          'Angular forms; options hold no controls. Specialised rows: `adw-button-row`, `adw-switch-row` ' +
+          'Angular forms; options hold no controls; a click selects and activates (`activateOnSingleClick`, on; off, a double click activates). Specialised rows: `adw-button-row`, `adw-switch-row` ' +
           '(`[(active)]`), `adw-entry-row` / `adw-password-entry-row` (`[(text)]`, floating title, apply button), ' +
           '`adw-spin-row` (`[(value)]`) and `adw-expander-row` (`[(expanded)]`, nested rows); the value rows ' +
           'work with Angular forms. `adw-link-row` (`uri`, `[(visited)]`, `activateLink`) opens a link, in a new tab ' +

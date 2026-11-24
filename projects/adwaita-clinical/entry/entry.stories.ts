@@ -41,7 +41,9 @@ const meta: Meta<AdwEntry> = {
           '`adw-entry` wraps an `input[adw-entry]` with `adwEntryStart` / `adwEntryEnd` content (icons, ' +
           '`button[adwEntryIcon]`) and an optional `progress` (0–1). `adw-password-entry` adds a peek toggle ' +
           'and a Caps Lock indicator; `adw-search-entry` adds a search icon, a clear button, Escape to clear, ' +
-          'and a debounced `searchChanged` (`searchDelay`, 150 ms) and `stopSearch`. Every entry needs a ' +
+          'a debounced `searchChanged` (`searchDelay`, 150 ms), `stopSearch`, `nextMatch` / `previousMatch` ' +
+          '(Ctrl+G / Shift+Ctrl+G, ⌘ on Apple systems) and `searchStarted` (a search bar\'s key capture ' +
+          'typed into it). Every entry needs a ' +
           'label. Harnesses: `adwaita-clinical/entry/testing`.',
       },
     },

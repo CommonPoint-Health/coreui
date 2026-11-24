@@ -17,9 +17,11 @@ import {
   model,
   numberAttribute,
   output,
+  signal,
 } from '@angular/core';
 import { FocusKeyManager } from '@angular/cdk/a11y';
 import { AdwIcon, type IconName } from 'adwaita-clinical/icon';
+import { AdwContextMenu, isContextMenuKey, type AdwPopoverMenu } from 'adwaita-clinical/menu';
 import { AdwActionRow, AdwRowSuffix } from 'adwaita-clinical/list';
 import { AdwPreferencesGroup } from 'adwaita-clinical/preferences';
 import { __STATUS_PAGE_COMPACT } from 'adwaita-clinical/status-page';
@@ -101,6 +103,8 @@ export class AdwSidebarSection {
 
   /** The section's heading. Untitled sections are set apart by a separator. */
   readonly title = input<string>('');
+  /** Context menu for this section's items, instead of the sidebar's (AdwSidebarSection:menu-model). */
+  readonly menuModel = input<AdwPopoverMenu | null>(null);
 
   /** @internal */
   readonly items = contentChildren(AdwSidebarItem);
@@ -161,11 +165,16 @@ class SidebarKeyOption {
  * End move and select (GtkListBox single selection), Enter / Space / click
  * activate (`activated`, also selecting). In page mode the items are activatable
  * rows; activating one selects it and emits `activated`.
+ *
+ * Context menu: give `menuModel` (or a section's `menuModel`) an
+ * `adw-popover-menu`; a right click, long press, Shift+F10 or the Menu key opens
+ * it under the item. `setupMenu` emits the item first (`menuItem` holds it) and
+ * null once the menu closed, so the menu's items can act on it.
  */
 @Component({
   selector: 'adw-sidebar',
   exportAs: 'adwSidebar',
-  imports: [AdwIcon, AdwActionRow, AdwRowSuffix, AdwPreferencesGroup, NgTemplateOutlet, AdwDropTarget],
+  imports: [AdwIcon, AdwActionRow, AdwRowSuffix, AdwPreferencesGroup, NgTemplateOutlet, AdwDropTarget, AdwContextMenu],
   template: `
     <div class="scrolled-window">
       <div class="prefix"><ng-content select="[adwSidebarPrefix]" /></div>
@@ -191,6 +200,9 @@ class SidebarKeyOption {
                      [adwDropTarget]="dropTypes()" [dropEffect]="dropEffect()" [dropDisabled]="!item.enabled()"
                      [activateDelay]="item.dragMotionActivate() ? activateDelay : 0"
                      (hoverActivate)="onDragMotion(item)" (dropped)="onDrop(item, $event)"
+                     [adwContextMenu]="menuFor(view.section)" [adwContextMenuContext]="item"
+                     [class.has-open-popup]="menuItem() === item"
+                     (menuOpened)="onMenuOpened(item)" (menuClosed)="onMenuClosed()"
                      (click)="activate(item)">
                   <div class="box">
                     @if (item.prefix(); as prefix) { <span class="prefixes"><ng-container [ngTemplateOutlet]="prefix" /></span> }
@@ -224,6 +236,10 @@ class SidebarKeyOption {
                                 [adwDropTarget]="dropTypes()" [dropEffect]="dropEffect()" [dropDisabled]="!item.enabled()"
                                 [activateDelay]="item.dragMotionActivate() ? activateDelay : 0"
                                 (hoverActivate)="onDragMotion(item)" (dropped)="onDrop(item, $event)"
+                                [adwContextMenu]="menuFor(view.section)" [adwContextMenuContext]="item" #menu="adwContextMenu"
+                                [class.has-open-popup]="menuItem() === item"
+                                (menuOpened)="onMenuOpened(item)" (menuClosed)="onMenuClosed()"
+                                (keydown)="onRowMenuKey($event, menu)"
                                 (activated)="activate(item)">
                   @if (item.suffix(); as suffix) {
                     <span adwRowSuffix class="suffixes"><ng-container [ngTemplateOutlet]="suffix" /></span>
@@ -281,6 +297,14 @@ export class AdwSidebar {
   readonly dropEffect = input<DropEffect>('copy');
   /** Content was dropped on an item (AdwSidebar::drop); the app reads it from `dataTransfer`. */
   readonly dropped = output<SidebarDropEvent>();
+  /** The items' context menu, unless their section has one (AdwSidebar:menu-model). */
+  readonly menuModel = input<AdwPopoverMenu | null>(null);
+  /** The item a context menu opens for, then null once it closed (AdwSidebar::setup-menu). */
+  readonly setupMenu = output<AdwSidebarItem | null>();
+
+  private readonly menuItemSig = signal<AdwSidebarItem | null>(null);
+  /** The item whose context menu is open, else null. */
+  readonly menuItem = this.menuItemSig.asReadonly();
 
   protected readonly activateDelay = DROP_ACTIVATE_DELAY;
 
@@ -326,6 +350,28 @@ export class AdwSidebar {
     const selected = this.selectedItem();
     return selected && items.includes(selected) ? selected : items[0];
   });
+
+  /** adw-sidebar.c get_menu_model: the section's menu, else the sidebar's. */
+  protected menuFor(section: AdwSidebarSection): AdwPopoverMenu | null {
+    return section.menuModel() ?? this.menuModel();
+  }
+
+  protected onMenuOpened(item: AdwSidebarItem): void {
+    this.menuItemSig.set(item);
+    this.setupMenu.emit(item);
+  }
+
+  /** adw-sidebar.c popup_menu_cb in page mode: the focused row (its activator inside the row has focus). */
+  protected onRowMenuKey(event: KeyboardEvent, menu: AdwContextMenu): void {
+    if (event.defaultPrevented || !isContextMenuKey(event)) return;
+    if (menu.open('keyboard')) event.preventDefault();
+  }
+
+  // adw-sidebar.c reset_setup_menu_cb: setup-menu with NULL once the menu is hidden.
+  protected onMenuClosed(): void {
+    this.menuItemSig.set(null);
+    this.setupMenu.emit(null);
+  }
 
   protected isSelected(item: AdwSidebarItem): boolean {
     return this.selectedItem() === item;

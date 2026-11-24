@@ -7,7 +7,7 @@ export interface CalendarHarnessFilters extends BaseHarnessFilters {}
 export class AdwCalendarHarness extends ComponentHarness {
   static hostSelector = '.adw-calendar';
 
-  private readonly headingEl = this.locatorFor('.header > h2');
+  private readonly headingEl = this.locatorFor(':scope > h2');
 
   static with(options: CalendarHarnessFilters = {}): HarnessPredicate<AdwCalendarHarness> {
     return new HarnessPredicate(AdwCalendarHarness, options);

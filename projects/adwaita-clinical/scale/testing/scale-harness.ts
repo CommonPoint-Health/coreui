@@ -53,6 +53,11 @@ export class AdwScaleHarness extends ComponentHarness {
     return Number(await (await this.host()).getCssValue('--ac-scale-fill'));
   }
 
+  /** The drawn fill level's share of the trough, 0–1 (0 when none is shown). */
+  async getFillLevel(): Promise<number> {
+    return Number(await (await this.host()).getCssValue('--ac-scale-level'));
+  }
+
   /** Presses an arrow key on the slider. */
   async press(key: 'left' | 'right' | 'up' | 'down'): Promise<void> {
     const keys = { left: TestKey.LEFT_ARROW, right: TestKey.RIGHT_ARROW, up: TestKey.UP_ARROW, down: TestKey.DOWN_ARROW };

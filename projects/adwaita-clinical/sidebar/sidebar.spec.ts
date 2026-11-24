@@ -4,6 +4,7 @@ import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
 import { AdwSidebar, AdwSidebarItem, AdwSidebarItemSuffix, AdwSidebarPlaceholder, AdwSidebarPrefix, AdwSidebarSection, type SidebarMode } from './sidebar';
 import { AdwStatusPage } from 'adwaita-clinical/status-page';
+import { AdwMenuItem, AdwPopoverMenu } from 'adwaita-clinical/menu';
 import { AdwSidebarHarness } from './testing/sidebar-harness';
 
 @Component({
@@ -232,5 +233,75 @@ describe('AdwSidebar drop targets', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+});
+
+@Component({
+  imports: [AdwSidebar, AdwSidebarSection, AdwSidebarItem, AdwPopoverMenu, AdwMenuItem],
+  template: `
+    <adw-sidebar #sidebar label="Places" [mode]="mode()" [menuModel]="menu" (setupMenu)="setups.push($event?.title() ?? null)">
+      <adw-sidebar-section>
+        <adw-sidebar-item title="Home" />
+        <adw-sidebar-item title="Documents" />
+      </adw-sidebar-section>
+      <adw-sidebar-section title="Bookmarks" [menuModel]="bookmarkMenu">
+        <adw-sidebar-item title="Clinic" />
+      </adw-sidebar-section>
+    </adw-sidebar>
+    <adw-popover-menu #menu aria-label="Place">
+      <button adw-menu-item class="open" (activated)="opened.push(sidebar.menuItem()!.title())">Open in New Tab</button>
+    </adw-popover-menu>
+    <adw-popover-menu #bookmarkMenu aria-label="Bookmark">
+      <button adw-menu-item class="remove">Remove</button>
+    </adw-popover-menu>
+  `,
+})
+class MenuHost {
+  readonly mode = signal<SidebarMode>('sidebar');
+  readonly setups: (string | null)[] = [];
+  readonly opened: string[] = [];
+}
+
+describe('AdwSidebar context menu', () => {
+  function setup() {
+    const fixture = TestBed.createComponent(MenuHost);
+    fixture.detectChanges();
+    const loader = TestbedHarnessEnvironment.loader(fixture);
+    return { fixture, host: fixture.componentInstance, sidebar: () => loader.getHarness(AdwSidebarHarness) };
+  }
+  const openMenu = () => document.querySelector<HTMLElement>('.adw-popover:popover-open .adw-popover-menu, .adw-popover-menu');
+
+  it('opens the menu for an item on a right click; setup-menu names it, then null (menu-model)', async () => {
+    const { fixture, host, sidebar } = setup();
+    const [, documents] = await (await sidebar()).getRows();
+    await documents!.openContextMenu('mouse');
+    const el = fixture.nativeElement as HTMLElement;
+    expect(host.setups).toEqual(['Documents']);
+    expect(el.querySelector('.row.has-open-popup')?.textContent).toContain('Documents');
+    expect(openMenu()).not.toBeNull();
+    document.querySelector<HTMLButtonElement>('.adw-popover-menu .open')!.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(host.opened).toEqual(['Documents']);
+    expect(host.setups).toEqual(['Documents', null]);
+    expect(el.querySelector('.has-open-popup')).toBeNull();
+  });
+
+  it('uses the section menu over the sidebar one, and opens with Shift+F10 in both modes', async () => {
+    const { fixture, host, sidebar } = setup();
+    const rows = await (await sidebar()).getRows();
+    await rows[2]!.focus();
+    await rows[2]!.openContextMenu('keyboard');
+    expect(host.setups).toEqual(['Clinic']);
+    expect(document.querySelector('.adw-popover-menu .remove')!.closest('.adw-popover')).not.toBeNull();
+    (document.querySelector('.adw-popover-menu .remove') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    host.mode.set('page');
+    fixture.detectChanges();
+    const pageRows = await (await sidebar()).getRows();
+    await pageRows[0]!.focus();
+    await pageRows[0]!.openContextMenu('keyboard');
+    expect(host.setups).toEqual(['Clinic', null, 'Home']);
   });
 });

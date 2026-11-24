@@ -718,8 +718,14 @@ widgets and are done once those land.
   and the close button; contents in a 600px AdwClamp. The dialog is named by its title (no visible heading, as GTK).
 - [x] Color dialog (colour button): a header bar with "Pick a Color" and the close button (closing = Cancel); Cancel /
   Select stay below the chooser, as in GTK.
-- [ ] Dialog: AdwDialog's own breakpoints for its content (adw_dialog_add_breakpoint) on top of `.narrow` / `.short`.
-  *After M4* only if the breakpoint work there needs it.
+- [x] Dialog: AdwDialog's own breakpoints for its content (adw_dialog_add_breakpoint) on top of `.narrow` / `.short`.
+  Done 2026-11-23 (M6 gap review). As adw-dialog.c's child breakpoint bin: `adwBreakpoint` in the content (service
+  or `adw-dialog`) follows the sheet's size, measured by the container's ResizeObserver; only the last matching one
+  applies (`currentBreakpoint` on `AdwDialogRef` and `adw-dialog`), none while closed; `data-ac-breakpoint` on the
+  sheet; focus is kept across a change. The matching moved from `adw-breakpoint-bin` into a shared internal
+  `__SizeBreakpointHost` (root entry), which both use. No minimum size, as upstream: such dialogs set
+  `contentWidth` / `contentHeight`. Stories "Breakpoints" and "Breakpoints, narrow dialog" (play tests measure a
+  real sheet in Chromium); baselines in all eight modes; a11y and text spacing pass. Unit 475, stories 227.
 - [x] Bottom sheet dialogs: swipe down to close. adw-dialog.c hides the drag handle (show-drag-handle FALSE), so
   as in AdwBottomSheet without a handle or bottom bar the swipe is touch only (allow-mouse-drag), anywhere on the
   sheet, and off while the dialog cannot close (prepare_cb). The sheet follows the finger and the dimming fades with
@@ -1499,6 +1505,33 @@ TIMEOUT_ACTIVATE). Maintainer: list and sidebar rows are drop targets only; tabs
   text-spacing pass for every story in all eight modes (3,927 screens). Changed baselines: colour chooser Palette and
   Editor (checkerboard), grid view (captions no longer dimmed). e2e screens now wait for a story's play function, and
   the text-spacing check skips scroll-driven animations. GTK reference pairs for the Domain F widgets are left to Domain G.
+
+API gap review (2026-11-23): every libadwaita `adw-*.c` and the ported GTK widgets' properties, signals and public
+functions checked against the library. Most misses are covered the Angular way (content projection for children and
+`buildable`, templates and outputs for GActions / GMenu models, CSS for measure / snapshot) or are out of scope
+(markup, mnemonics, About dialog, JS animation classes, font button, view switcher title, live thumbnails, window /
+application / settings back ends, deprecated widgets). Real gaps left:
+- [x] Tab page indicator (AdwTabPage:indicator-icon, -tooltip, -activatable; AdwTabView::indicator-activated).
+  `indicatorIcon` / `indicatorTooltip` / `indicatorActivatable` on `adw-tab-page`, `indicatorActivated` on the view.
+  At the tab's start (end when inverted), in place of a pinned tab's icon, top start on overview thumbnails. Not a tab
+  stop, as in GTK (the docs ask apps to offer the action elsewhere too); its tooltip is the tab's description.
+- [x] Sidebar item context menu: `menuModel` on `adw-sidebar` and `adw-sidebar-section` (the section's wins),
+  `setupMenu` / `menuItem`, through `[adwContextMenu]` (right click, long press, Shift+F10, Menu) in both modes.
+- [x] Search entry: `nextMatch` / `previousMatch` on Ctrl+G / Shift+Ctrl+G (⌘ on Apple systems) and `searchStarted`,
+  which the search bar's key capture fires through an internal `adw-search-started` event.
+- [x] Dropdown and combo row sections: `adw-option-section [title]` (role group named by its header, listview >
+  header style lined up with the options' text); a search hides sections it empties.
+- [x] Scale: `fillLevel`, `showFillLevel`, `restrictToFillLevel` (clamped in the input's capture phase, before forms
+  see it; a lower level pulls the value back) and `hasOrigin`.
+- [x] Calendar: `showHeading`, `showDayNames` (hidden from sight; the grid keeps its name and column headers).
+- [x] Single-click activation. Defaults already matched GTK: column / grid view activate on a double click, list box /
+  flow box on a single click. Added `singleClickActivate` to the column view and grid view (a click activates, hover
+  selects, as gtklistfactorywidget.c) and `activateOnSingleClick` to the list box and flow box (default on; a click on
+  an option now also emits the row's `activated`, as GTK; Ctrl / Shift clicks still only change the selection).
+  Checked: unit 487, stories 234, library build, i18n; e2e visual / a11y / text-spacing for the changed groups.
+- Low value, candidates to skip with a note: navigation view `hhomogeneous` / `vhomogeneous`, a public
+  `visibleSubmenu` on popover menus, menu button `active` as a model, switch delayed state (GtkSwitch:state).
+- Phase 2 if needed (already noted under M5): virtual scrolling for long lists and the column view (GtkListView).
 
 Domain G – GTK reference screenshots: dropped on 2026-11-23 with the GTK reference itself (decision 0084).
 - Gap review before dropping it (2026-11-23): the 53 existing pairs matched apart from the dropdown label, which

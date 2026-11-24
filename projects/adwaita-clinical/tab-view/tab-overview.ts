@@ -170,7 +170,7 @@ class TabSnapshotOutlet {
                                   [attr.tabindex]="focusPage() === page ? 0 : -1"
                                   [attr.aria-current]="page.selected() ? 'page' : null"
                                   [attr.aria-label]="page.title()"
-                                  [attr.aria-description]="page.needsAttention() && !page.selected() ? labels.attention : null"
+                                  [attr.aria-description]="cardDescription(page)"
                                   [attr.title]="page.tooltip() || page.title() || null"
                                   (focus)="focusPage.set(page)"
                                   (click)="show(page)"></button>
@@ -184,6 +184,14 @@ class TabSnapshotOutlet {
                                     (click)="view().close(page)">
                               <adw-icon name="window-close-symbolic" />
                             </button>
+                          }
+                          @if (page.indicatorIcon(); as indicator) {
+                            <!-- adw-tab-thumbnail.ui indicator_btn: top start, not focusable. -->
+                            <span class="tab-indicator" aria-hidden="true" [attr.title]="page.indicatorTooltip() || null"
+                                  [class.activatable]="page.indicatorActivatable()"
+                                  (click)="page.indicatorActivatable() && view().indicatorActivated.emit(page)">
+                              <adw-icon [name]="indicator" />
+                            </span>
                           }
                           @if (page.needsAttention() && !page.selected()) {
                             <span class="needs-attention" aria-hidden="true"></span>
@@ -304,6 +312,12 @@ export class AdwTabOverview {
   }
 
   /** Show `page` and close the overview (a thumbnail was activated). */
+  /** The card's description: the indicator's tooltip, and whether the page needs attention. */
+  protected cardDescription(page: AdwTabPage): string | null {
+    const parts = [page.indicatorIcon() ? page.indicatorTooltip() : '', page.needsAttention() && !page.selected() ? this.labels.attention : ''];
+    return parts.filter(Boolean).join(', ') || null;
+  }
+
   show(page: AdwTabPage): void {
     this.view().select(page);
     this.open.set(false);

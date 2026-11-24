@@ -9,6 +9,7 @@ import {
   afterEveryRender,
   booleanAttribute,
   computed,
+  contentChildren,
   inject,
   input,
   signal,
@@ -115,4 +116,47 @@ export class AdwOption<T = unknown> {
   protected onPointerEnter(event: Event): void {
     if ((event as PointerEvent).pointerType === 'mouse' && !this.disabled()) this.parent?.__optionHovered(this as AdwOption);
   }
+}
+
+/**
+ * A titled group of options in an `adw-dropdown` or `adw-combo-row`: a
+ * section of the list with a header (GtkDropDown:header-factory and
+ * AdwComboRow:header-factory over a GtkSectionModel). Role group, named by
+ * its title; hidden while a search hides all its options.
+ *
+ * ```html
+ * <adw-option-section title="Recent">
+ *   <adw-option value="po">Oral</adw-option>
+ * </adw-option-section>
+ * ```
+ */
+@Component({
+  selector: 'adw-option-section',
+  exportAs: 'adwOptionSection',
+  encapsulation: ViewEncapsulation.None,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    class: 'adw-option-section',
+    role: 'group',
+    '[attr.aria-labelledby]': 'title() ? headerId : null',
+    '[hidden]': 'empty()',
+  },
+  template: `
+    @if (title()) {
+      <div class="header heading" [id]="headerId">{{ title() }}</div>
+    }
+    <ng-content />
+  `,
+})
+export class AdwOptionSection {
+  /** The section's header text. Without one the section only groups its options (no header, as GTK). */
+  readonly title = input<string>('');
+
+  protected readonly headerId = uniqueId('adw-option-section');
+  private readonly options = contentChildren(AdwOption, { descendants: true });
+  /** Every option is hidden by the search (GtkFilterListModel leaves the section empty). */
+  protected readonly empty = computed(() => {
+    const options = this.options();
+    return options.length > 0 && options.every((o) => o.filteredOut());
+  });
 }

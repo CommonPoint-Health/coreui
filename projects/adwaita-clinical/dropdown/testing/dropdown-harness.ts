@@ -64,6 +64,15 @@ export class AdwDropdownHarness extends ComponentHarness {
     )();
   }
 
+  /** Titles of the open list's shown sections (`adw-option-section`), in order. */
+  async getSectionTitles(): Promise<string[]> {
+    const listId = await (await this.button()).getAttribute('aria-controls');
+    const headers = await this.documentRootLocatorFactory().locatorForAll(
+      `.adw-popover #${listId} .adw-option-section:not([hidden]) > .header`,
+    )();
+    return Promise.all(headers.map((h) => h.text()));
+  }
+
   /** Opens the list and chooses the first option matching `filters`. */
   async selectOption(filters: OptionHarnessFilters): Promise<void> {
     await this.open();

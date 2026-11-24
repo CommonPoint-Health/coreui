@@ -5,7 +5,7 @@ import { TestKey } from '@angular/cdk/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
 import { AdwDropdown } from './dropdown';
-import { AdwOption } from './option';
+import { AdwOption, AdwOptionSection } from './option';
 import { AdwDropdownHarness } from './testing/dropdown-harness';
 
 @Component({
@@ -146,5 +146,47 @@ describe('AdwDropdown', () => {
     expect(await c.getActiveDescendant()).toBe(await options[2].getId());
     await c.pressKey(TestKey.ENTER);
     expect(host.ward()).toBe('3');
+  });
+});
+
+@Component({
+  imports: [AdwDropdown, AdwOption, AdwOptionSection],
+  template: `
+    <adw-dropdown aria-label="Ward" enableSearch searchMatchMode="substring" [(value)]="ward">
+      <adw-option-section title="Medicine">
+        <adw-option value="card">Cardiology</adw-option>
+        <adw-option value="neuro">Neurology</adw-option>
+      </adw-option-section>
+      <adw-option-section title="Surgery">
+        <adw-option value="ortho">Orthopaedics</adw-option>
+        <adw-option value="onc">Surgical oncology</adw-option>
+      </adw-option-section>
+    </adw-dropdown>
+  `,
+})
+class SectionHost {
+  readonly ward = signal<string | null>('neuro');
+}
+
+describe('AdwDropdown sections', () => {
+  afterEach(() => document.querySelector('.cdk-overlay-container')?.replaceChildren());
+
+  it('groups options under headers, moves across sections and hides emptied ones', async () => {
+    const fixture = TestBed.createComponent(SectionHost);
+    fixture.detectChanges();
+    const d = await TestbedHarnessEnvironment.loader(fixture).getHarness(AdwDropdownHarness);
+    await d.open();
+    expect(await d.getSectionTitles()).toEqual(['Medicine', 'Surgery']);
+    const group = document.querySelector('.adw-popover .adw-option-section')!;
+    expect(group.getAttribute('role')).toBe('group');
+    expect(document.getElementById(group.getAttribute('aria-labelledby')!)?.textContent).toBe('Medicine');
+    // The keys go from Neurology to the next section's first option.
+    await d.pressKey(TestKey.DOWN_ARROW);
+    const options = await d.getOptions();
+    expect(await d.getActiveDescendant()).toBe(await options[2]!.getId());
+    await d.search('ortho');
+    expect(await d.getSectionTitles()).toEqual(['Surgery']);
+    await d.pressKey(TestKey.ENTER);
+    expect(fixture.componentInstance.ward()).toBe('ortho');
   });
 });

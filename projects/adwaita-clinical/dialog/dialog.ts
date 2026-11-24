@@ -24,12 +24,18 @@ import {
   signal,
   untracked,
   viewChild,
+  type Signal,
   type WritableSignal,
 } from '@angular/core';
 import { Dialog, DialogConfig, DialogRef } from '@angular/cdk/dialog';
 import { Overlay } from '@angular/cdk/overlay';
 import { ADW_HEADER_BAR_CONTEXT, type AdwHeaderBarContext } from 'adwaita-clinical/header-bar';
-import { __uniqueId as uniqueId } from 'adwaita-clinical';
+import {
+  ADW_BREAKPOINT_HOST,
+  type AdwBreakpoint,
+  __SizeBreakpointHost as SizeBreakpointHost,
+  __uniqueId as uniqueId,
+} from 'adwaita-clinical';
 import { Observable, Subject } from 'rxjs';
 import { AdwDialogContainer, type AdwDialogConfig, type DialogPresentation } from './dialog-container';
 
@@ -95,9 +101,19 @@ export class AdwDialogRef<R = unknown> {
   /** Whether it follows its content's size (AdwDialog:follows-content-size). Settable while it is open. */
   readonly followsContentSize: WritableSignal<boolean>;
 
-  constructor(canClose = true, followsContentSize = false) {
+  /** @internal The dialog's breakpoints (AdwDialog's child breakpoint bin). */
+  readonly __breakpoints: SizeBreakpointHost;
+  /**
+   * The breakpoint that applies (AdwDialog:current-breakpoint): of the `adwBreakpoint`
+   * directives in the dialog, the last one whose condition matches the dialog's size.
+   */
+  readonly currentBreakpoint: Signal<AdwBreakpoint | null>;
+
+  constructor(canClose = true, followsContentSize = false, breakpoints = new SizeBreakpointHost()) {
     this.canClose = signal(canClose);
     this.followsContentSize = signal(followsContentSize);
+    this.__breakpoints = breakpoints;
+    this.currentBreakpoint = breakpoints.currentBreakpoint;
   }
 
   /** Internal. */
@@ -215,6 +231,8 @@ export class AdwDialogService {
       injector: options.injector,
       providers: (_cdkRef, _config, container) => [
         { provide: AdwDialogRef, useValue: ref },
+        // adwBreakpoint in the content follows the dialog's size (adw_dialog_add_breakpoint).
+        { provide: ADW_BREAKPOINT_HOST, useValue: ref.__breakpoints },
         { provide: ADW_DIALOG_DATA, useValue: options.data },
         // Header bars in the dialog show its title and a close button (adw-header-bar.c in an AdwDialog).
         { provide: ADW_HEADER_BAR_CONTEXT, useValue: (container as unknown as AdwDialogContainer).headerBarContext },
@@ -230,6 +248,7 @@ export class AdwDialogService {
         canSwipeClose: () => ref.canClose(),
         followsContentSize: ref.followsContentSize,
         swipeClose: () => ref.tryClose(),
+        breakpoints: ref.__breakpoints,
       },
     };
     const cdk = this.dialog.open<R, D, C>(content as Type<C>, config as DialogConfig<D, DialogRef<R, C>>);
@@ -261,6 +280,20 @@ export class AdwDialogContent {
  *   <button adw-button variant="suggested" adwDialogDefault (click)="save()">Save</button>
  * </adw-dialog>
  * ```
+ *
+ * Breakpoints (adw_dialog_add_breakpoint): `adwBreakpoint` directives in a
+ * dialog's content follow the dialog's own size, not the window's, as inside an
+ * `adw-breakpoint-bin`; only the last matching one applies (`currentBreakpoint`),
+ * and none while the dialog is closed. The sheet carries `data-ac-breakpoint`
+ * for styles. As in libadwaita, a dialog with breakpoints has no minimum size:
+ * give it `contentWidth` / `contentHeight`.
+ *
+ * ```html
+ * <adw-dialog title="Order" [contentWidth]="640" [contentHeight]="480" [(open)]="open">
+ *   <order-form *adwBreakpoint="'max-width: 500px'; else wide" layout="stacked" />
+ *   <ng-template #wide><order-form layout="columns" /></ng-template>
+ * </adw-dialog>
+ * ```
  */
 @Component({
   selector: 'adw-dialog',
@@ -271,7 +304,11 @@ export class AdwDialogContent {
   template: '<ng-template #content><ng-content /></ng-template>',
   // Content written inside adw-dialog keeps this injector, not the open dialog's: give its header
   // bars the title and the open dialog's close button from here.
-  providers: [{ provide: ADW_HEADER_BAR_CONTEXT, useFactory: () => inject(AdwDialog).headerBarContext }],
+  providers: [
+    { provide: ADW_HEADER_BAR_CONTEXT, useFactory: () => inject(AdwDialog).headerBarContext },
+    // Breakpoints in the content follow the open dialog's size; they exist before it opens.
+    { provide: ADW_BREAKPOINT_HOST, useFactory: () => inject(AdwDialog).breakpoints },
+  ],
 })
 export class AdwDialog {
   private readonly service = inject(AdwDialogService);
@@ -307,6 +344,15 @@ export class AdwDialog {
     endTitleButtons: computed(() => this.openRef()?.__closeButton() ?? null),
   };
 
+  /** @internal The breakpoints of the content (AdwDialog's child breakpoint bin), shared by every opening. */
+  readonly breakpoints = new SizeBreakpointHost();
+  /**
+   * The breakpoint that applies (AdwDialog:current-breakpoint): of the `adwBreakpoint`
+   * directives in the content, the last one whose condition matches the dialog's size.
+   * None while it is closed.
+   */
+  readonly currentBreakpoint: Signal<AdwBreakpoint | null> = this.breakpoints.currentBreakpoint;
+
   /** The open dialog, if any. */
   get dialogRef(): AdwDialogRef | null {
     return this.ref;
@@ -336,14 +382,13 @@ export class AdwDialog {
 
   private show(): void {
     if (this.ref) return;
-    const ref = this.service.open(this.lazy()?.template ?? this.content(), {
+    const ref = new AdwDialogRef(this.canClose(), this.followsContentSize(), this.breakpoints);
+    this.service.__openWith(ref, this.lazy()?.template ?? this.content(), {
       title: this.title(),
       ariaLabelledBy: this.ariaLabelledby(),
       ariaDescribedBy: this.ariaDescribedby(),
       contentWidth: this.contentWidth(),
       contentHeight: this.contentHeight(),
-      canClose: this.canClose(),
-      followsContentSize: this.followsContentSize(),
       presentation: this.presentation(),
       focus: this.focus(),
       sheetClass: this.sheetClass(),

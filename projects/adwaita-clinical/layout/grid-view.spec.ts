@@ -19,6 +19,7 @@ const frames = (n = 3) =>
     <div [dir]="dir()">
       <adw-grid-view [items]="items" [minColumns]="3" [maxColumns]="3" [itemHeight]="40" aria-label="Beds"
                      [selectionMode]="mode()" [(selection)]="selection" (itemActivated)="activated.push($event)"
+                     [singleClickActivate]="singleClick()"
                      style="display: block; block-size: 200px; inline-size: 300px">
         <ng-template adwGridViewItem let-bed let-i="index">Bed {{ bed }}</ng-template>
       </adw-grid-view>
@@ -31,6 +32,7 @@ class Host {
   readonly items = Array.from({ length: 1000 }, (_, i) => i + 1);
   readonly selection = signal<readonly number[]>([]);
   readonly activated: number[] = [];
+  readonly singleClick = signal(false);
 }
 
 describe('AdwGridView', () => {
@@ -77,6 +79,26 @@ describe('AdwGridView', () => {
     expect(await (await (await grid()).getFocusedItem())!.getIndex()).toBe(5);
     await (await (await grid()).getFocusedItem())!.press(TestKey.ENTER);
     expect(host.activated).toEqual([5]);
+  });
+
+  it('activates on a double click, or on a single click with hover selection (single-click-activate)', async () => {
+    const { fixture, host, grid } = await setup();
+    const items = await (await grid()).getRenderedItems();
+    await items[1]!.click();
+    expect(host.activated).toEqual([]);
+    await items[1]!.doubleClick();
+    expect(host.activated).toEqual([1]);
+    await items[3]!.hover();
+    expect(host.selection()).toEqual([2]);
+    host.singleClick.set(true);
+    fixture.detectChanges();
+    await items[3]!.hover();
+    expect(host.selection()).toEqual([4]);
+    await items[4]!.click();
+    expect(host.selection()).toEqual([5]);
+    expect(host.activated).toEqual([1, 4]);
+    await items[4]!.doubleClick();
+    expect(host.activated).toEqual([1, 4]);
   });
 
   it('mirrors Left / Right in RTL', async () => {

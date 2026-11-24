@@ -42,3 +42,11 @@ each only the last matching one applies.
 
 One syntax and one set of names from templates to styles. A media query sees the window, so in the
 Storybook adaptive preview (decision 0038) only bin and container queries follow the device screen.
+
+## Addendum (2026-11-23): dialogs are breakpoint hosts
+
+As adw-dialog.c wraps its child in an AdwBreakpointBin, an open dialog is a breakpoint host:
+`adwBreakpoint` in its content follows the sheet's size, with the same last-match rule, through the
+shared internal `__SizeBreakpointHost` that `adw-breakpoint-bin` now uses too. The sheet is not a
+CSS container (its natural width comes from its content), so styles inside a dialog use the
+sheet's `[data-ac-breakpoint]` rather than `adw.breakpoint(…, $in: bin)`.

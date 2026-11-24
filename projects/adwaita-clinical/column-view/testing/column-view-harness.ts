@@ -32,6 +32,11 @@ export class AdwColumnViewRowHarness extends ComponentHarness {
     return (await this.host()).click(modifiers);
   }
 
+  /** Moves the mouse onto it (single-click mode selects what is hovered). */
+  async hover(): Promise<void> {
+    return (await this.host()).dispatchEvent('pointerenter', { pointerType: 'mouse' });
+  }
+
   async doubleClick(): Promise<void> {
     return (await this.host()).dispatchEvent('dblclick');
   }

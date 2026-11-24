@@ -25,7 +25,7 @@ export {
   LocalPreferenceStorage,
   type PreferenceStorage,
 } from './lib/preference-storage';
-export { ADW_BREAKPOINT_HOST, AdwBreakpoint, BreakpointService, type AdwBreakpointHost } from './lib/breakpoint';
+export { ADW_BREAKPOINT_HOST, AdwBreakpoint, BreakpointService, __SizeBreakpointHost, type AdwBreakpointHost } from './lib/breakpoint';
 export {
   ADW_BREAKPOINTS,
   BreakpointConditionError,

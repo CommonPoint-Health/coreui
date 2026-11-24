@@ -129,7 +129,7 @@ import { ADW_LIST_ROW, trackInvalid } from './list-base';
         </div>
       }
       <div class="options" role="listbox" [id]="dropdown.listId" [attr.aria-labelledby]="labelId()">
-        <ng-content select="adw-option" />
+        <ng-content select="adw-option, adw-option-section" />
       </div>
     </div>
   `,

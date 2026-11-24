@@ -157,6 +157,8 @@ export class AdwSearchBar {
     // GTK forwards the key event to the entry (gtk_event_controller_key_forward): type it there.
     event.preventDefault();
     entry.focus();
+    // GtkSearchEntry::search-started (input_intercepted_cb): adw-search-entry listens for this.
+    entry.dispatchEvent(new CustomEvent('adw-search-started', { bubbles: true }));
     const end = entry.selectionEnd ?? entry.value.length;
     entry.setRangeText(event.key, entry.selectionStart ?? end, end, 'end');
     entry.dispatchEvent(new Event('input', { bubbles: true }));

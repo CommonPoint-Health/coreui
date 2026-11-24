@@ -154,6 +154,18 @@ export class AdwTabPage {
   readonly pinned = input(false, { transform: booleanAttribute });
   /** Extra text the tab overview's search matches, e.g. an MRN (AdwTabPage:keyword). */
   readonly keyword = input<string>('');
+  /**
+   * An icon at the tab's start, e.g. a muted speaker (AdwTabPage:indicator-icon). A pinned tab shows it
+   * in place of its icon.
+   */
+  readonly indicatorIcon = input<IconName | null>(null);
+  /** What the indicator means; also the tab's accessible description (AdwTabPage:indicator-tooltip). */
+  readonly indicatorTooltip = input<string>('');
+  /**
+   * Clicking the indicator emits the view's `indicatorActivated` (AdwTabPage:indicator-activatable).
+   * As in GTK it is not a tab stop: offer the same action elsewhere too, e.g. in the tab's context menu.
+   */
+  readonly indicatorActivatable = input(false, { transform: booleanAttribute });
   /** @internal The page element, for the tab overview's thumbnails. */
   readonly __element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
@@ -221,6 +233,8 @@ export class AdwTabView {
   readonly menuModel = input<AdwPopoverMenu | null>(null);
   /** The page a context menu opens for, then null once it closed (AdwTabView::setup-menu). */
   readonly setupMenu = output<AdwTabPage | null>();
+  /** A page's activatable indicator was clicked (AdwTabView::indicator-activated). */
+  readonly indicatorActivated = output<AdwTabPage>();
 
   /** Every page, in order (AdwTabView:pages). */
   readonly pages = contentChildren(AdwTabPage);
@@ -451,14 +465,27 @@ export class AdwTabBarEnd {}
                [attr.aria-selected]="page.selected() ? 'true' : 'false'"
                [attr.aria-controls]="page.id"
                [attr.aria-label]="page.pinned() ? page.title() : null"
-               [attr.aria-describedby]="page.pinned() ? null : hintId"
+               [attr.aria-describedby]="describedBy(page)"
                [attr.title]="page.tooltip() || (page.pinned() ? page.title() : null) || null"
                [attr.tabindex]="tabStop() === page ? 0 : -1"
                (contextmenu)="onContextMenu($event, page)"
                (click)="view().select(page)"
                (auxclick)="onAuxclick($event, page)"
                (mousedown)="onMousedown($event)">
-            @if (page.loading()) {
+            @if (page.indicatorIcon(); as indicator) {
+              <!-- adw-tab.ui indicator_btn: not focusable; clickable only when activatable (update_indicator). -->
+              <span class="tab-indicator" aria-hidden="true" [attr.title]="page.indicatorTooltip() || null"
+                    [class.activatable]="page.indicatorActivatable() && (page.selected() || !page.pinned())"
+                    (click)="onIndicatorClick($event, page)">
+                <adw-icon [name]="indicator" />
+              </span>
+              @if (page.indicatorTooltip()) {
+                <span hidden [id]="tabId(page) + '-indicator'">{{ page.indicatorTooltip() }}</span>
+              }
+            }
+            @if (page.pinned() && page.indicatorIcon()) {
+              <!-- adw-tab.c update_icons: a pinned tab shows the indicator instead of its icon. -->
+            } @else if (page.loading()) {
               <adw-spinner class="tab-icon" />
             } @else if (page.iconName(); as icon) {
               <adw-icon class="tab-icon" [name]="icon" />
@@ -677,6 +704,19 @@ export class AdwTabBar implements OnInit {
     if (event.button !== 1) return;
     event.preventDefault();
     this.view().close(page);
+  }
+
+  /** The indicator's tooltip, then (unpinned) the hint that Delete closes the tab. */
+  protected describedBy(page: AdwTabPage): string | null {
+    const ids = [page.indicatorIcon() && page.indicatorTooltip() ? `${this.tabId(page)}-indicator` : '', page.pinned() ? '' : this.hintId];
+    return ids.filter(Boolean).join(' ') || null;
+  }
+
+  // adw-tab.c indicator_clicked_cb; a click on an inactive indicator selects the tab as usual.
+  protected onIndicatorClick(event: MouseEvent, page: AdwTabPage): void {
+    if (!page.indicatorActivatable() || !(page.selected() || !page.pinned())) return;
+    event.stopPropagation();
+    this.view().indicatorActivated.emit(page);
   }
 
   /** A right click (or the keyboard's context menu event) opens the view's context menu. */

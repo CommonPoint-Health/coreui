@@ -53,10 +53,10 @@ Columns:
 | Switch | `AdwSwitch` `button[adw-switch][role=switch]` | `switch` | `_switch.scss` | `gtkswitch.c`; APG Switch |
 | Entry | `AdwEntry` `input[adw-entry]`; `AdwEntryWrapper` `adw-entry` for icons/progress | `entry` | `_entries.scss` | `gtkentry.c`, `gtktext.c` |
 | Password entry | `AdwPasswordEntry` (peek toggle, caps-lock hint) | `entry` | `_entries.scss` | `gtkpasswordentry.c` |
-| Search entry | `AdwSearchEntry` (clear button, debounce `search-changed`) | `entry` | `_entries.scss` | `gtksearchentry.c` |
+| Search entry | `AdwSearchEntry` (clear button, debounce `search-changed`, next / previous match, search-started) | `entry` | `_entries.scss` | `gtksearchentry.c` |
 | Text area | `AdwTextArea` `textarea[adw-text-area]` (styled from entry + `textview`) | `entry` | `_entries.scss`, `_views.scss` (`textview` only) | – |
 | Spin button | `AdwSpinButton` | `spin-button` | `_spin-button.scss` | `gtkspinbutton.c`; APG Spinbutton |
-| Scale | `AdwScale` `input[type=range][adw-scale]` + marks | `scale` | `_scale.scss` | `gtkscale.c`, `gtkrange.c`; APG Slider |
+| Scale | `AdwScale` `input[type=range][adw-scale]` + marks, fill level, has-origin | `scale` | `_scale.scss` | `gtkscale.c`, `gtkrange.c`; APG Slider |
 | Level bar | `AdwLevelBar` `adw-level-bar` (`role=meter`) | `level-bar` | `_level-bar.scss` | `gtklevelbar.c`; APG Meter |
 | Progress bar | `AdwProgressBar` | `progress-bar` | `_progress-bar.scss` | `gtkprogressbar.c` |
 | Spinner | `AdwSpinner` (respects `prefers-reduced-motion`) | `spinner` | `_spinner.scss` | `adw-spinner.c`, `adw-spinner-paintable.c` |
@@ -79,10 +79,10 @@ Split button and Dropdown open a popover; they moved to M3 (decision 0012).
 | Expander row | `AdwExpanderRow` | `list` | `_lists.scss` (`row.expander`) | `adw-expander-row.c`; APG Disclosure |
 | Preferences page / group | `AdwPreferencesPage`, `AdwPreferencesGroup` (title, description, header suffix) | `preferences` | `_preferences.scss` | `adw-preferences-page.c`, `adw-preferences-group.c` |
 | Expander | `AdwExpander` | `expander` | `_expanders.scss` | `gtkexpander.c`; APG Disclosure |
-| Column view (table) | `AdwColumnView` built on CDK table: sortable headers, selection, row activation, `.data-table` variant, compact density, tree expander; row and column drag and drop, resizable columns (`AdwColumnHeader`), editable cells, sticky-header undershoot (M6, decision 0040) | `column-view` | `_column-view.scss`, `_views.scss` (`%view`, `.view`) | `gtkcolumnview.c`, `gtktreeexpander.c`; APG Grid / Table |
+| Column view (table) | `AdwColumnView` built on CDK table: sortable headers, selection, row activation (single-click-activate), `.data-table` variant, compact density, tree expander; row and column drag and drop, resizable columns (`AdwColumnHeader`), editable cells, sticky-header undershoot (M6, decision 0040) | `column-view` | `_column-view.scss`, `_views.scss` (`%view`, `.view`) | `gtkcolumnview.c`, `gtktreeexpander.c`; APG Grid / Table |
 | Status page | `AdwStatusPage` | `status-page` | `_misc.scss` (`statuspage`) | `adw-status-page.c` |
 | Banner | `AdwBanner` | `banner` | `_toolbars.scss` (`banner`) | `adw-banner.c` |
-| Flow box / grid view | `AdwFlowBox` (responsive wrap); `AdwGridView` (GtkGridView: virtual scrolling on CDK scrolling, ARIA grid; M6, supersedes decision 0010 for the grid view) | `layout` | `_views.scss` (`flowbox`, `gridview`) | `gtkflowbox.c`, `gtkgridview.c`; APG Grid |
+| Flow box / grid view | `AdwFlowBox` (responsive wrap, activate-on-single-click); `AdwGridView` (single-click-activate; GtkGridView: virtual scrolling on CDK scrolling, ARIA grid; M6, supersedes decision 0010 for the grid view) | `layout` | `_views.scss` (`flowbox`, `gridview`) | `gtkflowbox.c`, `gtkgridview.c`; APG Grid |
 
 Combo row opens a popover; it moved to M3 (decision 0012).
 
@@ -94,15 +94,15 @@ Combo row opens a popover; it moved to M3 (decision 0012).
 | Popover menu | `AdwPopoverMenu`, `AdwMenuItem`, sections, submenus, check/radio items | `menu` | `_menus.scss` (`popover.menu`) | `gtkpopovermenu.c`, `gtkmodelbutton.c`; APG Menu |
 | Menu button | `AdwMenuButton` `button[adw-menu-button]` | `menu` | `_buttons.scss` (`menubutton`) | `gtkmenubutton.c`; APG Menu Button |
 | Split button | `AdwSplitButton` `adw-split-button` | `menu` (needs the menu button; `button` cannot import `menu`) | `_buttons.scss` (`splitbutton`) | `adw-split-button.c` |
-| Dropdown | `AdwDropdown` (CDK `ActiveDescendantKeyManager` in a popover; CdkListbox trial rejected because it cannot own the external trigger/search model cleanly) | `dropdown` | `_dropdowns.scss` | `gtkdropdown.c`; APG Select-only Combobox |
+| Dropdown | `AdwDropdown`, `AdwOptionSection` for header-factory sections (CDK `ActiveDescendantKeyManager` in a popover; CdkListbox trial rejected because it cannot own the external trigger/search model cleanly) | `dropdown` | `_dropdowns.scss` | `gtkdropdown.c`; APG Select-only Combobox |
 | Combo row | `AdwComboRow` (CVA) | `list` | `_lists.scss` (`row.combo`) | `adw-combo-row.c` |
 | Menu bar | `AdwMenuBar` (low priority) | `menu` | `_menus.scss` (`menubar`) | `gtkpopovermenubar.c`; APG Menubar |
-| Dialog | `AdwDialogService.open()` + `AdwDialog` (floating; becomes bottom sheet below the breakpoint, as libadwaita does) | `dialog` | `_dialogs.scss` (`dialog-host > dialog…`, `floating-sheet`, `dialog.bottom-sheet`) | `adw-dialog.c`, `adw-floating-sheet.c`; APG Dialog (Modal) |
+| Dialog | `AdwDialogService.open()` + `AdwDialog` (floating; becomes bottom sheet below the breakpoint, as libadwaita does; breakpoints follow the dialog's size) | `dialog` | `_dialogs.scss` (`dialog-host > dialog…`, `floating-sheet`, `dialog.bottom-sheet`) | `adw-dialog.c`, `adw-floating-sheet.c`; APG Dialog (Modal) |
 | Alert dialog | `AdwAlertDialog` (heading, body, responses with appearance) | `dialog` | `_message-dialog.scss` (`dialog.alert` only) | `adw-alert-dialog.c`; APG Alert Dialog |
 | Toast | `AdwToastService`, `AdwToastOverlay` (queue, action button, timeout, `aria-live`) | `toast` | `_misc.scss` (`toast`) | `adw-toast.c`, `adw-toast-overlay.c` |
 | Shortcuts dialog | `AdwShortcutsDialog` fed by a shortcut registry service | `shortcuts` | `_shortcuts-dialog.scss` | `adw-shortcuts-dialog.c`, `adw-shortcut-label.c` |
 | Color chooser | `AdwColorChooser` (swatch palette + custom editor), `AdwColorButton` (`button.color`); checkerboard, "Customize" menu, colour drag and drop (M6) | `color-chooser` | `_color-chooser.scss`, `_buttons.scss` (`button.color`) | `gtkcolorchooserwidget.c`, `gtkcolorswatch.c`, `gtkcolorplane.c`, `gtkcolordialogbutton.c` |
-| Calendar | `AdwCalendar` (date-fns, `Intl` names, locale week start; CVA) | `calendar` | `_calendar.scss` | `gtkcalendar.c`; APG Date Picker Dialog grid |
+| Calendar | `AdwCalendar` (date-fns, `Intl` names, locale week start, show-heading / show-day-names; CVA) | `calendar` | `_calendar.scss` | `gtkcalendar.c`; APG Date Picker Dialog grid |
 
 ## M4 – Layout and navigation
 
@@ -111,9 +111,9 @@ Combo row opens a popover; it moved to M3 (decision 0012).
 | Header bar | `AdwHeaderBar` (start/end/title slots, `AdwWindowTitle`); no window controls | `header-bar` | `_header-bar.scss` (`headerbar`, `windowtitle`) | `adw-header-bar.c`, `adw-window-title.c` |
 | Toolbar view | `AdwToolbarView` (top/bottom bars, raised/flat styles, scroll undershoot) | `toolbar-view` | `_toolbars.scss` (`toolbarview`) | `adw-toolbar-view.c` |
 | Toolbar / action bar / search bar | `AdwToolbar`, `AdwActionBar`, `AdwSearchBar` | `toolbar-view` | `_toolbars.scss` | `gtkactionbar.c`, `gtksearchbar.c` |
-| Sidebar | `AdwSidebar`, `.navigation-sidebar` list style; drop targets and drag-motion-activate (M6) | `sidebar` | `_sidebars.scss` | `adw-sidebar.c`, `gtkstacksidebar.c` |
+| Sidebar | `AdwSidebar`, `.navigation-sidebar` list style; drop targets and drag-motion-activate (M6); item context menu (menu-model, setup-menu) | `sidebar` | `_sidebars.scss` | `adw-sidebar.c`, `gtkstacksidebar.c` |
 | View stack + switchers | `AdwViewStack`, `AdwViewSwitcher`, `AdwViewSwitcherBar`, `AdwInlineViewSwitcher`, `AdwViewSwitcherSidebar` (router-aware option) | `view-stack` | `_view-switcher.scss`, `_toggle-group.scss` (`inline-view-switcher`), `_sidebars.scss` | `adw-view-stack.c`, `adw-view-switcher*.c`, `adw-inline-view-switcher.c`; APG Tabs |
-| Tab view / tab bar | `AdwTabView`, `AdwTabBar`; tab drag and drop within a bar and between bars, keyboard reordering (M6, decision 0040; no detaching into a new window) | `tab-view` | `_tab-view.scss` (`tabbar`, `tabbox`, `tab`, `dnd tab`) | `adw-tab-view.c`, `adw-tab-bar.c`; APG Tabs |
+| Tab view / tab bar | `AdwTabView`, `AdwTabBar`; tab indicators; tab drag and drop within a bar and between bars, keyboard reordering (M6, decision 0040; no detaching into a new window) | `tab-view` | `_tab-view.scss` (`tabbar`, `tabbox`, `tab`, `dnd tab`) | `adw-tab-view.c`, `adw-tab-bar.c`; APG Tabs |
 | Navigation view | `AdwNavigationView`, `AdwNavigationPage` (push/pop, router integration) | `navigation` | `_misc.scss` (`navigation-view`) | `adw-navigation-view.c` |
 | Navigation split view | `AdwNavigationSplitView` (collapses at breakpoint) | `navigation` | `_sidebars.scss` (`.sidebar-pane`) | `adw-navigation-split-view.c` |
 | Overlay split view | `AdwOverlaySplitView` (sidebar overlays content when collapsed) | `navigation` | `_misc.scss` (`overlay-split-view`), `_sidebars.scss` (`.overlay-pane`) | `adw-overlay-split-view.c` |

@@ -27,7 +27,7 @@ import { AdwEntryHarness, AdwPasswordEntryHarness, AdwSearchEntryHarness } from 
     <adw-password-entry>
       <input adw-entry type="password" aria-label="Password" [formControl]="password" />
     </adw-password-entry>
-    <adw-search-entry [searchDelay]="20" (searchChanged)="searches.push($event)" (stopSearch)="stops = stops + 1">
+    <adw-search-entry [searchDelay]="20" (searchChanged)="searches.push($event)" (stopSearch)="stops = stops + 1" (nextMatch)="moves.push('next')" (previousMatch)="moves.push('previous')" (searchStarted)="starts = starts + 1">
       <input adw-entry type="search" aria-label="Search" [formControl]="query" />
     </adw-search-entry>
   `,
@@ -41,6 +41,8 @@ class Host {
   readonly progress = signal<number | null>(null);
   readonly searches: string[] = [];
   stops = 0;
+  starts = 0;
+  readonly moves: string[] = [];
 }
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -179,6 +181,26 @@ describe('entries', () => {
       await entry.pressEscape();
       expect(host.query.value).toBe('');
       expect(host.stops).toBe(1);
+    });
+
+    it('emits nextMatch and previousMatch on the primary modifier with G', async () => {
+      const { host, loader } = setup();
+      const search = await loader.getHarness(AdwSearchEntryHarness);
+      await search.nextMatch();
+      await search.previousMatch();
+      expect(host.moves).toEqual(['next', 'previous']);
+      // A plain G types; Alt+G is not the binding.
+      const entry = await (await search.getEntry()).host();
+      await entry.sendKeys('g');
+      await entry.sendKeys({ alt: true, control: true, meta: true }, 'g');
+      expect(host.moves).toEqual(['next', 'previous']);
+    });
+
+    it('emits searchStarted when a search bar captures a key into it', async () => {
+      const { fixture, host } = setup();
+      const input = fixture.nativeElement.querySelector('adw-search-entry input') as HTMLInputElement;
+      input.dispatchEvent(new CustomEvent('adw-search-started', { bubbles: true }));
+      expect(host.starts).toBe(1);
     });
 
     it('shows the clear button for a value set from code', async () => {

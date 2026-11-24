@@ -211,10 +211,22 @@
     }
 
     .tab-unpin-icon,
-    .tab-close-button {
+    .tab-close-button,
+    .tab-indicator {
       align-self: start;
       justify-self: end;
       z-index: 1;
+    }
+
+    // adw-tab-thumbnail.ui indicator_btn: halign start, valign start.
+    .tab-indicator {
+      justify-self: start;
+      // Only an activatable indicator takes clicks (adw-tab-thumbnail.c update_indicator: can-target).
+      pointer-events: none;
+
+      &.activatable {
+        pointer-events: auto;
+      }
     }
 
     .tab-unpin-icon {
@@ -225,8 +237,9 @@
       place-items: center;
     }
 
-    // adw: _tab-view.scss  tabthumbnail button (L247–279)
-    .tab-close-button {
+    // adw: _tab-view.scss  tabthumbnail button (L247–279): the close button and the indicator.
+    .tab-close-button,
+    .tab-indicator {
       display: grid;
       place-items: center;
       padding: 0;
@@ -273,6 +286,10 @@
       &:active > .adw-icon {
         background-color: color-mix(in srgb, var(--thumbnail-bg-color) calc(0.8 * 75%), currentColor calc(0.2 * 75%));
       }
+    }
+
+    .adw-tab-overview.inverted & .tab-indicator {
+      justify-self: end;
     }
 
     .adw-tab-overview.inverted & .tab-close-button {

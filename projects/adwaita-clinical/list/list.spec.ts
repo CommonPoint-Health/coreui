@@ -38,9 +38,9 @@ class PlainHost {
 @Component({
   imports: [AdwListBox, AdwListBoxRow, ReactiveFormsModule],
   template: `
-    <adw-list-box [selectionMode]="mode()" [formControl]="ward" aria-label="Ward">
+    <adw-list-box [selectionMode]="mode()" [formControl]="ward" aria-label="Ward" [activateOnSingleClick]="single()">
       <adw-list-box-row value="a">Ward A</adw-list-box-row>
-      <adw-list-box-row value="b">Ward B</adw-list-box-row>
+      <adw-list-box-row value="b" (activated)="activated.push('b')">Ward B</adw-list-box-row>
       <adw-list-box-row value="c" [disabled]="true">Ward C</adw-list-box-row>
       <adw-list-box-row value="d">Ward D</adw-list-box-row>
     </adw-list-box>
@@ -49,6 +49,8 @@ class PlainHost {
 class SelectHost {
   readonly mode = signal<ListSelectionMode>('single');
   readonly ward = new FormControl<unknown>(null, Validators.required);
+  readonly single = signal(true);
+  readonly activated: string[] = [];
 }
 
 describe('list entry point', () => {
@@ -171,6 +173,24 @@ describe('list entry point', () => {
       expect(host.ward.value).toBe('a');
       await rows[0].press(' ', { control: true });
       expect(host.ward.value).toBeNull();
+    });
+
+    it('activates on a single click by default, on a double click without activate-on-single-click', async () => {
+      const { fixture, host } = setup();
+      const row = fixture.nativeElement.querySelectorAll('adw-list-box-row')[1] as HTMLElement;
+      row.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+      expect(host.ward.value).toBe('b');
+      expect(host.activated).toEqual(['b']);
+      // The second click of a double click does not activate again.
+      row.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 2 }));
+      row.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, detail: 2 }));
+      expect(host.activated).toEqual(['b']);
+      host.single.set(false);
+      fixture.detectChanges();
+      row.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+      expect(host.activated).toEqual(['b']);
+      row.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, detail: 2 }));
+      expect(host.activated).toEqual(['b', 'b']);
     });
 
     it('browse: Ctrl+click does not deselect', async () => {

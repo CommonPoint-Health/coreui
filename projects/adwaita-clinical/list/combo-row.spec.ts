@@ -4,14 +4,14 @@ import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TestKey } from '@angular/cdk/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
-import { AdwOption } from 'adwaita-clinical/dropdown';
+import { AdwOption, AdwOptionSection } from 'adwaita-clinical/dropdown';
 import { AdwComboRow } from './combo-row';
 import { AdwBoxedList } from './list';
 import { AdwSwitchRow } from './switch-row';
 import { AdwComboRowHarness } from './testing/combo-row-harness';
 
 @Component({
-  imports: [AdwComboRow, AdwOption, AdwBoxedList, AdwSwitchRow, ReactiveFormsModule],
+  imports: [AdwComboRow, AdwOption, AdwOptionSection, AdwBoxedList, AdwSwitchRow, ReactiveFormsModule],
   template: `
     <adw-boxed-list>
       <adw-switch-row title="Before" />
@@ -26,6 +26,10 @@ import { AdwComboRowHarness } from './testing/combo-row-harness';
       </adw-combo-row>
       <adw-combo-row id="single" title="Ward">
         <adw-option value="1">Cardiology</adw-option>
+      </adw-combo-row>
+      <adw-combo-row id="sections" title="Site">
+        <adw-option-section title="Upper limb"><adw-option value="la">Left arm</adw-option></adw-option-section>
+        <adw-option-section title="Lower limb"><adw-option value="lt">Left thigh</adw-option></adw-option-section>
       </adw-combo-row>
     </adw-boxed-list>
   `,
@@ -108,5 +112,13 @@ describe('AdwComboRow', () => {
     await single.open();
     expect(await single.isOpen()).toBe(false);
     expect((fixture.nativeElement.querySelector('#single .arrow-box') as HTMLElement).hidden).toBe(true);
+  });
+
+  it('shows option sections with headers (header-factory)', async () => {
+    const { row } = setup();
+    const sections = await row('sections');
+    await sections.open();
+    expect(await sections.getSectionTitles()).toEqual(['Upper limb', 'Lower limb']);
+    expect((await sections.getOptions()).length).toBe(2);
   });
 });

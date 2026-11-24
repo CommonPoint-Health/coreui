@@ -107,6 +107,7 @@ interface Day {
     '[class.disabled]': 'isDisabled()',
   },
   template: `
+    @if (showHeading()) {
     <div class="header">
       <button type="button" class="adw-calendar-arrow" [attr.aria-label]="prevMonth" [attr.title]="prevMonth" [disabled]="isDisabled()" (click)="shift(-1, 'month')">
         <adw-icon name="pan-start-symbolic" />
@@ -122,10 +123,13 @@ interface Day {
       <button type="button" class="adw-calendar-arrow" [attr.aria-label]="nextYear" [attr.title]="nextYear" [disabled]="isDisabled()" (click)="shift(1, 'year')">
         <adw-icon name="pan-end-symbolic" />
       </button>
-      <h2 class="visually-hidden" [id]="headingId" aria-live="polite">{{ heading() }}</h2>
     </div>
+    }
+    <!-- Names the grid even without the heading (GtkCalendar:show-heading only hides the header box). -->
+    <h2 class="visually-hidden" [id]="headingId" aria-live="polite">{{ heading() }}</h2>
     <table class="grid" role="grid" [attr.aria-labelledby]="headingId" (keydown)="onKeydown($event)">
-      <thead>
+      <!-- show-day-names hides the names from sight only: the grid's column headers stay. -->
+      <thead [class.visually-hidden]="!showDayNames()">
         <tr>
           @if (showWeekNumbers()) {
             <th class="week-number" scope="col"><span class="visually-hidden">{{ weekLabel }}</span></th>
@@ -178,6 +182,10 @@ export class AdwCalendar implements ControlValueAccessor {
   readonly max = input<Date | null>(null);
   /** Days drawn as marked (gtk_calendar_mark_day). */
   readonly markedDays = input<readonly Date[] | ((day: Date) => boolean)>([]);
+  /** The month and year steppers (GtkCalendar:show-heading); off, only the keyboard changes the month. */
+  readonly showHeading = input(true, { transform: booleanAttribute });
+  /** The weekday names above the grid (GtkCalendar:show-day-names); off, they stay for screen readers. */
+  readonly showDayNames = input(true, { transform: booleanAttribute });
   /** ISO week numbers at the start of each row (GtkCalendar:show-week-numbers). */
   readonly showWeekNumbers = input(false, { transform: booleanAttribute });
   /** First day of the week, 0 = Sunday; by default the locale's. */

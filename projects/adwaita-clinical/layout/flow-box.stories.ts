@@ -23,7 +23,7 @@ const meta: Meta<AdwFlowBox> = {
           'children in lines: natural widths with flex-wrap, or equal columns with `homogeneous` (the look ' +
           'of GtkGridView). `minChildrenPerLine` / `maxChildrenPerLine` (0 / 7), `columnSpacing` / ' +
           '`rowSpacing` (px). `selectionMode` none (a `list`; `activatable` children emit `activated`) or ' +
-          'single / browse / multiple (an APG listbox, `[(value)]`, Angular forms). Arrow keys move in two ' +
+          'single / browse / multiple (an APG listbox, `[(value)]`, Angular forms; a click also activates unless `activateOnSingleClick` is off, then a double click does). Arrow keys move in two ' +
           'dimensions. Harnesses: `adwaita-clinical/layout/testing`.',
       },
     },

@@ -3,19 +3,32 @@ import { ChangeDetectionStrategy, Component, afterNextRender, input, viewChild }
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { moduleMetadata } from '@storybook/angular-vite';
 import { AdwDropdown } from './dropdown';
-import { AdwOption } from './option';
+import { AdwOption, AdwOptionSection } from './option';
 
 const ROUTES = ['Oral', 'Intravenous', 'Intramuscular', 'Subcutaneous', 'Topical', 'Inhaled', 'Rectal', 'Sublingual'];
 
 /** A dropdown opened on render (focus stays on the button) for screenshots. */
 @Component({
   selector: 'adw-dropdown-shown',
-  imports: [AdwDropdown, AdwOption],
+  imports: [AdwDropdown, AdwOption, AdwOptionSection],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <adw-dropdown aria-label="Route" [value]="'Intravenous'" [enableSearch]="search()" [flat]="flat()">
-      @for (r of routes; track r) {
-        <adw-option [value]="r" [disabled]="r === 'Intramuscular'">{{ r }}</adw-option>
+      @if (sections()) {
+        <adw-option-section title="Enteral">
+          @for (r of enteral; track r) {
+            <adw-option [value]="r">{{ r }}</adw-option>
+          }
+        </adw-option-section>
+        <adw-option-section title="Parenteral">
+          @for (r of parenteral; track r) {
+            <adw-option [value]="r" [disabled]="r === 'Intramuscular'">{{ r }}</adw-option>
+          }
+        </adw-option-section>
+      } @else {
+        @for (r of routes; track r) {
+          <adw-option [value]="r" [disabled]="r === 'Intramuscular'">{{ r }}</adw-option>
+        }
       }
     </adw-dropdown>
   `,
@@ -23,7 +36,10 @@ const ROUTES = ['Oral', 'Intravenous', 'Intramuscular', 'Subcutaneous', 'Topical
 class DropdownShown {
   readonly search = input(false);
   readonly flat = input(false);
+  readonly sections = input(false);
   protected readonly routes = ROUTES;
+  protected readonly enteral = ['Oral', 'Sublingual', 'Rectal'];
+  protected readonly parenteral = ['Intravenous', 'Intramuscular', 'Subcutaneous'];
   private readonly dropdown = viewChild.required(AdwDropdown);
   constructor() {
     afterNextRender(() => this.dropdown().open());
@@ -43,7 +59,9 @@ const meta: Meta<AdwDropdown> = {
           'typing move, Enter / Space / Tab choose, Escape closes. The popup lines up with the button and is at ' +
           'least as wide. `enableSearch` (+ `searchMatchMode`: prefix, substring, exact), `flat`, `placeholder` ' +
           '("(None)"), `compareWith`, `disabled`, `invalid`; `buttonId` for `<label for>`, or `aria-label` / ' +
-          '`aria-labelledby`. Angular forms. Harness: `adwaita-clinical/dropdown/testing`.',
+          '`aria-labelledby`. `adw-option-section [title]` groups options under a header (GtkDropDown:header-factory; ' +
+          'role group), in `adw-combo-row` too; a search hides sections it empties. Angular forms. ' +
+          'Harness: `adwaita-clinical/dropdown/testing`.',
       },
     },
   },
@@ -61,6 +79,13 @@ export const Open: Story = {
 export const OpenWithSearch: Story = {
   render: () => ({
     template: `<div class="background" style="padding: 24px 24px 400px"><adw-dropdown-shown [search]="true" /></div>`,
+  }),
+};
+
+export const OpenWithSections: Story = {
+  name: 'Open, with sections',
+  render: () => ({
+    template: `<div class="background" style="padding: 24px 24px 360px"><adw-dropdown-shown [sections]="true" /></div>`,
   }),
 };
 

@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, viewChild } from '@angular/core';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
 import { ADW_DIALOG_DATA, AdwDialog, AdwDialogClose, AdwDialogDefault, AdwDialogRef, AdwDialogService } from './dialog';
+import { AdwBreakpoint, BreakpointService } from 'adwaita-clinical';
 import { AdwHeaderBar } from 'adwaita-clinical/header-bar';
 import { AdwHeaderBarHarness } from 'adwaita-clinical/header-bar/testing';
 import { AdwDialogHarness } from './testing/dialog-harness';
@@ -301,5 +302,101 @@ describe('AdwDialog as a bottom sheet: swipe down to close', () => {
     const floating = await openSheet({ presentation: 'floating' });
     expect(floating.drag(300, 100).move.defaultPrevented).toBe(false);
     expect(floating.host.classList.contains('closing')).toBe(false);
+  });
+});
+
+@Component({
+  imports: [AdwBreakpoint],
+  template: `
+    <p *adwBreakpoint="'max-width: 10000px'; else wide" id="narrow">narrow</p>
+    <ng-template #wide><p id="wide">wide</p></ng-template>
+  `,
+})
+class BreakpointContent {
+  readonly ref = inject(AdwDialogRef);
+}
+
+@Component({
+  imports: [AdwDialog, AdwBreakpoint],
+  template: `
+    <p *adwBreakpoint="'max-width: 10000px'" id="viewport-bp">viewport</p>
+    <adw-dialog title="Order" [contentWidth]="420" [(open)]="open" #dialog="adwDialog">
+      <p *adwBreakpoint="'min-width: 1px'; else none" id="dialog-bp">in dialog</p>
+      <ng-template #none><p id="dialog-none">no breakpoint</p></ng-template>
+    </adw-dialog>
+  `,
+})
+class BreakpointHost {
+  readonly open = signal(false);
+  readonly dialog = viewChild.required(AdwDialog);
+}
+
+describe('AdwDialog breakpoints (adw_dialog_add_breakpoint)', () => {
+  afterEach(() => document.querySelector('.cdk-overlay-container')?.replaceChildren());
+
+  // jsdom has no layout or ResizeObserver: the size is set as the container's observer would.
+  // The Chromium story test "Breakpoints" measures a real sheet.
+  const measure = (host: { resize(size: { width: number; height: number; rootFontSize: number } | null): boolean }, width: number) =>
+    host.resize({ width, height: 400, rootFontSize: 16 });
+
+  it('gives content opened by the service the breakpoints of the dialog, marked on the sheet', async () => {
+    const fixture = TestBed.createComponent(Host);
+    fixture.detectChanges();
+    const ref = TestBed.inject(AdwDialogService).open(BreakpointContent, { title: 'Breakpoints', contentWidth: 420 });
+    fixture.detectChanges();
+    await fixture.whenStable();
+    // Nothing applies before the sheet is measured.
+    expect(ref.currentBreakpoint()).toBeNull();
+    expect(document.querySelector('.adw-dialog-sheet #wide')).not.toBeNull();
+    measure(ref.__breakpoints, 420);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const sheet = document.querySelector<HTMLElement>('.adw-dialog-sheet')!;
+    expect(ref.currentBreakpoint()?.condition()).toBe('max-width: 10000px');
+    expect(sheet.getAttribute('data-ac-breakpoint')).toBe('max-width: 10000px');
+    expect(sheet.querySelector('#narrow')).not.toBeNull();
+    ref.close();
+    await settle();
+    // Closing forgets the size.
+    expect(ref.currentBreakpoint()).toBeNull();
+  });
+
+  it('applies only the last matching breakpoint, and follows a new size', async () => {
+    const fixture = TestBed.createComponent(Host);
+    fixture.detectChanges();
+    const ref = TestBed.inject(AdwDialogService).open(BreakpointContent, { title: 'Breakpoints' });
+    fixture.detectChanges();
+    ref.__breakpoints.resize({ width: 20000, height: 400, rootFontSize: 16 });
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(ref.currentBreakpoint()).toBeNull();
+    expect(document.querySelector('.adw-dialog-sheet #wide')).not.toBeNull();
+    ref.__breakpoints.resize({ width: 400, height: 400, rootFontSize: 16 });
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(document.querySelector('.adw-dialog-sheet #narrow')).not.toBeNull();
+    expect(document.querySelector('.adw-dialog-sheet #wide')).toBeNull();
+  });
+
+  it('gives adw-dialog content its own breakpoints, apart from the viewport, none while closed', async () => {
+    const fixture = TestBed.createComponent(BreakpointHost);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const dialog = fixture.componentInstance.dialog();
+    // The directive in the declaration registered with the dialog, not the viewport.
+    expect(TestBed.inject(BreakpointService).currentBreakpoint()?.condition()).not.toBe('min-width: 1px');
+    expect(dialog.currentBreakpoint()).toBeNull();
+    fixture.componentInstance.open.set(true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    measure(dialog.breakpoints, 420);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(dialog.currentBreakpoint()?.condition()).toBe('min-width: 1px');
+    expect(document.querySelector('.adw-dialog-sheet')?.getAttribute('data-ac-breakpoint')).toBe('min-width: 1px');
+    fixture.componentInstance.open.set(false);
+    fixture.detectChanges();
+    await settle();
+    expect(dialog.currentBreakpoint()).toBeNull();
   });
 });

@@ -8,9 +8,11 @@ import { AdwCalendarHarness } from './testing/calendar-harness';
 
 @Component({
   imports: [AdwCalendar],
-  template: `<adw-calendar [(value)]="date" [weekStart]="1" [min]="min" [markedDays]="marked" showWeekNumbers />`,
+  template: `<adw-calendar [(value)]="date" [weekStart]="1" [min]="min" [markedDays]="marked" showWeekNumbers [showHeading]="heading()" [showDayNames]="dayNames()" />`,
 })
 class Host {
+  readonly heading = signal(true);
+  readonly dayNames = signal(true);
   readonly date = signal<Date | null>(new Date(2026, 10, 15)); // Sunday 15 November 2026
   readonly min = new Date(2026, 9, 1);
   readonly marked = [new Date(2026, 10, 20)];
@@ -37,6 +39,22 @@ describe('AdwCalendar', () => {
     expect(el.querySelector('td.marked')!.getAttribute('aria-label')).toContain('20 November');
     // ISO week numbers: the row of 16 November 2026 is week 47.
     expect([...el.querySelectorAll('tbody th')].map((t) => t.textContent!.trim())).toContain('47');
+  });
+
+  it('hides the heading and day names from sight (show-heading, show-day-names)', async () => {
+    const { fixture, host, cal } = setup();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('.header')).not.toBeNull();
+    host.heading.set(false);
+    host.dayNames.set(false);
+    fixture.detectChanges();
+    expect(el.querySelector('.header')).toBeNull();
+    expect(el.querySelector('thead')!.classList).toContain('visually-hidden');
+    // The grid keeps its name and column headers.
+    const c = await cal();
+    expect(await c.getHeading()).toBe('November 2026');
+    expect((await c.getDayNames()).length).toBe(7);
+    expect(el.querySelector('table')!.getAttribute('aria-labelledby')).toBe(el.querySelector('h2')!.id);
   });
 
   it('moves with keys and chooses with Enter', async () => {

@@ -45,6 +45,7 @@ export interface AdwListHost {
   readonly tabStop: Signal<AdwListRowBase | null>;
   isSelected(row: AdwListRowBase): boolean;
   rowClicked(row: AdwListRowBase, event: MouseEvent): void;
+  rowDoubleClicked?(row: AdwListRowBase): void;
 }
 
 /** The list a row belongs to. Internal. */
@@ -121,6 +122,7 @@ export class AdwActivatableWidget {
     '[class.activatable]': 'isActivatable()',
     '[class.disabled]': 'isDisabled()',
     '(click)': 'onClick($event)',
+    '(dblclick)': 'isOption() && !isDisabled() && list?.rowDoubleClicked?.(this)',
   },
 })
 export abstract class AdwListRowBase {
@@ -321,6 +323,11 @@ export abstract class AdwListBase implements AdwListHost, ControlValueAccessor, 
   /** none (plain list), single, browse or multiple (GtkListBox:selection-mode). */
   readonly selectionMode = input<ListSelectionMode>('none');
   /**
+   * With a selection mode, a click on a row selects and activates it (GtkListBox / GtkFlowBox
+   * :activate-on-single-click, on by default as in GTK). Off, a click selects and a double click activates.
+   */
+  readonly activateOnSingleClick = input(true, { transform: booleanAttribute });
+  /**
    * The selection: the selected row's value (or null) in `single` / `browse`,
    * an array of values in `multiple`. Also the form value.
    */
@@ -429,6 +436,14 @@ export abstract class AdwListBase implements AdwListHost, ControlValueAccessor, 
     if (mode === 'multiple' && event.shiftKey && this.anchor) this.selectRange(this.anchor, row, toggle);
     else if (toggle) this.toggle(row);
     else this.selectRow(row);
+    // gtklistbox.c click_gesture_released: select and activate on the first press in single-click mode.
+    // GTK then ignores Ctrl / Shift; here they still modify the selection (and do not activate).
+    if (this.activateOnSingleClick() && event.detail <= 1 && !toggle && !event.shiftKey) row.activate();
+  }
+
+  /** @internal gtklistbox.c click_gesture_pressed: a double click activates when single clicks do not. */
+  rowDoubleClicked(row: AdwListRowBase): void {
+    if (!this.activateOnSingleClick() && this.canSelect(row)) row.activate();
   }
 
   protected onKeydown(event: KeyboardEvent): void {
