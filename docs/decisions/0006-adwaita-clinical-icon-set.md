@@ -100,10 +100,52 @@ ignored, and the glyph still matches the SVG.
 ## Provenance and licence
 
 The Cerner/Terra-derived icons are redrawn from Terra's icon set
-(Apache-2.0; NOTICE). This reverses the earlier "Cerner/Terra icons are out of
+(terra-icon, Apache-2.0, credited in NOTICE). They are licensed with the rest
+of the set (below). This reverses the earlier "Cerner/Terra icons are out of
 scope" decision (CLAUDE.md §2, §8, §12), at the maintainer's direction.
 
 **Open item:** the provenance and licence of the Adwaita-style part of the set.
 It may be redrawn from adwaita-icon-theme (LGPL-3.0 / CC-BY-SA-3.0) or from
 GNOME's Icon Development Kit / icon-library icons. NOTICE must name the right
 source; the maintainer is to confirm.
+
+**Evidence (2026-11-24), for the maintainer to confirm.** The Adwaita-style part
+comes from GNOME's Icon Development Kit, as bundled in the `icon-library-master/`
+snapshot (`data/resources/icon-dev-kit/`, fetched by its `update-icons.py` from
+`gitlab.gnome.org/Teams/Design/icon-development-kit`):
+
+- 1,104 of the set's 1,228 file names are in that folder (1,105 icons).
+- The files differ byte for byte but keep the kit's structure: the same element
+  IDs and attributes (`defs1` with `foreground foreground-fill`, `wheelchair`,
+  `fill-opacity="0.698039"` in `accessibility-symbolic`), with the kit's
+  `gpa:` (Grappa) attributes removed and paint set to `currentColor`.
+- Icon Library shows the licence of these icons as "Creative Commons Zero v1.0
+  Universal" (`src/widgets/export.rs`, the non-system branch). The app's own
+  code is GPL-3.0-or-later; that does not cover the icons.
+- The other 124 names (the 32-px-only icons included) are in neither the kit, nor
+  GTK's or libadwaita's icon folders. They are the clinical icons, some redrawn from
+  Terra's `terra-icon` (`pager`, `bed-*`, `discharge-*`, `medication*`,
+  `result*`, `treemap` have Terra counterparts), plus generic ones drawn for the
+  set (medical specialties, `call-*`, `presence-*`, `navigate-up`,
+  `link-broken`, `timer-*`…).
+
+**Licence (maintainer, 2026-11-24).** The Adwaita icons the set is derived from
+are licensed under **CC-BY-SA-3.0**. Icon Library's in-app "CC0" label is not
+relied on. Consequences, written into NOTICE:
+
+- The set is an adaptation, so ShareAlike applies: the icon SVGs and the icon
+  font are distributed under CC-BY-SA-3.0, not LGPL-3.0-or-later. This is the one
+  exception to "LGPL-3.0-or-later for the whole project" (CLAUDE.md §2, §3).
+- The 124 icons drawn for the set, the icons redrawn from Terra included, are
+  released under the same licence (maintainer, 2026-11-24), so the set and the
+  font have one licence. Terra keeps its credit and NOTICE text in NOTICE as the
+  design source; no Terra icon file is in the set.
+- Attribution: GNOME Project and the Adwaita icon contributors, with the licence
+  URI and a note of the changes (CC-BY-SA-3.0 §4).
+- Code stays LGPL-3.0-or-later: `tools/build-icon-font.mjs`, `AdwIcon`, and the
+  generated name / codepoint tables (`icons.generated.ts`, `icons.manifest.json`),
+  which hold names and numbers, not artwork.
+
+The font's `name` table carries the same: copyright record with the GNOME
+attribution, licence CC-BY-SA-3.0 and its URL (`tools/build-icon-font.mjs`,
+rebuilt 2026-11-24).

@@ -1,8 +1,9 @@
 # Phase 2a – Web framework parity, bug fixes and QoL
 
 Scoped by the maintainer on 2026-11-23 (decision 0046). Starts when Phase 1 (M6) is done.
-Status: **draft**. Domains B and C start with a review; nothing in them is built until the
-maintainer accepts the findings. Domain A is already accepted.
+Status: **draft, in progress** (2026-11-23). Domains B and C start with a review; nothing in them is built
+until the maintainer accepts the findings. Domain A is already accepted. Bug fixes found while testing in the
+demo app have landed ahead of the formal C review; see "Progress" below and `status.md`.
 
 ## Goal
 
@@ -110,6 +111,28 @@ smooth frames during gestures, and motion that matches libadwaita.
 **C4 – Consistency**
 Spacing, density, typography and icon sizes across widgets; the same pattern solved the same
 way everywhere.
+
+## Progress
+
+As of 2026-11-23 (commits 5f7d401 … 3a45b56). Details and commit references in `status.md` › Phase 2a.
+
+| Domain | Done | Open |
+|---|---|---|
+| A – Skeleton | – | everything: inventory row, plan, decision, component, recipes, `loading` state question |
+| B – Parity review | – | checklist, classification, gap proposals |
+| C1 – Bug sweep | demo app covering every exported widget; fixes from its review (popover, column view and tab drag, carousel, spin row, entry width, alert width, toggle groups, OpenDyslexic line metrics, hidden-page measuring); cross-browser regression suite (Chromium, WebKit, Firefox) | console-error / `NG0` check over every story; systematic per-widget interaction pass (touch, focus return, 400 % zoom …) |
+| C2 – Generated-code leftovers | – | the whole review |
+| C3 – Fluid UX | scale track transition; toolbar view style size (82.9 → 47 kB) | motion audit against libadwaita, View Transitions, layout-shift check, bundle size per entry point, long-list and first-render performance |
+| C4 – Consistency | – | the whole review |
+| Outside the domains | resizable split view sidebar (decision 0049, proposed) | maintainer acceptance of 0049 |
+
+Gaps worth noting before the reviews start:
+- Phase 1 is not marked done (icon provenance for NOTICE, three skip-or-build API items, the calendar note).
+- No Phase 2a section in `widget-inventory.md` yet; add it with the first new widget (skeleton or a Domain B gap).
+- Already in place for Domain B: virtual scrolling exists in the grid view (CDK scrolling, M6 Domain F); the column
+  view and list box candidates are still open.
+- Phase 3 should decide whether the demo app stays a test surface or becomes part of the docs (it reads the icon
+  glyph table by relative path, since the library exports no runtime icon list).
 
 ## Findings
 
