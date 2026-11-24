@@ -1,6 +1,6 @@
 # Phase 4 – Clinical UI
 
-Scoped by the maintainer on 2026-11-23 (decision 0085). This is the former Phase 2 ("Terra for
+Scoped by the maintainer on 2026-11-23 (decision 0046). This is the former Phase 2 ("Terra for
 Angular"). Starts when Phase 3 is done. Status: **draft**, review first.
 
 ## Goal

@@ -8,14 +8,14 @@ One file per decision (CLAUDE.md §11). Ask the maintainer before revisiting one
 | [0002](0002-aa-contrast-adjustments.md) | AA fixes: semantic fills follow the accent AA policy; `--dim-opacity` computed per scheme | accepted (maintainer) |
 | [0003](0003-web-fonts.md) | Web fonts as null-transform WOFF2 with byte-identical tables (OFL RFN) | accepted |
 | [0004](0004-icon-font.md) | Icon font: GTK rendering rules, layered glyphs, stable PUA codepoints | sources and paint rules superseded by 0006 |
-| [0005](0005-ministream-fetch.md) | GTK reference build fetches ministream at the revision libadwaita pins | superseded by 0084 |
+| [0005](0005-ministream-fetch.md) | GTK reference build fetches ministream at the revision libadwaita pins | superseded by 0045 |
 | [0006](0006-adwaita-clinical-icon-set.md) | Adwaita Clinical icon set is the only icon source; upstream names as aliases; browser paint rules | accepted (maintainer) |
 | [0007](0007-disabled-buttons-neutral.md) | Disabled buttons look like flat disabled ones (no fill, neutral text); red only for usable destructive actions | accepted (maintainer) |
 | [0008](0008-native-input-value-accessors.md) | Native inputs keep Angular's built-in value accessors; `aria-invalid` from the element's `NgControl` | accepted |
 | [0009](0009-translation-catalogue.md) | Translation catalogue: XLIFF 2.0 per Terra locale, kept and checked by `tools/i18n.mjs`; Terra seeds by explicit key | accepted |
 | [0010](0010-m2-scope.md) | M2: combo row waits for the M3 popover; flow box is built (flexbox) | accepted (maintainer) |
 | [0011](0011-column-view-header-contrast.md) | Column view header text at `--dim-opacity` (AA) instead of libadwaita's 40 % | accepted |
-| [0012](0012-m3-scope-and-cdk-modules.md) | M3: CDK dialog allowed; popover menu/menu bar stay custom on FocusKeyManager; split button, dropdown and combo row move into M3 | accepted (maintainer), corrected by 0080 |
+| [0012](0012-m3-scope-and-cdk-modules.md) | M3: CDK dialog allowed; popover menu/menu bar stay custom on FocusKeyManager; split button, dropdown and combo row move into M3 | accepted (maintainer), corrected by 0041 |
 | [0013](0013-dim-opacity-for-usable-text.md) | Usable text that libadwaita dims below AA (e.g. other-month calendar days) uses `--dim-opacity` | accepted |
 | [0014](0014-header-bar-context-and-bar-styles.md) | Header bars learn about their container through `ADW_HEADER_BAR_CONTEXT`; toolbar view states via `:has()`; `%toolbar` as a mixin | accepted |
 | [0015](0015-paned-separator-accessibility.md) | Paned divider: percentage value, 24px pointer area, GTK's key steps | accepted |
@@ -44,9 +44,9 @@ One file per decision (CLAUDE.md §11). Ask the maintainer before revisiting one
 | [0038](0038-fading-label-bin-adaptive-preview.md) | Fading label: `mask-image` fade over cut edges, placed by `align` in CSS, cut detected by ResizeObserver; AdwBin not ported (`ng-content` covers it); adaptive preview as an off-by-default Storybook decorator with libadwaita's device and shell presets | proposed |
 | [0039](0039-breakpoints-in-templates-and-styles.md) | Breakpoints: Sass `breakpoint()` mixin with libadwaita conditions (`@media`, or `@container` on the bin, now a named inline-size container); `small` / `medium` names shared with TypeScript; viewport `adwBreakpoint`s apply last-match-wins like bins | proposed |
 | [0040](0040-drag-and-drop.md) | Drag and drop: CDK drag-drop for moving items (tab bar, column view rows and headers), HTML drag and drop through `AdwDropTarget` for content, `[data-drop-active]`, a keyboard and a single-pointer alternative for every drag, shared `[adwContextMenu]` | proposed |
-| [0080](0080-platform-first.md) | Platform first: HTML, CSS, Angular, all Angular CDK modules, then library code; replaces the approved-CDK-list framing of 0012 | accepted |
-| [0081](0081-native-primitives-and-angular-aria.md) | Native find-in-page and autofill first; overlays and Angular ARIA reviewed but not migrated in M5 | accepted |
-| [0082](0082-dropdown-listbox-and-selection.md) | Dropdown retains ActiveDescendantKeyManager; SelectionModel adopted for list-base, flow-box and column-view | accepted |
-| [0083](0083-observers-motion-disabled-links.md) | ResizeObserver centralized in a helper, MutationObserver moved to ContentObserver, disabled links share a directive, toast leave motion remains explicit | accepted |
-| [0084](0084-remove-gtk-reference.md) | GTK reference screenshots removed (container, screens, pairs, Playwright project); fidelity rests on the stylesheet port, upstream sources and our visual baselines | accepted (maintainer) |
-| [0085](0085-roadmap-after-phase-1.md) | Roadmap after Phase 1: 2a parity and QoL, 2b icons, 3 docs, 4 clinical UI (was Phase 2), 5 charts | accepted (maintainer) |
+| [0041](0041-platform-first.md) | Platform first: HTML, CSS, Angular, all Angular CDK modules, then library code; replaces the approved-CDK-list framing of 0012 | accepted |
+| [0042](0042-native-primitives-and-angular-aria.md) | Native find-in-page and autofill first; overlays and Angular ARIA reviewed but not migrated in M5 | accepted |
+| [0043](0043-dropdown-listbox-and-selection.md) | Dropdown retains ActiveDescendantKeyManager; SelectionModel adopted for list-base, flow-box and column-view | accepted |
+| [0044](0044-observers-motion-disabled-links.md) | ResizeObserver centralized in a helper, MutationObserver moved to ContentObserver, disabled links share a directive, toast leave motion remains explicit | accepted |
+| [0045](0045-remove-gtk-reference.md) | GTK reference screenshots removed (container, screens, pairs, Playwright project); fidelity rests on the stylesheet port, upstream sources and our visual baselines | accepted (maintainer) |
+| [0046](0046-roadmap-after-phase-1.md) | Roadmap after Phase 1: 2a parity and QoL, 2b icons, 3 docs, 4 clinical UI (was Phase 2), 5 charts | accepted (maintainer) |

@@ -1,6 +1,6 @@
 # Phase 3 – Documentation
 
-Scoped by the maintainer on 2026-11-23 (decision 0085). Starts when Phases 2a and 2b are done.
+Scoped by the maintainer on 2026-11-23 (decision 0046). Starts when Phases 2a and 2b are done.
 Status: **draft**.
 
 ## Goal

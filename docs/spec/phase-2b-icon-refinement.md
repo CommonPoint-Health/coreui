@@ -1,6 +1,6 @@
 # Phase 2b – Icon refinement
 
-Scoped by the maintainer on 2026-11-23 (decision 0085). Starts when Phase 1 (M6) is done and may
+Scoped by the maintainer on 2026-11-23 (decision 0046). Starts when Phase 1 (M6) is done and may
 run beside Phase 2a. Status: **draft**, review first.
 
 ## Question

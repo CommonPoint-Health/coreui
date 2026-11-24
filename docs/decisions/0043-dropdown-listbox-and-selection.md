@@ -1,4 +1,4 @@
-# 0082 – Dropdown listbox trial and selection models
+# 0043 – Dropdown listbox trial and selection models
 
 Date: 2026-11-22 · Status: accepted
 

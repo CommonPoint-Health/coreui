@@ -1,7 +1,7 @@
 # M6 – Phase 1 gap closure
 
 Accepted by the maintainer on 2026-11-15. Milestone M6 in `widget-inventory.md`; progress in `status.md`.
-Phase 2a waits for M6 as it did for M0–M5 (decision 0085; the former Phase 2 is now Phase 4).
+Phase 2a waits for M6 as it did for M0–M5 (decision 0046; the former Phase 2 is now Phase 4).
 
 ## Context
 M0–M4 are marked done in `docs/status.md`, but three read-only sweeps (stylesheet selectors,
@@ -31,7 +31,7 @@ Dropped at review:
   reference to them in `docs/`, code comments, stories and `CLAUDE.md`.
 - **Remove `reference/` paths from committed code and docs (paths only):**
   - Tools (`tools/extract-adw-tokens.mjs`, `tools/build-fonts.mjs`, `tools/build-icon-font.mjs`) and
-    `containers/gtk-reference/` (since removed, decision 0084) take the source location as an argument or environment variable,
+    `containers/gtk-reference/` (since removed, decision 0045) take the source location as an argument or environment variable,
     without a hard-coded default under `reference/`. Document this in the README.
   - Delete `docs/reference-versions.md` and the §14 commit-hash item.
   - Keep the `// adw: widgets/…` traceability comments; they cite upstream files, not the folder.
@@ -162,7 +162,7 @@ Dropped at review:
   from the M3 deferred list.
 
 ## Domain G: dropped (2026-11-23)
-Dropped with the GTK reference screenshots themselves (decision 0084): the container, screens, pairs and the
+Dropped with the GTK reference screenshots themselves (decision 0045): the container, screens, pairs and the
 `gtk-reference` Playwright project are removed. Fidelity rests on the stylesheet port, the upstream demo and
 widget-factory sources, and our own visual baselines.
 

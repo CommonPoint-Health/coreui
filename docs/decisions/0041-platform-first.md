@@ -1,4 +1,4 @@
-# 0080 – Platform first
+# 0041 – Platform first
 
 Date: 2026-11-22 · Status: accepted
 

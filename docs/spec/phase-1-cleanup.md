@@ -1,7 +1,7 @@
 # M5 – Phase 1 platform-first cleanup
 
 Draft, 2026-11-22. Milestone M5 in `widget-inventory.md`; progress in `status.md`.
-M6 (gap closure, `phase-1-gap-closure.md`) resumes after M5, and Phase 2a waits for both (decision 0085).
+M6 (gap closure, `phase-1-gap-closure.md`) resumes after M5, and Phase 2a waits for both (decision 0046).
 
 ## Context
 M0–M4 and M6 domains A–D were built with a short list of CDK modules the library *may* use
@@ -57,8 +57,8 @@ These are custom on purpose and documented. List them in the audit table with th
     the media query plus pinned-attribute form. `high-contrast` keeps its current form.
   - §11: add to the definition of done: "built on the lowest layer that fits; exceptions
     explained".
-- **Decision 0080 – Platform first:** the rule, and that it replaces the "may be used" framing
-  of 0012. Later M5 decisions go in the 0080s.
+- **Decision 0041 – Platform first:** the rule, and that it replaces the "may be used" framing
+  of 0012. Later M5 decisions go in the 0041s.
 - **Correct decision 0012:** it says the popover menu, menu button and menu bar sit on
   CdkMenu. They do not; add a note pointing to the reason in `status.md` and update its row in
   `decisions/README.md`.

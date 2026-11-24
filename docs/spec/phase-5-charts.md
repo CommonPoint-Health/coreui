@@ -1,6 +1,6 @@
 # Phase 5 – Graphing and charts
 
-Scoped by the maintainer on 2026-11-23 (decision 0085). Starts when Phase 4 is done.
+Scoped by the maintainer on 2026-11-23 (decision 0046). Starts when Phase 4 is done.
 Status: **draft**, review first.
 
 ## Goal

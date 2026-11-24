@@ -1,4 +1,4 @@
-# 0084 – Remove the GTK reference screenshots
+# 0045 – Remove the GTK reference screenshots
 
 Date: 2026-11-23 · Status: accepted (maintainer)
 

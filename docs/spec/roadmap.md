@@ -1,6 +1,6 @@
 # Roadmap
 
-Set by the maintainer on 2026-11-23 (decision 0085). This replaces the two-phase plan. The old
+Set by the maintainer on 2026-11-23 (decision 0046). This replaces the two-phase plan. The old
 Phase 2 ("Terra for Angular") is not cancelled: it is now **Phase 4 – Clinical UI**, and it waits
 until Phases 2a, 2b and 3 are done.
 

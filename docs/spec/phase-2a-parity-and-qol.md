@@ -1,6 +1,6 @@
 # Phase 2a – Web framework parity, bug fixes and QoL
 
-Scoped by the maintainer on 2026-11-23 (decision 0085). Starts when Phase 1 (M6) is done.
+Scoped by the maintainer on 2026-11-23 (decision 0046). Starts when Phase 1 (M6) is done.
 Status: **draft**. Domains B and C start with a review; nothing in them is built until the
 maintainer accepts the findings. Domain A is already accepted.
 

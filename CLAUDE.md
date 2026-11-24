@@ -12,7 +12,7 @@ for Phase 1, `docs/spec/phase-*.md` after it) for the work itself, and
 
 ## 1. What we are building
 
-One library, built in these phases, in order (`docs/spec/roadmap.md`, decision 0085):
+One library, built in these phases, in order (`docs/spec/roadmap.md`, decision 0046):
 
 1. **Phase 1 – Adwaita for Angular.** Port the libadwaita stylesheet and the
    GTK/libadwaita widgets to Angular components for the web. The result must be
@@ -86,7 +86,7 @@ Do not revisit these without the maintainer.
 | Publishing | Do not publish to any registry. Consumed from the repo / local builds |
 | Angular | Latest stable at project setup; record the version in `docs/decisions/0001-angular-version.md` |
 | Workspace | Angular CLI workspace, **one** library package `adwaita-clinical` with secondary entry points |
-| Platform-First Order | HTML → CSS → Angular → Angular CDK (any module) → our own code. Use the lowest layer that fits; build on the layer below rather than replacing it. See decision 0080 |
+| Platform-First Order | HTML → CSS → Angular → Angular CDK (any module) → our own code. Use the lowest layer that fits; build on the layer below rather than replacing it. See decision 0041 |
 | Forms | Angular forms; every input component implements `ControlValueAccessor` |
 | i18n | `$localize`; Terra's locales |
 | Dates | date-fns (+ `@date-fns/tz` where time zones matter) and the browser `Intl` API. No moment |
@@ -460,7 +460,7 @@ OpenDyslexic), accent, direction, locale. Stories are the source of truth for vi
 **Visual fidelity** comes from the hand port of libadwaita's stylesheet (§6,
 with traceability comments), the libadwaita demo and GTK widget factory
 sources (`.ui`, `.c`) for how widgets are used, and the visual baselines above.
-There are no GTK reference screenshots (removed by decision 0084).
+There are no GTK reference screenshots (removed by decision 0045).
 
 ---
 

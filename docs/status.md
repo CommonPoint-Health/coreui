@@ -36,7 +36,7 @@ Planning notes for the widget in progress go under its line.
 - [x] Web font build: Adwaita Sans/Mono, OpenDyslexic (`tools/build-fonts.mjs` → `fonts/`, `_fonts.generated.scss`)
   - Null-transform WOFF2, byte-identical tables verified (decision 0003). Loads in Chromium; Firefox/Safari not yet tested.
 - [x] GTK reference screenshot container (`containers/gtk-reference/`, `npm run gtk-reference:build|capture`).
-  Removed in M6 (2026-11-23, decision 0084); the notes below are history.
+  Removed in M6 (2026-11-23, decision 0045); the notes below are history.
   - GTK 4.25.1 and libadwaita main built from the upstream trees on Fedora rawhide (GLib 2.90.1); ministream fetched at the pinned tag (decision 0005).
   - Widget factory gets libadwaita's stylesheet through an LD_PRELOAD shim calling `adw_init()`.
   - Captures run `--privileged` (glycin's bwrap sandbox needs namespaces).
@@ -735,7 +735,7 @@ widgets and are done once those land.
   scrolls. Closing slides on from where the swipe left the sheet. Checked in Chromium by the dialog's "Bottom sheet,
   swipe to close" play test. Not ported: the upward overshoot.
 - [x] ~~GTK reference screens for the dialog, alert dialog, toast, shortcuts dialog and calendar~~: dropped with the
-  GTK reference (decision 0084); they were compared with libadwaita's styles and the demo sources instead.
+  GTK reference (decision 0045); they were compared with libadwaita's styles and the demo sources instead.
 - [x] Toast: custom title widgets and markup in titles (AdwToast:custom-title, :use-markup); GTK action names.
   Custom title done in M6 (a template, decision 0027); markup and action names stay out (templates and
   `buttonClicked` cover them).
@@ -777,7 +777,7 @@ M4a (layout) and M4b (navigation) were built in parallel and merged; the integra
   without any router provider when no page has a `link`. Decision 0017 accepted as written.
 - [x] Text-spacing e2e waits for finite animations before measuring: the bottom sheet's Keyboard story (M4a) was
   measured mid crossfade after its play function closed the sheet and failed in OpenDyslexic.
-- [x] ~~GTK reference captures for the new M4 scenes~~: dropped with the GTK reference (decision 0084).
+- [x] ~~GTK reference captures for the new M4 scenes~~: dropped with the GTK reference (decision 0045).
 
 #### M4a – Layout
 Header bar, toolbar view and bars, paned, clamp, bottom sheet. Built alongside M4b (navigation), which owns the
@@ -992,7 +992,7 @@ yet** (the container was not run in this pass), so those widgets keep that box o
     item is visible (`.empty`), prefix / suffix slots. Not ported: context menus, drop targets.
   - `.sidebar-pane` (sidebar colours, inner border at the end edge) as a utility hook for split views. -->
 - [x] View stack + switchers (`view-stack` entry point). Ticked 2026-11-23: the GTK reference comparison it waited
-  for was dropped (decision 0084).
+  for was dropped (decision 0045).
   - `adw-view-stack [(activePage)]` with `adw-view-stack-page` tab panels (hidden pages keep state; lazy
     `ng-template adwViewStackPageContent`), `enableTransitions` (200ms crossfade, motion only). Router-aware through
     page `link`s (decision 0016).
@@ -1019,7 +1019,7 @@ yet** (the container was not run in this pass), so those widgets keep that box o
   - Router-aware: pages with `link` (router commands); the stack follows the active route and switching navigates
     (decision 0016). -->
 - [x] Tab view / tab bar (`tab-view` entry point). Ticked 2026-11-23: the GTK reference comparison it waited for was
-  dropped (decision 0084).
+  dropped (decision 0045).
   - `adw-tab-view [(selected)]` with `adw-tab-page` tab panels (name, title, tooltip, iconName, loading → spinner,
     needsAttention → accent line, pinned → first, icon only, not closable). The app removes closed pages
     (`closePage` / `closeRequest`); the neighbour is selected (decision 0016). Shortcuts: Ctrl+Page Up / Down,
@@ -1038,7 +1038,7 @@ yet** (the container was not run in this pass), so those widgets keep that box o
   - Keys: Left / Right / Home / End in the tab bar (APG, mirrored in RTL); Ctrl+Page Up / Down, Ctrl+Tab,
     Alt+1…9 in the view (adw-tab-view.c). No overview, thumbnails, tab grid, drag and drop. -->
 - [x] Navigation view (`navigation` entry point). Ticked 2026-11-23: the GTK reference comparison it waited for was
-  dropped (decision 0084).
+  dropped (decision 0045).
   - `adw-navigation-view [(navigationStack)]` (tags), `push` / `pop` / `popToTag` / `replace`, `pushed` / `popped`,
     `popOnEscape`, `animateTransitions`. Pages: `title`, `tag`, `canPop`, `link`, `shown` / `hidden`; lazy content
     created on push, destroyed on pop. Escape, Alt+Left (Alt+Right in RTL), BrowserBack pop.
@@ -1066,7 +1066,7 @@ yet** (the container was not run in this pass), so those widgets keep that box o
     (width fraction 0.25, 180–280sp); collapsed: an AdwNavigationView with the content pushed. `collapsed` from
     the app or `collapseAt` (a breakpoint condition through BreakpointService). -->
 - [x] Overlay split view (`navigation` entry point). Ticked 2026-11-23: the GTK reference comparison it waited for
-  was dropped (decision 0084).
+  was dropped (decision 0045).
   - `adw-overlay-split-view` with any `adwSplitSidebar` / `adwSplitContent`: `[(showSidebar)]` (side by side the
     column closes with the spring 1 / 0.5 / 500), `pinSidebar`, `sidebarPosition`, `collapsed` / `collapseAt`.
     Collapsed: the sidebar (`.overlay-pane`) slides over the content, which is dimmed (shield) and `inert`; a click on
@@ -1106,29 +1106,29 @@ the named lower layer does not cover an actual GTK/APG/Angular requirement.
 
 | Entry point / components | Foundation | Own code kept, and why |
 |---|---|---|
-| `button`, `link`, `check`, `switch`, `entry`, `spin-button`, `scale` | HTML + Angular forms/CVA | Disabled anchors share the internal `__AdwDisabledLink` directive (0083): `<a>` has no `disabled` attribute |
+| `button`, `link`, `check`, `switch`, `entry`, `spin-button`, `scale` | HTML + Angular forms/CVA | Disabled anchors share the internal `__AdwDisabledLink` directive (0044): `<a>` has no `disabled` attribute |
 | `toggle-group` | Angular + CDK `FocusKeyManager` | None; 1-D movement is on the CDK |
 | `level-bar`, `progress-bar` | HTML/CSS + ARIA roles | Native `<progress>` / `<meter>` can't take GTK's look; the level bar draws separate blocks |
-| `avatar` | Angular + `__observeResize` | Initials scaled to fit the circle; CSS has no fit-to-width text (0083) |
-| `tooltip` | CDK Overlay + `AriaDescriber` + `__observeResize` | Reposition on resize: the overlay positions in script; anchor positioning deferred (0081) |
-| `card`, `layout/expander`, `list/expander-row` | HTML/CSS/Angular | Collapsed content is `hidden="until-found"` and opens on `beforematch` (0081) |
-| `layout/clamp`, `layout/flow-box`, `layout/wrap-box` | CSS + `__observeResize` + CDK `ContentObserver` (clamp) | Clamp's eased tightening curve and flow box's widest-child columns can't be done in CSS (0083) |
-| `list` / rows | Angular + CDK `FocusKeyManager` + CDK `SelectionModel` | CdkListbox not used: rows contain controls, and the click-target `INTERACTIVE` selector stays to leave those controls alone (0082) |
-| `list/entry-row` | HTML + CSS `:autofill` | None; `AutofillMonitor` not needed (0081) |
-| `column-view` | CDK table + `SelectionModel` | 2-D / reading-order key movement: the CDK key managers are 1-D (0082) |
-| `popover`, `bottom-sheet` | CDK Overlay / a11y (`InteractivityChecker`) + `__observeResize` | Native `popover` + anchor positioning reviewed, not adopted in M5 (0081); sheet heights are public signals |
+| `avatar` | Angular + `__observeResize` | Initials scaled to fit the circle; CSS has no fit-to-width text (0044) |
+| `tooltip` | CDK Overlay + `AriaDescriber` + `__observeResize` | Reposition on resize: the overlay positions in script; anchor positioning deferred (0042) |
+| `card`, `layout/expander`, `list/expander-row` | HTML/CSS/Angular | Collapsed content is `hidden="until-found"` and opens on `beforematch` (0042) |
+| `layout/clamp`, `layout/flow-box`, `layout/wrap-box` | CSS + `__observeResize` + CDK `ContentObserver` (clamp) | Clamp's eased tightening curve and flow box's widest-child columns can't be done in CSS (0044) |
+| `list` / rows | Angular + CDK `FocusKeyManager` + CDK `SelectionModel` | CdkListbox not used: rows contain controls, and the click-target `INTERACTIVE` selector stays to leave those controls alone (0043) |
+| `list/entry-row` | HTML + CSS `:autofill` | None; `AutofillMonitor` not needed (0042) |
+| `column-view` | CDK table + `SelectionModel` | 2-D / reading-order key movement: the CDK key managers are 1-D (0043) |
+| `popover`, `bottom-sheet` | CDK Overlay / a11y (`InteractivityChecker`) + `__observeResize` | Native `popover` + anchor positioning reviewed, not adopted in M5 (0042); sheet heights are public signals |
 | `menu` / popover menu, menu bar, split button | Angular + CDK `FocusKeyManager` | Not on CdkMenu: sliding submenus and the moved menu element (decision 0012 note, M3) |
-| `dropdown`, `combo row` | Angular + CDK `ActiveDescendantKeyManager` in a popover | CdkListbox trial rejected: the external combobox trigger, search entry and Page Up/Down must move together (0082) |
-| `dialog`, `alert-dialog` | CDK Dialog | Native `<dialog>` reviewed, not adopted in M5 (0081); the alert's response layout measures button widths (0083) |
-| `toast` | Angular + ARIA live region | Own queue; motion waits on `getAnimations()`; `animate.leave` evaluated and not used (0083) |
+| `dropdown`, `combo row` | Angular + CDK `ActiveDescendantKeyManager` in a popover | CdkListbox trial rejected: the external combobox trigger, search entry and Page Up/Down must move together (0043) |
+| `dialog`, `alert-dialog` | CDK Dialog | Native `<dialog>` reviewed, not adopted in M5 (0042); the alert's response layout measures button widths (0044) |
+| `toast` | Angular + ARIA live region | Own queue; motion waits on `getAnimations()`; `animate.leave` evaluated and not used (0044) |
 | `calendar` | Own date logic (date-fns, `Intl`) | 2-D grid movement: no CDK key-manager fit |
 | `color-chooser`, `settings` | Angular + CDK `FocusKeyManager` | None; 1-D movement is on the CDK |
-| `header-bar`, `toolbar-view` | CSS + `__observeResize` | Strict centring needs both sides' natural widths; toolbar bar heights are public signals and overflow sets `tabindex` (0083) |
+| `header-bar`, `toolbar-view` | CSS + `__observeResize` | Strict centring needs both sides' natural widths; toolbar bar heights are public signals and overflow sets `tabindex` (0044) |
 | `sidebar`, `tab-view`, `view-stack` | Angular + CDK `FocusKeyManager` | None; 1-D movement is on the CDK |
-| `navigation` | Angular + CDK `InteractivityChecker` + Web Animations | Motion waits on the page's `getAnimations()`; one routed-swipe timer, reason in code (0083) |
+| `navigation` | Angular + CDK `InteractivityChecker` + Web Animations | Motion waits on the page's `getAnimations()`; one routed-swipe timer, reason in code (0044) |
 | `paned` | Angular/CSS | Own separator behaviour and keyboard steps: CSS `resize` has no keyboard support (0015) |
 | `breakpoint`, `status-page`, `preferences`, `preferences-dialog` | CSS/Angular + `__observeResize` | Breakpoint conditions and template switching (0029) |
-| `shortcuts`, editable label, `carousel`, `tab-overview`, `swipe` | Angular/CDK + own code | Reviewed under the rule in 0080: shortcut dispatch (0030), editable label (0031), swipe tracker (0033) |
+| `shortcuts`, editable label, `carousel`, `tab-overview`, `swipe` | Angular/CDK + own code | Reviewed under the rule in 0041: shortcut dispatch (0030), editable label (0031), swipe tracker (0033) |
 | IDs (every entry point) | CDK `_IdGenerator` via `__uniqueId` | None; one shared helper replaces the module-level counters |
 
 **Foundations reserved for M6 and later phases (M5 Domain E; the former Phase 2 is now Phase 4).** New widgets start from these CDK modules:
@@ -1137,21 +1137,21 @@ the named lower layer does not cover an actual GTK/APG/Angular requirement.
 |---|---|
 | `@angular/cdk/scrolling` | `adw-grid-view` (`layout`, M6 Domain F: `CdkVirtualScrollViewport`, fixed-size strategy over rows); column view for long data sets (Phase 2a parity candidate) |
 | `@angular/cdk/stepper` | not yet needed: no inventory or Terra-mapping row is a stepper today. Any multi-step flow added later starts here |
-| `@angular/cdk/tree` | tree data for Phase 4 `terra-outline-view-table` (column view + tree expander) and the later `terra-folder-tree`; column view keeps its own 2-D movement (0082) |
+| `@angular/cdk/tree` | tree data for Phase 4 `terra-outline-view-table` (column view + tree expander) and the later `terra-folder-tree`; column view keeps its own 2-D movement (0043) |
 | `@angular/cdk/drag-drop` | M6 Domain F (decision 0040): tab bar (directives, connected bars), column view rows and headers (`createDragRef` / `createDropListRef`: rows and headers are app templates). Content drops (colours, files, text) use HTML drag and drop through `AdwDropTarget`, since CDK cannot take drops from other apps. Every drag has a keyboard alternative (WCAG 2.5.7) |
 
 #### Domain B – Keyboard and selection on the CDK
 - [x] Use FocusKeyManager in the sidebar, tab view, toggle group, colour chooser, appearance settings, menu bar and list-base. Flow box, calendar and column view stay custom because they need 2-D movement; write that reason down.
-- [x] Try the CDK listbox for the dropdown and list-base, and record the outcome (decision 0082)
+- [x] Try the CDK listbox for the dropdown and list-base, and record the outcome (decision 0043)
 - [x] Use SelectionModel for selection in list-base, flow box and column view
 - [x] navigation-page.ts:205: replace the focusable-element selector with InteractivityChecker (`isFocusable` + `isTabbable` over the subtree)
 - [x] One shared ID helper instead of the 13 nextId++ counters (root `_IdGenerator` helper)
 
 #### Domain C – Observers, motion, media
-- [x] The 15 ResizeObserver / MutationObserver instances (13 files) → one ResizeObserver helper, MutationObserver uses → ContentObserver (decision 0083)
-- [x] toast.ts:383 and navigation-view.ts:260: drop the matchMedia checks and wait on getAnimations() instead; this also removes navigation view’s 600 ms timer and the page's animationend / transitionend listeners (0083)
-- [x] Each observer checked against container queries / `:has()`; reasons per component in 0083
-- [x] Toast dismissal → animate.leave evaluated and retained explicit state; no behavior split (decision 0083)
+- [x] The 15 ResizeObserver / MutationObserver instances (13 files) → one ResizeObserver helper, MutationObserver uses → ContentObserver (decision 0044)
+- [x] toast.ts:383 and navigation-view.ts:260: drop the matchMedia checks and wait on getAnimations() instead; this also removes navigation view’s 600 ms timer and the page's animationend / transitionend listeners (0044)
+- [x] Each observer checked against container queries / `:has()`; reasons per component in 0044
+- [x] Toast dismissal → animate.leave evaluated and retained explicit state; no behavior split (decision 0044)
 - [x] The disabled-link click blocker in button.ts, link.ts and card.ts → one shared directive
 
 #### Domain D – HTML and CSS
@@ -1161,7 +1161,7 @@ the named lower layer does not cover an actual GTK/APG/Angular requirement.
 - [x] Evaluate popover plus anchor positioning against the CDK overlay, and `<dialog>` against CDK Dialog. Decision only, no rewrite.
 
 #### Domain E – Angular
-- [x] Evaluate @angular/aria (it would be a new dependency, so §12 requires a decision): not added (0081)
+- [x] Evaluate @angular/aria (it would be a new dependency, so §12 requires a decision): not added (0042)
 - [x] Audit table: foundations for scrolling, stepper, tree and drag-drop recorded for M6 and Phase 2
 
 ### M6 – Phase 1 gap closure
@@ -1533,7 +1533,7 @@ application / settings back ends, deprecated widgets). Real gaps left:
   `visibleSubmenu` on popover menus, menu button `active` as a model, switch delayed state (GtkSwitch:state).
 - Phase 2a candidate (already noted under M5): virtual scrolling for long lists and the column view (GtkListView).
 
-Domain G – GTK reference screenshots: dropped on 2026-11-23 with the GTK reference itself (decision 0084).
+Domain G – GTK reference screenshots: dropped on 2026-11-23 with the GTK reference itself (decision 0045).
 - Gap review before dropping it (2026-11-23): the 53 existing pairs matched apart from the dropdown label, which
   was regular weight while GTK draws it bold like every button label. Fixed: `dropdown.scss` keeps the button's
   bold weight; the 24 dropdown baselines are regenerated and unit, story, a11y and text-spacing checks pass.
@@ -1543,7 +1543,7 @@ Domain G – GTK reference screenshots: dropped on 2026-11-23 with the GTK refer
 Domain H – CI, browsers, i18n: dropped by the maintainer on 2026-11-23 (no longer needed; see the M6 spec).
 
 ## Phase 2a – Web framework parity, bug fixes and QoL
-Not started (waits for M6). Plan: `docs/spec/phase-2a-parity-and-qol.md` (draft, decision 0085).
+Not started (waits for M6). Plan: `docs/spec/phase-2a-parity-and-qol.md` (draft, decision 0046).
 
 Domain A – Skeleton loader (accepted)
 - [ ] `AdwSkeleton` (`skeleton`): inventory row, plan comment, decision for the design

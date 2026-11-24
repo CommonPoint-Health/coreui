@@ -1,4 +1,4 @@
-# 0085 – Roadmap after Phase 1: Phases 2a, 2b, 3, 4 and 5
+# 0046 – Roadmap after Phase 1: Phases 2a, 2b, 3, 4 and 5
 
 Date: 2026-11-23 · Status: accepted (maintainer)
 

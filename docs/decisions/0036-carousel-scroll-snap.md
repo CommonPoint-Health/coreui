@@ -7,7 +7,7 @@ Date: 2026-11-22 · Status: proposed (M6 Domain E)
 AdwCarousel (adw-carousel.c) lays pages side by side and moves between them with its swipe tracker
 (touch, touchpad, mouse drag), the scroll wheel and keys; `position` is fractional while moving and
 `page-changed` fires once a page settles. AdwCarouselIndicatorDots / Lines draw from `position`.
-Decision 0033 asked to reuse the shared swipe tracker. Per decision 0080, CSS scroll snapping already
+Decision 0033 asked to reuse the shared swipe tracker. Per decision 0041, CSS scroll snapping already
 gives touch and touchpad swiping, momentum, overscroll, scrolling a focused page into view and
 platform-correct physics.
 

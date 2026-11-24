@@ -2,7 +2,7 @@
 
 Every package in `terra-core-main/`, `terra-framework-main/` and
 `terra-clinical-main/` and what happens to it. This was the Phase 2 plan; since
-decision 0085 it is the starting draft for Phase 4 (Clinical UI), which runs
+decision 0046 it is the starting draft for Phase 4 (Clinical UI), which runs
 after Phases 2a, 2b and 3. Phase 4 re-reviews every row
 (`phase-4-clinical-ui.md`) before anything is built.
 

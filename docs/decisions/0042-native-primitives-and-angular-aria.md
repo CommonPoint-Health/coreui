@@ -1,4 +1,4 @@
-# 0081 – Native primitives, overlays and Angular ARIA
+# 0042 – Native primitives, overlays and Angular ARIA
 
 Date: 2026-11-22 · Status: accepted
 

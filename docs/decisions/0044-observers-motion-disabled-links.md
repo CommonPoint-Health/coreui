@@ -1,4 +1,4 @@
-# 0083 – Observers, motion and disabled links
+# 0044 – Observers, motion and disabled links
 
 Date: 2026-11-22 · Status: accepted
 
@@ -18,7 +18,7 @@ Checked per observer (M5 Domain C): neither a container query nor `:has()` cover
 
 | Component | Measures | Why not CSS |
 |---|---|---|
-| `AdwTooltip`, `AdwPopover` | the overlay box | CDK Overlay positions in script and must be told to reposition; anchor positioning is deferred (decision 0081) |
+| `AdwTooltip`, `AdwPopover` | the overlay box | CDK Overlay positions in script and must be told to reposition; anchor positioning is deferred (decision 0042) |
 | `AdwPaned` | its own size | the position is a public model clamped to the children's minimum sizes (`gtk_paned_allocate`) |
 | `AdwToolbarView` | bar heights; content overflow | `topBarHeight` / `bottomBarHeight` are public signals (AdwToolbarView properties); overflow sets `tabindex` on the content (WCAG 2.1.1), which CSS can't |
 | `AdwBreakpointBin`, `AdwPreferencesDialog` | own width | libadwaita conditions and template switching (decision 0029); the dialog's width feeds its view-switcher breakpoint |

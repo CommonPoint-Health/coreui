@@ -7,7 +7,7 @@ Date: 2026-11-22 · Status: proposed (M6 Domain F)
 M6 Domain F adds drag and drop wherever upstream supports it (`docs/spec/phase-1-gap-closure.md`):
 tab bar reordering (adw-tab-box.c), column view rows and column headers (gtkcolumnview.c, `button.dnd`),
 colour swatches (gtkcolorswatch.c), and drops on list and sidebar rows (gtk_list_box_drag_highlight_row,
-adw_sidebar_setup_drop_target). Decision 0080 names `@angular/cdk/drag-drop` for this; decision 0016 makes
+adw_sidebar_setup_drop_target). Decision 0041 names `@angular/cdk/drag-drop` for this; decision 0016 makes
 the app own every collection, so a drag can only ask for a move. GTK has one drag and drop system, typed
 by GType; the web has two layers that do different jobs.
 
