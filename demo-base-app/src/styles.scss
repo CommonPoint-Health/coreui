@@ -1,0 +1,120 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+//
+// Global stylesheet of the demo, set up as the README tells an app to:
+// the library's Sass entry with its defaults, then `adw.core`. Like the
+// library's Storybook it builds with $accent-contrast-strict, so a preset
+// below WCAG AA fails the build. The demo's own layout helpers below are
+// unlayered (they win over the library's layers) and use only library
+// custom properties: no literal colours.
+// Fonts are served from the default $font-path, /assets/adwaita-clinical/fonts
+// (the `assets` entry in angular.json copies them there).
+@use '../../projects/adwaita-clinical/styles' as adw with (
+  $accent-contrast-strict: true
+);
+
+@include adw.core;
+
+html,
+body {
+  block-size: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--window-bg-color);
+  color: var(--window-fg-color);
+  font-family: var(--document-font-family);
+  overflow: hidden;
+}
+
+// A page: clamped, padded column of sections.
+.demo-page {
+  display: grid;
+  gap: 32px;
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: 860px;
+  margin-inline: auto;
+  padding: 24px 12px 48px;
+}
+
+.demo-section {
+  display: grid;
+  gap: 12px;
+  min-inline-size: 0;
+
+  > h2 {
+    margin: 0;
+  }
+
+  > p {
+    margin: 0;
+  }
+}
+
+// A wrapping row of controls.
+.demo-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+// Two columns where there is room, one where there is not.
+.demo-columns {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  align-items: start;
+}
+
+// A labelled field: label above the control.
+.demo-field {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+
+// A box that shows the state a widget reports (form values, selections).
+.demo-state {
+  margin: 0;
+  padding: 12px;
+  border-radius: var(--ac-card-radius, 12px);
+  background: var(--view-bg-color);
+  color: var(--view-fg-color);
+  box-shadow: 0 0 0 1px var(--border-color);
+  font-family: var(--monospace-font-family);
+  font-size: 0.9em;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+// A framed area that gives a widget a fixed block size to fill. On a widget's
+// own host it only draws the frame: the widget keeps its own display (these
+// rules are unlayered, so they would beat the library's layout).
+div.demo-stage {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+}
+
+.demo-stage {
+  overflow: hidden;
+  border-radius: 12px;
+  box-shadow: 0 0 0 1px var(--border-color);
+  background: var(--window-bg-color);
+}
+
+// Body of a dialog: rows, then the actions at the end.
+.demo-dialog-body {
+  display: grid;
+  gap: 18px;
+  padding: 6px 24px 24px;
+}
+
+.demo-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: end;
+}

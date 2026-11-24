@@ -71,6 +71,84 @@
           "style": "scss"
         }
       }
+    },
+    "demo-base-app": {
+      "projectType": "application",
+      "root": "demo-base-app",
+      "sourceRoot": "demo-base-app/src",
+      "prefix": "demo",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "demo-base-app/src/main.ts",
+            "tsConfig": "demo-base-app/tsconfig.app.json",
+            "polyfills": [
+              "@angular/localize/init"
+            ],
+            "styles": [
+              "demo-base-app/src/styles.scss"
+            ],
+            "outputPath": "dist/demo-base-app",
+            "assets": [
+              {
+                "glob": "**/*.woff2",
+                "input": "projects/adwaita-clinical/fonts",
+                "output": "assets/adwaita-clinical/fonts"
+              },
+              {
+                "glob": "messages.*.xlf",
+                "input": "projects/adwaita-clinical/i18n",
+                "output": "i18n"
+              }
+            ]
+          },
+          "configurations": {
+            "production": {
+              "outputHashing": "all",
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "2MB",
+                  "maximumError": "4MB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "16kB",
+                  "maximumError": "64kB"
+                }
+              ]
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "options": {
+            "port": 4300
+          },
+          "configurations": {
+            "production": {
+              "buildTarget": "demo-base-app:build:production"
+            },
+            "development": {
+              "buildTarget": "demo-base-app:build:development"
+            }
+          },
+          "defaultConfiguration": "development"
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "changeDetection": "OnPush",
+          "style": "scss"
+        }
+      }
     }
   }
 }
