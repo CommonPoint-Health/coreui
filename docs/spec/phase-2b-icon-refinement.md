@@ -65,11 +65,3 @@ set, the font build or `AdwIcon`.
 - **Side-by-side QA page (checklist item 3).** Not built; with no defects to chase it would not
   change anything. It can be added later if a rendering problem turns up.
 
-### Moved to Phase 3
-
-Two Icon Library features are gallery features, not rendering fixes:
-
-1. **Search tags.** `data/resources/icons_dev_kit.json` gives keywords per icon (`accessibility`
-   → `a11y`, `wheelchair` …). 1,104 of its 1,105 names are in `icons/`. Its licence (it comes
-   from GNOME's icon-development-kit) must be confirmed before the data is used.
-2. **Copy the SVG**, not only the name, as the Icon Library does on copy and drag.
