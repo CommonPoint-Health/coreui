@@ -38,8 +38,8 @@ CLI 22.2.7), TypeScript 6.0, zoneless. Recorded versions at setup:
   so was telemetry.
 - Playwright runs against the static Storybook build (`dist/storybook`) served
   by a small Node script (`e2e/support/serve-static.mjs`), so no extra
-  dependency is needed. Projects: `visual`, `a11y`, `text-spacing`,
-  `gtk-reference`.
+  dependency is needed. Projects: `visual`, `a11y`, `text-spacing`
+  (the `gtk-reference` project was removed by decision 0084).
 - `@angular/cdk`, `@angular/forms`, `@angular/localize`, `date-fns` and
   `@date-fns/tz` are peer dependencies of the library package.
 

@@ -38,7 +38,7 @@ Columns:
 | Web fonts | Adwaita Sans / Mono and OpenDyslexic as WOFF2 + `@font-face` (see CLAUDE.md §8a) | `adwaita-fonts-main/`, `opendyslexic-0/` |
 | `adwLinked` directive | `.linked` groups for buttons/entries | `_linked.scss` |
 | Breakpoints | `BreakpointService` + `adwBreakpoint` structural directive; conditions in CSS px | `adw-breakpoint.c` |
-| Reference screenshot harness | Fedora container building `gtk-main` + `libadwaita-main` with their demos, Broadway backend, Playwright captures (see CLAUDE.md §10) | `gtk-main/demos/widget-factory/`, `libadwaita-main/demo/` |
+| ~~Reference screenshot harness~~ | Removed in M6 (decision 0084). Was: Fedora container building `gtk-main` + `libadwaita-main` with their demos, Broadway backend, Playwright captures (see CLAUDE.md §10) | `gtk-main/demos/widget-factory/`, `libadwaita-main/demo/` |
 
 ## M1 – Controls
 

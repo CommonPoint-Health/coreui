@@ -1,6 +1,6 @@
 # 0005 – Fetch ministream for the GTK reference build
 
-Date: 2026-11-14 · Status: accepted (maintainer)
+Date: 2026-11-14 · Status: superseded by [0084](0084-remove-gtk-reference.md) (the GTK reference build was removed)
 
 libadwaita `main` depends on **ministream**, pinned in
 `libadwaita-main/subprojects/ministream.wrap` (tag `0.99.1`,

@@ -7,7 +7,7 @@ Phase 2 waits for M6 as it did for M0–M5.
 M0–M4 are marked done in `docs/status.md`, but three read-only sweeps (stylesheet selectors,
 C-source APIs, infrastructure / definition of done) found remaining gaps between the library,
 the Phase 1 plan and libadwaita. The maintainer reviewed the first draft. This version keeps only
-the accepted work, grouped into domains so that each can go to a subagent.
+the accepted work, grouped into domains so that each can go to a subagent. Domains G and H were dropped on 2026-11-23.
 
 Rules for every domain: CLAUDE.md conventions (signals, OnPush, CVA, harness, stories, logical
 properties, no literal colours, `$localize`, `// adw:` traceability comments) and the §11
@@ -31,7 +31,7 @@ Dropped at review:
   reference to them in `docs/`, code comments, stories and `CLAUDE.md`.
 - **Remove `reference/` paths from committed code and docs (paths only):**
   - Tools (`tools/extract-adw-tokens.mjs`, `tools/build-fonts.mjs`, `tools/build-icon-font.mjs`) and
-    `containers/gtk-reference/` take the source location as an argument or environment variable,
+    `containers/gtk-reference/` (since removed, decision 0084) take the source location as an argument or environment variable,
     without a hard-coded default under `reference/`. Document this in the README.
   - Delete `docs/reference-versions.md` and the §14 commit-hash item.
   - Keep the `// adw: widgets/…` traceability comments; they cite upstream files, not the folder.
@@ -161,28 +161,15 @@ Dropped at review:
 - **Colour chooser:** the checkerboard behind translucent swatches and the "Customize" context menu,
   from the M3 deferred list.
 
-## Domain G: GTK reference screenshots (one agent, Podman; after A changes the container's source path)
-- Capture the five missing scenes: `bottom-sheet`, `navigation-view`, `split-views`,
-  `view-switcher`, `tab-view`. This ticks view stack, tab view, navigation view and
-  overlay split view, and completes the bottom sheet and navigation split view pairs.
-- Add scene support for scrolling the demo sidebar further and waiting out (or turning off) page
-  transitions. Then capture the dialog, alert dialog, toast, shortcuts dialog, calendar, paned and expander.
-- Add pairs for preferences, flow box, clamp, card, menu bar and search / action bar, and for every
-  new widget from C, D and E.
-- Make `e2e/gtk-reference/compare.spec.ts:22` fail on missing screens instead of skipping them.
+## Domain G: dropped (2026-11-23)
+Dropped with the GTK reference screenshots themselves (decision 0084): the container, screens, pairs and the
+`gtk-reference` Playwright project are removed. Fidelity rests on the stylesheet port, the upstream demo and
+widget-factory sources, and our own visual baselines.
 
-## Domain H: CI, browsers, i18n (one agent, last)
-- **CI:** a GitHub Actions workflow using `npm install`, since the lockfile stays ignored. It runs
-  lint, unit, stories, the library build, Storybook built with `$accent-contrast-strict: true`, and
-  e2e in a container.
-- **Baselines and browsers:**
-  - Linux visual baselines (generated in the container) next to the darwin ones.
-  - Playwright Firefox and WebKit projects, at least for a11y and a fonts / icon-font smoke test.
-  - One non-default accent mode in the e2e `MODES`.
-- **i18n:**
-  - `npm run i18n:check` reports completeness per locale.
-  - Seed every remaining string from Terra where it matches (15 locales have 111 of 115 untranslated).
-  - Mark the rest for translation. The maintainer supplies the real translations.
+## Domain H: dropped (2026-11-23)
+Dropped by the maintainer before Phase 1 closed: no longer needed. CI stays as it is (`.github/workflows/pack.yml`:
+unit tests, build, pack; the Playwright suites stay local). Firefox / WebKit projects, Linux baselines, an accent e2e
+mode and the Terra translation seeding are not part of Phase 1.
 
 ---
 
@@ -192,11 +179,10 @@ Dropped at review:
 3. **E**: preferences dialog (it needs B's settings component); then the editable label, swipe
    tracker and animation API; then carousel, tab overview, wrap box, layouts, the rest.
 4. **F** (needs the editable label, the scroll hook and the tab overview decisions).
-5. **G**, then **H**: these capture and baseline everything above.
+5. ~~G, H~~: both dropped on 2026-11-23.
 
 ## Verification (per domain)
 - `npm test`, `npm run test:stories`, `npm run i18n:check`, and the library build.
 - `npm run e2e` (visual / a11y / text-spacing in all eight modes), with updated baselines committed.
-- `npm run gtk-reference:capture` for G, with the source path now passed in.
 - Tick the matching `docs/status.md` boxes. Add inventory rows and decision records for new widgets,
   the drag-drop module, and the tab overview / DnD exclusion changes.

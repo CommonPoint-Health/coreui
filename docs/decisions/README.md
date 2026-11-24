@@ -8,7 +8,7 @@ One file per decision (CLAUDE.md §11). Ask the maintainer before revisiting one
 | [0002](0002-aa-contrast-adjustments.md) | AA fixes: semantic fills follow the accent AA policy; `--dim-opacity` computed per scheme | accepted (maintainer) |
 | [0003](0003-web-fonts.md) | Web fonts as null-transform WOFF2 with byte-identical tables (OFL RFN) | accepted |
 | [0004](0004-icon-font.md) | Icon font: GTK rendering rules, layered glyphs, stable PUA codepoints | sources and paint rules superseded by 0006 |
-| [0005](0005-ministream-fetch.md) | GTK reference build fetches ministream at the revision libadwaita pins | accepted (maintainer) |
+| [0005](0005-ministream-fetch.md) | GTK reference build fetches ministream at the revision libadwaita pins | superseded by 0084 |
 | [0006](0006-adwaita-clinical-icon-set.md) | Adwaita Clinical icon set is the only icon source; upstream names as aliases; browser paint rules | accepted (maintainer) |
 | [0007](0007-disabled-buttons-neutral.md) | Disabled buttons look like flat disabled ones (no fill, neutral text); red only for usable destructive actions | accepted (maintainer) |
 | [0008](0008-native-input-value-accessors.md) | Native inputs keep Angular's built-in value accessors; `aria-invalid` from the element's `NgControl` | accepted |
@@ -48,3 +48,4 @@ One file per decision (CLAUDE.md §11). Ask the maintainer before revisiting one
 | [0081](0081-native-primitives-and-angular-aria.md) | Native find-in-page and autofill first; overlays and Angular ARIA reviewed but not migrated in M5 | accepted |
 | [0082](0082-dropdown-listbox-and-selection.md) | Dropdown retains ActiveDescendantKeyManager; SelectionModel adopted for list-base, flow-box and column-view | accepted |
 | [0083](0083-observers-motion-disabled-links.md) | ResizeObserver centralized in a helper, MutationObserver moved to ContentObserver, disabled links share a directive, toast leave motion remains explicit | accepted |
+| [0084](0084-remove-gtk-reference.md) | GTK reference screenshots removed (container, screens, pairs, Playwright project); fidelity rests on the stylesheet port, upstream sources and our visual baselines | accepted (maintainer) |
