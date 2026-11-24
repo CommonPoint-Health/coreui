@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { BaseHarnessFilters, ComponentHarness, HarnessPredicate, TestKey } from '@angular/cdk/testing';
+import { BaseHarnessFilters, ComponentHarness, HarnessPredicate, TestKey, type TestElement } from '@angular/cdk/testing';
 
 export interface NavigationPageHarnessFilters extends BaseHarnessFilters {
   /** The page's title (its accessible name). */
@@ -89,6 +89,29 @@ export class AdwNavigationSplitViewHarness extends NavigationContainerHarness {
   async isCollapsed(): Promise<boolean> {
     return (await this.host()).hasClass('collapsed');
   }
+
+  /** Whether the sidebar is user-resizable (`resizable`). */
+  async isResizable(): Promise<boolean> {
+    return (await this.host()).hasClass('resizable');
+  }
+
+  /** The sidebar resize handle (role separator), or null when it is not shown. */
+  async getSidebarHandle(): Promise<TestElement | null> {
+    return this.locatorForOptional(':scope > .sidebar-handle')();
+  }
+
+  /** The handle's aria-valuenow: the sidebar's share of the view, 0–100; null without a handle. */
+  async getSidebarHandleValue(): Promise<number | null> {
+    const handle = await this.getSidebarHandle();
+    return handle ? Number(await handle.getAttribute('aria-valuenow')) : null;
+  }
+
+  /** Presses a key on the sidebar resize handle, e.g. TestKey.RIGHT_ARROW, with optional modifiers. */
+  async pressSidebarHandleKey(key: TestKey, modifiers: { control?: boolean } = {}): Promise<void> {
+    const handle = await this.getSidebarHandle();
+    if (!handle) throw Error('The sidebar resize handle is not shown.');
+    return handle.sendKeys(modifiers, key);
+  }
 }
 
 /** Harness for `adw-overlay-split-view`. */
@@ -105,6 +128,29 @@ export class AdwOverlaySplitViewHarness extends ComponentHarness {
 
   async isCollapsed(): Promise<boolean> {
     return (await this.host()).hasClass('collapsed');
+  }
+
+  /** Whether the sidebar is user-resizable (`resizable`). */
+  async isResizable(): Promise<boolean> {
+    return (await this.host()).hasClass('resizable');
+  }
+
+  /** The sidebar resize handle (role separator), or null when it is not shown. */
+  async getSidebarHandle(): Promise<TestElement | null> {
+    return this.locatorForOptional(':scope > .sidebar-handle')();
+  }
+
+  /** The handle's aria-valuenow: the sidebar's share of the view, 0–100; null without a handle. */
+  async getSidebarHandleValue(): Promise<number | null> {
+    const handle = await this.getSidebarHandle();
+    return handle ? Number(await handle.getAttribute('aria-valuenow')) : null;
+  }
+
+  /** Presses a key on the sidebar resize handle, e.g. TestKey.RIGHT_ARROW, with optional modifiers. */
+  async pressSidebarHandleKey(key: TestKey, modifiers: { control?: boolean } = {}): Promise<void> {
+    const handle = await this.getSidebarHandle();
+    if (!handle) throw Error('The sidebar resize handle is not shown.');
+    return handle.sendKeys(modifiers, key);
   }
 
   async isSidebarShown(): Promise<boolean> {

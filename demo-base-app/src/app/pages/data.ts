@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 import { CdkTableModule } from '@angular/cdk/table';
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import {
   AdwColumnHeader,
   AdwColumnView,
@@ -14,7 +14,6 @@ import { AdwEditableLabel } from 'adwaita-clinical/entry';
 import { AdwIcon } from 'adwaita-clinical/icon';
 import { AdwGridView, AdwGridViewItem } from 'adwaita-clinical/layout';
 import { AdwToggle, AdwToggleGroup } from 'adwaita-clinical/toggle-group';
-import { EventLog } from '../shared/event-log';
 
 interface Patient {
   name: string;
@@ -104,7 +103,6 @@ const BEDS: Bed[] = Array.from({ length: 600 }, (_, i) => ({
                  [selectionMode]="mode() === 'multiple' ? 'multiple' : 'single'"
                  [dataSource]="sorted()" [(selection)]="selection"
                  [(sortColumn)]="sortColumn" [(sortDirection)]="sortDirection"
-                 (rowActivated)="activated($event)"
                  (rowReordered)="reorder($event)"
                  aria-label="Patients">
             <ng-container cdkColumnDef="name">
@@ -137,7 +135,7 @@ const BEDS: Bed[] = Array.from({ length: 600 }, (_, i) => ({
         <p class="dimmed">Drag a header, or focus it and press Ctrl+Shift+Left/Right. Order: {{ columnOrder().join(', ') }}</p>
         <div class="demo-scroll">
           <table adw-column-view showColumnSeparators reorderableColumns dataTable [dataSource]="patients()"
-                 (columnsReordered)="columnOrder.set([...$event.order]); log.log('Data', 'columns reordered', $event.order)"
+                 (columnsReordered)="columnOrder.set([...$event.order])"
                  aria-label="Patients, reorderable columns">
             @for (column of allColumns; track column) {
               <ng-container [cdkColumnDef]="column">
@@ -174,7 +172,7 @@ const BEDS: Bed[] = Array.from({ length: 600 }, (_, i) => ({
         <h2 class="title-4" id="dt-grid">Grid view (600 items, virtual scrolling)</h2>
         <p class="dimmed">One tab stop; arrows, Page Up/Down, Ctrl+Home/End. Selected: {{ bedSelection()[0]?.label ?? '–' }}</p>
         <adw-grid-view class="card demo-grid" [items]="beds" [minColumnWidth]="140" selectionMode="single"
-                       [(selection)]="bedSelection" (itemActivated)="bedActivated($event)"
+                       [(selection)]="bedSelection"
                        aria-label="Beds">
           <ng-template adwGridViewItem let-bed [adwGridViewItemOf]="beds">
             <div class="demo-bed">
@@ -194,7 +192,6 @@ const BEDS: Bed[] = Array.from({ length: 600 }, (_, i) => ({
   `,
 })
 export class DataPage {
-  protected readonly log = inject(EventLog);
   protected readonly patients = signal<Patient[]>(PATIENTS.map((p) => ({ ...p })));
   protected readonly columns = ['name', 'mrn', 'ward', 'age'];
   protected readonly allColumns: (keyof Patient)[] = ['name', 'mrn', 'ward', 'age'];
@@ -226,14 +223,6 @@ export class DataPage {
     return flatten(ORDERS);
   });
 
-  protected activated(row: unknown): void {
-    this.log.log('Data', 'row activated', (row as Patient).name);
-  }
-
-  protected bedActivated(bed: unknown): void {
-    this.log.log('Data', 'bed activated', (bed as Bed).label);
-  }
-
   protected cell(p: Patient, column: string): string | number {
     return p[column as keyof Patient];
   }
@@ -247,12 +236,10 @@ export class DataPage {
     if (value) next.add(n);
     else next.delete(n);
     this.open.set(next);
-    this.log.log('Data', `${value ? 'expanded' : 'collapsed'} ${n.name}`);
   }
 
   protected rename(p: Patient, name: string): void {
     this.patients.update((list) => list.map((x) => (x === p ? { ...x, name } : x)));
-    this.log.log('Data', 'renamed', name);
   }
 
   protected reorder(event: ColumnViewRowReorder): void {
@@ -262,6 +249,5 @@ export class DataPage {
     shown.splice(event.index, 0, moved!);
     this.sortColumn.set(null);
     this.patients.set(shown);
-    this.log.log('Data', 'row moved', `${event.previousIndex} → ${event.index}`);
   }
 }

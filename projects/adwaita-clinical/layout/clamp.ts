@@ -16,7 +16,7 @@ import {
   signal,
 } from '@angular/core';
 import { ContentObserver } from '@angular/cdk/observers';
-import { __observeResize } from 'adwaita-clinical';
+import { __isRendered, __observeResize } from 'adwaita-clinical';
 
 /** AdwLengthUnit: `px` as is; `pt` and `sp` follow the text size (adw-length-unit.c). */
 export type ClampUnit = 'px' | 'pt' | 'sp';
@@ -146,7 +146,7 @@ export class AdwClamp {
     // Measure in the browser only (SSR: the plain maximum applies).
     afterNextRender(() => {
       if (typeof ResizeObserver === 'undefined') return;
-      resizeObserver = __observeResize(this.host, () => this.allocate(), destroyRef);
+      resizeObserver = __observeResize(this.host, () => this.allocate(), destroyRef, { skipHidden: true });
       const sub = this.contentObserver.observe(this.host).subscribe(() => this.applySizeClass());
       destroyRef.onDestroy(() => sub.unsubscribe());
       measured.set(true);
@@ -163,6 +163,9 @@ export class AdwClamp {
 
   /** adw_clamp_layout_allocate. */
   private allocate(): void {
+    // Not rendered (a hidden view stack page): keep the last size; a 0 would show the children
+    // one letter per line for a frame when the page is shown again.
+    if (!__isRendered(this.host)) return;
     const vertical = this.orientation() === 'vertical';
     const style = this.document.defaultView?.getComputedStyle(this.host);
     if (!style) return;

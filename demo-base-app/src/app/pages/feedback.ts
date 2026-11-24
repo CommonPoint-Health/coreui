@@ -5,28 +5,31 @@ import { AdwBottomSheet, AdwBottomSheetBar, AdwBottomSheetSheet } from 'adwaita-
 import { AdwButton } from 'adwaita-clinical/button';
 import {
   ADW_DIALOG_DATA,
+  AdwAlertDialog,
+  AdwAlertDialogRef,
   AdwAlertDialogService,
+  AdwAlertExtraChild,
   AdwDialog,
   AdwDialogClose,
   AdwDialogContent,
   AdwDialogDefault,
   AdwDialogRef,
   AdwDialogService,
+  type AlertResponse,
   type DialogPresentation,
 } from 'adwaita-clinical/dialog';
 import { AdwHeaderBar } from 'adwaita-clinical/header-bar';
 import { AdwLevelBar } from 'adwaita-clinical/level-bar';
 import { AdwBoxedList, AdwEntryRow, AdwSwitchRow } from 'adwaita-clinical/list';
-import { AdwPopover, AdwPopoverTrigger } from 'adwaita-clinical/popover';
+import { AdwPopover, AdwPopoverContent, AdwPopoverTrigger } from 'adwaita-clinical/popover';
 import { AdwProgressBar } from 'adwaita-clinical/progress-bar';
 import { AdwScale } from 'adwaita-clinical/scale';
 import { AdwSpinner } from 'adwaita-clinical/spinner';
-import { AdwStatusPage } from 'adwaita-clinical/status-page';
-import { AdwToastService } from 'adwaita-clinical/toast';
+import { AdwStatusPage, AdwStatusPageImage } from 'adwaita-clinical/status-page';
+import { AdwToast, AdwToastService } from 'adwaita-clinical/toast';
 import { AdwToggle, AdwToggleGroup } from 'adwaita-clinical/toggle-group';
 import { AdwToolbarView, AdwTopBar } from 'adwaita-clinical/toolbar-view';
 import { AdwTooltip } from 'adwaita-clinical/tooltip';
-import { EventLog } from '../shared/event-log';
 
 /** Content of a dialog opened through AdwDialogService: it injects its ref and data. */
 @Component({
@@ -62,6 +65,8 @@ export class AllergyDialog {
 @Component({
   selector: 'demo-feedback-page',
   imports: [
+    AdwAlertDialog,
+    AdwAlertExtraChild,
     AdwBanner,
     AdwBottomSheet,
     AdwBottomSheetBar,
@@ -76,11 +81,13 @@ export class AllergyDialog {
     AdwHeaderBar,
     AdwLevelBar,
     AdwPopover,
+    AdwPopoverContent,
     AdwPopoverTrigger,
     AdwProgressBar,
     AdwScale,
     AdwSpinner,
     AdwStatusPage,
+    AdwStatusPageImage,
     AdwSwitchRow,
     AdwToggle,
     AdwToggleGroup,
@@ -95,11 +102,15 @@ export class AllergyDialog {
     <div class="demo-page">
       <section class="demo-section" aria-labelledby="fb-toast">
         <h2 class="title-4" id="fb-toast">Toasts and banner</h2>
-        <p class="dimmed">Toasts queue one at a time; high priority jumps the queue. Each is announced to screen readers.</p>
+        <p class="dimmed">
+          Toasts queue one at a time; high priority jumps the queue. Each is announced to screen readers. They show in the
+          window's toast overlay, at the bottom of the content pane.
+        </p>
         <div class="demo-row">
           <button adw-button (click)="toast('Order signed')">Simple Toast</button>
           <button adw-button (click)="undoToast()">Toast with Undo</button>
           <button adw-button (click)="toast('Saved draft', 0)">Toast Until Dismissed</button>
+          <button adw-button (click)="toastObject()">Toast Object</button>
           <button adw-button (click)="queue()">Queue Three</button>
           <button adw-button variant="destructive" (click)="urgent()">High Priority</button>
           <button adw-button (click)="banner.set(!banner())">{{ banner() ? 'Hide' : 'Show' }} Banner</button>
@@ -122,6 +133,7 @@ export class AllergyDialog {
           <button adw-button (click)="guardedOpen.set(true)">Dialog That Can Refuse to Close</button>
           <button adw-button variant="destructive" (click)="alert()">Alert Dialog</button>
           <button adw-button (click)="alertWithExtra()">Alert with Live Responses</button>
+          <button adw-button (click)="alertOpen.set(true)">Template Alert Dialog</button>
         </div>
         <p class="dimmed">Last result: {{ lastResult() }}</p>
       </section>
@@ -131,10 +143,11 @@ export class AllergyDialog {
         <div class="demo-row">
           <button adw-button [adwPopoverTrigger]="info">Popover</button>
           <button adw-button [adwPopoverTrigger]="above">Popover Above</button>
+          <button adw-button [adwPopoverTrigger]="lazy">Lazy Popover</button>
           <button adw-button adwTooltip="A tooltip below">Tooltip</button>
           <button adw-button adwTooltip="Shown above" adwTooltipPosition="above">Tooltip Above</button>
         </div>
-        <adw-popover #info aria-label="Allergy details" (closed)="log.log('Feedback', 'popover closed')">
+        <adw-popover #info aria-label="Allergy details">
           <div class="demo-pop">
             <span class="heading">Penicillin</span>
             <span>Rash, 2019. Confirmed by allergist.</span>
@@ -143,6 +156,11 @@ export class AllergyDialog {
         </adw-popover>
         <adw-popover #above aria-label="Above" position="above">
           <div class="demo-pop">Opens above when there is room.</div>
+        </adw-popover>
+        <adw-popover #lazy aria-label="Lazy content">
+          <ng-template adwPopoverContent>
+            <div class="demo-pop">Created each time the popover opens, destroyed when it closes.</div>
+          </ng-template>
         </adw-popover>
       </section>
 
@@ -169,13 +187,22 @@ export class AllergyDialog {
         <div class="demo-columns">
           <div class="demo-stage"><adw-status-page compact iconName="edit-find-symbolic" title="No Results" description="Try a different search" /></div>
           <div class="demo-stage"><adw-status-page compact spinner title="Loading Chart" /></div>
+          <div class="demo-stage">
+            <adw-status-page compact title="No Pending Orders" description="With an image instead of an icon">
+              <svg adwStatusPageImage viewBox="0 0 128 128" aria-hidden="true">
+                <rect x="28" y="16" width="72" height="100" rx="10" fill="none" stroke="currentColor" stroke-width="6" />
+                <rect x="46" y="8" width="36" height="18" rx="6" fill="currentColor" />
+                <path d="M44 66 l14 14 l28 -30" fill="none" stroke="currentColor" stroke-width="8"
+                      stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </adw-status-page>
+          </div>
         </div>
       </section>
 
       <section class="demo-section" aria-labelledby="fb-sheet">
         <h2 class="title-4" id="fb-sheet">Bottom sheet</h2>
-        <adw-bottom-sheet class="demo-stage demo-sheet" label="Now playing" showDragHandle [(open)]="sheetOpen"
-                          (openChange)="log.log('Feedback', 'bottom sheet open', $event)">
+        <adw-bottom-sheet class="demo-stage demo-sheet" label="Now playing" showDragHandle [(open)]="sheetOpen">
           <adw-status-page iconName="pill-symbolic" title="Medication round" description="Click the bar to open the sheet" compact />
           <div adwBottomSheetBar class="demo-pad">3 doses due</div>
           <div adwBottomSheetSheet class="demo-pad">
@@ -189,8 +216,18 @@ export class AllergyDialog {
       </section>
     </div>
 
-    <adw-dialog title="Edit Allergy" [(open)]="templateOpen" [contentWidth]="420" [presentation]="pres()"
-                (closed)="log.log('Feedback', 'template dialog closed', $event)">
+    <adw-alert-dialog heading="Discharge Patient?" body="The bed is released and the care team notified."
+                      [responses]="dischargeResponses" defaultResponse="discharge" closeResponse="cancel"
+                      [(open)]="alertOpen" (response)="lastResult.set($event)">
+      <ng-template adwAlertExtraChild>
+        <adw-boxed-list>
+          <adw-switch-row title="Notify family doctor" [active]="true" />
+          <adw-switch-row title="Print discharge letter" />
+        </adw-boxed-list>
+      </ng-template>
+    </adw-alert-dialog>
+
+    <adw-dialog title="Edit Allergy" [(open)]="templateOpen" [contentWidth]="420" [presentation]="pres()">
       <ng-template adwDialogContent>
         <adw-toolbar-view>
           <adw-header-bar adwTopBar />
@@ -208,8 +245,7 @@ export class AllergyDialog {
       </ng-template>
     </adw-dialog>
 
-    <adw-dialog title="Order Details" [(open)]="guardedOpen" [canClose]="!unsaved()" [presentation]="pres()"
-                (closeAttempt)="log.log('Feedback', 'close attempt refused')">
+    <adw-dialog title="Order Details" [(open)]="guardedOpen" [canClose]="!unsaved()" [presentation]="pres()">
       <ng-template adwDialogContent>
         <adw-toolbar-view>
           <adw-header-bar adwTopBar />
@@ -232,7 +268,6 @@ export class AllergyDialog {
   `,
 })
 export class FeedbackPage {
-  protected readonly log = inject(EventLog);
   private readonly toasts = inject(AdwToastService);
   private readonly dialogs = inject(AdwDialogService);
   private readonly alerts = inject(AdwAlertDialogService);
@@ -247,19 +282,29 @@ export class FeedbackPage {
   protected readonly sheetOpen = signal(false);
   protected readonly level = signal(60);
   protected readonly lastResult = signal('–');
+  protected readonly alertOpen = signal(false);
+  protected readonly dischargeResponses: readonly AlertResponse[] = [
+    { id: 'cancel', label: 'Cancel' },
+    { id: 'discharge', label: 'Discharge', appearance: 'suggested' },
+  ];
 
   protected pres(): DialogPresentation {
     return (this.presentation() ?? 'auto') as DialogPresentation;
   }
 
   protected toast(title: string, timeout?: number): void {
-    const t = this.toasts.add({ title, timeout });
-    t.dismissed.subscribe(() => this.log.log('Feedback', 'toast dismissed', title));
+    this.toasts.add({ title, timeout });
+  }
+
+  /** A toast built as an object and handed to the service (or to an overlay's `add()`). */
+  protected toastObject(): void {
+    const toast = new AdwToast({ title: 'Allergy recorded', buttonLabel: 'Undo', timeout: 8 });
+    toast.buttonClicked.subscribe(() => this.lastResult.set('toast Undo'));
+    this.toasts.add(toast);
   }
 
   protected undoToast(): void {
-    const t = this.toasts.add({ title: 'Medication discontinued', buttonLabel: 'Undo' });
-    t.buttonClicked.subscribe(() => this.log.log('Feedback', 'toast Undo clicked'));
+    this.toasts.add({ title: 'Medication discontinued', buttonLabel: 'Undo' });
   }
 
   protected queue(): void {
@@ -272,7 +317,6 @@ export class FeedbackPage {
 
   protected refreshed(): void {
     this.banner.set(false);
-    this.log.log('Feedback', 'banner button clicked');
   }
 
   protected serviceDialog(): void {
@@ -284,7 +328,6 @@ export class FeedbackPage {
     });
     ref.closed.subscribe((result) => {
       this.lastResult.set(result ?? 'cancelled');
-      this.log.log('Feedback', 'service dialog result', result ?? null);
     });
   }
 
@@ -300,11 +343,10 @@ export class FeedbackPage {
       closeResponse: 'cancel',
     });
     this.lastResult.set(response);
-    this.log.log('Feedback', 'alert response', response);
   }
 
   protected async alertWithExtra(): Promise<void> {
-    const ref = this.alerts.open({
+    const ref: AdwAlertDialogRef = this.alerts.open({
       heading: 'Sign Order?',
       body: 'Signing unlocks in 3 seconds (responses change while the dialog is open).',
       responses: [
@@ -322,7 +364,6 @@ export class FeedbackPage {
     ref.closed.subscribe((response) => {
       clearTimeout(timer);
       this.lastResult.set(String(response));
-      this.log.log('Feedback', 'live alert response', response);
     });
   }
 }

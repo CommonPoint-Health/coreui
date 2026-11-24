@@ -53,9 +53,9 @@ import { TEST_ENVIRONMENT } from '../shared/tokens';
         <h2 class="title-4" id="ov-how">How to test</h2>
         <ul class="body">
           <li>Every page uses the library compiled from source: edit a component and the page reloads.</li>
-          <li>Widget outputs are written to the Event Log (the bug button in the header bar shows the latest).</li>
           <li>Check each page in light, dark, high contrast, compact, OpenDyslexic, RTL and a second locale.</li>
           <li>Use the keyboard only: every widget follows its WAI-ARIA APG pattern. Ctrl+? lists the app shortcuts.</li>
+          <li>Drag the sidebar's edge, or focus it and use the arrow keys, to resize it; Escape puts it back.</li>
           <li>Narrow the window below 600sp: the sidebar and content become one pane at a time.</li>
           <li>Windows High Contrast: emulate <code>forced-colors: active</code> in the browser's rendering tools.</li>
         </ul>

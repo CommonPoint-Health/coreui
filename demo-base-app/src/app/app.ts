@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 //
 // The demo's window: a navigation split view (sidebar of pages, routed
-// content), the primary menu (preferences, shortcuts, about) and the event
-// log popover. Collapses to one pane at a time below 600sp, as a GNOME app
-// would on a narrow window.
-import { DatePipe } from '@angular/common';
+// content) and the primary menu (preferences, shortcuts, about). The sidebar
+// is user-resizable (its width is kept in localStorage). Collapses to one pane
+// at a time below 600sp, as a GNOME app would on a narrow window.
+import { DOCUMENT } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -20,11 +20,11 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
-import { AdwButton } from 'adwaita-clinical/button';
+import { AdwBanner } from 'adwaita-clinical/banner';
 import { AdwAlertDialogService } from 'adwaita-clinical/dialog';
 import { AdwHeaderBar, AdwHeaderBarEnd, AdwHeaderBarTitle, AdwWindowTitle } from 'adwaita-clinical/header-bar';
 import { AdwIcon } from 'adwaita-clinical/icon';
-import { AdwActionRow, AdwSwitchRow } from 'adwaita-clinical/list';
+import { AdwActionRow, AdwButtonRow, AdwRowSuffix, AdwSpinRow } from 'adwaita-clinical/list';
 import { AdwMenuButton, AdwMenuItem, AdwMenuSection, AdwPopoverMenu } from 'adwaita-clinical/menu';
 import {
   AdwNavigationPage,
@@ -32,47 +32,58 @@ import {
   AdwSplitContent,
   AdwSplitSidebar,
 } from 'adwaita-clinical/navigation';
-import { AdwPopover, AdwPopoverTrigger } from 'adwaita-clinical/popover';
-import { AdwPreferencesGroup, AdwPreferencesPage } from 'adwaita-clinical/preferences';
-import { AdwPreferencesDialog } from 'adwaita-clinical/preferences-dialog';
+import { AdwPageBanner, AdwPreferencesGroup, AdwPreferencesPage } from 'adwaita-clinical/preferences';
+import { AdwPreferencesDialog, AdwPreferencesSubpage } from 'adwaita-clinical/preferences-dialog';
 import { AdwAppearanceSettings } from 'adwaita-clinical/settings';
 import { AdwShortcutRegistry, AdwShortcutsDialogService } from 'adwaita-clinical/shortcuts';
-import { AdwSidebar, AdwSidebarItem, AdwSidebarItemSuffix, AdwSidebarSection } from 'adwaita-clinical/sidebar';
+import { AdwSidebar, AdwSidebarItem, AdwSidebarSection } from 'adwaita-clinical/sidebar';
+import { AdwToastOverlay } from 'adwaita-clinical/toast';
 import { AdwToolbarView, AdwTopBar } from 'adwaita-clinical/toolbar-view';
 import { AdwTooltip } from 'adwaita-clinical/tooltip';
 import { PAGES, SECTIONS } from './routes';
-import { EventLog } from './shared/event-log';
+
+const WIDTH_KEY = 'demo-sidebar-width';
+
+function readWidth(doc: Document): number | null {
+  try {
+    const value = Number(doc.defaultView?.localStorage.getItem(WIDTH_KEY) ?? NaN);
+    return Number.isFinite(value) && value > 0 ? value : null;
+  } catch {
+    return null;
+  }
+}
 
 @Component({
   selector: 'demo-root',
   imports: [
-    DatePipe,
-    RouterOutlet,
     AdwActionRow,
+    AdwBanner,
+    AdwButtonRow,
+    AdwIcon,
+    AdwPageBanner,
+    AdwPreferencesGroup,
+    AdwPreferencesSubpage,
+    AdwRowSuffix,
+    AdwSpinRow,
+    AdwToastOverlay,
+    RouterOutlet,
     AdwAppearanceSettings,
-    AdwButton,
     AdwHeaderBar,
     AdwHeaderBarEnd,
     AdwHeaderBarTitle,
-    AdwIcon,
     AdwMenuButton,
     AdwMenuItem,
     AdwMenuSection,
     AdwNavigationPage,
     AdwNavigationSplitView,
-    AdwPopover,
-    AdwPopoverTrigger,
     AdwPopoverMenu,
     AdwPreferencesDialog,
-    AdwPreferencesGroup,
     AdwPreferencesPage,
     AdwSidebar,
     AdwSidebarItem,
-    AdwSidebarItemSuffix,
     AdwSidebarSection,
     AdwSplitContent,
     AdwSplitSidebar,
-    AdwSwitchRow,
     AdwToolbarView,
     AdwTooltip,
     AdwTopBar,
@@ -89,7 +100,9 @@ import { EventLog } from './shared/event-log';
       class="demo-window"
       collapseAt="max-width: 600sp"
       [minSidebarWidth]="220"
-      [maxSidebarWidth]="300"
+      [maxSidebarWidth]="360"
+      resizable
+      [(sidebarWidth)]="sidebarWidth"
       [(showContent)]="showContent"
     >
       <adw-navigation-page adwSplitSidebar title="Adwaita Clinical">
@@ -117,11 +130,7 @@ import { EventLog } from './shared/event-log';
             @for (section of sections; track section.title) {
               <adw-sidebar-section [title]="section.title === 'Start' ? '' : section.title">
                 @for (page of section.pages; track page.path) {
-                  <adw-sidebar-item [title]="page.title" [subtitle]="split.isCollapsed() ? page.subtitle : ''" [iconName]="page.icon">
-                    @if (page.path === 'events' && log.count()) {
-                      <ng-template adwSidebarItemSuffix><span class="dimmed numeric">{{ log.count() }}</span></ng-template>
-                    }
-                  </adw-sidebar-item>
+                  <adw-sidebar-item [title]="page.title" [subtitle]="split.isCollapsed() ? page.subtitle : ''" [iconName]="page.icon" />
                 }
               </adw-sidebar-section>
             }
@@ -130,22 +139,15 @@ import { EventLog } from './shared/event-log';
       </adw-navigation-page>
 
       <adw-navigation-page adwSplitContent [title]="current().title">
-        <adw-toolbar-view class="demo-fill">
-          <adw-header-bar adwTopBar>
-            <button
-              adw-button
-              adwHeaderBarEnd
-              aria-label="Recent Events"
-              adwTooltip="Recent Events"
-              [adwPopoverTrigger]="recent"
-            >
-              <adw-icon name="bug-symbolic" />
-            </button>
-          </adw-header-bar>
-          <main #main class="demo-content" [attr.aria-label]="current().title">
-            <router-outlet />
-          </main>
-        </adw-toolbar-view>
+        <!-- Toasts from AdwToastService show here, at the bottom of the content pane. -->
+        <adw-toast-overlay class="demo-fill demo-toast-overlay">
+          <adw-toolbar-view class="demo-fill">
+            <adw-header-bar adwTopBar />
+            <main #main class="demo-content" [attr.aria-label]="current().title">
+              <router-outlet />
+            </main>
+          </adw-toolbar-view>
+        </adw-toast-overlay>
       </adw-navigation-page>
     </adw-navigation-split-view>
 
@@ -157,40 +159,36 @@ import { EventLog } from './shared/event-log';
       </adw-menu-section>
     </adw-popover-menu>
 
-    <adw-popover #recent aria-label="Recent Events" position="below">
-      <div class="demo-recent">
-        <h2 class="heading">Recent events</h2>
-        @if (recentEvents().length) {
-          <ol class="demo-recent-list">
-            @for (e of recentEvents(); track e.id) {
-              <li><span class="dimmed caption numeric">{{ e.time | date: 'HH:mm:ss' }}</span> <strong>{{ e.source }}</strong> {{ e.message }}</li>
-            }
-          </ol>
-        } @else {
-          <p class="dimmed">No events yet. Use a widget on any page.</p>
-        }
-        <div class="demo-row">
-          <button adw-button flat (click)="log.clear()" [disabled]="!log.count()">Clear</button>
-          <button adw-button (click)="go('events')">Open Event Log</button>
-        </div>
-      </div>
-    </adw-popover>
 
-    <adw-preferences-dialog [(open)]="prefsOpen" searchEnabled [contentHeight]="560">
+    <adw-preferences-dialog #prefs="adwPreferencesDialog" [(open)]="prefsOpen" searchEnabled [contentHeight]="560">
       <adw-preferences-page name="appearance" title="Appearance" iconName="appearance-symbolic">
         <adw-appearance-settings description="Saved in this browser (localStorage) and restored on reload" />
       </adw-preferences-page>
-      <adw-preferences-page name="demo" title="Demo" iconName="cogged-wheel-symbolic">
-        <adw-preferences-group title="Event log" description="Outputs from the demo pages">
-          <adw-switch-row title="Log widget events" subtitle="Turn off to keep the log quiet" [(active)]="log.enabled" />
-          <adw-action-row title="Recorded events" [subtitle]="log.count() + ''" />
+      <adw-preferences-page name="window" title="Window" iconName="sidebar-left-symbolic">
+        <adw-banner adwBanner title="The sidebar can also be resized by dragging its edge" [revealed]="true" />
+        <adw-preferences-group title="Sidebar">
+          <adw-action-row title="Sidebar width" [subtitle]="sidebarWidth() === null ? 'Default' : sidebarWidth() + ' sp'"
+                          activatable (activated)="prefs.pushSubpage('sidebar')">
+            <adw-icon adwRowSuffix name="go-next-symbolic" />
+          </adw-action-row>
         </adw-preferences-group>
       </adw-preferences-page>
+      <ng-template adwPreferencesSubpage="sidebar" title="Sidebar Width">
+        <adw-toolbar-view>
+          <adw-header-bar adwTopBar />
+          <adw-preferences-page>
+            <adw-preferences-group title="Sidebar width" description="Kept between 220 and 360 sp">
+              <adw-spin-row title="Width" subtitle="sp" [min]="220" [max]="360" [step]="10"
+                            [value]="sidebarWidth() ?? 240" (valueChange)="sidebarWidth.set($event)" />
+              <adw-button-row title="Reset to Default" (activated)="sidebarWidth.set(null)" />
+            </adw-preferences-group>
+          </adw-preferences-page>
+        </adw-toolbar-view>
+      </ng-template>
     </adw-preferences-dialog>
   `,
 })
 export class App {
-  protected readonly log = inject(EventLog);
   private readonly router = inject(Router);
   private readonly alerts = inject(AdwAlertDialogService);
   private readonly shortcuts = inject(AdwShortcutsDialogService);
@@ -201,6 +199,8 @@ export class App {
 
   protected readonly showContent = signal(false);
   protected readonly prefsOpen = signal(false);
+  /** The sidebar width the user dragged to (sp), restored on reload; null: the split view's default. */
+  protected readonly sidebarWidth = signal<number | null>(readWidth(inject(DOCUMENT)));
 
   private readonly url = toSignal(
     this.router.events.pipe(
@@ -215,7 +215,6 @@ export class App {
     return this.ordered.find((p) => p.path === path) ?? this.ordered[0]!;
   });
   protected readonly selectedIndex = computed(() => this.ordered.indexOf(this.current()));
-  protected readonly recentEvents = computed(() => this.log.events().slice(0, 8));
   private readonly main = viewChild.required<ElementRef<HTMLElement>>('main');
 
   constructor() {
@@ -229,6 +228,17 @@ export class App {
       ],
     });
     inject(DestroyRef).onDestroy(off);
+
+    const doc = inject(DOCUMENT);
+    effect(() => {
+      const width = this.sidebarWidth();
+      try {
+        if (width === null) doc.defaultView?.localStorage.removeItem(WIDTH_KEY);
+        else doc.defaultView?.localStorage.setItem(WIDTH_KEY, String(width));
+      } catch {
+        // Storage unavailable (private mode): the width lasts for this visit only.
+      }
+    });
 
     // A new page starts at the top: the toolbar view's scroller keeps its offset otherwise.
     effect(() => {
@@ -244,11 +254,6 @@ export class App {
     if (!page) return;
     if (page !== this.current()) void this.router.navigate(['/', page.path]);
     if (activated) this.showContent.set(true);
-  }
-
-  protected go(path: string): void {
-    void this.router.navigate(['/', path]);
-    this.showContent.set(true);
   }
 
   private step(delta: number): void {

@@ -1559,6 +1559,10 @@ Domain C – Quality of life and bug fixes
 - [ ] C2 leftovers from generated code
 - [ ] C3 fluid UX (motion against libadwaita, layout shift, performance)
 - [ ] C4 consistency
+- [x] Resizable split view sidebar (`navigation`): opt-in `resizable` and `[(sidebarWidth)]` (sp) on
+  `adw-navigation-split-view` and `adw-overlay-split-view`; a separator over the sidebar's inner edge built
+  like the paned divider (shared key helper), within the min / max widths, side by side only. Not in
+  libadwaita: decision 0049 (proposed). Unit tests, harness methods, stories; the demo shell uses it.
 - [ ] Findings accepted by the maintainer
 
 ## Phase 2b – Icon refinement

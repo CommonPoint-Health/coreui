@@ -34,6 +34,7 @@ import { BreakpointService } from 'adwaita-clinical';
 import { firstFocusable } from './navigation-page';
 import {
   ADW_SPLIT_VIEW,
+  AdwSplitHandle,
   AdwSplitSidebar,
   sidebarWidth,
   type AdwSplitViewHost,
@@ -58,7 +59,9 @@ import {
  * over the content (`.overlay-pane`) behind which the content is dimmed and
  * inert; a click on the content or Escape hides it and focus returns to where
  * it was. Collapsing hides the sidebar and expanding shows it, unless
- * `pinSidebar` (adw_overlay_split_view_set_collapsed).
+ * `pinSidebar` (adw_overlay_split_view_set_collapsed). With `resizable` the
+ * user can drag the shown sidebar's edge side by side (or focus it and use the
+ * arrow keys) to set `sidebarWidth`, within the min / max widths.
  */
 @Component({
   selector: 'adw-overlay-split-view',
@@ -66,8 +69,12 @@ import {
   template: `
     <ng-content select="[adwSplitSidebar]" />
     <ng-content select="[adwSplitContent]" />
+    @if (resizable() && !isCollapsed() && sidebarShown()) {
+      <div adwSplitHandle><div class="handle-line"></div></div>
+    }
     <div class="shield" aria-hidden="true" (click)="showSidebar.set(false)"></div>
   `,
+  imports: [AdwSplitHandle],
   styleUrls: ['../sidebar/sidebar.scss', './navigation.scss'],
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -78,6 +85,8 @@ import {
     '[class.show-sidebar]': 'showSidebar()',
     '[class.sidebar-end]': 'sidebarPosition() === "end"',
     '[style.--ac-sidebar-width]': 'width()',
+    '[class.resizable]': 'resizable()',
+    '[class.resizing]': 'resizing()',
     '[class.swiping]': 'swipeProgress() !== null',
     '[style.--ac-show-progress]': 'swipeProgress()',
     '(keydown)': 'onKeydown($event)',
@@ -105,6 +114,17 @@ export class AdwOverlaySplitView implements AdwSplitViewHost {
   readonly maxSidebarWidth = input(280, { transform: numberAttribute });
   /** Preferred sidebar width as a fraction of the view (AdwOverlaySplitView:sidebar-width-fraction). */
   readonly sidebarWidthFraction = input(0.25, { transform: numberAttribute });
+  /**
+   * Side by side, the user can resize the sidebar by dragging its edge or with
+   * the keyboard (not in libadwaita; decision 0049). Off by default.
+   */
+  readonly resizable = input(false, { transform: booleanAttribute });
+  /**
+   * The sidebar width the user set, sp, kept between `minSidebarWidth` and
+   * `maxSidebarWidth`; null (default) follows `sidebarWidthFraction`. Only
+   * used while `resizable`; bind it to save the width.
+   */
+  readonly sidebarWidth = model<number | null>(null);
 
   /** Collapsed: an edge swipe on touch screens shows the sidebar (AdwOverlaySplitView:enable-show-gesture). */
   readonly enableShowGesture = input(true, { transform: booleanAttribute });
@@ -112,8 +132,9 @@ export class AdwOverlaySplitView implements AdwSplitViewHost {
   readonly enableHideGesture = input(true, { transform: booleanAttribute });
 
   private readonly sidebar = contentChild(AdwSplitSidebar);
+  /** @internal */
+  readonly sidebarEl = computed(() => this.sidebar()?.el);
   private readonly dir = inject(Directionality, { optional: true });
-  private readonly el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   /** How far the sidebar is shown while swiped, 0–1 (show_progress); null when not swiping. */
   protected readonly swipeProgress = signal<number | null>(null);
 
@@ -130,8 +151,17 @@ export class AdwOverlaySplitView implements AdwSplitViewHost {
   readonly overlay = true;
 
   protected readonly width = computed(() =>
-    sidebarWidth(this.minSidebarWidth(), this.maxSidebarWidth(), this.sidebarWidthFraction()),
+    sidebarWidth(
+      this.minSidebarWidth(),
+      this.maxSidebarWidth(),
+      this.sidebarWidthFraction(),
+      this.resizable() ? this.sidebarWidth() : null,
+    ),
   );
+  /** @internal */
+  readonly resizing = signal(false);
+  /** @internal */
+  readonly el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
   private wasCollapsed: boolean | null = null;
   private wasShown: boolean | null = null;

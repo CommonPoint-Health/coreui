@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { AdwButton } from 'adwaita-clinical/button';
 import { AdwCheck } from 'adwaita-clinical/check';
 import { AdwOption } from 'adwaita-clinical/dropdown';
@@ -17,6 +17,7 @@ import {
   AdwListBoxRow,
   AdwListHeader,
   AdwPasswordEntryRow,
+  AdwRowBody,
   AdwRowPrefix,
   AdwRowSuffix,
   AdwSpinRow,
@@ -24,7 +25,6 @@ import {
 } from 'adwaita-clinical/list';
 import { AdwHeaderSuffix, AdwPreferencesGroup } from 'adwaita-clinical/preferences';
 import { AdwSwitch } from 'adwaita-clinical/switch';
-import { EventLog } from '../shared/event-log';
 
 @Component({
   selector: 'demo-lists-page',
@@ -48,6 +48,7 @@ import { EventLog } from '../shared/event-log';
     AdwPasswordEntryRow,
     AdwPreferencesGroup,
     AdwRowPrefix,
+    AdwRowBody,
     AdwRowSuffix,
     AdwSpinRow,
     AdwSwitch,
@@ -57,30 +58,32 @@ import { EventLog } from '../shared/event-log';
   template: `
     <div class="demo-page">
       <adw-preferences-group title="Action rows" description="Activatable rows, rows holding controls, property rows">
-        <button adw-button adwHeaderSuffix flat (click)="log.log('Lists', 'header suffix clicked')">Edit</button>
-        <adw-action-row title="Lab results" subtitle="3 new since yesterday" iconName="beaker-symbolic" activatable
-                        (activated)="log.log('Lists', 'activated Lab results')">
+        <button adw-button adwHeaderSuffix flat>Edit</button>
+        <adw-action-row title="Lab results" subtitle="3 new since yesterday" iconName="beaker-symbolic" activatable>
           <adw-icon adwRowSuffix name="go-next-symbolic" />
         </adw-action-row>
         <adw-action-row title="Notify on critical results" subtitle="Clicking the row toggles the switch">
-          <button adw-switch adwRowSuffix adwActivatableWidget [(active)]="notify" (activeChange)="log.log('Lists', 'notify', $event)"></button>
+          <button adw-switch adwRowSuffix adwActivatableWidget [(active)]="notify"></button>
         </adw-action-row>
         <adw-action-row title="Include inactive orders">
           <input type="checkbox" adw-check adwRowPrefix adwActivatableWidget />
         </adw-action-row>
         <adw-action-row title="Medical record number" subtitle="0042-7781-55" property monospace subtitleSelectable />
         <adw-action-row title="Discharge summary" subtitle="Not available yet" activatable disabled />
+        <adw-action-row title="Nursing note" subtitle="08:40, R. Mensah">
+          <p adwRowBody class="body" style="margin: 0">Patient comfortable overnight. Pain 2/10. Mobilising with frame.</p>
+        </adw-action-row>
         <adw-action-row title="A long title that wraps onto more lines when the window is narrow, and with OpenDyslexic"
                         subtitle="Rows grow with their text; nothing is clipped" />
       </adw-preferences-group>
 
       <adw-preferences-group title="Value rows" description="Each row is also a form control">
-        <adw-switch-row title="Spell checking" subtitle="Underline unknown words" [(active)]="spell" (activeChange)="log.log('Lists', 'spell checking', $event)" />
-        <adw-entry-row title="Preferred name" [(text)]="name" (textChange)="log.log('Lists', 'name', $event)" />
-        <adw-entry-row title="Room" showApplyButton [(text)]="room" (apply)="log.log('Lists', 'room applied', room())" />
+        <adw-switch-row title="Spell checking" subtitle="Underline unknown words" [(active)]="spell" />
+        <adw-entry-row title="Preferred name" [(text)]="name" />
+        <adw-entry-row title="Room" showApplyButton [(text)]="room" />
         <adw-password-entry-row title="PIN" />
-        <adw-spin-row title="Dose" subtitle="mg" [min]="0" [max]="1000" [step]="50" [(value)]="dose" (valueChange)="log.log('Lists', 'dose', $event)" />
-        <adw-combo-row title="Route" [(value)]="route" (valueChange)="log.log('Lists', 'route', $event)">
+        <adw-spin-row title="Dose" subtitle="mg" [min]="0" [max]="1000" [step]="50" [(value)]="dose" />
+        <adw-combo-row title="Route" [(value)]="route">
           <adw-option value="po">Oral</adw-option>
           <adw-option value="iv">Intravenous</adw-option>
           <adw-option value="sc">Subcutaneous</adw-option>
@@ -90,8 +93,7 @@ import { EventLog } from '../shared/event-log';
             <adw-option [value]="f">{{ f }}</adw-option>
           }
         </adw-combo-row>
-        <adw-expander-row title="Vital signs" subtitle="Last taken 08:00" iconName="heart-symbolic" [(expanded)]="vitalsOpen"
-                          (expandedChange)="log.log('Lists', 'vitals expanded', $event)">
+        <adw-expander-row title="Vital signs" subtitle="Last taken 08:00" iconName="heart-symbolic" [(expanded)]="vitalsOpen">
           <adw-action-row title="Heart rate" subtitle="72 bpm" property />
           <adw-action-row title="Blood pressure" subtitle="118 / 76 mmHg" property />
           <adw-action-row title="SpO₂" subtitle="98 %" property />
@@ -102,13 +104,13 @@ import { EventLog } from '../shared/event-log';
       <section class="demo-section" aria-labelledby="ls-buttons">
         <h2 class="title-4" id="ls-buttons">Button rows</h2>
         <adw-boxed-list>
-          <adw-button-row title="Add Allergy" startIconName="list-add-symbolic" (activated)="log.log('Lists', 'Add Allergy')" />
+          <adw-button-row title="Add Allergy" startIconName="list-add-symbolic" />
         </adw-boxed-list>
         <adw-boxed-list>
-          <adw-button-row title="Sign Order" variant="suggested" (activated)="log.log('Lists', 'Sign Order')" />
+          <adw-button-row title="Sign Order" variant="suggested" />
         </adw-boxed-list>
         <adw-boxed-list>
-          <adw-button-row title="Discontinue Medication" variant="destructive" (activated)="log.log('Lists', 'Discontinue')" />
+          <adw-button-row title="Discontinue Medication" variant="destructive" />
         </adw-boxed-list>
       </section>
 
@@ -117,7 +119,7 @@ import { EventLog } from '../shared/event-log';
         <div class="demo-columns">
           <div class="demo-field">
             <h3 class="heading" id="ls-single">Single</h3>
-            <adw-boxed-list selectionMode="single" [(value)]="ward" aria-labelledby="ls-single" (valueChange)="log.log('Lists', 'ward', $event)">
+            <adw-boxed-list selectionMode="single" [(value)]="ward" aria-labelledby="ls-single">
               <adw-action-row value="a" title="Ward 4A" subtitle="Cardiology" />
               <adw-action-row value="b" title="Ward 4B" subtitle="Cardiology" />
               <adw-action-row value="c" title="Ward 2A" subtitle="Closed" disabled />
@@ -126,7 +128,7 @@ import { EventLog } from '../shared/event-log';
           </div>
           <div class="demo-field">
             <h3 class="heading" id="ls-multi">Multiple (Ctrl / Shift, Space toggles)</h3>
-            <adw-boxed-list selectionMode="multiple" separate [(value)]="wards" aria-labelledby="ls-multi" (valueChange)="log.log('Lists', 'wards', $event)">
+            <adw-boxed-list selectionMode="multiple" separate [(value)]="wards" aria-labelledby="ls-multi">
               <adw-action-row value="a" title="Ward 4A" />
               <adw-action-row value="b" title="Ward 4B" />
               <adw-action-row value="c" title="Ward 2A" />
@@ -151,7 +153,6 @@ import { EventLog } from '../shared/event-log';
   `,
 })
 export class ListsPage {
-  protected readonly log = inject(EventLog);
   protected readonly notify = signal(true);
   protected readonly spell = signal(true);
   protected readonly name = signal('Ada');

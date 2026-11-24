@@ -325,3 +325,21 @@ test.describe('OpenDyslexic', () => {
     expect(ratio).toBeLessThan(1.4); // 1.82 without the overrides
   });
 });
+
+test('a view stack page keeps its width while hidden, so switching back does not flash narrow text', async ({ page }) => {
+  await open(page, 'dialogs-preferences-dialog--pages');
+  const tabs = page.locator('.adw-preferences-dialog [role=tab]:visible');
+  await expect(tabs.first()).toBeVisible();
+  // Show another page, then look at the first (now hidden) page's clamp.
+  await tabs.nth(1).click();
+  const sizes = await page.locator('.adw-preferences-dialog .adw-view-stack > .adw-view-stack-page').evaluateAll((pages) =>
+    pages.map((p) => ({
+      hidden: (p as HTMLElement).hidden,
+      clamps: Array.from(p.querySelectorAll<HTMLElement>('.adw-clamp')).map((c) => c.style.getPropertyValue('--ac-clamp-size')),
+    })),
+  );
+  const hidden = sizes.filter((p) => p.hidden).flatMap((p) => p.clamps);
+  expect(hidden.length).toBeGreaterThan(0);
+  // Unset (never measured) or the last real width; never 0 from a page under display: none.
+  for (const size of hidden) expect(size).not.toBe('0px');
+});

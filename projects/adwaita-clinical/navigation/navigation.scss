@@ -415,6 +415,47 @@ $sidebar-easing: map.get($sidebar-spring, easing);
     }
   }
 
+  // The sidebar resize handle (`resizable`; not in libadwaita, decision 0049). Built like the
+  // paned divider (paned/paned.scss, decision 0015): no line of its own (the pane's border is the
+  // divider), a 24px pointer area across the sidebar's inner edge, the focus ring on a thin line.
+  .adw-navigation-split-view,
+  .adw-overlay-split-view {
+    > .sidebar-handle {
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: calc(var(--ac-sidebar-width) - 12px);
+      z-index: 3;
+      inline-size: 24px;
+      cursor: col-resize;
+      touch-action: none;
+      // The ring is drawn on .handle-line (below), not the browser's around the 24px box.
+      outline: none;
+
+      > .handle-line {
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: 11px;
+        inline-size: 2px;
+        pointer-events: none;
+      }
+
+      // No ring while focused by a press (until a key is used): see AdwSplitHandle.pointerFocus.
+      @include focus-ring('> .handle-line', $offset: 0px, $focus-state: ':focus-visible:not(.pointer-focus)');
+    }
+
+    &.sidebar-end > .sidebar-handle {
+      inset-inline-start: auto;
+      inset-inline-end: calc(var(--ac-sidebar-width) - 12px);
+    }
+
+    // Dragging: the column follows the pointer without its transition; no text selection.
+    &.resizing {
+      cursor: col-resize;
+      user-select: none;
+      transition: none;
+    }
+  }
+
   // Forced colors: the sliding page gets a real edge instead of the shadow.
   @include forced-colors {
     .adw-navigation-view > :is(.entering, .leaving),
