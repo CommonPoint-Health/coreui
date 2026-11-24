@@ -206,7 +206,7 @@ export class AdwGridView<T> {
 
   constructor() {
     const destroyRef = inject(DestroyRef);
-    __observeResize(this.host, ([entry]) => this.width.set(entry?.contentRect.width ?? 0), destroyRef);
+    __observeResize(this.host, ([entry]) => this.width.set(entry?.contentRect.width ?? 0), destroyRef, { skipHidden: true });
 
     afterNextRender(() => {
       const viewport = this.viewport();
