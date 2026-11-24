@@ -24,6 +24,14 @@ export class AdwSwitchHarness extends ComponentHarness {
     return (await (await this.host()).getAttribute('aria-checked')) === 'true';
   }
 
+  /**
+   * The state shown by the trough colour (GtkSwitch:state). Equals
+   * `isActive()` except during a delayed state change.
+   */
+  async getState(): Promise<boolean> {
+    return (await (await this.host()).getAttribute('data-ac-state')) === 'on';
+  }
+
   async isDisabled(): Promise<boolean> {
     return (await (await this.host()).getProperty<boolean>('disabled')) === true;
   }

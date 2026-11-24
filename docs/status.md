@@ -99,6 +99,7 @@ M0 is complete.
     show in high contrast and forced colors, so colour never carries the state alone.
   - Invalid form controls (touched or dirty) set `aria-invalid` (role switch supports it).
   - Not ported: dragging the slider (gtkswitch.c pan gesture); clicks, Space and Enter toggle.
+  - Delayed state (`state`, `stateSet`) added in the M6 API gap review (2026-11-24), below.
   - High contrast: checked keeps the accent fill on hover/active (the :root specificity of the
     high-contrast trough rules would otherwise win). Forced colors drawn with system colours.
   - All modes checked by eye; compared with the widget factory's switches.
@@ -1540,8 +1541,16 @@ application / settings back ends, deprecated widgets). Real gaps left:
   - [x] ~~Public `visibleSubmenu` on popover menus~~: skipped. Submenus open from keyboard and pointer; opening one
     from code is rarely needed.
   - [x] ~~Menu button `active` as a model~~: skipped. Rarely needed; a small addition if an app asks for it.
-  - [ ] Switch delayed state (GtkSwitch:state, ::state-set): build. `active` is what the user asked for, `state`
-    what took effect, so an async save (e.g. a setting stored on a server) can hold the switch until it finishes.
+  - [x] Switch delayed state (GtkSwitch:state, ::state-set). Done 2026-11-24. `state` input (unset: follows
+    `active`, as GTK's default ::state-set handler) and `stateSet` output (user toggles only; writes from code or
+    forms don't emit it, unlike GTK, since the caller already knows the value). As gtkswitch.c, the slider and
+    `aria-checked` follow `active` and the trough and slider colour follow `state` (GTK's :checked), carried by
+    `data-ac-state="on|off"` on the host; forced colors split the same way. No extra ARIA while pending, as GTK:
+    apps report the outcome (e.g. a toast when a save fails). Harness `getState()`. Stories: two pending switches
+    in "States"; "Delayed State" (a save that succeeds and one that fails, play test). Checked: unit 498, switch
+    story tests, library build; visual / a11y / text spacing for the switch stories in all eight modes (new
+    baselines). Found while checking: OpenDyslexic baselines across the library (185 of 216) and the boxed list's
+    value rows (spin row's last button) were not regenerated after f66397a (decision 0047); not part of this change.
 - Phase 2a candidate (already noted under M5): virtual scrolling for long lists and the column view (GtkListView).
 
 Domain G – GTK reference screenshots: dropped on 2026-11-23 with the GTK reference itself (decision 0045).
