@@ -14,6 +14,7 @@
     "build-storybook": "ng run adwaita-clinical:build-storybook",
     "e2e": "playwright test",
     "e2e:update": "playwright test --update-snapshots",
+    "e2e:regressions": "playwright test --project=regressions --project=regressions-webkit --project=regressions-firefox",
     "tokens": "node tools/extract-adw-tokens.mjs projects/adwaita-clinical/styles/tokens",
     "fonts": "node tools/build-fonts.mjs",
     "icons": "node tools/build-icon-font.mjs",
