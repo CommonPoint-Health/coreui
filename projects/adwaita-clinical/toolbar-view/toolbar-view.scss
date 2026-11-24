@@ -309,8 +309,6 @@ $raised-shadow-color: color-mix(in srgb, var(--headerbar-shade-color) 50%, trans
     gap: var(--ac-spacing); // border-spacing: 6px
     padding: 6px;
 
-    @include t.toolbar;
-
     // stand-alone OSD toolbars; the colours come from the `.osd` utility.
     &.osd {
       padding: 12px;
@@ -320,6 +318,22 @@ $raised-shadow-color: color-mix(in srgb, var(--headerbar-shade-color) 50%, trans
         border: 1px solid CanvasText;
       }
     }
+  }
+
+  // ------------------------------------------------------------ %toolbar
+
+  // One copy of %toolbar for the three bars in this entry point: its button
+  // state selectors are long, and a copy per bar (or a selector list, which
+  // Sass expands per bar) broke the 64 kB component style budget. Its rules
+  // only target descendants. :is() takes its most specific argument, so
+  // AdwToolbar's flat buttons gain two classes; nothing else styles buttons
+  // inside a .toolbar at that specificity.
+  :is(
+      .adw-toolbar.toolbar,
+      .adw-action-bar > .revealer > .revealer-child > .box,
+      .adw-search-bar > .revealer > .revealer-child > .box
+    ) {
+    @include t.toolbar;
   }
 
   // ------------------------------------------------------------ AdwActionBar
@@ -347,8 +361,6 @@ $raised-shadow-color: color-mix(in srgb, var(--headerbar-shade-color) 50%, trans
         @include forced-colors {
           border-block-start: 1px solid CanvasText;
         }
-
-        @include t.toolbar;
 
         // GtkCenterBox: the centre stays centred while the sides allow it (as the header bar).
         > .start,
@@ -401,8 +413,6 @@ $raised-shadow-color: color-mix(in srgb, var(--headerbar-shade-color) 50%, trans
         @include forced-colors {
           border-block-end: 1px solid CanvasText;
         }
-
-        @include t.toolbar;
 
         > .center {
           grid-column: 2;
