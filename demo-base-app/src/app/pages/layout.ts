@@ -199,7 +199,7 @@ import { EventLog } from '../shared/event-log';
               </adw-toolbar-view>
             </ng-template>
             <ng-template adwLayoutChild="sidebar">
-              <input adw-entry aria-label="Filter" placeholder="Filter" />
+              <input adw-entry class="demo-filter" aria-label="Filter" placeholder="Filter" />
             </ng-template>
             <ng-template adwLayoutChild="content">
               <div class="demo-center"><span class="title-2">{{ (bin.size()?.width ?? 1000) <= 500 ? 'Narrow' : 'Wide' }} layout</span></div>
@@ -227,6 +227,7 @@ import { EventLog } from '../shared/event-log';
     .demo-bin { block-size: 260px; max-inline-size: 100%; }
     .demo-wide-layout { display: grid; grid-template-columns: 200px 1fr; block-size: 100%; }
     .demo-fill-block { block-size: 100%; }
+    .demo-filter { box-sizing: border-box; inline-size: 100%; }
     .demo-center { display: grid; place-items: center; block-size: 100%; min-block-size: 80px; }
   `,
 })

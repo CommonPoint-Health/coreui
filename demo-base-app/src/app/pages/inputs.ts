@@ -4,7 +4,7 @@
 // [(active)]) and through Angular forms, so ControlValueAccessor, disabled
 // from forms and aria-invalid can be checked side by side.
 import { JsonPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AdwButton } from 'adwaita-clinical/button';
@@ -72,11 +72,12 @@ import { EventLog } from '../shared/event-log';
           </label>
           <div class="demo-field">
             <label for="in-wrapped">Entry with icons and progress</label>
-            <adw-entry [progress]="0.4">
+            <adw-entry [progress]="progress()">
               <adw-icon adwEntryStart name="person-symbolic" />
               <input adw-entry id="in-wrapped" placeholder="Patient name" [value]="text()" (input)="text.set(value($event))" />
               <button adwEntryIcon adwEntryEnd aria-label="Clear" (click)="text.set('')"><adw-icon name="edit-clear-symbolic" /></button>
             </adw-entry>
+            <button adw-button type="button" (click)="simulateUpload()" [disabled]="uploading()">Simulate upload</button>
           </div>
           <div class="demo-field">
             <label for="in-password">Password entry</label>
@@ -281,7 +282,32 @@ import { EventLog } from '../shared/event-log';
 export class InputsPage {
   protected readonly log = inject(EventLog);
 
+  constructor() {
+    inject(DestroyRef).onDestroy(() => clearInterval(this.uploadTimer));
+  }
+
+  /** Fills the entry's progress bar over two seconds, then clears it. */
+  protected simulateUpload(): void {
+    this.uploading.set(true);
+    this.progress.set(0);
+    clearInterval(this.uploadTimer);
+    this.uploadTimer = setInterval(() => {
+      const next = Math.min(1, this.progress() + 0.05);
+      this.progress.set(next);
+      if (next < 1) return;
+      clearInterval(this.uploadTimer);
+      this.uploadTimer = setTimeout(() => {
+        this.progress.set(0);
+        this.uploading.set(false);
+      }, 600);
+    }, 100);
+  }
+
   protected readonly text = signal('');
+  /** The wrapped entry's progress bar, driven by "Simulate upload". */
+  protected readonly progress = signal(0);
+  protected readonly uploading = signal(false);
+  private uploadTimer: ReturnType<typeof setInterval> | undefined;
   protected readonly search = signal('');
   protected readonly room = signal('4B-12');
   protected readonly route = signal('Oral');
