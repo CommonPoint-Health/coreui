@@ -17,10 +17,11 @@ const meta: Meta<AdwCarousel> = {
       description: {
         component:
           'Import from `adwaita-clinical/carousel`. `adw-carousel` (AdwCarousel) shows each child as a page: ' +
-          '`label`, `orientation`, `spacing`, `interactive`, `allowMouseDrag`, `allowScrollWheel`, ' +
-          '`allowLongSwipes`; `position`, `nPages`, `currentPage` signals, `scrollTo(index, animate)` and ' +
+          '`label`, `orientation`, `spacing`, `interactive`, `allowMouseDrag`, `allowScrollWheel`; ' +
+          '`position`, `nPages`, `currentPage` signals, `scrollTo(index, animate)` and ' +
           '`(pageChanged)`. Touch, touchpads and scroll bars scroll natively with CSS scroll snapping; a mouse ' +
-          'drags it through the swipe tracker; a mouse wheel turns one page per step (decision 0036). Keys: arrows ' +
+          'drags it through the swipe tracker; a mouse wheel turns one page per step (decision 0036). Every swipe, ' +
+          'flick, drag or wheel step moves at most one page; libadwaita\'s `allow-long-swipes` is not offered (decision 0048). Keys: arrows ' +
           'along its orientation (mirrored in RTL), Page Up / Down, Home / End. It is an APG Carousel region; ' +
           'pages are slides named "1 of 3" unless named by the app. `adw-carousel-indicator-dots` and ' +
           '`adw-carousel-indicator-lines` `[carousel]` follow its position. Harness: `adwaita-clinical/carousel/testing`.',
@@ -64,12 +65,12 @@ export const Dots: Story = {
   },
 };
 
-/** Line indicators, on the second page, with 12px between pages and long swipes allowed. */
+/** Line indicators, on the second page, with 12px between pages. */
 export const Lines: Story = {
   render: () => ({
     template: `
       <div class="background" style="display: grid; padding: 12px">
-        <adw-carousel #c label="Patient summary" [spacing]="12" allowLongSwipes style="block-size: 320px">${pages}</adw-carousel>
+        <adw-carousel #c label="Patient summary" [spacing]="12" style="block-size: 320px">${pages}</adw-carousel>
         <adw-carousel-indicator-lines [carousel]="c" />
       </div>`,
   }),

@@ -1,6 +1,6 @@
 # 0036 – Carousel: native scroll snapping, the swipe tracker for mouse drags
 
-Date: 2026-11-22 · Status: proposed (M6 Domain E)
+Date: 2026-11-22 · Status: proposed (M6 Domain E); long swipes removed by 0048
 
 ## Context
 
@@ -15,12 +15,12 @@ platform-correct physics.
 
 - **New `carousel` entry point**: `AdwCarousel`, `AdwCarouselIndicatorDots`, `AdwCarouselIndicatorLines`.
 - **Pages scroll natively.** The viewport is a scroll container with `scroll-snap-type: mandatory`,
-  pages `scroll-snap-align: start`; `allowLongSwipes` off is `scroll-snap-stop: always`. `interactive`
+  pages `scroll-snap-align: start` and `scroll-snap-stop: always` (`allowLongSwipes` removed by decision 0048). `interactive`
   off hides the overflow (no user scrolling; `scrollTo` still works). `position` is read from the
   scroll offset; `pageChanged` is emitted on `scrollend` (a short quiet timer where it is missing).
 - **Mouse drags use the swipe tracker** (`__SwipeTracker` from `adwaita-clinical/swipe`), because
   browsers do not drag-scroll with a mouse. Snapping is suspended while dragging; on release the
-  tracker's end point (velocity projection, long swipes as configured) is scrolled to.
+  tracker's end point (velocity projection, at most the next page per decision 0048) is scrolled to.
 - **Wheel:** a mouse wheel turns one page per step (150 ms apart, adw-carousel.c scroll_cb), vertical
   wheels too. Touchpads are left to native scrolling; since the web cannot tell the devices apart,
   line-mode deltas or steps of 50px and more count as a wheel.

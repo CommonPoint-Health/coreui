@@ -1409,11 +1409,13 @@ Sources: adw-carousel.c (keynav_cb, scroll_cb, scroll_to, page-changed), adw-car
 - Indicators are DOM + CSS from `position`, decorative. 3 strings (roledescriptions, "n of count"). -->
 - [x] `AdwCarousel` + indicator dots / lines
   - `carousel` entry point (decision 0036): `adw-carousel label orientation spacing interactive allowMouseDrag
-    allowScrollWheel allowLongSwipes`, `position` / `nPages` / `currentPage`, `scrollTo(i, animate)`, `(pageChanged)`;
+    allowScrollWheel`, `position` / `nPages` / `currentPage`, `scrollTo(i, animate)`, `(pageChanged)`;
     `adw-carousel-indicator-dots` / `-lines [carousel] orientation`. Native scroll snapping, mouse drag through the
     swipe tracker, wheel pages, keys (arrows mirrored in RTL, Page Up / Down, Home / End). APG Carousel region and
     slides ("n of count"). 3 new strings. Harness `AdwCarouselHarness`, 6 unit tests; stories Dots (play), Lines
     (play), Vertical, Not Interactive. Keys, RTL and mouse drags checked in headless Chromium.
+  - One page per swipe, enforced: `allowLongSwipes` removed (decision 0048). A fast trackpad flick in the demo
+    crossed two pages with it on.
 <!-- Plan (2026-11-22): Tab overview + AdwTabButton
 Sources: adw-tab-overview.c / .ui (search, empty states, new tab button, Escape / Ctrl+F), adw-tab-grid.c
 (columns, focus moves), adw-tab-thumbnail.c / .ui (close / unpin, needs-attention), adw-tab-button.c (count, ∞
