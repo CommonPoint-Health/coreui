@@ -69,7 +69,11 @@ const meta: Meta<AdwNavigationView> = {
           '`minSidebarWidth`, `maxSidebarWidth` in sp, `sidebarPosition`) or, `collapsed` / at `collapseAt` (a ' +
           'breakpoint condition), one at a time with `[(showContent)]`. `adw-overlay-split-view`: any `adwSplitSidebar` ' +
           '/ `adwSplitContent`; `[(showSidebar)]`, `pinSidebar`; collapsed, the sidebar slides over the inert, dimmed ' +
-          'content (click it or press Escape to hide). Header bars on a page show its title and, while it can go back, a ' +
+          'content (click it or press Escape to hide). Both split views take `resizable` (off by default; not in libadwaita, ' +
+          'decision 0049): side by side the user drags the sidebar\'s edge or focuses it (a separator whose value is ' +
+          'the sidebar\'s share in percent) and uses the arrows (1px, Ctrl / Page Up / Down 75px, mirrored in RTL), ' +
+          'Home / End (minimum / maximum width) and Escape (back to the width on focus); `[(sidebarWidth)]` (sp, null: ' +
+          'from the fraction) holds the result, kept between the min / max widths. Header bars on a page show its title and, while it can go back, a ' +
           'back button (tooltip: the previous page\'s title). Harnesses: `adwaita-clinical/navigation/testing`.',
       },
     },
@@ -198,6 +202,16 @@ export const SplitView: Story = {
   }),
 };
 
+export const SplitViewResizable: Story = {
+  name: 'Navigation split view, resizable',
+  render: () => ({
+    props: { ...splitProps, sidebarWidth: null },
+    template: split(
+      '#splitView="adwNavigationSplitView" resizable [(sidebarWidth)]="sidebarWidth" [maxSidebarWidth]="360" [(showContent)]="showContent"',
+    ),
+  }),
+};
+
 export const SplitViewCollapsed: Story = {
   name: 'Navigation split view, collapsed',
   render: () => ({
@@ -261,4 +275,20 @@ export const OverlaySplitViewCollapsed: Story = {
 export const OverlaySplitViewEnd: Story = {
   name: 'Overlay split view, sidebar at the end',
   render: () => ({ props: { showSidebar: true }, template: overlay('sidebarPosition="end" [(showSidebar)]="showSidebar"') }),
+};
+
+export const OverlaySplitViewResizable: Story = {
+  name: 'Overlay split view, resizable',
+  render: () => ({
+    props: { showSidebar: true, sidebarWidth: 240 },
+    template: overlay('resizable [(sidebarWidth)]="sidebarWidth" [(showSidebar)]="showSidebar"'),
+  }),
+};
+
+export const OverlaySplitViewResizableEnd: Story = {
+  name: 'Overlay split view, resizable, sidebar at the end',
+  render: () => ({
+    props: { showSidebar: true, sidebarWidth: null },
+    template: overlay('resizable sidebarPosition="end" [(sidebarWidth)]="sidebarWidth" [(showSidebar)]="showSidebar"'),
+  }),
 };

@@ -26,7 +26,6 @@ import { AdwScale, AdwScaleWrapper, type ScaleMark } from 'adwaita-clinical/scal
 import { AdwSpinButton } from 'adwaita-clinical/spin-button';
 import { AdwSwitch } from 'adwaita-clinical/switch';
 import { AdwToggle, AdwToggleGroup } from 'adwaita-clinical/toggle-group';
-import { EventLog } from '../shared/event-log';
 
 @Component({
   selector: 'demo-inputs-page',
@@ -87,14 +86,14 @@ import { EventLog } from '../shared/event-log';
           </div>
           <div class="demo-field">
             <span id="in-search-label">Search entry (debounced)</span>
-            <adw-search-entry (searchChanged)="searched($event)" (stopSearch)="log.log('Inputs', 'stop search')">
+            <adw-search-entry (searchChanged)="searched($event)">
               <input adw-entry type="search" aria-labelledby="in-search-label" placeholder="Search orders" />
             </adw-search-entry>
             <span class="caption dimmed">Last search: {{ search() || '–' }}</span>
           </div>
           <div class="demo-field">
             <span>Editable label</span>
-            <adw-editable-label label="Room" [(text)]="room" (changed)="log.log('Inputs', 'room changed', $event)" />
+            <adw-editable-label label="Room" [(text)]="room" />
           </div>
           <label class="demo-field demo-wide">
             <span>Text area</span>
@@ -125,14 +124,14 @@ import { EventLog } from '../shared/event-log';
           <div class="demo-field">
             <span id="in-switch-label">Switches</span>
             <div class="demo-row">
-              <button adw-switch aria-labelledby="in-switch-label" [(active)]="switchOn" (activeChange)="log.log('Inputs', 'switch', $event)"></button>
+              <button adw-switch aria-labelledby="in-switch-label" [(active)]="switchOn"></button>
               <span>{{ switchOn() ? 'On' : 'Off' }}</span>
               <button adw-switch aria-label="Disabled switch" disabled [active]="true"></button>
             </div>
           </div>
           <div class="demo-field">
             <label for="in-dropdown">Dropdown</label>
-            <adw-dropdown buttonId="in-dropdown" [(value)]="ward" (valueChange)="log.log('Inputs', 'ward', $event)">
+            <adw-dropdown buttonId="in-dropdown" [(value)]="ward">
               <adw-option-section title="Cardiology">
                 <adw-option value="4a">Ward 4A</adw-option>
                 <adw-option value="4b">Ward 4B</adw-option>
@@ -167,7 +166,7 @@ import { EventLog } from '../shared/event-log';
         <div class="demo-columns">
           <div class="demo-field">
             <label for="in-spin">Spin button (mg, step 50)</label>
-            <adw-spin-button inputId="in-spin" [min]="0" [max]="1000" [step]="50" [(value)]="dose" (valueChange)="log.log('Inputs', 'dose', $event)" />
+            <adw-spin-button inputId="in-spin" [min]="0" [max]="1000" [step]="50" [(value)]="dose" />
           </div>
           <div class="demo-field">
             <label for="in-spin-temp">Spin button, 1 decimal (°C)</label>
@@ -196,13 +195,13 @@ import { EventLog } from '../shared/event-log';
         <div class="demo-columns">
           <div class="demo-field">
             <span>Calendar</span>
-            <adw-calendar showWeekNumbers [(value)]="date" [markedDays]="marked" (valueChange)="log.log('Inputs', 'date', $event)" />
+            <adw-calendar showWeekNumbers [(value)]="date" [markedDays]="marked" />
             <span class="caption dimmed">Selected: {{ date()?.toLocaleDateString() ?? '–' }}</span>
           </div>
           <div class="demo-field">
             <span>Colour button</span>
             <div class="demo-row">
-              <button adw-color-button aria-label="Label colour" [(value)]="color" (valueChange)="log.log('Inputs', 'colour', $event)"></button>
+              <button adw-color-button aria-label="Label colour" [(value)]="color"></button>
               <span class="numeric">{{ color() }}</span>
             </div>
           </div>
@@ -280,7 +279,6 @@ import { EventLog } from '../shared/event-log';
   `,
 })
 export class InputsPage {
-  protected readonly log = inject(EventLog);
 
   constructor() {
     inject(DestroyRef).onDestroy(() => clearInterval(this.uploadTimer));
@@ -361,12 +359,10 @@ export class InputsPage {
 
   protected searched(query: string): void {
     this.search.set(query);
-    this.log.log('Inputs', 'search changed', query);
   }
 
   protected pick(route: string): void {
     this.route.set(route);
-    this.log.log('Inputs', 'route', route);
   }
 
   protected toggleDisabled(): void {
@@ -376,6 +372,5 @@ export class InputsPage {
 
   protected submit(): void {
     this.form.markAllAsTouched();
-    this.log.log('Inputs', `form submitted (${this.form.status})`, this.form.getRawValue());
   }
 }

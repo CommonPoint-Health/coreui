@@ -13,7 +13,7 @@ export interface DemoPage {
 }
 
 /** Sidebar sections, in order. */
-export const SECTIONS = ['Start', 'Widgets', 'Scenarios', 'Testing'] as const;
+export const SECTIONS = ['Start', 'Widgets', 'Testing'] as const;
 
 /**
  * Every page of the demo, in sidebar order (the sidebar's `selected` index is
@@ -85,36 +85,12 @@ export const PAGES: readonly DemoPage[] = [
     load: () => import('./pages/data').then((m) => m.DataPage),
   },
   {
-    path: 'intake',
-    title: 'Patient Intake',
-    subtitle: 'A validated reactive form',
-    icon: 'contact-symbolic',
-    section: 'Scenarios',
-    load: () => import('./pages/intake').then((m) => m.IntakePage),
-  },
-  {
-    path: 'chart',
-    title: 'Patient Chart',
-    subtitle: 'Drill-down workflow',
-    icon: 'cardiology-symbolic',
-    section: 'Scenarios',
-    load: () => import('./pages/chart').then((m) => m.ChartPage),
-  },
-  {
     path: 'test-controls',
     title: 'Test Controls',
     subtitle: 'Appearance, locale, direction',
     icon: 'cogged-wheel-symbolic',
     section: 'Testing',
     load: () => import('./pages/test-controls').then((m) => m.TestControlsPage),
-  },
-  {
-    path: 'events',
-    title: 'Event Log',
-    subtitle: 'Outputs emitted by widgets',
-    icon: 'bug-symbolic',
-    section: 'Testing',
-    load: () => import('./pages/events').then((m) => m.EventsPage),
   },
 ];
 

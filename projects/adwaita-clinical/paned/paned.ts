@@ -28,6 +28,41 @@ const HANDLE_LABEL = $localize`:@@adw.paned.handle:Resize Panes`;
 const STEP = 1;
 const PAGE = 75;
 
+/**
+ * Where a key moves a divider (gtk_paned_move_handle), or null for other keys:
+ * arrows by 1px, Ctrl+arrows and Page Up / Down by 75px (mirrored in RTL),
+ * Home / End to `min` / `max`. `current` is the distance from the start edge.
+ * Shared with the split views' resize handle. Internal.
+ */
+export function panedKeyTarget(
+  event: Pick<KeyboardEvent, 'key' | 'ctrlKey'>,
+  current: number,
+  min: number,
+  max: number,
+  rtl: boolean,
+): number | null {
+  const flip = rtl ? -1 : 1;
+  const step = event.ctrlKey ? PAGE : STEP;
+  switch (event.key) {
+    case 'ArrowLeft':
+    case 'ArrowUp':
+      return current - step * flip;
+    case 'ArrowRight':
+    case 'ArrowDown':
+      return current + step * flip;
+    case 'PageUp':
+      return current - PAGE * flip;
+    case 'PageDown':
+      return current + PAGE * flip;
+    case 'Home':
+      return min;
+    case 'End':
+      return max;
+    default:
+      return null;
+  }
+}
+
 /** The start child of an `adw-paned` (GtkPaned:start-child). */
 @Directive({ selector: '[adwPanedStart]' })
 export class AdwPanedStart {}
@@ -315,34 +350,13 @@ export class AdwPaned {
   protected onHandleKeydown(event: KeyboardEvent): void {
     const current = this.current();
     if (current === null) return;
-    const flip = this.rtl ? -1 : 1;
-    const step = event.ctrlKey ? PAGE : STEP;
-    let next: number | null = null;
+    const next = panedKeyTarget(event, current, this.minPosition(), this.maxPosition(), this.rtl);
+    if (next !== null) {
+      event.preventDefault();
+      this.setCurrent(next);
+      return;
+    }
     switch (event.key) {
-      case 'ArrowLeft':
-        next = current - step * flip;
-        break;
-      case 'ArrowRight':
-        next = current + step * flip;
-        break;
-      case 'ArrowUp':
-        next = current - step * flip;
-        break;
-      case 'ArrowDown':
-        next = current + step * flip;
-        break;
-      case 'PageUp':
-        next = current - PAGE * flip;
-        break;
-      case 'PageDown':
-        next = current + PAGE * flip;
-        break;
-      case 'Home':
-        next = this.minPosition();
-        break;
-      case 'End':
-        next = this.maxPosition();
-        break;
       case 'Escape':
         if (this.originalPosition !== null && this.originalPosition !== current) {
           event.preventDefault();
@@ -355,11 +369,7 @@ export class AdwPaned {
         this.originalPosition = current;
         this.returnFocus(event);
         return;
-      default:
-        return;
     }
-    event.preventDefault();
-    this.setCurrent(next);
   }
 
   /** F8 / Shift+F8 in a child: to the divider (gtk_paned_cycle_handle_focus). */

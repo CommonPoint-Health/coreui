@@ -7,7 +7,6 @@ import { AdwOption } from 'adwaita-clinical/dropdown';
 import { AdwPreferencesGroup } from 'adwaita-clinical/preferences';
 import { AdwAppearanceSettings } from 'adwaita-clinical/settings';
 import { AdwToggle, AdwToggleGroup } from 'adwaita-clinical/toggle-group';
-import { EventLog } from '../shared/event-log';
 import {
   LOCALES,
   applyTestEnvironment,
@@ -65,18 +64,11 @@ import { TEST_ENVIRONMENT } from '../shared/tokens';
         <adw-action-row title="System colour scheme" [subtitle]="media('(prefers-color-scheme: dark)') ? 'Dark' : 'Light'" property />
         <adw-action-row title="System contrast" [subtitle]="media('(prefers-contrast: more)') ? 'More' : 'No preference'" property />
       </adw-preferences-group>
-
-      <adw-preferences-group title="Event log">
-        <adw-action-row title="Recorded events" [subtitle]="log.count() + ''">
-          <button adw-button adwRowSuffix variant="destructive" [disabled]="!log.count()" (click)="log.clear()">Clear</button>
-        </adw-action-row>
-      </adw-preferences-group>
     </div>
   `,
 })
 export class TestControlsPage {
   private readonly doc = inject(DOCUMENT);
-  protected readonly log = inject(EventLog);
   protected readonly env = inject(TEST_ENVIRONMENT);
   protected readonly locales = LOCALES;
   protected readonly names = new Intl.DisplayNames([this.env.locale], { type: 'language' });
@@ -97,7 +89,6 @@ export class TestControlsPage {
 
   protected apply(): void {
     const direction = (this.direction() ?? 'ltr') as DemoDirection;
-    this.log.log('Test Controls', 'apply locale and direction', `${this.locale()} ${direction}`);
     const loc = this.doc.defaultView?.location;
     if (loc) applyTestEnvironment({ locale: this.locale() ?? this.env.locale, direction }, loc);
   }

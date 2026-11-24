@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 import { Component, inject, signal } from '@angular/core';
+import { TestKey } from '@angular/cdk/testing';
 import { Dir } from '@angular/cdk/bidi';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
@@ -326,10 +327,11 @@ describe('AdwNavigationView', () => {
 });
 
 @Component({
-  imports: [AdwNavigationSplitView, AdwNavigationPage, AdwSplitSidebar, AdwSplitContent, TestHeader],
+  imports: [AdwNavigationSplitView, AdwNavigationPage, AdwSplitSidebar, AdwSplitContent, TestHeader, Dir],
   template: `
     <adw-navigation-split-view [collapsed]="collapsed()" [(showContent)]="showContent" [animateTransitions]="false"
-                               [minSidebarWidth]="200" [sidebarWidthFraction]="0.3">
+                               [minSidebarWidth]="200" [sidebarWidthFraction]="0.3" [resizable]="resizable()"
+                               [(sidebarWidth)]="sidebarWidth" [sidebarPosition]="position()" [dir]="dir()">
       <adw-navigation-page adwSplitSidebar title="Patients"><test-header /></adw-navigation-page>
       <adw-navigation-page adwSplitContent title="Chart"><test-header /></adw-navigation-page>
     </adw-navigation-split-view>
@@ -338,6 +340,23 @@ describe('AdwNavigationView', () => {
 class SplitHost {
   readonly collapsed = signal(false);
   readonly showContent = signal(false);
+  readonly resizable = signal(false);
+  readonly sidebarWidth = signal<number | null>(null);
+  readonly position = signal<'start' | 'end'>('start');
+  readonly dir = signal<'ltr' | 'rtl'>('ltr');
+}
+
+/** jsdom has no layout: gives the view and its sidebar widths (px) for the resize handle to measure. */
+function stubWidths(el: HTMLElement, view: string, total: number, sidebar: number): void {
+  Object.defineProperty(el.querySelector(view)!, 'clientWidth', { value: total, configurable: true });
+  el.querySelector<HTMLElement>('.adw-split-sidebar')!.getBoundingClientRect = () => ({ width: sidebar }) as DOMRect;
+}
+
+/** A pointer event of `type` at `clientX` on `target`. */
+function pointer(target: Element, type: string, clientX: number): void {
+  const event = new MouseEvent(type, { bubbles: true, cancelable: true, clientX, button: 0 });
+  Object.defineProperty(event, 'pointerId', { value: 1 });
+  target.dispatchEvent(event);
 }
 
 describe('AdwNavigationSplitView', () => {
@@ -380,13 +399,128 @@ describe('AdwNavigationSplitView', () => {
     await s.pressEscape();
     expect(host.showContent()).toBe(false);
   });
+
+  describe('resizable (decision 0049)', () => {
+    function resizable(position: 'start' | 'end' = 'start', dir: 'ltr' | 'rtl' = 'ltr') {
+      const env = setup();
+      env.host.position.set(position);
+      env.host.dir.set(dir);
+      env.fixture.detectChanges();
+      stubWidths(env.el, '.adw-navigation-split-view', 1000, 250);
+      env.host.resizable.set(true);
+      env.fixture.detectChanges();
+      TestBed.tick(); // the handle measures after render
+      const view = env.el.querySelector<HTMLElement>('.adw-navigation-split-view')!;
+      return { ...env, view, handle: () => env.el.querySelector<HTMLElement>('.sidebar-handle')! };
+    }
+
+    it('is off by default: no handle, the fraction sets the width', async () => {
+      const { split } = setup();
+      const s = await split();
+      expect(await s.isResizable()).toBe(false);
+      expect(await s.getSidebarHandle()).toBeNull();
+    });
+
+    it('has a separator over the sidebar edge: share in percent, limits, label, controls', async () => {
+      const { el, split, handle } = resizable();
+      const s = await split();
+      expect(await s.isResizable()).toBe(true);
+      const h = handle();
+      expect(h.getAttribute('role')).toBe('separator');
+      expect(h.getAttribute('tabindex')).toBe('0');
+      expect(h.getAttribute('aria-orientation')).toBe('vertical');
+      expect(h.getAttribute('aria-label')).toBe('Resize Sidebar');
+      expect(await s.getSidebarHandleValue()).toBe(25);
+      expect(h.getAttribute('aria-valuemin')).toBe('20'); // 200 of 1000
+      expect(h.getAttribute('aria-valuemax')).toBe('28'); // 280 of 1000
+      expect(h.getAttribute('aria-valuetext')).toBe('25% (250px)');
+      const controls = h.getAttribute('aria-controls')!;
+      expect(el.querySelector(`#${controls}`)!.classList).toContain('adw-split-sidebar');
+    });
+
+    it('arrows move it 1px, Ctrl / Page 75px, Home / End to the limits, Escape restores', async () => {
+      const { fixture, host, view, split, handle } = resizable();
+      const s = await split();
+      await s.pressSidebarHandleKey(TestKey.RIGHT_ARROW);
+      expect(host.sidebarWidth()).toBe(251);
+      expect(view.style.getPropertyValue('--ac-sidebar-width')).toBe('clamp(12.5rem, 15.6875rem, 17.5rem)');
+      await s.pressSidebarHandleKey(TestKey.LEFT_ARROW, { control: true });
+      expect(host.sidebarWidth()).toBe(200); // 176, kept at the minimum
+      await s.pressSidebarHandleKey(TestKey.PAGE_DOWN);
+      expect(host.sidebarWidth()).toBe(275);
+      await s.pressSidebarHandleKey(TestKey.PAGE_DOWN);
+      expect(host.sidebarWidth()).toBe(280); // max
+      await s.pressSidebarHandleKey(TestKey.HOME);
+      expect(host.sidebarWidth()).toBe(200);
+      await s.pressSidebarHandleKey(TestKey.END);
+      expect(host.sidebarWidth()).toBe(280);
+      // Escape puts back the width the handle had when it got focus.
+      const h = handle();
+      h.blur();
+      h.focus();
+      const key = (k: string) => h.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
+      key('ArrowLeft');
+      key('ArrowLeft');
+      expect(host.sidebarWidth()).toBe(278);
+      key('Escape');
+      expect(host.sidebarWidth()).toBe(280);
+      // Unset (null), the fraction gives the width again.
+      host.sidebarWidth.set(null);
+      fixture.detectChanges();
+      expect(view.style.getPropertyValue('--ac-sidebar-width')).toBe('clamp(12.5rem, 30%, 17.5rem)');
+    });
+
+    it('arrows follow the screen: mirrored in RTL and for a sidebar at the end', async () => {
+      const rtl = resizable('start', 'rtl');
+      await (await rtl.split()).pressSidebarHandleKey(TestKey.LEFT_ARROW);
+      expect(rtl.host.sidebarWidth()).toBe(251);
+      rtl.fixture.destroy();
+      const end = resizable('end');
+      await (await end.split()).pressSidebarHandleKey(TestKey.LEFT_ARROW);
+      expect(end.host.sidebarWidth()).toBe(251);
+      await (await end.split()).pressSidebarHandleKey(TestKey.HOME);
+      expect(end.host.sidebarWidth()).toBe(200); // Home: the sidebar's minimum
+    });
+
+    it('follows a pointer drag within the limits', () => {
+      const { fixture, host, view, handle } = resizable();
+      view.getBoundingClientRect = () => ({ left: 0, right: 1000, width: 1000 }) as DOMRect;
+      const h = handle();
+      pointer(h, 'pointerdown', 255); // 5px right of the edge
+      fixture.detectChanges();
+      expect(view.classList).toContain('resizing');
+      expect(h.classList).toContain('pointer-focus'); // no focus ring for a press
+      pointer(h, 'pointermove', 225);
+      expect(host.sidebarWidth()).toBe(220);
+      pointer(h, 'pointermove', 50);
+      expect(host.sidebarWidth()).toBe(200);
+      pointer(h, 'pointerup', 50);
+      fixture.detectChanges();
+      expect(view.classList).not.toContain('resizing');
+      h.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+      fixture.detectChanges();
+      expect(h.classList).not.toContain('pointer-focus'); // a key shows it again
+    });
+
+    it('has no handle while collapsed; a set width is ignored unless resizable', async () => {
+      const { fixture, host, view, split } = resizable();
+      host.collapsed.set(true);
+      fixture.detectChanges();
+      expect(await (await split()).getSidebarHandle()).toBeNull();
+      host.collapsed.set(false);
+      host.sidebarWidth.set(250);
+      host.resizable.set(false);
+      fixture.detectChanges();
+      expect(view.style.getPropertyValue('--ac-sidebar-width')).toBe('clamp(12.5rem, 30%, 17.5rem)');
+    });
+  });
 });
 
 @Component({
   imports: [AdwOverlaySplitView, AdwSplitSidebar, AdwSplitContent],
   template: `
     <adw-overlay-split-view [collapsed]="collapsed()" [(showSidebar)]="showSidebar" [pinSidebar]="pin()"
-      [enableShowGesture]="gestures()">
+      [enableShowGesture]="gestures()" [resizable]="resizable()" [(sidebarWidth)]="sidebarWidth">
       <nav adwSplitSidebar aria-label="Sections"><button class="in-sidebar">Section</button></nav>
       <main adwSplitContent><button class="toggle" (click)="showSidebar.set(true)">Show</button></main>
     </adw-overlay-split-view>
@@ -397,6 +531,8 @@ class OverlayHost {
   readonly showSidebar = signal(true);
   readonly pin = signal(false);
   readonly gestures = signal(true);
+  readonly resizable = signal(false);
+  readonly sidebarWidth = signal<number | null>(null);
 }
 
 describe('AdwOverlaySplitView', () => {
@@ -417,6 +553,25 @@ describe('AdwOverlaySplitView', () => {
     host.showSidebar.set(false);
     fixture.detectChanges();
     expect(await s.isSidebarInert()).toBe(true);
+  });
+
+  it('resizable: a handle while side by side and shown, which sets sidebarWidth', async () => {
+    const { fixture, el, host, split } = setup();
+    stubWidths(el, '.adw-overlay-split-view', 1000, 250);
+    host.resizable.set(true);
+    fixture.detectChanges();
+    TestBed.tick(); // the handle measures after render
+    const s = await split();
+    expect(await s.getSidebarHandleValue()).toBe(25);
+    await s.pressSidebarHandleKey(TestKey.RIGHT_ARROW, { control: true });
+    expect(host.sidebarWidth()).toBe(280); // 325, kept at the 280sp maximum
+    host.showSidebar.set(false);
+    fixture.detectChanges();
+    expect(await s.getSidebarHandle()).toBeNull();
+    host.showSidebar.set(true);
+    host.collapsed.set(true);
+    fixture.detectChanges();
+    expect(await s.getSidebarHandle()).toBeNull();
   });
 
   it('collapsing hides the sidebar and expanding shows it, unless pinned', async () => {
