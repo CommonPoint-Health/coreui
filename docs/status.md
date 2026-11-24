@@ -1550,7 +1550,18 @@ application / settings back ends, deprecated widgets). Real gaps left:
     in "States"; "Delayed State" (a save that succeeds and one that fails, play test). Checked: unit 498, switch
     story tests, library build; visual / a11y / text spacing for the switch stories in all eight modes (new
     baselines). Found while checking: OpenDyslexic baselines across the library (185 of 216) and the boxed list's
-    value rows (spin row's last button) were not regenerated after f66397a (decision 0047); not part of this change.
+    value rows (spin row's last button) were not regenerated after f66397a (decision 0047); regenerated below.
+- [x] Visual baselines brought up to date (2026-11-24; maintainer checked the changed widgets by hand). 285 stale
+  screens, all from f66397a: every OpenDyslexic screen whose text height changed with the line-metric overrides
+  (decision 0047: glyphs and spacing unchanged, lines shorter); homogeneous toggle groups (appearance settings,
+  preferences page and dialog); the spin row's circular last button (value rows, selectable titles); the alert
+  dialog's width cap (stacked responses; default in forced colors, where the 1px border now wraps the body onto
+  two lines); the carousel "Lines" story, which now ends on page 2 (steps count from the target page). The
+  resizable split view stories (decision 0049) had no committed baselines; added (24 screens). Visual 1,728 pass;
+  a11y and text spacing 2,380 pass (axe clean, no clipping in either font).
+  - Popover fix found by the rerun: the arrow was placed once, so a label that grew after opening (OpenDyslexic
+    swapping in) left it off the anchor's centre, and "Pushed Into View [opendyslexic]" failed about 1 run in 10.
+    The popover's ResizeObserver now watches the anchor as well as the box; 20 of 20 repeats pass.
 - Phase 2a candidate (already noted under M5): virtual scrolling for long lists and the column view (GtkListView).
 
 Domain G – GTK reference screenshots: dropped on 2026-11-23 with the GTK reference itself (decision 0045).
