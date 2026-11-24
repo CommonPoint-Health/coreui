@@ -287,8 +287,14 @@ $ease-out-cubic: e.easing('ease-out-cubic');
       margin-block: 10px;
       margin-inline: 2px;
       border: none;
-      border-radius: 50%;
       background: $button-color;
+
+      // :last-child too: the standalone spin button rounds its last button's
+      // outer corners (spin-button.scss), which would otherwise win here.
+      &,
+      &:last-child {
+        border-radius: 50%;
+      }
 
       @media (hover: hover) {
         &:not(:disabled):hover {

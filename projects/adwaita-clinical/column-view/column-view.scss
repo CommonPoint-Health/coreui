@@ -201,8 +201,9 @@ $selected: '[aria-selected="true"]';
       opacity: 0;
     }
 
-    > tbody.cdk-drop-list-dragging > tr:not(.cdk-drag-placeholder),
-    > thead > tr.cdk-drop-list-dragging > th:not(.cdk-drag-placeholder),
+    // Not the dragged item itself (the .cdk-drag-preview, kept in the parent): it must track the pointer.
+    > tbody.cdk-drop-list-dragging > tr:not(.cdk-drag-placeholder, .cdk-drag-preview),
+    > thead > tr.cdk-drop-list-dragging > th:not(.cdk-drag-placeholder, .cdk-drag-preview),
     .cdk-drag-animating {
       @include motion {
         transition: transform 250ms e.easing('ease-out-cubic');

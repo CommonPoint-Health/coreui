@@ -401,8 +401,10 @@ Two font families ship with the library. Nothing is loaded from a CDN.
   truncation (with the full text available to assistive tech and on hover)
   only where Adwaita itself truncates. Height must come from content plus the
   density properties, never fixed pixel heights around text.
-- This mode does not change letter, word or line spacing on its own. All
-  components must still survive the WCAG 1.4.12 text-spacing overrides in both
+- This mode does not change letter, word or line spacing on its own; the one
+  exception is OpenDyslexic's line metrics (`ascent-override` / `descent-override`
+  on its `@font-face`, decision 0047), which bring its `normal` line height
+  close to Adwaita Sans's. All components must still survive the WCAG 1.4.12 text-spacing overrides in both
   fonts (tested in §10).
 
 ---

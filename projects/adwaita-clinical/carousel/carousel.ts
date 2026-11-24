@@ -27,6 +27,8 @@ import { __SwipeTracker, type __Swipeable } from 'adwaita-clinical/swipe';
 const SCROLL_TIMEOUT_DURATION = 150;
 /** Fallback for browsers without `scrollend`: the page settles after this quiet time. */
 const SETTLE_DELAY = 120;
+/** A pause in wheel events longer than this starts a new wheel gesture. */
+const WHEEL_GESTURE_GAP = 200;
 
 const slideRole = () => $localize`:@@adw.carousel.slide-roledescription:slide`;
 const slideLabel = (n: number, count: number) => $localize`:@@adw.carousel.slide-label:${n}:n: of ${count}:count:`;
@@ -120,6 +122,10 @@ export class AdwCarousel {
   protected readonly dragging = signal(false);
   private lastPage = 0;
   private wheelBlockedUntil = 0;
+  /** The page an animated scroll is heading to, until it settles: steps count from it. */
+  private targetPage: number | null = null;
+  /** How the current wheel gesture is handled, decided on its first event and kept to its end. */
+  private wheelGesture: { kind: 'wheel' | 'touchpad'; last: number } | null = null;
   private settleTimer: ReturnType<typeof setTimeout> | null = null;
   private snapTimer: ReturnType<typeof setTimeout> | null = null;
   private readonly hasScrollEnd = isPlatformBrowser(inject(PLATFORM_ID)) && typeof window !== 'undefined' && 'onscrollend' in window;
@@ -147,7 +153,8 @@ export class AdwCarousel {
 
   /** Scroll to page `index` (adw_carousel_scroll_to); `animate` follows reduced motion. */
   scrollTo(index: number, animate = true): void {
-    const page = this.pages()[Math.max(0, Math.min(index, this.nPages() - 1))];
+    const clamped = Math.max(0, Math.min(index, this.nPages() - 1));
+    const page = this.pages()[clamped];
     if (!page) return;
     const viewport = this.viewport().nativeElement;
     const vp = viewport.getBoundingClientRect();
@@ -157,6 +164,7 @@ export class AdwCarousel {
     const behavior: ScrollBehavior = animate && !reduced ? 'smooth' : 'instant';
     const delta = this.vertical ? rect.top - vp.top : this.rtl ? rect.right - vp.right : rect.left - vp.left;
     if (Math.abs(delta) < 1) return;
+    this.targetPage = behavior === 'smooth' ? clamped : null;
     // Chrome drops a smooth scroll towards negative offsets (RTL) while snapping is mandatory;
     // the target is a snap position anyway, so snapping waits until the scroll ends.
     if (behavior === 'smooth') this.suspendSnap(viewport);
@@ -222,6 +230,14 @@ export class AdwCarousel {
   protected settle(): void {
     if (this.dragging()) return;
     if (this.snapTimer) this.restoreSnap();
+    this.targetPage = null;
+    // WebKit does not re-snap when snapping comes back on after an animated scroll, and an
+    // interrupted scroll can stop between pages: settle on the nearest page explicitly.
+    const position = this.position();
+    if (this.nPages() > 0 && Math.abs(position - Math.round(position)) * this.distance() >= 1) {
+      this.scrollTo(Math.round(position));
+      return;
+    }
     const page = this.currentPage();
     if (page !== this.lastPage && this.nPages() > 0) {
       this.lastPage = page;
@@ -233,7 +249,7 @@ export class AdwCarousel {
   protected onKeydown(event: KeyboardEvent): void {
     if (!this.interactive() || this.nPages() === 0 || event.altKey || event.ctrlKey || event.metaKey) return;
     if (isEditable(event.target)) return;
-    const current = this.currentPage();
+    const current = this.targetPage ?? this.currentPage();
     let target: number | null = null;
     switch (event.key) {
       case 'ArrowLeft':
@@ -267,19 +283,26 @@ export class AdwCarousel {
 
   /**
    * adw-carousel.c scroll_cb: a mouse wheel turns one page per step, vertical wheels too.
-   * Touchpads scroll natively; a wheel is told apart by line-mode deltas or large steps.
+   * Touchpads scroll natively. The browser does not say which device sent an event, so each
+   * gesture is classified on its first event (line or page deltas, a large first step or a
+   * legacy 120-unit wheel delta mean a wheel) and keeps that class until it pauses: a
+   * touchpad flick's large momentum events must not turn into page turns half-way.
    */
   protected onWheel(event: WheelEvent): void {
     if (!this.allowScrollWheel() || !this.interactive() || this.nPages() === 0 || event.ctrlKey) return;
-    const wheelLike = event.deltaMode !== WheelEvent.DOM_DELTA_PIXEL || Math.max(Math.abs(event.deltaX), Math.abs(event.deltaY)) >= 50;
-    if (!wheelLike) return;
+    let gesture = this.wheelGesture;
+    if (!gesture || event.timeStamp - gesture.last > WHEEL_GESTURE_GAP) {
+      gesture = this.wheelGesture = { kind: isWheelEvent(event) ? 'wheel' : 'touchpad', last: event.timeStamp };
+    }
+    gesture.last = event.timeStamp;
+    if (gesture.kind !== 'wheel') return;
     event.preventDefault();
     if (event.timeStamp < this.wheelBlockedUntil) return;
     let step = event.deltaY > 0 ? 1 : event.deltaY < 0 ? -1 : 0;
     if (step === 0 && !this.vertical) step = (event.deltaX > 0 ? 1 : event.deltaX < 0 ? -1 : 0) * (this.rtl ? -1 : 1);
     if (step === 0) return;
     this.wheelBlockedUntil = event.timeStamp + SCROLL_TIMEOUT_DURATION;
-    this.scrollTo(Math.max(0, Math.min(this.currentPage() + step, this.nPages() - 1)));
+    this.scrollTo(Math.max(0, Math.min((this.targetPage ?? this.currentPage()) + step, this.nPages() - 1)));
   }
 
   /** Mouse drags go through the swipe tracker; touch stays native scrolling. */
@@ -354,4 +377,13 @@ export class AdwCarousel {
       viewport.removeEventListener('pointercancel', onUp);
     });
   }
+}
+
+/** Whether a gesture's first wheel event came from a mouse wheel rather than a touchpad. */
+function isWheelEvent(event: WheelEvent): boolean {
+  if (event.deltaMode !== WheelEvent.DOM_DELTA_PIXEL) return true;
+  if (Math.max(Math.abs(event.deltaX), Math.abs(event.deltaY)) >= 50) return true;
+  // Chromium and WebKit still report the legacy wheelDelta: notches of 120 for a wheel.
+  const legacy = (event as WheelEvent & { wheelDeltaY?: number }).wheelDeltaY;
+  return event.deltaX === 0 && typeof legacy === 'number' && legacy !== 0 && legacy % 120 === 0;
 }

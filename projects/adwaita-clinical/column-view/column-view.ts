@@ -229,7 +229,15 @@ export class AdwColumnView<T> extends CdkTable<T> implements OnInit {
   /** Rows in display order. */
   private orderedRows(): AdwColumnViewRow[] {
     const elements = [...this._elementRef.nativeElement.querySelectorAll(':scope > tbody > tr')];
-    return elements.map((el) => this.rowFor(el)).filter((r): r is AdwColumnViewRow => !!r);
+    return elements
+      .map((el) => (isDragPlaceholder(el) ? this.draggedRow() : this.rowFor(el)))
+      .filter((r): r is AdwColumnViewRow => !!r);
+  }
+
+  /** The row being dragged: CDK has lifted it out of the page and left a placeholder in its place. */
+  private draggedRow(): AdwColumnViewRow | null {
+    for (const row of this.rowDirectives) if (row.isDragging()) return row;
+    return null;
   }
 
   /** @internal Whether `row` takes Tab (roving tabindex). */
@@ -285,18 +293,29 @@ export class AdwColumnView<T> extends CdkTable<T> implements OnInit {
       list.data = this;
       list.withOrientation('vertical');
       list.sortPredicate = (index, drag) => this.canDropRowAt(drag.data as AdwColumnViewRow, index);
-      list.beforeStarted.subscribe(() => list.withItems(this.orderedRows().map((r) => r.createDrag())));
+      list.beforeStarted.subscribe(() => {
+        tbody.classList.add(DRAGGING_CLASS);
+        list.withItems(this.orderedRows().map((r) => r.createDrag()));
+      });
       list.dropped.subscribe((event) => {
+        tbody.classList.remove(DRAGGING_CLASS);
         const row = event.item.data as AdwColumnViewRow;
         if (event.currentIndex !== event.previousIndex) this.moveRow(row.value(), event.currentIndex);
         this.refocusRow(row.value());
+        this.dragRevision.update((r) => r + 1); // a sync skipped during the drag runs now
       });
       this.rowDropList = list;
     }
+    // Mid-drag the dragged row is out of the page (CDK lifts it out), so the
+    // page holds one row too few; replacing the items then cancels the drag.
+    if (this.rowDropList.isDragging()) return;
     this.rowDropList.withItems(this.orderedRows().map((r) => r.createDrag()));
   }
 
   private syncHeaderDrags(enabled: boolean): void {
+    // Mid-drag the dragged header is out of the page: the row found below could be
+    // the wrong element and the list one header short, either of which cancels the drag.
+    if (this.headerDropList?.isDragging()) return;
     const headers = this.orderedHeaders();
     if (!enabled) {
       for (const header of this.headerDirectives) header.disposeDrag();
@@ -314,10 +333,12 @@ export class AdwColumnView<T> extends CdkTable<T> implements OnInit {
       list.data = this;
       list.withOrientation('horizontal');
       list.beforeStarted.subscribe(() => {
+        row.classList.add(DRAGGING_CLASS);
         list.withDirection(this.dir?.value === 'rtl' ? 'rtl' : 'ltr');
         list.withItems(this.orderedHeaders().map((h) => h.createDrag()));
       });
       list.dropped.subscribe((event) => {
+        row.classList.remove(DRAGGING_CLASS);
         const header = event.item.data as AdwColumnHeader;
         if (event.currentIndex !== event.previousIndex) {
           const target = this.orderedHeaders()[event.currentIndex];
@@ -325,6 +346,7 @@ export class AdwColumnView<T> extends CdkTable<T> implements OnInit {
           this.moveColumn(header.column, target ? order.indexOf(target.column) : event.currentIndex);
         }
         setTimeout(() => header.focusTarget().focus({ preventScroll: true }));
+        this.dragRevision.update((r) => r + 1); // a sync skipped during the drag runs now
       });
       this.headerDropList = list;
     }
@@ -335,8 +357,13 @@ export class AdwColumnView<T> extends CdkTable<T> implements OnInit {
   /** Headers with `adwColumnHeader`, in display order. */
   private orderedHeaders(): AdwColumnHeader[] {
     const cells = [...this._elementRef.nativeElement.querySelectorAll(':scope > thead > tr:first-child > th')];
+    const headers = [...this.headerDirectives];
     return cells
-      .map((cell) => [...this.headerDirectives].find((h) => h.element === cell))
+      .map((cell) =>
+        isDragPlaceholder(cell)
+          ? headers.find((h) => h.dragRef?.isDragging())
+          : headers.find((h) => h.element === cell),
+      )
       .filter((h): h is AdwColumnHeader => !!h);
   }
 
@@ -629,4 +656,19 @@ export class AdwColumnView<T> extends CdkTable<T> implements OnInit {
     const visible = el ? el.clientHeight : window.innerHeight;
     return Math.max(1, Math.floor(visible / Math.max(1, row.element.offsetHeight)) - 1);
   }
+}
+
+/**
+ * The class CdkDropList sets while it drags; the raw DropListRef used here does not, so the
+ * column view sets it for the neighbours' slide-aside rule (column-view.scss).
+ */
+const DRAGGING_CLASS = 'cdk-drop-list-dragging';
+
+/**
+ * CDK drag-drop moves the dragged element out of the page before the drop list's `beforeStarted`
+ * and leaves a placeholder in its place; the lists stand it in for the dragged item, or they
+ * would be one item short and CDK would cancel the reorder.
+ */
+function isDragPlaceholder(element: Element): boolean {
+  return element.classList.contains('cdk-drag-placeholder');
 }

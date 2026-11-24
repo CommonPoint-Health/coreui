@@ -59,6 +59,11 @@ export class AdwColumnViewRow implements OnDestroy {
   private readonly injector = inject(Injector);
   private dragRef: DragRef<AdwColumnViewRow> | null = null;
 
+  /** @internal Whether the row is being dragged. */
+  isDragging(): boolean {
+    return this.dragRef?.isDragging() ?? false;
+  }
+
   /** @internal The row's drag (CDK drag-drop), while the table's rows are reorderable (decision 0040). */
   createDrag(): DragRef<AdwColumnViewRow> {
     if (this.dragRef) return this.dragRef;

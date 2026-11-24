@@ -23,7 +23,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
-import { InteractivityChecker } from '@angular/cdk/a11y';
+import { FocusTrap, FocusTrapFactory, InputModalityDetector, InteractivityChecker } from '@angular/cdk/a11y';
 import { Directionality } from '@angular/cdk/bidi';
 import { ConnectedPosition, ConnectionPositionPair, Overlay, OverlayRef } from '@angular/cdk/overlay';
 import { TemplatePortal } from '@angular/cdk/portal';
@@ -152,6 +152,8 @@ export class AdwPopover {
   private readonly destroyRef = inject(DestroyRef);
   private readonly dir = inject(Directionality, { optional: true });
   private readonly checker = inject(InteractivityChecker);
+  private readonly modality = inject(InputModalityDetector);
+  private readonly focusTrapFactory = inject(FocusTrapFactory);
   private readonly document = inject(DOCUMENT);
 
   /** Preferred side (GtkPopover:position; GTK's default is below). */
@@ -202,6 +204,7 @@ export class AdwPopover {
   private subs = new Subscription();
   private resize: ResizeObserver | null | undefined;
   private initialFocus: PopoverFocus = 'first';
+  private focusTrap: FocusTrap | null = null;
 
   constructor() {
     this.destroyRef.onDestroy(() => {
@@ -337,6 +340,7 @@ export class AdwPopover {
       () => {
         ref.updatePosition();
         this.placeArrow();
+        this.trapFocus();
         this.focusInitial();
       },
       { injector: this.injector },
@@ -345,6 +349,8 @@ export class AdwPopover {
 
   private detach(restoreFocus: boolean, emit = true): void {
     this.subs.unsubscribe();
+    this.focusTrap?.destroy();
+    this.focusTrap = null;
     this.resize?.disconnect();
     this.resize = undefined;
     const ref = this.overlayRef;
@@ -381,6 +387,17 @@ export class AdwPopover {
     this.placeholder = null;
   }
 
+  /**
+   * An autohide popover is modal in GTK: Tab and Shift+Tab cycle inside it. CDK's focus trap
+   * wraps at both ends; without it a forward Tab from the last control left the page (the
+   * overlay is the last thing in the document) and the popover stayed open behind it.
+   */
+  private trapFocus(): void {
+    const box = this.element;
+    if (!box || !this.autohide() || this.focusTrap) return;
+    this.focusTrap = this.focusTrapFactory.create(box);
+  }
+
   private focusInitial(): void {
     const box = this.element;
     if (!box || !this.autohide() || this.initialFocus === 'none') return;
@@ -412,13 +429,19 @@ export class AdwPopover {
     box.style.setProperty('--ac-popover-arrow', `${Math.round(clamped)}px`);
   }
 
-  /** Internal: closes when focus moves out of the popover and its anchor (autohide). */
+  /**
+   * Internal: closes when keyboard focus moves out of the popover and its anchor (autohide).
+   * Pointer presses are left to the outside-pointer handler, which spares the anchor: WebKit
+   * does not focus a pressed button, so focus went to the page, the popover closed here and
+   * the following click on the anchor reopened it.
+   */
   protected onFocusOut(event: FocusEvent): void {
-    if (!this.autohide()) return;
+    if (!this.autohide() || this.modality.mostRecentModality !== 'keyboard') return;
     const next = event.relatedTarget as Node | null;
     if (!next) return; // focus went nowhere (a click on a non-focusable spot); the outside click handles it
     const box = event.currentTarget as HTMLElement;
-    if (box.contains(next) || this.isOwn(next)) return;
+    // The focus trap's anchors sit beside the box in the pane; they send focus back inside.
+    if (box.contains(next) || this.isOwn(next) || this.overlayRef?.overlayElement.contains(next)) return;
     if (next instanceof Element && next.closest('.cdk-overlay-pane') && !next.closest('.adw-popover-pane')) return;
     this.hide(false);
   }

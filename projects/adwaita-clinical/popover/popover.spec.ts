@@ -76,11 +76,28 @@ describe('AdwPopover', () => {
     expect(await pop.isOpen()).toBe(false);
   });
 
-  it('closes when focus leaves it (autohide)', async () => {
+  it('closes when keyboard focus leaves it (autohide)', async () => {
     const { fixture, loader } = setup();
     const pop = await loader.getHarness(AdwPopoverHarness.with({ selector: '#a' }));
     await pop.open();
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
     (fixture.nativeElement.querySelector('#outside') as HTMLElement).focus();
+    fixture.detectChanges();
+    expect(await pop.isOpen()).toBe(false);
+  });
+
+  it('stays open when a press on its trigger moves focus elsewhere, so the click closes it (WebKit)', async () => {
+    const { fixture, loader } = setup();
+    const pop = await loader.getHarness(AdwPopoverHarness.with({ selector: '#a' }));
+    await pop.open();
+    const trigger = fixture.nativeElement.querySelector('#a') as HTMLElement;
+    // WebKit does not focus a pressed button: focus leaves for the page instead.
+    trigger.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, buttons: 1, detail: 1 }));
+    trigger.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, buttons: 1 }));
+    (fixture.nativeElement.querySelector('#outside') as HTMLElement).focus();
+    fixture.detectChanges();
+    expect(await pop.isOpen()).toBe(true);
+    trigger.click();
     fixture.detectChanges();
     expect(await pop.isOpen()).toBe(false);
   });

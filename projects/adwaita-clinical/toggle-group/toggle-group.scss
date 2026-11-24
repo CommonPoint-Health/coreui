@@ -36,8 +36,19 @@ $busy: ':is(#{$checked}, :focus-visible)';
     border-radius: s.$button_radius;
     padding: var(---group-padding);
 
-    &.homogeneous > .adw-toggle {
-      flex: 1 1 0;
+    // AdwToggleGroup:homogeneous gives every toggle the widest toggle's size.
+    // Equal grid tracks do that; flex: 1 1 0 split the space evenly instead
+    // and could squeeze the widest label below its text (OpenDyslexic).
+    &.homogeneous {
+      display: inline-grid;
+      grid-auto-flow: column;
+      grid-auto-columns: 1fr;
+
+      &.vertical {
+        grid-auto-flow: row;
+        grid-auto-columns: auto;
+        grid-auto-rows: 1fr;
+      }
     }
 
     &.disabled {
