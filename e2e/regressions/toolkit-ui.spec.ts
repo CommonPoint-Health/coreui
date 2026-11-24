@@ -162,6 +162,28 @@ test.describe('carousel', () => {
     expect(await settled(page)).toBe(true);
   });
 
+  test('a long touchpad swipe stops on the next page (decision 0048)', async ({ page, browserName }) => {
+    test.skip(browserName === 'chromium', 'Chromium cannot synthesise precise (touchpad) wheel deltas');
+    await open(page, 'containers-carousel--dots');
+    const { x, y } = await centre(viewport(page));
+    await page.mouse.move(x, y);
+    // A small first step (a touchpad), then far more than two pages' worth.
+    await page.mouse.wheel(4, 0);
+    for (let i = 0; i < 40; i++) await page.mouse.wheel(60, 0);
+    await page.waitForTimeout(600);
+    await expect(output(page)).toContainText('2');
+    expect(await settled(page)).toBe(true);
+  });
+
+  test('every page stops a swipe: one page per swipe, however fast (decision 0048)', async ({ page }) => {
+    await open(page, 'containers-carousel--lines');
+    const stops = await page
+      .locator('.adw-carousel > .viewport > *')
+      .evaluateAll((pages) => pages.map((p) => getComputedStyle(p).scrollSnapStop));
+    expect(stops.length).toBeGreaterThan(1);
+    for (const stop of stops) expect(stop).toBe('always');
+  });
+
   test('a scroll stopped between pages settles on the nearest page', async ({ page }) => {
     await open(page, 'containers-carousel--dots');
     await viewport(page).evaluate((v) => {

@@ -29,6 +29,32 @@ const SCROLL_TIMEOUT_DURATION = 150;
 const SETTLE_DELAY = 120;
 /** A pause in wheel events longer than this starts a new wheel gesture. */
 const WHEEL_GESTURE_GAP = 200;
+/**
+ * A new touchpad swipe after a pause of at least this many ms starts with small steps (measured
+ * on a MacBook trackpad in Chromium: 2–11 px after 40–75 ms), while momentum after a lift starts
+ * large and then decays at one event per ~16 ms.
+ */
+const SWIPE_RESTART_GAP = 30;
+const SWIPE_RESTART_MAX_DELTA = 12;
+/**
+ * Chromium scrolls before the page sees a wheel event, about one event ahead: the limit looks this
+ * many steps ahead so a fast flick stops on the next page instead of overshooting and jumping back
+ * (measured: up to a quarter page with no look-ahead).
+ */
+const SWIPE_LOOKAHEAD = 2;
+/** A held swipe is released once its wheel events (momentum included) pause this long. */
+const SWIPE_RELEASE_DELAY = 120;
+
+interface WheelGesture {
+  kind: 'wheel' | 'touchpad';
+  last: number;
+  /** Touchpad: the page the swipe started on; it may move one page either way. */
+  startPage: number;
+  /** Touchpad: the last step along the carousel, in px (signed, logical direction). */
+  lastDelta: number;
+  /** Touchpad: the swipe reached the next page and is held there until its momentum ends. */
+  held: boolean;
+}
 
 const slideRole = () => $localize`:@@adw.carousel.slide-roledescription:slide`;
 const slideLabel = (n: number, count: number) => $localize`:@@adw.carousel.slide-label:${n}:n: of ${count}:count:`;
@@ -51,7 +77,8 @@ function isEditable(el: EventTarget | null): boolean {
  * ```
  *
  * Touch, touchpad and the scroll bar scroll natively with CSS scroll snapping;
- * a mouse drags it through the shared swipe tracker (decision 0036). Keys: the
+ * a mouse drags it through the shared swipe tracker (decision 0036). Every
+ * swipe, flick, drag and wheel step moves at most one page (decision 0048). Keys: the
  * arrows along its orientation (mirrored in RTL), Page Up / Page Down, Home / End.
  */
 @Component({
@@ -80,8 +107,8 @@ function isEditable(el: EventTarget | null): boolean {
     '[attr.aria-label]': 'label() || null',
     '[class.vertical]': 'orientation() === "vertical"',
     '[class.interactive]': 'interactive()',
-    '[class.long-swipes]': 'allowLongSwipes()',
     '[class.dragging]': 'dragging()',
+    '[class.swipe-held]': 'swipeHeld()',
     '[style.--ac-carousel-spacing.px]': 'spacing()',
     '(keydown)': 'onKeydown($event)',
   },
@@ -103,8 +130,6 @@ export class AdwCarousel {
   readonly allowMouseDrag = input(true, { transform: booleanAttribute });
   /** Whether the mouse wheel turns pages (AdwCarousel:allow-scroll-wheel). */
   readonly allowScrollWheel = input(true, { transform: booleanAttribute });
-  /** Whether one swipe can pass several pages (AdwCarousel:allow-long-swipes). */
-  readonly allowLongSwipes = input(false, { transform: booleanAttribute });
 
   /** A page was scrolled to and settled there (AdwCarousel::page-changed): its index. */
   readonly pageChanged = output<number>();
@@ -125,7 +150,10 @@ export class AdwCarousel {
   /** The page an animated scroll is heading to, until it settles: steps count from it. */
   private targetPage: number | null = null;
   /** How the current wheel gesture is handled, decided on its first event and kept to its end. */
-  private wheelGesture: { kind: 'wheel' | 'touchpad'; last: number } | null = null;
+  private wheelGesture: WheelGesture | null = null;
+  private releaseTimer: ReturnType<typeof setTimeout> | null = null;
+  /** While a touchpad swipe is held on the next page, the viewport stops scrolling. */
+  protected readonly swipeHeld = signal(false);
   private settleTimer: ReturnType<typeof setTimeout> | null = null;
   private snapTimer: ReturnType<typeof setTimeout> | null = null;
   private readonly hasScrollEnd = isPlatformBrowser(inject(PLATFORM_ID)) && typeof window !== 'undefined' && 'onscrollend' in window;
@@ -143,6 +171,7 @@ export class AdwCarousel {
     this.destroyRef.onDestroy(() => {
       if (this.settleTimer) clearTimeout(this.settleTimer);
       if (this.snapTimer) clearTimeout(this.snapTimer);
+      if (this.releaseTimer) clearTimeout(this.releaseTimer);
     });
   }
 
@@ -220,6 +249,7 @@ export class AdwCarousel {
     const offset = Math.abs(this.vertical ? viewport.scrollTop : viewport.scrollLeft);
     const distance = this.distance();
     this.positionSignal.set(distance > 0 ? offset / distance : 0);
+    this.checkSwipeLimit();
     if (!this.hasScrollEnd) {
       if (this.settleTimer) clearTimeout(this.settleTimer);
       this.settleTimer = setTimeout(() => this.settle(), SETTLE_DELAY);
@@ -289,13 +319,26 @@ export class AdwCarousel {
    * touchpad flick's large momentum events must not turn into page turns half-way.
    */
   protected onWheel(event: WheelEvent): void {
-    if (!this.allowScrollWheel() || !this.interactive() || this.nPages() === 0 || event.ctrlKey) return;
+    if (!this.interactive() || this.nPages() === 0 || event.ctrlKey) return;
+    const delta = this.logicalDelta(event);
     let gesture = this.wheelGesture;
-    if (!gesture || event.timeStamp - gesture.last > WHEEL_GESTURE_GAP) {
-      gesture = this.wheelGesture = { kind: isWheelEvent(event) ? 'wheel' : 'touchpad', last: event.timeStamp };
+    if (!gesture || this.startsNewGesture(gesture, event, delta)) {
+      this.releaseSwipe();
+      gesture = this.wheelGesture = {
+        kind: isWheelEvent(event) ? 'wheel' : 'touchpad',
+        last: event.timeStamp,
+        startPage: this.currentPage(),
+        lastDelta: 0,
+        held: false,
+      };
     }
     gesture.last = event.timeStamp;
-    if (gesture.kind !== 'wheel') return;
+    if (delta !== 0) gesture.lastDelta = delta;
+    if (gesture.kind === 'touchpad') {
+      this.limitSwipe(event, gesture, delta);
+      return;
+    }
+    if (!this.allowScrollWheel()) return;
     event.preventDefault();
     if (event.timeStamp < this.wheelBlockedUntil) return;
     let step = event.deltaY > 0 ? 1 : event.deltaY < 0 ? -1 : 0;
@@ -303,6 +346,76 @@ export class AdwCarousel {
     if (step === 0) return;
     this.wheelBlockedUntil = event.timeStamp + SCROLL_TIMEOUT_DURATION;
     this.scrollTo(Math.max(0, Math.min((this.targetPage ?? this.currentPage()) + step, this.nPages() - 1)));
+  }
+
+  /** A wheel event's step along the carousel in px, positive towards later pages; 0 if it is mostly across. */
+  private logicalDelta(event: WheelEvent): number {
+    const along = this.vertical ? event.deltaY : event.deltaX;
+    const across = this.vertical ? event.deltaX : event.deltaY;
+    if (Math.abs(across) > Math.abs(along)) return 0;
+    return this.rtl ? -along : along;
+  }
+
+  private startsNewGesture(gesture: WheelGesture, event: WheelEvent, delta: number): boolean {
+    const gap = event.timeStamp - gesture.last;
+    if (gap > WHEEL_GESTURE_GAP) return true;
+    if (gesture.kind !== 'touchpad' || delta === 0) return false;
+    if (gesture.lastDelta !== 0 && Math.sign(delta) !== Math.sign(gesture.lastDelta)) return true;
+    // A slow swipe pauses mid-way with small steps too: only a carousel resting on a page restarts.
+    const position = this.position();
+    const atRest = Math.abs(position - Math.round(position)) * this.distance() < 2;
+    return atRest && gap >= SWIPE_RESTART_GAP && Math.abs(delta) <= SWIPE_RESTART_MAX_DELTA;
+  }
+
+  /**
+   * One page per touchpad swipe (decision 0048). `scroll-snap-stop: always` does not stop trackpad
+   * momentum in Chromium, so a swipe that would pass the neighbouring page is stopped on it: the
+   * step is cancelled where the browser lets it be (Chromium only lets the first event of a scroll
+   * be cancelled), and the viewport is held on that page until the swipe's momentum has ended.
+   */
+  private limitSwipe(event: WheelEvent, gesture: WheelGesture, delta: number): void {
+    if (gesture.held) {
+      if (event.cancelable) event.preventDefault();
+      this.scheduleRelease();
+      return;
+    }
+    if (delta === 0) return;
+    const lo = Math.max(0, gesture.startPage - 1);
+    const hi = Math.min(this.nPages() - 1, gesture.startPage + 1);
+    const projected = this.position() + (SWIPE_LOOKAHEAD * delta) / this.distance();
+    if (projected >= lo && projected <= hi) return;
+    if (event.cancelable) event.preventDefault();
+    this.holdSwipe(gesture, projected > hi ? hi : lo);
+  }
+
+  /** Native scrolling ran past the limit (an uncancellable step): hold the swipe on the limit page. */
+  private checkSwipeLimit(): void {
+    const gesture = this.wheelGesture;
+    if (!gesture || gesture.kind !== 'touchpad' || gesture.held || this.dragging()) return;
+    const lo = Math.max(0, gesture.startPage - 1);
+    const hi = Math.min(this.nPages() - 1, gesture.startPage + 1);
+    const position = this.position();
+    if (position > hi) this.holdSwipe(gesture, hi);
+    else if (position < lo) this.holdSwipe(gesture, lo);
+  }
+
+  private holdSwipe(gesture: WheelGesture, page: number): void {
+    gesture.held = true;
+    this.swipeHeld.set(true);
+    this.scrollTo(page, false);
+    this.scheduleRelease();
+  }
+
+  private scheduleRelease(): void {
+    if (this.releaseTimer) clearTimeout(this.releaseTimer);
+    this.releaseTimer = setTimeout(() => this.releaseSwipe(), SWIPE_RELEASE_DELAY);
+  }
+
+  private releaseSwipe(): void {
+    if (this.releaseTimer) clearTimeout(this.releaseTimer);
+    this.releaseTimer = null;
+    if (this.wheelGesture) this.wheelGesture.held = false;
+    this.swipeHeld.set(false);
   }
 
   /** Mouse drags go through the swipe tracker; touch stays native scrolling. */
@@ -314,9 +427,8 @@ export class AdwCarousel {
       get orientation() {
         return carousel.orientation();
       },
-      get allowLongSwipes() {
-        return carousel.allowLongSwipes();
-      },
+      // One page per swipe, always: AdwCarousel:allow-long-swipes is not offered (decision 0048).
+      allowLongSwipes: false,
       allowMouseDrag: true,
       reversed: () => this.rtl,
       distance: () => this.distance(),

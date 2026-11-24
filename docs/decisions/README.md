@@ -51,3 +51,4 @@ One file per decision (CLAUDE.md §11). Ask the maintainer before revisiting one
 | [0045](0045-remove-gtk-reference.md) | GTK reference screenshots removed (container, screens, pairs, Playwright project); fidelity rests on the stylesheet port, upstream sources and our visual baselines | accepted (maintainer) |
 | [0046](0046-roadmap-after-phase-1.md) | Roadmap after Phase 1: 2a parity and QoL, 2b icons, 3 docs, 4 clinical UI (was Phase 2), 5 charts | accepted (maintainer) |
 | [0047](0047-opendyslexic-line-metrics.md) | OpenDyslexic `@font-face` line-metric overrides (ascent 100 %, descent 30 %, line gap 0): a `normal` line of 1.30 em instead of 1.82 em; glyphs and spacing unchanged | accepted (maintainer) |
+| [0048](0048-carousel-one-page-per-swipe.md) | Carousel moves at most one page per swipe, flick, drag or wheel step; `allowLongSwipes` removed (differs from libadwaita) | accepted (maintainer) |

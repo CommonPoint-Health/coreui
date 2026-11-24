@@ -34,7 +34,8 @@
         box-sizing: border-box;
         min-inline-size: 0;
         scroll-snap-align: start;
-        // allow-long-swipes FALSE: a swipe stops at the next page.
+        // A swipe or flick stops at the next page, however fast: AdwCarousel with
+        // allow-long-swipes FALSE, which is the only behaviour offered (decision 0048).
         scroll-snap-stop: always;
       }
     }
@@ -44,8 +45,11 @@
       overflow-y: hidden;
     }
 
-    &.long-swipes > .viewport > * {
-      scroll-snap-stop: normal;
+    // A touchpad swipe held on the next page (carousel.ts limitSwipe): its momentum must not
+    // carry the pages on, and Chromium will not let those wheel events be cancelled.
+    // Doubled class: above `.vertical.interactive > .viewport`.
+    &.swipe-held.swipe-held.interactive > .viewport {
+      overflow: hidden;
     }
 
     &.vertical > .viewport {

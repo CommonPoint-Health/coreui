@@ -166,7 +166,7 @@ import { EventLog } from '../shared/event-log';
 
       <section class="demo-section" aria-labelledby="ly-carousel">
         <h2 class="title-4" id="ly-carousel">Carousel</h2>
-        <adw-carousel #carousel label="Patient summary" [spacing]="12" allowLongSwipes class="demo-carousel"
+        <adw-carousel #carousel label="Patient summary" [spacing]="12" class="demo-carousel"
                       (pageChanged)="log.log('Layout', 'carousel page', $event)">
           <adw-status-page iconName="heart-symbolic" title="Vitals" description="Stable overnight" compact />
           <adw-status-page iconName="beaker-symbolic" title="Results" description="3 new results" compact />
