@@ -60,11 +60,9 @@ const ACCENT_NAMES: Readonly<Record<string, string>> = {
   slate: $localize`:@@adw.appearance.accent.slate:Slate`,
 };
 
-// Font family names are not translated.
-const FONTS: readonly { value: DocumentFont; label: string }[] = [
-  { value: 'adwaita', label: 'Adwaita Sans' },
-  { value: 'opendyslexic', label: 'OpenDyslexic' },
-];
+// Font family names are not translated. `adwaita` is the document font: Adwaita
+// Sans, or the brand typeface (`documentFontName`, decision 0052).
+const DEFAULT_DOCUMENT_FONT = 'Adwaita Sans';
 
 type SchemeChoice = 'system' | 'light' | 'dark';
 
@@ -176,7 +174,7 @@ class AccentKeyOption {
           @case ('font') {
             <adw-combo-row class="adw-appearance-font" [title]="labels.font" [subtitle]="labels.fontDescription"
                            [value]="font.font()" (valueChange)="setFont($event)">
-              @for (f of fonts; track f.value) {
+              @for (f of fonts(); track f.value) {
                 <adw-option [value]="f.value">{{ f.label }}</adw-option>
               }
             </adw-combo-row>
@@ -211,6 +209,8 @@ export class AdwAppearanceSettings {
   readonly systemAccent = input(true, { transform: booleanAttribute });
   /** Each row as its own card (AdwPreferencesGroup:separate-rows). */
   readonly separateRows = input(false, { transform: booleanAttribute });
+  /** Name shown for the default document font. Set it to the Sass `$brand-font-family` when the app has one. */
+  readonly documentFontName = input<string>(DEFAULT_DOCUMENT_FONT);
 
   protected readonly labels = {
     style: STYLE,
@@ -225,7 +225,10 @@ export class AdwAppearanceSettings {
     font: FONT,
     fontDescription: FONT_DESCRIPTION,
   };
-  protected readonly fonts = FONTS;
+  protected readonly fonts = computed<readonly { value: DocumentFont; label: string }[]>(() => [
+    { value: 'adwaita', label: this.documentFontName() || DEFAULT_DOCUMENT_FONT },
+    { value: 'opendyslexic', label: 'OpenDyslexic' },
+  ]);
 
   protected readonly shownRows = computed(() => [...new Set(this.rows())]);
 

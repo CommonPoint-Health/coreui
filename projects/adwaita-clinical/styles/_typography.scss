@@ -9,21 +9,28 @@
 // files themselves. Until that script has run the map is empty and only the
 // fallback fonts are used.
 
+@use 'sass:list';
 @use 'sass:map';
 @use 'sass:math';
 @use 'sass:meta';
 @use '../fonts/fonts.generated' as generated;
+@use 'brand';
 
 // Where the app serves the font files (copied from the library's fonts/ folder
 // by an `assets` entry in angular.json). Override if you serve them elsewhere.
 $font-path: '/assets/adwaita-clinical/fonts' !default;
 
-$document-font-family: 'Adwaita Sans', system-ui, -apple-system, 'Segoe UI', Roboto,
-  'Noto Sans', sans-serif !default;
+$_os-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;
+// The brand typeface (_brand.scss) replaces Adwaita Sans when set (decision 0052).
+$_ui-family: 'Adwaita Sans';
+@if brand.$brand-font-family { $_ui-family: brand.$brand-font-family; }
+
+$document-font-family: list.join($_ui-family, $_os-sans, comma) !default;
 // Accessibility alternative, selected by the user (FontService sets
-// data-ac-font="opendyslexic" on <html>). Monospace stays Adwaita Mono.
-$dyslexic-font-family: 'OpenDyslexic', 'Adwaita Sans', system-ui, -apple-system, 'Segoe UI',
-  Roboto, 'Noto Sans', sans-serif !default;
+// data-ac-font="opendyslexic" on <html>). Monospace stays Adwaita Mono. Not
+// configurable: OpenDyslexic cannot be replaced, by a brand font or otherwise;
+// the document font (Adwaita Sans or the brand font) is its fallback.
+$dyslexic-font-family: list.join(('OpenDyslexic', $_ui-family), $_os-sans, comma);
 $monospace-font-family: 'Adwaita Mono', ui-monospace, 'SF Mono', 'Cascadia Mono', Consolas,
   'Noto Sans Mono', monospace !default;
 
@@ -48,6 +55,23 @@ $font-metric-overrides: (
       src: url('#{$font-path}/#{map.get($face, "file")}') format('woff2');
       font-weight: map.get($face, 'weight');
       font-style: map.get($face, 'style');
+      font-display: swap;
+      @if $metrics {
+        ascent-override: map.get($metrics, 'ascent');
+        descent-override: map.get($metrics, 'descent');
+        line-gap-override: map.get($metrics, 'line-gap');
+      }
+    }
+  }
+  // The brand typeface's files, served by the app from $brand-font-path.
+  @each $face in brand.$brand-font-faces {
+    $file: map.get($face, 'file');
+    $metrics: map.get($font-metric-overrides, brand.$brand-font-family);
+    @font-face {
+      font-family: brand.$brand-font-family;
+      src: url('#{brand.$brand-font-path}/#{$file}') format(brand.font-format($file));
+      font-weight: map.get($face, 'weight') or 400;
+      font-style: map.get($face, 'style') or normal;
       font-display: swap;
       @if $metrics {
         ascent-override: map.get($metrics, 'ascent');

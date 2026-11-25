@@ -13,13 +13,14 @@ import { AdwAppearanceSettingsHarness } from './testing/appearance-settings-harn
   imports: [AdwAppearanceSettings, AdwPreferencesPage],
   template: `
     <adw-preferences-page title="Preferences">
-      <adw-appearance-settings [rows]="rows()" [accents]="accents()" description="For this device" />
+      <adw-appearance-settings [rows]="rows()" [accents]="accents()" [documentFontName]="fontName()" description="For this device" />
     </adw-preferences-page>
   `,
 })
 class Host {
   readonly rows = signal<readonly AppearanceSetting[]>(['color-scheme', 'contrast', 'accent', 'density', 'font']);
   readonly accents = signal<readonly string[] | null>(null);
+  readonly fontName = signal('Adwaita Sans');
 }
 
 const html = () => document.documentElement;
@@ -105,6 +106,17 @@ describe('AdwAppearanceSettings', () => {
     expect(html().getAttribute('data-ac-density')).toBe('compact');
     expect(html().getAttribute('data-ac-font')).toBe('opendyslexic');
     expect(await settings.getDensity()).toBe('Compact');
+  });
+
+  it('names the brand typeface as the default document font', async () => {
+    const { fixture, host, settings } = await setup();
+    host.fontName.set('Acme Sans');
+    await fixture.whenStable();
+    expect(await settings.getFont()).toBe('Acme Sans');
+    await settings.selectFont('OpenDyslexic');
+    await settings.selectFont('Acme Sans');
+    await fixture.whenStable();
+    expect(TestBed.inject(FontService).font()).toBe('adwaita');
   });
 
   it('offers the accent presets as a radio group with the default checked', async () => {

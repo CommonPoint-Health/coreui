@@ -1,0 +1,129 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+//
+// Colour maths shared by _accent.scss, _contrast.scss and _brand-colors.scss
+// (internal: not forwarded from the styles entry point). WCAG 2 contrast,
+// OKLab lightness changes and the "least change" search of decision 0052.
+
+@use 'sass:color';
+@use 'sass:list';
+@use 'sass:math';
+
+$aa: 4.5;
+// Searches aim slightly above AA so rounding to 8-bit channels cannot drop below it.
+$aa-target: $aa + 0.05;
+$white: #ffffff;
+$dark-text: rgb(0 0 0 / 80%); // libadwaita's dark text on coloured fills (warning_fg_color)
+
+// Composite a translucent colour over an opaque one.
+@function over($fg, $bg) {
+  $fg: color.to-space($fg, srgb);
+  $bg: color.to-space($bg, srgb);
+  $a: color.channel($fg, 'alpha');
+  @if $a >= 1 { @return $fg; }
+  @return color.mix(color.change($fg, $alpha: 1), $bg, $a * 100%, $method: srgb);
+}
+
+@function luminance($c) {
+  $lin: color.to-space($c, srgb-linear);
+  @return 0.2126 * color.channel($lin, 'red', $space: srgb-linear)
+        + 0.7152 * color.channel($lin, 'green', $space: srgb-linear)
+        + 0.0722 * color.channel($lin, 'blue', $space: srgb-linear);
+}
+
+@function contrast($fg, $bg) {
+  $fg: over($fg, $bg);
+  $l1: luminance($fg);
+  $l2: luminance($bg);
+  @return math.div(math.max($l1, $l2) + 0.05, math.min($l1, $l2) + 0.05);
+}
+
+// Lowest contrast of $fg over a list of opaque surfaces.
+@function min-contrast($fg, $surfaces) {
+  $min: 21;
+  @each $s in $surfaces { $min: math.min($min, contrast($fg, $s)); }
+  @return $min;
+}
+
+// The colour with its OKLab lightness set to $l (Sass expresses it as a
+// percentage), mapped back into the sRGB gamut.
+@function with-lightness($c, $l) {
+  $c: color.change(color.to-space($c, oklab), $lightness: $l);
+  @return color.to-gamut(color.to-space($c, srgb), $method: local-minde);
+}
+
+// Round to 8-bit channels so the output is a readable hex colour.
+@function hex($c) {
+  $c: color.to-space($c, rgb);
+  @return rgb(math.round(color.channel($c, 'red', $space: rgb)),
+              math.round(color.channel($c, 'green', $space: rgb)),
+              math.round(color.channel($c, 'blue', $space: rgb)));
+}
+
+// Euclidean distance in OKLab (ΔE_OK), lightness as a 0–1 fraction.
+@function delta-e-ok($a, $b) {
+  $dl: math.div(color.channel($a, 'lightness', $space: oklab)
+              - color.channel($b, 'lightness', $space: oklab), 100%);
+  $da: color.channel($a, 'a', $space: oklab) - color.channel($b, 'a', $space: oklab);
+  $db: color.channel($a, 'b', $space: oklab) - color.channel($b, 'b', $space: oklab);
+  @return math.sqrt($dl * $dl + $da * $da + $db * $db);
+}
+
+// With $surfaces: does $c as text reach AA on every surface? Without: does
+// $text reach AA on $c as a fill?
+@function _passes($c, $text, $surfaces) {
+  @if $surfaces { @return min-contrast($c, $surfaces) >= $aa-target; }
+  @return contrast($text, $c) >= $aa-target;
+}
+
+// Move OKLab lightness from the colour's own towards $limit (0% or 100%) just
+// far enough to pass. Returns the hex colour, or null when even $limit fails.
+@function _search($c, $limit, $text, $surfaces) {
+  @if _passes($c, $text, $surfaces) { @return hex($c); }
+  @if not _passes(with-lightness($c, $limit), $text, $surfaces) { @return null; }
+  $bad: color.channel($c, 'lightness', $space: oklab);
+  $good: $limit;
+  @for $i from 1 through 24 {
+    $mid: math.div($bad + $good, 2);
+    @if _passes(with-lightness($c, $mid), $text, $surfaces) { $good: $mid; } @else { $bad: $mid; }
+  }
+  $result: hex(with-lightness($c, $good));
+  // Rounding may land a hair below the target; step on until it holds.
+  @while not _passes($result, $text, $surfaces) and $good != $limit {
+    @if $limit == 0% { $good: math.max(0%, $good - 0.25%); } @else { $good: math.min(100%, $good + 0.25%); }
+    $result: hex(with-lightness($c, $good));
+  }
+  @return $result;
+}
+
+// Pick the darkened or the lightened candidate, whichever is closer to $c in
+// ΔE_OK; darkened on a tie (decision 0052). Each candidate is (colour, text) or null.
+@function least-change($c, $dark, $light) {
+  @if $dark == null { @return $light; }
+  @if $light == null { @return $dark; }
+  $dd: math.div(math.round(delta-e-ok($c, list.nth($dark, 1)) * 10000), 10000);
+  $dl: math.div(math.round(delta-e-ok($c, list.nth($light, 1)) * 10000), 10000);
+  @if $dl < $dd { @return $light; }
+  @return $dark;
+}
+
+// A fill that carries text: darken until white text passes, or lighten until
+// libadwaita's dark text passes. Returns (fill, text colour).
+@function least-change-fill($c) {
+  $d: _search($c, 0%, $white, null);
+  $l: _search($c, 100%, $dark-text, null);
+  @if $d { $d: ($d, $white); }
+  @if $l { $l: ($l, $dark-text); }
+  @return least-change($c, $d, $l);
+}
+
+// The colour used as text on every surface in $surfaces (opaque colours).
+// Returns the adjusted colour, or null if neither direction can reach AA.
+@function least-change-text($c, $surfaces) {
+  $d: _search($c, 0%, null, $surfaces);
+  $l: _search($c, 100%, null, $surfaces);
+  @if $d { $d: ($d,); }
+  @if $l { $l: ($l,); }
+  $pick: least-change($c, $d, $l);
+  @if $pick == null { @return null; }
+  @return list.nth($pick, 1);
+}

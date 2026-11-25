@@ -15,6 +15,9 @@
 // (mixins, tokens/colors, shape, density) for Sass variables and mixins;
 // they never emit :root blocks themselves.
 
+// Brand first: accent and typography read it, so the app's configuration must
+// reach it before anything else loads it (decision 0052).
+@forward 'brand' hide font-format, semantic-target, $brand-semantic;
 @forward 'accent';
 @forward 'typography';
 @forward 'density';
@@ -34,6 +37,7 @@
 
 @use '@angular/cdk' as cdk;
 @use 'accent';
+@use 'brand-colors';
 @use 'typography';
 @use 'density';
 @use 'forced-colors';
@@ -54,6 +58,7 @@
     @include accent.accent-tokens;
     @include colors.color-tokens;
     @include contrast.contrast-tokens;
+    @include brand-colors.brand-tokens;
     @include typography.typography-tokens;
     @include icons.icon-font-face;
     @include density.density-tokens;
@@ -76,5 +81,6 @@
   @layer adw.utilities {
     @include utilities.utilities;
     @include icons.icon-utilities;
+    @include brand-colors.brand-utilities;
   }
 }

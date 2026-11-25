@@ -79,6 +79,56 @@ They are served from `/assets/adwaita-clinical/fonts` by default. If you serve
 them elsewhere, set `$font-path` in the `@use … with (…)` above. Nothing is
 loaded from a CDN.
 
+### Brand
+
+An organisation's colours and typeface go in the same `with (…)`
+(decision 0052):
+
+```scss
+@use 'adwaita-clinical/styles' as adw with (
+  $brand-colors: ('navy': #1f3a5f, 'sun': #f2b705),
+  $brand-font-family: 'Acme Sans',
+  $brand-font-faces: (
+    (file: 'AcmeSans-Variable.woff2', weight: 100 900, style: normal),
+    (file: 'AcmeSans-Italic.woff2', weight: 100 900, style: italic),
+  ),
+  $brand-font-path: '/assets/brand/fonts',
+  $brand-contextual: ('success': #1e7d46, 'danger': #b3261e),
+);
+@include adw.core;
+```
+
+Each brand colour gives:
+
+| | |
+|---|---|
+| `.brand-<name>-bg` | background = `--ac-brand-<name>-bg-color`, text = white or dark, whichever reaches 4.5:1 |
+| `.brand-<name>-fg-light` / `.brand-<name>-fg-dark` | `color` = the matching property below |
+| `--ac-brand-<name>-bg-color` | the colour as a fill |
+| `--ac-brand-<name>-fg-light` | the colour as text and icons on light backgrounds (window, view, card, dialog, popover, sidebar) |
+| `--ac-brand-<name>-fg-dark` | the same on dark backgrounds |
+
+Each value is the brand colour changed as little as possible (distance in
+OKLab) to reach WCAG AA: darkened or lightened, whichever changes it less, and
+darkened when both change it equally. A colour that already passes is kept.
+Brand colours are also accent presets (`$accent: 'navy'`, `AccentService`),
+where the accent's own `$accent-aa-policy` applies.
+
+`$brand-contextual` takes `success`, `warning`, `error` (or its alias `danger`)
+and `destructive`. They get the same classes and properties under the name you
+give, and replace libadwaita's semantic colours that the widgets use
+(`--<ctx>-bg-color`, `--<ctx>-fg-color`, and `--<ctx>-color` = fg-light in the
+light scheme, fg-dark in the dark one); `danger` sets the `error` colours.
+Contextual colours are not accent presets.
+
+`$brand-font-family` replaces Adwaita Sans as the document font, with the OS
+fonts as fallbacks. `$brand-font-faces` emits `@font-face` rules for files the
+app serves from `$brand-font-path` (`.woff2`, `.woff`, `.ttf`, `.otf`); leave it
+out if the app loads the font another way. Adwaita Mono stays the monospace
+font and OpenDyslexic stays the user's reading-font choice; neither can be
+replaced. Set `documentFontName` on `<adw-appearance-settings>` so the font row
+shows your typeface's name.
+
 ### Motion
 
 Animations are CSS transitions and animations. libadwaita's easings and
@@ -241,7 +291,9 @@ import { AdwAppearanceSettings } from 'adwaita-clinical/settings';
 
 Inputs: `rows` (`color-scheme`, `contrast`, `accent`, `density`, `font`),
 `accents`, `systemAccent` (offer System where supported; default true),
-`title` (default "Appearance"), `description`, `separateRows`. The test
+`title` (default "Appearance"), `description`, `separateRows`,
+`documentFontName` (the name shown for the default font; set it to your
+`$brand-font-family`). The test
 harness is `AdwAppearanceSettingsHarness` from
 `adwaita-clinical/settings/testing`.
 

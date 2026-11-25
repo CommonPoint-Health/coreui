@@ -1,0 +1,123 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+//
+// Brand configuration: an organisation's colours and typeface (decision 0052).
+//
+//   @use 'adwaita-clinical/styles' as adw with (
+//     $brand-colors: ('navy': #1f3a5f, 'sun': #f2b705),
+//     $brand-font-family: 'Acme Sans',
+//     $brand-font-faces: (
+//       (file: 'AcmeSans-Variable.woff2', weight: 100 900, style: normal),
+//       (file: 'AcmeSans-Italic.woff2', weight: 100 900, style: italic),
+//     ),
+//     $brand-font-path: '/assets/brand/fonts',
+//     $brand-contextual: ('success': #1e7d46, 'danger': #b3261e),
+//   );
+//   @include adw.core;
+//
+// Colours. Every brand colour gets
+//   --ac-brand-<name>-bg-color   a fill, with a text colour that reaches 4.5:1 on it
+//   --ac-brand-<name>-fg-light   the colour as text / icons on light backgrounds
+//   --ac-brand-<name>-fg-dark    the colour as text / icons on dark backgrounds
+//   .brand-<name>-bg             background = the fill, color = its text colour
+//   .brand-<name>-fg-light       color = --ac-brand-<name>-fg-light
+//   .brand-<name>-fg-dark        color = --ac-brand-<name>-fg-dark
+// Each is the colour moved the least (ΔE in OKLab) that reaches WCAG AA:
+// darkened or lightened, whichever changes it less; darkened on a tie. A fill
+// is darkened for white text or lightened for dark text. The brand colours are
+// also accent presets ($accent: 'navy', AccentService), handled there by the
+// accent's own $accent-aa-policy. Output: _brand-colors.scss.
+//
+// Contextual colours. $brand-contextual takes success, warning, error (or its
+// alias danger) and destructive. Each gets the same classes and properties under
+// its configured name, and replaces libadwaita's semantic colours that widgets
+// use: --<ctx>-bg-color (the fill), --<ctx>-fg-color (its text) and
+// --<ctx>-color (fg-light in the light scheme, fg-dark in the dark one).
+// danger sets libadwaita's error colours. Contextual colours are not accent presets.
+//
+// Typeface. $brand-font-family replaces Adwaita Sans as the document font
+// (OS fonts stay as fallbacks). $brand-font-faces are @font-face rules for files
+// the app serves from $brand-font-path; leave it empty if the app loads the font
+// itself. Adwaita Mono stays the monospace font, and OpenDyslexic stays the
+// user-selectable reading font: neither can be replaced. Output: _typography.scss.
+
+@use 'sass:list';
+@use 'sass:map';
+@use 'sass:meta';
+@use 'sass:string';
+
+// ---------------------------------------------------------------- configuration
+$brand-colors: () !default;          // name: colour
+$brand-font-family: null !default;   // family name (string), or null for Adwaita Sans
+$brand-font-faces: () !default;      // list of (file, weight, style) maps
+$brand-font-path: '/assets/brand/fonts' !default;
+$brand-contextual: () !default;      // success | warning | error | danger | destructive: colour
+
+// ---------------------------------------------------------------- validation
+@if meta.type-of($brand-colors) != 'map' and not (meta.type-of($brand-colors) == 'list' and list.length($brand-colors) == 0) {
+  @error '$brand-colors must be a map of name: colour, got #{meta.inspect($brand-colors)}';
+}
+@each $name, $c in $brand-colors {
+  @if meta.type-of($c) != 'color' {
+    @error 'Brand colour "#{$name}" must be a colour, got #{meta.inspect($c)}';
+  }
+}
+
+$_reserved-families: ('opendyslexic', 'adwaita mono');
+@if $brand-font-family != null {
+  @if meta.type-of($brand-font-family) != 'string' {
+    @error '$brand-font-family must be a family name string, got #{meta.inspect($brand-font-family)}';
+  }
+  @if list.index($_reserved-families, string.to-lower-case($brand-font-family)) {
+    @error '$brand-font-family cannot be "#{$brand-font-family}": OpenDyslexic and Adwaita Mono are not replaceable.';
+  }
+}
+@if list.length($brand-font-faces) > 0 and $brand-font-family == null {
+  @error '$brand-font-faces needs $brand-font-family.';
+}
+@each $face in $brand-font-faces {
+  @if meta.type-of($face) != 'map' or not map.has-key($face, 'file') {
+    @error 'Each $brand-font-faces entry needs at least (file: …), got #{meta.inspect($face)}';
+  }
+}
+
+// libadwaita semantic colour each contextual name replaces.
+$_contextual-targets: ('success': 'success', 'warning': 'warning', 'error': 'error', 'danger': 'error',
+  'destructive': 'destructive');
+@if meta.type-of($brand-contextual) != 'map' and not (meta.type-of($brand-contextual) == 'list' and list.length($brand-contextual) == 0) {
+  @error '$brand-contextual must be a map of name: colour, got #{meta.inspect($brand-contextual)}';
+}
+@if map.has-key($brand-contextual, 'error') and map.has-key($brand-contextual, 'danger') {
+  @error '$brand-contextual: give error or danger (its alias), not both.';
+}
+@each $name, $c in $brand-contextual {
+  @if not map.has-key($_contextual-targets, $name) {
+    @error 'Unknown contextual colour "#{$name}". Known: #{map.keys($_contextual-targets)}';
+  }
+  @if meta.type-of($c) != 'color' {
+    @error 'Contextual colour "#{$name}" must be a colour, got #{meta.inspect($c)}';
+  }
+  @if map.has-key($brand-colors, $name) {
+    @error '"#{$name}" is in both $brand-colors and $brand-contextual.';
+  }
+}
+
+// Configured contextual name → the libadwaita semantic colour it replaces.
+@function semantic-target($name) { @return map.get($_contextual-targets, $name); }
+
+// The libadwaita semantic colours the brand replaces (semantic name: colour).
+$brand-semantic: ();
+@each $name, $c in $brand-contextual {
+  $brand-semantic: map.set($brand-semantic, semantic-target($name), $c);
+}
+
+// ---------------------------------------------------------------- helpers
+
+// CSS format() hint from the file extension.
+@function font-format($file) {
+  $f: string.to-lower-case($file);
+  @each $ext, $format in ('.woff2': 'woff2', '.woff': 'woff', '.ttf': 'truetype', '.otf': 'opentype') {
+    $n: string.length($ext);
+    @if string.length($f) > $n and string.slice($f, -$n) == $ext { @return $format; }
+  }
+  @error 'Unknown font format for "#{$file}" (use .woff2, .woff, .ttf or .otf).';
+}
