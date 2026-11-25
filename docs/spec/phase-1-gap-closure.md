@@ -41,7 +41,7 @@ Dropped at review:
   output, then re-run them. Add the header to `vitest.shims.d.ts` and `.storybook/typings.d.ts`.
 - **README:** add install steps and peer dependencies, the services, per-entry-point imports, the
   icon font asset and the settings component (Domain B).
-- Still open for the maintainer (not agent work): icon-set provenance for `NOTICE`.
+- Icon-set provenance for `NOTICE`: confirmed by the maintainer on 2026-11-24 (CC BY-SA 3.0; decision 0006).
 
 ## Domain B: Theming services and a reusable settings component (one agent)
 - **Colour scheme from the system, current best practice:**
@@ -169,7 +169,7 @@ widget-factory sources, and our own visual baselines.
 ## Domain H: dropped (2026-11-23)
 Dropped by the maintainer before Phase 1 closed: no longer needed. CI stays as it is (`.github/workflows/pack.yml`:
 unit tests, build, pack; the Playwright suites stay local). Firefox / WebKit projects, Linux baselines, an accent e2e
-mode and the Terra translation seeding are not part of Phase 1.
+mode are not part of Phase 1. Translation seeding (Terra, then libadwaita and GTK, decision 0050) was done after all on 2026-11-24 (`status.md`).
 
 ---
 

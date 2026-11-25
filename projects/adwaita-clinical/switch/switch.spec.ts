@@ -13,6 +13,7 @@ import { AdwSwitchHarness } from './testing/switch-harness';
     <button adw-switch id="wifi" [(active)]="wifi" [disabled]="disabled()"></button>
     <button adw-switch aria-label="Bluetooth" [formControl]="bluetooth"></button>
     <button adw-switch aria-label="Consent" [formControl]="consent"></button>
+    <button adw-switch aria-label="Share" [(active)]="share" [state]="saved()" (stateSet)="requests.push($event)"></button>
   `,
 })
 class Host {
@@ -20,6 +21,9 @@ class Host {
   readonly disabled = signal(false);
   readonly bluetooth = new FormControl(true, { nonNullable: true });
   readonly consent = new FormControl(false, { nonNullable: true, validators: Validators.requiredTrue });
+  readonly share = signal(false);
+  readonly saved = signal<boolean | undefined>(false);
+  readonly requests: boolean[] = [];
 }
 
 describe('AdwSwitch', () => {
@@ -83,5 +87,42 @@ describe('AdwSwitch', () => {
     expect(await consent.isInvalid()).toBe(true);
     await consent.toggle();
     expect(await consent.isInvalid()).toBe(false);
+  });
+
+  it('follows active with its state unless state is bound', async () => {
+    const { loader } = setup();
+    const wifi = await loader.getHarness(AdwSwitchHarness.with({ selector: '#wifi' }));
+    expect(await wifi.getState()).toBe(false);
+    await wifi.toggle();
+    expect(await wifi.getState()).toBe(true);
+  });
+
+  it('keeps a delayed state until the app sets it (GtkSwitch::state-set)', async () => {
+    const { host, loader } = setup();
+    const share = await loader.getHarness(AdwSwitchHarness.with({ label: 'Share' }));
+    await share.toggle();
+    // The slider moves at once; the trough waits for the save.
+    expect(await share.isActive()).toBe(true);
+    expect(await share.getState()).toBe(false);
+    expect(host.requests).toEqual([true]);
+    host.saved.set(true);
+    expect(await share.getState()).toBe(true);
+    // A failed save: the app puts the switch back.
+    await share.toggle();
+    expect(host.requests).toEqual([true, false]);
+    expect(await share.getState()).toBe(true);
+    host.share.set(true);
+    expect(await share.isActive()).toBe(true);
+    // Unbinding the state makes it follow active again.
+    host.saved.set(undefined);
+    host.share.set(false);
+    expect(await share.getState()).toBe(false);
+  });
+
+  it('emits stateSet only for the user, not for writes from code', async () => {
+    const { host, fixture } = setup();
+    host.share.set(true);
+    fixture.detectChanges();
+    expect(host.requests).toEqual([]);
   });
 });

@@ -99,6 +99,7 @@ M0 is complete.
     show in high contrast and forced colors, so colour never carries the state alone.
   - Invalid form controls (touched or dirty) set `aria-invalid` (role switch supports it).
   - Not ported: dragging the slider (gtkswitch.c pan gesture); clicks, Space and Enter toggle.
+  - Delayed state (`state`, `stateSet`) added in the M6 API gap review (2026-11-24), below.
   - High contrast: checked keeps the accent fill on hover/active (the :root specificity of the
     high-contrast trough rules would otherwise win). Forced colors drawn with system colours.
   - All modes checked by eye; compared with the widget factory's switches.
@@ -186,7 +187,7 @@ M0 is complete.
   - `adw-progress-bar`, role progressbar. `fraction`, `indeterminate` (activity mode: a fifth-width block
     bouncing; still under reduced motion; aria-busy, no value), `showText` (LOCALE_ID percentage) / `text`
     (also aria-valuetext), `inverted`, `vertical`, `osd`. GTK's `pulse()` stepping is not ported: the
-    indeterminate animation runs by itself.
+    indeterminate animation runs by itself (Phase 2a, Domain D3).
   - Both: all modes checked by eye; compared with the widget factory.
 - [x] Spinner (`spinner` entry point)
   - `adw-spinner`: SVG ring (15 %) + arc, stroke = size / 8, in currentColor; 16–64px (`size` /
@@ -707,7 +708,7 @@ Second pass (rest of M3): Dialog → Alert dialog → Toast → Shortcuts dialog
 
 M3 is complete.
 
-Deferred from M3 (not done yet; each needs its own plan before it is built; open ones except dialog breakpoints and calendar day details are scheduled in M6, domains D, F, G). Items marked *after M4* depend on M4
+Deferred from M3 (not done yet; each needs its own plan before it is built; open ones except dialog breakpoints and calendar day details (closed 2026-11-24, see below) are scheduled in M6, domains D, F, G). Items marked *after M4* depend on M4
 widgets and are done once those land.
 - [x] Dialog: a header bar with the title and a close button. Done after M4: dialogs (`open()` and `adw-dialog`)
   provide `ADW_HEADER_BAR_CONTEXT`, so an `adw-header-bar` in the content shows the dialog's `title` and a close
@@ -743,8 +744,11 @@ widgets and are done once those land.
   M6 (decision 0027); mnemonics stay out (no mnemonics on the web, per the M6 scope).
 - [x] Color chooser (M6 Domain F): the checkerboard behind translucent swatches, the swatch context menu ("Customize"), drag and drop
   of colours.
-- [ ] Calendar: GtkCalendar's day details / extra rows are not ported; check whether Phase 4 (Terra date pickers)
-  needs more than the grid (e.g. a date-picker dialog built from AdwDialog + AdwCalendar).
+- [x] ~~Calendar: GtkCalendar's day details / extra rows~~: nothing to port. Day details (detail func,
+  `show-details`, detail rows) were GTK 3 only; GTK 4's gtkcalendar.c has none. Closed by the maintainer on
+  2026-11-24. The real gap for Terra's date picker (`excludeDates` / `includeDates` / `filterDate`: disabling single
+  days; `AdwCalendar` has only `min` / `max` and `markedDays`) and a dialog-style date picker (AdwDialog +
+  AdwCalendar) go to the Phase 4 review (`phase-4-clinical-ui.md`, carried-over questions).
 
 ### M4 – Layout and navigation
 - Clamp: once AdwClamp exists, use it in AdwPreferencesPage and AdwStatusPage (deferred from M2, above).
@@ -1181,7 +1185,10 @@ Domain A – Repo hygiene and docs
   (generated SCSS re-run; the icon font binary was kept as committed, since its build embeds timestamps)
 - [x] README: install, peer dependencies, services, entry-point imports, icon font asset, upstream sources
   (`AC_REFERENCE_DIR`). The settings component is documented when Domain B builds it.
-- [x] Maintainer: icon-set provenance for NOTICE (2026-11-24: CC-BY-SA-3.0, decision 0006)
+- [x] Maintainer: icon-set provenance for NOTICE (2026-11-24): derived from the GNOME Adwaita icons and Terra's
+  icons, restyled, duplicates removed; CC BY-SA 3.0. NOTICE and decision 0006 updated.
+  The library's package.json says `LGPL-3.0-or-later AND CC-BY-SA-3.0`; `npm run build` now copies LICENSE and NOTICE
+  into `dist/adwaita-clinical` (ng-packagr can't read assets outside the library), so the packed library carries them.
 
 Domain B – Theming services and settings component
 - [x] ThemeService follows `prefers-color-scheme` / `prefers-contrast` live; `color-scheme` on `:root`; prefer-light /
@@ -1531,8 +1538,33 @@ application / settings back ends, deprecated widgets). Real gaps left:
   selects, as gtklistfactorywidget.c) and `activateOnSingleClick` to the list box and flow box (default on; a click on
   an option now also emits the row's `activated`, as GTK; Ctrl / Shift clicks still only change the selection).
   Checked: unit 487, stories 234, library build, i18n; e2e visual / a11y / text-spacing for the changed groups.
-- Low value, candidates to skip with a note: navigation view `hhomogeneous` / `vhomogeneous`, a public
-  `visibleSubmenu` on popover menus, menu button `active` as a model, switch delayed state (GtkSwitch:state).
+- Low value (maintainer's call, 2026-11-24):
+  - [x] ~~Navigation view `hhomogeneous` / `vhomogeneous`~~: skipped. Pages fill their container on the web, so
+    sizing the view to its largest page has almost no effect.
+  - [x] ~~Public `visibleSubmenu` on popover menus~~: skipped. Submenus open from keyboard and pointer; opening one
+    from code is rarely needed.
+  - [x] ~~Menu button `active` as a model~~: skipped in Phase 1; moved to Phase 2a, Domain D4 (2026-11-24).
+  - [x] Switch delayed state (GtkSwitch:state, ::state-set). Done 2026-11-24. `state` input (unset: follows
+    `active`, as GTK's default ::state-set handler) and `stateSet` output (user toggles only; writes from code or
+    forms don't emit it, unlike GTK, since the caller already knows the value). As gtkswitch.c, the slider and
+    `aria-checked` follow `active` and the trough and slider colour follow `state` (GTK's :checked), carried by
+    `data-ac-state="on|off"` on the host; forced colors split the same way. No extra ARIA while pending, as GTK:
+    apps report the outcome (e.g. a toast when a save fails). Harness `getState()`. Stories: two pending switches
+    in "States"; "Delayed State" (a save that succeeds and one that fails, play test). Checked: unit 498, switch
+    story tests, library build; visual / a11y / text spacing for the switch stories in all eight modes (new
+    baselines). Found while checking: OpenDyslexic baselines across the library (185 of 216) and the boxed list's
+    value rows (spin row's last button) were not regenerated after f66397a (decision 0047); regenerated below.
+- [x] Visual baselines brought up to date (2026-11-24; maintainer checked the changed widgets by hand). 285 stale
+  screens, all from f66397a: every OpenDyslexic screen whose text height changed with the line-metric overrides
+  (decision 0047: glyphs and spacing unchanged, lines shorter); homogeneous toggle groups (appearance settings,
+  preferences page and dialog); the spin row's circular last button (value rows, selectable titles); the alert
+  dialog's width cap (stacked responses; default in forced colors, where the 1px border now wraps the body onto
+  two lines); the carousel "Lines" story, which now ends on page 2 (steps count from the target page). The
+  resizable split view stories (decision 0049) had no committed baselines; added (24 screens). Visual 1,728 pass;
+  a11y and text spacing 2,380 pass (axe clean, no clipping in either font).
+  - Popover fix found by the rerun: the arrow was placed once, so a label that grew after opening (OpenDyslexic
+    swapping in) left it off the anchor's centre, and "Pushed Into View [opendyslexic]" failed about 1 run in 10.
+    The popover's ResizeObserver now watches the anchor as well as the box; 20 of 20 repeats pass.
 - Phase 2a candidate (already noted under M5): virtual scrolling for long lists and the column view (GtkListView).
 
 Domain G – GTK reference screenshots: dropped on 2026-11-23 with the GTK reference itself (decision 0045).
@@ -1543,33 +1575,21 @@ Domain G – GTK reference screenshots: dropped on 2026-11-23 with the GTK refer
   froze every later scene.
 
 Domain H – CI, browsers, i18n: dropped by the maintainer on 2026-11-23 (no longer needed; see the M6 spec).
+- [x] Translation seeding, done after all (2026-11-24, CLAUDE.md §9). Terra has 324 English strings and only 11 of ours
+  mean the same thing (`tools/i18n-terra-seeds.json`). The rest are libadwaita / GTK text, so the maintainer accepted
+  seeding from their `po/` catalogues next (decision 0050, `tools/i18n-gnome-seeds.json`, `tools/i18n-po.mjs`): 126
+  messages mapped, Terra first. Result: 128 of 166 translated in de, es (all three), fr (both), pt, pt-BR, sv (both),
+  en-GB; 127 fi-FI; 124 nl / nl-BE; ar 35 (GTK only, libadwaita has no Arabic); en-CA 15; en-AU 11. Spot-checked
+  German, French, Finnish and Arabic; GTK's Finnish `% %` typo is read as `%`. The 38 left are our own strings
+  (density, OpenDyslexic, resize handles, carousel roles…), `initial`. Tool tests 12, i18n check with and without
+  the reference tree.
+
+M6 is complete (2026-11-24).
+
+**Phase 1 is complete (2026-11-24).** M0–M6 are done; Phase 2a and 2b can start with their reviews.
 
 ## Phase 2a – Web framework parity, bug fixes and QoL
-In progress since 2026-11-23, ahead of the formal M6 close (see "M6 close-out" below). Plan:
-`docs/spec/phase-2a-parity-and-qol.md` (draft, decision 0046). Work so far came from a hands-on review in a new demo
-app, not from the Domain B / C reviews the spec asks for; it is recorded here under the domain it belongs to.
-
-M6 close-out (the roadmap has 2a wait for M6; these are what keeps M6 and Phase 1 from being marked done)
-- [x] Maintainer: icon-set provenance for NOTICE (M6 Domain A, CLAUDE.md §14): derived from GNOME's Adwaita icons,
-  CC-BY-SA-3.0; the set and icon font ship under CC-BY-SA-3.0 (NOTICE, decision 0006)
-- [x] Icon font metadata: `tools/build-icon-font.mjs` writes CC-BY-SA-3.0 (and the GNOME attribution) into the
-  font's `name` table; font rebuilt (2026-11-24). Only `name` and `head` (build date) changed; outlines, `cmap`,
-  metrics and the generated tables are unchanged
-- [ ] Decide the "low value, candidates to skip" API items from the M6 gap review (navigation view
-  `hhomogeneous` / `vhomogeneous`, popover menu `visibleSubmenu`, menu button `active` model, switch delayed state)
-- [ ] Calendar day details / extra rows: confirm it moves to Phase 4 (M3 note), then tick or move it
-- [ ] Mark M6 and Phase 1 done
-
-Testing surface (supports C1; not a spec item)
-- [x] Demo app `demo-base-app` (`npm run demo`, port 4300; `npm run build:demo`): a shell built from the library
-  (resizable sidebar, preferences, toast overlay) with a page per widget group and a test-controls page (the
-  appearance settings, locale and direction, read-outs of the browser-controlled media features). Every exported widget has a demo (b7c1bee); the clinical scenario and
-  event-log pages were removed again. Icon gallery: every glyph, searchable, filters for multi-colour / aliases /
-  32 px, 16 or 32 px (3a45b56). It reads the generated glyph table by relative path; the library still exports no
-  runtime icon list (a Phase 3 docs question).
-- [x] Regression suite `e2e/regressions/toolkit-ui.spec.ts` in Chromium, WebKit and Firefox (`npm run
-  e2e:regressions`, local only, against the Storybook build): one test per fix below. Two carousel touchpad tests
-  skip Chromium (it cannot synthesise precise wheel deltas).
+Not started; Phase 1 is done, so the review can begin. Plan: `docs/spec/phase-2a-parity-and-qol.md` (draft, decision 0046).
 
 Domain A – Skeleton loader (accepted)
 - [ ] `AdwSkeleton` (`skeleton`): inventory row, plan comment, decision for the design
@@ -1608,6 +1628,12 @@ Domain C – Quality of life and bug fixes
   libadwaita: decision 0049 (**proposed**: needs the maintainer). Unit tests, harness methods, stories; the demo
   shell uses it. A feature outside the three domains; no Phase 2a inventory section exists yet.
 - [ ] Findings accepted by the maintainer
+
+Domain D – Items carried from Phase 1 (accepted 2026-11-24)
+- [ ] D1 a11y and text-spacing suites in WebKit and Firefox (local, no screenshots)
+- [ ] D2 About / legal dialog (component or recipe; library credits as data)
+- [ ] D3 Progress bar `pulse()` stepping
+- [ ] D4 Menu button `active` as a two-way model
 
 ## Phase 2b – Icon refinement
 Closed 2026-11-23: no changes needed. Findings: `docs/spec/phase-2b-icon-refinement.md`.

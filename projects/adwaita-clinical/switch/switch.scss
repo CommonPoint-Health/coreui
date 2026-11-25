@@ -11,6 +11,10 @@
 @use '../styles/tokens/colors.generated' as c;
 @use '../styles/tokens/shape.generated' as s;
 
+// GTK draws :checked from GtkSwitch:state (the trough and slider colour) and
+// places the slider from :active (gtkswitch.c handle_pos); they differ only
+// during a delayed state change.
+$on: '[data-ac-state="on"]';
 $checked: '[aria-checked="true"]';
 $enabled: ':where(:not(:disabled))';
 $slider-size: 20px;
@@ -126,8 +130,12 @@ $handle-transition: inset-inline-start 100ms e.easing('ease-out-cubic');
       background: c.$slider_hover_color;
     }
 
+    &#{$checked} > .adw-switch-slider {
+      inset-inline-start: calc(100% - #{$slider-size + $padding});
+    }
+
     // adw: _switch.scss  switch:checked (L41–55)
-    &#{$checked} {
+    &#{$on} {
       color: var(--accent-fg-color);
       background-color: var(--accent-bg-color);
 
@@ -160,13 +168,12 @@ $handle-transition: inset-inline-start 100ms e.easing('ease-out-cubic');
       }
 
       > .adw-switch-slider {
-        inset-inline-start: calc(100% - #{$slider-size + $padding});
         background-color: c.$slider_hover_color;
       }
     }
 
     // adw: _switch.scss  .osd switch:checked (L57–61)
-    .osd &#{$checked} {
+    .osd &#{$on} {
       background-color: $osd-switch-checked-color;
     }
 
@@ -193,15 +200,18 @@ $handle-transition: inset-inline-start 100ms e.easing('ease-out-cubic');
         background: ButtonText;
       }
 
+      &#{$checked} > .adw-switch-slider {
+        inset-inline-start: calc(100% - #{$slider-size + $padding - 1px});
+      }
+
       // .osd: its checked fill rule is more specific than this one.
-      &#{$checked},
-      .osd &#{$checked} {
+      &#{$on},
+      .osd &#{$on} {
         border-color: Highlight;
         color: HighlightText;
         background: Highlight;
 
         > .adw-switch-slider {
-          inset-inline-start: calc(100% - #{$slider-size + $padding - 1px});
           background: HighlightText;
         }
       }
@@ -216,7 +226,7 @@ $handle-transition: inset-inline-start 100ms e.easing('ease-out-cubic');
         }
       }
 
-      &#{$checked}:disabled {
+      &#{$on}:disabled {
         color: Canvas;
         background: GrayText;
 

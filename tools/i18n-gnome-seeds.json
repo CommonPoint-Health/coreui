@@ -1,0 +1,570 @@
+{
+  "$comment": "Library message ID → the libadwaita / GTK gettext entry whose translations seed it (decision 0050). Only map an entry GNOME uses for the same thing; Terra seeds win. `npm run i18n` lists candidates.",
+  "adw.appearance.accent": {
+    "project": "libadwaita-main",
+    "msgid": "Accent Color"
+  },
+  "adw.appearance.accent.blue": {
+    "project": "libadwaita-main",
+    "msgid": "Blue"
+  },
+  "adw.appearance.accent.green": {
+    "project": "libadwaita-main",
+    "msgid": "Green"
+  },
+  "adw.appearance.accent.orange": {
+    "project": "libadwaita-main",
+    "msgid": "Orange"
+  },
+  "adw.appearance.accent.pink": {
+    "project": "libadwaita-main",
+    "msgid": "Pink"
+  },
+  "adw.appearance.accent.purple": {
+    "project": "libadwaita-main",
+    "msgid": "Purple"
+  },
+  "adw.appearance.accent.red": {
+    "project": "libadwaita-main",
+    "msgid": "Red"
+  },
+  "adw.appearance.accent.slate": {
+    "project": "libadwaita-main",
+    "msgid": "Slate"
+  },
+  "adw.appearance.accent.teal": {
+    "project": "libadwaita-main",
+    "msgid": "Teal"
+  },
+  "adw.appearance.accent.yellow": {
+    "project": "libadwaita-main",
+    "msgid": "Yellow"
+  },
+  "adw.appearance.font": {
+    "project": "gtk-main",
+    "msgid": "Font"
+  },
+  "adw.appearance.high-contrast": {
+    "project": "libadwaita-main",
+    "msgid": "High Contrast"
+  },
+  "adw.appearance.style.dark": {
+    "project": "gtk-main",
+    "msgid": "Dark"
+  },
+  "adw.appearance.style.light": {
+    "project": "gtk-main",
+    "msgid": "Light"
+  },
+  "adw.avatar.label": {
+    "project": "libadwaita-main",
+    "msgid": "Avatar of %s"
+  },
+  "adw.calendar.next-month": {
+    "project": "gtk-main",
+    "msgid": "Next Month"
+  },
+  "adw.calendar.next-year": {
+    "project": "gtk-main",
+    "msgid": "Next Year"
+  },
+  "adw.calendar.previous-month": {
+    "project": "gtk-main",
+    "msgid": "Previous Month"
+  },
+  "adw.calendar.previous-year": {
+    "project": "gtk-main",
+    "msgid": "Previous Year"
+  },
+  "adw.color-chooser.add": {
+    "project": "gtk-main",
+    "msgid": "Add Color"
+  },
+  "adw.color-chooser.color": {
+    "project": "gtk-main",
+    "msgid": "Color: %s"
+  },
+  "adw.color-chooser.custom": {
+    "project": "gtk-main",
+    "msgid": "Custom"
+  },
+  "adw.color-chooser.custom-color": {
+    "project": "gtk-main",
+    "msgid": "Custom color %d: %s"
+  },
+  "adw.color-chooser.customize": {
+    "project": "gtk-main",
+    "msgid": "Customize"
+  },
+  "adw.color-chooser.swatch-menu": {
+    "project": "gtk-main",
+    "msgid": "Color"
+  },
+  "adw.color-dialog.cancel": {
+    "project": "gtk-main",
+    "msgid": "_Cancel"
+  },
+  "adw.color-dialog.select": {
+    "project": "gtk-main",
+    "msgid": "_Select"
+  },
+  "adw.color-dialog.title": {
+    "project": "gtk-main",
+    "msgid": "Pick a Color"
+  },
+  "adw.color-editor.hue": {
+    "project": "gtk-main",
+    "msgid": "Hue"
+  },
+  "adw.color-editor.plane": {
+    "project": "gtk-main",
+    "msgid": "Saturation and value"
+  },
+  "adw.color.black": {
+    "project": "gtk-main",
+    "msgctxt": "Color name",
+    "msgid": "Black"
+  },
+  "adw.color.blue": {
+    "project": "gtk-main",
+    "msgctxt": "Color name",
+    "msgid": "Blue"
+  },
+  "adw.color.brown": {
+    "project": "gtk-main",
+    "msgctxt": "Color name",
+    "msgid": "Brown"
+  },
+  "adw.color.dark-blue": {
+    "project": "gtk-main",
+    "msgctxt": "Color name",
+    "msgid": "Dark Blue"
+  },
+  "adw.color.dark-brown": {
+    "project": "gtk-main",
+    "msgctxt": "Color name",
+    "msgid": "Dark Brown"
+  },
+  "adw.color.dark-gray-1": {
+    "project": "gtk-main",
+    "msgctxt": "Color name",
+    "msgid": "Dark Gray 1"
+  },
+  "adw.color.dark-gray-2": {
+    "project": "gtk-main",
+    "msgctxt": "Color name",
+    "msgid": "Dark Gray 2"
+  },
+  "adw.color.dark-gray-3": {
+    "project": "gtk-main",
+    "msgctxt": "Color name",
+    "msgid": "Dark Gray 3"
+  },
+  "adw.color.dark-gray-4": {
+    "project": "gtk-main",
+    "msgctxt": "Color name",
+    "msgid": "Dark Gray 4"
+  },
+  "adw.color.dark-green": {
+    "project": "gtk-main",
+    "msgctxt": "Color name",
+    "msgid": "Dark Green"
+  },
+  "adw.color.dark-orange": {
+    "project": "gtk-main",
+    "msgctxt": "Color name",
+    "msgid": "Dark Orange"
+  },
+  "adw.color.dark-purple": {
+    "project": "gtk-main",
+    "msgctxt": "Color name",
+    "msgid": "Dark Purple"
+  },
+  "adw.color.dark-red": {
+    "project": "gtk-main",
+    "msgctxt": "Color name",
+    "msgid": "Dark Red"
+  },
+  "adw.color.dark-yellow": {
+    "project": "gtk-main",
+    "msgctxt": "Color name",
+    "msgid": "Dark Yellow"
+  },
+  "adw.color.green": {
+    "project": "gtk-main",
+    "msgctxt": "Color name",
+    "msgid": "Green"
+  },
+  "adw.color.light-blue": {
+    "project": "gtk-main",
+    "msgctxt": "Color name",
+    "msgid": "Light Blue"
+  },
+  "adw.color.light-brown": {
+    "project": "gtk-main",
+    "msgctxt": "Color name",
+    "msgid": "Light Brown"
+  },
+  "adw.color.light-gray-1": {
+    "project": "gtk-main",
+    "msgctxt": "Color name",
+    "msgid": "Light Gray 1"
+  },
+  "adw.color.light-gray-2": {
+    "project": "gtk-main",
+    "msgctxt": "Color name",
+    "msgid": "Light Gray 2"
+  },
+  "adw.color.light-gray-3": {
+    "project": "gtk-main",
+    "msgctxt": "Color name",
+    "msgid": "Light Gray 3"
+  },
+  "adw.color.light-gray-4": {
+    "project": "gtk-main",
+    "msgctxt": "Color name",
+    "msgid": "Light Gray 4"
+  },
+  "adw.color.light-green": {
+    "project": "gtk-main",
+    "msgctxt": "Color name",
+    "msgid": "Light Green"
+  },
+  "adw.color.light-orange": {
+    "project": "gtk-main",
+    "msgctxt": "Color name",
+    "msgid": "Light Orange"
+  },
+  "adw.color.light-purple": {
+    "project": "gtk-main",
+    "msgctxt": "Color name",
+    "msgid": "Light Purple"
+  },
+  "adw.color.light-red": {
+    "project": "gtk-main",
+    "msgctxt": "Color name",
+    "msgid": "Light Red"
+  },
+  "adw.color.light-yellow": {
+    "project": "gtk-main",
+    "msgctxt": "Color name",
+    "msgid": "Light Yellow"
+  },
+  "adw.color.orange": {
+    "project": "gtk-main",
+    "msgctxt": "Color name",
+    "msgid": "Orange"
+  },
+  "adw.color.purple": {
+    "project": "gtk-main",
+    "msgctxt": "Color name",
+    "msgid": "Purple"
+  },
+  "adw.color.red": {
+    "project": "gtk-main",
+    "msgctxt": "Color name",
+    "msgid": "Red"
+  },
+  "adw.color.rgb": {
+    "project": "gtk-main",
+    "msgid": "Red %d%%, Green %d%%, Blue %d%%"
+  },
+  "adw.color.rgba": {
+    "project": "gtk-main",
+    "msgid": "Red %d%%, Green %d%%, Blue %d%%, Alpha %d%%"
+  },
+  "adw.color.very-dark-blue": {
+    "project": "gtk-main",
+    "msgctxt": "Color name",
+    "msgid": "Very Dark Blue"
+  },
+  "adw.color.very-dark-brown": {
+    "project": "gtk-main",
+    "msgctxt": "Color name",
+    "msgid": "Very Dark Brown"
+  },
+  "adw.color.very-dark-green": {
+    "project": "gtk-main",
+    "msgctxt": "Color name",
+    "msgid": "Very Dark Green"
+  },
+  "adw.color.very-dark-orange": {
+    "project": "gtk-main",
+    "msgctxt": "Color name",
+    "msgid": "Very Dark Orange"
+  },
+  "adw.color.very-dark-purple": {
+    "project": "gtk-main",
+    "msgctxt": "Color name",
+    "msgid": "Very Dark Purple"
+  },
+  "adw.color.very-dark-red": {
+    "project": "gtk-main",
+    "msgctxt": "Color name",
+    "msgid": "Very Dark Red"
+  },
+  "adw.color.very-dark-yellow": {
+    "project": "gtk-main",
+    "msgctxt": "Color name",
+    "msgid": "Very Dark Yellow"
+  },
+  "adw.color.very-light-blue": {
+    "project": "gtk-main",
+    "msgctxt": "Color name",
+    "msgid": "Very Light Blue"
+  },
+  "adw.color.very-light-brown": {
+    "project": "gtk-main",
+    "msgctxt": "Color name",
+    "msgid": "Very Light Brown"
+  },
+  "adw.color.very-light-green": {
+    "project": "gtk-main",
+    "msgctxt": "Color name",
+    "msgid": "Very Light Green"
+  },
+  "adw.color.very-light-orange": {
+    "project": "gtk-main",
+    "msgctxt": "Color name",
+    "msgid": "Very Light Orange"
+  },
+  "adw.color.very-light-purple": {
+    "project": "gtk-main",
+    "msgctxt": "Color name",
+    "msgid": "Very Light Purple"
+  },
+  "adw.color.very-light-red": {
+    "project": "gtk-main",
+    "msgctxt": "Color name",
+    "msgid": "Very Light Red"
+  },
+  "adw.color.very-light-yellow": {
+    "project": "gtk-main",
+    "msgctxt": "Color name",
+    "msgid": "Very Light Yellow"
+  },
+  "adw.color.white": {
+    "project": "gtk-main",
+    "msgctxt": "Color name",
+    "msgid": "White"
+  },
+  "adw.color.yellow": {
+    "project": "gtk-main",
+    "msgctxt": "Color name",
+    "msgid": "Yellow"
+  },
+  "adw.dialog.close": {
+    "project": "libadwaita-main",
+    "msgid": "Close"
+  },
+  "adw.dropdown.none": {
+    "project": "gtk-main",
+    "msgid": "(None)"
+  },
+  "adw.dropdown.search": {
+    "project": "gtk-main",
+    "msgid": "Search…"
+  },
+  "adw.entry-row.apply": {
+    "project": "libadwaita-main",
+    "msgid": "Apply"
+  },
+  "adw.key.alt": {
+    "project": "gtk-main",
+    "msgctxt": "keyboard label",
+    "msgid": "Alt"
+  },
+  "adw.key.backslash": {
+    "project": "gtk-main",
+    "msgctxt": "keyboard label",
+    "msgid": "Backslash"
+  },
+  "adw.key.ctrl": {
+    "project": "gtk-main",
+    "msgctxt": "keyboard label",
+    "msgid": "Ctrl"
+  },
+  "adw.key.delete": {
+    "project": "gtk-main",
+    "msgctxt": "keyboard label",
+    "msgid": "Delete"
+  },
+  "adw.key.end": {
+    "project": "gtk-main",
+    "msgctxt": "keyboard label",
+    "msgid": "End"
+  },
+  "adw.key.home": {
+    "project": "gtk-main",
+    "msgctxt": "keyboard label",
+    "msgid": "Home"
+  },
+  "adw.key.hyper": {
+    "project": "gtk-main",
+    "msgctxt": "keyboard label",
+    "msgid": "Hyper"
+  },
+  "adw.key.insert": {
+    "project": "gtk-main",
+    "msgctxt": "keyboard label",
+    "msgid": "Insert"
+  },
+  "adw.key.meta": {
+    "project": "gtk-main",
+    "msgctxt": "keyboard label",
+    "msgid": "Meta"
+  },
+  "adw.key.shift": {
+    "project": "gtk-main",
+    "msgctxt": "keyboard label",
+    "msgid": "Shift"
+  },
+  "adw.key.space": {
+    "project": "gtk-main",
+    "msgctxt": "keyboard label",
+    "msgid": "Space"
+  },
+  "adw.key.super": {
+    "project": "gtk-main",
+    "msgctxt": "keyboard label",
+    "msgid": "Super"
+  },
+  "adw.key.tab": {
+    "project": "gtk-main",
+    "msgctxt": "keyboard label",
+    "msgid": "Tab"
+  },
+  "adw.navigation.back": {
+    "project": "libadwaita-main",
+    "msgid": "Back"
+  },
+  "adw.password-entry.caps-lock": {
+    "project": "libadwaita-main",
+    "msgid": "Caps Lock is on"
+  },
+  "adw.password-entry.show": {
+    "project": "gtk-main",
+    "msgid": "Show Text"
+  },
+  "adw.preferences-dialog.empty-description": {
+    "project": "libadwaita-main",
+    "msgid": "Try a different search"
+  },
+  "adw.preferences-dialog.empty-title": {
+    "project": "libadwaita-main",
+    "msgid": "No Results Found"
+  },
+  "adw.preferences-dialog.search": {
+    "project": "libadwaita-main",
+    "msgid": "Search"
+  },
+  "adw.preferences-dialog.search-placeholder": {
+    "project": "libadwaita-main",
+    "msgid": "Search preferences"
+  },
+  "adw.preferences-dialog.title": {
+    "project": "libadwaita-main",
+    "msgid": "Preferences"
+  },
+  "adw.preferences-dialog.untitled-page": {
+    "project": "libadwaita-main",
+    "msgid": "Untitled page"
+  },
+  "adw.search-entry.clear": {
+    "project": "gtk-main",
+    "msgctxt": "accessibility",
+    "msgid": "Clear"
+  },
+  "adw.shortcut-label.disabled": {
+    "project": "gtk-main",
+    "msgctxt": "Accelerator",
+    "msgid": "Disabled"
+  },
+  "adw.shortcuts-dialog.empty-description": {
+    "project": "libadwaita-main",
+    "msgid": "Try a different search"
+  },
+  "adw.shortcuts-dialog.empty-title": {
+    "project": "libadwaita-main",
+    "msgid": "No Results Found"
+  },
+  "adw.shortcuts-dialog.search": {
+    "project": "libadwaita-main",
+    "msgid": "Search shortcuts"
+  },
+  "adw.shortcuts-dialog.title": {
+    "project": "libadwaita-main",
+    "msgid": "Keyboard Shortcuts"
+  },
+  "adw.split-button.more-options": {
+    "project": "libadwaita-main",
+    "msgid": "More Options"
+  },
+  "adw.tab-button.tooltip": {
+    "project": "libadwaita-main",
+    "msgid": "View Open Tabs"
+  },
+  "adw.tab-overview.empty": {
+    "project": "libadwaita-main",
+    "msgid": "No Open Tabs"
+  },
+  "adw.tab-overview.new-tab": {
+    "project": "libadwaita-main",
+    "msgid": "New _Tab"
+  },
+  "adw.tab-overview.no-results": {
+    "project": "libadwaita-main",
+    "msgid": "No Tabs Found"
+  },
+  "adw.tab-overview.no-results-hint": {
+    "project": "libadwaita-main",
+    "msgid": "Try a different search"
+  },
+  "adw.tab-overview.search": {
+    "project": "libadwaita-main",
+    "msgid": "Search Tabs"
+  },
+  "adw.tab-overview.search-placeholder": {
+    "project": "libadwaita-main",
+    "msgid": "Search tabs"
+  },
+  "adw.tab.close": {
+    "project": "libadwaita-main",
+    "msgid": "Close Tab"
+  },
+  "adw.toast.appeared": {
+    "project": "libadwaita-main",
+    "msgid": "A toast appeared"
+  },
+  "adw.toast.appeared-button": {
+    "project": "libadwaita-main",
+    "msgid": "A toast appeared, has a button: %s"
+  },
+  "adw.toast.appeared-title": {
+    "project": "libadwaita-main",
+    "msgid": "A toast appeared: %s"
+  },
+  "adw.toast.appeared-title-button": {
+    "project": "libadwaita-main",
+    "msgid": "A toast appeared: %s, has a button: %s"
+  },
+  "adw.toast.dismiss": {
+    "project": "libadwaita-main",
+    "msgid": "Dismiss"
+  },
+  "adw.view-switcher.badge": {
+    "project": "libadwaita-main",
+    "msgctxt": "view switcher button badge",
+    "msgid": "Has a badge: %u."
+  },
+  "adw.view-switcher.badge-many": {
+    "project": "libadwaita-main",
+    "msgctxt": "view switcher button badge",
+    "msgid": "Has a badge: more than 999."
+  },
+  "adw.view-switcher.needs-attention": {
+    "project": "libadwaita-main",
+    "msgctxt": "view switcher button badge",
+    "msgid": "Attention requested."
+  }
+}

@@ -18,26 +18,32 @@
 //              messages.<locale>.xlf   one per Terra locale, XLIFF 2.0
 // States:    `initial`     needs translation; no <target>, so the English source
 //                          is shown until someone translates it
-//            `translated`  seeded from Terra (see tools/i18n-terra-seeds.json)
-//                          or translated by a person
+//            `translated`  seeded from Terra (tools/i18n-terra-seeds.json) or
+//                          from libadwaita / GTK's own catalogues
+//                          (tools/i18n-gnome-seeds.json, decision 0050), or
+//                          translated by a person. A seed always wins over a
+//                          `translated` target; mark a deliberate change `reviewed`
 //            `reviewed`, `final` set by translators; `final` also marks the
 //                          source locales (en, en-US), whose target is the source
 // Nothing is machine-translated. `extract` adds new messages as `initial`
-// (or seeds them from Terra when the reference tree is present and the seed
-// map names a Terra key), resets a message whose English text changed, drops
-// messages no longer in the source and keeps every other translation as it is.
+// (or seeds them when the reference tree is present and a seed map names the
+// message: Terra first, then GNOME), resets a message whose English text
+// changed, drops messages no longer in the source and keeps every other
+// translation as it is.
 import { readFileSync, writeFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 import { XMLParser } from 'fast-xml-parser';
 import { optionalReferenceDir } from './reference-dir.mjs';
+import { parsePo, poKey, printfToPlaceholders, stripMnemonic } from './i18n-po.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 export const LIBRARY_DIR = path.join(ROOT, 'projects/adwaita-clinical');
 export const CATALOGUE_DIR = path.join(LIBRARY_DIR, 'i18n');
 export const SEEDS_FILE = path.join(ROOT, 'tools/i18n-terra-seeds.json');
+export const GNOME_SEEDS_FILE = path.join(ROOT, 'tools/i18n-gnome-seeds.json');
 /** Upstream sources (Terra's translations), from AC_REFERENCE_DIR; seeds are skipped without it. */
 export const REFERENCE_DIR = optionalReferenceDir();
 
@@ -342,6 +348,96 @@ export function loadTerraSeeds(seedsFile = SEEDS_FILE, referenceDir = REFERENCE_
 const hasTerraPlaceholder = (s) => /\{[^$][^}]*\}/.test(s);
 
 // ---------------------------------------------------------------------------
+// GNOME seeds (decision 0050)
+// ---------------------------------------------------------------------------
+
+/** Upstream trees whose `po/` catalogues may seed messages. */
+export const GNOME_PROJECTS = ['libadwaita-main', 'gtk-main'];
+
+/**
+ * The gettext catalogue for each of our locales: the same language and region
+ * when GNOME has it, else the bare language. English variants only use their
+ * own region (GNOME's `en` is not a translation). Source locales have none.
+ */
+export function gnomeLocales(locale) {
+  if (SOURCE_LOCALES.includes(locale)) return [];
+  const [lang, region] = locale.split('-');
+  if (lang === 'en') return region ? [`en_${region}`] : [];
+  return region ? [`${lang}_${region}`, lang] : [lang];
+}
+
+const placeholderNames = (text) => [...text.matchAll(/\{\$([^}]+)\}/g)].map((m) => m[1]);
+
+/**
+ * Reads the GNOME seed map
+ * (`{ "adw.id": { "project": "gtk-main", "msgctxt"?: "…", "msgid": "…" } }`) and
+ * returns, per locale, GNOME's translation of each seeded ID in our form:
+ * mnemonics removed, printf conversions turned into our placeholders in order
+ * (positional `%2$s` honoured). Fuzzy and empty entries are not used.
+ * @returns {{ available: boolean, map: Record<string, {project: string, msgctxt?: string, msgid: string}>,
+ *             lookup: (locale: string, id: string, sourceText: string) => string | undefined,
+ *             english: (id: string) => {project: string, msgctxt?: string, msgid: string} & {found: boolean} | undefined }}
+ */
+export function loadGnomeSeeds(seedsFile = GNOME_SEEDS_FILE, referenceDir = REFERENCE_DIR) {
+  const raw = existsSync(seedsFile) ? JSON.parse(readFileSync(seedsFile, 'utf8')) : {};
+  /** @type {Record<string, {project: string, msgctxt?: string, msgid: string}>} */
+  const map = Object.fromEntries(Object.entries(raw).filter(([k]) => !k.startsWith('$')));
+  const available = Boolean(referenceDir) && existsSync(referenceDir);
+  const cache = new Map();
+  const catalogue = (project, poLocale) => {
+    const file = path.join(referenceDir, project, 'po', `${poLocale}.po`);
+    if (!cache.has(file)) {
+      const index = new Map();
+      if (existsSync(file)) {
+        for (const e of parsePo(readFileSync(file, 'utf8'))) index.set(poKey(e.msgctxt, e.msgid), e);
+      }
+      cache.set(file, existsSync(file) ? index : undefined);
+    }
+    return cache.get(file);
+  };
+  return {
+    available,
+    map,
+    lookup: (locale, id, sourceText) => {
+      const seed = map[id];
+      if (!available || !seed) return undefined;
+      for (const poLocale of gnomeLocales(locale)) {
+        const index = catalogue(seed.project, poLocale);
+        if (!index) continue;
+        const e = index.get(poKey(seed.msgctxt, seed.msgid));
+        const str = e && !e.fuzzy && !e.msgidPlural ? e.msgstr[0] : undefined;
+        if (!str) return undefined;
+        const text = stripMnemonic(seed.msgid) !== seed.msgid ? stripMnemonic(str) : str;
+        return printfToPlaceholders(text, placeholderNames(sourceText));
+      }
+      return undefined;
+    },
+  };
+}
+
+/**
+ * Both seed sources. `lookup` gives the seed for a message in a locale
+ * (Terra first, then GNOME) and where it came from.
+ */
+export function loadSeeds(seedsFile = SEEDS_FILE, gnomeSeedsFile = GNOME_SEEDS_FILE, referenceDir = REFERENCE_DIR) {
+  const terra = loadTerraSeeds(seedsFile, referenceDir);
+  const gnome = loadGnomeSeeds(gnomeSeedsFile, referenceDir);
+  return {
+    available: terra.available,
+    terra,
+    gnome,
+    /** @returns {{ value: string, from: 'Terra' | 'GNOME' } | undefined} */
+    lookup: (locale, id, sourceText) => {
+      if (SOURCE_LOCALES.includes(locale)) return undefined;
+      const t = terra.lookup(locale, id);
+      if (t !== undefined && !hasTerraPlaceholder(t)) return { value: t, from: 'Terra' };
+      const g = gnome.lookup(locale, id, sourceText);
+      return g !== undefined ? { value: g, from: 'GNOME' } : undefined;
+    },
+  };
+}
+
+// ---------------------------------------------------------------------------
 // Building the catalogue
 // ---------------------------------------------------------------------------
 
@@ -369,17 +465,25 @@ export function buildCatalogues(messages, existing, seeds) {
     const old = new Map((existing.get(locale)?.units ?? []).map((u) => [u.id, u]));
     const units = messages.map((m) => {
       const notes = sourceNotes(m);
-      const seed = seeds.map[m.id];
+      const seed = seeds.terra.map[m.id];
       if (seed) notes.push({ category: 'terra', text: `${seed.package.split('/').pop()} ${seed.key}` });
+      const gnome = seeds.gnome.map[m.id];
+      if (gnome) {
+        const ctx = gnome.msgctxt ? `${gnome.msgctxt}|` : '';
+        notes.push({ category: 'gnome', text: `${gnome.project.replace(/-main$/, '')} ${ctx}${gnome.msgid}` });
+      }
       /** @type {Unit} */
       const base = { id: m.id, source: m.text, state: 'initial', notes };
       if (SOURCE_LOCALES.includes(locale)) return { ...base, state: 'final', target: m.text };
       const prev = old.get(m.id);
-      if (prev && prev.source === m.text && prev.state !== 'initial' && prev.target !== undefined) {
+      const seeded = seeds.lookup(locale, m.id, m.text);
+      const kept = prev && prev.source === m.text && prev.target !== undefined;
+      if (kept && (prev.state === 'reviewed' || prev.state === 'final')) {
         return { ...base, state: prev.state, target: prev.target };
       }
-      const terra = seeds.lookup(locale, m.id);
-      if (terra !== undefined && !hasTerraPlaceholder(terra)) return { ...base, state: 'translated', target: terra };
+      if (seeded) return { ...base, state: 'translated', target: seeded.value };
+      // Without the reference tree a seed cannot be read; keep what is there.
+      if (kept && prev.state === 'translated') return { ...base, state: prev.state, target: prev.target };
       return base;
     });
     out.set(locale, { srcLang: SOURCE_LANG, trgLang: locale, units });
@@ -411,17 +515,28 @@ export async function checkCatalogue({
   libraryDir = LIBRARY_DIR,
   dir = CATALOGUE_DIR,
   seedsFile = SEEDS_FILE,
+  gnomeSeedsFile = GNOME_SEEDS_FILE,
   referenceDir = REFERENCE_DIR,
 } = {}) {
   const { messages, problems } = collectSourceMessages(libraryDir);
   const rel = (f) => path.relative(ROOT, f);
   const src = new Map(messages.map((m) => [m.id, m]));
-  const seeds = loadTerraSeeds(seedsFile, referenceDir);
+  const seeds = loadSeeds(seedsFile, gnomeSeedsFile, referenceDir);
   const { Xliff2TranslationParser } = await import('@angular/localize/tools');
   const ngParser = new Xliff2TranslationParser();
 
-  for (const id of Object.keys(seeds.map)) {
+  for (const id of Object.keys(seeds.terra.map)) {
     if (!src.has(id)) problems.push(`${rel(seedsFile)}: seed for "${id}", which is not in the source`);
+  }
+  for (const [id, seed] of Object.entries(seeds.gnome.map)) {
+    const msg = src.get(id);
+    if (!msg) {
+      problems.push(`${rel(gnomeSeedsFile)}: seed for "${id}", which is not in the source`);
+    } else if (!GNOME_PROJECTS.includes(seed.project)) {
+      problems.push(`${rel(gnomeSeedsFile)}: "${id}" names project "${seed.project}"; use one of ${GNOME_PROJECTS.join(', ')}`);
+    } else if (printfToPlaceholders(stripMnemonic(seed.msgid), placeholderNames(msg.text)) !== msg.text) {
+      problems.push(`${rel(gnomeSeedsFile)}: "${id}" maps "${seed.msgid}", which is not the English text "${msg.text}"`);
+    }
   }
 
   const expectedFiles = new Set(['messages.xlf', ...LOCALES.map((l) => `messages.${l}.xlf`)]);
@@ -486,12 +601,12 @@ export async function checkCatalogue({
       if (SOURCE_LOCALES.includes(locale) && (u.state !== 'final' || u.target !== msg.text)) {
         problems.push(`${name}: "${u.id}" must equal the source with state "final" in a source locale`);
       }
-      const terra = seeds.lookup(locale, u.id);
-      if (terra !== undefined && !SOURCE_LOCALES.includes(locale) && !hasTerraPlaceholder(terra)) {
+      const seeded = seeds.lookup(locale, u.id, msg.text);
+      if (seeded) {
         if (u.state === 'initial') {
-          problems.push(`${name}: "${u.id}" has a Terra translation ("${terra}") that is not applied (run \`npm run i18n\`)`);
-        } else if (u.state === 'translated' && u.target !== terra) {
-          problems.push(`${name}: "${u.id}" is "${u.target}" but Terra has "${terra}"; mark a deliberate change "reviewed"`);
+          problems.push(`${name}: "${u.id}" has a ${seeded.from} translation ("${seeded.value}") that is not applied (run \`npm run i18n\`)`);
+        } else if (u.state === 'translated' && u.target !== seeded.value) {
+          problems.push(`${name}: "${u.id}" is "${u.target}" but ${seeded.from} has "${seeded.value}"; mark a deliberate change "reviewed"`);
         }
       }
     }
@@ -516,10 +631,16 @@ export async function checkCatalogue({
 // CLI
 // ---------------------------------------------------------------------------
 
-export function extract({ libraryDir = LIBRARY_DIR, dir = CATALOGUE_DIR, seedsFile = SEEDS_FILE, referenceDir = REFERENCE_DIR } = {}) {
+export function extract({
+  libraryDir = LIBRARY_DIR,
+  dir = CATALOGUE_DIR,
+  seedsFile = SEEDS_FILE,
+  gnomeSeedsFile = GNOME_SEEDS_FILE,
+  referenceDir = REFERENCE_DIR,
+} = {}) {
   const { messages, problems } = collectSourceMessages(libraryDir);
   if (problems.length) return { problems, written: [] };
-  const seeds = loadTerraSeeds(seedsFile, referenceDir);
+  const seeds = loadSeeds(seedsFile, gnomeSeedsFile, referenceDir);
   const existing = readExisting(dir);
   const written = [];
   for (const [locale, cat] of buildCatalogues(messages, existing, seeds)) {
@@ -556,6 +677,29 @@ export function suggestSeeds(messages, referenceDir = REFERENCE_DIR) {
   return out;
 }
 
+/**
+ * libadwaita / GTK strings whose English text (mnemonic removed, printf
+ * conversions as our placeholders) equals a message's text: candidates for
+ * the GNOME seed map. libadwaita first.
+ */
+export function suggestGnomeSeeds(messages, referenceDir = REFERENCE_DIR, poLocale = 'de') {
+  if (!referenceDir || !existsSync(referenceDir)) return [];
+  const out = [];
+  for (const project of GNOME_PROJECTS) {
+    const file = path.join(referenceDir, project, 'po', `${poLocale}.po`);
+    if (!existsSync(file)) continue;
+    const entries = parsePo(readFileSync(file, 'utf8')).filter((e) => e.msgid && !e.msgidPlural);
+    for (const m of messages) {
+      for (const e of entries) {
+        if (printfToPlaceholders(stripMnemonic(e.msgid), placeholderNames(m.text)) === m.text) {
+          out.push({ id: m.id, project, msgctxt: e.msgctxt, msgid: e.msgid, ref: e.refs[0] });
+        }
+      }
+    }
+  }
+  return out;
+}
+
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
   const cmd = process.argv[2];
   if (cmd === 'extract') {
@@ -564,14 +708,23 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
       console.error(problems.join('\n'));
       process.exit(1);
     }
-    if (!seedsAvailable) console.warn('AC_REFERENCE_DIR not set or missing: Terra seeds were not applied to new messages.');
+    if (!seedsAvailable) console.warn('AC_REFERENCE_DIR not set or missing: Terra and GNOME seeds were not applied.');
     console.log(written.length ? `Updated:\n  ${written.join('\n  ')}` : 'Catalogue already up to date.');
     const seeds = loadTerraSeeds();
-    const unseeded = suggestSeeds(messages.filter((m) => !seeds.map[m.id]));
+    const unseeded = suggestSeeds(messages.filter((m) => !seeds.map[m.id] && !loadGnomeSeeds().map[m.id]));
     if (unseeded.length) {
       console.log('\nTerra has strings with the same English text. If one means the same thing here,');
       console.log('add it to tools/i18n-terra-seeds.json and run again:');
       for (const s of unseeded) console.log(`  ${s.id}  ←  ${s.package}  ${s.key}  "${s.value}"`);
+    }
+    const gnome = loadGnomeSeeds();
+    const unseededGnome = suggestGnomeSeeds(messages.filter((m) => !gnome.map[m.id]));
+    if (unseededGnome.length) {
+      console.log('\nlibadwaita / GTK have strings with the same English text. If one means the same thing');
+      console.log('here, add it to tools/i18n-gnome-seeds.json and run again:');
+      for (const s of unseededGnome) {
+        console.log(`  ${s.id}  ←  ${s.project}  ${s.msgctxt ? `[${s.msgctxt}] ` : ''}"${s.msgid}"  (${s.ref})`);
+      }
     }
   } else if (cmd === 'check') {
     const problems = await checkCatalogue();

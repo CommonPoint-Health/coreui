@@ -1,9 +1,8 @@
 # Phase 2a – Web framework parity, bug fixes and QoL
 
 Scoped by the maintainer on 2026-11-23 (decision 0046). Starts when Phase 1 (M6) is done.
-Status: **draft, in progress** (2026-11-23). Domains B and C start with a review; nothing in them is built
-until the maintainer accepts the findings. Domain A is already accepted. Bug fixes found while testing in the
-demo app have landed ahead of the formal C review; see "Progress" below and `status.md`.
+Status: **draft**. Domains B and C start with a review; nothing in them is built until the
+maintainer accepts the findings. Domains A and D are already accepted.
 
 ## Goal
 
@@ -112,27 +111,46 @@ smooth frames during gestures, and motion that matches libadwaita.
 Spacing, density, typography and icon sizes across widgets; the same pattern solved the same
 way everywhere.
 
-## Progress
+---
 
-As of 2026-11-23 (commits 5f7d401 … 3a45b56). Details and commit references in `status.md` › Phase 2a.
+## Domain D: Items carried from Phase 1 (accepted)
 
-| Domain | Done | Open |
-|---|---|---|
-| A – Skeleton | – | everything: inventory row, plan, decision, component, recipes, `loading` state question |
-| B – Parity review | – | checklist, classification, gap proposals |
-| C1 – Bug sweep | demo app covering every exported widget; fixes from its review (popover, column view and tab drag, carousel, spin row, entry width, alert width, toggle groups, OpenDyslexic line metrics, hidden-page measuring); cross-browser regression suite (Chromium, WebKit, Firefox) | console-error / `NG0` check over every story; systematic per-widget interaction pass (touch, focus return, 400 % zoom …) |
-| C2 – Generated-code leftovers | – | the whole review |
-| C3 – Fluid UX | scale track transition; toolbar view style size (82.9 → 47 kB) | motion audit against libadwaita, View Transitions, layout-shift check, bundle size per entry point, long-list and first-render performance |
-| C4 – Consistency | – | the whole review |
-| Outside the domains | resizable split view sidebar (decision 0049, proposed) | maintainer acceptance of 0049 |
+Added by the maintainer on 2026-11-24, from the review of what Phase 1 skipped.
 
-Gaps worth noting before the reviews start:
-- Phase 1 is not marked done (icon provenance for NOTICE, three skip-or-build API items, the calendar note).
-- No Phase 2a section in `widget-inventory.md` yet; add it with the first new widget (skeleton or a Domain B gap).
-- Already in place for Domain B: virtual scrolling exists in the grid view (CDK scrolling, M6 Domain F); the column
-  view and list box candidates are still open.
-- Phase 3 should decide whether the demo app stays a test surface or becomes part of the docs (it reads the icon
-  glyph table by relative path, since the library exports no runtime icon list).
+**D1 – Accessibility and text spacing in Firefox and Safari**
+Today only the regression suite runs in all three engines. The visual, a11y and text-spacing
+suites run in Chromium only. Clinical staff use iPads and Macs, where WebKit draws focus rings,
+scrollbars and `color-mix()` edge cases differently.
+- Add WebKit and Firefox projects for `e2e/a11y` and `e2e/text-spacing`, in all eight modes.
+- No committed screenshots for these engines; the visual suite stays Chromium only.
+- They stay local like the other Playwright suites; CI is unchanged.
+- Fix what they find, or record engine-specific exceptions with the reason.
+
+**D2 – About / legal dialog**
+`dialog.about` was excluded in Phase 1. Now that the icons are CC BY-SA 3.0 and need credit
+(decision 0006), and the translations come partly from GNOME (decision 0050), apps need one
+place to show credits and licences.
+- Source: libadwaita's `adw-about-dialog.c` / `.ui` and `_misc.scss` `dialog.about`. Keep its
+  sections (app details, credits, legal, acknowledgements) and drop what does not fit the web
+  (debug info, troubleshooting, release notes unless an app asks).
+- Decide in the plan between a component (`AdwAboutDialog` on `AdwDialog` with navigation
+  pages) and a Phase 3 recipe built from the dialog, preferences page and action rows.
+- The library's own legal text (LGPL-3.0-or-later, CC BY-SA 3.0 icons, Terra, fonts, GNOME
+  translations) is available as data, so every app shows the same credits without copying
+  NOTICE. Remove the `dialog.about` row from the inventory's Excluded list.
+
+**D3 – Progress bar `pulse()` stepping**
+GtkProgressBar's `pulse()` moves the activity block one `pulse-step` each call, so an app can
+show that work is happening when it has no percentage. Our indeterminate mode only animates on
+its own.
+- Add a `pulse()` method (and `pulseStep` input) that steps the block, beside the existing
+  self-running indeterminate mode; source `gtkprogressbar.c`.
+- Under reduced motion the block steps without easing. Keep `aria-busy`, no value.
+
+**D4 – Menu button `active` as a two-way model**
+Phase 1 skipped it as rarely needed. Make `active` a `model()` on `adw-menu-button`, so an app
+can open or close the popover from code and bind it with `[(active)]`, as GtkMenuButton's
+`active` property allows. Keep focus return and the existing keyboard behaviour.
 
 ## Findings
 

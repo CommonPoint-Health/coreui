@@ -331,7 +331,10 @@ export class AdwPopover {
       }),
     );
     if (typeof ResizeObserver !== 'undefined') {
-      this.resize = __observeResize(ref.overlayElement, () => {
+      // The anchor too: a label that grows (a web font swapping in) moves its centre, and
+      // CDK only repositions on scroll and viewport resize.
+      const watched = this.anchor ? [ref.overlayElement, this.anchor] : ref.overlayElement;
+      this.resize = __observeResize(watched, () => {
         ref.updatePosition();
         this.placeArrow();
       }, this.destroyRef);
