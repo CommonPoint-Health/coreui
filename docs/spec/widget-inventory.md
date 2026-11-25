@@ -151,6 +151,33 @@ decision and skip it.
 | Bin | ~~`AdwBin`~~ not ported: `ng-content` covers it (decision 0038) | – | – | `adw-bin.c` |
 | Adaptive preview | Storybook decorator `.storybook/adaptive-preview.ts` (device frames and sizes, decision 0038), not a library export | – | – | `adw-adaptive-preview.c` |
 
+## Phase 2a – Framework parity (Domain B)
+
+Accepted by the maintainer in decision 0051; the review is in `phase-2a-parity-and-qol.md`
+(Findings). The component names are accepted (2026-11-24); entry points marked "?" are
+proposals: confirm them in the widget's plan comment in `status.md`. Rows whose source column says "none" record their design in a decision
+when planned.
+
+| Widget | Angular | Entry point | Style source | Behaviour source |
+|---|---|---|---|---|
+| Breadcrumbs | `AdwBreadcrumbs`, `AdwBreadcrumb` (links or router links; leading steps fold into a menu button when space runs out) | `breadcrumbs`? | `_buttons.scss` (flat buttons), `_menus.scss` | Nautilus path bar (pattern; not in the reference trees); APG Breadcrumb |
+| Paginator | `AdwPaginator` (page, page size, length as `model()`s; page-size dropdown; "Page x of y"; `nav` landmark) | `paginator`? | `_buttons.scss`, `_linked.scss` | none (decision); Terra `terra-paginator` for API shape |
+| Chip | `AdwChip` (label, optional avatar or icon, removable, activatable), `AdwChipSet` (APG Grid or Listbox, selection) | `chip`? | `_buttons.scss` (`.pill`), `_view-switcher.scss` (`.badge` shape) | Nautilus search filter tags (pattern); Terra `terra-tag` |
+| Tag entry | `AdwTagEntry` (entry that turns input into chips; CVA of `string[]`) | `chip`? | `_entries.scss` | APG Grid (chips) + entry; Terra `terra-tag` |
+| Autocomplete | `adwAutocomplete` directive on `input[adw-entry]` + `AdwAutocompletePanel` (free text, filtered suggestions, option sections) | `autocomplete`? | `_popovers.scss`, `_menus.scss` | `gtkentrycompletion.c` (behaviour only; deprecated upstream); APG Combobox (list autocomplete) |
+| Multi-select combobox | `AdwMultiCombo` (chips for the chosen values + autocomplete; CVA of `T[]`) | `multi-combo`? | from chip and autocomplete | APG Combobox + Grid; Terra `terra-form-select` (multi-select) |
+| Date entry | `AdwDateEntry` (entry + popover with `AdwCalendar`; parse and format with `Intl` / date-fns; min, max, `unavailable: AdwDateRange[]`; CVA) | `date-entry`? | `_entries.scss`, `_popovers.scss`, `_calendar.scss` | GNOME Calendar date selector (pattern); APG Date Picker Dialog; Terra `terra-date-picker` |
+| Date range entry | `AdwDateRangeEntry` (start and end; range selection on the calendar; CVA of `{ start, end }`) | `date-entry`? | as date entry | as date entry |
+| Calendar range and availability | `AdwCalendar` gains range mode and `min` / `max` / `unavailable: AdwDateRange[]` (whole days, inclusive; sorted and merged once): unavailable days drawn disabled, still reachable by arrow keys, not selectable | `calendar` | `_calendar.scss` | `gtkcalendar.c`; APG Date Picker Dialog grid |
+| Time entry | `AdwTimeEntry` (hour / minute / optional second fields, 12 / 24 h from the locale, optional list of times at `step`; min, max, `unavailable: AdwTimeRange[]` (end exclusive, may wrap past midnight); CVA) | `time-entry`? | `_entries.scss`, `_spin-button.scss` | GNOME Clocks / Calendar time fields (pattern); APG Spinbutton; Terra `terra-time-input` |
+| Date and time entry | `AdwDateTimeEntry` (HTML's `datetime-local`: date entry + time entry; wall-clock value with no zone, optional `timeZone` through `@date-fns/tz`; min, max, `unavailable: AdwDateTimeRange[]` (end exclusive); CVA) | `date-entry`? | as date and time entries | HTML `datetime-local`; composed of `AdwDateEntry` and `AdwTimeEntry`; Terra `terra-date-time-picker` |
+| Form field | `AdwFormField` (label, required marker, hint, error; `aria-describedby` / `aria-invalid` wiring for any control), `AdwFieldset` (legend, hint, error) | `form-field`? | `_labels.scss`, `_entries.scss` (`.error`) | none (decision); Terra `terra-form-field`, `terra-form-fieldset` |
+| Validation summary | `AdwValidationSummary` (lists a form's errors as links that focus the control; announces on submit) | `form-field`? | `_lists.scss` | none (decision) |
+| Badge | `AdwBadge` (inline status or count label), `AdwIndicatorBin` made public (dot or number on an icon) | `badge`? | `_view-switcher.scss` (`indicatorbin`, `.badge`) | `adw-indicator-bin.c`; Terra `terra-badge` |
+| Icon link | `AdwIconLink` `a[adw-icon-link]` (`icon`, `iconPosition`; external-link icon option) | `link` | `_links.scss` | `gtklinkbutton.c`; Terra `terra-hyperlink` icons |
+| File drop zone | `AdwFileDropZone` (drop area + "Browse" button over `<input type=file>`; accept, multiple, max size; CVA of `File[]`; keyboard and screen-reader path through the button) | `file-drop`? | `_misc.scss` (`.card`), `_buttons.scss` | none (decision); `AdwDropTarget` (decision 0040) |
+| Column view: sticky, hidden, virtual | `AdwColumnView` gains a sticky header, sticky start / end columns, column `visible` (with a column menu), and virtual scrolling for long data | `column-view` | `_column-view.scss` | `gtkcolumnview.c`, `gtkcolumnviewcolumn.c` (`visible`); CDK table `sticky`, CDK scrolling |
+
 ---
 
 ## Excluded (do not port)

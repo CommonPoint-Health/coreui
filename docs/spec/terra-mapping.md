@@ -35,7 +35,7 @@ components live under the `adwaita-clinical/clinical/…` entry points.
 | terra-alert | Port | `AdwAlert`: inline notification built on banner/card styling. Keep Terra's types (alert, error, warning, unsatisfied, unverified, advisory, info, success, custom), dismiss and action. Map colours to `--error-*`, `--warning-*`, `--success-*`, `--accent-*` |
 | terra-arrange | Drop | CSS flexbox |
 | terra-avatar | Adwaita | `AdwAvatar` |
-| terra-badge | Port | `AdwBadge`: pill on `--accent`/status colours; sizes from density |
+| terra-badge | Adwaita | `AdwBadge` (Phase 2a, decision 0051); Phase 4 checks Terra's sizes and intents against it |
 | terra-base | Drop | global styles come from `adw.core` |
 | terra-breakpoints | Pattern | `BreakpointService` (Phase 1); publish Terra's named sizes as optional presets |
 | terra-button | Adwaita | `AdwButton`. Variant map: emphasis → `suggested`, ghost / de-emphasis → `flat`, neutral → default; add `destructive`; drop utility, action |
@@ -51,16 +51,16 @@ components live under the `adwaita-clinical/clinical/…` entry points.
 | terra-dropdown-button | Adwaita | `AdwSplitButton` / `AdwMenuButton` |
 | terra-dynamic-grid | Drop | CSS grid |
 | terra-form-checkbox | Adwaita | `AdwCheck` |
-| terra-form-field | Port | `AdwFormField`: label, required marker, help text, error text, `aria-describedby` wiring, works with any Angular form control |
-| terra-form-fieldset | Port | `AdwFieldset` (legend + help/error) |
+| terra-form-field | Adwaita | `AdwFormField` (Phase 2a, decision 0051): label, required marker, help text, error text, `aria-describedby` wiring, works with any Angular form control |
+| terra-form-fieldset | Adwaita | `AdwFieldset` (Phase 2a, decision 0051) |
 | terra-form-input | Adwaita | `AdwEntry` |
 | terra-form-radio | Adwaita | `AdwCheck` (radio) |
-| terra-form-select | Adwaita | `AdwDropdown` / `AdwComboRow`. Fold in: searchable and multi-select modes (Terra has them; GTK dropdown has search only) |
+| terra-form-select | Adwaita | `AdwDropdown` / `AdwComboRow` (search); multi-select is `AdwMultiCombo` (Phase 2a, decision 0051) |
 | terra-form-textarea | Adwaita | `AdwTextArea` |
 | terra-grid | Drop | CSS grid |
 | terra-heading | Adwaita | typography classes |
 | terra-html-table | Port | `table[adw-table]` styles from column view, for static tables |
-| terra-hyperlink | Adwaita | `AdwLink`; fold in Terra's external / document / audio / video / image link icons |
+| terra-hyperlink | Adwaita | `AdwLink` / `AdwIconLink` (Phase 2a, decision 0051); Terra's external / document / audio / video / image icons become `AdwIconLink` options |
 | terra-i18n | Pattern | `$localize` with Terra's locales; locale data registration helper |
 | terra-icon | Adwaita | Adwaita icon font. Cerner icons: Later |
 | terra-image | Later | |
@@ -68,7 +68,7 @@ components live under the `adwaita-clinical/clinical/…` entry points.
 | terra-mixins | Drop | |
 | terra-outline-view-table | Port | tree table on `AdwColumnView` + tree expander |
 | terra-overlay | Pattern | loading/blocking overlay directive using `AdwSpinner` + CDK overlay |
-| terra-paginator | Port | `AdwPaginator` |
+| terra-paginator | Adwaita | `AdwPaginator` (Phase 2a, decision 0051) |
 | terra-profile-image | Adwaita | `AdwAvatar` (image) |
 | terra-progress-bar | Adwaita | `AdwProgressBar` |
 | terra-responsive-element | Pattern | `BreakpointService` / `adwBreakpoint` |
@@ -81,7 +81,7 @@ components live under the `adwaita-clinical/clinical/…` entry points.
 | terra-status | Port | `AdwStatusIndicator`: coloured edge on cards/rows for clinical status |
 | terra-status-view | Adwaita | `AdwStatusPage` |
 | terra-switch | Adwaita | `AdwSwitch` / `AdwSwitchRow` |
-| terra-tag | Port | `AdwTag` (clickable/removable chip) |
+| terra-tag | Adwaita | `AdwChip` (Phase 2a, decision 0051: clickable / removable) |
 | terra-text | Adwaita | typography classes |
 | terra-toggle | Adwaita | `AdwExpander` / revealer |
 | terra-toggle-button | Adwaita | `AdwToggleButton` |
@@ -101,13 +101,13 @@ components live under the `adwaita-clinical/clinical/…` entry points.
 | terra-compact-interactive-list | Later | |
 | terra-data-grid | Port | `AdwDataGrid`: the largest Phase 4 item. Built on `AdwColumnView`; keyboard grid navigation, pinned columns, column resize, row/column selection, compact density |
 | terra-date-input | Port | `AdwDateInput` (segmented, locale order from `Intl`) |
-| terra-date-picker | Port | `AdwDatePicker` (entry + `AdwCalendar` in popover; date-fns, `@date-fns/tz` where time zones matter) |
-| terra-date-time-picker | Port | `AdwDateTimePicker` |
+| terra-date-picker | Adwaita | `AdwDateEntry` (Phase 2a, decision 0051: entry + `AdwCalendar` in a popover, unavailable dates disabled). Phase 4 checks `@date-fns/tz` needs |
+| terra-date-time-picker | Adwaita | `AdwDateTimeEntry` (Phase 2a, decision 0051: date entry + time entry, optional `timeZone`) |
 | terra-dialog-modal | Drop | deprecated upstream; `AdwDialog` |
 | terra-disclosure-manager | Pattern | `DisclosureService`: open detail content in a dialog, side panel or navigation page with one API |
 | terra-embedded-content-consumer | Drop | Cerner xfc iframe embedding |
-| terra-file-path | Later | breadcrumb |
-| terra-folder-tree | Later | |
+| terra-file-path | Adwaita | `AdwBreadcrumbs` (Phase 2a, decision 0051) |
+| terra-folder-tree | Adwaita | `AdwColumnView` with `tree` and one column (decision 0051 recipe) |
 | terra-form-validation | Drop | Angular forms |
 | terra-framework-docs | Drop | |
 | terra-hookshot | Pattern | CDK overlay positioning (used inside popover/tooltip) |
@@ -128,7 +128,7 @@ components live under the `adwaita-clinical/clinical/…` entry points.
 | terra-table | Port | `AdwTable`: semantic table on column-view styles (sorting, selectable rows, sections), lighter than the data grid |
 | terra-tabs | Adwaita | `AdwViewSwitcher` + `AdwViewStack`, or `AdwTabBar` |
 | terra-theme-context, -properties, -provider | Pattern | `ThemeService` / `DensityService`. Terra themes: see "Terra themes" below |
-| terra-time-input | Port | `AdwTimeInput` (12/24 h from locale) |
+| terra-time-input | Adwaita | `AdwTimeEntry` (Phase 2a, decision 0051: 12 / 24 h from the locale, unavailable times disabled) |
 
 ## terra-clinical
 
