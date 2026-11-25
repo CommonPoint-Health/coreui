@@ -169,7 +169,7 @@ widget-factory sources, and our own visual baselines.
 ## Domain H: dropped (2026-11-23)
 Dropped by the maintainer before Phase 1 closed: no longer needed. CI stays as it is (`.github/workflows/pack.yml`:
 unit tests, build, pack; the Playwright suites stay local). Firefox / WebKit projects, Linux baselines, an accent e2e
-mode are not part of Phase 1. The Terra translation seeding was done after all on 2026-11-24 (`status.md`).
+mode are not part of Phase 1. Translation seeding (Terra, then libadwaita and GTK, decision 0050) was done after all on 2026-11-24 (`status.md`).
 
 ---
 

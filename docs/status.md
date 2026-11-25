@@ -1575,11 +1575,14 @@ Domain G – GTK reference screenshots: dropped on 2026-11-23 with the GTK refer
   froze every later scene.
 
 Domain H – CI, browsers, i18n: dropped by the maintainer on 2026-11-23 (no longer needed; see the M6 spec).
-- [x] Terra translation seeding, done after all (2026-11-24, CLAUDE.md §9): Terra has 324 English strings and only 11
-  of ours mean the same thing (close, back, search, clear, dismiss, disabled, more options, appearance, next / previous
-  month, the removable hint), all now in `tools/i18n-terra-seeds.json`. de / fr / nl / pt / es / sv have 11 of 166
-  messages translated, fi-FI 6, ar 4 (Terra's Arabic lacks the rest). Near matches with different text ("Loading..." for
-  "Loading", "Search" for "Search…") are not seeded. The other 155 stay `initial`, marked for translation.
+- [x] Translation seeding, done after all (2026-11-24, CLAUDE.md §9). Terra has 324 English strings and only 11 of ours
+  mean the same thing (`tools/i18n-terra-seeds.json`). The rest are libadwaita / GTK text, so the maintainer accepted
+  seeding from their `po/` catalogues next (decision 0050, `tools/i18n-gnome-seeds.json`, `tools/i18n-po.mjs`): 126
+  messages mapped, Terra first. Result: 128 of 166 translated in de, es (all three), fr (both), pt, pt-BR, sv (both),
+  en-GB; 127 fi-FI; 124 nl / nl-BE; ar 35 (GTK only, libadwaita has no Arabic); en-CA 15; en-AU 11. Spot-checked
+  German, French, Finnish and Arabic; GTK's Finnish `% %` typo is read as `%`. The 38 left are our own strings
+  (density, OpenDyslexic, resize handles, carousel roles…), `initial`. Tool tests 12, i18n check with and without
+  the reference tree.
 
 M6 is complete (2026-11-24).
 

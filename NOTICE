@@ -15,14 +15,18 @@ https://gitlab.gnome.org/GNOME/libadwaita
 License: LGPL-2.1-or-later (used under LGPL-3.0-or-later)
 
 The stylesheet, design values and widget behaviour are ported from
-libadwaita. Files derived from it say so in their headers.
+libadwaita. Files derived from it say so in their headers. Translations in
+projects/adwaita-clinical/i18n/ are seeded from its po/ catalogues, by the
+GNOME translation teams (decision 0050).
 
 -------------------------------------------------------------------------------
 GTK
 https://gitlab.gnome.org/GNOME/gtk
 License: LGPL-2.1-or-later (used under LGPL-3.0-or-later)
 
-Widget behaviour is ported from GTK 4.
+Widget behaviour is ported from GTK 4. Translations in
+projects/adwaita-clinical/i18n/ are seeded from its po/ catalogues, by the
+GNOME translation teams (decision 0050).
 
 -------------------------------------------------------------------------------
 Adwaita Clinical icon set (icons/)

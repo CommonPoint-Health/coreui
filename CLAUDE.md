@@ -421,7 +421,8 @@ Two font families ship with the library. Nothing is loaded from a CDN.
   ```
 - Locales (from Terra): `ar, de, en, en-AU, en-CA, en-GB, en-US, es, es-ES,
   es-US, fi-FI, fr, fr-FR, nl, nl-BE, pt, pt-BR, sv, sv-SE`. Seed translations
-  from Terra's `translations/*.json` where a string matches; mark the rest for
+  from Terra's `translations/*.json` where a string matches, then from
+  libadwaita's and GTK's `po/` catalogues (decision 0050); mark the rest for
   translation.
 - RTL: logical properties only; CDK `Directionality` for behaviour (arrow keys,
   overlay positions, slide directions).

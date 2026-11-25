@@ -10,10 +10,12 @@ import {
   checkCatalogue,
   cataloguePath,
   extract,
+  gnomeLocales,
   parseCatalogue,
   scanSource,
   serializeCatalogue,
 } from './i18n.mjs';
+import { parsePo, printfToPlaceholders, stripMnemonic } from './i18n-po.mjs';
 
 test('the library catalogue matches the $localize strings in the source', async () => {
   assert.deepEqual(await checkCatalogue(), []);
@@ -75,7 +77,9 @@ function fixture(files) {
   mkdirSync(dir);
   const seedsFile = path.join(root, 'seeds.json');
   writeFileSync(seedsFile, '{}');
-  const opts = { libraryDir, dir, seedsFile, referenceDir: path.join(root, 'no-upstream') };
+  const gnomeSeedsFile = path.join(root, 'gnome-seeds.json');
+  writeFileSync(gnomeSeedsFile, '{}');
+  const opts = { libraryDir, dir, seedsFile, gnomeSeedsFile, referenceDir: path.join(root, 'no-upstream') };
   const write = (f) => {
     for (const [name, code] of Object.entries(f)) writeFileSync(path.join(libraryDir, name), code);
   };
@@ -158,4 +162,105 @@ test('Terra seeds are applied when the reference tree has them, and checked', as
   const de = cataloguePath('de', opts.dir);
   writeFileSync(de, readFileSync(de, 'utf8').replace('Entfernen', 'Löschen'));
   assert.ok((await checkCatalogue(opts)).some((p) => p.includes('but Terra has "Entfernen"')));
+});
+
+test('parsePo reads contexts, multi-line strings, plurals and fuzzy flags, and skips obsolete entries', () => {
+  const po = [
+    'msgid ""',
+    'msgstr "Content-Type: text/plain; charset=UTF-8\\n"',
+    '',
+    '#: gtk/gtkcolorchooserwidget.c:456',
+    'msgctxt "Color name"',
+    'msgid "Light Blue"',
+    'msgstr "Helles Blau"',
+    '',
+    '#, fuzzy',
+    'msgid "Old"',
+    'msgstr "Alt"',
+    '',
+    'msgid "%d tab"',
+    'msgid_plural "%d tabs"',
+    'msgstr[0] "%d Reiter"',
+    'msgstr[1] "%d Reiter"',
+    '',
+    'msgid "Long "',
+    '"text"',
+    'msgstr ""',
+    '"Langer \\"Text\\""',
+    '',
+    '#~ msgid "Gone"',
+    '#~ msgstr "Weg"',
+  ].join('\n');
+  const entries = parsePo(po);
+  assert.deepEqual(entries.map((e) => e.msgid), ['', 'Light Blue', 'Old', '%d tab', 'Long text']);
+  assert.equal(entries[1].msgctxt, 'Color name');
+  assert.deepEqual(entries[1].refs, ['gtk/gtkcolorchooserwidget.c:456']);
+  assert.equal(entries[2].fuzzy, true);
+  assert.deepEqual(entries[3].msgstr, ['%d Reiter', '%d Reiter']);
+  assert.equal(entries[4].msgstr[0], 'Langer "Text"');
+});
+
+test('printf conversions and mnemonics become our form', () => {
+  assert.equal(stripMnemonic('_Show Text'), 'Show Text');
+  assert.equal(stripMnemonic('Abb_rechen'), 'Abbrechen');
+  assert.equal(stripMnemonic('a__b'), 'a_b');
+  assert.equal(printfToPlaceholders('Red %d%%, Green %d%%', ['red', 'green']), 'Red {$red}%, Green {$green}%');
+  assert.equal(printfToPlaceholders('%2$s: %1$s', ['n', 'color']), '{$color}: {$n}');
+  assert.equal(printfToPlaceholders('Rot %d% %', ['red']), 'Rot {$red}%', '"% %" prints as "%"');
+  assert.equal(printfToPlaceholders('%s and %s', ['one']), undefined, 'argument count must match');
+  assert.equal(printfToPlaceholders('Plain', []), 'Plain');
+});
+
+test('GNOME seeds fill what Terra does not, map placeholders and are checked', async (t) => {
+  const fx = fixture({
+    'a.ts': [
+      'const a = $localize`:@@adw.a:Clear`;',
+      'const b = $localize`:@@adw.b:Avatar of ${name}:name:`;',
+      'const c = $localize`:@@adw.c:Show Text`;',
+    ].join('\n'),
+  });
+  t.after(fx.cleanup);
+  const ref = path.join(fx.root, 'upstream');
+  const pkg = path.join(ref, 'terra-core-main/packages/terra-x/translations');
+  mkdirSync(pkg, { recursive: true });
+  writeFileSync(path.join(pkg, 'de.json'), JSON.stringify({ 'Terra.x.clear': 'Entfernen' }));
+  writeFileSync(fx.opts.seedsFile, JSON.stringify({ 'adw.a': { package: 'terra-core-main/packages/terra-x', key: 'Terra.x.clear' } }));
+  for (const project of ['libadwaita-main', 'gtk-main']) mkdirSync(path.join(ref, project, 'po'), { recursive: true });
+  writeFileSync(
+    path.join(ref, 'libadwaita-main/po/de.po'),
+    ['msgid "Clear"', 'msgstr "Leeren"', '', 'msgid "Avatar of %s"', 'msgstr "Benutzerbild von %s"', ''].join('\n'),
+  );
+  writeFileSync(path.join(ref, 'gtk-main/po/de.po'), ['msgid "_Show Text"', 'msgstr "Text _anzeigen"', ''].join('\n'));
+  writeFileSync(path.join(ref, 'gtk-main/po/pt_BR.po'), ['msgid "_Show Text"', 'msgstr "_Mostrar texto"', ''].join('\n'));
+  writeFileSync(
+    fx.opts.gnomeSeedsFile,
+    JSON.stringify({
+      'adw.a': { project: 'libadwaita-main', msgid: 'Clear' },
+      'adw.b': { project: 'libadwaita-main', msgid: 'Avatar of %s' },
+      'adw.c': { project: 'gtk-main', msgid: '_Show Text' },
+    }),
+  );
+  const opts = { ...fx.opts, referenceDir: ref };
+  extract(opts);
+  const unit = (l, id) => parseCatalogue(readFileSync(cataloguePath(l, opts.dir), 'utf8')).units.find((u) => u.id === id);
+  assert.equal(unit('de', 'adw.a').target, 'Entfernen', 'Terra wins');
+  assert.equal(unit('de', 'adw.b').target, 'Benutzerbild von {$name}');
+  assert.equal(unit('de', 'adw.c').target, 'Text anzeigen', 'mnemonic removed');
+  assert.equal(unit('pt-BR', 'adw.c').target, 'Mostrar texto');
+  assert.equal(unit('pt', 'adw.c').state, 'initial', 'pt does not borrow pt_BR');
+  assert.deepEqual(await checkCatalogue(opts), []);
+
+  const de = cataloguePath('de', opts.dir);
+  writeFileSync(de, readFileSync(de, 'utf8').replace('Text anzeigen', 'Text zeigen'));
+  assert.ok((await checkCatalogue(opts)).some((p) => p.includes('but GNOME has "Text anzeigen"')));
+
+  writeFileSync(fx.opts.gnomeSeedsFile, JSON.stringify({ 'adw.c': { project: 'gtk-main', msgid: 'Hide Text' } }));
+  assert.ok((await checkCatalogue(opts)).some((p) => p.includes('which is not the English text "Show Text"')));
+});
+
+test('GNOME catalogue names for our locales', () => {
+  assert.deepEqual(gnomeLocales('fi-FI'), ['fi_FI', 'fi']);
+  assert.deepEqual(gnomeLocales('de'), ['de']);
+  assert.deepEqual(gnomeLocales('en-GB'), ['en_GB']);
+  assert.deepEqual(gnomeLocales('en-US'), []);
 });

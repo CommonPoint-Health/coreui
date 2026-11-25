@@ -6,65 +6,81 @@
     <unit id="adw.appearance.accent">
       <notes>
         <note category="location">settings/appearance-settings.ts</note>
+        <note category="gnome">libadwaita Accent Color</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Accent Color</source>
+        <target>Couleur d’accentuation</target>
       </segment>
     </unit>
     <unit id="adw.appearance.accent.blue">
       <notes>
         <note category="location">settings/appearance-settings.ts</note>
+        <note category="gnome">libadwaita Blue</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Blue</source>
+        <target>Bleu</target>
       </segment>
     </unit>
     <unit id="adw.appearance.accent.green">
       <notes>
         <note category="location">settings/appearance-settings.ts</note>
+        <note category="gnome">libadwaita Green</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Green</source>
+        <target>Vert</target>
       </segment>
     </unit>
     <unit id="adw.appearance.accent.orange">
       <notes>
         <note category="location">settings/appearance-settings.ts</note>
+        <note category="gnome">libadwaita Orange</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Orange</source>
+        <target>Orange</target>
       </segment>
     </unit>
     <unit id="adw.appearance.accent.pink">
       <notes>
         <note category="location">settings/appearance-settings.ts</note>
+        <note category="gnome">libadwaita Pink</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Pink</source>
+        <target>Rose</target>
       </segment>
     </unit>
     <unit id="adw.appearance.accent.purple">
       <notes>
         <note category="location">settings/appearance-settings.ts</note>
+        <note category="gnome">libadwaita Purple</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Purple</source>
+        <target>Violet</target>
       </segment>
     </unit>
     <unit id="adw.appearance.accent.red">
       <notes>
         <note category="location">settings/appearance-settings.ts</note>
+        <note category="gnome">libadwaita Red</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Red</source>
+        <target>Rouge</target>
       </segment>
     </unit>
     <unit id="adw.appearance.accent.slate">
       <notes>
         <note category="location">settings/appearance-settings.ts</note>
+        <note category="gnome">libadwaita Slate</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Slate</source>
+        <target>Ardoise</target>
       </segment>
     </unit>
     <unit id="adw.appearance.accent.system">
@@ -78,17 +94,21 @@
     <unit id="adw.appearance.accent.teal">
       <notes>
         <note category="location">settings/appearance-settings.ts</note>
+        <note category="gnome">libadwaita Teal</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Teal</source>
+        <target>Turquoise</target>
       </segment>
     </unit>
     <unit id="adw.appearance.accent.yellow">
       <notes>
         <note category="location">settings/appearance-settings.ts</note>
+        <note category="gnome">libadwaita Yellow</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Yellow</source>
+        <target>Jaune</target>
       </segment>
     </unit>
     <unit id="adw.appearance.density">
@@ -118,9 +138,11 @@
     <unit id="adw.appearance.font">
       <notes>
         <note category="location">settings/appearance-settings.ts</note>
+        <note category="gnome">gtk Font</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Font</source>
+        <target>Police</target>
       </segment>
     </unit>
     <unit id="adw.appearance.font.description">
@@ -134,9 +156,11 @@
     <unit id="adw.appearance.high-contrast">
       <notes>
         <note category="location">settings/appearance-settings.ts</note>
+        <note category="gnome">libadwaita High Contrast</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>High Contrast</source>
+        <target>Contraste élevé</target>
       </segment>
     </unit>
     <unit id="adw.appearance.style">
@@ -150,17 +174,21 @@
     <unit id="adw.appearance.style.dark">
       <notes>
         <note category="location">settings/appearance-settings.ts</note>
+        <note category="gnome">gtk Dark</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Dark</source>
+        <target>Foncé</target>
       </segment>
     </unit>
     <unit id="adw.appearance.style.light">
       <notes>
         <note category="location">settings/appearance-settings.ts</note>
+        <note category="gnome">gtk Light</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Light</source>
+        <target>Clair</target>
       </segment>
     </unit>
     <unit id="adw.appearance.style.system">
@@ -184,9 +212,11 @@
     <unit id="adw.avatar.label">
       <notes>
         <note category="location">avatar/avatar.ts</note>
+        <note category="gnome">libadwaita Avatar of %s</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Avatar of <ph id="0" equiv="name"/></source>
+        <target>Avatar de <ph id="0" equiv="name"/></target>
       </segment>
     </unit>
     <unit id="adw.bottom-sheet.label">
@@ -201,6 +231,7 @@
       <notes>
         <note category="location">calendar/calendar.ts</note>
         <note category="terra">terra-date-picker Terra.datePicker.nextMonth</note>
+        <note category="gnome">gtk Next Month</note>
       </notes>
       <segment state="translated">
         <source>Next Month</source>
@@ -210,15 +241,18 @@
     <unit id="adw.calendar.next-year">
       <notes>
         <note category="location">calendar/calendar.ts</note>
+        <note category="gnome">gtk Next Year</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Next Year</source>
+        <target>Année suivante</target>
       </segment>
     </unit>
     <unit id="adw.calendar.previous-month">
       <notes>
         <note category="location">calendar/calendar.ts</note>
         <note category="terra">terra-date-picker Terra.datePicker.previousMonth</note>
+        <note category="gnome">gtk Previous Month</note>
       </notes>
       <segment state="translated">
         <source>Previous Month</source>
@@ -228,9 +262,11 @@
     <unit id="adw.calendar.previous-year">
       <notes>
         <note category="location">calendar/calendar.ts</note>
+        <note category="gnome">gtk Previous Year</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Previous Year</source>
+        <target>Année précédente</target>
       </segment>
     </unit>
     <unit id="adw.calendar.week">
@@ -268,41 +304,51 @@
     <unit id="adw.color-chooser.add">
       <notes>
         <note category="location">color-chooser/color-chooser.ts</note>
+        <note category="gnome">gtk Add Color</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Add Color</source>
+        <target>Ajouter la couleur</target>
       </segment>
     </unit>
     <unit id="adw.color-chooser.color">
       <notes>
         <note category="location">color-chooser/color-chooser.ts</note>
+        <note category="gnome">gtk Color: %s</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Color: <ph id="0" equiv="name"/></source>
+        <target>Couleur : <ph id="0" equiv="name"/></target>
       </segment>
     </unit>
     <unit id="adw.color-chooser.custom">
       <notes>
         <note category="location">color-chooser/color-chooser.ts</note>
+        <note category="gnome">gtk Custom</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Custom</source>
+        <target>Personnalisée</target>
       </segment>
     </unit>
     <unit id="adw.color-chooser.custom-color">
       <notes>
         <note category="location">color-chooser/color-chooser.ts</note>
+        <note category="gnome">gtk Custom color %d: %s</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Custom color <ph id="0" equiv="n"/>: <ph id="1" equiv="color"/></source>
+        <target>Couleur personnalisée <ph id="0" equiv="n"/> : <ph id="1" equiv="color"/></target>
       </segment>
     </unit>
     <unit id="adw.color-chooser.customize">
       <notes>
         <note category="location">color-chooser/color-chooser.ts</note>
+        <note category="gnome">gtk Customize</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Customize</source>
+        <target>Personnaliser</target>
       </segment>
     </unit>
     <unit id="adw.color-chooser.palette">
@@ -316,33 +362,41 @@
     <unit id="adw.color-chooser.swatch-menu">
       <notes>
         <note category="location">color-chooser/color-chooser.ts</note>
+        <note category="gnome">gtk Color</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Color</source>
+        <target>Couleur</target>
       </segment>
     </unit>
     <unit id="adw.color-dialog.cancel">
       <notes>
         <note category="location">color-chooser/color-button.ts</note>
+        <note category="gnome">gtk _Cancel</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Cancel</source>
+        <target>Annuler</target>
       </segment>
     </unit>
     <unit id="adw.color-dialog.select">
       <notes>
         <note category="location">color-chooser/color-button.ts</note>
+        <note category="gnome">gtk _Select</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Select</source>
+        <target>Sélectionner</target>
       </segment>
     </unit>
     <unit id="adw.color-dialog.title">
       <notes>
         <note category="location">color-chooser/color-button.ts</note>
+        <note category="gnome">gtk Pick a Color</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Pick a Color</source>
+        <target>Choisissez une couleur</target>
       </segment>
     </unit>
     <unit id="adw.color-editor.alpha">
@@ -364,17 +418,21 @@
     <unit id="adw.color-editor.hue">
       <notes>
         <note category="location">color-chooser/color-chooser.ts</note>
+        <note category="gnome">gtk Hue</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Hue</source>
+        <target>Teinte</target>
       </segment>
     </unit>
     <unit id="adw.color-editor.plane">
       <notes>
         <note category="location">color-chooser/color-chooser.ts</note>
+        <note category="gnome">gtk Saturation and value</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Saturation and value</source>
+        <target>Saturation et valeur</target>
       </segment>
     </unit>
     <unit id="adw.color-editor.plane-value">
@@ -388,377 +446,471 @@
     <unit id="adw.color.black">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Black</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Black</source>
+        <target>Noir</target>
       </segment>
     </unit>
     <unit id="adw.color.blue">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Blue</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Blue</source>
+        <target>Bleu</target>
       </segment>
     </unit>
     <unit id="adw.color.brown">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Brown</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Brown</source>
+        <target>Brun</target>
       </segment>
     </unit>
     <unit id="adw.color.dark-blue">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Dark Blue</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Dark Blue</source>
+        <target>Bleu foncé</target>
       </segment>
     </unit>
     <unit id="adw.color.dark-brown">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Dark Brown</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Dark Brown</source>
+        <target>Brun foncé</target>
       </segment>
     </unit>
     <unit id="adw.color.dark-gray-1">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Dark Gray 1</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Dark Gray 1</source>
+        <target>Gris foncé 1</target>
       </segment>
     </unit>
     <unit id="adw.color.dark-gray-2">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Dark Gray 2</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Dark Gray 2</source>
+        <target>Gris foncé 2</target>
       </segment>
     </unit>
     <unit id="adw.color.dark-gray-3">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Dark Gray 3</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Dark Gray 3</source>
+        <target>Gris foncé 3</target>
       </segment>
     </unit>
     <unit id="adw.color.dark-gray-4">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Dark Gray 4</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Dark Gray 4</source>
+        <target>Gris foncé 4</target>
       </segment>
     </unit>
     <unit id="adw.color.dark-green">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Dark Green</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Dark Green</source>
+        <target>Vert foncé</target>
       </segment>
     </unit>
     <unit id="adw.color.dark-orange">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Dark Orange</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Dark Orange</source>
+        <target>Orange foncé</target>
       </segment>
     </unit>
     <unit id="adw.color.dark-purple">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Dark Purple</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Dark Purple</source>
+        <target>Violet foncé</target>
       </segment>
     </unit>
     <unit id="adw.color.dark-red">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Dark Red</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Dark Red</source>
+        <target>Rouge foncé</target>
       </segment>
     </unit>
     <unit id="adw.color.dark-yellow">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Dark Yellow</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Dark Yellow</source>
+        <target>Jaune foncé</target>
       </segment>
     </unit>
     <unit id="adw.color.green">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Green</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Green</source>
+        <target>Vert</target>
       </segment>
     </unit>
     <unit id="adw.color.light-blue">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Light Blue</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Light Blue</source>
+        <target>Bleu clair</target>
       </segment>
     </unit>
     <unit id="adw.color.light-brown">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Light Brown</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Light Brown</source>
+        <target>Brun clair</target>
       </segment>
     </unit>
     <unit id="adw.color.light-gray-1">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Light Gray 1</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Light Gray 1</source>
+        <target>Gris clair 1</target>
       </segment>
     </unit>
     <unit id="adw.color.light-gray-2">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Light Gray 2</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Light Gray 2</source>
+        <target>Gris clair 2</target>
       </segment>
     </unit>
     <unit id="adw.color.light-gray-3">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Light Gray 3</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Light Gray 3</source>
+        <target>Gris clair 3</target>
       </segment>
     </unit>
     <unit id="adw.color.light-gray-4">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Light Gray 4</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Light Gray 4</source>
+        <target>Gris clair 4</target>
       </segment>
     </unit>
     <unit id="adw.color.light-green">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Light Green</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Light Green</source>
+        <target>Vert clair</target>
       </segment>
     </unit>
     <unit id="adw.color.light-orange">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Light Orange</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Light Orange</source>
+        <target>Orange clair</target>
       </segment>
     </unit>
     <unit id="adw.color.light-purple">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Light Purple</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Light Purple</source>
+        <target>Violet clair</target>
       </segment>
     </unit>
     <unit id="adw.color.light-red">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Light Red</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Light Red</source>
+        <target>Rouge clair</target>
       </segment>
     </unit>
     <unit id="adw.color.light-yellow">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Light Yellow</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Light Yellow</source>
+        <target>Jaune clair</target>
       </segment>
     </unit>
     <unit id="adw.color.orange">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Orange</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Orange</source>
+        <target>Orange</target>
       </segment>
     </unit>
     <unit id="adw.color.purple">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Purple</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Purple</source>
+        <target>Violet</target>
       </segment>
     </unit>
     <unit id="adw.color.red">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Red</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Red</source>
+        <target>Rouge</target>
       </segment>
     </unit>
     <unit id="adw.color.rgb">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Red %d%%, Green %d%%, Blue %d%%</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Red <ph id="0" equiv="red"/>%, Green <ph id="1" equiv="green"/>%, Blue <ph id="2" equiv="blue"/>%</source>
+        <target>Rouge <ph id="0" equiv="red"/>%, Vert <ph id="1" equiv="green"/>%, Bleu <ph id="2" equiv="blue"/>%</target>
       </segment>
     </unit>
     <unit id="adw.color.rgba">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Red %d%%, Green %d%%, Blue %d%%, Alpha %d%%</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Red <ph id="0" equiv="red"/>%, Green <ph id="1" equiv="green"/>%, Blue <ph id="2" equiv="blue"/>%, Alpha <ph id="3" equiv="alpha"/>%</source>
+        <target>Rouge <ph id="0" equiv="red"/>%, Vert <ph id="1" equiv="green"/>%, Bleu <ph id="2" equiv="blue"/>%, Alpha <ph id="3" equiv="alpha"/>%</target>
       </segment>
     </unit>
     <unit id="adw.color.very-dark-blue">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Very Dark Blue</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Very Dark Blue</source>
+        <target>Bleu très foncé</target>
       </segment>
     </unit>
     <unit id="adw.color.very-dark-brown">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Very Dark Brown</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Very Dark Brown</source>
+        <target>Brun très foncé</target>
       </segment>
     </unit>
     <unit id="adw.color.very-dark-green">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Very Dark Green</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Very Dark Green</source>
+        <target>Vert très foncé</target>
       </segment>
     </unit>
     <unit id="adw.color.very-dark-orange">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Very Dark Orange</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Very Dark Orange</source>
+        <target>Orange très foncé</target>
       </segment>
     </unit>
     <unit id="adw.color.very-dark-purple">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Very Dark Purple</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Very Dark Purple</source>
+        <target>Violet très foncé</target>
       </segment>
     </unit>
     <unit id="adw.color.very-dark-red">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Very Dark Red</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Very Dark Red</source>
+        <target>Rouge très foncé</target>
       </segment>
     </unit>
     <unit id="adw.color.very-dark-yellow">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Very Dark Yellow</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Very Dark Yellow</source>
+        <target>Jaune très foncé</target>
       </segment>
     </unit>
     <unit id="adw.color.very-light-blue">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Very Light Blue</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Very Light Blue</source>
+        <target>Bleu très clair</target>
       </segment>
     </unit>
     <unit id="adw.color.very-light-brown">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Very Light Brown</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Very Light Brown</source>
+        <target>Brun très clair</target>
       </segment>
     </unit>
     <unit id="adw.color.very-light-green">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Very Light Green</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Very Light Green</source>
+        <target>Vert très clair</target>
       </segment>
     </unit>
     <unit id="adw.color.very-light-orange">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Very Light Orange</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Very Light Orange</source>
+        <target>Orange très clair</target>
       </segment>
     </unit>
     <unit id="adw.color.very-light-purple">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Very Light Purple</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Very Light Purple</source>
+        <target>Violet très clair</target>
       </segment>
     </unit>
     <unit id="adw.color.very-light-red">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Very Light Red</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Very Light Red</source>
+        <target>Rouge très clair</target>
       </segment>
     </unit>
     <unit id="adw.color.very-light-yellow">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Very Light Yellow</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Very Light Yellow</source>
+        <target>Jaune très clair</target>
       </segment>
     </unit>
     <unit id="adw.color.white">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|White</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>White</source>
+        <target>Blanc</target>
       </segment>
     </unit>
     <unit id="adw.color.yellow">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Yellow</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Yellow</source>
+        <target>Jaune</target>
       </segment>
     </unit>
     <unit id="adw.column-view.resize">
@@ -773,6 +925,7 @@
       <notes>
         <note category="location">dialog/dialog-container.ts</note>
         <note category="terra">terra-dialog Terra.dialog.close</note>
+        <note category="gnome">libadwaita Close</note>
       </notes>
       <segment state="translated">
         <source>Close</source>
@@ -782,17 +935,21 @@
     <unit id="adw.dropdown.none">
       <notes>
         <note category="location">dropdown/dropdown.ts</note>
+        <note category="gnome">gtk (None)</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>(None)</source>
+        <target>(Aucun)</target>
       </segment>
     </unit>
     <unit id="adw.dropdown.search">
       <notes>
         <note category="location">dropdown/dropdown.ts</note>
+        <note category="gnome">gtk Search…</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Search…</source>
+        <target>Recherche…</target>
       </segment>
     </unit>
     <unit id="adw.editable-label.hint">
@@ -814,9 +971,11 @@
     <unit id="adw.entry-row.apply">
       <notes>
         <note category="location">list/entry-row.ts</note>
+        <note category="gnome">libadwaita Apply</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Apply</source>
+        <target>Appliquer</target>
       </segment>
     </unit>
     <unit id="adw.entry.progress">
@@ -830,17 +989,21 @@
     <unit id="adw.key.alt">
       <notes>
         <note category="location">shortcuts/shortcut-label.ts</note>
+        <note category="gnome">gtk keyboard label|Alt</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Alt</source>
+        <target>Alt</target>
       </segment>
     </unit>
     <unit id="adw.key.backslash">
       <notes>
         <note category="location">shortcuts/shortcut-label.ts</note>
+        <note category="gnome">gtk keyboard label|Backslash</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Backslash</source>
+        <target>Barre oblique inverse</target>
       </segment>
     </unit>
     <unit id="adw.key.backspace">
@@ -854,25 +1017,31 @@
     <unit id="adw.key.ctrl">
       <notes>
         <note category="location">shortcuts/shortcut-label.ts</note>
+        <note category="gnome">gtk keyboard label|Ctrl</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Ctrl</source>
+        <target>Ctrl</target>
       </segment>
     </unit>
     <unit id="adw.key.delete">
       <notes>
         <note category="location">shortcuts/shortcut-label.ts</note>
+        <note category="gnome">gtk keyboard label|Delete</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Delete</source>
+        <target>Suppr</target>
       </segment>
     </unit>
     <unit id="adw.key.end">
       <notes>
         <note category="location">shortcuts/shortcut-label.ts</note>
+        <note category="gnome">gtk keyboard label|End</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>End</source>
+        <target>Fin</target>
       </segment>
     </unit>
     <unit id="adw.key.enter">
@@ -894,33 +1063,41 @@
     <unit id="adw.key.home">
       <notes>
         <note category="location">shortcuts/shortcut-label.ts</note>
+        <note category="gnome">gtk keyboard label|Home</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Home</source>
+        <target>Origine</target>
       </segment>
     </unit>
     <unit id="adw.key.hyper">
       <notes>
         <note category="location">shortcuts/shortcut-label.ts</note>
+        <note category="gnome">gtk keyboard label|Hyper</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Hyper</source>
+        <target>Hyper</target>
       </segment>
     </unit>
     <unit id="adw.key.insert">
       <notes>
         <note category="location">shortcuts/shortcut-label.ts</note>
+        <note category="gnome">gtk keyboard label|Insert</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Insert</source>
+        <target>Inser</target>
       </segment>
     </unit>
     <unit id="adw.key.meta">
       <notes>
         <note category="location">shortcuts/shortcut-label.ts</note>
+        <note category="gnome">gtk keyboard label|Meta</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Meta</source>
+        <target>Méta</target>
       </segment>
     </unit>
     <unit id="adw.key.page-down">
@@ -942,33 +1119,41 @@
     <unit id="adw.key.shift">
       <notes>
         <note category="location">shortcuts/shortcut-label.ts</note>
+        <note category="gnome">gtk keyboard label|Shift</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Shift</source>
+        <target>Maj</target>
       </segment>
     </unit>
     <unit id="adw.key.space">
       <notes>
         <note category="location">shortcuts/shortcut-label.ts</note>
+        <note category="gnome">gtk keyboard label|Space</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Space</source>
+        <target>Espace</target>
       </segment>
     </unit>
     <unit id="adw.key.super">
       <notes>
         <note category="location">shortcuts/shortcut-label.ts</note>
+        <note category="gnome">gtk keyboard label|Super</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Super</source>
+        <target>Super</target>
       </segment>
     </unit>
     <unit id="adw.key.tab">
       <notes>
         <note category="location">shortcuts/shortcut-label.ts</note>
+        <note category="gnome">gtk keyboard label|Tab</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Tab</source>
+        <target>Tabulation</target>
       </segment>
     </unit>
     <unit id="adw.link-row.new-tab">
@@ -983,6 +1168,7 @@
       <notes>
         <note category="location">navigation/navigation-page.ts</note>
         <note category="terra">terra-action-header Terra.actionHeader.back</note>
+        <note category="gnome">libadwaita Back</note>
       </notes>
       <segment state="translated">
         <source>Back</source>
@@ -1001,34 +1187,42 @@
       <notes>
         <note category="location">entry/password-entry.ts</note>
         <note category="location">list/entry-row.ts</note>
+        <note category="gnome">libadwaita Caps Lock is on</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Caps Lock is on</source>
+        <target>Le verrouillage des majuscules est activé</target>
       </segment>
     </unit>
     <unit id="adw.password-entry.show">
       <notes>
         <note category="location">entry/password-entry.ts</note>
         <note category="location">list/entry-row.ts</note>
+        <note category="gnome">gtk Show Text</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Show Text</source>
+        <target>Afficher le texte</target>
       </segment>
     </unit>
     <unit id="adw.preferences-dialog.empty-description">
       <notes>
         <note category="location">preferences-dialog/preferences-dialog.ts</note>
+        <note category="gnome">libadwaita Try a different search</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Try a different search</source>
+        <target>Essayer une recherche différente</target>
       </segment>
     </unit>
     <unit id="adw.preferences-dialog.empty-title">
       <notes>
         <note category="location">preferences-dialog/preferences-dialog.ts</note>
+        <note category="gnome">libadwaita No Results Found</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>No Results Found</source>
+        <target>Aucun résultat trouvé</target>
       </segment>
     </unit>
     <unit id="adw.preferences-dialog.result-location">
@@ -1043,6 +1237,7 @@
       <notes>
         <note category="location">preferences-dialog/preferences-dialog.ts</note>
         <note category="terra">terra-search-field Terra.searchField.search</note>
+        <note category="gnome">libadwaita Search</note>
       </notes>
       <segment state="translated">
         <source>Search</source>
@@ -1052,25 +1247,31 @@
     <unit id="adw.preferences-dialog.search-placeholder">
       <notes>
         <note category="location">preferences-dialog/preferences-dialog.ts</note>
+        <note category="gnome">libadwaita Search preferences</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Search preferences</source>
+        <target>Rechercher des préférences</target>
       </segment>
     </unit>
     <unit id="adw.preferences-dialog.title">
       <notes>
         <note category="location">preferences-dialog/preferences-dialog.ts</note>
+        <note category="gnome">libadwaita Preferences</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Preferences</source>
+        <target>Préférences</target>
       </segment>
     </unit>
     <unit id="adw.preferences-dialog.untitled-page">
       <notes>
         <note category="location">preferences-dialog/preferences-dialog.ts</note>
+        <note category="gnome">libadwaita Untitled page</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Untitled page</source>
+        <target>Page sans titre</target>
       </segment>
     </unit>
     <unit id="adw.search-bar.close">
@@ -1085,6 +1286,7 @@
       <notes>
         <note category="location">entry/search-entry.ts</note>
         <note category="terra">terra-search-field Terra.searchField.clear</note>
+        <note category="gnome">gtk accessibility|Clear</note>
       </notes>
       <segment state="translated">
         <source>Clear</source>
@@ -1094,7 +1296,7 @@
     <unit id="adw.shortcut-label.disabled">
       <notes>
         <note category="location">shortcuts/shortcut-label.ts</note>
-        <note category="terra">terra-date-picker Terra.datePicker.disabled</note>
+        <note category="gnome">gtk Accelerator|Disabled</note>
       </notes>
       <segment state="translated">
         <source>Disabled</source>
@@ -1104,33 +1306,41 @@
     <unit id="adw.shortcuts-dialog.empty-description">
       <notes>
         <note category="location">shortcuts/shortcuts-dialog.ts</note>
+        <note category="gnome">libadwaita Try a different search</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Try a different search</source>
+        <target>Essayer une recherche différente</target>
       </segment>
     </unit>
     <unit id="adw.shortcuts-dialog.empty-title">
       <notes>
         <note category="location">shortcuts/shortcuts-dialog.ts</note>
+        <note category="gnome">libadwaita No Results Found</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>No Results Found</source>
+        <target>Aucun résultat trouvé</target>
       </segment>
     </unit>
     <unit id="adw.shortcuts-dialog.search">
       <notes>
         <note category="location">shortcuts/shortcuts-dialog.ts</note>
+        <note category="gnome">libadwaita Search shortcuts</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Search shortcuts</source>
+        <target>Rechercher des raccourcis</target>
       </segment>
     </unit>
     <unit id="adw.shortcuts-dialog.title">
       <notes>
         <note category="location">shortcuts/shortcuts-dialog.ts</note>
+        <note category="gnome">libadwaita Keyboard Shortcuts</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Keyboard Shortcuts</source>
+        <target>Raccourcis clavier</target>
       </segment>
     </unit>
     <unit id="adw.spin-button.decrease">
@@ -1161,6 +1371,7 @@
       <notes>
         <note category="location">menu/split-button.ts</note>
         <note category="terra">terra-dropdown-button Terra.dropdownButton.moreOptions</note>
+        <note category="gnome">libadwaita More Options</note>
       </notes>
       <segment state="translated">
         <source>More Options</source>
@@ -1186,17 +1397,21 @@
     <unit id="adw.tab-button.tooltip">
       <notes>
         <note category="location">tab-view/tab-overview.ts</note>
+        <note category="gnome">libadwaita View Open Tabs</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>View Open Tabs</source>
+        <target>Voir les onglets ouverts</target>
       </segment>
     </unit>
     <unit id="adw.tab-overview.empty">
       <notes>
         <note category="location">tab-view/tab-overview.ts</note>
+        <note category="gnome">libadwaita No Open Tabs</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>No Open Tabs</source>
+        <target>Aucun onglet ouvert</target>
       </segment>
     </unit>
     <unit id="adw.tab-overview.label">
@@ -1226,25 +1441,31 @@
     <unit id="adw.tab-overview.new-tab">
       <notes>
         <note category="location">tab-view/tab-overview.ts</note>
+        <note category="gnome">libadwaita New _Tab</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>New Tab</source>
+        <target>Nouvel onglet</target>
       </segment>
     </unit>
     <unit id="adw.tab-overview.no-results">
       <notes>
         <note category="location">tab-view/tab-overview.ts</note>
+        <note category="gnome">libadwaita No Tabs Found</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>No Tabs Found</source>
+        <target>Aucun onglet trouvé</target>
       </segment>
     </unit>
     <unit id="adw.tab-overview.no-results-hint">
       <notes>
         <note category="location">tab-view/tab-overview.ts</note>
+        <note category="gnome">libadwaita Try a different search</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Try a different search</source>
+        <target>Essayer une recherche différente</target>
       </segment>
     </unit>
     <unit id="adw.tab-overview.pinned">
@@ -1258,26 +1479,32 @@
     <unit id="adw.tab-overview.search">
       <notes>
         <note category="location">tab-view/tab-overview.ts</note>
+        <note category="gnome">libadwaita Search Tabs</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Search Tabs</source>
+        <target>Rechercher dans les onglets</target>
       </segment>
     </unit>
     <unit id="adw.tab-overview.search-placeholder">
       <notes>
         <note category="location">tab-view/tab-overview.ts</note>
+        <note category="gnome">libadwaita Search tabs</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Search tabs</source>
+        <target>Rechercher dans les onglets</target>
       </segment>
     </unit>
     <unit id="adw.tab.close">
       <notes>
         <note category="location">tab-view/tab-overview.ts</note>
         <note category="location">tab-view/tab-view.ts</note>
+        <note category="gnome">libadwaita Close Tab</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Close Tab</source>
+        <target>Fermer l’onglet</target>
       </segment>
     </unit>
     <unit id="adw.tab.removable-hint">
@@ -1293,39 +1520,48 @@
     <unit id="adw.toast.appeared">
       <notes>
         <note category="location">toast/toast.ts</note>
+        <note category="gnome">libadwaita A toast appeared</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>A toast appeared</source>
+        <target>Un toast est apparu</target>
       </segment>
     </unit>
     <unit id="adw.toast.appeared-button">
       <notes>
         <note category="location">toast/toast.ts</note>
+        <note category="gnome">libadwaita A toast appeared, has a button: %s</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>A toast appeared, has a button: <ph id="0" equiv="button"/></source>
+        <target>Un toast est apparu, avec un bouton : <ph id="0" equiv="button"/></target>
       </segment>
     </unit>
     <unit id="adw.toast.appeared-title">
       <notes>
         <note category="location">toast/toast.ts</note>
+        <note category="gnome">libadwaita A toast appeared: %s</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>A toast appeared: <ph id="0" equiv="title"/></source>
+        <target>Un toast est apparu : <ph id="0" equiv="title"/></target>
       </segment>
     </unit>
     <unit id="adw.toast.appeared-title-button">
       <notes>
         <note category="location">toast/toast.ts</note>
+        <note category="gnome">libadwaita A toast appeared: %s, has a button: %s</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>A toast appeared: <ph id="0" equiv="title"/>, has a button: <ph id="1" equiv="button"/></source>
+        <target>Un toast est apparu : <ph id="0" equiv="title"/>, avec un bouton : <ph id="1" equiv="button"/></target>
       </segment>
     </unit>
     <unit id="adw.toast.dismiss">
       <notes>
         <note category="location">toast/toast.ts</note>
         <note category="terra">terra-alert Terra.alert.dismiss</note>
+        <note category="gnome">libadwaita Dismiss</note>
       </notes>
       <segment state="translated">
         <source>Dismiss</source>
@@ -1335,25 +1571,31 @@
     <unit id="adw.view-switcher.badge">
       <notes>
         <note category="location">view-stack/switchers.ts</note>
+        <note category="gnome">libadwaita view switcher button badge|Has a badge: %u.</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Has a badge: <ph id="0" equiv="count"/>.</source>
+        <target>Possède un badge : <ph id="0" equiv="count"/>.</target>
       </segment>
     </unit>
     <unit id="adw.view-switcher.badge-many">
       <notes>
         <note category="location">view-stack/switchers.ts</note>
+        <note category="gnome">libadwaita view switcher button badge|Has a badge: more than 999.</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Has a badge: more than 999.</source>
+        <target>Possède un badge : plus de 999.</target>
       </segment>
     </unit>
     <unit id="adw.view-switcher.needs-attention">
       <notes>
         <note category="location">view-stack/switchers.ts</note>
+        <note category="gnome">libadwaita view switcher button badge|Attention requested.</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Attention requested.</source>
+        <target>Demande d’attention.</target>
       </segment>
     </unit>
   </file>

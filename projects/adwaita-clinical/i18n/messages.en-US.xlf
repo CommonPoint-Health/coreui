@@ -6,6 +6,7 @@
     <unit id="adw.appearance.accent">
       <notes>
         <note category="location">settings/appearance-settings.ts</note>
+        <note category="gnome">libadwaita Accent Color</note>
       </notes>
       <segment state="final">
         <source>Accent Color</source>
@@ -15,6 +16,7 @@
     <unit id="adw.appearance.accent.blue">
       <notes>
         <note category="location">settings/appearance-settings.ts</note>
+        <note category="gnome">libadwaita Blue</note>
       </notes>
       <segment state="final">
         <source>Blue</source>
@@ -24,6 +26,7 @@
     <unit id="adw.appearance.accent.green">
       <notes>
         <note category="location">settings/appearance-settings.ts</note>
+        <note category="gnome">libadwaita Green</note>
       </notes>
       <segment state="final">
         <source>Green</source>
@@ -33,6 +36,7 @@
     <unit id="adw.appearance.accent.orange">
       <notes>
         <note category="location">settings/appearance-settings.ts</note>
+        <note category="gnome">libadwaita Orange</note>
       </notes>
       <segment state="final">
         <source>Orange</source>
@@ -42,6 +46,7 @@
     <unit id="adw.appearance.accent.pink">
       <notes>
         <note category="location">settings/appearance-settings.ts</note>
+        <note category="gnome">libadwaita Pink</note>
       </notes>
       <segment state="final">
         <source>Pink</source>
@@ -51,6 +56,7 @@
     <unit id="adw.appearance.accent.purple">
       <notes>
         <note category="location">settings/appearance-settings.ts</note>
+        <note category="gnome">libadwaita Purple</note>
       </notes>
       <segment state="final">
         <source>Purple</source>
@@ -60,6 +66,7 @@
     <unit id="adw.appearance.accent.red">
       <notes>
         <note category="location">settings/appearance-settings.ts</note>
+        <note category="gnome">libadwaita Red</note>
       </notes>
       <segment state="final">
         <source>Red</source>
@@ -69,6 +76,7 @@
     <unit id="adw.appearance.accent.slate">
       <notes>
         <note category="location">settings/appearance-settings.ts</note>
+        <note category="gnome">libadwaita Slate</note>
       </notes>
       <segment state="final">
         <source>Slate</source>
@@ -87,6 +95,7 @@
     <unit id="adw.appearance.accent.teal">
       <notes>
         <note category="location">settings/appearance-settings.ts</note>
+        <note category="gnome">libadwaita Teal</note>
       </notes>
       <segment state="final">
         <source>Teal</source>
@@ -96,6 +105,7 @@
     <unit id="adw.appearance.accent.yellow">
       <notes>
         <note category="location">settings/appearance-settings.ts</note>
+        <note category="gnome">libadwaita Yellow</note>
       </notes>
       <segment state="final">
         <source>Yellow</source>
@@ -132,6 +142,7 @@
     <unit id="adw.appearance.font">
       <notes>
         <note category="location">settings/appearance-settings.ts</note>
+        <note category="gnome">gtk Font</note>
       </notes>
       <segment state="final">
         <source>Font</source>
@@ -150,6 +161,7 @@
     <unit id="adw.appearance.high-contrast">
       <notes>
         <note category="location">settings/appearance-settings.ts</note>
+        <note category="gnome">libadwaita High Contrast</note>
       </notes>
       <segment state="final">
         <source>High Contrast</source>
@@ -168,6 +180,7 @@
     <unit id="adw.appearance.style.dark">
       <notes>
         <note category="location">settings/appearance-settings.ts</note>
+        <note category="gnome">gtk Dark</note>
       </notes>
       <segment state="final">
         <source>Dark</source>
@@ -177,6 +190,7 @@
     <unit id="adw.appearance.style.light">
       <notes>
         <note category="location">settings/appearance-settings.ts</note>
+        <note category="gnome">gtk Light</note>
       </notes>
       <segment state="final">
         <source>Light</source>
@@ -205,6 +219,7 @@
     <unit id="adw.avatar.label">
       <notes>
         <note category="location">avatar/avatar.ts</note>
+        <note category="gnome">libadwaita Avatar of %s</note>
       </notes>
       <segment state="final">
         <source>Avatar of <ph id="0" equiv="name"/></source>
@@ -224,6 +239,7 @@
       <notes>
         <note category="location">calendar/calendar.ts</note>
         <note category="terra">terra-date-picker Terra.datePicker.nextMonth</note>
+        <note category="gnome">gtk Next Month</note>
       </notes>
       <segment state="final">
         <source>Next Month</source>
@@ -233,6 +249,7 @@
     <unit id="adw.calendar.next-year">
       <notes>
         <note category="location">calendar/calendar.ts</note>
+        <note category="gnome">gtk Next Year</note>
       </notes>
       <segment state="final">
         <source>Next Year</source>
@@ -243,6 +260,7 @@
       <notes>
         <note category="location">calendar/calendar.ts</note>
         <note category="terra">terra-date-picker Terra.datePicker.previousMonth</note>
+        <note category="gnome">gtk Previous Month</note>
       </notes>
       <segment state="final">
         <source>Previous Month</source>
@@ -252,6 +270,7 @@
     <unit id="adw.calendar.previous-year">
       <notes>
         <note category="location">calendar/calendar.ts</note>
+        <note category="gnome">gtk Previous Year</note>
       </notes>
       <segment state="final">
         <source>Previous Year</source>
@@ -297,6 +316,7 @@
     <unit id="adw.color-chooser.add">
       <notes>
         <note category="location">color-chooser/color-chooser.ts</note>
+        <note category="gnome">gtk Add Color</note>
       </notes>
       <segment state="final">
         <source>Add Color</source>
@@ -306,6 +326,7 @@
     <unit id="adw.color-chooser.color">
       <notes>
         <note category="location">color-chooser/color-chooser.ts</note>
+        <note category="gnome">gtk Color: %s</note>
       </notes>
       <segment state="final">
         <source>Color: <ph id="0" equiv="name"/></source>
@@ -315,6 +336,7 @@
     <unit id="adw.color-chooser.custom">
       <notes>
         <note category="location">color-chooser/color-chooser.ts</note>
+        <note category="gnome">gtk Custom</note>
       </notes>
       <segment state="final">
         <source>Custom</source>
@@ -324,6 +346,7 @@
     <unit id="adw.color-chooser.custom-color">
       <notes>
         <note category="location">color-chooser/color-chooser.ts</note>
+        <note category="gnome">gtk Custom color %d: %s</note>
       </notes>
       <segment state="final">
         <source>Custom color <ph id="0" equiv="n"/>: <ph id="1" equiv="color"/></source>
@@ -333,6 +356,7 @@
     <unit id="adw.color-chooser.customize">
       <notes>
         <note category="location">color-chooser/color-chooser.ts</note>
+        <note category="gnome">gtk Customize</note>
       </notes>
       <segment state="final">
         <source>Customize</source>
@@ -351,6 +375,7 @@
     <unit id="adw.color-chooser.swatch-menu">
       <notes>
         <note category="location">color-chooser/color-chooser.ts</note>
+        <note category="gnome">gtk Color</note>
       </notes>
       <segment state="final">
         <source>Color</source>
@@ -360,6 +385,7 @@
     <unit id="adw.color-dialog.cancel">
       <notes>
         <note category="location">color-chooser/color-button.ts</note>
+        <note category="gnome">gtk _Cancel</note>
       </notes>
       <segment state="final">
         <source>Cancel</source>
@@ -369,6 +395,7 @@
     <unit id="adw.color-dialog.select">
       <notes>
         <note category="location">color-chooser/color-button.ts</note>
+        <note category="gnome">gtk _Select</note>
       </notes>
       <segment state="final">
         <source>Select</source>
@@ -378,6 +405,7 @@
     <unit id="adw.color-dialog.title">
       <notes>
         <note category="location">color-chooser/color-button.ts</note>
+        <note category="gnome">gtk Pick a Color</note>
       </notes>
       <segment state="final">
         <source>Pick a Color</source>
@@ -405,6 +433,7 @@
     <unit id="adw.color-editor.hue">
       <notes>
         <note category="location">color-chooser/color-chooser.ts</note>
+        <note category="gnome">gtk Hue</note>
       </notes>
       <segment state="final">
         <source>Hue</source>
@@ -414,6 +443,7 @@
     <unit id="adw.color-editor.plane">
       <notes>
         <note category="location">color-chooser/color-chooser.ts</note>
+        <note category="gnome">gtk Saturation and value</note>
       </notes>
       <segment state="final">
         <source>Saturation and value</source>
@@ -432,6 +462,7 @@
     <unit id="adw.color.black">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Black</note>
       </notes>
       <segment state="final">
         <source>Black</source>
@@ -441,6 +472,7 @@
     <unit id="adw.color.blue">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Blue</note>
       </notes>
       <segment state="final">
         <source>Blue</source>
@@ -450,6 +482,7 @@
     <unit id="adw.color.brown">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Brown</note>
       </notes>
       <segment state="final">
         <source>Brown</source>
@@ -459,6 +492,7 @@
     <unit id="adw.color.dark-blue">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Dark Blue</note>
       </notes>
       <segment state="final">
         <source>Dark Blue</source>
@@ -468,6 +502,7 @@
     <unit id="adw.color.dark-brown">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Dark Brown</note>
       </notes>
       <segment state="final">
         <source>Dark Brown</source>
@@ -477,6 +512,7 @@
     <unit id="adw.color.dark-gray-1">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Dark Gray 1</note>
       </notes>
       <segment state="final">
         <source>Dark Gray 1</source>
@@ -486,6 +522,7 @@
     <unit id="adw.color.dark-gray-2">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Dark Gray 2</note>
       </notes>
       <segment state="final">
         <source>Dark Gray 2</source>
@@ -495,6 +532,7 @@
     <unit id="adw.color.dark-gray-3">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Dark Gray 3</note>
       </notes>
       <segment state="final">
         <source>Dark Gray 3</source>
@@ -504,6 +542,7 @@
     <unit id="adw.color.dark-gray-4">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Dark Gray 4</note>
       </notes>
       <segment state="final">
         <source>Dark Gray 4</source>
@@ -513,6 +552,7 @@
     <unit id="adw.color.dark-green">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Dark Green</note>
       </notes>
       <segment state="final">
         <source>Dark Green</source>
@@ -522,6 +562,7 @@
     <unit id="adw.color.dark-orange">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Dark Orange</note>
       </notes>
       <segment state="final">
         <source>Dark Orange</source>
@@ -531,6 +572,7 @@
     <unit id="adw.color.dark-purple">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Dark Purple</note>
       </notes>
       <segment state="final">
         <source>Dark Purple</source>
@@ -540,6 +582,7 @@
     <unit id="adw.color.dark-red">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Dark Red</note>
       </notes>
       <segment state="final">
         <source>Dark Red</source>
@@ -549,6 +592,7 @@
     <unit id="adw.color.dark-yellow">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Dark Yellow</note>
       </notes>
       <segment state="final">
         <source>Dark Yellow</source>
@@ -558,6 +602,7 @@
     <unit id="adw.color.green">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Green</note>
       </notes>
       <segment state="final">
         <source>Green</source>
@@ -567,6 +612,7 @@
     <unit id="adw.color.light-blue">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Light Blue</note>
       </notes>
       <segment state="final">
         <source>Light Blue</source>
@@ -576,6 +622,7 @@
     <unit id="adw.color.light-brown">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Light Brown</note>
       </notes>
       <segment state="final">
         <source>Light Brown</source>
@@ -585,6 +632,7 @@
     <unit id="adw.color.light-gray-1">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Light Gray 1</note>
       </notes>
       <segment state="final">
         <source>Light Gray 1</source>
@@ -594,6 +642,7 @@
     <unit id="adw.color.light-gray-2">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Light Gray 2</note>
       </notes>
       <segment state="final">
         <source>Light Gray 2</source>
@@ -603,6 +652,7 @@
     <unit id="adw.color.light-gray-3">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Light Gray 3</note>
       </notes>
       <segment state="final">
         <source>Light Gray 3</source>
@@ -612,6 +662,7 @@
     <unit id="adw.color.light-gray-4">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Light Gray 4</note>
       </notes>
       <segment state="final">
         <source>Light Gray 4</source>
@@ -621,6 +672,7 @@
     <unit id="adw.color.light-green">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Light Green</note>
       </notes>
       <segment state="final">
         <source>Light Green</source>
@@ -630,6 +682,7 @@
     <unit id="adw.color.light-orange">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Light Orange</note>
       </notes>
       <segment state="final">
         <source>Light Orange</source>
@@ -639,6 +692,7 @@
     <unit id="adw.color.light-purple">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Light Purple</note>
       </notes>
       <segment state="final">
         <source>Light Purple</source>
@@ -648,6 +702,7 @@
     <unit id="adw.color.light-red">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Light Red</note>
       </notes>
       <segment state="final">
         <source>Light Red</source>
@@ -657,6 +712,7 @@
     <unit id="adw.color.light-yellow">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Light Yellow</note>
       </notes>
       <segment state="final">
         <source>Light Yellow</source>
@@ -666,6 +722,7 @@
     <unit id="adw.color.orange">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Orange</note>
       </notes>
       <segment state="final">
         <source>Orange</source>
@@ -675,6 +732,7 @@
     <unit id="adw.color.purple">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Purple</note>
       </notes>
       <segment state="final">
         <source>Purple</source>
@@ -684,6 +742,7 @@
     <unit id="adw.color.red">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Red</note>
       </notes>
       <segment state="final">
         <source>Red</source>
@@ -693,6 +752,7 @@
     <unit id="adw.color.rgb">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Red %d%%, Green %d%%, Blue %d%%</note>
       </notes>
       <segment state="final">
         <source>Red <ph id="0" equiv="red"/>%, Green <ph id="1" equiv="green"/>%, Blue <ph id="2" equiv="blue"/>%</source>
@@ -702,6 +762,7 @@
     <unit id="adw.color.rgba">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Red %d%%, Green %d%%, Blue %d%%, Alpha %d%%</note>
       </notes>
       <segment state="final">
         <source>Red <ph id="0" equiv="red"/>%, Green <ph id="1" equiv="green"/>%, Blue <ph id="2" equiv="blue"/>%, Alpha <ph id="3" equiv="alpha"/>%</source>
@@ -711,6 +772,7 @@
     <unit id="adw.color.very-dark-blue">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Very Dark Blue</note>
       </notes>
       <segment state="final">
         <source>Very Dark Blue</source>
@@ -720,6 +782,7 @@
     <unit id="adw.color.very-dark-brown">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Very Dark Brown</note>
       </notes>
       <segment state="final">
         <source>Very Dark Brown</source>
@@ -729,6 +792,7 @@
     <unit id="adw.color.very-dark-green">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Very Dark Green</note>
       </notes>
       <segment state="final">
         <source>Very Dark Green</source>
@@ -738,6 +802,7 @@
     <unit id="adw.color.very-dark-orange">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Very Dark Orange</note>
       </notes>
       <segment state="final">
         <source>Very Dark Orange</source>
@@ -747,6 +812,7 @@
     <unit id="adw.color.very-dark-purple">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Very Dark Purple</note>
       </notes>
       <segment state="final">
         <source>Very Dark Purple</source>
@@ -756,6 +822,7 @@
     <unit id="adw.color.very-dark-red">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Very Dark Red</note>
       </notes>
       <segment state="final">
         <source>Very Dark Red</source>
@@ -765,6 +832,7 @@
     <unit id="adw.color.very-dark-yellow">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Very Dark Yellow</note>
       </notes>
       <segment state="final">
         <source>Very Dark Yellow</source>
@@ -774,6 +842,7 @@
     <unit id="adw.color.very-light-blue">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Very Light Blue</note>
       </notes>
       <segment state="final">
         <source>Very Light Blue</source>
@@ -783,6 +852,7 @@
     <unit id="adw.color.very-light-brown">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Very Light Brown</note>
       </notes>
       <segment state="final">
         <source>Very Light Brown</source>
@@ -792,6 +862,7 @@
     <unit id="adw.color.very-light-green">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Very Light Green</note>
       </notes>
       <segment state="final">
         <source>Very Light Green</source>
@@ -801,6 +872,7 @@
     <unit id="adw.color.very-light-orange">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Very Light Orange</note>
       </notes>
       <segment state="final">
         <source>Very Light Orange</source>
@@ -810,6 +882,7 @@
     <unit id="adw.color.very-light-purple">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Very Light Purple</note>
       </notes>
       <segment state="final">
         <source>Very Light Purple</source>
@@ -819,6 +892,7 @@
     <unit id="adw.color.very-light-red">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Very Light Red</note>
       </notes>
       <segment state="final">
         <source>Very Light Red</source>
@@ -828,6 +902,7 @@
     <unit id="adw.color.very-light-yellow">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Very Light Yellow</note>
       </notes>
       <segment state="final">
         <source>Very Light Yellow</source>
@@ -837,6 +912,7 @@
     <unit id="adw.color.white">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|White</note>
       </notes>
       <segment state="final">
         <source>White</source>
@@ -846,6 +922,7 @@
     <unit id="adw.color.yellow">
       <notes>
         <note category="location">color-chooser/color.ts</note>
+        <note category="gnome">gtk Color name|Yellow</note>
       </notes>
       <segment state="final">
         <source>Yellow</source>
@@ -865,6 +942,7 @@
       <notes>
         <note category="location">dialog/dialog-container.ts</note>
         <note category="terra">terra-dialog Terra.dialog.close</note>
+        <note category="gnome">libadwaita Close</note>
       </notes>
       <segment state="final">
         <source>Close</source>
@@ -874,6 +952,7 @@
     <unit id="adw.dropdown.none">
       <notes>
         <note category="location">dropdown/dropdown.ts</note>
+        <note category="gnome">gtk (None)</note>
       </notes>
       <segment state="final">
         <source>(None)</source>
@@ -883,6 +962,7 @@
     <unit id="adw.dropdown.search">
       <notes>
         <note category="location">dropdown/dropdown.ts</note>
+        <note category="gnome">gtk Search…</note>
       </notes>
       <segment state="final">
         <source>Search…</source>
@@ -910,6 +990,7 @@
     <unit id="adw.entry-row.apply">
       <notes>
         <note category="location">list/entry-row.ts</note>
+        <note category="gnome">libadwaita Apply</note>
       </notes>
       <segment state="final">
         <source>Apply</source>
@@ -928,6 +1009,7 @@
     <unit id="adw.key.alt">
       <notes>
         <note category="location">shortcuts/shortcut-label.ts</note>
+        <note category="gnome">gtk keyboard label|Alt</note>
       </notes>
       <segment state="final">
         <source>Alt</source>
@@ -937,6 +1019,7 @@
     <unit id="adw.key.backslash">
       <notes>
         <note category="location">shortcuts/shortcut-label.ts</note>
+        <note category="gnome">gtk keyboard label|Backslash</note>
       </notes>
       <segment state="final">
         <source>Backslash</source>
@@ -955,6 +1038,7 @@
     <unit id="adw.key.ctrl">
       <notes>
         <note category="location">shortcuts/shortcut-label.ts</note>
+        <note category="gnome">gtk keyboard label|Ctrl</note>
       </notes>
       <segment state="final">
         <source>Ctrl</source>
@@ -964,6 +1048,7 @@
     <unit id="adw.key.delete">
       <notes>
         <note category="location">shortcuts/shortcut-label.ts</note>
+        <note category="gnome">gtk keyboard label|Delete</note>
       </notes>
       <segment state="final">
         <source>Delete</source>
@@ -973,6 +1058,7 @@
     <unit id="adw.key.end">
       <notes>
         <note category="location">shortcuts/shortcut-label.ts</note>
+        <note category="gnome">gtk keyboard label|End</note>
       </notes>
       <segment state="final">
         <source>End</source>
@@ -1000,6 +1086,7 @@
     <unit id="adw.key.home">
       <notes>
         <note category="location">shortcuts/shortcut-label.ts</note>
+        <note category="gnome">gtk keyboard label|Home</note>
       </notes>
       <segment state="final">
         <source>Home</source>
@@ -1009,6 +1096,7 @@
     <unit id="adw.key.hyper">
       <notes>
         <note category="location">shortcuts/shortcut-label.ts</note>
+        <note category="gnome">gtk keyboard label|Hyper</note>
       </notes>
       <segment state="final">
         <source>Hyper</source>
@@ -1018,6 +1106,7 @@
     <unit id="adw.key.insert">
       <notes>
         <note category="location">shortcuts/shortcut-label.ts</note>
+        <note category="gnome">gtk keyboard label|Insert</note>
       </notes>
       <segment state="final">
         <source>Insert</source>
@@ -1027,6 +1116,7 @@
     <unit id="adw.key.meta">
       <notes>
         <note category="location">shortcuts/shortcut-label.ts</note>
+        <note category="gnome">gtk keyboard label|Meta</note>
       </notes>
       <segment state="final">
         <source>Meta</source>
@@ -1054,6 +1144,7 @@
     <unit id="adw.key.shift">
       <notes>
         <note category="location">shortcuts/shortcut-label.ts</note>
+        <note category="gnome">gtk keyboard label|Shift</note>
       </notes>
       <segment state="final">
         <source>Shift</source>
@@ -1063,6 +1154,7 @@
     <unit id="adw.key.space">
       <notes>
         <note category="location">shortcuts/shortcut-label.ts</note>
+        <note category="gnome">gtk keyboard label|Space</note>
       </notes>
       <segment state="final">
         <source>Space</source>
@@ -1072,6 +1164,7 @@
     <unit id="adw.key.super">
       <notes>
         <note category="location">shortcuts/shortcut-label.ts</note>
+        <note category="gnome">gtk keyboard label|Super</note>
       </notes>
       <segment state="final">
         <source>Super</source>
@@ -1081,6 +1174,7 @@
     <unit id="adw.key.tab">
       <notes>
         <note category="location">shortcuts/shortcut-label.ts</note>
+        <note category="gnome">gtk keyboard label|Tab</note>
       </notes>
       <segment state="final">
         <source>Tab</source>
@@ -1100,6 +1194,7 @@
       <notes>
         <note category="location">navigation/navigation-page.ts</note>
         <note category="terra">terra-action-header Terra.actionHeader.back</note>
+        <note category="gnome">libadwaita Back</note>
       </notes>
       <segment state="final">
         <source>Back</source>
@@ -1119,6 +1214,7 @@
       <notes>
         <note category="location">entry/password-entry.ts</note>
         <note category="location">list/entry-row.ts</note>
+        <note category="gnome">libadwaita Caps Lock is on</note>
       </notes>
       <segment state="final">
         <source>Caps Lock is on</source>
@@ -1129,6 +1225,7 @@
       <notes>
         <note category="location">entry/password-entry.ts</note>
         <note category="location">list/entry-row.ts</note>
+        <note category="gnome">gtk Show Text</note>
       </notes>
       <segment state="final">
         <source>Show Text</source>
@@ -1138,6 +1235,7 @@
     <unit id="adw.preferences-dialog.empty-description">
       <notes>
         <note category="location">preferences-dialog/preferences-dialog.ts</note>
+        <note category="gnome">libadwaita Try a different search</note>
       </notes>
       <segment state="final">
         <source>Try a different search</source>
@@ -1147,6 +1245,7 @@
     <unit id="adw.preferences-dialog.empty-title">
       <notes>
         <note category="location">preferences-dialog/preferences-dialog.ts</note>
+        <note category="gnome">libadwaita No Results Found</note>
       </notes>
       <segment state="final">
         <source>No Results Found</source>
@@ -1166,6 +1265,7 @@
       <notes>
         <note category="location">preferences-dialog/preferences-dialog.ts</note>
         <note category="terra">terra-search-field Terra.searchField.search</note>
+        <note category="gnome">libadwaita Search</note>
       </notes>
       <segment state="final">
         <source>Search</source>
@@ -1175,6 +1275,7 @@
     <unit id="adw.preferences-dialog.search-placeholder">
       <notes>
         <note category="location">preferences-dialog/preferences-dialog.ts</note>
+        <note category="gnome">libadwaita Search preferences</note>
       </notes>
       <segment state="final">
         <source>Search preferences</source>
@@ -1184,6 +1285,7 @@
     <unit id="adw.preferences-dialog.title">
       <notes>
         <note category="location">preferences-dialog/preferences-dialog.ts</note>
+        <note category="gnome">libadwaita Preferences</note>
       </notes>
       <segment state="final">
         <source>Preferences</source>
@@ -1193,6 +1295,7 @@
     <unit id="adw.preferences-dialog.untitled-page">
       <notes>
         <note category="location">preferences-dialog/preferences-dialog.ts</note>
+        <note category="gnome">libadwaita Untitled page</note>
       </notes>
       <segment state="final">
         <source>Untitled page</source>
@@ -1212,6 +1315,7 @@
       <notes>
         <note category="location">entry/search-entry.ts</note>
         <note category="terra">terra-search-field Terra.searchField.clear</note>
+        <note category="gnome">gtk accessibility|Clear</note>
       </notes>
       <segment state="final">
         <source>Clear</source>
@@ -1221,7 +1325,7 @@
     <unit id="adw.shortcut-label.disabled">
       <notes>
         <note category="location">shortcuts/shortcut-label.ts</note>
-        <note category="terra">terra-date-picker Terra.datePicker.disabled</note>
+        <note category="gnome">gtk Accelerator|Disabled</note>
       </notes>
       <segment state="final">
         <source>Disabled</source>
@@ -1231,6 +1335,7 @@
     <unit id="adw.shortcuts-dialog.empty-description">
       <notes>
         <note category="location">shortcuts/shortcuts-dialog.ts</note>
+        <note category="gnome">libadwaita Try a different search</note>
       </notes>
       <segment state="final">
         <source>Try a different search</source>
@@ -1240,6 +1345,7 @@
     <unit id="adw.shortcuts-dialog.empty-title">
       <notes>
         <note category="location">shortcuts/shortcuts-dialog.ts</note>
+        <note category="gnome">libadwaita No Results Found</note>
       </notes>
       <segment state="final">
         <source>No Results Found</source>
@@ -1249,6 +1355,7 @@
     <unit id="adw.shortcuts-dialog.search">
       <notes>
         <note category="location">shortcuts/shortcuts-dialog.ts</note>
+        <note category="gnome">libadwaita Search shortcuts</note>
       </notes>
       <segment state="final">
         <source>Search shortcuts</source>
@@ -1258,6 +1365,7 @@
     <unit id="adw.shortcuts-dialog.title">
       <notes>
         <note category="location">shortcuts/shortcuts-dialog.ts</note>
+        <note category="gnome">libadwaita Keyboard Shortcuts</note>
       </notes>
       <segment state="final">
         <source>Keyboard Shortcuts</source>
@@ -1295,6 +1403,7 @@
       <notes>
         <note category="location">menu/split-button.ts</note>
         <note category="terra">terra-dropdown-button Terra.dropdownButton.moreOptions</note>
+        <note category="gnome">libadwaita More Options</note>
       </notes>
       <segment state="final">
         <source>More Options</source>
@@ -1322,6 +1431,7 @@
     <unit id="adw.tab-button.tooltip">
       <notes>
         <note category="location">tab-view/tab-overview.ts</note>
+        <note category="gnome">libadwaita View Open Tabs</note>
       </notes>
       <segment state="final">
         <source>View Open Tabs</source>
@@ -1331,6 +1441,7 @@
     <unit id="adw.tab-overview.empty">
       <notes>
         <note category="location">tab-view/tab-overview.ts</note>
+        <note category="gnome">libadwaita No Open Tabs</note>
       </notes>
       <segment state="final">
         <source>No Open Tabs</source>
@@ -1367,6 +1478,7 @@
     <unit id="adw.tab-overview.new-tab">
       <notes>
         <note category="location">tab-view/tab-overview.ts</note>
+        <note category="gnome">libadwaita New _Tab</note>
       </notes>
       <segment state="final">
         <source>New Tab</source>
@@ -1376,6 +1488,7 @@
     <unit id="adw.tab-overview.no-results">
       <notes>
         <note category="location">tab-view/tab-overview.ts</note>
+        <note category="gnome">libadwaita No Tabs Found</note>
       </notes>
       <segment state="final">
         <source>No Tabs Found</source>
@@ -1385,6 +1498,7 @@
     <unit id="adw.tab-overview.no-results-hint">
       <notes>
         <note category="location">tab-view/tab-overview.ts</note>
+        <note category="gnome">libadwaita Try a different search</note>
       </notes>
       <segment state="final">
         <source>Try a different search</source>
@@ -1403,6 +1517,7 @@
     <unit id="adw.tab-overview.search">
       <notes>
         <note category="location">tab-view/tab-overview.ts</note>
+        <note category="gnome">libadwaita Search Tabs</note>
       </notes>
       <segment state="final">
         <source>Search Tabs</source>
@@ -1412,6 +1527,7 @@
     <unit id="adw.tab-overview.search-placeholder">
       <notes>
         <note category="location">tab-view/tab-overview.ts</note>
+        <note category="gnome">libadwaita Search tabs</note>
       </notes>
       <segment state="final">
         <source>Search tabs</source>
@@ -1422,6 +1538,7 @@
       <notes>
         <note category="location">tab-view/tab-overview.ts</note>
         <note category="location">tab-view/tab-view.ts</note>
+        <note category="gnome">libadwaita Close Tab</note>
       </notes>
       <segment state="final">
         <source>Close Tab</source>
@@ -1441,6 +1558,7 @@
     <unit id="adw.toast.appeared">
       <notes>
         <note category="location">toast/toast.ts</note>
+        <note category="gnome">libadwaita A toast appeared</note>
       </notes>
       <segment state="final">
         <source>A toast appeared</source>
@@ -1450,6 +1568,7 @@
     <unit id="adw.toast.appeared-button">
       <notes>
         <note category="location">toast/toast.ts</note>
+        <note category="gnome">libadwaita A toast appeared, has a button: %s</note>
       </notes>
       <segment state="final">
         <source>A toast appeared, has a button: <ph id="0" equiv="button"/></source>
@@ -1459,6 +1578,7 @@
     <unit id="adw.toast.appeared-title">
       <notes>
         <note category="location">toast/toast.ts</note>
+        <note category="gnome">libadwaita A toast appeared: %s</note>
       </notes>
       <segment state="final">
         <source>A toast appeared: <ph id="0" equiv="title"/></source>
@@ -1468,6 +1588,7 @@
     <unit id="adw.toast.appeared-title-button">
       <notes>
         <note category="location">toast/toast.ts</note>
+        <note category="gnome">libadwaita A toast appeared: %s, has a button: %s</note>
       </notes>
       <segment state="final">
         <source>A toast appeared: <ph id="0" equiv="title"/>, has a button: <ph id="1" equiv="button"/></source>
@@ -1478,6 +1599,7 @@
       <notes>
         <note category="location">toast/toast.ts</note>
         <note category="terra">terra-alert Terra.alert.dismiss</note>
+        <note category="gnome">libadwaita Dismiss</note>
       </notes>
       <segment state="final">
         <source>Dismiss</source>
@@ -1487,6 +1609,7 @@
     <unit id="adw.view-switcher.badge">
       <notes>
         <note category="location">view-stack/switchers.ts</note>
+        <note category="gnome">libadwaita view switcher button badge|Has a badge: %u.</note>
       </notes>
       <segment state="final">
         <source>Has a badge: <ph id="0" equiv="count"/>.</source>
@@ -1496,6 +1619,7 @@
     <unit id="adw.view-switcher.badge-many">
       <notes>
         <note category="location">view-stack/switchers.ts</note>
+        <note category="gnome">libadwaita view switcher button badge|Has a badge: more than 999.</note>
       </notes>
       <segment state="final">
         <source>Has a badge: more than 999.</source>
@@ -1505,6 +1629,7 @@
     <unit id="adw.view-switcher.needs-attention">
       <notes>
         <note category="location">view-stack/switchers.ts</note>
+        <note category="gnome">libadwaita view switcher button badge|Attention requested.</note>
       </notes>
       <segment state="final">
         <source>Attention requested.</source>

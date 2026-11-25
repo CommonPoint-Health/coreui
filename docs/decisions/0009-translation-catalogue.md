@@ -64,7 +64,12 @@ that have no seed, as candidates. Terra strings with ICU placeholders
 (`AC_REFERENCE_DIR` unset; they are not committed) seeding and the seed comparison are skipped; everything else is
 still checked.
 
-To change a Terra-seeded translation on purpose, set its state to
+**GNOME seeds** (added 2026-11-24, decision 0050): after Terra, messages are
+seeded from libadwaita's and GTK's gettext catalogues through
+`tools/i18n-gnome-seeds.json`; English variants may now be filled from
+GNOME's `en_GB` / `en_CA`.
+
+To change a seeded translation on purpose, set its state to
 `reviewed`; the check then leaves it alone.
 
 **Shipping.** `ng-package.json` copies `i18n/*.xlf` into the built package.

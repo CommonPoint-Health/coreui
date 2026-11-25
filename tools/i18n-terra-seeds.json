@@ -28,10 +28,6 @@
     "package": "terra-core-main/packages/terra-search-field",
     "key": "Terra.searchField.clear"
   },
-  "adw.shortcut-label.disabled": {
-    "package": "terra-framework-main/packages/terra-date-picker",
-    "key": "Terra.datePicker.disabled"
-  },
   "adw.split-button.more-options": {
     "package": "terra-core-main/packages/terra-dropdown-button",
     "key": "Terra.dropdownButton.moreOptions"
