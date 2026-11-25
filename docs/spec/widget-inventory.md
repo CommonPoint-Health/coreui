@@ -165,7 +165,7 @@ decision and skip it.
 | `_message-dialog.scss` legacy selectors | only `dialog.alert` is used (see Alert dialog) |
 | `_text-selection.scss` | browser draws touch handles and magnifier; `selection` colour becomes a `::selection` rule in `styles/_utilities.scss` |
 | `_notebook.scss` | duplicates tab view / view switcher |
-| `_misc.scss`: `dialog.about`, `window.about`, `video` | GNOME About dialog and video player |
+| `_misc.scss`: `window.about`, `video` | GNOME About window and video player. `dialog.about` is back in scope in Phase 2a (Domain D2) |
 | ~~`_tab-view.scss`: overview, thumbnails, tab grid, drag-and-drop~~ | back in scope in M6 (tab overview, tab bar reorder) |
 | `_views.scss`: `rubberband` | not needed |
 | `_scrolling.scss` overlay scrollbars | use native scrollbars with `scrollbar-color`/`scrollbar-width` |

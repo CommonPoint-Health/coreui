@@ -187,7 +187,7 @@ M0 is complete.
   - `adw-progress-bar`, role progressbar. `fraction`, `indeterminate` (activity mode: a fifth-width block
     bouncing; still under reduced motion; aria-busy, no value), `showText` (LOCALE_ID percentage) / `text`
     (also aria-valuetext), `inverted`, `vertical`, `osd`. GTK's `pulse()` stepping is not ported: the
-    indeterminate animation runs by itself.
+    indeterminate animation runs by itself (Phase 2a, Domain D3).
   - Both: all modes checked by eye; compared with the widget factory.
 - [x] Spinner (`spinner` entry point)
   - `adw-spinner`: SVG ring (15 %) + arc, stroke = size / 8, in currentColor; 16–64px (`size` /
@@ -1543,7 +1543,7 @@ application / settings back ends, deprecated widgets). Real gaps left:
     sizing the view to its largest page has almost no effect.
   - [x] ~~Public `visibleSubmenu` on popover menus~~: skipped. Submenus open from keyboard and pointer; opening one
     from code is rarely needed.
-  - [x] ~~Menu button `active` as a model~~: skipped. Rarely needed; a small addition if an app asks for it.
+  - [x] ~~Menu button `active` as a model~~: skipped in Phase 1; moved to Phase 2a, Domain D4 (2026-11-24).
   - [x] Switch delayed state (GtkSwitch:state, ::state-set). Done 2026-11-24. `state` input (unset: follows
     `active`, as GTK's default ::state-set handler) and `stateSet` output (user toggles only; writes from code or
     forms don't emit it, unlike GTK, since the caller already knows the value). As gtkswitch.c, the slider and
@@ -1608,6 +1608,12 @@ Domain C – Quality of life and bug fixes
   like the paned divider (shared key helper), within the min / max widths, side by side only. Not in
   libadwaita: decision 0049 (proposed). Unit tests, harness methods, stories; the demo shell uses it.
 - [ ] Findings accepted by the maintainer
+
+Domain D – Items carried from Phase 1 (accepted 2026-11-24)
+- [ ] D1 a11y and text-spacing suites in WebKit and Firefox (local, no screenshots)
+- [ ] D2 About / legal dialog (component or recipe; library credits as data)
+- [ ] D3 Progress bar `pulse()` stepping
+- [ ] D4 Menu button `active` as a two-way model
 
 ## Phase 2b – Icon refinement
 Not started; may run beside 2a, review first. Plan: `docs/spec/phase-2b-icon-refinement.md` (draft).
