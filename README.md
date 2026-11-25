@@ -270,5 +270,6 @@ when it is missing.
 
 ## License
 
-LGPL-3.0-or-later ([LICENSE](LICENSE)).
+LGPL-3.0-or-later ([LICENSE](LICENSE)), except the icon set in `icons/` and the icon font built from it,
+which are CC BY-SA 3.0 (derived from the GNOME Adwaita icons and Terra's icons; decision 0006).
 Third-party notices are in [NOTICE](NOTICE).

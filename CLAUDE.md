@@ -82,7 +82,7 @@ Do not revisit these without the maintainer.
 | Topic | Decision |
 |---|---|
 | Name / repo | Adwaita Clinical, its own repository |
-| License | LGPL-3.0-or-later for the whole project (see §3) |
+| License | LGPL-3.0-or-later for the whole project, except the icon set and icon font: CC BY-SA 3.0 (see §3, decision 0006) |
 | Publishing | Do not publish to any registry. Consumed from the repo / local builds |
 | Angular | Latest stable at project setup; record the version in `docs/decisions/0001-angular-version.md` |
 | Workspace | Angular CLI workspace, **one** library package `adwaita-clinical` with secondary entry points |
@@ -109,7 +109,10 @@ Do not revisit these without the maintainer.
 
 ## 3. Licensing rules
 
-- Project license: **LGPL-3.0-or-later**. The root `LICENSE` (already in the
+- Project license: **LGPL-3.0-or-later**. Exception: the icon set in `icons/`
+  and the generated icon font are **CC BY-SA 3.0**, derived from the GNOME
+  Adwaita icons and Terra's icons (decision 0006); NOTICE carries their
+  attribution. The root `LICENSE` (already in the
   workspace) must be the LGPL-3.0 text; it is the only license file (no
   separate `COPYING` with the GPL-3.0 text). Check `LICENSE` and tell the
   maintainer if it is anything else.
@@ -521,5 +524,6 @@ WebAssembly modules are restricted to two approved paths:
       reviewed (2026-11-15).
 - [x] Decide which Cerner/Terra icons to redraw: done in the Adwaita Clinical
       icon set (`icons/`, decision 0006, 2026-11-14).
-- [ ] Confirm the licence and provenance of the Adwaita-style part of the icon
-      set, for NOTICE (decision 0006).
+- [x] Confirm the licence and provenance of the Adwaita-style part of the icon
+      set, for NOTICE: Adwaita and Terra icons, restyled, CC BY-SA 3.0
+      (decision 0006, 2026-11-24).

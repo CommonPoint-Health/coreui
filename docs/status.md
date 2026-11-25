@@ -1185,7 +1185,10 @@ Domain A – Repo hygiene and docs
   (generated SCSS re-run; the icon font binary was kept as committed, since its build embeds timestamps)
 - [x] README: install, peer dependencies, services, entry-point imports, icon font asset, upstream sources
   (`AC_REFERENCE_DIR`). The settings component is documented when Domain B builds it.
-- [ ] Maintainer: icon-set provenance for NOTICE
+- [x] Maintainer: icon-set provenance for NOTICE (2026-11-24): derived from the GNOME Adwaita icons and Terra's
+  icons, restyled, duplicates removed; CC BY-SA 3.0. NOTICE and decision 0006 updated.
+  The library's package.json says `LGPL-3.0-or-later AND CC-BY-SA-3.0`; `npm run build` now copies LICENSE and NOTICE
+  into `dist/adwaita-clinical` (ng-packagr can't read assets outside the library), so the packed library carries them.
 
 Domain B – Theming services and settings component
 - [x] ThemeService follows `prefers-color-scheme` / `prefers-contrast` live; `color-scheme` on `:root`; prefer-light /

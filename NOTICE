@@ -27,12 +27,20 @@ Widget behaviour is ported from GTK 4.
 -------------------------------------------------------------------------------
 Adwaita Clinical icon set (icons/)
 
-The bundled icon font is built from the Adwaita Clinical icon set: symbolic
-icons in the GNOME Adwaita style, and clinical icons redrawn in that style from
-Terra's icon set (see Terra below).
+License: Creative Commons Attribution-ShareAlike 3.0 Unported (CC BY-SA 3.0)
+https://creativecommons.org/licenses/by-sa/3.0/
 
-[Provenance and licence of the Adwaita-style icons: to be confirmed by the
-maintainer before release; see docs/decisions/0006-adwaita-clinical-icon-set.md.]
+The icon set, and the icon font built from it, are licensed under CC BY-SA 3.0,
+not under the LGPL that covers the rest of Adwaita Clinical. Adaptations of the
+icons must be shared under the same licence with this attribution kept.
+
+The set is derived from:
+- the GNOME Adwaita icons (adwaita-icon-theme, https://gitlab.gnome.org/GNOME/adwaita-icon-theme),
+  by the GNOME Project, CC BY-SA 3.0;
+- Terra's icons (Apache-2.0; see Terra below), redrawn in the Adwaita style.
+
+Both were restyled to the Adwaita theme and merged, with icons duplicated
+between them removed. Changes were made to the originals.
 
 -------------------------------------------------------------------------------
 Adwaita Sans and Adwaita Mono

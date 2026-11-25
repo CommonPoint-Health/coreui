@@ -103,7 +103,16 @@ The Cerner/Terra-derived icons are redrawn from Terra's icon set
 (Apache-2.0; NOTICE). This reverses the earlier "Cerner/Terra icons are out of
 scope" decision (CLAUDE.md §2, §8, §12), at the maintainer's direction.
 
-**Open item:** the provenance and licence of the Adwaita-style part of the set.
-It may be redrawn from adwaita-icon-theme (LGPL-3.0 / CC-BY-SA-3.0) or from
-GNOME's Icon Development Kit / icon-library icons. NOTICE must name the right
-source; the maintainer is to confirm.
+Confirmed by the maintainer on 2026-11-24: the set is derived from the GNOME
+Adwaita icons (adwaita-icon-theme) and Terra's icons, restyled to the Adwaita
+theme with icons duplicated between the two removed. The set is licensed
+**CC BY-SA 3.0** (Unported), which adwaita-icon-theme offers; Apache-2.0
+allows Terra's icons to be adapted under it with their attribution kept.
+
+Consequences:
+- The icon SVGs and the generated icon font are CC BY-SA 3.0, not
+  LGPL-3.0-or-later. NOTICE says so, with the attribution to the GNOME Project
+  and to Terra.
+- Share-alike applies to the icons and the font only. Using the font in an
+  application does not put the application under CC BY-SA.
+- Changed icons must stay under CC BY-SA 3.0 and keep the attribution.

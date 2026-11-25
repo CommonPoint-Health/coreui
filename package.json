@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "scripts": {
     "ng": "ng",
-    "build": "ng build adwaita-clinical",
+    "build": "ng build adwaita-clinical && node -e \"for (const f of ['LICENSE', 'NOTICE']) require('fs').copyFileSync(f, 'dist/adwaita-clinical/' + f)\"",
     "demo": "ng serve demo-base-app",
     "build:demo": "ng build demo-base-app",
     "watch": "ng build adwaita-clinical --watch --configuration development",
