@@ -1610,6 +1610,7 @@ Domain B – Framework parity review (accepted 2026-11-24, decision 0051)
 - [ ] `AdwMultiCombo` (after chips and autocomplete)
 - [ ] `AdwDateEntry`, `AdwDateRangeEntry` (after the calendar work)
 - [ ] `AdwTimeEntry`
+- [ ] `AdwDateTimeEntry` (after the date and time entries)
 - [ ] `AdwFileDropZone`
 - [ ] Column view: sticky header and columns, hidden columns, virtual scrolling
 - [ ] Phase 3 recipes noted: stepper / wizard, standalone tree, composed items in the Findings

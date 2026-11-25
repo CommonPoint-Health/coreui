@@ -214,6 +214,7 @@ bars: Phase 5 charts.
 | Multi-select combobox | `AdwMultiCombo` | built from chips + autocomplete |
 | Date entry, date range entry | `AdwDateEntry`, `AdwDateRangeEntry`; calendar range mode | GNOME Calendar date selector |
 | Time entry | `AdwTimeEntry` | GNOME Clocks / Calendar time fields |
+| Date and time entry | `AdwDateTimeEntry` | HTML `datetime-local`; built from the date and time entries |
 | Form field and validation | `AdwFormField`, `AdwFieldset`, `AdwValidationSummary` | none (rows carry titles); decision when planned |
 | Badge | `AdwBadge`; public `AdwIndicatorBin` | `AdwIndicatorBin` |
 | Icon link | `AdwIconLink` | `GtkLinkButton` + icon; decision when planned |
@@ -222,5 +223,5 @@ bars: Phase 5 charts.
 
 Date and time entries take a minimum, a maximum and `unavailable`, a list of ranges that apps
 set from code (dates: whole days, both ends inclusive; times: end exclusive, may wrap past
-midnight). Unavailable values are shown disabled but stay reachable by arrow keys; a typed unavailable value makes the
+midnight; date-times: end exclusive). Unavailable values are shown disabled but stay reachable by arrow keys; a typed unavailable value makes the
 control invalid (decision 0051).

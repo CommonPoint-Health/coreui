@@ -15,7 +15,7 @@ must be usable without Phase 4.
 
 The maintainer accepted these new components and features for Phase 2a on 2026-11-24:
 
-| Capability | Component (provisional name) |
+| Capability | Component |
 |---|---|
 | Breadcrumbs | `AdwBreadcrumbs` |
 | Paginator | `AdwPaginator` |
@@ -24,6 +24,7 @@ The maintainer accepted these new components and features for Phase 2a on 2026-1
 | Multi-select combobox | `AdwMultiCombo` (chips + autocomplete) |
 | Date entry and date range entry | `AdwDateEntry`, `AdwDateRangeEntry`; range mode on `AdwCalendar` |
 | Time entry | `AdwTimeEntry` |
+| Date and time entry | `AdwDateTimeEntry` (HTML's `datetime-local`) |
 | Form field and validation | `AdwFormField`, `AdwFieldset`, `AdwValidationSummary` |
 | Badge | `AdwBadge`; `AdwIndicatorBin` made public |
 | Icon link | `AdwIconLink` |
@@ -42,6 +43,17 @@ set from code (and changed at runtime, since it is a signal input).
 - The component sorts and merges overlapping or touching ranges once when the input changes,
   so checking a value is a binary search, and the order apps pass ranges in does not matter.
 - The date range entry's own value uses the same `AdwDateRange` type.
+- Date and time: `readonly AdwDateTimeRange[]`, `{ start, end }` as date-times, start inclusive
+  and end exclusive. A day the ranges cover completely is disabled in the calendar; on a
+  partly covered day only the covered times are disabled.
+
+**Date and time entry.** HTML defines `<input type="datetime-local">`, so the toolkit offers the
+same control: `AdwDateTimeEntry`, built from `AdwDateEntry` and `AdwTimeEntry` and sharing their
+parsing, locale and availability rules. Like `datetime-local`, its value is a wall-clock date and
+time with no time zone. An optional `timeZone` input (an IANA name, through `@date-fns/tz`)
+converts it to and from an instant, because the browser's zone is not necessarily the patient's
+or the facility's (CLAUDE.md §9). The name follows the toolkit's `…Entry` family rather than
+HTML's "input".
 
 Unavailable values still appear in the calendar and time lists but are shown as disabled (`aria-disabled="true"`, the `:disabled` look,
 `GrayText` under forced colours). They stay reachable by arrow keys, so keyboard users can
@@ -56,9 +68,14 @@ cannot be selected. A typed value that is unavailable makes the control invalid
   If the recipe needs the column headers hidden, that option is added to the column view.
 - Grouped (stacked) progress bars: the Phase 5 charts cover them.
 
-**Names.** Component names follow `terra-mapping.md` where it already named one (`AdwBadge`,
-`AdwPaginator`, `AdwFormField`, `AdwFieldset`). Each name is confirmed in the widget's plan
-comment in `status.md` before it is built.
+**Names.** The maintainer accepted the component names above on 2026-11-24. They follow
+`terra-mapping.md` where it already named one (`AdwBadge`, `AdwPaginator`, `AdwFormField`,
+`AdwFieldset`). Entry points are still proposals, confirmed in each widget's plan comment in
+`status.md`.
+
+**Icon link.** `AdwIconLink` is the attribute component `a[adw-icon-link]`
+(`<a adw-icon-link icon="…" href="…">`), not a standalone element, so the native link keeps its
+behaviour (CLAUDE.md §5.2). Accepted by the maintainer on 2026-11-24.
 
 **Phase 4.** The pulled-forward rows in `terra-mapping.md` become "Adwaita": Phase 4 folds in
 Terra-only behaviour or adapts the widget, as for any other Adwaita row.

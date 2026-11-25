@@ -102,7 +102,7 @@ components live under the `adwaita-clinical/clinical/…` entry points.
 | terra-data-grid | Port | `AdwDataGrid`: the largest Phase 4 item. Built on `AdwColumnView`; keyboard grid navigation, pinned columns, column resize, row/column selection, compact density |
 | terra-date-input | Port | `AdwDateInput` (segmented, locale order from `Intl`) |
 | terra-date-picker | Adwaita | `AdwDateEntry` (Phase 2a, decision 0051: entry + `AdwCalendar` in a popover, unavailable dates disabled). Phase 4 checks `@date-fns/tz` needs |
-| terra-date-time-picker | Port | `AdwDateTimePicker`, composed of `AdwDateEntry` + `AdwTimeEntry` (Phase 2a) |
+| terra-date-time-picker | Adwaita | `AdwDateTimeEntry` (Phase 2a, decision 0051: date entry + time entry, optional `timeZone`) |
 | terra-dialog-modal | Drop | deprecated upstream; `AdwDialog` |
 | terra-disclosure-manager | Pattern | `DisclosureService`: open detail content in a dialog, side panel or navigation page with one API |
 | terra-embedded-content-consumer | Drop | Cerner xfc iframe embedding |

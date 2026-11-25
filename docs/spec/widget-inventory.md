@@ -154,8 +154,8 @@ decision and skip it.
 ## Phase 2a – Framework parity (Domain B)
 
 Accepted by the maintainer in decision 0051; the review is in `phase-2a-parity-and-qol.md`
-(Findings). Names and entry points marked "?" are proposals: confirm them in the widget's plan
-comment in `status.md`. Rows whose source column says "none" record their design in a decision
+(Findings). The component names are accepted (2026-11-24); entry points marked "?" are
+proposals: confirm them in the widget's plan comment in `status.md`. Rows whose source column says "none" record their design in a decision
 when planned.
 
 | Widget | Angular | Entry point | Style source | Behaviour source |
@@ -170,6 +170,7 @@ when planned.
 | Date range entry | `AdwDateRangeEntry` (start and end; range selection on the calendar; CVA of `{ start, end }`) | `date-entry`? | as date entry | as date entry |
 | Calendar range and availability | `AdwCalendar` gains range mode and `min` / `max` / `unavailable: AdwDateRange[]` (whole days, inclusive; sorted and merged once): unavailable days drawn disabled, still reachable by arrow keys, not selectable | `calendar` | `_calendar.scss` | `gtkcalendar.c`; APG Date Picker Dialog grid |
 | Time entry | `AdwTimeEntry` (hour / minute / optional second fields, 12 / 24 h from the locale, optional list of times at `step`; min, max, `unavailable: AdwTimeRange[]` (end exclusive, may wrap past midnight); CVA) | `time-entry`? | `_entries.scss`, `_spin-button.scss` | GNOME Clocks / Calendar time fields (pattern); APG Spinbutton; Terra `terra-time-input` |
+| Date and time entry | `AdwDateTimeEntry` (HTML's `datetime-local`: date entry + time entry; wall-clock value with no zone, optional `timeZone` through `@date-fns/tz`; min, max, `unavailable: AdwDateTimeRange[]` (end exclusive); CVA) | `date-entry`? | as date and time entries | HTML `datetime-local`; composed of `AdwDateEntry` and `AdwTimeEntry`; Terra `terra-date-time-picker` |
 | Form field | `AdwFormField` (label, required marker, hint, error; `aria-describedby` / `aria-invalid` wiring for any control), `AdwFieldset` (legend, hint, error) | `form-field`? | `_labels.scss`, `_entries.scss` (`.error`) | none (decision); Terra `terra-form-field`, `terra-form-fieldset` |
 | Validation summary | `AdwValidationSummary` (lists a form's errors as links that focus the control; announces on submit) | `form-field`? | `_lists.scss` | none (decision) |
 | Badge | `AdwBadge` (inline status or count label), `AdwIndicatorBin` made public (dot or number on an icon) | `badge`? | `_view-switcher.scss` (`indicatorbin`, `.badge`) | `adw-indicator-bin.c`; Terra `terra-badge` |
