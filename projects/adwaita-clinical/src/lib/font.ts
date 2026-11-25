@@ -3,7 +3,10 @@ import { DOCUMENT, Injectable, effect, inject, signal } from '@angular/core';
 import { FONT_STORAGE } from './preference-storage';
 import { setRootAttribute } from './root-attribute';
 
-/** `adwaita` (Adwaita Sans, default) or `opendyslexic` (CLAUDE.md §8a). */
+/**
+ * `adwaita` (the document font: Adwaita Sans, or the Sass `$brand-font-family`
+ * when the app sets one; default) or `opendyslexic` (CLAUDE.md §8a, decision 0052).
+ */
 export type DocumentFont = 'adwaita' | 'opendyslexic';
 const FONTS: readonly DocumentFont[] = ['adwaita', 'opendyslexic'];
 

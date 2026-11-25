@@ -9,6 +9,9 @@
 //     $accent-presets: ('org-navy': #1f3a5f),  // added to / overriding GNOME's
 //   );
 //
+// The organisation's $brand-colors (_brand.scss) are presets too, between
+// GNOME's and $accent-presets.
+//
 // $accent sets the default --accent-bg-color. Apps can still change it at
 // runtime (AccentService sets --accent-bg-color / --accent-fg-color on <html>
 // from the --accent-<name> / --accent-<name>-fg presets emitted here).
@@ -31,6 +34,8 @@
 @use 'sass:map';
 @use 'sass:math';
 @use 'sass:meta';
+@use 'color-math' as cm;
+@use 'brand';
 
 // GNOME's named accents (libadwaita _colors.scss, --accent-*).
 $gnome-accents: (
@@ -56,39 +61,15 @@ $accent-contrast-strict: false !default;
 // Surfaces the standalone accent colour is drawn on (libadwaita values).
 $_light-surfaces: (window: #fafafb, view: #ffffff);
 $_dark-surfaces: (window: #222226, view: #1d1d20);
-$_white: #ffffff;
-$_dark-text: rgb(0 0 0 / 80%); // libadwaita's dark text on coloured fills (warning_fg_color)
-$_aa: 4.5;
+$_white: cm.$white;
+$_dark-text: cm.$dark-text;
+$_aa: cm.$aa;
 
 // ---------------------------------------------------------------- colour maths
 
-@function _over($fg, $bg) {
-  // Composite a translucent colour over an opaque one.
-  $fg: color.to-space($fg, srgb);
-  $bg: color.to-space($bg, srgb);
-  $a: color.channel($fg, 'alpha');
-  @if $a >= 1 { @return $fg; }
-  @return color.mix(color.change($fg, $alpha: 1), $bg, $a * 100%, $method: srgb);
-}
+@function contrast($fg, $bg) { @return cm.contrast($fg, $bg); }
 
-@function _luminance($c) {
-  $lin: color.to-space($c, srgb-linear);
-  @return 0.2126 * color.channel($lin, 'red', $space: srgb-linear)
-        + 0.7152 * color.channel($lin, 'green', $space: srgb-linear)
-        + 0.0722 * color.channel($lin, 'blue', $space: srgb-linear);
-}
-
-@function contrast($fg, $bg) {
-  $fg: _over($fg, $bg);
-  $l1: _luminance($fg);
-  $l2: _luminance($bg);
-  @return math.div(math.max($l1, $l2) + 0.05, math.min($l1, $l2) + 0.05);
-}
-
-@function _with-lightness($c, $l) {
-  $c: color.change(color.to-space($c, oklab), $lightness: $l);
-  @return color.to-gamut(color.to-space($c, srgb), $method: local-minde);
-}
+@function _with-lightness($c, $l) { @return cm.with-lightness($c, $l); }
 
 // libadwaita's "standalone" accent: the fill colour with OKLab lightness
 // clamped to <= 0.5 (light) or >= 0.85 (dark), used for text and icons.
@@ -109,15 +90,7 @@ $_aa: 4.5;
     $mid: math.div($lo + $hi, 2);
     @if contrast($_white, _with-lightness($c, $mid)) >= $_aa + 0.05 { $lo: $mid; } @else { $hi: $mid; }
   }
-  @return _hex(_with-lightness($c, $lo));
-}
-
-// Round to 8-bit channels so the output is a readable hex colour.
-@function _hex($c) {
-  $c: color.to-space($c, rgb);
-  @return rgb(math.round(color.channel($c, 'red', $space: rgb)),
-              math.round(color.channel($c, 'green', $space: rgb)),
-              math.round(color.channel($c, 'blue', $space: rgb)));
+  @return cm.hex(_with-lightness($c, $lo));
 }
 
 @function fill-for($c) {
@@ -138,8 +111,9 @@ $_aa: 4.5;
 
 // ---------------------------------------------------------------- resolution
 
-$all-accents: $accent-presets;
-@if $include-gnome-accents { $all-accents: map.merge($gnome-accents, $accent-presets); }
+// Order: GNOME's, then the brand colours (_brand.scss), then $accent-presets.
+$all-accents: map.merge(brand.$brand-colors, $accent-presets);
+@if $include-gnome-accents { $all-accents: map.merge($gnome-accents, $all-accents); }
 
 $_source: map.get($all-accents, $accent);
 @if meta.type-of($accent) == 'color' { $_source: $accent; }

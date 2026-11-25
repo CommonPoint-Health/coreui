@@ -5,7 +5,10 @@
 // (CLAUDE.md §6.5).
 @use '../projects/adwaita-clinical/styles' as adw with (
   $accent-contrast-strict: true,
-  $font-path: '/assets/adwaita-clinical/fonts'
+  $font-path: '/assets/adwaita-clinical/fonts',
+  // Demo brand colours for the Foundations/Colors "Brand" story (decision 0052):
+  // one darkened for white text, one kept with dark text, one lightened on dark.
+  $brand-colors: ('demo-navy': #1f3a5f, 'demo-sun': #f2b705, 'demo-sky': #4a90d9)
 );
 
 @include adw.core;

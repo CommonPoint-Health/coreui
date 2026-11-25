@@ -1644,6 +1644,14 @@ Domain C – Quality of life and bug fixes
   like the paned divider (shared key helper), within the min / max widths, side by side only. Not in
   libadwaita: decision 0049 (**proposed**: needs the maintainer). Unit tests, harness methods, stories; the demo
   shell uses it. A feature outside the three domains; no Phase 2a inventory section exists yet.
+- [x] Brand stylesheet (`styles/_brand.scss`, decision 0052): `$brand-colors` → `.brand-<name>-bg`,
+  `--ac-brand-<name>-bg-color` / `-fg-light` / `-fg-dark`, each moved the least (ΔE_OK) to reach AA,
+  darkened on a tie, with `.brand-<name>-bg` / `-fg-light` / `-fg-dark` classes; brand colours are accent
+  presets; `$brand-contextual` (success, warning, error / danger, destructive) replaces libadwaita's
+  semantic colours; `$brand-font-family` / `$brand-font-faces`
+  replace Adwaita Sans (OpenDyslexic and Adwaita Mono fixed); `documentFontName` on the appearance
+  settings. Tests in `styles/brand.test.mjs`; Foundations/Colors "Brand" story. Requested by the
+  maintainer before continuing Phase 2a; outside the three domains.
 - [ ] Findings accepted by the maintainer
 
 Domain D – Items carried from Phase 1 (accepted 2026-11-24)

@@ -23,6 +23,8 @@
 @use 'sass:meta';
 @use 'sass:string';
 @use 'accent';
+@use 'brand';
+@use 'color-math' as cm;
 @use 'tokens/colors.generated' as generated;
 
 $_aa: 4.5;
@@ -36,16 +38,6 @@ $dimmed-surfaces: ('window', 'view', 'card', 'dialog', 'popover', 'sidebar', 'se
 
 // ---------------------------------------------------------------- helpers
 
-@function _over($fg, $bg) {
-  $fg: color.to-space($fg, srgb);
-  $bg: color.to-space($bg, srgb);
-  $a: color.channel($fg, 'alpha');
-  @if $a >= 1 {
-    @return $fg;
-  }
-  @return color.mix(color.change($fg, $alpha: 1), $bg, $a * 100%, $method: srgb);
-}
-
 @function _get($scheme, $name) {
   @return map.get(map.get(generated.$scheme-values, $scheme), $name);
 }
@@ -55,13 +47,13 @@ $dimmed-surfaces: ('window', 'view', 'card', 'dialog', 'popover', 'sidebar', 'se
 }
 
 // A surface colour made opaque: translucent surfaces (dark cards) sit on the window.
-@function _surface($scheme, $name) {
+@function surface($scheme, $name) {
   $bg: _get($scheme, '#{$name}-bg-color');
   $window: _get($scheme, 'window-bg-color');
   @if not _is-color($bg) or not _is-color($window) {
     @return null;
   }
-  @return _over($bg, $window);
+  @return cm.over($bg, $window);
 }
 
 @function _with-opacity($c, $o) {
@@ -111,7 +103,7 @@ $dimmed-surfaces: ('window', 'view', 'card', 'dialog', 'popover', 'sidebar', 'se
   @while $o < 100% {
     $ok: true;
     @each $s in $dimmed-surfaces {
-      $bg: _surface($scheme, $s);
+      $bg: surface($scheme, $s);
       $fg: _get($scheme, '#{$s}-fg-color');
       @if $bg and _is-color($fg) and accent.contrast(_with-opacity($fg, $o), $bg) < $_aa + 0.05 {
         $ok: false;
@@ -130,7 +122,8 @@ $dimmed-surfaces: ('window', 'view', 'card', 'dialog', 'popover', 'sidebar', 'se
 @mixin _overrides($scheme) {
   @each $name in $semantic-fills {
     $pair: semantic-fill($scheme, $name);
-    @if $pair {
+    // Brand contextual colours replace these (_brand-colors.scss).
+    @if $pair and not map.has-key(brand.$brand-semantic, $name) {
       $bg: list.nth($pair, 1);
       $fg: list.nth($pair, 2);
       @if not color.same($bg, _get($scheme, '#{$name}-bg-color')) {
@@ -166,15 +159,15 @@ $dimmed-surfaces: ('window', 'view', 'card', 'dialog', 'popover', 'sidebar', 'se
       @if meta.type-of($key) == 'string' and string.slice($key, -9) == '-bg-color' {
         $name: string.slice($key, 1, -10);
       }
-      // The accent fill is checked by _accent.scss.
-      @if $name and $name != 'accent' and _is-color($bg) {
+      // The accent fill is checked by _accent.scss, brand contextual colours by _brand-colors.scss.
+      @if $name and $name != 'accent' and not map.has-key(brand.$brand-semantic, $name) and _is-color($bg) {
         $fg: map.get($values, '#{$name}-fg-color');
         $pair: semantic-fill($scheme, $name);
         @if list.index($semantic-fills, $name) and $pair {
           $bg: list.nth($pair, 1);
           $fg: list.nth($pair, 2);
         }
-        $surface: _surface($scheme, $name);
+        $surface: surface($scheme, $name);
         @if _is-color($fg) and $surface {
           @if list.index($semantic-fills, $name) {
             $surface: $bg;

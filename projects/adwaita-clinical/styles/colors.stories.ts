@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 //
 // libadwaita's named colours (styles/tokens/_colors.generated.scss) as
-// surfaces with their foreground colour, plus the palette.
+// surfaces with their foreground colour, the palette, and the brand colours
+// (styles/_brand.scss; Storybook configures demo ones in .storybook/storybook.scss).
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 
 const meta: Meta = {
@@ -63,6 +64,48 @@ export const Palette: Story = {
               <div role="img" [attr.aria-label]="'--' + h + '-' + n"
                    [style.background-color]="'var(--' + h + '-' + n + ')'" style="block-size: 2rem; border-radius: 6px"></div>
             }
+          </div>
+        }
+      </div>
+    `,
+  }),
+};
+
+const BRAND = [
+  { name: 'demo-navy', source: '#1f3a5f' },
+  { name: 'demo-sun', source: '#f2b705' },
+  { name: 'demo-sky', source: '#4a90d9' },
+];
+
+/**
+ * `$brand-colors` (decision 0052). Each colour as configured, then `.brand-<name>-bg`,
+ * `.brand-<name>-fg-light` and `.brand-<name>-fg-dark` (text on light and dark backgrounds), each changed as little as
+ * possible to reach WCAG AA (darkened or lightened; darkened on a tie).
+ */
+export const Brand: Story = {
+  render: () => ({
+    props: { colors: BRAND },
+    template: `
+      <div class="background" style="padding: 24px; display: grid; gap: 16px">
+        @for (c of colors; track c.name) {
+          <div style="display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); align-items: stretch">
+            <div class="card" style="padding: 12px; display: flex; gap: 12px; align-items: center">
+              <div role="img" [attr.aria-label]="c.name + ' as configured'" [style.background-color]="c.source"
+                   style="inline-size: 2rem; block-size: 2rem; border-radius: 6px; flex: none"></div>
+              <div><div class="heading">{{ c.name }}</div><code class="monospace caption">{{ c.source }}</code></div>
+            </div>
+            <div [class]="'card brand-' + c.name + '-bg'" style="padding: 12px">
+              <div class="heading">Fill</div>
+              <code class="monospace caption">.brand-{{ c.name }}-bg</code>
+            </div>
+            <div style="padding: 12px; border-radius: 12px; color-scheme: light; background: var(--window-bg-color)">
+              <div [class]="'heading brand-' + c.name + '-fg-light'">Text on light</div>
+              <code [class]="'monospace caption brand-' + c.name + '-fg-light'">.brand-{{ c.name }}-fg-light</code>
+            </div>
+            <div style="padding: 12px; border-radius: 12px; color-scheme: dark; background: var(--window-bg-color)">
+              <div [class]="'heading brand-' + c.name + '-fg-dark'">Text on dark</div>
+              <code [class]="'monospace caption brand-' + c.name + '-fg-dark'">.brand-{{ c.name }}-fg-dark</code>
+            </div>
           </div>
         }
       </div>
