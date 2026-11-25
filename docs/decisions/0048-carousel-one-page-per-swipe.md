@@ -1,6 +1,6 @@
 # 0048 – Carousel: one page per swipe, enforced
 
-Date: 2026-11-24 · Status: accepted (maintainer)
+Date: 2026-11-23 · Status: accepted (maintainer)
 
 ## Context
 

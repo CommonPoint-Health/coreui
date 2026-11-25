@@ -268,8 +268,15 @@ The icon font (`npm run icons`) reads only `icons/`. Unit tests (`npm test`,
 `npm run test:tools`) don't need the folder. The font round-trip tests skip
 when it is missing.
 
+To try the widgets together, `npm run demo` serves the demo app
+(`demo-base-app/`, port 4300): a page per widget group, an icon gallery and the
+appearance, locale and direction controls. `npm run e2e:regressions` runs the
+cross-browser regression tests (Chromium, WebKit, Firefox) against the
+Storybook build; like the other Playwright suites it runs locally, not in CI.
+
 ## License
 
-LGPL-3.0-or-later ([LICENSE](LICENSE)), except the icon set in `icons/` and the icon font built from it,
-which are CC BY-SA 3.0 (derived from the GNOME Adwaita icons and Terra's icons; decision 0006).
+LGPL-3.0-or-later ([LICENSE](LICENSE)), except the icon set (`icons/`) and the
+icon font built from it, which are adapted from GNOME's Adwaita icons and
+licensed under [CC-BY-SA-3.0](https://creativecommons.org/licenses/by-sa/3.0/).
 Third-party notices are in [NOTICE](NOTICE).

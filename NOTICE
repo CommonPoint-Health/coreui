@@ -34,17 +34,34 @@ Adwaita Clinical icon set (icons/)
 License: Creative Commons Attribution-ShareAlike 3.0 Unported (CC BY-SA 3.0)
 https://creativecommons.org/licenses/by-sa/3.0/
 
-The icon set, and the icon font built from it, are licensed under CC BY-SA 3.0,
-not under the LGPL that covers the rest of Adwaita Clinical. Adaptations of the
-icons must be shared under the same licence with this attribution kept.
+The icon set is not covered by the LGPL. It is an adaptation of GNOME's
+Adwaita icons and is licensed under the Creative Commons
+Attribution-ShareAlike 3.0 Unported License (CC-BY-SA-3.0),
+https://creativecommons.org/licenses/by-sa/3.0/
 
-The set is derived from:
-- the GNOME Adwaita icons (adwaita-icon-theme, https://gitlab.gnome.org/GNOME/adwaita-icon-theme),
-  by the GNOME Project, CC BY-SA 3.0;
-- Terra's icons (Apache-2.0; see Terra below), redrawn in the Adwaita style.
+Adwaita-style icons (1,104 of the set's 1,228 icons)
+  Adapted from: GNOME's Adwaita symbolic icons, as distributed in the GNOME
+  Icon Development Kit
+          https://gitlab.gnome.org/Teams/Design/icon-development-kit
+  Original work: Copyright the GNOME Project and the Adwaita icon
+  contributors, licensed under CC-BY-SA-3.0.
+  Changes: normalised for this set (colour roles marked with GTK's classes,
+  paint set to currentColor, GTK's gpa: rendering attributes removed).
+  Icon names are unchanged.
 
-Both were restyled to the Adwaita theme and merged, with icons duplicated
-between them removed. Changes were made to the originals.
+Clinical and additional icons (the other 124 icons), including the Terra icons
+  Drawn for Adwaita Clinical in the Adwaita style. The Cerner icons among them
+  (for example beds, discharge, medications, results and pager) are redrawn,
+  not copied, from Terra's icon set (terra-icon); no Terra icon file is
+  included. Terra is credited below as their design source.
+  License: CC-BY-SA-3.0, the same as every other icon in the set, the redrawn
+  Terra icons included.
+
+The icon font (fonts/AdwaitaClinicalIcons.woff2) is built from these SVGs by
+tools/build-icon-font.mjs and is distributed under CC-BY-SA-3.0 as well. The
+code that builds and displays it (the build script, AdwIcon and the generated
+name and codepoint tables) is part of Adwaita Clinical and stays under
+LGPL-3.0-or-later.
 
 -------------------------------------------------------------------------------
 Adwaita Sans and Adwaita Mono
@@ -78,9 +95,10 @@ Copyright 2017 - 2024 Cerner Innovation, Inc.
 License: Apache License, Version 2.0
 
 Component APIs, behaviour, accessibility patterns and translation strings of
-the Phase 2 components are derived from Terra. The clinical icons in the icon
-set are redrawn from Terra's icons. No Terra styles, themes or icon files are
-used. Terra's NOTICE file reads:
+the Phase 4 (Clinical UI) components are derived from Terra. The clinical icons in the icon
+set are redrawn from Terra's icons; the redrawn icons are licensed with the
+rest of the icon set under CC-BY-SA-3.0 (see above). No Terra styles, themes or
+icon files are used. Terra's NOTICE file reads:
 
     Copyright 2017 - 2019 Cerner Innovation, Inc.
 

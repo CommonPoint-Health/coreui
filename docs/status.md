@@ -1599,14 +1599,34 @@ Domain B – Framework parity review
 - [ ] Classify (covered / composed / platform / gap / not wanted); propose gaps; maintainer review
 
 Domain C – Quality of life and bug fixes
-- [ ] C1 bug sweep (incl. a permanent console-error check over every story)
+- [ ] C1 bug sweep (incl. a permanent console-error check over every story). Partly done: fixes from the demo
+  review below. Still open: the console-error / `NG0` check (no e2e suite listens for `console` or `pageerror`
+  yet), the TODO / skip sweep (none in tracked code apart from the two Chromium skips above), and the systematic
+  per-widget pass (keyboard, pointer, touch, focus return, RTL, compact, OpenDyslexic, 400 % zoom, text spacing).
+  - [x] Popover: only keyboard focus leaving closes it (WebKit moved focus on a press, so the next click reopened
+    it); autohide popovers trap Tab (f66397a)
+  - [x] Column view drag: the CDK placeholder stands in for the dragged header or row, no rebuild mid-drag,
+    neighbours slide aside; tab and column drag previews lose the 250 ms slide; a lone tab bar keeps its dragged
+    tab (f66397a)
+  - [x] Carousel: steps count from the target page, wheel gestures classed once per gesture, a settled scroll snaps
+    to the nearest page (f66397a); one page per swipe, `allowLongSwipes` removed (decision 0048, e10625e)
+  - [x] Spin row's last button circular; entries capped at 100 % width; alert dialog no wider than its content;
+    homogeneous toggle groups on equal grid tracks (f66397a)
+  - [x] OpenDyslexic line metrics: `normal` line 1.30 em instead of 1.82 em (decision 0047, f66397a)
+  - [x] Hidden view stack pages kept their measured size: `__observeResize` gains `skipHidden`; clamp, flow box,
+    wrap box, grid view and paned use it, so switching pages no longer flashes one-letter-per-line text (a84c41d)
 - [ ] C2 leftovers from generated code
-- [ ] C3 fluid UX (motion against libadwaita, layout shift, performance)
+- [ ] C3 fluid UX (motion against libadwaita, layout shift, performance). Partly done:
+  - [x] Scale track animates only its colour, not the fill gradient (f66397a)
+  - [x] Toolbar view compiled to 82.9 kB and failed the 64 kB `anyComponentStyle` budget in the demo's production
+    build; `%toolbar` included once under `:is()`: 47 kB (894a0fc). Still open: per-entry-point bundle sizes, and
+    other component styles near the budget (the library build itself has no style budget; only the demo does)
 - [ ] C4 consistency
 - [x] Resizable split view sidebar (`navigation`): opt-in `resizable` and `[(sidebarWidth)]` (sp) on
   `adw-navigation-split-view` and `adw-overlay-split-view`; a separator over the sidebar's inner edge built
   like the paned divider (shared key helper), within the min / max widths, side by side only. Not in
-  libadwaita: decision 0049 (proposed). Unit tests, harness methods, stories; the demo shell uses it.
+  libadwaita: decision 0049 (**proposed**: needs the maintainer). Unit tests, harness methods, stories; the demo
+  shell uses it. A feature outside the three domains; no Phase 2a inventory section exists yet.
 - [ ] Findings accepted by the maintainer
 
 Domain D – Items carried from Phase 1 (accepted 2026-11-24)
@@ -1616,10 +1636,11 @@ Domain D – Items carried from Phase 1 (accepted 2026-11-24)
 - [ ] D4 Menu button `active` as a two-way model
 
 ## Phase 2b – Icon refinement
-Not started; may run beside 2a, review first. Plan: `docs/spec/phase-2b-icon-refinement.md` (draft).
-- [ ] Review against `icon-library-master/`: SVG sources, font metrics, side-by-side rendering page,
-  recolouring, browser settings
-- [ ] Findings accepted by the maintainer
+Closed 2026-11-23: no changes needed. Findings: `docs/spec/phase-2b-icon-refinement.md`.
+- [x] Review against `icon-library-master/`: the app draws nothing itself (GTK does); our font
+  metrics are pixel-aligned; recolouring covers GTK's roles; icons render well in every target
+  browser (maintainer). Side-by-side QA page not built (nothing to chase).
+- [x] Findings accepted by the maintainer
 
 ## Phase 3 – Documentation
 Not started (waits for 2a and 2b). Plan: `docs/spec/phase-3-documentation.md` (draft).

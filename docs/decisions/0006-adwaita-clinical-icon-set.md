@@ -100,7 +100,8 @@ ignored, and the glyph still matches the SVG.
 ## Provenance and licence
 
 The Cerner/Terra-derived icons are redrawn from Terra's icon set
-(Apache-2.0; NOTICE). This reverses the earlier "Cerner/Terra icons are out of
+(terra-icon, Apache-2.0, credited in NOTICE). They are licensed with the rest
+of the set (below). This reverses the earlier "Cerner/Terra icons are out of
 scope" decision (CLAUDE.md §2, §8, §12), at the maintainer's direction.
 
 Confirmed by the maintainer on 2026-11-24: the set is derived from the GNOME

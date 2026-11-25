@@ -47,7 +47,7 @@ them for structure, depth and tone; never copy their text.
 ## Guides
 
 Getting started (install, entry points, fonts, icon font); theming and accent; density;
-typography; icons (searchable gallery with names, aliases and copy buttons; the 2b QA page);
+typography; icons (searchable gallery with names, aliases and copy buttons);
 layout and adaptive design; forms and validation; i18n and RTL; accessibility; the
 Platform-First Order and what it means for apps; recipes for every "Composed" and "Platform"
 item from the 2a review.
