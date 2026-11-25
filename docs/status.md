@@ -1576,8 +1576,12 @@ Domain G – GTK reference screenshots: dropped on 2026-11-23 with the GTK refer
 
 Domain H – CI, browsers, i18n: dropped by the maintainer on 2026-11-23 (no longer needed; see the M6 spec).
 
+M6 is complete (2026-11-24).
+
+**Phase 1 is complete (2026-11-24).** M0–M6 are done; Phase 2a and 2b can start with their reviews.
+
 ## Phase 2a – Web framework parity, bug fixes and QoL
-Not started (waits for M6). Plan: `docs/spec/phase-2a-parity-and-qol.md` (draft, decision 0046).
+Not started; Phase 1 is done, so the review can begin. Plan: `docs/spec/phase-2a-parity-and-qol.md` (draft, decision 0046).
 
 Domain A – Skeleton loader (accepted)
 - [ ] `AdwSkeleton` (`skeleton`): inventory row, plan comment, decision for the design
@@ -1598,7 +1602,7 @@ Domain C – Quality of life and bug fixes
 - [ ] Findings accepted by the maintainer
 
 ## Phase 2b – Icon refinement
-Not started (waits for M6; may run beside 2a). Plan: `docs/spec/phase-2b-icon-refinement.md` (draft).
+Not started; may run beside 2a, review first. Plan: `docs/spec/phase-2b-icon-refinement.md` (draft).
 - [ ] Review against `icon-library-master/`: SVG sources, font metrics, side-by-side rendering page,
   recolouring, browser settings
 - [ ] Findings accepted by the maintainer
