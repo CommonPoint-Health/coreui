@@ -1594,9 +1594,25 @@ Not started; Phase 1 is done, so the review can begin. Plan: `docs/spec/phase-2a
 Domain A – Skeleton loader (accepted)
 - [ ] `AdwSkeleton` (`skeleton`): inventory row, plan comment, decision for the design
 
-Domain B – Framework parity review
-- [ ] Capability checklist from `reference/docs/` (Angular Material, Bootstrap, Yeti)
-- [ ] Classify (covered / composed / platform / gap / not wanted); propose gaps; maintainer review
+Domain B – Framework parity review (accepted 2026-11-24, decision 0051)
+- [x] Capability checklist from `reference/docs/` (Angular Material, Bootstrap, Yeti)
+- [x] Classify (covered / composed / platform / gap / not wanted); propose gaps; maintainer review.
+  Findings in `phase-2a-parity-and-qol.md`; rows in `widget-inventory.md` ("Phase 2a"); pulled-forward
+  rows in `terra-mapping.md` now "Adwaita"
+- [ ] Calendar range mode and unavailable dates (needed by the date entries)
+- [ ] `AdwBadge` + public `AdwIndicatorBin`
+- [ ] `AdwIconLink`
+- [ ] `AdwFormField`, `AdwFieldset`, `AdwValidationSummary`
+- [ ] `AdwBreadcrumbs`
+- [ ] `AdwPaginator`
+- [ ] `AdwChip`, `AdwChipSet`, `AdwTagEntry`
+- [ ] `adwAutocomplete`
+- [ ] `AdwMultiCombo` (after chips and autocomplete)
+- [ ] `AdwDateEntry`, `AdwDateRangeEntry` (after the calendar work)
+- [ ] `AdwTimeEntry`
+- [ ] `AdwFileDropZone`
+- [ ] Column view: sticky header and columns, hidden columns, virtual scrolling
+- [ ] Phase 3 recipes noted: stepper / wizard, standalone tree, composed items in the Findings
 
 Domain C – Quality of life and bug fixes
 - [ ] C1 bug sweep (incl. a permanent console-error check over every story). Partly done: fixes from the demo

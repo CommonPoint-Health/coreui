@@ -1,0 +1,73 @@
+# 0051 – Phase 2a parity scope (Domain B)
+
+Date: 2026-11-24 · Status: accepted (maintainer)
+
+## Context
+
+Phase 2a Domain B (`docs/spec/phase-2a-parity-and-qol.md`) compares the toolkit with the
+component lists of Angular Material + CDK, Bootstrap and Yeti (`reference/docs/`). The
+review sorted every capability into covered, composed, platform, gap and not wanted. Six of
+the gaps are already Phase 4 "Port" rows in `terra-mapping.md` (badge, form field, paginator,
+tag, date picker, time input). Those are general components, not clinical ones, and Phase 1
+must be usable without Phase 4.
+
+## Decision
+
+The maintainer accepted these new components and features for Phase 2a on 2026-11-24:
+
+| Capability | Component (provisional name) |
+|---|---|
+| Breadcrumbs | `AdwBreadcrumbs` |
+| Paginator | `AdwPaginator` |
+| Chips / tag entry | `AdwChip`, `AdwChipSet`, `AdwTagEntry` |
+| Autocomplete entry | `adwAutocomplete` on `input[adw-entry]` |
+| Multi-select combobox | `AdwMultiCombo` (chips + autocomplete) |
+| Date entry and date range entry | `AdwDateEntry`, `AdwDateRangeEntry`; range mode on `AdwCalendar` |
+| Time entry | `AdwTimeEntry` |
+| Form field and validation | `AdwFormField`, `AdwFieldset`, `AdwValidationSummary` |
+| Badge | `AdwBadge`; `AdwIndicatorBin` made public |
+| Icon link | `AdwIconLink` |
+| File drop zone | `AdwFileDropZone` |
+| Column view | sticky header and columns, hidden columns, virtual scrolling |
+
+**Unavailable dates and times.** Date and time entries accept a minimum, a maximum and an
+`unavailable` input: a list of ranges, so values that do not form one consecutive block can be
+set from code (and changed at runtime, since it is a signal input).
+- Dates: `readonly AdwDateRange[]`, `{ start, end }` as calendar days, both ends inclusive; a
+  single day is a range whose start and end are the same day. Days carry no time of day, so the
+  browser's time zone never shifts a range.
+- Times: `readonly AdwTimeRange[]`, `{ start, end }` as times of day, start inclusive and end
+  exclusive, so a 12:00–13:00 block leaves 13:00 free. A range whose end is earlier than its
+  start wraps past midnight (22:00–02:00).
+- The component sorts and merges overlapping or touching ranges once when the input changes,
+  so checking a value is a binary search, and the order apps pass ranges in does not matter.
+- The date range entry's own value uses the same `AdwDateRange` type.
+
+Unavailable values still appear in the calendar and time lists but are shown as disabled (`aria-disabled="true"`, the `:disabled` look,
+`GrayText` under forced colours). They stay reachable by arrow keys, so keyboard users can
+move past them and screen readers can announce them, as APG's date picker grid expects. They
+cannot be selected. A typed value that is unavailable makes the control invalid
+(`aria-invalid`, a forms validator) rather than being silently changed.
+
+**Not added:**
+- Stepper / wizard: compose it from navigation view, carousel, view stack and header-bar
+  buttons. That gives apps more freedom over layout than a fixed stepper. Phase 3 gets a recipe.
+- Standalone tree: use `AdwColumnView` with `tree` and a single column. Phase 3 gets a recipe.
+  If the recipe needs the column headers hidden, that option is added to the column view.
+- Grouped (stacked) progress bars: the Phase 5 charts cover them.
+
+**Names.** Component names follow `terra-mapping.md` where it already named one (`AdwBadge`,
+`AdwPaginator`, `AdwFormField`, `AdwFieldset`). Each name is confirmed in the widget's plan
+comment in `status.md` before it is built.
+
+**Phase 4.** The pulled-forward rows in `terra-mapping.md` become "Adwaita": Phase 4 folds in
+Terra-only behaviour or adapts the widget, as for any other Adwaita row.
+
+## Consequences
+
+- `widget-inventory.md` gains a "Phase 2a" section with these rows.
+- Every gap that has no GNOME source (paginator, badge outside the indicator bin, file drop
+  zone, form field, validation summary, icon link) records its design in its own decision when
+  it is planned.
+- The date and time entries depend on the calendar's range and disabled-date support, and the
+  multi-select combobox depends on chips and autocomplete. Build those first.

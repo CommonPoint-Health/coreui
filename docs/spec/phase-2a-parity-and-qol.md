@@ -2,7 +2,7 @@
 
 Scoped by the maintainer on 2026-11-23 (decision 0046). Starts when Phase 1 (M6) is done.
 Status: **draft**. Domains B and C start with a review; nothing in them is built until the
-maintainer accepts the findings. Domains A and D are already accepted.
+maintainer accepts the findings. Domains A, B and D are accepted; Domain C is still under review.
 
 ## Goal
 
@@ -39,7 +39,7 @@ record the design in a decision.
 
 ---
 
-## Domain B: Framework parity review
+## Domain B: Framework parity review (accepted 2026-11-24, decision 0051)
 
 **Question:** does the toolkit have what you would expect from a web UI framework?
 
@@ -154,4 +154,73 @@ can open or close the popover from code and bind it with `[(active)]`, as GtkMen
 
 ## Findings
 
-Not reviewed yet.
+### Domain B – framework parity (accepted 2026-11-24, decision 0051)
+
+Sources: `reference/docs/angular-material/` (Material + CDK), `reference/docs/bootstrap/`,
+`reference/docs/yeti/`. Each capability appears once, under the first framework that has it.
+
+**Covered** (mapping for Phase 3): button, button group (`adwLinked`), button toggle (toggle
+group), checkbox / radio (check), slide toggle / switch, input and form control (entry, text
+area), floating labels (entry row), select (dropdown, combo row), slider / range (scale), spin
+button, progress bar, spinner, meter (level bar), avatar, tooltip, popover, menu and context
+menu, dialog, alert dialog, bottom sheet, snack bar / toast, banner, card, list / list group
+(boxed list, list box, rows), accordion / expansion (expander, expander row), tabs (tab view,
+view switchers, stack switcher), sidenav / drawer / offcanvas (split views), toolbar / navbar
+(header bar, toolbar view), table and sort (column view), tree table (column view `tree`),
+carousel, calendar, colour picker, grid list (flow box, grid view), icon, divider and vertical
+rule (separator), placeholder / skeleton (Domain A), drag and drop (`AdwDropTarget`, CDK
+drag-drop), breakpoints and container queries (`BreakpointService`, breakpoint bin), clamp /
+center, wrap box / cluster, paned, keyboard shortcuts, focus ring and visually hidden
+utilities, live announcer, bidi (CDK).
+
+**Composed** (Phase 3 recipe, no component):
+
+| Capability | Recipe |
+|---|---|
+| Stepper / wizard | navigation view, carousel or view stack with Back / Next in the header bar; gives apps more layout freedom than a fixed stepper |
+| Standalone tree | `AdwColumnView` with `tree` and one column (add a "hide headers" option if the recipe needs it) |
+| Close button | circular flat button with `window-close-symbolic` |
+| Input group / form adornments / affix | `adwLinked`, entry wrapper icons, buttons |
+| Password strength | password entry + level bar offsets |
+| Inline alert | `AdwBanner`; inside content, a card with a status icon and `.warning` / `.error` |
+| Empty and error states | `AdwStatusPage` (and its compact form) |
+| Navbar collapse, nav overflow (Priority+) | header bar + view switcher (bar) + breakpoint; overflow into a menu button |
+| Stretched link / clickable card | activatable card or action row |
+| Avatar stack / status dot | avatars in a row; `AdwIndicatorBin` once public |
+| Labelled divider ("or") | separator + `.caption` |
+| App shell | toolbar view + navigation split view |
+
+**Platform** (short guide, no component): layout primitives (grid, columns, stack, cover,
+frame, layer, overlay, scroller, sidebar / media, masonry); collapse via `details` /
+`hidden="until-found"`; text truncation (or `AdwFadingLabel`); `@media print`; one-time-code
+input (`autocomplete="one-time-code"`); CDK clipboard, observers, portal, listbox; Bootstrap's
+toggler (Angular bindings).
+
+**Not wanted:** utility-class systems (spacing, colour, display, flex): Adwaita offers style
+classes, apps write CSS. Marketing and editorial pieces (hero, billboard, lede, seam, leaders,
+hover lift): outside the GNOME HIG. Attention / enter animations: the Domain D3 pulse covers the
+real need. Scrollspy, table of contents, demo frame: documentation-site features, Phase 3.
+Timeline: left to Phase 4, where clinical timelines set its shape. Grouped (stacked) progress
+bars: Phase 5 charts.
+
+**Gaps accepted for this phase** (inventory section "Phase 2a"):
+
+| Capability | Component | GNOME source |
+|---|---|---|
+| Breadcrumbs | `AdwBreadcrumbs` | Nautilus path bar |
+| Paginator | `AdwPaginator` | none; decision when planned |
+| Chips / tag entry | `AdwChip`, `AdwChipSet`, `AdwTagEntry` | Nautilus search filter tags |
+| Autocomplete entry | `adwAutocomplete` | `GtkEntryCompletion` (behaviour); APG Combobox |
+| Multi-select combobox | `AdwMultiCombo` | built from chips + autocomplete |
+| Date entry, date range entry | `AdwDateEntry`, `AdwDateRangeEntry`; calendar range mode | GNOME Calendar date selector |
+| Time entry | `AdwTimeEntry` | GNOME Clocks / Calendar time fields |
+| Form field and validation | `AdwFormField`, `AdwFieldset`, `AdwValidationSummary` | none (rows carry titles); decision when planned |
+| Badge | `AdwBadge`; public `AdwIndicatorBin` | `AdwIndicatorBin` |
+| Icon link | `AdwIconLink` | `GtkLinkButton` + icon; decision when planned |
+| File drop zone | `AdwFileDropZone` | none (file chooser excluded); decision when planned |
+| Column view | sticky header and columns, hidden columns, virtual scrolling | `GtkColumnViewColumn:visible`, `GtkColumnView` |
+
+Date and time entries take a minimum, a maximum and `unavailable`, a list of ranges that apps
+set from code (dates: whole days, both ends inclusive; times: end exclusive, may wrap past
+midnight). Unavailable values are shown disabled but stay reachable by arrow keys; a typed unavailable value makes the
+control invalid (decision 0051).
