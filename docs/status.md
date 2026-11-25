@@ -1575,6 +1575,11 @@ Domain G – GTK reference screenshots: dropped on 2026-11-23 with the GTK refer
   froze every later scene.
 
 Domain H – CI, browsers, i18n: dropped by the maintainer on 2026-11-23 (no longer needed; see the M6 spec).
+- [x] Terra translation seeding, done after all (2026-11-24, CLAUDE.md §9): Terra has 324 English strings and only 11
+  of ours mean the same thing (close, back, search, clear, dismiss, disabled, more options, appearance, next / previous
+  month, the removable hint), all now in `tools/i18n-terra-seeds.json`. de / fr / nl / pt / es / sv have 11 of 166
+  messages translated, fi-FI 6, ar 4 (Terra's Arabic lacks the rest). Near matches with different text ("Loading..." for
+  "Loading", "Search" for "Search…") are not seeded. The other 155 stay `initial`, marked for translation.
 
 M6 is complete (2026-11-24).
 

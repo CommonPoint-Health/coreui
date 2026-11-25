@@ -195,6 +195,7 @@
     <unit id="adw.appearance.title">
       <notes>
         <note category="location">settings/appearance-settings.ts</note>
+        <note category="terra">terra-application-layout Terra.applicationLayout.utilityDefaults.appearance</note>
       </notes>
       <segment state="final">
         <source>Appearance</source>
@@ -222,6 +223,7 @@
     <unit id="adw.calendar.next-month">
       <notes>
         <note category="location">calendar/calendar.ts</note>
+        <note category="terra">terra-date-picker Terra.datePicker.nextMonth</note>
       </notes>
       <segment state="final">
         <source>Next Month</source>
@@ -240,6 +242,7 @@
     <unit id="adw.calendar.previous-month">
       <notes>
         <note category="location">calendar/calendar.ts</note>
+        <note category="terra">terra-date-picker Terra.datePicker.previousMonth</note>
       </notes>
       <segment state="final">
         <source>Previous Month</source>
@@ -861,6 +864,7 @@
     <unit id="adw.dialog.close">
       <notes>
         <note category="location">dialog/dialog-container.ts</note>
+        <note category="terra">terra-dialog Terra.dialog.close</note>
       </notes>
       <segment state="final">
         <source>Close</source>
@@ -1161,6 +1165,7 @@
     <unit id="adw.preferences-dialog.search">
       <notes>
         <note category="location">preferences-dialog/preferences-dialog.ts</note>
+        <note category="terra">terra-search-field Terra.searchField.search</note>
       </notes>
       <segment state="final">
         <source>Search</source>
@@ -1216,6 +1221,7 @@
     <unit id="adw.shortcut-label.disabled">
       <notes>
         <note category="location">shortcuts/shortcut-label.ts</note>
+        <note category="terra">terra-date-picker Terra.datePicker.disabled</note>
       </notes>
       <segment state="final">
         <source>Disabled</source>
@@ -1471,6 +1477,7 @@
     <unit id="adw.toast.dismiss">
       <notes>
         <note category="location">toast/toast.ts</note>
+        <note category="terra">terra-alert Terra.alert.dismiss</note>
       </notes>
       <segment state="final">
         <source>Dismiss</source>

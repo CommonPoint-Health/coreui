@@ -174,9 +174,11 @@
     <unit id="adw.appearance.title">
       <notes>
         <note category="location">settings/appearance-settings.ts</note>
+        <note category="terra">terra-application-layout Terra.applicationLayout.utilityDefaults.appearance</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Appearance</source>
+        <target>Appearance</target>
       </segment>
     </unit>
     <unit id="adw.avatar.label">
@@ -198,6 +200,7 @@
     <unit id="adw.calendar.next-month">
       <notes>
         <note category="location">calendar/calendar.ts</note>
+        <note category="terra">terra-date-picker Terra.datePicker.nextMonth</note>
       </notes>
       <segment state="initial">
         <source>Next Month</source>
@@ -214,6 +217,7 @@
     <unit id="adw.calendar.previous-month">
       <notes>
         <note category="location">calendar/calendar.ts</note>
+        <note category="terra">terra-date-picker Terra.datePicker.previousMonth</note>
       </notes>
       <segment state="initial">
         <source>Previous Month</source>
@@ -766,9 +770,11 @@
     <unit id="adw.dialog.close">
       <notes>
         <note category="location">dialog/dialog-container.ts</note>
+        <note category="terra">terra-dialog Terra.dialog.close</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Close</source>
+        <target>Kiinni</target>
       </segment>
     </unit>
     <unit id="adw.dropdown.none">
@@ -1034,9 +1040,11 @@
     <unit id="adw.preferences-dialog.search">
       <notes>
         <note category="location">preferences-dialog/preferences-dialog.ts</note>
+        <note category="terra">terra-search-field Terra.searchField.search</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Search</source>
+        <target>Haku</target>
       </segment>
     </unit>
     <unit id="adw.preferences-dialog.search-placeholder">
@@ -1083,9 +1091,11 @@
     <unit id="adw.shortcut-label.disabled">
       <notes>
         <note category="location">shortcuts/shortcut-label.ts</note>
+        <note category="terra">terra-date-picker Terra.datePicker.disabled</note>
       </notes>
-      <segment state="initial">
+      <segment state="translated">
         <source>Disabled</source>
+        <target>Liikuntarajoitteinen</target>
       </segment>
     </unit>
     <unit id="adw.shortcuts-dialog.empty-description">
@@ -1311,6 +1321,7 @@
     <unit id="adw.toast.dismiss">
       <notes>
         <note category="location">toast/toast.ts</note>
+        <note category="terra">terra-alert Terra.alert.dismiss</note>
       </notes>
       <segment state="initial">
         <source>Dismiss</source>
