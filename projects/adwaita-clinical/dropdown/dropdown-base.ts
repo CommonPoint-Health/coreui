@@ -64,6 +64,8 @@ export interface DropdownHost<T> {
   readonly autocomplete?: Signal<boolean>;
   /** Autocomplete mode: the user typed `text`. */
   searchChanged?(text: string): void;
+  /** Multiple selection (AdwMultiCombo): the value is an array and picking toggles. */
+  readonly multiple?: Signal<boolean>;
 }
 
 /** Where `text` matches `label` under `mode`, as [start, end), or null. */
@@ -139,8 +141,16 @@ export class DropdownController<T = unknown> implements AdwOptionParent {
       active?.scrollIntoView();
     });
 
-    // The check mark follows the value.
+    // The check mark follows the value (every chosen value with multiple selection).
     effect(() => {
+      if (this.isMultiple()) {
+        const values = this.values();
+        const compare = host.compareWith();
+        for (const option of host.options()) {
+          option.selected.set(values.some((v) => compare(option.value() as T, v)));
+        }
+        return;
+      }
       const selected = this.selectedOption();
       for (const option of host.options()) option.selected.set(option === selected);
     });
@@ -164,7 +174,7 @@ export class DropdownController<T = unknown> implements AdwOptionParent {
 
     // Autocomplete: the field shows the chosen option's label (also for values set from code).
     effect(() => {
-      if (!this.isAutocomplete()) return;
+      if (!this.isAutocomplete() || this.isMultiple()) return;
       const label = this.selectedOption()?.displayLabel() ?? '';
       untracked(() => {
         if (!this.unmatched() && !this.isOpen()) this.text.set(label);
@@ -180,6 +190,25 @@ export class DropdownController<T = unknown> implements AdwOptionParent {
   /** Whether the trigger is an autocomplete text field. */
   isAutocomplete(): boolean {
     return this.host.autocomplete?.() ?? false;
+  }
+
+  /** Whether the value is an array of chosen values (AdwMultiCombo). */
+  isMultiple(): boolean {
+    return this.host.multiple?.() ?? false;
+  }
+
+  /** The chosen values with multiple selection. */
+  values(): T[] {
+    const value = this.host.value() as unknown;
+    return Array.isArray(value) ? (value as T[]) : [];
+  }
+
+  /** Multiple selection: removes `value` from the chosen values. */
+  deselect(value: T): void {
+    const compare = this.host.compareWith();
+    const next = this.values().filter((v) => !compare(v, value));
+    this.host.value.set(next as unknown as T);
+    this.host.changed(next as unknown as T);
   }
 
   /** Opens the popup with `focus` as the active option. */
@@ -229,6 +258,19 @@ export class DropdownController<T = unknown> implements AdwOptionParent {
   select(option: AdwOption): void {
     if (option.disabled()) return;
     const value = option.value() as T;
+    if (this.isMultiple()) {
+      // Picking toggles and keeps the list open (APG multi-select listbox).
+      const compare = this.host.compareWith();
+      const values = this.values();
+      if (values.some((v) => compare(v, value))) {
+        this.deselect(value);
+      } else {
+        const next = [...values, value];
+        this.host.value.set(next as unknown as T);
+        this.host.changed(next as unknown as T);
+      }
+      return;
+    }
     if (this.isAutocomplete()) {
       this.text.set(option.displayLabel());
       this.search.set('');
@@ -346,6 +388,12 @@ export class DropdownController<T = unknown> implements AdwOptionParent {
    */
   commitText(): void {
     if (!this.isAutocomplete()) return;
+    if (this.isMultiple()) {
+      // Typed text only filters; it is dropped when focus leaves.
+      this.text.set('');
+      this.search.set('');
+      return;
+    }
     const text = this.text().trim();
     const current = this.selectedOption();
     if (current && current.displayLabel() === text) return;
@@ -417,6 +465,15 @@ export class DropdownController<T = unknown> implements AdwOptionParent {
       case 'Tab':
         this.close();
         return;
+      case 'Backspace': {
+        // Multiple selection: Backspace in an empty field removes the last chosen value.
+        const last = this.values().at(-1);
+        if (this.isMultiple() && !(event.target as HTMLInputElement).value && last !== undefined) {
+          event.preventDefault();
+          this.deselect(last);
+        }
+        return;
+      }
       default:
         return; // text editing: the input event filters
     }

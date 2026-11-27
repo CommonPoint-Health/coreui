@@ -1,0 +1,104 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+import { Component } from '@angular/core';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { TestKey } from '@angular/cdk/testing';
+import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
+import { TestBed } from '@angular/core/testing';
+import { AdwMultiCombo } from './multi-combo';
+import { AdwOption } from './option';
+import { AdwMultiComboHarness } from './testing/multi-combo-harness';
+
+@Component({
+  imports: [AdwMultiCombo, AdwOption, ReactiveFormsModule],
+  template: `
+    <adw-multi-combo aria-label="Care team" [formControl]="team">
+      <adw-option value="kim">Dr. Kim</adw-option>
+      <adw-option value="osei">Dr. Osei</adw-option>
+      <adw-option value="patel">Dr. Patel</adw-option>
+      <adw-option value="rao">Nurse Rao</adw-option>
+    </adw-multi-combo>
+  `,
+})
+class Host {
+  readonly team = new FormControl<string[]>(['kim'], { nonNullable: true });
+}
+
+describe('AdwMultiCombo', () => {
+  function setup() {
+    const fixture = TestBed.createComponent(Host);
+    fixture.detectChanges();
+    const loader = TestbedHarnessEnvironment.loader(fixture);
+    return { fixture, host: fixture.componentInstance, combo: () => loader.getHarness(AdwMultiComboHarness) };
+  }
+
+  afterEach(() => document.querySelector('.cdk-overlay-container')?.replaceChildren());
+
+  it('shows the chosen values as chips and lists options as multi-selectable', async () => {
+    const { combo } = setup();
+    const c = await combo();
+    expect(await c.getChipLabels()).toEqual(['Dr. Kim']);
+    await c.focus();
+    await c.pressKey(TestKey.DOWN_ARROW);
+    expect(await c.isOpen()).toBe(true);
+    expect(await c.isMultiselectable()).toBe(true);
+    const options = await c.getOptions();
+    expect(await options[0].isSelected()).toBe(true);
+    expect(await options[1].isSelected()).toBe(false);
+  });
+
+  it('toggles the active option with Enter and keeps the list open', async () => {
+    const { host, combo } = setup();
+    const c = await combo();
+    await c.focus();
+    await c.type('dr');
+    expect(await c.isOpen()).toBe(true);
+    await c.pressKey(TestKey.DOWN_ARROW);
+    await c.pressKey(TestKey.ENTER);
+    expect(host.team.value).toEqual(['kim', 'osei']);
+    expect(await c.isOpen()).toBe(true);
+    await c.pressKey(TestKey.UP_ARROW);
+    await c.pressKey(TestKey.ENTER);
+    expect(host.team.value).toEqual(['osei']);
+    expect(await c.getChipLabels()).toEqual(['Dr. Osei']);
+  });
+
+  it('toggles with a click', async () => {
+    const { host, combo } = setup();
+    const c = await combo();
+    await c.focus();
+    await c.pressKey(TestKey.DOWN_ARROW);
+    const options = await c.getOptions();
+    await options[3].click();
+    expect(host.team.value).toEqual(['kim', 'rao']);
+    expect(await c.isOpen()).toBe(true);
+  });
+
+  it('removes the last chip with Backspace in an empty field, and a chip by its button', async () => {
+    const { host, combo } = setup();
+    host.team.setValue(['kim', 'osei', 'patel']);
+    const c = await combo();
+    await c.focus();
+    await c.pressKey(TestKey.BACKSPACE);
+    expect(host.team.value).toEqual(['kim', 'osei']);
+    const [kim] = await c.getChips();
+    expect(await kim.getRemoveLabel()).toBe('Remove Dr. Kim');
+    await kim.remove();
+    expect(host.team.value).toEqual(['osei']);
+  });
+
+  it('drops typed text when focus leaves', async () => {
+    const { combo } = setup();
+    const c = await combo();
+    await c.focus();
+    await c.type('pat');
+    await c.blur();
+    expect(await c.getText()).toBe('');
+    expect(await c.isOpen()).toBe(false);
+  });
+
+  it('follows the form control disabled state', async () => {
+    const { host, combo } = setup();
+    host.team.disable();
+    expect(await (await combo()).isDisabled()).toBe(true);
+  });
+});

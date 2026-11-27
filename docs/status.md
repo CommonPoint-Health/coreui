@@ -1619,7 +1619,9 @@ Domain B – Framework parity review (accepted 2026-11-24, decision 0051)
   `searchMatchMode="none"` for app-side filtering; on blur, text naming an option chooses it and other text fails
   validation (`adwUnmatched`, `NG_VALIDATORS`). Harness `type()`, `blur()`, `getStatusText()`, option `getMatchedText()`.
 - [ ] Combo row `autocomplete` mode: needs an entry inside the row (AdwEntryRow layout); not built yet.
-- [ ] `AdwMultiCombo` (after chips and autocomplete)
+- [x] `AdwMultiCombo` (`dropdown`, decision 0060): the autocomplete field with an `aria-multiselectable` list; Enter /
+  click toggle and keep it open; chosen values as removable chips (Backspace, arrows into the chips); "+n" fold past
+  two lines while unfocused; CVA `T[]`. Harness `AdwMultiComboHarness`, unit tests, stories.
 - [ ] `AdwDateEntry`, `AdwDateRangeEntry` (after the calendar work)
 - [ ] `AdwTimeEntry`
 - [ ] `AdwDateTimeEntry` (after the date and time entries)

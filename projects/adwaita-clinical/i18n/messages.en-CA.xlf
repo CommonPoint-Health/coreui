@@ -887,6 +887,7 @@
     <unit id="adw.dropdown.no-matches">
       <notes>
         <note category="location">dropdown/dropdown-base.ts</note>
+        <note category="location">dropdown/multi-combo.ts</note>
       </notes>
       <segment state="initial">
         <source>No results for "<ph id="0" equiv="TEXT"/>"</source>
@@ -914,6 +915,7 @@
     <unit id="adw.dropdown.searching">
       <notes>
         <note category="location">dropdown/dropdown-base.ts</note>
+        <note category="location">dropdown/multi-combo.ts</note>
       </notes>
       <segment state="initial">
         <source>Searching…</source>
@@ -1131,6 +1133,14 @@
       </notes>
       <segment state="initial">
         <source>Opens in a new tab</source>
+      </segment>
+    </unit>
+    <unit id="adw.multi-combo.more">
+      <notes>
+        <note category="location">dropdown/multi-combo.ts</note>
+      </notes>
+      <segment state="initial">
+        <source><ph id="0" equiv="COUNT"/> more: <ph id="1" equiv="NAMES"/></source>
       </segment>
     </unit>
     <unit id="adw.navigation.back">
