@@ -1,0 +1,65 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Not in libadwaita (decision 0054). Shape from src/stylesheet/widgets/_buttons.scss `.pill`
+// (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
+
+@use '../styles/mixins' as *;
+
+@layer adw.components {
+  .adw-badge {
+    // Tint of the variant's fill under its standalone text colour.
+    ---badge-fill: currentColor;
+    ---badge-tint: 10%;
+
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    vertical-align: middle;
+    padding-block: 2px;
+    padding-inline: 9px;
+    border-radius: 9999px; // adw: _buttons.scss  .pill
+    font-size: 82%; // .caption-heading
+    font-weight: 700;
+    line-height: 1.3;
+    white-space: nowrap;
+    background-color: color-mix(in srgb, var(---badge-fill) var(---badge-tint), transparent);
+
+    > .adw-icon {
+      --ac-icon-size: 14px;
+      flex: none;
+    }
+
+    &.accent {
+      ---badge-fill: var(--accent-bg-color);
+      ---badge-tint: 18%;
+      color: var(--accent-color);
+    }
+
+    &.success {
+      ---badge-fill: var(--success-bg-color);
+      ---badge-tint: 18%;
+      color: var(--success-color);
+    }
+
+    // Yellow needs a little more tint to read as a fill.
+    &.warning {
+      ---badge-fill: var(--warning-bg-color);
+      ---badge-tint: 22%;
+      color: var(--warning-color);
+    }
+
+    &.error {
+      ---badge-fill: var(--error-bg-color);
+      ---badge-tint: 18%;
+      color: var(--error-color);
+    }
+
+    @include high-contrast {
+      box-shadow: inset 0 0 0 1px currentColor;
+    }
+
+    @include forced-colors {
+      border: 1px solid CanvasText;
+      color: CanvasText;
+    }
+  }
+}

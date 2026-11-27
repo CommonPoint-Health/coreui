@@ -33,7 +33,7 @@ import { AdwMenuButton, type AdwPopoverMenu } from 'adwaita-clinical/menu';
 import { AdwSpinner } from 'adwaita-clinical/spinner';
 import { AdwStatusPage } from 'adwaita-clinical/status-page';
 import { AdwSearchBar, AdwToolbarView, AdwTopBar } from 'adwaita-clinical/toolbar-view';
-import { __AdwIndicatorBin } from 'adwaita-clinical/view-stack';
+import { AdwIndicatorBin } from 'adwaita-clinical/badge';
 import type { AdwTabPage, AdwTabView } from './tab-view';
 
 // adw-tab-overview.ui, adw-tab-thumbnail.ui, adw-tab-button.ui
@@ -512,7 +512,7 @@ function verticalNeighbour(cards: readonly HTMLElement[], index: number, step: 1
 @Component({
   selector: 'button[adw-tab-button]',
   exportAs: 'adwTabButton',
-  imports: [__AdwIndicatorBin],
+  imports: [AdwIndicatorBin],
   template: `
     <adw-indicator-bin [iconName]="count() < 100 ? 'adw-tab-counter-symbolic' : 'adw-tab-overflow-symbolic'"
                        [needsAttention]="needsAttention()" />

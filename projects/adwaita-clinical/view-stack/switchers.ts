@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 // Behaviour modelled on libadwaita src/adw-view-switcher.c, adw-view-switcher-button.c, adw-view-switcher-bar.c,
-// adw-inline-view-switcher.c, adw-view-switcher-sidebar.c and adw-indicator-bin.c (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
+// adw-inline-view-switcher.c and adw-view-switcher-sidebar.c (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
 import {
   ChangeDetectionStrategy,
   Component,
@@ -14,6 +14,7 @@ import {
   output,
 } from '@angular/core';
 import { Directionality } from '@angular/cdk/bidi';
+import { AdwIndicatorBin, __indicatorDescription as indicatorDescription, __indicatorLabel as indicatorLabel } from 'adwaita-clinical/badge';
 import { AdwButton } from 'adwaita-clinical/button';
 import { AdwIcon, type IconName } from 'adwaita-clinical/icon';
 import {
@@ -29,61 +30,14 @@ import {
 import { AdwViewStack, type AdwViewStackPage } from './view-stack';
 import { __uniqueId as uniqueId } from 'adwaita-clinical';
 
-// adw-indicator-bin.c update_description
-const NEEDS_ATTENTION = $localize`:@@adw.view-switcher.needs-attention:Attention requested.`;
-const BADGE_MANY = $localize`:@@adw.view-switcher.badge-many:Has a badge: more than 999.`;
-const badgeText = (n: number) => $localize`:@@adw.view-switcher.badge:Has a badge: ${n}:count:.`;
-
-/** The text on a badge (adw-indicator-bin.c get_badge_text): "999+" above 999, "" for 0. */
+/** The text on a badge: "999+" above 999, "" for 0. Internal. */
 export function badgeLabel(n: number): string {
-  return n > 999 ? '999+' : n > 0 ? String(n) : '';
+  return indicatorLabel(n);
 }
 
 /** What a screen reader hears about a page's badge (AdwIndicatorBin:description). Internal. */
 export function badgeDescription(page: AdwViewStackPage): string {
-  const n = page.badgeNumber();
-  const badge = n > 999 ? BADGE_MANY : n > 0 ? badgeText(n) : '';
-  const attention = page.needsAttention() ? NEEDS_ATTENTION : '';
-  return [badge, attention].filter(Boolean).join(' ');
-}
-
-/**
- * An icon with a dot or number badge at its top end corner (AdwIndicatorBin).
- * Decorative: the badge is described on the control that holds it. Internal.
- */
-@Component({
-  selector: 'adw-indicator-bin',
-  imports: [AdwIcon],
-  template: `
-    @if (iconName(); as icon) {
-      <adw-icon [name]="icon" />
-    }
-    @if (shown()) {
-      <span class="indicator" aria-hidden="true">
-        @if (label()) {
-          <span class="label numeric">{{ label() }}</span>
-        }
-      </span>
-    }
-  `,
-  // Its own styles too: the tab button uses it without a switcher (Angular adds a stylesheet once).
-  styleUrl: './view-stack.scss',
-  encapsulation: ViewEncapsulation.None,
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  host: {
-    class: 'adw-indicator-bin',
-    '[class.badge]': '!!label()',
-    // A badge wider than twice the child is centred on it (adw_indicator_bin_size_allocate).
-    '[class.centered]': 'label().length >= 4',
-    '[class.needs-attention]': 'needsAttention()',
-  },
-})
-export class AdwIndicatorBin {
-  readonly iconName = input<IconName | null>(null);
-  readonly badgeNumber = input(0);
-  readonly needsAttention = input(false);
-  protected readonly label = computed(() => badgeLabel(this.badgeNumber()));
-  protected readonly shown = computed(() => this.needsAttention() || this.badgeNumber() > 0);
+  return indicatorDescription(page.badgeNumber(), page.needsAttention());
 }
 
 /**

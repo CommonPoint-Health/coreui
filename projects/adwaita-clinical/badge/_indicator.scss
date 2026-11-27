@@ -1,0 +1,8 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Shared by the indicator bin and the view switcher sidebar's indicators.
+
+// Not libadwaita (decision 0017): badges are drawn at 70 % of the text colour
+// with the window background as the label colour instead of 40 % with white
+// labels (2.2:1 in light), so numbers reach AA and dots 3:1.
+$fill: color-mix(in srgb, currentColor 70%, transparent);
+$label: var(--window-bg-color);
