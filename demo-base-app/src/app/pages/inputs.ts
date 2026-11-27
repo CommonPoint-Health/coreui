@@ -8,7 +8,7 @@ import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AdwButton } from 'adwaita-clinical/button';
-import { AdwCalendar } from 'adwaita-clinical/calendar';
+import { AdwCalendar, type AdwDateRange } from 'adwaita-clinical/calendar';
 import { AdwCheck } from 'adwaita-clinical/check';
 import { AdwColorButton, AdwColorChooser } from 'adwaita-clinical/color-chooser';
 import { AdwDropdown, AdwOption, AdwOptionSection } from 'adwaita-clinical/dropdown';
@@ -198,6 +198,11 @@ import { AdwToggle, AdwToggleGroup } from 'adwaita-clinical/toggle-group';
             <adw-calendar showWeekNumbers [(value)]="date" [markedDays]="marked" />
             <span class="caption dimmed">Selected: {{ date()?.toLocaleDateString() ?? '–' }}</span>
           </div>
+          <div class="demo-field demo-wide">
+            <span>Range calendar (two months, weekends unavailable)</span>
+            <adw-calendar selection="range" [months]="2" [unavailable]="weekends" [(range)]="stay" />
+            <span class="caption dimmed">Range: {{ stay() ? stay()!.start.toLocaleDateString() + ' – ' + stay()!.end.toLocaleDateString() : '–' }}</span>
+          </div>
           <div class="demo-field">
             <span>Colour button</span>
             <div class="demo-row">
@@ -330,6 +335,16 @@ export class InputsPage {
     { value: 50, label: '50', position: 'after' },
     { value: 100, label: '100', position: 'after' },
   ];
+  protected readonly stay = signal<AdwDateRange | null>(null);
+  /** Every weekend from four weeks ago to six months ahead. */
+  protected readonly weekends: AdwDateRange[] = (() => {
+    const now = new Date();
+    const first = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 28 + ((6 - now.getDay() + 7) % 7));
+    return Array.from({ length: 30 }, (_, i) => {
+      const sat = new Date(first.getFullYear(), first.getMonth(), first.getDate() + i * 7);
+      return { start: sat, end: new Date(sat.getFullYear(), sat.getMonth(), sat.getDate() + 1), reason: 'the clinic is closed on weekends' };
+    });
+  })();
   protected readonly marked = (d: Date) => d.getDate() === 1 || d.getDate() === 15;
 
   protected readonly formatTime = (v: number) =>
