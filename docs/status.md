@@ -1623,7 +1623,7 @@ Domain B – Framework parity review (accepted 2026-11-24, decision 0051)
   Escape closes then clears; `loading` ("Searching…"), "No results" row (`noMatchesText`), `searchChange`,
   `searchMatchMode="none"` for app-side filtering; on blur, text naming an option chooses it and other text fails
   validation (`adwUnmatched`, `NG_VALIDATORS`). Harness `type()`, `blur()`, `getStatusText()`, option `getMatchedText()`.
-- [ ] Combo row `autocomplete` mode: needs an entry inside the row (AdwEntryRow layout); not built yet.
+- ~~[ ] Combo row `autocomplete` mode: needs an entry inside the row (AdwEntryRow layout); not built yet.~~
 - [x] `AdwMultiCombo` (`dropdown`, decision 0060): the autocomplete field with an `aria-multiselectable` list; Enter /
   click toggle and keep it open; chosen values as removable chips (Backspace, arrows into the chips); "+n" fold past
   two lines while unfocused; CVA `T[]`. Harness `AdwMultiComboHarness`, unit tests, stories.
