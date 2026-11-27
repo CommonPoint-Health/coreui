@@ -33,6 +33,8 @@ import {
   type AdwNavigationHost,
   type NavigationPageState,
 } from './navigation-page';
+import { __AdwNavigationStyles } from './navigation-styles';
+import { __loadStyles } from 'adwaita-clinical';
 
 /** A running slide: `moving` slides in (push) or out (pop) over `below`. Internal. */
 export interface NavigationTransition {
@@ -299,7 +301,6 @@ export class NavigationTransitions {
   selector: 'adw-navigation-view',
   exportAs: 'adwNavigationView',
   template: '<ng-content />',
-  styleUrl: './navigation.scss',
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [{ provide: ADW_NAVIGATION_HOST, useExisting: forwardRef(() => AdwNavigationView) }],
@@ -314,6 +315,8 @@ export class NavigationTransitions {
   },
 })
 export class AdwNavigationView implements AdwNavigationHost {
+  /** Shared stylesheets, added to the page once (decision 0071). */
+  protected readonly __styles = __loadStyles(__AdwNavigationStyles);
   private readonly injector = inject(Injector);
   private readonly interactivity = inject(InteractivityChecker);
   private readonly dir = inject(Directionality, { optional: true });

@@ -426,11 +426,12 @@ $ease-out-cubic: e.easing('ease-out-cubic');
 
   // adw: _lists.scss  list.boxed-list > row.expander (L540–575): the header
   // is a boxed row; the corners go to the header or the nested list.
-  .adw-list.boxed-list > .adw-expander-row {
-    > .header {
-      @include boxed-list-row;
-    }
+  // Both boxed styles share the header's row look, emitted once (Phase 2a C3: stylesheet size).
+  :is(.adw-list.boxed-list, .adw-list.boxed-list-separate) > .adw-expander-row > .header {
+    @include boxed-list-row;
+  }
 
+  .adw-list.boxed-list > .adw-expander-row {
     &:first-child > .header {
       border-start-start-radius: s.$card_radius;
       border-start-end-radius: s.$card_radius;
@@ -455,7 +456,6 @@ $ease-out-cubic: e.easing('ease-out-cubic');
   // adw: list.boxed-list-separate > row.expander (L640–654)
   .adw-list.boxed-list-separate > .adw-expander-row {
     > .header {
-      @include boxed-list-row;
       border-start-start-radius: s.$card_radius;
       border-start-end-radius: s.$card_radius;
     }

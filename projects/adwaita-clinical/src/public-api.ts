@@ -49,3 +49,4 @@ export {
 } from './lib/drop-target';
 export { STATUS_VARIANTS, __readStatus, __statusClass, type StatusVariant } from './lib/status';
 export { ADW_OVERRIDABLE, __ADW_OVERRIDE_PRESENTER, __overrideDescription, type AdwOverridable } from './lib/override';
+export { __loadStyles } from './lib/load-styles';

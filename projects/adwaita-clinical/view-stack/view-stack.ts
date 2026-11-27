@@ -23,7 +23,8 @@ import {
 } from '@angular/core';
 import { ActivatedRoute, Router, isActive, type UrlTree } from '@angular/router';
 import { type IconName } from 'adwaita-clinical/icon';
-import { __uniqueId as uniqueId } from 'adwaita-clinical';
+import { __uniqueId as uniqueId, __loadStyles } from 'adwaita-clinical';
+import { __AdwViewStackStyles } from './view-stack-styles';
 
 /** Router commands or a URL, as `routerLink` takes them. */
 export type ViewStackPageLink = string | readonly unknown[];
@@ -152,7 +153,6 @@ export class AdwViewStackPage {
   selector: 'adw-view-stack',
   exportAs: 'adwViewStack',
   template: '<ng-content />',
-  styleUrl: './view-stack.scss',
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
@@ -163,6 +163,8 @@ export class AdwViewStackPage {
   },
 })
 export class AdwViewStack {
+  /** Shared stylesheets, added to the page once (decision 0071). */
+  protected readonly __styles = __loadStyles(__AdwViewStackStyles);
   private readonly injector = inject(Injector);
 
   /**

@@ -9,7 +9,6 @@
 
 @use '../styles/mixins' as *;
 @use '../styles/tokens/colors.generated' as c;
-@use './toolbar' as t;
 
 // The bar's own padding (adw: > windowhandle > box, L20–21: 6px 7px 7px 7px). The block
 // padding follows the density (6px regular, 4px compact; the bottom one 1px more).
@@ -39,7 +38,7 @@ $pad-block-end: calc(var(--ac-spacing) + 1px);
       border-block-end: 1px solid CanvasText;
     }
 
-    @include t.toolbar;
+    // %toolbar: toolbars.scss (shared with the toolbar-view bars).
 
     // adw: > windowhandle > box (L20–39)
     > .box {

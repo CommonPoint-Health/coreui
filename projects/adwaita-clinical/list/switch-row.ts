@@ -18,6 +18,9 @@ import { AdwIcon } from 'adwaita-clinical/icon';
 import { AdwSwitch } from 'adwaita-clinical/switch';
 import { AdwActionRowBase, ROW_TITLE } from './action-row';
 import { ADW_LIST_ROW, AdwActivatableWidget, ROW_ACTIVATOR, trackInvalid } from './list-base';
+import { __AdwActionRowStyles } from './action-row-styles';
+import { __AdwListStyles } from './list-styles';
+import { __loadStyles } from 'adwaita-clinical';
 
 /**
  * An action row with a switch (AdwSwitchRow). A click anywhere on the row
@@ -47,7 +50,6 @@ import { ADW_LIST_ROW, AdwActivatableWidget, ROW_ACTIVATOR, trackInvalid } from 
       </div>
       <ng-content select="[adwRowBody]" />
     </div>`,
-  styleUrls: ['./list.scss', './action-row.scss'],
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
@@ -60,6 +62,8 @@ import { ADW_LIST_ROW, AdwActivatableWidget, ROW_ACTIVATOR, trackInvalid } from 
   },
 })
 export class AdwSwitchRow extends AdwActionRowBase implements ControlValueAccessor, OnInit {
+  /** Shared stylesheets, added to the page once (decision 0071). */
+  protected readonly __styles = __loadStyles(__AdwListStyles, __AdwActionRowStyles);
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
   protected override readonly ownWidget = viewChild(AdwActivatableWidget);

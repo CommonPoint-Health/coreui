@@ -287,9 +287,11 @@
     }
 
     .adw-row {
-      &.activatable:hover {
-        outline: 1px solid Highlight;
-        outline-offset: -1px;
+      @media (hover: hover) {
+        &.activatable:hover {
+          outline: 1px solid Highlight;
+          outline-offset: -1px;
+        }
       }
 
       // !important: the boxed-list fills are more specific.

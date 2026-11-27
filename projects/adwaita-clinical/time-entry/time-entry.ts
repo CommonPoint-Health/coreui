@@ -34,15 +34,7 @@ import {
   Validator,
 } from '@angular/forms';
 import { Directionality } from '@angular/cdk/bidi';
-import {
-  __uniqueId as uniqueId,
-  __statusClass,
-  type StatusVariant,
-  __overrideDescription,
-  ADW_OVERRIDABLE,
-  __ADW_OVERRIDE_PRESENTER,
-  type AdwOverridable,
-} from 'adwaita-clinical';
+import { __uniqueId as uniqueId, __statusClass, type StatusVariant, __overrideDescription, ADW_OVERRIDABLE, __ADW_OVERRIDE_PRESENTER, type AdwOverridable, __loadStyles } from 'adwaita-clinical';
 import { AdwIcon } from 'adwaita-clinical/icon';
 import { AdwPopover } from 'adwaita-clinical/popover';
 import {
@@ -54,6 +46,8 @@ import {
   wrapMinutes,
   type AdwTimeRange,
 } from './time-range';
+import { __AdwTimeEntryStyles } from './time-entry-styles';
+import { __AdwEntryWrapperStyles } from 'adwaita-clinical/entry';
 
 /** A segment of the time: hours, minutes or the day period (AM / PM). */
 export type TimeSegment = 'hour' | 'minute' | 'period';
@@ -252,7 +246,6 @@ const TIMES = $localize`:@@adw.time-entry.times:Times`;
       }
     }
   `,
-  styleUrls: ['../entry/entry-wrapper.scss', './time-entry.scss'],
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
@@ -267,6 +260,8 @@ const TIMES = $localize`:@@adw.time-entry.times:Times`;
   },
 })
 export class AdwTimeEntry implements ControlValueAccessor, Validator, AdwOverridable {
+  /** Shared stylesheets, added to the page once (decision 0071). */
+  protected readonly __styles = __loadStyles(__AdwEntryWrapperStyles, __AdwTimeEntryStyles);
   private readonly locale = inject(LOCALE_ID);
   protected readonly presenter = inject(__ADW_OVERRIDE_PRESENTER, { optional: true });
   private readonly dir = inject(Directionality, { optional: true });

@@ -2,6 +2,9 @@
 // Derived from libadwaita src/stylesheet/widgets/_toolbars.scss (.toolbar) (LGPL-2.1-or-later),
 // used under LGPL-3.0-or-later.
 import { ChangeDetectionStrategy, Component, ViewEncapsulation, booleanAttribute, input } from '@angular/core';
+import { __AdwToolbarViewStyles } from './toolbar-view-styles';
+import { __loadStyles } from 'adwaita-clinical';
+import { __AdwToolbarsStyles } from 'adwaita-clinical/header-bar';
 
 /**
  * A row of buttons and other controls (libadwaita's `.toolbar` box): 6px
@@ -21,7 +24,6 @@ import { ChangeDetectionStrategy, Component, ViewEncapsulation, booleanAttribute
   selector: 'adw-toolbar',
   exportAs: 'adwToolbar',
   template: '<ng-content />',
-  styleUrl: './toolbar-view.scss',
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
@@ -32,6 +34,8 @@ import { ChangeDetectionStrategy, Component, ViewEncapsulation, booleanAttribute
   },
 })
 export class AdwToolbar {
+  /** Shared stylesheets, added to the page once (decision 0071). */
+  protected readonly __styles = __loadStyles(__AdwToolbarsStyles, __AdwToolbarViewStyles);
   /** A stand-alone OSD toolbar over content (`.toolbar.osd`). */
   readonly osd = input(false, { transform: booleanAttribute });
   /** Names the toolbar (role group). */

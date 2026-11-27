@@ -39,7 +39,9 @@ $highlight-hover: color-mix(in srgb, var(--accent-bg-color) 90%, var(--accent-fg
   block-size: $trough-size;
   border: none;
   border-radius: 99px;
-  @include _trough(c.$trough_color, var(--accent-bg-color));
+  // The colours are set on the input per state (below) and inherited: one gradient per engine
+  // instead of one per state, engine and contrast mode.
+  @include _trough(var(---trough), var(---highlight));
 
   // GTK's $button_transition animates `background`; here that would include
   // the fill gradient, which WebKit interpolates, so the fill trails the thumb.
@@ -92,6 +94,8 @@ $highlight-hover: color-mix(in srgb, var(--accent-bg-color) 90%, var(--accent-fg
     appearance: none;
     --ac-scale-direction: to right;
     ---slider-border-color: #{$scale-slider-border-color};
+    ---trough: #{c.$trough_color};
+    ---highlight: var(--accent-bg-color);
 
     box-sizing: content-box;
     margin: 0;
@@ -137,22 +141,20 @@ $highlight-hover: color-mix(in srgb, var(--accent-bg-color) 90%, var(--accent-fg
     }
 
     @include high-contrast {
+      ---trough: #{c.$trough_color_hc};
+
       @include _on-track {
-        @include _trough(c.$trough_color_hc, var(--accent-bg-color));
         box-shadow: inset 0 0 0 1px c.$border_color;
       }
     }
 
     // adw: scale:hover, scale:active (L73–89)
     @mixin _hovered {
-      @include _on-track {
-        @include _trough(c.$trough_hover_color, $highlight-hover);
-      }
+      ---trough: #{c.$trough_hover_color};
+      ---highlight: #{$highlight-hover};
 
       @include high-contrast {
-        @include _on-track {
-          @include _trough(c.$trough_hover_color_hc, $highlight-hover);
-        }
+        ---trough: #{c.$trough_hover_color_hc};
       }
 
       @include _on-thumb {

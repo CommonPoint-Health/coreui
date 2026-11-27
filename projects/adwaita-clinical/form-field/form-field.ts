@@ -20,8 +20,9 @@ import {
   signal,
 } from '@angular/core';
 import { ControlContainer, FormGroupDirective, NgControl, NgForm, Validators, type ValidationErrors } from '@angular/forms';
-import { ADW_OVERRIDABLE, __ADW_OVERRIDE_PRESENTER, __uniqueId as uniqueId } from 'adwaita-clinical';
+import { ADW_OVERRIDABLE, __ADW_OVERRIDE_PRESENTER, __uniqueId as uniqueId, __loadStyles } from 'adwaita-clinical';
 import { AdwIcon } from 'adwaita-clinical/icon';
+import { __AdwFormFieldStyles } from './form-field-styles';
 
 /** A message for a validation error: text, or a function of the error's value. */
 export type FormFieldMessage = string | ((error: unknown) => string);
@@ -145,7 +146,6 @@ export class __AdwFormFieldRegistry {
       }
     </div>
   `,
-  styleUrl: './form-field.scss',
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   // The field shows the override, so the control adds no description of its own.
@@ -160,6 +160,8 @@ export class __AdwFormFieldRegistry {
   },
 })
 export class AdwFormField {
+  /** Shared stylesheets, added to the page once (decision 0071). */
+  protected readonly __styles = __loadStyles(__AdwFormFieldStyles);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly destroyRef = inject(DestroyRef);
   private readonly container = inject(ControlContainer, { optional: true });

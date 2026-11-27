@@ -23,6 +23,10 @@ OpenDyslexic the old compact squeezed the font's tall glyphs against row and con
   `dense` and matches where the nearest stop is dense.
 - With OpenDyslexic (`data-ac-font='opendyslexic'`) the level counts for half
   (`$opendyslexic-factor`), so dense with OpenDyslexic looks like compact with Adwaita Sans.
+- Where the primary pointer is coarse (`@media (pointer: coarse)`: tablets, phones) the level
+  also counts for half (`$coarse-pointer-factor`, added in Phase 2a C3), so dense keeps finger-sized
+  targets: a dense boxed-list row is 44px on touch instead of 38px, a table row 32px instead of 28px.
+  The two factors multiply.
 - `AdwAppearanceSettings` shows a scale (marks Regular, Compact, Dense; step 5) instead of a
   combo row; the layout follows while dragging and the level is saved on release.
   `aria-valuetext` names the nearest stop and the level.

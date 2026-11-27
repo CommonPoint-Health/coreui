@@ -19,6 +19,8 @@ import {
   signal,
 } from '@angular/core';
 import { NgControl } from '@angular/forms';
+import { __AdwScaleStyles } from './scale-styles';
+import { __loadStyles } from 'adwaita-clinical';
 
 /** A mark on a scale (gtk_scale_add_mark). */
 export interface ScaleMark {
@@ -51,7 +53,6 @@ export interface ScaleMark {
   selector: 'input[type=range][adw-scale]',
   exportAs: 'adwScale',
   template: '',
-  styleUrl: './scale.scss',
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
@@ -74,6 +75,8 @@ export interface ScaleMark {
   },
 })
 export class AdwScale implements OnInit {
+  /** Shared stylesheets, added to the page once (decision 0071). */
+  protected readonly __styles = __loadStyles(__AdwScaleStyles);
   /** @internal */
   readonly el = inject<ElementRef<HTMLInputElement>>(ElementRef).nativeElement;
   private readonly ngControl = inject(NgControl, { self: true, optional: true });
@@ -277,7 +280,6 @@ interface PlacedMark {
       <span class="adw-scale-value" [class]="valuePosition()" aria-hidden="true">{{ valueText() }}</span>
     }
   `,
-  styleUrl: './scale.scss',
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
@@ -289,6 +291,8 @@ interface PlacedMark {
   },
 })
 export class AdwScaleWrapper {
+  /** Shared stylesheets, added to the page once (decision 0071). */
+  protected readonly __styles = __loadStyles(__AdwScaleStyles);
   private readonly locale = inject(LOCALE_ID);
   protected readonly scale = contentChild(AdwScale);
 

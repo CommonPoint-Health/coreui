@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 // Not in libadwaita (decision 0061): a native fieldset styled like AdwPreferencesGroup's title.
 import { ChangeDetectionStrategy, Component, ViewEncapsulation, booleanAttribute, computed, input } from '@angular/core';
-import { __uniqueId as uniqueId } from 'adwaita-clinical';
+import { __uniqueId as uniqueId, __loadStyles } from 'adwaita-clinical';
 import { AdwIcon } from 'adwaita-clinical/icon';
+import { __AdwFormFieldStyles } from './form-field-styles';
 
 /**
  * A group of related fields with a title (AdwFieldset): a native `fieldset`
@@ -36,7 +37,6 @@ import { AdwIcon } from 'adwaita-clinical/icon';
       <p class="fieldset-error" [id]="errorId"><adw-icon name="dialog-error-symbolic" />{{ message }}</p>
     }
   `,
-  styleUrl: './form-field.scss',
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
@@ -45,6 +45,8 @@ import { AdwIcon } from 'adwaita-clinical/icon';
   },
 })
 export class AdwFieldset {
+  /** Shared stylesheets, added to the page once (decision 0071). */
+  protected readonly __styles = __loadStyles(__AdwFormFieldStyles);
   /** The group's title. */
   readonly legend = input.required<string>();
   /** A line under the title. */

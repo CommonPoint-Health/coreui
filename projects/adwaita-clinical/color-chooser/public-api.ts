@@ -11,3 +11,6 @@ export {
   type Hsv,
   type Rgba,
 } from './color';
+
+// Internal: shared stylesheets, loaded once (decision 0071). Not public API.
+export { __AdwColorChooserStyles } from './color-chooser-styles';

@@ -292,8 +292,11 @@ export const ReorderAndResizeColumns: Story = {
   }),
   play: async ({ canvasElement }) => {
     const headers = () => [...canvasElement.querySelectorAll('thead th')].map((h) => h.textContent?.trim());
-    canvasElement.querySelector<HTMLElement>('thead th')!.focus();
-    await userEvent.keyboard('{Control>}{Shift>}{ArrowRight}{/Shift}{/Control}');
+    const first = canvasElement.querySelector<HTMLElement>('thead th')!;
+    first.focus();
+    // Toward the end: Right in LTR, Left in RTL (mirrored, as GTK does).
+    const toEnd = getComputedStyle(first).direction === 'rtl' ? 'ArrowLeft' : 'ArrowRight';
+    await userEvent.keyboard(`{Control>}{Shift>}{${toEnd}}{/Shift}{/Control}`);
     await waitFor(() => expect(headers().slice(0, 2)).toEqual(['MRN', 'Name']));
     const grip = canvasElement.querySelector<HTMLElement>('thead th .adw-column-resize-handle')!;
     grip.focus();

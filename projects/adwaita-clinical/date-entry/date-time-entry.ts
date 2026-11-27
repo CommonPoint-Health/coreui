@@ -30,12 +30,13 @@ import {
 } from '@angular/forms';
 import { TZDate } from '@date-fns/tz';
 import { startOfDay } from 'date-fns';
-import { ADW_OVERRIDABLE, __uniqueId as uniqueId, type AdwOverridable, type StatusVariant } from 'adwaita-clinical';
+import { ADW_OVERRIDABLE, __uniqueId as uniqueId, type AdwOverridable, type StatusVariant, __loadStyles } from 'adwaita-clinical';
 import { AdwBadge } from 'adwaita-clinical/badge';
 import { __dayKey as dayKey, type AdwDateRange } from 'adwaita-clinical/calendar';
 import { AdwTimeEntry, type AdwTimeOverride, type AdwTimeRange, type TimeHourCycle } from 'adwaita-clinical/time-entry';
 import { AdwDateEntry } from './date-entry';
 import type { AdwDateErrors, AdwDateOverride } from './date-format';
+import { __AdwDateEntryStyles } from './date-entry-styles';
 
 /** A range of date-times: start inclusive, end exclusive (decision 0051). */
 export interface AdwDateTimeRange {
@@ -194,7 +195,6 @@ const TIME = $localize`:@@adw.date-time-entry.time:Time`;
       <p class="facility-time" [id]="facilityId">{{ text }}</p>
     }
   `,
-  styleUrl: './date-entry.scss',
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
@@ -209,6 +209,8 @@ const TIME = $localize`:@@adw.date-time-entry.time:Time`;
   },
 })
 export class AdwDateTimeEntry implements ControlValueAccessor, Validator, AdwOverridable {
+  /** Shared stylesheets, added to the page once (decision 0071). */
+  protected readonly __styles = __loadStyles(__AdwDateEntryStyles);
   private readonly locale = inject(LOCALE_ID);
 
   /** The chosen date and time, or null. */

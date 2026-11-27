@@ -11,3 +11,6 @@ export {
   type SidebarDropEvent,
   type SidebarMode,
 } from './sidebar';
+
+// Internal: shared stylesheets, loaded once (decision 0071). Not public API.
+export { __AdwSidebarStyles } from './sidebar-styles';

@@ -26,7 +26,9 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { AdwButton } from 'adwaita-clinical/button';
 import { AdwIcon } from 'adwaita-clinical/icon';
 import { ADW_LIST_ROW, AdwListRowBase, trackInvalid, type RowSearchText } from './list-base';
-import { __uniqueId as uniqueId, __statusClass, type StatusVariant } from 'adwaita-clinical';
+import { __uniqueId as uniqueId, __statusClass, type StatusVariant, __loadStyles } from 'adwaita-clinical';
+import { __AdwListStyles } from './list-styles';
+import { __AdwRowsStyles } from './rows-styles';
 
 const APPLY = $localize`:@@adw.entry-row.apply:Apply`;
 // Shared with AdwPasswordEntry: the same strings, translated once.
@@ -234,7 +236,6 @@ export abstract class AdwEntryRowBase extends AdwListRowBase implements ControlV
   exportAs: 'adwEntryRow',
   imports: [AdwIcon, AdwButton],
   template: entryRowTemplate(''),
-  styleUrls: ['./list.scss', './rows.scss'],
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
@@ -243,6 +244,8 @@ export abstract class AdwEntryRowBase extends AdwListRowBase implements ControlV
   ],
 })
 export class AdwEntryRow extends AdwEntryRowBase {
+  /** Shared stylesheets, added to the page once (decision 0071). */
+  protected readonly __styles = __loadStyles(__AdwListStyles, __AdwRowsStyles);
   /** The input purpose (`type` of the text field). */
   readonly type = input<EntryRowType>('text');
 
@@ -272,7 +275,6 @@ export class AdwEntryRow extends AdwEntryRowBase {
             (mousedown)="$event.preventDefault()" (click)="togglePeek()">
       <adw-icon [name]="peeking() ? 'view-conceal-symbolic' : 'view-reveal-symbolic'" />
     </button>`),
-  styleUrls: ['./list.scss', './rows.scss'],
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
@@ -286,6 +288,8 @@ export class AdwEntryRow extends AdwEntryRowBase {
   },
 })
 export class AdwPasswordEntryRow extends AdwEntryRowBase {
+  /** Shared stylesheets, added to the page once (decision 0071). */
+  protected readonly __styles = __loadStyles(__AdwListStyles, __AdwRowsStyles);
   private readonly announcer = inject(LiveAnnouncer);
   protected readonly showLabel = SHOW;
   /** Whether the text is shown. */

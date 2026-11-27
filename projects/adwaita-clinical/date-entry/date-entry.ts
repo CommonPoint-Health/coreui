@@ -32,19 +32,13 @@ import {
   Validator,
 } from '@angular/forms';
 import { startOfDay } from 'date-fns';
-import {
-  ADW_OVERRIDABLE,
-  __ADW_OVERRIDE_PRESENTER,
-  __overrideDescription,
-  __statusClass,
-  __uniqueId as uniqueId,
-  type AdwOverridable,
-  type StatusVariant,
-} from 'adwaita-clinical';
+import { ADW_OVERRIDABLE, __ADW_OVERRIDE_PRESENTER, __overrideDescription, __statusClass, __uniqueId as uniqueId, type AdwOverridable, type StatusVariant, __loadStyles } from 'adwaita-clinical';
 import { AdwCalendar, __DateRangeSet, type AdwDateRange } from 'adwaita-clinical/calendar';
 import { AdwIcon } from 'adwaita-clinical/icon';
 import { AdwPopover } from 'adwaita-clinical/popover';
 import { datePlaceholder, formatDate, parseDate, parseError, validateDate, type AdwDateOverride, type AdwDateErrors } from './date-format';
+import { __AdwDateEntryStyles } from './date-entry-styles';
+import { __AdwEntryStyles, __AdwEntryWrapperStyles } from 'adwaita-clinical/entry';
 
 type Weekday = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 
@@ -153,7 +147,6 @@ export function __placeUnder(popover: AdwPopover, field: HTMLElement): void {
       />
     </adw-popover>
   `,
-  styleUrls: ['../entry/entry.scss', '../entry/entry-wrapper.scss', './date-entry.scss'],
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
@@ -168,6 +161,8 @@ export function __placeUnder(popover: AdwPopover, field: HTMLElement): void {
   },
 })
 export class AdwDateEntry implements ControlValueAccessor, Validator, AdwOverridable {
+  /** Shared stylesheets, added to the page once (decision 0071). */
+  protected readonly __styles = __loadStyles(__AdwEntryStyles, __AdwEntryWrapperStyles, __AdwDateEntryStyles);
   private readonly locale = inject(LOCALE_ID);
   protected readonly presenter = inject(__ADW_OVERRIDE_PRESENTER, { optional: true });
   private readonly injector = inject(Injector);

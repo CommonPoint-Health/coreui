@@ -15,7 +15,8 @@ import {
   signal,
 } from '@angular/core';
 import { NgControl } from '@angular/forms';
-import { __statusClass, type StatusVariant } from 'adwaita-clinical';
+import { __statusClass, type StatusVariant, __loadStyles } from 'adwaita-clinical';
+import { __AdwEntryStyles } from './entry-styles';
 
 /**
  * Shared by AdwEntry and AdwTextArea: the native element, and the invalid
@@ -87,12 +88,14 @@ export abstract class AdwTextFieldBase implements OnInit {
   selector: 'input[adw-entry]',
   exportAs: 'adwEntry',
   template: '',
-  styleUrl: './entry.scss',
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'adw-entry' },
 })
-export class AdwEntry extends AdwTextFieldBase {}
+export class AdwEntry extends AdwTextFieldBase {
+  /** Shared stylesheets, added to the page once (decision 0071). */
+  protected readonly __styles = __loadStyles(__AdwEntryStyles);
+}
 
 /**
  * A multi-line text field on a native `<textarea>`, with the entry's look
@@ -108,12 +111,13 @@ export class AdwEntry extends AdwTextFieldBase {}
   exportAs: 'adwTextArea',
   // The text between the tags is the default value: keep it.
   template: '<ng-content />',
-  styleUrl: './entry.scss',
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'adw-text-area', '[class.inline]': 'inline()' },
 })
 export class AdwTextArea extends AdwTextFieldBase {
+  /** Shared stylesheets, added to the page once (decision 0071). */
+  protected readonly __styles = __loadStyles(__AdwEntryStyles);
   /**
    * No fill: the text sits on whatever is behind it and takes its colour
    * (GtkTextView `.inline`), e.g. editable text inside a card or row.

@@ -230,10 +230,14 @@ $focus-ring-color-hc: c.$focus_border_color_hc !default;
 //
 // $positions: any of top, bottom, start, end. $bg: the container background.
 //   .adw-toolbar-view-content { @include undershoot(top bottom, var(--view-bg-color)); }
-@function _undershoot-layers($positions, $bg, $hc: false) {
+@function _undershoot-layers($positions, $bg) {
   $cover: ();
   $shade: ();
   $shade-color: color-mix(in srgb, var(--shade-color) 75%, transparent);
+  // Normal contrast: the border colour has no width and the shade fades over 4px. High contrast
+  // (--ac-undershoot-line / -fade, _contrast.scss): a 1px border line and no fade.
+  $line: var(--ac-undershoot-line, 0px);
+  $fade: var(--ac-undershoot-fade, 4px);
   @each $p in $positions {
     $edge: $p;
     $dir: null;
@@ -252,15 +256,11 @@ $focus-ring-color-hc: c.$focus_border_color_hc !default;
       @error 'Unknown undershoot position #{$p}';
     }
     $cover: list.append($cover, linear-gradient($bg, $bg) $edge / $size no-repeat local, comma);
-    @if $hc {
-      $line: 100% 1px;
-      @if $p == left or $p == right {
-        $line: 1px 100%;
-      }
-      $shade: list.append($shade, linear-gradient(c.$border_color, c.$border_color) $edge / $line no-repeat scroll, comma);
-    } @else {
-      $shade: list.append($shade, linear-gradient($dir, $shade-color, transparent 4px) $edge / $size no-repeat scroll, comma);
-    }
+    $shade: list.append(
+      $shade,
+      linear-gradient($dir, c.$border_color $line, $shade-color $line, transparent $fade) $edge / $size no-repeat scroll,
+      comma
+    );
   }
   @return list.join($cover, $shade, comma);
 }
@@ -303,15 +303,6 @@ $focus-ring-color-hc: c.$focus_border_color_hc !default;
     }
   }
 
-  @include high-contrast {
-    background: _undershoot-layers($ltr, $bg, $hc: true), $bg;
-
-    @if $ltr != $rtl {
-      &:dir(rtl) {
-        background: _undershoot-layers($rtl, $bg, $hc: true), $bg;
-      }
-    }
-  }
 }
 
 // ---------------------------------------------------------------- overshoot

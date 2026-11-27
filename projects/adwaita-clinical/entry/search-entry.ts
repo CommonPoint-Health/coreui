@@ -14,6 +14,8 @@ import {
 import { AdwIcon } from 'adwaita-clinical/icon';
 import { DOCUMENT } from '@angular/common';
 import { AdwEntryIcon, AdwEntryWrapperBase } from './entry-wrapper';
+import { __AdwEntryWrapperStyles } from './entry-wrapper-styles';
+import { __loadStyles } from 'adwaita-clinical';
 
 // Terra's string (Terra.searchField.clear), so its translations apply.
 const CLEAR = $localize`:@@adw.search-entry.clear:Clear`;
@@ -51,7 +53,6 @@ const CLEAR = $localize`:@@adw.search-entry.clear:Clear`;
     }
     <ng-content select="[adwEntryEnd]" />
   `,
-  styleUrl: './entry-wrapper.scss',
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
@@ -63,6 +64,8 @@ const CLEAR = $localize`:@@adw.search-entry.clear:Clear`;
   },
 })
 export class AdwSearchEntry extends AdwEntryWrapperBase {
+  /** Shared stylesheets, added to the page once (decision 0071). */
+  protected readonly __styles = __loadStyles(__AdwEntryWrapperStyles);
   /** Milliseconds from the last change to `searchChanged` (GtkSearchEntry:search-delay). */
   readonly searchDelay = input(150, { transform: numberAttribute });
   /** The text, after `searchDelay` (GtkSearchEntry::search-changed). */

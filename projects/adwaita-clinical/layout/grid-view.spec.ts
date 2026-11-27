@@ -82,6 +82,20 @@ describe('AdwGridView', () => {
     expect(host.activated).toEqual([5]);
   });
 
+  it('keeps fast key presses made before the target cell renders', async () => {
+    const { fixture, host, grid } = await setup();
+    const [first] = await (await grid()).getRenderedItems();
+    await first!.focus();
+    await first!.press(TestKey.END, { control: true });
+    // Item 1000 is not rendered yet; the next presses still reach the first cell.
+    const cell = fixture.nativeElement.querySelector('.adw-grid-view-child[data-index="0"]') as HTMLElement;
+    for (let i = 0; i < 2; i++) {
+      cell.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true }));
+    }
+    fixture.detectChanges();
+    expect(host.selection()).toEqual([998]);
+  });
+
   it('activates on a double click, or on a single click with hover selection (single-click-activate)', async () => {
     const { fixture, host, grid } = await setup();
     const items = await (await grid()).getRenderedItems();

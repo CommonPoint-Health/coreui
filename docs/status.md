@@ -1688,11 +1688,58 @@ Domain C – Quality of life and bug fixes
   - [x] Hidden view stack pages kept their measured size: `__observeResize` gains `skipHidden`; clamp, flow box,
     wrap box, grid view and paned use it, so switching pages no longer flashes one-letter-per-line text (a84c41d)
 - [ ] C2 leftovers from generated code
-- [ ] C3 fluid UX (motion against libadwaita, layout shift, performance). Partly done:
+- [x] C3 fluid UX (motion against libadwaita, layout shift, performance):
   - [x] Scale track animates only its colour, not the fill gradient (f66397a)
   - [x] Toolbar view compiled to 82.9 kB and failed the 64 kB `anyComponentStyle` budget in the demo's production
-    build; `%toolbar` included once under `:is()`: 47 kB (894a0fc). Still open: per-entry-point bundle sizes, and
-    other component styles near the budget (the library build itself has no style budget; only the demo does)
+    build; `%toolbar` included once under `:is()`: 47 kB (894a0fc)
+  - [x] Motion audit against libadwaita's stylesheet and the C sources (`adw_timed_animation_new`, springs,
+    GtkStack / GtkRevealer defaults). Stylesheet transitions all match. Fixed: view stack crossfade
+    (`ADW_EASE`, was ease-out-quad), tab overview open (400 ms `ADW_EASE`, was 250 ms ease-out-quad), menu
+    submenu slide (GtkStack's ease-out-cubic, was ease-out-quad), bottom sheet sheet / bar crossfade (linear,
+    as GtkStack crossfades), preferences dialog pages ↔ search results and title ↔ search entry (GtkStack
+    crossfade, 200 ms linear; was instant). Known differences, kept: the tab overview's open motion is a
+    scale and fade, not libadwaita's thumbnail zoom; the bottom sheet's bar reveal uses the sheet's spring,
+    not its own 250 ms `ADW_EASE` animation. Overlay enter / leave match upstream (popovers and menus have
+    no motion in GTK 4; dialogs, sheets and toasts use their springs / timings). View Transitions API: not
+    adopted; the navigation view's CSS slides already match `adw-navigation-view.c` and a snapshot transition
+    would lose the live parallax dimming (decision 0032 stands).
+  - [x] Bundle size per entry point: `npm run sizes` (`tools/entry-sizes.mjs`) bundles each entry as a
+    production app would take it (minified, dev metadata dropped, Angular / CDK / date-fns external). Found
+    27 stylesheets compiled into several components each (`list.scss` 16 times); now loaded once per app
+    (decision 0071, **proposed**). Sum over all entries 15.3 → 10.1 MB minified, 2.35 → 2.06 MB gzip;
+    `preferences-dialog` 1 448 → 793 kB (gzip 190 → 146 kB), `list` 626 → 332 kB. Visual baselines unchanged.
+  - [x] Touch targets: where the primary pointer is coarse the density level counts for half
+    (decision 0069), so dense keeps finger-sized rows (boxed-list row 44 px instead of 38 px, table row
+    32 px instead of 28 px). Checked with touch emulation; `styles/density.test.mjs`.
+  - [x] States: every hover rule sits under `@media (hover: hover)` except menu items (where hover moves
+    focus) and high-contrast / forced-colors outlines combined with focus; the list row and bottom-sheet
+    handle forced-colors hover outlines were guarded too.
+  - [x] Layout shift: dialogs block scrolling with CDK's block strategy, which keeps the page scrollbar,
+    so opening one does not shift the page.
+  - [x] First render (Storybook dev build, long tasks while a story loads): column view with 10 000 rows,
+    calendar and grid view each stay at Storybook's own 53–67 ms start-up task; grid view Selection
+    peaks at 113 ms including its play function.
+  - [x] Component stylesheets under the demo's 16 kB `anyComponentStyle` warning (largest now 15.8 kB;
+    `npm run sizes` reads every sheet of a component). The toolbar rules (header bar, action bar, search
+    bar, toolbar view, `adw-toolbar`) are one shared sheet, `toolbars.scss`, scoped by `:where()` so the
+    hosts keep their own specificity; the undershoot shade is one gradient with its high-contrast line
+    and fade in `--ac-undershoot-line` / `--ac-undershoot-fade`; the scale's hover and high-contrast
+    states change two private properties instead of repeating the trough gradient; the navigation view
+    and the collapsed split view share their page-transition rules, and the sidebar handle's focus ring
+    is emitted once; the boxed and boxed-separate expander headers share their row rules. Visual
+    baselines unchanged; the demo's production build has no budget warnings.
+  - [x] Long lists, production build (built Storybook, Chromium at 4× CPU slowdown): column view with
+    10 000 rows and grid view with 1 000 items (both virtual) scroll at 16.5–16.7 ms median frames
+    (p95 under 19 ms); each Arrow / Page key move renders in one frame. The only long task is Storybook's
+    a11y addon loading axe. Fixed: key presses made before the target row or cell was rendered were
+    lost (the next press still came from the old row: 16 of 20 fast presses landed, now all) in the
+    column view and the grid view; the column view looked rows up by element by walking every row
+    (O(n²) per key in a non-virtual table, now a map), and its roving tab stop scanned every row for
+    each row while no row was focused (now only the first row does). Unit tests for the lost presses.
+    Not measured: a long non-virtual table (no story has one; virtual scrolling is the documented
+    path for long lists).
+  - [x] `Reorder and resize columns` story: the play function moved the column with Right in RTL too
+    (direction-aware now). The full visual run had passed it; run on its own, RTL failed.
 - [ ] C4 consistency
 - [x] Resizable split view sidebar (`navigation`): opt-in `resizable` and `[(sidebarWidth)]` (sp) on
   `adw-navigation-split-view` and `adw-overlay-split-view`; a separator over the sidebar's inner edge built
@@ -1748,7 +1795,10 @@ QoL pass (maintainer list, 2026-11-27)
 - [x] Demo "In basket" button used a bare icon plus text (styled as an icon-only button); now `adw-button-content`.
 - [ ] `beaker-symbolic` is drawn at 82 % with a 0.94 px stroke (`data-optical-inset="crowded"`), lighter and
   smaller than its neighbours; 20 other specialty icons share the inset. The SVGs come from outside the repo:
-  needs a redraw there (Phase 2b). Demo and stories use `results-multiple-symbolic` meanwhile.
+  needs a redraw there (Phase 2b), with geometry simplified for 2 px outlines. Interim (decision 0072,
+  maintainer's choice after comparing four variants): the icon font build drops the centred inset scale, so
+  the 21 icons fill the same box as their neighbours at the authored 1.15 px stroke; heavier strokes clogged
+  the detailed glyphs at 16 px. Demo and stories still use `results-multiple-symbolic`.
 - [x] Fieldset (`form-field`): the legend is no longer floated; title/description spacing is its own 6px margin
   (libadwaita `box.labels`), the same in WebKit and Chromium (overlapped where the float was not honoured).
 - [x] Date entries: the calendar popover is centred on the field (was start-aligned), still pushed into the viewport.

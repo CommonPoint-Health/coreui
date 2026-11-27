@@ -32,7 +32,11 @@ import { AdwEntry, AdwSearchEntry } from 'adwaita-clinical/entry';
 import { AdwIcon } from 'adwaita-clinical/icon';
 import { AdwActionRowBase } from './action-row';
 import { ADW_LIST_ROW, trackInvalid } from './list-base';
-import { __statusClass, type StatusVariant } from 'adwaita-clinical';
+import { __statusClass, type StatusVariant, __loadStyles } from 'adwaita-clinical';
+import { __AdwActionRowStyles } from './action-row-styles';
+import { __AdwComboRowStyles } from './combo-row-styles';
+import { __AdwListStyles } from './list-styles';
+import { __AdwDropdownStyles } from 'adwaita-clinical/dropdown';
 
 /**
  * An action row that shows one of a list of options and opens the list to
@@ -134,7 +138,6 @@ import { __statusClass, type StatusVariant } from 'adwaita-clinical';
       </div>
     </div>
   `,
-  styleUrls: ['./list.scss', './action-row.scss', '../dropdown/dropdown.scss', './combo-row.scss'],
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
@@ -151,6 +154,8 @@ export class AdwComboRow<T = unknown>
   extends AdwActionRowBase
   implements ControlValueAccessor, OnInit, __DropdownHost<T>
 {
+  /** Shared stylesheets, added to the page once (decision 0071). */
+  protected readonly __styles = __loadStyles(__AdwListStyles, __AdwActionRowStyles, __AdwDropdownStyles, __AdwComboRowStyles);
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
   /** The whole row opens the list (activatable while it has options to choose from). */

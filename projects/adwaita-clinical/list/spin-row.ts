@@ -23,7 +23,10 @@ import { AdwIcon } from 'adwaita-clinical/icon';
 import { AdwSpinButton, type SpinButtonFormat, type SpinButtonParse } from 'adwaita-clinical/spin-button';
 import { AdwActionRowBase, ROW_TITLE } from './action-row';
 import { ADW_LIST_ROW, ROW_ACTIVATOR, trackInvalid } from './list-base';
-import { type StatusVariant } from 'adwaita-clinical';
+import { type StatusVariant, __loadStyles } from 'adwaita-clinical';
+import { __AdwActionRowStyles } from './action-row-styles';
+import { __AdwListStyles } from './list-styles';
+import { __AdwRowsStyles } from './rows-styles';
 
 function optionalNumber(value: unknown): number | null {
   return value === null || value === undefined || value === '' ? null : numberAttribute(value);
@@ -64,7 +67,6 @@ function optionalNumber(value: unknown): number | null {
       </div>
       <ng-content select="[adwRowBody]" />
     </div>`,
-  styleUrls: ['./list.scss', './action-row.scss', './rows.scss'],
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
@@ -79,6 +81,8 @@ function optionalNumber(value: unknown): number | null {
   },
 })
 export class AdwSpinRow extends AdwActionRowBase implements ControlValueAccessor, OnInit {
+  /** Shared stylesheets, added to the page once (decision 0071). */
+  protected readonly __styles = __loadStyles(__AdwListStyles, __AdwActionRowStyles, __AdwRowsStyles);
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
   private readonly spin = viewChild(AdwSpinButton, { read: ElementRef });

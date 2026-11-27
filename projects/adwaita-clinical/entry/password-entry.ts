@@ -13,6 +13,8 @@ import {
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { AdwIcon } from 'adwaita-clinical/icon';
 import { AdwEntryIcon, AdwEntryWrapperBase } from './entry-wrapper';
+import { __AdwEntryWrapperStyles } from './entry-wrapper-styles';
+import { __loadStyles } from 'adwaita-clinical';
 
 const SHOW = $localize`:@@adw.password-entry.show:Show Text`;
 const CAPS_LOCK = $localize`:@@adw.password-entry.caps-lock:Caps Lock is on`;
@@ -54,7 +56,6 @@ const CAPS_LOCK = $localize`:@@adw.password-entry.caps-lock:Caps Lock is on`;
     }
     <ng-content select="[adwEntryEnd]" />
   `,
-  styleUrl: './entry-wrapper.scss',
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
@@ -65,6 +66,8 @@ const CAPS_LOCK = $localize`:@@adw.password-entry.caps-lock:Caps Lock is on`;
   },
 })
 export class AdwPasswordEntry extends AdwEntryWrapperBase {
+  /** Shared stylesheets, added to the page once (decision 0071). */
+  protected readonly __styles = __loadStyles(__AdwEntryWrapperStyles);
   private readonly announcer = inject(LiveAnnouncer);
 
   /** Show the peek button (GtkPasswordEntry:show-peek-icon). */

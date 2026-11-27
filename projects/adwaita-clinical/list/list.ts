@@ -3,6 +3,8 @@
 import { ChangeDetectionStrategy, Component, ViewEncapsulation, booleanAttribute, forwardRef, input } from '@angular/core';
 import { NG_VALUE_ACCESSOR } from '@angular/forms';
 import { ADW_LIST, AdwListBase } from './list-base';
+import { __AdwListStyles } from './list-styles';
+import { __loadStyles } from 'adwaita-clinical';
 
 /**
  * A plain list of rows (GtkListBox) on the view background.
@@ -22,7 +24,6 @@ import { ADW_LIST, AdwListBase } from './list-base';
   selector: 'adw-list-box',
   exportAs: 'adwListBox',
   template: '<ng-content />',
-  styleUrl: './list.scss',
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
@@ -35,6 +36,8 @@ import { ADW_LIST, AdwListBase } from './list-base';
   },
 })
 export class AdwListBox extends AdwListBase {
+  /** Shared stylesheets, added to the page once (decision 0071). */
+  protected readonly __styles = __loadStyles(__AdwListStyles);
   /** A line between rows (`.separators`). */
   readonly separators = input(false, { transform: booleanAttribute });
   /** Taller, padded rows for rows holding several widgets (`.rich-list`). */
@@ -58,7 +61,6 @@ export class AdwListBox extends AdwListBase {
   selector: 'adw-boxed-list',
   exportAs: 'adwBoxedList',
   template: '<ng-content />',
-  styleUrl: './list.scss',
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
@@ -71,6 +73,8 @@ export class AdwListBox extends AdwListBase {
   },
 })
 export class AdwBoxedList extends AdwListBase {
+  /** Shared stylesheets, added to the page once (decision 0071). */
+  protected readonly __styles = __loadStyles(__AdwListStyles);
   /** Each row as its own card (`.boxed-list-separate`). */
   readonly separate = input(false, { transform: booleanAttribute });
 }

@@ -28,6 +28,8 @@ import { AdwStatusPage } from 'adwaita-clinical/status-page';
 import { AdwToolbarView, AdwTopBar } from 'adwaita-clinical/toolbar-view';
 import { AdwShortcutLabel } from './shortcut-label';
 import { isApplePlatform, isBindableAccelerator, matchAccelerator } from './shortcut-match';
+import { __AdwShortcutsStyles } from './shortcuts-styles';
+import { __loadStyles } from 'adwaita-clinical';
 
 /** A shortcut (AdwShortcutsItem). */
 export interface ShortcutsItem {
@@ -207,7 +209,6 @@ const EMPTY_DESCRIPTION = $localize`:@@adw.shortcuts-dialog.empty-description:Tr
     AdwHeaderBarTitle,
     AdwClamp,
   ],
-  styleUrl: './shortcuts.scss',
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'adw-shortcuts-dialog' },
@@ -256,6 +257,8 @@ const EMPTY_DESCRIPTION = $localize`:@@adw.shortcuts-dialog.empty-description:Tr
   `,
 })
 export class AdwShortcutsDialogContent {
+  /** Shared stylesheets, added to the page once (decision 0071). */
+  protected readonly __styles = __loadStyles(__AdwShortcutsStyles);
   private readonly data = inject(ADW_DIALOG_DATA) as { sections: () => readonly ShortcutsSection[] };
   protected readonly ref = inject(AdwDialogRef);
   protected readonly title = TITLE;

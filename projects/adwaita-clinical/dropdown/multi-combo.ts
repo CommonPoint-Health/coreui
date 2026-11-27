@@ -25,12 +25,14 @@ import {
 } from '@angular/core';
 import { Directionality } from '@angular/cdk/bidi';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR, NgControl } from '@angular/forms';
-import { __observeResize, __uniqueId as uniqueId, __statusClass, type StatusVariant } from 'adwaita-clinical';
+import { __observeResize, __uniqueId as uniqueId, __statusClass, type StatusVariant, __loadStyles } from 'adwaita-clinical';
 import { AdwChip, __ADW_CHIP_HOST, type __AdwChipHost } from 'adwaita-clinical/chip';
 import { AdwIcon, type IconName } from 'adwaita-clinical/icon';
 import { AdwSpinner } from 'adwaita-clinical/spinner';
 import { DropdownController, type DropdownHost, type DropdownPopupConfig, type DropdownSearchMatchMode } from './dropdown-base';
 import { ADW_OPTION_PARENT, AdwOption, type AdwOptionParent } from './option';
+import { __AdwDropdownStyles } from './dropdown-styles';
+import { __AdwEntryWrapperStyles } from 'adwaita-clinical/entry';
 
 /**
  * A text field that filters a list of options, where several can be chosen
@@ -127,7 +129,6 @@ import { ADW_OPTION_PARENT, AdwOption, type AdwOptionParent } from './option';
       }
     </div>
   `,
-  styleUrls: ['../entry/entry-wrapper.scss', './dropdown.scss'],
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
@@ -140,6 +141,8 @@ import { ADW_OPTION_PARENT, AdwOption, type AdwOptionParent } from './option';
 export class AdwMultiCombo<T = unknown>
   implements ControlValueAccessor, OnInit, AdwOptionParent, __AdwChipHost
 {
+  /** Shared stylesheets, added to the page once (decision 0071). */
+  protected readonly __styles = __loadStyles(__AdwEntryWrapperStyles, __AdwDropdownStyles);
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
   private readonly dir = inject(Directionality, { optional: true });

@@ -15,3 +15,6 @@ export {
   uses12Hour,
   type AdwTimeRange,
 } from './time-range';
+
+// Internal: shared stylesheets, loaded once (decision 0071). Not public API.
+export { __AdwTimeEntryStyles } from './time-entry-styles';

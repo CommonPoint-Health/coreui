@@ -36,15 +36,9 @@ import { AdwIcon } from 'adwaita-clinical/icon';
 import { AdwPopover } from 'adwaita-clinical/popover';
 import { __placeUnder } from './date-entry';
 import { datePlaceholder, formatDate, parseDate, parseError, validateDate, type AdwDateErrors, type AdwDateOverride } from './date-format';
-import {
-  ADW_OVERRIDABLE,
-  __ADW_OVERRIDE_PRESENTER,
-  __overrideDescription,
-  __statusClass,
-  __uniqueId as uniqueId,
-  type AdwOverridable,
-  type StatusVariant,
-} from 'adwaita-clinical';
+import { ADW_OVERRIDABLE, __ADW_OVERRIDE_PRESENTER, __overrideDescription, __statusClass, __uniqueId as uniqueId, type AdwOverridable, type StatusVariant, __loadStyles } from 'adwaita-clinical';
+import { __AdwDateEntryStyles } from './date-entry-styles';
+import { __AdwEntryStyles, __AdwEntryWrapperStyles } from 'adwaita-clinical/entry';
 
 type Weekday = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 type End = 'start' | 'end';
@@ -171,7 +165,6 @@ const END_DATE = $localize`:@@adw.date-range-entry.end:End date`;
       />
     </adw-popover>
   `,
-  styleUrls: ['../entry/entry.scss', '../entry/entry-wrapper.scss', './date-entry.scss'],
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
@@ -186,6 +179,8 @@ const END_DATE = $localize`:@@adw.date-range-entry.end:End date`;
   },
 })
 export class AdwDateRangeEntry implements ControlValueAccessor, Validator, AdwOverridable {
+  /** Shared stylesheets, added to the page once (decision 0071). */
+  protected readonly __styles = __loadStyles(__AdwEntryStyles, __AdwEntryWrapperStyles, __AdwDateEntryStyles);
   private readonly locale = inject(LOCALE_ID);
   protected readonly presenter = inject(__ADW_OVERRIDE_PRESENTER, { optional: true });
   private readonly injector = inject(Injector);

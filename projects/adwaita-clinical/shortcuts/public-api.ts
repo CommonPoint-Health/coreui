@@ -10,3 +10,6 @@ export {
   type ShortcutsSection,
 } from './shortcuts-dialog';
 export { matchAccelerator } from './shortcut-match';
+
+// Internal: shared stylesheets, loaded once (decision 0071). Not public API.
+export { __AdwShortcutsStyles } from './shortcuts-styles';

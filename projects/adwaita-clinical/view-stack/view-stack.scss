@@ -7,6 +7,7 @@
 // look over tabs) and AdwIndicatorBin. `:checked` on the switcher buttons is
 // `[aria-selected='true']` (they are tabs).
 
+@use '../styles/easing' as e;
 @use '../styles/mixins' as *;
 @use '../styles/tokens/colors.generated' as c;
 @use '../styles/tokens/shape.generated' as s;
@@ -62,10 +63,11 @@ $indicator-label: ind.$label;
       contain: inline-size;
     }
 
-    // AdwViewStack:enable-transitions: a 200ms crossfade (transition-duration).
+    // AdwViewStack:enable-transitions: a 200ms crossfade (transition-duration) with ADW_EASE
+    // (adw-view-stack.c adw_view_stack_init).
     &.transitions > .adw-view-stack-page {
       @include motion {
-        animation: adw-view-stack-crossfade 200ms s.$ease-out-quad;
+        animation: adw-view-stack-crossfade 200ms e.easing('ease');
       }
     }
   }

@@ -249,6 +249,8 @@ export class AdwColumnView<T> extends CdkTable<T> implements OnInit {
   /** Treegrid with focusable rows; fixed at start (cells take their role then). */
   readonly interactive = signal(false);
   private readonly rowDirectives = new Set<AdwColumnViewRow>();
+  /** The same rows by element: key handling looks up every rendered row (Phase 2a C3: O(n), not O(n²)). */
+  private readonly rowsByElement = new Map<Element, AdwColumnViewRow>();
   private readonly focusedRow = signal<AdwColumnViewRow | null>(null);
   /** The value range selection starts from (a value: virtual rows are reused for other data). */
   private anchor: { value: unknown } | null = null;
@@ -332,22 +334,37 @@ export class AdwColumnView<T> extends CdkTable<T> implements OnInit {
   }
 
   /**
+   * The data row index a key move is waiting to focus (not rendered yet). Keys pressed meanwhile
+   * still reach the old row; they move on from here, or fast or repeated presses would be lost.
+   */
+  private pendingFocus: { index: number; from: AdwColumnViewRow } | null = null;
+
+  /**
    * Focuses the row showing `value` (data row `index`) once the virtual viewport has rendered it.
    * The viewport may still be growing (a new row height reaches its spacer a frame later, and
    * the first scroll stops short): scroll again each frame until the row exists.
    */
-  private focusWhenRendered(value: unknown, index: number, frames = 30): void {
+  private focusWhenRendered(value: unknown, index: number, from: AdwColumnViewRow, frames = 30): void {
+    const pending = { index, from };
+    this.pendingFocus = pending;
     const rows = [...this.rowDirectives];
     const row = rows.find((r) => r.value() === value && r.element.isConnected);
     if (row) {
+      this.pendingFocus = null;
       row.element.focus({ preventScroll: true });
       return;
     }
     const view = (this._elementRef.nativeElement as HTMLElement).ownerDocument.defaultView;
-    if (frames <= 0 || !view) return;
+    if (frames <= 0 || !view) {
+      this.pendingFocus = null;
+      return;
+    }
     const height = rows.find((r) => r.element.isConnected)?.element.offsetHeight;
     if (height) this.scrollToRow(index, height);
-    view.requestAnimationFrame(() => this.focusWhenRendered(value, index, frames - 1));
+    // A later move replaces this one: only the newest target keeps waiting.
+    view.requestAnimationFrame(() => {
+      if (this.pendingFocus === pending) this.focusWhenRendered(value, index, from, frames - 1);
+    });
   }
 
   // ---------------------------------------------------------------- rows
@@ -355,20 +372,21 @@ export class AdwColumnView<T> extends CdkTable<T> implements OnInit {
   /** @internal */
   registerRow(row: AdwColumnViewRow): void {
     this.rowDirectives.add(row);
+    this.rowsByElement.set(row.element, row);
     this.dragRevision.update((r) => r + 1);
   }
 
   /** @internal */
   unregisterRow(row: AdwColumnViewRow): void {
     this.rowDirectives.delete(row);
+    if (this.rowsByElement.get(row.element) === row) this.rowsByElement.delete(row.element);
     if (this.focusedRow() === row) this.focusedRow.set(null);
     this.dragRevision.update((r) => r + 1);
   }
 
   /** The row directive on a `<tr>`, for cells (the tree expander). @internal */
   rowFor(element: Element | null): AdwColumnViewRow | null {
-    for (const row of this.rowDirectives) if (row.element === element) return row;
-    return null;
+    return element ? (this.rowsByElement.get(element) ?? null) : null;
   }
 
   /** Rows in display order. */
@@ -390,9 +408,12 @@ export class AdwColumnView<T> extends CdkTable<T> implements OnInit {
     const focused = this.focusedRow();
     if (focused && this.rowDirectives.has(focused)) return focused === row;
     // Without a focused row: the first selected value's row, else the first row.
+    const isFirstRow = row.element.parentElement?.firstElementChild === row.element;
     const first = this.selection()[0];
-    if (first !== undefined && [...this.rowDirectives].some((r) => r.value() === first)) return row.value() === first;
-    return row.element.parentElement?.firstElementChild === row.element;
+    if (first === undefined) return isFirstRow;
+    if (row.value() === first) return true;
+    // Only the first row scans the others (is the selected row rendered?): O(n) per check, not O(n²).
+    return isFirstRow && ![...this.rowDirectives].some((r) => r.value() === first);
   }
 
   /** @internal */
@@ -811,8 +832,9 @@ export class AdwColumnView<T> extends CdkTable<T> implements OnInit {
    */
   private moveFocusVirtual(row: AdwColumnViewRow, key: string, mode: ColumnViewSelectionMode, ctrl: boolean, shift: boolean): void {
     const values = this.allValues();
-    const index = values.indexOf(row.value());
-    if (index < 0) return;
+    const pending = this.pendingFocus?.from === row ? this.pendingFocus.index : null;
+    const index = pending ?? values.indexOf(row.value());
+    if (index < 0 || index >= values.length) return;
     const page = this.pageSize(row);
     const last = values.length - 1;
     const target =
@@ -824,9 +846,9 @@ export class AdwColumnView<T> extends CdkTable<T> implements OnInit {
       : Math.max(0, index - page);
     if (target < 0 || target > last || target === index) return;
     const value = values[target];
-    this.selectAfterMove(row.value(), value, mode, ctrl, shift);
+    this.selectAfterMove(values[index], value, mode, ctrl, shift);
     this.scrollToRow(target, row.element.offsetHeight || 1);
-    this.focusWhenRendered(value, target);
+    this.focusWhenRendered(value, target, row);
   }
 
   /** Rows per Page Up / Down: the visible height of the scroll container (or window) in rows. */

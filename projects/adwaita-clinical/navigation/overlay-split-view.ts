@@ -30,7 +30,7 @@ import {
   __attachSwipeTracker as attachSwipeTracker,
   __scrollsAlong as scrollsAlong,
 } from 'adwaita-clinical/swipe';
-import { BreakpointService } from 'adwaita-clinical';
+import { BreakpointService, __loadStyles } from 'adwaita-clinical';
 import { firstFocusable } from './navigation-page';
 import {
   ADW_SPLIT_VIEW,
@@ -40,6 +40,8 @@ import {
   type AdwSplitViewHost,
   type SidebarPosition,
 } from './split-view-base';
+import { __AdwNavigationStyles } from './navigation-styles';
+import { __AdwSidebarStyles } from 'adwaita-clinical/sidebar';
 
 /**
  * A sidebar beside the content that slides over it when collapsed
@@ -75,7 +77,6 @@ import {
     <div class="shield" aria-hidden="true" (click)="showSidebar.set(false)"></div>
   `,
   imports: [AdwSplitHandle],
-  styleUrls: ['../sidebar/sidebar.scss', './navigation.scss'],
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [{ provide: ADW_SPLIT_VIEW, useExisting: forwardRef(() => AdwOverlaySplitView) }],
@@ -93,6 +94,8 @@ import {
   },
 })
 export class AdwOverlaySplitView implements AdwSplitViewHost {
+  /** Shared stylesheets, added to the page once (decision 0071). */
+  protected readonly __styles = __loadStyles(__AdwSidebarStyles, __AdwNavigationStyles);
   private readonly interactivity = inject(InteractivityChecker);
   private readonly breakpoints = inject(BreakpointService);
   private readonly injector = inject(Injector);

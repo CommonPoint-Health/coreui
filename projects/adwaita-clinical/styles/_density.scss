@@ -19,6 +19,10 @@
 // dense rows and controls squeeze them against their edges and each other.
 // With that font the level counts for half (dense looks like compact), so the
 // reader who picked it for readability keeps the room it needs.
+//
+// Touch (Phase 2a C3): where the primary pointer is coarse (a tablet, a phone)
+// the level also counts for half, so dense rows, menu items and controls stay
+// big enough for a finger (a 28px dense row is a mouse target).
 
 @use 'sass:map';
 
@@ -49,6 +53,9 @@ $dense: (
 // How much of the level applies with OpenDyslexic (see above).
 $opendyslexic-factor: 0.5 !default;
 
+// How much of the level applies where the primary pointer is coarse (see above).
+$coarse-pointer-factor: 0.5 !default;
+
 // The named stops on the scale, as fractions (DensityService DENSITY_LEVELS, in %).
 $levels: (
   'regular': 0,
@@ -62,7 +69,7 @@ $levels: (
     @if $d == null or $d == $v {
       --ac-#{$k}: #{$v};
     } @else {
-      --ac-#{$k}: round(calc(#{$v} + #{$d - $v} * var(--ac-density-level, 0) * var(--ac-density-font-factor, 1)), 1px);
+      --ac-#{$k}: round(calc(#{$v} + #{$d - $v} * var(--ac-density-level, 0) * var(--ac-density-font-factor, 1) * var(--ac-density-pointer-factor, 1)), 1px);
     }
   }
 }
@@ -80,6 +87,12 @@ $levels: (
 
   [data-ac-font='adwaita'] {
     --ac-density-font-factor: 1;
+  }
+
+  @media (pointer: coarse) {
+    :root {
+      --ac-density-pointer-factor: #{$coarse-pointer-factor};
+    }
   }
 
   // Restated wherever the level or the font can change, since custom properties resolve where declared.

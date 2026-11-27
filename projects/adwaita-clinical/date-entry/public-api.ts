@@ -20,3 +20,6 @@ export {
   type AdwDateOverride,
   type DatePattern,
 } from './date-format';
+
+// Internal: shared stylesheets, loaded once (decision 0071). Not public API.
+export { __AdwDateEntryStyles } from './date-entry-styles';
