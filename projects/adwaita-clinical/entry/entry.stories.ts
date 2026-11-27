@@ -55,13 +55,13 @@ type Story = StoryObj<AdwEntry>;
 
 export const Entries: Story = {
   render: () => ({
-    props: { invalid: invalid() },
+    props: { invalidControl: invalid() },
     template: `
       <div class="background" style="${grid}">
         <label for="e1">Name</label><input adw-entry id="e1" value="Ada Lovelace" />
         <label for="e2">Placeholder</label><input adw-entry id="e2" placeholder="Medical record number" />
         <label for="e3">Disabled</label><input adw-entry id="e3" value="Read only here" disabled />
-        <label for="e4">Invalid</label><input adw-entry id="e4" placeholder="Required" [formControl]="invalid" />
+        <label for="e4">Invalid</label><input adw-entry id="e4" placeholder="Required" [formControl]="invalidControl" />
         <label for="e5">Flat</label><input adw-entry id="e5" flat value="Flat entry" />
         <label for="e6">Linked</label>
         <div adwLinked>
@@ -101,13 +101,13 @@ export const IconsAndProgress: Story = {
 
 export const Password: Story = {
   render: () => ({
-    props: { invalid: invalid() },
+    props: { invalidControl: invalid() },
     template: `
       <div class="background" style="${grid}">
         <label for="p1">Password</label>
         <adw-password-entry><input adw-entry type="password" id="p1" value="correct horse" autocomplete="off" /></adw-password-entry>
         <label for="p2">Required</label>
-        <adw-password-entry><input adw-entry type="password" id="p2" autocomplete="off" [formControl]="invalid" /></adw-password-entry>
+        <adw-password-entry><input adw-entry type="password" id="p2" autocomplete="off" [formControl]="invalidControl" /></adw-password-entry>
         <label for="p3">No peek button</label>
         <adw-password-entry [showPeekIcon]="false"><input adw-entry type="password" id="p3" value="secret" autocomplete="off" /></adw-password-entry>
       </div>`,
@@ -134,7 +134,7 @@ export const Search: Story = {
 
 export const TextArea: Story = {
   render: () => ({
-    props: { invalid: invalid() },
+    props: { invalidControl: invalid() },
     template: `
       <div class="background" style="${grid}; align-items: start">
         <label for="t1">Note</label>
@@ -142,7 +142,7 @@ export const TextArea: Story = {
         <label for="t2">Placeholder</label>
         <textarea adw-text-area id="t2" rows="2" placeholder="Add a comment"></textarea>
         <label for="t3">Invalid</label>
-        <textarea adw-text-area id="t3" rows="2" [formControl]="invalid"></textarea>
+        <textarea adw-text-area id="t3" rows="2" [formControl]="invalidControl"></textarea>
         <label for="t4">Disabled</label>
         <textarea adw-text-area id="t4" rows="2" disabled>Signed note</textarea>
         <label for="t5">Inline, in a card</label>

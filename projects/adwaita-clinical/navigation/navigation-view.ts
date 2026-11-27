@@ -69,7 +69,12 @@ export class NavigationTransitions {
   private readonly destroyRef = inject(DestroyRef);
 
   constructor() {
-    this.destroyRef.onDestroy(() => this.clearSwipeTimer());
+    this.destroyRef.onDestroy(() => {
+      this.clearSwipeTimer();
+      // A slide still running when the view goes (a closing dialog) ends with its pages destroyed:
+      // their hidden / shown outputs can no longer emit (NG0953).
+      this.pending = null;
+    });
   }
 
   /** The state of `page`, which is `shown` when no transition runs and it is the visible page. */

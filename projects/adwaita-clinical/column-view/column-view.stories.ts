@@ -418,7 +418,8 @@ export const StickyAndHiddenColumns: Story = {
     template: `
       <div class="background" style="padding: 16px; display: grid; gap: 8px">
         <adw-column-view-columns [for]="view" [columns]="options" style="justify-self: end" />
-        <div adwScrolledWindow class="card" style="block-size: 260px">
+        <!-- A read-only table has no focusable rows: the scroller takes focus so the keyboard can scroll it. -->
+        <div adwScrolledWindow class="card" style="block-size: 260px" tabindex="0" role="region" aria-label="Appointments, scrollable">
           <table adw-column-view #view="adwColumnView" [dataSource]="rows" [(hiddenColumns)]="hidden"
                  aria-label="Appointments" style="min-inline-size: 760px">
             ${APPOINTMENT_CELLS}

@@ -27,6 +27,10 @@ function parseEdges(value: string | readonly UndershootEdge[] | null | undefined
  * The fill defaults to the view colour; set `--ac-undershoot-bg` on a
  * different surface (`var(--window-bg-color)`, `var(--popover-bg-color)`).
  * The `.adw-scrolled-window.undershoot-*` classes work without the directive.
+ *
+ * When nothing inside can take focus (a read-only table, plain text), give the
+ * container `tabindex="0"`, `role="region"` and a label, so keyboard users can
+ * scroll it (WCAG 2.1.1; axe `scrollable-region-focusable`).
  */
 @Directive({
   selector: '[adwScrolledWindow]',

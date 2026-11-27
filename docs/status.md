@@ -1658,14 +1658,23 @@ view and tiles on the grid view (decision 0058 left it here). Decision 0066. -->
 
 Domain C – Quality of life and bug fixes
 - [ ] C1 bug sweep (incl. a permanent console-error check over every story). Partly done: fixes from the demo
-  review below. Still open: the console-error / `NG0` check (no e2e suite listens for `console` or `pageerror`
-  yet), the TODO / skip sweep (none in tracked code apart from the two Chromium skips above), and the systematic
-  per-widget pass (keyboard, pointer, touch, focus return, RTL, compact, OpenDyslexic, 400 % zoom, text spacing).
-  - [ ] `npm run test:stories`: 13 stories with an open popover fail axe `aria-hidden-focus` on the CDK focus-trap
-    anchors (`div.cdk-focus-trap-anchor[tabindex=0][aria-hidden=true]`): Gear Menu, Submenu, Checks And Radios, Button
-    Sections, Menu Bar, Combo Row Open, the open dropdown / autocomplete stories, and Time Entry List Open. Also fails on `main` (checked
-    2026-11-26), so it predates Phase 2a; not in CI (unit, build, pack only). Fix: no anchors while the popover is
-    non-modal, or exclude the anchors from the rule with a reason.
+  review below, the console-error check and the story a11y failures. Still open: the systematic per-widget pass
+  (keyboard, pointer, touch, focus return, RTL, every density, OpenDyslexic, 400 % zoom, text spacing). The TODO /
+  skip sweep found none in tracked code apart from the two Chromium wheel skips in `e2e/regressions`.
+  - [x] Console-error check (`.storybook/console-check.ts`, preview `beforeEach` / `afterEach`): a story fails when
+    its render or play logs `console.error`, an Angular `NG0…` warning, an uncaught error or an unhandled
+    rejection; `parameters.consoleCheck.allow` takes expected patterns. Runs in `npm run test:stories` (308 stories).
+    It found: entry and editable label stories passed a prop named `invalid`, which Storybook copied over
+    `AdwEntry.invalid` (`ctx.invalid is not a function`; prop renamed); `adw-dialog` and `adw-alert-dialog`
+    emitted `closed` / `open` / `response` after being destroyed (NG0953); the navigation view emitted a page's
+    `hidden` / `shown` when a slide ended after the view was destroyed (a closing about or preferences dialog).
+  - [x] `npm run test:stories`: 13 stories with an open popover failed axe `aria-hidden-focus` on the CDK
+    focus-trap anchors. Autohide popovers drop CDK's FocusTrap and move Tab / Shift+Tab focus themselves,
+    wrapping at the ends, so no anchors exist; WebKit on macOS (whose Tab skips buttons) now cycles too.
+    Regressions pass in Chromium, WebKit and Firefox.
+  - [x] Column view Sticky And Hidden Columns failed axe `scrollable-region-focusable`: a read-only table has no
+    focusable rows, so its scroller is a labelled, focusable region; `adwScrolledWindow` documents the pattern and
+    draws the focus ring on a scroller with `tabindex`.
   - [x] Popover: only keyboard focus leaving closes it (WebKit moved focus on a press, so the next click reopened
     it); autohide popovers trap Tab (f66397a)
   - [x] Column view drag: the CDK placeholder stands in for the dragged header or row, no rebuild mid-drag,
@@ -1688,7 +1697,7 @@ Domain C – Quality of life and bug fixes
 - [x] Resizable split view sidebar (`navigation`): opt-in `resizable` and `[(sidebarWidth)]` (sp) on
   `adw-navigation-split-view` and `adw-overlay-split-view`; a separator over the sidebar's inner edge built
   like the paned divider (shared key helper), within the min / max widths, side by side only. Not in
-  libadwaita: decision 0049 (**proposed**: needs the maintainer). Unit tests, harness methods, stories; the demo
+  libadwaita: decision 0049 (accepted by the maintainer 2026-11-27). Unit tests, harness methods, stories; the demo
   shell uses it. A feature outside the three domains; no Phase 2a inventory section exists yet.
 - [x] Brand stylesheet (`styles/_brand.scss`, decision 0052): `$brand-colors` → `.brand-<name>-bg`,
   `--ac-brand-<name>-bg-color` / `-fg-light` / `-fg-dark`, each moved the least (ΔE_OK) to reach AA,
