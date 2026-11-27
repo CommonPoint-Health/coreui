@@ -1589,7 +1589,8 @@ M6 is complete (2026-11-24).
 **Phase 1 is complete (2026-11-24).** M0–M6 are done; Phase 2a and 2b can start with their reviews.
 
 ## Phase 2a – Web framework parity, bug fixes and QoL
-Not started; Phase 1 is done, so the review can begin. Plan: `docs/spec/phase-2a-parity-and-qol.md` (draft, decision 0046).
+In progress. Plan: `docs/spec/phase-2a-parity-and-qol.md` (decision 0046). Designs: the Phase 2a mockups
+(`2a-component-mockups/` under `AC_REFERENCE_DIR`); entry points and autocomplete on the dropdown: decision 0053.
 
 Domain A – Skeleton loader (accepted)
 - [ ] `AdwSkeleton` (`skeleton`): inventory row, plan comment, decision for the design
@@ -1606,7 +1607,7 @@ Domain B – Framework parity review (accepted 2026-11-24, decision 0051)
 - [ ] `AdwBreadcrumbs`
 - [ ] `AdwPaginator`
 - [ ] `AdwChip`, `AdwChipSet`, `AdwTagEntry`
-- [ ] `adwAutocomplete`
+- [ ] Dropdown / combo row `autocomplete` mode (decision 0053)
 - [ ] `AdwMultiCombo` (after chips and autocomplete)
 - [ ] `AdwDateEntry`, `AdwDateRangeEntry` (after the calendar work)
 - [ ] `AdwTimeEntry`
@@ -1657,8 +1658,16 @@ Domain C – Quality of life and bug fixes
 Domain D – Items carried from Phase 1 (accepted 2026-11-24)
 - [ ] D1 a11y and text-spacing suites in WebKit and Firefox (local, no screenshots)
 - [ ] D2 About / legal dialog (component or recipe; library credits as data)
-- [ ] D3 Progress bar `pulse()` stepping
-- [ ] D4 Menu button `active` as a two-way model
+- [x] D3 Progress bar `pulse()` stepping (`progress-bar`): `pulse()` and `pulseStep` (default 0.1). Plan: port
+  gtk_progress_bar_pulse / tick_cb; the first call enters stepped activity mode at the start (end when
+  `inverted`), each call moves the block one step along the free track and turns at either end; the block
+  glides linearly over the time between the last two calls (none after a pause over 3 s), steps without
+  easing under reduced motion; setting `fraction` leaves the mode (act_mode_leave). `aria-busy`, no value.
+  Unit tests, story "Pulse" (mockup `progress-bar-pulse`).
+- [x] D4 Menu button `active` as a two-way model (`menu`): `active = model(false)` follows the popup however
+  it opens or closes and opens / closes it from code (gtk_menu_button_set_active), focus into the menu and back
+  to the button as for a click; a disabled button stays closed and reports `false`. Unit tests, story
+  "Active Model" (mockup `menu-button-active`).
 
 ## Phase 2b – Icon refinement
 Closed 2026-11-23: no changes needed. Findings: `docs/spec/phase-2b-icon-refinement.md`.

@@ -73,6 +73,18 @@ $pulse-size: 20%;
       }
     }
 
+    // Stepped activity mode (gtk_progress_bar_pulse): the block sits at --ac-pulse-pos along
+    // the free track and glides there over the time between two pulses, linearly as GTK's
+    // tick_cb moves it. Under reduced motion it steps without easing.
+    .adw-progress-bar-progress.pulse.stepped {
+      animation: none;
+      inset-inline-start: calc(var(--ac-pulse-pos) * (100% - #{$pulse-size}));
+
+      @include motion {
+        transition: inset-inline-start calc(var(--ac-pulse-duration, 0ms)) linear;
+      }
+    }
+
     // adw: .horizontal sizing (L3–8)
     &.horizontal {
       min-inline-size: 150px;
@@ -112,6 +124,15 @@ $pulse-size: 20%;
         block-size: $pulse-size;
         inset-block-start: (100% - $pulse-size) * 0.5;
         animation-name: adw-progress-pulse-vertical;
+      }
+
+      .adw-progress-bar-progress.pulse.stepped {
+        inset-inline-start: 0;
+        inset-block-start: calc(var(--ac-pulse-pos) * (100% - #{$pulse-size}));
+
+        @include motion {
+          transition: inset-block-start calc(var(--ac-pulse-duration, 0ms)) linear;
+        }
       }
     }
 

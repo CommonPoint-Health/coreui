@@ -7,7 +7,10 @@ import {
   booleanAttribute,
   computed,
   contentChildren,
+  effect,
   input,
+  model,
+  untracked,
 } from '@angular/core';
 import { AdwButtonContent, __AdwButtonBase } from 'adwaita-clinical/button';
 import { AdwIcon, type IconName } from 'adwaita-clinical/icon';
@@ -49,6 +52,9 @@ const ARROW: Record<MenuButtonDirection, IconName> = {
  * not unless `alwaysShowArrow`; with neither, just the arrow. Looks pressed
  * while open. Click, Enter or Space toggle the menu; Down / Up open it on its
  * first / last item. `primary` opens it with F10 from anywhere in the page.
+ * `[(active)]` (GtkMenuButton:active) follows the popup and opens or closes
+ * it from code; focus moves into the menu and returns to the button on close,
+ * as when it is opened by the user.
  * Takes the button inputs (`flat`, `circular`, `pill`, `variant`, `osd` …).
  */
 @Component({
@@ -98,6 +104,8 @@ export class AdwMenuButton extends __AdwButtonBase {
   readonly alwaysShowArrow = input(false, { transform: booleanAttribute });
   /** The app's main menu: F10 opens it (GtkMenuButton:primary). */
   readonly primary = input(false, { transform: booleanAttribute });
+  /** Whether the popup is open; set it to open or close the popup from code (GtkMenuButton:active). */
+  readonly active = model(false);
 
   private readonly childIcons = contentChildren(AdwIcon);
   private readonly childContents = contentChildren(AdwButtonContent);
@@ -131,6 +139,26 @@ export class AdwMenuButton extends __AdwButtonBase {
   });
 
   protected readonly controls = computed(() => this.menu()?.id() ?? this.popover()?.id ?? null);
+
+  // `active` follows the popup however it opens or closes (click, keys, Escape, an item)…
+  private readonly reportOpen = effect(() => {
+    const open = this.isOpen();
+    untracked(() => {
+      if (this.active() !== open) this.active.set(open);
+    });
+  });
+
+  // …and setting it from code opens or closes the popup (gtk_menu_button_set_active).
+  // A disabled button, or one with nothing to open, stays closed and reports so.
+  private readonly applyActive = effect(() => {
+    const want = this.active();
+    untracked(() => {
+      if (want === this.isOpen()) return;
+      if (want) this.open('first');
+      else this.close();
+      if (want && !this.isOpen()) this.active.set(false);
+    });
+  });
 
   /** Opens the popup. */
   open(focus: MenuFocus = 'first'): void {

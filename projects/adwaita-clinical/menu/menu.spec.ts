@@ -31,7 +31,7 @@ import { AdwPopoverMenuHarness } from './testing/popover-menu-harness';
       <button adw-menu-item (activated)="log('out')">Zoom Out</button>
     </adw-popover-menu>
 
-    <button id="sort" adw-menu-button label="Sort" [menu]="sort" [disabled]="sortDisabled()"></button>
+    <button id="sort" adw-menu-button label="Sort" [menu]="sort" [disabled]="sortDisabled()" [(active)]="sortActive"></button>
     <adw-popover-menu #sort aria-label="Sort">
       <button adw-menu-item>Name</button>
     </adw-popover-menu>
@@ -45,6 +45,7 @@ class Host {
   readonly small = signal(true);
   readonly large = signal(false);
   readonly sortDisabled = signal(false);
+  readonly sortActive = signal(false);
   readonly events: string[] = [];
   log(e: string): void {
     this.events.push(e);
@@ -211,6 +212,41 @@ describe('AdwMenuButton / AdwPopoverMenu', () => {
     const sort = await button('sort');
     await sort.pressKey(TestKey.DOWN_ARROW);
     expect(await sort.isOpen()).toBe(false);
+  });
+
+  it('reports the popup state through [(active)]', async () => {
+    const { fixture, host, button } = setup();
+    const sort = await button('sort');
+    await sort.open();
+    expect(host.sortActive()).toBe(true);
+    await (await (await sort.getMenu())!.getItems({ text: 'Name' }))[0].click();
+    fixture.detectChanges();
+    expect(await sort.isOpen()).toBe(false);
+    expect(host.sortActive()).toBe(false);
+  });
+
+  it('opens and closes from code through active, with focus in the menu and back on the button', async () => {
+    const { fixture, host, button } = setup();
+    const sort = await button('sort');
+    host.sortActive.set(true);
+    fixture.detectChanges();
+    expect(await sort.isOpen()).toBe(true);
+    const focused = await (await sort.getMenu())!.getFocusedItem();
+    expect(await focused?.getText()).toBe('Name');
+    host.sortActive.set(false);
+    fixture.detectChanges();
+    expect(await sort.isOpen()).toBe(false);
+    expect(await sort.isFocused()).toBe(true);
+  });
+
+  it('keeps active false when a disabled button is opened from code', async () => {
+    const { fixture, host, button } = setup();
+    host.sortDisabled.set(true);
+    fixture.detectChanges();
+    host.sortActive.set(true);
+    fixture.detectChanges();
+    expect(await (await button('sort')).isOpen()).toBe(false);
+    expect(host.sortActive()).toBe(false);
   });
 
   it('opens a popover as a dialog', async () => {
