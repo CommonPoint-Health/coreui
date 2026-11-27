@@ -1667,7 +1667,17 @@ Domain C – Quality of life and bug fixes
 - [ ] Findings accepted by the maintainer
 
 Domain D – Items carried from Phase 1 (accepted 2026-11-24)
-- [ ] D1 a11y and text-spacing suites in WebKit and Firefox (local, no screenshots)
+- [ ] D1 a11y and text-spacing suites in WebKit and Firefox (local, no screenshots). Projects `a11y-webkit`,
+  `a11y-firefox`, `text-spacing-webkit`, `text-spacing-firefox` added (`playwright.config.ts`, Desktop Safari /
+  Firefox). First full run (2026-11-26, 4 820 tests against the Group 2 Storybook): 4 749 passed, 71 failed. Open:
+  - Firefox `forced-colors` (53): Firefox's emulated palette pairs `HighlightText` #fff with `Highlight` #3399ff
+    (2.94:1) and draws disabled text `GrayText` #c0c0c0 on white; every selected or disabled item fails
+    `color-contrast`. The colours are the browser's system colours, not ours: likely an engine exception
+    (skip `color-contrast` for Firefox forced-colors), to be confirmed by the maintainer.
+  - WebKit `forced-colors` (2): `lists-boxed-list--boxed-list` and `--combo-rows`; cause not checked yet.
+  - `foundations-colors--brand` in every mode on both engines (16): the `-fg-dark` swatches show on the light
+    background. To investigate (the story, or the brand colour rules in these engines).
+  - Firefox text spacing (2): `adw-fading-label` (align story) reported as clipped horizontally.
 - [ ] D2 About / legal dialog (component or recipe; library credits as data)
 - [x] D3 Progress bar `pulse()` stepping (`progress-bar`): `pulse()` and `pulseStep` (default 0.1). Plan: port
   gtk_progress_bar_pulse / tick_cb; the first call enters stepped activity mode at the start (end when
