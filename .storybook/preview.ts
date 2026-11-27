@@ -15,6 +15,10 @@
 // locale in the toolbar reloads the preview iframe with the new locale in that
 // URL. Untranslated messages (state "initial") show the English source.
 import '@angular/localize/init';
+// The global stylesheet (fonts, icon font, tokens) is imported here rather than through
+// angular.json's `styles`, which only `ng run` passes on: launched as `storybook dev`
+// (WebStorm's Storybook plugin does this), the preview would otherwise have none of it.
+import './storybook.scss';
 import { clearTranslations, loadTranslations } from '@angular/localize';
 import { effect, inject, Injectable, provideEnvironmentInitializer, signal, untracked } from '@angular/core';
 import type { Decorator, Preview } from '@storybook/angular-vite';
