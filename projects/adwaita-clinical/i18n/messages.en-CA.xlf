@@ -954,6 +954,110 @@
         <source>Progress</source>
       </segment>
     </unit>
+    <unit id="adw.file-drop.added-one">
+      <notes>
+        <note category="location">file-drop/file-drop-zone.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Added <ph id="0" equiv="COUNT"/> file</source>
+      </segment>
+    </unit>
+    <unit id="adw.file-drop.added-other">
+      <notes>
+        <note category="location">file-drop/file-drop-zone.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Added <ph id="0" equiv="COUNT"/> files</source>
+      </segment>
+    </unit>
+    <unit id="adw.file-drop.choose">
+      <notes>
+        <note category="location">file-drop/file-drop-zone.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Choose files…</source>
+      </segment>
+    </unit>
+    <unit id="adw.file-drop.compact">
+      <notes>
+        <note category="location">file-drop/file-drop-zone.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Drop or choose</source>
+      </segment>
+    </unit>
+    <unit id="adw.file-drop.count-one">
+      <notes>
+        <note category="location">file-drop/file-drop-zone.ts</note>
+      </notes>
+      <segment state="initial">
+        <source><ph id="0" equiv="COUNT"/> file</source>
+      </segment>
+    </unit>
+    <unit id="adw.file-drop.count-other">
+      <notes>
+        <note category="location">file-drop/file-drop-zone.ts</note>
+      </notes>
+      <segment state="initial">
+        <source><ph id="0" equiv="COUNT"/> files</source>
+      </segment>
+    </unit>
+    <unit id="adw.file-drop.reject">
+      <notes>
+        <note category="location">file-drop/file-drop-zone.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>These files can’t be added</source>
+      </segment>
+    </unit>
+    <unit id="adw.file-drop.rejected-one">
+      <notes>
+        <note category="location">file-drop/file-drop-zone.ts</note>
+      </notes>
+      <segment state="initial">
+        <source><ph id="0" equiv="COUNT"/> file can’t be added</source>
+      </segment>
+    </unit>
+    <unit id="adw.file-drop.rejected-other">
+      <notes>
+        <note category="location">file-drop/file-drop-zone.ts</note>
+      </notes>
+      <segment state="initial">
+        <source><ph id="0" equiv="COUNT"/> files can’t be added</source>
+      </segment>
+    </unit>
+    <unit id="adw.file-drop.release">
+      <notes>
+        <note category="location">file-drop/file-drop-zone.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Release to add</source>
+      </segment>
+    </unit>
+    <unit id="adw.file-drop.size">
+      <notes>
+        <note category="location">file-drop/file-drop-zone.ts</note>
+      </notes>
+      <segment state="initial">
+        <source><ph id="0" equiv="SIZE"/> is over the <ph id="1" equiv="LIMIT"/> limit</source>
+      </segment>
+    </unit>
+    <unit id="adw.file-drop.title">
+      <notes>
+        <note category="location">file-drop/file-drop-zone.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Drop files here</source>
+      </segment>
+    </unit>
+    <unit id="adw.file-drop.type">
+      <notes>
+        <note category="location">file-drop/file-drop-zone.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>This file type isn’t accepted</source>
+      </segment>
+    </unit>
     <unit id="adw.form-field.email">
       <notes>
         <note category="location">form-field/form-field.ts</note>

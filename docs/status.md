@@ -1628,7 +1628,9 @@ Domain B – Framework parity review (accepted 2026-11-24, decision 0051)
 - [ ] `AdwDateEntry`, `AdwDateRangeEntry` (after the calendar work)
 - [ ] `AdwTimeEntry`
 - [ ] `AdwDateTimeEntry` (after the date and time entries)
-- [ ] `AdwFileDropZone`
+- [x] `AdwFileDropZone` (`file-drop`, decision 0062): hidden native file input behind a "Choose files…" button, drops
+  through `AdwDropTarget`; CVA `File[]`, `accept` / `multiple` / `maxSize`, `rejected` with reasons, announced; border-only
+  drag states (accent glow, rejected drag), compact row zone, disabled; upload list rows as a story recipe.
 - [ ] Column view: sticky header and columns, hidden columns, virtual scrolling
 - [ ] Phase 3 recipes noted: stepper / wizard, standalone tree, composed items in the Findings
 
@@ -1637,6 +1639,11 @@ Domain C – Quality of life and bug fixes
   review below. Still open: the console-error / `NG0` check (no e2e suite listens for `console` or `pageerror`
   yet), the TODO / skip sweep (none in tracked code apart from the two Chromium skips above), and the systematic
   per-widget pass (keyboard, pointer, touch, focus return, RTL, compact, OpenDyslexic, 400 % zoom, text spacing).
+  - [ ] `npm run test:stories`: 12 stories with an open popover fail axe `aria-hidden-focus` on the CDK focus-trap
+    anchors (`div.cdk-focus-trap-anchor[tabindex=0][aria-hidden=true]`): Gear Menu, Submenu, Checks And Radios, Button
+    Sections, Menu Bar, Combo Row Open, and the open dropdown / autocomplete stories. Also fails on `main` (checked
+    2026-11-26), so it predates Phase 2a; not in CI (unit, build, pack only). Fix: no anchors while the popover is
+    non-modal, or exclude the anchors from the rule with a reason.
   - [x] Popover: only keyboard focus leaving closes it (WebKit moved focus on a press, so the next click reopened
     it); autohide popovers trap Tab (f66397a)
   - [x] Column view drag: the CDK placeholder stands in for the dragged header or row, no rebuild mid-drag,

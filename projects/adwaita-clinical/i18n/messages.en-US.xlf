@@ -1053,6 +1053,123 @@
         <target>Progress</target>
       </segment>
     </unit>
+    <unit id="adw.file-drop.added-one">
+      <notes>
+        <note category="location">file-drop/file-drop-zone.ts</note>
+      </notes>
+      <segment state="final">
+        <source>Added <ph id="0" equiv="COUNT"/> file</source>
+        <target>Added <ph id="0" equiv="COUNT"/> file</target>
+      </segment>
+    </unit>
+    <unit id="adw.file-drop.added-other">
+      <notes>
+        <note category="location">file-drop/file-drop-zone.ts</note>
+      </notes>
+      <segment state="final">
+        <source>Added <ph id="0" equiv="COUNT"/> files</source>
+        <target>Added <ph id="0" equiv="COUNT"/> files</target>
+      </segment>
+    </unit>
+    <unit id="adw.file-drop.choose">
+      <notes>
+        <note category="location">file-drop/file-drop-zone.ts</note>
+      </notes>
+      <segment state="final">
+        <source>Choose files…</source>
+        <target>Choose files…</target>
+      </segment>
+    </unit>
+    <unit id="adw.file-drop.compact">
+      <notes>
+        <note category="location">file-drop/file-drop-zone.ts</note>
+      </notes>
+      <segment state="final">
+        <source>Drop or choose</source>
+        <target>Drop or choose</target>
+      </segment>
+    </unit>
+    <unit id="adw.file-drop.count-one">
+      <notes>
+        <note category="location">file-drop/file-drop-zone.ts</note>
+      </notes>
+      <segment state="final">
+        <source><ph id="0" equiv="COUNT"/> file</source>
+        <target><ph id="0" equiv="COUNT"/> file</target>
+      </segment>
+    </unit>
+    <unit id="adw.file-drop.count-other">
+      <notes>
+        <note category="location">file-drop/file-drop-zone.ts</note>
+      </notes>
+      <segment state="final">
+        <source><ph id="0" equiv="COUNT"/> files</source>
+        <target><ph id="0" equiv="COUNT"/> files</target>
+      </segment>
+    </unit>
+    <unit id="adw.file-drop.reject">
+      <notes>
+        <note category="location">file-drop/file-drop-zone.ts</note>
+      </notes>
+      <segment state="final">
+        <source>These files can’t be added</source>
+        <target>These files can’t be added</target>
+      </segment>
+    </unit>
+    <unit id="adw.file-drop.rejected-one">
+      <notes>
+        <note category="location">file-drop/file-drop-zone.ts</note>
+      </notes>
+      <segment state="final">
+        <source><ph id="0" equiv="COUNT"/> file can’t be added</source>
+        <target><ph id="0" equiv="COUNT"/> file can’t be added</target>
+      </segment>
+    </unit>
+    <unit id="adw.file-drop.rejected-other">
+      <notes>
+        <note category="location">file-drop/file-drop-zone.ts</note>
+      </notes>
+      <segment state="final">
+        <source><ph id="0" equiv="COUNT"/> files can’t be added</source>
+        <target><ph id="0" equiv="COUNT"/> files can’t be added</target>
+      </segment>
+    </unit>
+    <unit id="adw.file-drop.release">
+      <notes>
+        <note category="location">file-drop/file-drop-zone.ts</note>
+      </notes>
+      <segment state="final">
+        <source>Release to add</source>
+        <target>Release to add</target>
+      </segment>
+    </unit>
+    <unit id="adw.file-drop.size">
+      <notes>
+        <note category="location">file-drop/file-drop-zone.ts</note>
+      </notes>
+      <segment state="final">
+        <source><ph id="0" equiv="SIZE"/> is over the <ph id="1" equiv="LIMIT"/> limit</source>
+        <target><ph id="0" equiv="SIZE"/> is over the <ph id="1" equiv="LIMIT"/> limit</target>
+      </segment>
+    </unit>
+    <unit id="adw.file-drop.title">
+      <notes>
+        <note category="location">file-drop/file-drop-zone.ts</note>
+      </notes>
+      <segment state="final">
+        <source>Drop files here</source>
+        <target>Drop files here</target>
+      </segment>
+    </unit>
+    <unit id="adw.file-drop.type">
+      <notes>
+        <note category="location">file-drop/file-drop-zone.ts</note>
+      </notes>
+      <segment state="final">
+        <source>This file type isn’t accepted</source>
+        <target>This file type isn’t accepted</target>
+      </segment>
+    </unit>
     <unit id="adw.form-field.email">
       <notes>
         <note category="location">form-field/form-field.ts</note>
