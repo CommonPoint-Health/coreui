@@ -265,4 +265,45 @@ $card-shadow-hc:
   .visually-hidden {
     @include visually-hidden;
   }
+
+  // Skeleton placeholders (Phase 2a, decision 0058). Not in libadwaita: the current colour
+  // at 10 % pulsing to --dim-opacity, still under reduced motion, GrayText under forced
+  // colours. Plain elements with these classes stand in for media and avatars; text lines
+  // and delayed showing come from `adw-skeleton`.
+  .skeleton {
+    display: block;
+    border-radius: 6px;
+    background-color: color-mix(in srgb, currentColor 10%, transparent);
+
+    @include motion {
+      animation: adw-skeleton-pulse 1.6s ease-in-out infinite;
+    }
+
+    &.circle {
+      border-radius: 50%;
+    }
+
+    // adw: _misc.scss  .card radius
+    &.card {
+      border-radius: s.$card_radius;
+      box-shadow: none;
+    }
+
+    // adw: _buttons.scss  button radius, at a control's height
+    &.button {
+      block-size: var(--ac-control-min-height);
+      border-radius: s.$button_radius;
+    }
+
+    @include forced-colors {
+      forced-color-adjust: none;
+      background-color: GrayText;
+    }
+  }
+
+  @keyframes adw-skeleton-pulse {
+    50% {
+      opacity: var(--dim-opacity);
+    }
+  }
 }

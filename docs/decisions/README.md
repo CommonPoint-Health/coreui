@@ -60,3 +60,4 @@ One file per decision (CLAUDE.md §11). Ask the maintainer before revisiting one
 | [0055](0055-icon-link.md) | `a[adw-icon-link]` on the link styles: icon before or after, only the label underlined; `external` opens a new tab with `external-link-symbolic` and "(opens in a new tab)" | proposed |
 | [0056](0056-breadcrumbs.md) | `nav[adw-breadcrumbs]` with `items` data; router links through the optional Router; middle locations fold into a "…" menu, then the first to its icon; 70 % text, accent on hover | proposed |
 | [0057](0057-paginator.md) | `adw-paginator`: flat page buttons in a "Pages" nav, current page filled, announced; 1-based `[(page)]`, `[(pageSize)]`, `length` input; `compact` layout | proposed |
+| [0058](0058-skeleton.md) | `.skeleton` utility class (current colour 10 %, pulse to `--dim-opacity`) and `adw-skeleton` for text lines one line-height tall and a 300 ms delay; region carries `aria-busy` and one announcement | proposed |
