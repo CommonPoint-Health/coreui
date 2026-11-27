@@ -11,3 +11,5 @@ export { AdwColumnHeader } from './column-header';
 export { AdwColumnViewRow } from './row';
 export { AdwSortHeader } from './sort-header';
 export { AdwTreeExpander } from './tree-expander';
+export { AdwColumnViewColumns, type ColumnViewColumnOption } from './column-view-columns';
+export { AdwColumnViewScroll } from './column-view-scroll';

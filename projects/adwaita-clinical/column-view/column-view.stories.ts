@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { moduleMetadata } from '@storybook/angular-vite';
 import { expect, userEvent, waitFor } from 'storybook/test';
 import { CdkTableModule } from '@angular/cdk/table';
+import { ScrollingModule } from '@angular/cdk/scrolling';
 import { AdwButton } from 'adwaita-clinical/button';
 import { AdwEditableLabel } from 'adwaita-clinical/entry';
 import { AdwIcon } from 'adwaita-clinical/icon';
@@ -10,6 +11,8 @@ import { AdwScrolledWindow } from 'adwaita-clinical/layout';
 import { AdwContextMenu, AdwMenuItem, AdwMenuSection, AdwPopoverMenu } from 'adwaita-clinical/menu';
 import { AdwColumnHeader } from './column-header';
 import { AdwColumnView, type ColumnViewRowReorder } from './column-view';
+import { AdwColumnViewColumns } from './column-view-columns';
+import { AdwColumnViewScroll } from './column-view-scroll';
 import { AdwColumnViewRow } from './row';
 import { AdwSortHeader } from './sort-header';
 import { AdwTreeExpander } from './tree-expander';
@@ -62,7 +65,10 @@ const meta: Meta<AdwColumnView<Patient>> = {
     moduleMetadata({
       imports: [
         CdkTableModule,
+        ScrollingModule,
         AdwColumnView,
+        AdwColumnViewColumns,
+        AdwColumnViewScroll,
         AdwColumnViewRow,
         AdwSortHeader,
         AdwColumnHeader,
@@ -94,7 +100,11 @@ const meta: Meta<AdwColumnView<Patient>> = {
           '`moveColumn()`; `columnsReordered` with the new `order`), `resizable` / `[(width)]` on a header (a grip: ' +
           'drag, Left / Right, Home, End or double click for the natural width). `adw-editable-label` in cells: ' +
           'F2 edits the row\'s first one, Escape goes back to the row. In a scroll container the sticky header ' +
-          'shades the rows scrolled under it. ' +
+          'shades the rows scrolled under it. Phase 2a (decision 0066): sticky columns with `cdkColumnDef sticky` / ' +
+          '`stickyEnd`; `[(hiddenColumns)]` with `visibleColumns(cols)` in the row definitions and the ' +
+          '`adw-column-view-columns` menu (the first column always stays); virtual scrolling in ' +
+          '`cdk-virtual-scroll-viewport adwColumnViewScroll` (rows measured, `aria-rowcount` / `aria-rowindex`, ' +
+          'keys move by the data); `loading` shows placeholder rows (`loadingRows`, default 5) and makes the table busy. ' +
           'Harnesses: `adwaita-clinical/column-view/testing`.',
       },
     },
@@ -342,4 +352,137 @@ export const Scrolling: Story = {
         </div>
       </div>`,
   }),
+};
+// ---------------------------------------------------------------- Phase 2a (decision 0066, mockup `column-view`)
+
+interface Appointment {
+  name: string;
+  mrn: string;
+  born: string;
+  pcp: string;
+  next: string;
+  status: string;
+}
+
+const APPOINTMENTS: Appointment[] = [
+  ['Alvarez, Rosa', '100482', '1961-03-02', 'Dr. Kim', 'Dec 2, 9:20', 'Checked in'],
+  ['Nguyen, Thanh', '100517', '1978-07-19', 'Dr. Patel', 'Dec 4, 13:40', 'Scheduled'],
+  ['Okafor, Chidi', '100533', '1990-11-30', 'Dr. Kim', 'Dec 5, 8:00', 'Scheduled'],
+  ['Larsen, Ingrid', '100560', '1949-01-14', 'Dr. Osei', 'Dec 9, 10:10', 'Needs referral'],
+  ['Haddad, Omar', '100602', '1983-05-22', 'Dr. Patel', 'Dec 11, 15:30', 'Scheduled'],
+  ['Brooks, Dana', '100611', '1972-09-08', 'Dr. Osei', 'Dec 12, 11:00', 'Checked in'],
+  ['Tanaka, Yui', '100648', '1999-02-27', 'Dr. Kim', 'Dec 15, 9:50', 'Scheduled'],
+  ['Moreau, Luc', '100671', '1958-12-01', 'Dr. Reyes', 'Dec 16, 14:20', 'Scheduled'],
+  ['Kowalski, Ana', '100690', '1966-04-11', 'Dr. Reyes', 'Dec 18, 8:40', 'Scheduled'],
+].map(([name, mrn, born, pcp, next, status]) => ({ name: name!, mrn: mrn!, born: born!, pcp: pcp!, next: next!, status: status! }));
+
+const APPOINTMENT_COLUMNS = [
+  { id: 'name', title: 'Patient' },
+  { id: 'mrn', title: 'MRN' },
+  { id: 'born', title: 'Date of birth' },
+  { id: 'pcp', title: 'PCP' },
+  { id: 'next', title: 'Next appointment' },
+  { id: 'status', title: 'Status' },
+];
+
+const APPOINTMENT_CELLS = APPOINTMENT_COLUMNS.map(
+  (c, i) => `
+  <ng-container cdkColumnDef="${c.id}"${i === 0 ? ' sticky' : ''}>
+    <th cdk-header-cell *cdkHeaderCellDef>${c.title}</th>
+    <td cdk-cell *cdkCellDef="let p"${c.id === 'mrn' ? ' class="numeric"' : ''}>{{ p.${c.id} }}</td>
+  </ng-container>`,
+).join('');
+
+const GIVEN = ['Rosa', 'Thanh', 'Chidi', 'Ingrid', 'Omar', 'Dana', 'Yui', 'Luc', 'Ana', 'Priya', 'Sara', 'Diego', 'Min', 'Kofi', 'Elena', 'Ravi'];
+const FAMILY = ['Alvarez', 'Nguyen', 'Okafor', 'Larsen', 'Haddad', 'Brooks', 'Tanaka', 'Moreau', 'Kowalski', 'Singh', 'Ahmed', 'Garcia', 'Kim', 'Osei', 'Reyes', 'Patel'];
+const STATUSES = ['Scheduled', 'Checked in', 'Needs referral', 'Discharged'];
+const DOCTORS = ['Dr. Kim', 'Dr. Patel', 'Dr. Osei', 'Dr. Reyes'];
+/** Ten thousand rows for virtual scrolling. */
+const CENSUS: Appointment[] = Array.from({ length: 10_000 }, (_, i) => ({
+  name: `${FAMILY[i % 16]}, ${GIVEN[(i * 7) % 16]}`,
+  mrn: String(100000 + i * 3),
+  born: `${1940 + (i % 60)}-${String(1 + (i % 12)).padStart(2, '0')}-${String(1 + (i % 28)).padStart(2, '0')}`,
+  pcp: DOCTORS[i % 4]!,
+  next: '',
+  status: STATUSES[(i * 3) % 4]!,
+}));
+
+/**
+ * The header row and the patient column stay put while the table scrolls both ways (CDK `sticky` on the
+ * header row and on the column). The Columns menu hides columns (`[(hiddenColumns)]`); the first can't be
+ * hidden. PCP starts hidden.
+ */
+export const StickyAndHiddenColumns: Story = {
+  render: () => ({
+    props: { rows: APPOINTMENTS, cols: APPOINTMENT_COLUMNS.map((c) => c.id), options: APPOINTMENT_COLUMNS, hidden: ['pcp'] },
+    template: `
+      <div class="background" style="padding: 16px; display: grid; gap: 8px">
+        <adw-column-view-columns [for]="view" [columns]="options" style="justify-self: end" />
+        <div adwScrolledWindow class="card" style="block-size: 260px">
+          <table adw-column-view #view="adwColumnView" [dataSource]="rows" [(hiddenColumns)]="hidden"
+                 aria-label="Appointments" style="min-inline-size: 760px">
+            ${APPOINTMENT_CELLS}
+            <tr cdk-header-row *cdkHeaderRowDef="view.visibleColumns(cols); sticky: true"></tr>
+            <tr cdk-row *cdkRowDef="let p; columns: view.visibleColumns(cols)"></tr>
+          </table>
+        </div>
+      </div>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const headers = () => [...canvasElement.querySelectorAll('thead th')].map((th) => th.textContent?.trim());
+    expect(headers()).toEqual(['Patient', 'MRN', 'Date of birth', 'Next appointment', 'Status']);
+    expect(canvasElement.querySelector('tbody td')!.classList).toContain('cdk-table-sticky');
+  },
+};
+
+/** Ten thousand rows; only the rows in view, plus a small buffer, are in the page (`adwColumnViewScroll`). */
+export const VirtualScrolling: Story = {
+  render: () => ({
+    props: { rows: CENSUS, cols: ['name', 'mrn', 'born', 'pcp', 'status'] },
+    template: `
+      <div class="background" style="padding: 16px">
+        <cdk-virtual-scroll-viewport adwColumnViewScroll class="card" style="block-size: 320px">
+          <table adw-column-view selectionMode="single" [dataSource]="rows" aria-label="Census">
+            ${APPOINTMENT_CELLS}
+            <tr cdk-header-row *cdkHeaderRowDef="cols; sticky: true"></tr>
+            <tr cdk-row *cdkRowDef="let p; columns: cols" [adwRow]="p"></tr>
+          </table>
+        </cdk-virtual-scroll-viewport>
+      </div>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const table = canvasElement.querySelector('table')!;
+    await waitFor(() => expect(table.getAttribute('aria-rowcount')).toBe('10001'));
+    expect(canvasElement.querySelectorAll('tbody > tr').length).toBeLessThan(100);
+    await document.fonts.ready;
+    const first = await waitFor(() => {
+      const row = canvasElement.querySelector<HTMLElement>('tbody > tr[tabindex="0"]');
+      expect(row).not.toBeNull();
+      return row!;
+    });
+    first.focus();
+    await userEvent.keyboard('{End}');
+    await waitFor(() => expect(document.activeElement?.getAttribute('aria-rowindex')).toBe('10001'), { timeout: 3000 });
+    await userEvent.keyboard('{Home}');
+    await waitFor(() => expect(document.activeElement?.getAttribute('aria-rowindex')).toBe('2'), { timeout: 3000 });
+  },
+};
+
+/** `loading`: placeholder rows under the real headers; the table is busy. */
+export const Loading: Story = {
+  render: () => ({
+    props: { rows: [], cols: ['name', 'mrn', 'born', 'status'] },
+    template: `
+      <div class="background" style="padding: 16px">
+        <table adw-column-view class="card" [dataSource]="rows" loading aria-label="Appointments">
+          ${APPOINTMENT_CELLS}
+          <tr cdk-header-row *cdkHeaderRowDef="cols"></tr>
+          <tr cdk-row *cdkRowDef="let p; columns: cols"></tr>
+        </table>
+      </div>`,
+  }),
+  play: async ({ canvasElement }) => {
+    expect(canvasElement.querySelector('table')!.getAttribute('aria-busy')).toBe('true');
+    await waitFor(() => expect(canvasElement.querySelectorAll('tr.adw-column-view-placeholder').length).toBe(5));
+  },
 };

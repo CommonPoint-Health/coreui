@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 import { BaseHarnessFilters, ComponentHarness, HarnessPredicate, TestKey } from '@angular/cdk/testing';
+import { AdwMenuButtonHarness, type AdwMenuItemHarness } from 'adwaita-clinical/menu/testing';
 
 /** Harness for a data row of `adw-column-view`. */
 export class AdwColumnViewRowHarness extends ComponentHarness {
-  static hostSelector = 'tbody > tr';
+  static hostSelector = 'tbody > tr:not(.adw-column-view-placeholder)';
 
   private readonly cells = this.locatorForAll('td');
   private readonly expander = this.locatorForOptional('.adw-tree-expander > .expander');
@@ -142,8 +143,80 @@ export class AdwColumnViewHarness extends ComponentHarness {
     throw Error(`No header "${text}".`);
   }
 
+  /** Whether `loading` shows placeholder rows (decision 0066). */
+  async isLoading(): Promise<boolean> {
+    return (await this.host()).hasClass('loading');
+  }
+
+  /** How many placeholder rows `loading` shows. */
+  async getPlaceholderRowCount(): Promise<number> {
+    return (await this.locatorForAll('tbody > tr.adw-column-view-placeholder')()).length;
+  }
+
+  /** `aria-rowcount`: header rows plus every data row, set with virtual scrolling (else null). */
+  async getAriaRowCount(): Promise<number | null> {
+    const value = await (await this.host()).getAttribute('aria-rowcount');
+    return value === null ? null : Number(value);
+  }
+
+  /** The `aria-rowindex` of each rendered data row (virtual scrolling), in display order. */
+  async getRowIndexes(): Promise<(number | null)[]> {
+    const rows = await this.locatorForAll('tbody > tr:not(.adw-column-view-placeholder)')();
+    return Promise.all(
+      rows.map(async (row) => {
+        const value = await row.getAttribute('aria-rowindex');
+        return value === null ? null : Number(value);
+      }),
+    );
+  }
+
   /** The `aria-sort` of each header (null where unsorted). */
   async getSortStates(): Promise<(string | null)[]> {
     return Promise.all((await this.headers()).map((h) => h.getAttribute('aria-sort')));
+  }
+}
+
+/** Harness for `adw-column-view-columns`, the "Columns" menu (decision 0066). */
+export class AdwColumnViewColumnsHarness extends ComponentHarness {
+  static hostSelector = '.adw-column-view-columns';
+
+  private readonly button = this.locatorFor(AdwMenuButtonHarness);
+
+  static with(options: BaseHarnessFilters = {}): HarnessPredicate<AdwColumnViewColumnsHarness> {
+    return new HarnessPredicate(AdwColumnViewColumnsHarness, options);
+  }
+
+  /** The menu button. */
+  async getButton(): Promise<AdwMenuButtonHarness> {
+    return this.button();
+  }
+
+  /** The menu's check items, opening the menu first. */
+  async getItems(): Promise<AdwMenuItemHarness[]> {
+    const button = await this.button();
+    await button.open();
+    const menu = await button.getMenu();
+    if (!menu) throw Error('The Columns menu did not open.');
+    return menu.getItems();
+  }
+
+  /** Each column's title and state, opening the menu first. */
+  async getColumns(): Promise<{ title: string; checked: boolean; disabled: boolean }[]> {
+    const items = await this.getItems();
+    return Promise.all(
+      items.map(async (item) => ({
+        title: (await item.getText()).trim(),
+        checked: await item.isChecked(),
+        disabled: await item.isDisabled(),
+      })),
+    );
+  }
+
+  /** Clicks the item of the column titled `title` (the menu closes, as GTK's does). */
+  async toggleColumn(title: string): Promise<void> {
+    for (const item of await this.getItems()) {
+      if ((await item.getText()).trim() === title) return item.click();
+    }
+    throw Error(`No column "${title}" in the menu.`);
   }
 }

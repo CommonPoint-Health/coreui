@@ -1,5 +1,109 @@
 {
   "$comment": "Library message ID → the libadwaita / GTK gettext entry whose translations seed it (decision 0050). Only map an entry GNOME uses for the same thing; Terra seeds win. `npm run i18n` lists candidates.",
+  "adw.about-dialog.acknowledgements": {
+    "project": "libadwaita-main",
+    "msgid": "Acknowledgements"
+  },
+  "adw.about-dialog.copied": {
+    "project": "libadwaita-main",
+    "msgid": "Copied to clipboard"
+  },
+  "adw.about-dialog.credits": {
+    "project": "libadwaita-main",
+    "msgid": "Credits"
+  },
+  "adw.about-dialog.issue": {
+    "project": "libadwaita-main",
+    "msgid": "_Report an Issue"
+  },
+  "adw.about-dialog.legal": {
+    "project": "libadwaita-main",
+    "msgid": "Legal"
+  },
+  "adw.about-dialog.license.0bsd": {
+    "project": "libadwaita-main",
+    "msgid": "BSD Zero-Clause License"
+  },
+  "adw.about-dialog.license.agpl-3.0-only": {
+    "project": "libadwaita-main",
+    "msgid": "GNU Affero General Public License, version 3 only"
+  },
+  "adw.about-dialog.license.agpl-3.0-or-later": {
+    "project": "libadwaita-main",
+    "msgid": "GNU Affero General Public License, version 3 or later"
+  },
+  "adw.about-dialog.license.apache-2.0": {
+    "project": "libadwaita-main",
+    "msgid": "Apache License, Version 2.0"
+  },
+  "adw.about-dialog.license.artistic-2.0": {
+    "project": "libadwaita-main",
+    "msgid": "Artistic License 2.0"
+  },
+  "adw.about-dialog.license.bsd-2-clause": {
+    "project": "libadwaita-main",
+    "msgid": "BSD 2-Clause License"
+  },
+  "adw.about-dialog.license.bsd-3-clause": {
+    "project": "libadwaita-main",
+    "msgid": "BSD 3-Clause License"
+  },
+  "adw.about-dialog.license.gpl-2.0-only": {
+    "project": "libadwaita-main",
+    "msgid": "GNU General Public License, version 2 only"
+  },
+  "adw.about-dialog.license.gpl-2.0-or-later": {
+    "project": "libadwaita-main",
+    "msgid": "GNU General Public License, version 2 or later"
+  },
+  "adw.about-dialog.license.gpl-3.0-only": {
+    "project": "libadwaita-main",
+    "msgid": "GNU General Public License, version 3 only"
+  },
+  "adw.about-dialog.license.gpl-3.0-or-later": {
+    "project": "libadwaita-main",
+    "msgid": "GNU General Public License, version 3 or later"
+  },
+  "adw.about-dialog.license.lgpl-2.1-only": {
+    "project": "libadwaita-main",
+    "msgid": "GNU Lesser General Public License, version 2.1 only"
+  },
+  "adw.about-dialog.license.lgpl-2.1-or-later": {
+    "project": "libadwaita-main",
+    "msgid": "GNU Lesser General Public License, version 2.1 or later"
+  },
+  "adw.about-dialog.license.lgpl-3.0-only": {
+    "project": "libadwaita-main",
+    "msgid": "GNU Lesser General Public License, version 3 only"
+  },
+  "adw.about-dialog.license.lgpl-3.0-or-later": {
+    "project": "libadwaita-main",
+    "msgid": "GNU Lesser General Public License, version 3 or later"
+  },
+  "adw.about-dialog.license.mit": {
+    "project": "libadwaita-main",
+    "msgid": "The MIT License (MIT)"
+  },
+  "adw.about-dialog.license.mpl-2.0": {
+    "project": "libadwaita-main",
+    "msgid": "Mozilla Public License 2.0"
+  },
+  "adw.about-dialog.support": {
+    "project": "libadwaita-main",
+    "msgid": "_Support Questions"
+  },
+  "adw.about-dialog.this-application": {
+    "project": "libadwaita-main",
+    "msgid": "This Application"
+  },
+  "adw.about-dialog.title": {
+    "project": "libadwaita-main",
+    "msgid": "About"
+  },
+  "adw.about-dialog.website": {
+    "project": "libadwaita-main",
+    "msgid": "_Website"
+  },
   "adw.appearance.accent": {
     "project": "libadwaita-main",
     "msgid": "Accent Color"

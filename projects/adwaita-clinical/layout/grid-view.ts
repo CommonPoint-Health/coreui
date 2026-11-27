@@ -28,6 +28,7 @@ import { Directionality } from '@angular/cdk/bidi';
 import { SelectionModel } from '@angular/cdk/collections';
 import { CdkFixedSizeVirtualScroll, CdkVirtualForOf, CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { __observeResize } from 'adwaita-clinical';
+import { AdwSkeleton } from 'adwaita-clinical/skeleton';
 
 /** GtkSelectionModel for the grid view. */
 export type GridViewSelectionMode = 'none' | 'single' | 'multiple';
@@ -79,7 +80,7 @@ interface GridRow<T> {
 @Component({
   selector: 'adw-grid-view',
   exportAs: 'adwGridView',
-  imports: [CdkVirtualScrollViewport, CdkFixedSizeVirtualScroll, CdkVirtualForOf, NgTemplateOutlet],
+  imports: [CdkVirtualScrollViewport, CdkFixedSizeVirtualScroll, CdkVirtualForOf, NgTemplateOutlet, AdwSkeleton],
   styleUrl: './grid-view.scss',
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -89,6 +90,8 @@ interface GridRow<T> {
     '[style.--ac-grid-view-column-spacing.px]': 'columnSpacing()',
     '[style.--ac-grid-view-row-spacing.px]': 'rowSpacing()',
     '[style.--ac-grid-view-item-height.px]': 'rowHeight()',
+    '[style.--ac-grid-view-placeholder-height.px]': 'placeholderHeight()',
+    '[class.loading]': 'loading()',
   },
   template: `
     <cdk-virtual-scroll-viewport
@@ -100,6 +103,7 @@ interface GridRow<T> {
       [attr.aria-rowcount]="rows().length"
       [attr.aria-colcount]="columns()"
       [attr.aria-multiselectable]="selectionMode() === 'multiple' ? 'true' : null"
+      [attr.aria-busy]="loading() ? 'true' : null"
       (keydown)="onKeydown($event)"
       (focusin)="onFocusin($event)"
     >
@@ -125,6 +129,13 @@ interface GridRow<T> {
         }
       </div>
     </cdk-virtual-scroll-viewport>
+    @if (loading()) {
+      <div class="adw-grid-view-placeholders" aria-hidden="true">
+        @for (i of placeholders(); track i) {
+          <div class="adw-grid-view-placeholder"><adw-skeleton shape="rect" class="card" /></div>
+        }
+      </div>
+    }
   `,
 })
 export class AdwGridView<T> {
@@ -159,6 +170,13 @@ export class AdwGridView<T> {
    * Off (GTK's default), a double click activates.
    */
   readonly singleClickActivate = input(false, { transform: booleanAttribute });
+  /**
+   * Items are loading: placeholder tiles (`adw-skeleton`) fill the first rows instead of the items,
+   * and the grid is `aria-busy`. Announce the loading once from the app (decision 0058, 0066).
+   */
+  readonly loading = input(false, { transform: booleanAttribute });
+  /** How many rows of placeholder tiles `loading` shows. */
+  readonly loadingRows = input(3, { transform: numberAttribute });
   /** An item was activated (Enter, or a double / single click): its index (GtkGridView::activate). */
   readonly itemActivated = output<number>();
 
@@ -176,8 +194,16 @@ export class AdwGridView<T> {
     return Math.min(max, Math.max(min, fit));
   });
   protected readonly rowHeight = computed(() => this.itemHeight() ?? Math.max(24, this.measuredHeight()));
+  /** Placeholder tiles: as tall as the items once measured, else square to the narrowest column. */
+  protected readonly placeholderHeight = computed(
+    () => this.itemHeight() ?? (this.measuredHeight() || Math.max(24, this.minColumnWidth())),
+  );
+  protected readonly placeholders = computed(() =>
+    Array.from({ length: Math.max(0, Math.floor(this.loadingRows()) || 0) * this.columns() }, (_, i) => i),
+  );
   protected readonly rows = computed<GridRow<T>[]>(() => {
-    const items = this.items();
+    // While loading, the placeholders stand in for the items.
+    const items = this.loading() ? [] : this.items();
     const n = this.columns();
     const rows: GridRow<T>[] = [];
     for (let i = 0; i < items.length; i += n) {

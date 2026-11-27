@@ -3,6 +3,370 @@
 <!-- Adwaita Clinical translation catalogue (decision 0009). Update with `npm run i18n`. -->
 <xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en-US" trgLang="sv">
   <file id="ngi18n" original="ng.template">
+    <unit id="adw.about-dialog.acknowledgements">
+      <notes>
+        <note category="location">dialog/about-dialog.ts</note>
+        <note category="gnome">libadwaita Acknowledgements</note>
+      </notes>
+      <segment state="translated">
+        <source>Acknowledgements</source>
+        <target>Tillkännagivanden</target>
+      </segment>
+    </unit>
+    <unit id="adw.about-dialog.artists">
+      <notes>
+        <note category="location">dialog/about-dialog.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Artists</source>
+      </segment>
+    </unit>
+    <unit id="adw.about-dialog.built-with">
+      <notes>
+        <note category="location">dialog/about-dialog.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Built with</source>
+      </segment>
+    </unit>
+    <unit id="adw.about-dialog.copied">
+      <notes>
+        <note category="location">dialog/about-dialog.ts</note>
+        <note category="gnome">libadwaita Copied to clipboard</note>
+      </notes>
+      <segment state="translated">
+        <source>Copied to clipboard</source>
+        <target>Kopierat till urklipp</target>
+      </segment>
+    </unit>
+    <unit id="adw.about-dialog.copy-version">
+      <notes>
+        <note category="location">dialog/about-dialog.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Copy version <ph id="0" equiv="VERSION"/></source>
+      </segment>
+    </unit>
+    <unit id="adw.about-dialog.credits">
+      <notes>
+        <note category="location">dialog/about-dialog.ts</note>
+        <note category="gnome">libadwaita Credits</note>
+      </notes>
+      <segment state="translated">
+        <source>Credits</source>
+        <target>Tack till</target>
+      </segment>
+    </unit>
+    <unit id="adw.about-dialog.designers">
+      <notes>
+        <note category="location">dialog/about-dialog.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Designers</source>
+      </segment>
+    </unit>
+    <unit id="adw.about-dialog.developers">
+      <notes>
+        <note category="location">dialog/about-dialog.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Developers</source>
+      </segment>
+    </unit>
+    <unit id="adw.about-dialog.documenters">
+      <notes>
+        <note category="location">dialog/about-dialog.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Documenters</source>
+      </segment>
+    </unit>
+    <unit id="adw.about-dialog.issue">
+      <notes>
+        <note category="location">dialog/about-dialog.ts</note>
+        <note category="gnome">libadwaita _Report an Issue</note>
+      </notes>
+      <segment state="translated">
+        <source>Report an Issue</source>
+        <target>Rapportera ett problem</target>
+      </segment>
+    </unit>
+    <unit id="adw.about-dialog.legal">
+      <notes>
+        <note category="location">dialog/about-dialog.ts</note>
+        <note category="gnome">libadwaita Legal</note>
+      </notes>
+      <segment state="translated">
+        <source>Legal</source>
+        <target>Juridisk information</target>
+      </segment>
+    </unit>
+    <unit id="adw.about-dialog.library.angular-detail">
+      <notes>
+        <note category="location">dialog/library-credits.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Angular and the Angular CDK</source>
+      </segment>
+    </unit>
+    <unit id="adw.about-dialog.library.gnome">
+      <notes>
+        <note category="location">dialog/library-credits.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>The GNOME Project</source>
+      </segment>
+    </unit>
+    <unit id="adw.about-dialog.library.gnome-detail">
+      <notes>
+        <note category="location">dialog/library-credits.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>libadwaita, GTK, the Adwaita fonts and icons</source>
+      </segment>
+    </unit>
+    <unit id="adw.about-dialog.library.gnome-translators">
+      <notes>
+        <note category="location">dialog/library-credits.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>GNOME translation teams</source>
+      </segment>
+    </unit>
+    <unit id="adw.about-dialog.library.terra-detail">
+      <notes>
+        <note category="location">dialog/library-credits.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Terra, the design source of the clinical components and icons</source>
+      </segment>
+    </unit>
+    <unit id="adw.about-dialog.license.0bsd">
+      <notes>
+        <note category="location">dialog/about-dialog.ts</note>
+        <note category="gnome">libadwaita BSD Zero-Clause License</note>
+      </notes>
+      <segment state="translated">
+        <source>BSD Zero-Clause License</source>
+        <target>BSD Zero-Clause License</target>
+      </segment>
+    </unit>
+    <unit id="adw.about-dialog.license.agpl-3.0-only">
+      <notes>
+        <note category="location">dialog/about-dialog.ts</note>
+        <note category="gnome">libadwaita GNU Affero General Public License, version 3 only</note>
+      </notes>
+      <segment state="translated">
+        <source>GNU Affero General Public License, version 3 only</source>
+        <target>GNU Affero General Public License, endast version 3</target>
+      </segment>
+    </unit>
+    <unit id="adw.about-dialog.license.agpl-3.0-or-later">
+      <notes>
+        <note category="location">dialog/about-dialog.ts</note>
+        <note category="gnome">libadwaita GNU Affero General Public License, version 3 or later</note>
+      </notes>
+      <segment state="translated">
+        <source>GNU Affero General Public License, version 3 or later</source>
+        <target>GNU Affero General Public License, version 3 eller senare</target>
+      </segment>
+    </unit>
+    <unit id="adw.about-dialog.license.apache-2.0">
+      <notes>
+        <note category="location">dialog/about-dialog.ts</note>
+        <note category="gnome">libadwaita Apache License, Version 2.0</note>
+      </notes>
+      <segment state="translated">
+        <source>Apache License, Version 2.0</source>
+        <target>Apache License, Version 2.0</target>
+      </segment>
+    </unit>
+    <unit id="adw.about-dialog.license.artistic-2.0">
+      <notes>
+        <note category="location">dialog/about-dialog.ts</note>
+        <note category="gnome">libadwaita Artistic License 2.0</note>
+      </notes>
+      <segment state="translated">
+        <source>Artistic License 2.0</source>
+        <target>Artistic License 2.0</target>
+      </segment>
+    </unit>
+    <unit id="adw.about-dialog.license.bsd-2-clause">
+      <notes>
+        <note category="location">dialog/about-dialog.ts</note>
+        <note category="gnome">libadwaita BSD 2-Clause License</note>
+      </notes>
+      <segment state="translated">
+        <source>BSD 2-Clause License</source>
+        <target>BSD 2-Clause License</target>
+      </segment>
+    </unit>
+    <unit id="adw.about-dialog.license.bsd-3-clause">
+      <notes>
+        <note category="location">dialog/about-dialog.ts</note>
+        <note category="gnome">libadwaita BSD 3-Clause License</note>
+      </notes>
+      <segment state="translated">
+        <source>BSD 3-Clause License</source>
+        <target>BSD 3-Clause License</target>
+      </segment>
+    </unit>
+    <unit id="adw.about-dialog.license.gpl-2.0-only">
+      <notes>
+        <note category="location">dialog/about-dialog.ts</note>
+        <note category="gnome">libadwaita GNU General Public License, version 2 only</note>
+      </notes>
+      <segment state="translated">
+        <source>GNU General Public License, version 2 only</source>
+        <target>GNU General Public License, endast version 2</target>
+      </segment>
+    </unit>
+    <unit id="adw.about-dialog.license.gpl-2.0-or-later">
+      <notes>
+        <note category="location">dialog/about-dialog.ts</note>
+        <note category="gnome">libadwaita GNU General Public License, version 2 or later</note>
+      </notes>
+      <segment state="translated">
+        <source>GNU General Public License, version 2 or later</source>
+        <target>GNU General Public License, version 2 eller senare</target>
+      </segment>
+    </unit>
+    <unit id="adw.about-dialog.license.gpl-3.0-only">
+      <notes>
+        <note category="location">dialog/about-dialog.ts</note>
+        <note category="gnome">libadwaita GNU General Public License, version 3 only</note>
+      </notes>
+      <segment state="translated">
+        <source>GNU General Public License, version 3 only</source>
+        <target>GNU General Public License, endast version 3</target>
+      </segment>
+    </unit>
+    <unit id="adw.about-dialog.license.gpl-3.0-or-later">
+      <notes>
+        <note category="location">dialog/about-dialog.ts</note>
+        <note category="gnome">libadwaita GNU General Public License, version 3 or later</note>
+      </notes>
+      <segment state="translated">
+        <source>GNU General Public License, version 3 or later</source>
+        <target>GNU General Public License, version 3 eller senare</target>
+      </segment>
+    </unit>
+    <unit id="adw.about-dialog.license.lgpl-2.1-only">
+      <notes>
+        <note category="location">dialog/about-dialog.ts</note>
+        <note category="gnome">libadwaita GNU Lesser General Public License, version 2.1 only</note>
+      </notes>
+      <segment state="translated">
+        <source>GNU Lesser General Public License, version 2.1 only</source>
+        <target>GNU Lesser General Public License, endast version 2.1</target>
+      </segment>
+    </unit>
+    <unit id="adw.about-dialog.license.lgpl-2.1-or-later">
+      <notes>
+        <note category="location">dialog/about-dialog.ts</note>
+        <note category="gnome">libadwaita GNU Lesser General Public License, version 2.1 or later</note>
+      </notes>
+      <segment state="translated">
+        <source>GNU Lesser General Public License, version 2.1 or later</source>
+        <target>GNU Lesser General Public License, version 2.1 eller senare</target>
+      </segment>
+    </unit>
+    <unit id="adw.about-dialog.license.lgpl-3.0-only">
+      <notes>
+        <note category="location">dialog/about-dialog.ts</note>
+        <note category="gnome">libadwaita GNU Lesser General Public License, version 3 only</note>
+      </notes>
+      <segment state="translated">
+        <source>GNU Lesser General Public License, version 3 only</source>
+        <target>GNU Lesser General Public License, endast version 3</target>
+      </segment>
+    </unit>
+    <unit id="adw.about-dialog.license.lgpl-3.0-or-later">
+      <notes>
+        <note category="location">dialog/about-dialog.ts</note>
+        <note category="gnome">libadwaita GNU Lesser General Public License, version 3 or later</note>
+      </notes>
+      <segment state="translated">
+        <source>GNU Lesser General Public License, version 3 or later</source>
+        <target>GNU Lesser General Public License, version 3 eller senare</target>
+      </segment>
+    </unit>
+    <unit id="adw.about-dialog.license.mit">
+      <notes>
+        <note category="location">dialog/about-dialog.ts</note>
+        <note category="gnome">libadwaita The MIT License (MIT)</note>
+      </notes>
+      <segment state="translated">
+        <source>The MIT License (MIT)</source>
+        <target>The MIT License (MIT)</target>
+      </segment>
+    </unit>
+    <unit id="adw.about-dialog.license.mpl-2.0">
+      <notes>
+        <note category="location">dialog/about-dialog.ts</note>
+        <note category="gnome">libadwaita Mozilla Public License 2.0</note>
+      </notes>
+      <segment state="translated">
+        <source>Mozilla Public License 2.0</source>
+        <target>Mozilla Public License 2.0</target>
+      </segment>
+    </unit>
+    <unit id="adw.about-dialog.support">
+      <notes>
+        <note category="location">dialog/about-dialog.ts</note>
+        <note category="gnome">libadwaita _Support Questions</note>
+      </notes>
+      <segment state="translated">
+        <source>Support Questions</source>
+        <target>Supportfrågor</target>
+      </segment>
+    </unit>
+    <unit id="adw.about-dialog.this-application">
+      <notes>
+        <note category="location">dialog/about-dialog.ts</note>
+        <note category="gnome">libadwaita This Application</note>
+      </notes>
+      <segment state="translated">
+        <source>This Application</source>
+        <target>Detta program</target>
+      </segment>
+    </unit>
+    <unit id="adw.about-dialog.title">
+      <notes>
+        <note category="location">dialog/about-dialog.ts</note>
+        <note category="gnome">libadwaita About</note>
+      </notes>
+      <segment state="translated">
+        <source>About</source>
+        <target>Om</target>
+      </segment>
+    </unit>
+    <unit id="adw.about-dialog.translators">
+      <notes>
+        <note category="location">dialog/about-dialog.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Translators</source>
+      </segment>
+    </unit>
+    <unit id="adw.about-dialog.warranty">
+      <notes>
+        <note category="location">dialog/about-dialog.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>This application comes with absolutely no warranty. See the <ph id="0" equiv="LICENSE"/> for details.</source>
+      </segment>
+    </unit>
+    <unit id="adw.about-dialog.website">
+      <notes>
+        <note category="location">dialog/about-dialog.ts</note>
+        <note category="gnome">libadwaita _Website</note>
+      </notes>
+      <segment state="translated">
+        <source>Website</source>
+        <target>Webbplats</target>
+      </segment>
+    </unit>
     <unit id="adw.appearance.accent">
       <notes>
         <note category="location">settings/appearance-settings.ts</note>
@@ -935,6 +1299,14 @@
       <segment state="translated">
         <source>Yellow</source>
         <target>Gul</target>
+      </segment>
+    </unit>
+    <unit id="adw.column-view.columns">
+      <notes>
+        <note category="location">column-view/column-view-columns.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Columns</source>
       </segment>
     </unit>
     <unit id="adw.column-view.resize">
