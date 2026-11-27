@@ -1,0 +1,144 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Pattern: Nautilus's path bar (nautilus-pathbar.css); built from libadwaita _buttons.scss (flat
+// buttons) and _links.scss. Not in libadwaita (decision 0056).
+
+@use '../styles/mixins' as *;
+@use '../styles/tokens/shape.generated' as s;
+
+@layer adw.components {
+  .adw-breadcrumbs {
+    // Earlier locations: 70 % of the text colour, as the badges (decision 0017), which
+    // keeps 4.5:1 on the bar's tint in both schemes.
+    ---crumb-color: color-mix(in srgb, currentColor 70%, transparent);
+
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-inline-size: 0;
+    min-block-size: var(--ac-control-min-height);
+    padding-block: 3px;
+    padding-inline: 8px;
+    box-sizing: border-box;
+    border-radius: s.$button_radius;
+    background-color: color-mix(in srgb, currentColor 8%, transparent);
+    overflow: hidden;
+
+    @include high-contrast {
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 50%, transparent);
+    }
+  }
+
+  .adw-breadcrumbs-list {
+    display: flex;
+    align-items: center;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  // Natural widths of every location, laid out off-screen.
+  .adw-breadcrumbs-measure {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    visibility: hidden;
+    pointer-events: none;
+    inline-size: max-content;
+
+    > .adw-breadcrumb {
+      flex: none;
+    }
+  }
+
+  .adw-breadcrumb {
+    display: flex;
+    align-items: center;
+    flex: none;
+    min-inline-size: 0;
+
+    // The current location truncates last.
+    &.current {
+      flex: 0 1 auto;
+    }
+
+    > .separator {
+      padding-inline: 2px;
+      color: var(---crumb-color);
+      user-select: none;
+    }
+
+    > .location {
+      box-sizing: border-box;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-block-size: 26px;
+      min-inline-size: 24px;
+      padding-block: 3px;
+      padding-inline: 6px;
+      border-radius: 6px;
+      font-weight: bold;
+      white-space: nowrap;
+      color: var(---crumb-color);
+      text-decoration: none;
+
+      > .label {
+        text-underline-offset: 3px;
+        text-decoration-thickness: 1px;
+      }
+
+      @include focus-ring;
+    }
+
+    // The overflow menu button is a flat image button; keep it the size of a location.
+    > .location.adw-menu-button {
+      min-block-size: 26px;
+      min-inline-size: 26px;
+      padding: 0;
+      color: var(---crumb-color);
+    }
+
+    > a.location {
+      cursor: pointer;
+
+      @media (hover: hover) {
+        &:hover {
+          color: var(--accent-color);
+
+          > .label {
+            text-decoration-line: underline;
+          }
+        }
+      }
+    }
+
+    &.current > .location {
+      min-inline-size: 0;
+      overflow: hidden;
+      color: inherit;
+      cursor: default;
+
+      > .label {
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+    }
+  }
+
+  @include forced-colors {
+    .adw-breadcrumbs {
+      border: 1px solid CanvasText;
+    }
+
+    .adw-breadcrumb > .separator,
+    .adw-breadcrumb > a.location {
+      color: LinkText;
+    }
+
+    .adw-breadcrumb.current > .location {
+      color: CanvasText;
+    }
+  }
+}
