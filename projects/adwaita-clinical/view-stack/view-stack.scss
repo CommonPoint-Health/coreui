@@ -10,14 +10,13 @@
 @use '../styles/mixins' as *;
 @use '../styles/tokens/colors.generated' as c;
 @use '../styles/tokens/shape.generated' as s;
+@use '../badge/indicator' as ind;
 
 $selected: '[aria-selected="true"]';
 
-// Not libadwaita (decision 0017): badges are drawn at 70 % of the text colour
-// with the window background as the label colour instead of 40 % with white
-// labels (2.2:1 in light), so numbers reach AA and dots 3:1.
-$indicator-fill: color-mix(in srgb, currentColor 70%, transparent);
-$indicator-label: var(--window-bg-color);
+// Badge colours (decision 0017), shared with the indicator bin.
+$indicator-fill: ind.$fill;
+$indicator-label: ind.$label;
 
 @layer adw.components {
   // adw-view-stack.c: one page at a time; hidden pages keep their state.
@@ -77,177 +76,6 @@ $indicator-label: var(--window-bg-color);
     }
   }
 
-  // adw: _view-switcher.scss  indicatorbin (L83–123). The indicator sits on the
-  // child's top end corner, half its height outside (adw_indicator_bin_size_allocate).
-  // Not ported: the mask that cuts the child out around the indicator.
-  .adw-indicator-bin {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-
-    > .indicator {
-      position: absolute;
-      inset-block-start: -3px;
-      inset-inline-end: -3px;
-      box-sizing: border-box;
-      min-inline-size: 6px;
-      min-block-size: 6px;
-      border-radius: 100px;
-      background: $indicator-fill;
-      pointer-events: none;
-    }
-
-    &.needs-attention > .indicator {
-      background: var(--accent-color);
-    }
-
-    &.badge > .indicator {
-      inset-block-start: -6.5px;
-      inset-inline-end: -6.5px;
-      display: flex;
-      align-items: center;
-      min-block-size: 13px;
-
-      > .label {
-        font-size: 0.6rem;
-        font-weight: bold;
-        line-height: 1;
-        padding-inline: 4px;
-        color: $indicator-label;
-      }
-    }
-
-    // Room for the part of the badge outside the icon, so it does not cover the label.
-    &.badge:has(+ .label) {
-      margin-inline-end: 8px;
-    }
-
-    &.badge.centered > .indicator {
-      inset-inline: -50vw;
-      margin-inline: auto;
-      inline-size: max-content;
-    }
-
-    &.badge.needs-attention > .indicator {
-      background: var(--accent-bg-color);
-
-      > .label {
-        color: var(--accent-fg-color);
-      }
-    }
-  }
-
-  // adw: _view-switcher.scss  viewswitcher (L1–33). Buttons are flat toggle
-  // buttons (adw-view-switcher-button.ui), all as wide as the widest (homogeneous box).
-  .adw-view-switcher {
-    display: inline-grid;
-    grid-auto-flow: column;
-    grid-auto-columns: 1fr;
-    gap: 3px;
-    min-block-size: var(--ac-control-min-height);
-    vertical-align: middle;
-
-    &.narrow {
-      margin-block: -3px;
-      min-block-size: 6px;
-    }
-
-    > .adw-view-switcher-button {
-      appearance: none;
-      box-sizing: border-box;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-inline-size: 0;
-      min-block-size: 24px;
-      margin: 0;
-      padding: 0;
-      border: none;
-      border-radius: s.$button_radius;
-      color: inherit;
-      font: inherit;
-      font-weight: bold;
-      background: transparent;
-      -webkit-tap-highlight-color: transparent;
-
-      // adw: _buttons.scss  %button_basic_flat (L234–270)
-      @include focus-ring($transition: s.$button_transition);
-
-      @media (hover: hover) {
-        &:hover {
-          background: c.$hover_color;
-        }
-      }
-
-      &:active {
-        background: c.$active_color;
-      }
-
-      &#{$selected} {
-        background: c.$selected_color;
-
-        @media (hover: hover) {
-          &:hover {
-            background: c.$selected_hover_color;
-          }
-        }
-
-        &:active {
-          background: c.$selected_active_color;
-        }
-      }
-
-      @include high-contrast {
-        @media (hover: hover) {
-          &:hover {
-            box-shadow: inset 0 0 0 1px c.$border_color;
-          }
-        }
-
-        &:active,
-        &#{$selected} {
-          box-shadow: inset 0 0 0 1px c.$border_color;
-        }
-      }
-
-      > .box {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        min-inline-size: 0;
-
-        > .label {
-          min-inline-size: 0;
-          overflow-x: clip;
-          text-overflow: ellipsis;
-          white-space: nowrap;
-        }
-
-        // adw: > stack > box.wide (L27–30)
-        &.wide {
-          gap: 6px;
-          padding-block: 2px;
-          padding-inline: 12px;
-        }
-
-        // adw: > stack > box.narrow (L15–25)
-        &.narrow {
-          flex-direction: column;
-          font-size: 0.75rem;
-          padding-block-start: 4px;
-
-          > .label {
-            box-sizing: border-box;
-            max-inline-size: 100%;
-            min-block-size: 18px;
-            padding-inline: 3px;
-            padding-block-end: 2px;
-          }
-        }
-      }
-    }
-  }
 
   // adw: _view-switcher.scss  viewswitcherbar (L39–43); the bar is GtkActionBar
   // (_toolbars.scss actionbar > revealer > box, L199–213).
@@ -532,7 +360,6 @@ $indicator-label: var(--window-bg-color);
       border: 1px solid ButtonText;
     }
 
-    .adw-indicator-bin > .indicator,
     .adw-view-switcher-sidebar .indicator {
       forced-color-adjust: none;
       background: CanvasText !important;

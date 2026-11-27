@@ -227,6 +227,22 @@
         <source>Bottom Sheet</source>
       </segment>
     </unit>
+    <unit id="adw.breadcrumbs.hidden">
+      <notes>
+        <note category="location">breadcrumbs/breadcrumbs.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Show <ph id="0" equiv="count"/> hidden locations</source>
+      </segment>
+    </unit>
+    <unit id="adw.breadcrumbs.label">
+      <notes>
+        <note category="location">breadcrumbs/breadcrumbs.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Breadcrumb</source>
+      </segment>
+    </unit>
     <unit id="adw.calendar.next-month">
       <notes>
         <note category="location">calendar/calendar.ts</note>
@@ -986,6 +1002,22 @@
         <source>Progress</source>
       </segment>
     </unit>
+    <unit id="adw.icon-link.new-tab">
+      <notes>
+        <note category="location">icon-link/icon-link.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>(opens in a new tab)</source>
+      </segment>
+    </unit>
+    <unit id="adw.indicator-bin.badge-many">
+      <notes>
+        <note category="location">badge/indicator-bin.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Has a badge: more than <ph id="0" equiv="max"/>.</source>
+      </segment>
+    </unit>
     <unit id="adw.key.alt">
       <notes>
         <note category="location">shortcuts/shortcut-label.ts</note>
@@ -1173,6 +1205,62 @@
       <segment state="translated">
         <source>Back</source>
         <target>Zurück</target>
+      </segment>
+    </unit>
+    <unit id="adw.paginator.next">
+      <notes>
+        <note category="location">paginator/paginator.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Next page</source>
+      </segment>
+    </unit>
+    <unit id="adw.paginator.page">
+      <notes>
+        <note category="location">paginator/paginator.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Page <ph id="0" equiv="page"/></source>
+      </segment>
+    </unit>
+    <unit id="adw.paginator.page-of">
+      <notes>
+        <note category="location">paginator/paginator.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Page <ph id="0" equiv="page"/> of <ph id="1" equiv="count"/></source>
+      </segment>
+    </unit>
+    <unit id="adw.paginator.pages">
+      <notes>
+        <note category="location">paginator/paginator.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Pages</source>
+      </segment>
+    </unit>
+    <unit id="adw.paginator.previous">
+      <notes>
+        <note category="location">paginator/paginator.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Previous page</source>
+      </segment>
+    </unit>
+    <unit id="adw.paginator.range">
+      <notes>
+        <note category="location">paginator/paginator.ts</note>
+      </notes>
+      <segment state="initial">
+        <source><ph id="0" equiv="from"/>–<ph id="1" equiv="to"/> of <ph id="2" equiv="total"/></source>
+      </segment>
+    </unit>
+    <unit id="adw.paginator.rows-per-page">
+      <notes>
+        <note category="location">paginator/paginator.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Rows per page</source>
       </segment>
     </unit>
     <unit id="adw.paned.handle">
@@ -1570,7 +1658,7 @@
     </unit>
     <unit id="adw.view-switcher.badge">
       <notes>
-        <note category="location">view-stack/switchers.ts</note>
+        <note category="location">badge/indicator-bin.ts</note>
         <note category="gnome">libadwaita view switcher button badge|Has a badge: %u.</note>
       </notes>
       <segment state="translated">
@@ -1580,7 +1668,7 @@
     </unit>
     <unit id="adw.view-switcher.badge-many">
       <notes>
-        <note category="location">view-stack/switchers.ts</note>
+        <note category="location">badge/indicator-bin.ts</note>
         <note category="gnome">libadwaita view switcher button badge|Has a badge: more than 999.</note>
       </notes>
       <segment state="translated">
@@ -1590,7 +1678,7 @@
     </unit>
     <unit id="adw.view-switcher.needs-attention">
       <notes>
-        <note category="location">view-stack/switchers.ts</note>
+        <note category="location">badge/indicator-bin.ts</note>
         <note category="gnome">libadwaita view switcher button badge|Attention requested.</note>
       </notes>
       <segment state="translated">

@@ -1,0 +1,80 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Derived from libadwaita src/stylesheet/widgets/_view-switcher.scss (indicatorbin) (LGPL-2.1-or-later),
+// used under LGPL-3.0-or-later.
+
+@use '../styles/mixins' as *;
+@use './indicator' as ind;
+
+@layer adw.components {
+  // adw: _view-switcher.scss  indicatorbin (L83–123). The indicator sits on the
+  // child's top end corner, half its height outside (adw_indicator_bin_size_allocate).
+  // Not ported: the mask that cuts the child out around the indicator.
+  .adw-indicator-bin {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    > .indicator {
+      position: absolute;
+      inset-block-start: -3px;
+      inset-inline-end: -3px;
+      box-sizing: border-box;
+      min-inline-size: 6px;
+      min-block-size: 6px;
+      border-radius: 100px;
+      background: ind.$fill;
+      pointer-events: none;
+    }
+
+    &.needs-attention > .indicator {
+      background: var(--accent-color);
+    }
+
+    &.badge > .indicator {
+      inset-block-start: -6.5px;
+      inset-inline-end: -6.5px;
+      display: flex;
+      align-items: center;
+      min-block-size: 13px;
+
+      > .label {
+        font-size: 0.6rem;
+        font-weight: bold;
+        line-height: 1;
+        padding-inline: 4px;
+        color: ind.$label;
+      }
+    }
+
+    // Room for the part of the badge outside the icon, so it does not cover the label.
+    &.badge:has(+ .label) {
+      margin-inline-end: 8px;
+    }
+
+    &.badge.centered > .indicator {
+      inset-inline: -50vw;
+      margin-inline: auto;
+      inline-size: max-content;
+    }
+
+    &.badge.needs-attention > .indicator {
+      background: var(--accent-bg-color);
+
+      > .label {
+        color: var(--accent-fg-color);
+      }
+    }
+
+    @include forced-colors {
+      > .indicator {
+        forced-color-adjust: none;
+        background: CanvasText !important;
+
+        > .label {
+          color: Canvas !important;
+        }
+      }
+    }
+  }
+}
