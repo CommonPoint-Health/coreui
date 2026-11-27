@@ -12,6 +12,9 @@
 //    to dark where that is better; 'none' keeps libadwaita's colours.
 // 2. .dimmed text (--dim-opacity 55 %) on light surfaces (3.2:1). The lowest
 //    opacity that reaches 4.5:1 on every surface is computed per scheme.
+//    Entries add their own 10 % fill (a unit suffix on a dark card is 4.1:1), so
+//    --ac-field-dim-opacity does the same for those fills; entries use it as
+//    their --dim-opacity.
 //
 // Every *-fg-color / *-bg-color pair is then checked; failures are reported
 // with @warn (@error with $accent-contrast-strict).
@@ -117,6 +120,33 @@ $dimmed-surfaces: ('window', 'view', 'card', 'dialog', 'popover', 'sidebar', 'se
   @return 100%;
 }
 
+// The same for dimmed text inside an entry: the entry's 10 % currentColor fill
+// (adw: _buttons.scss $button_color) over each surface. Never below dim-opacity.
+@function field-dim-opacity($scheme) {
+  $o: dim-opacity($scheme);
+  @if not $o {
+    @return null;
+  }
+  @while $o < 100% {
+    $ok: true;
+    @each $s in $dimmed-surfaces {
+      $surface: surface($scheme, $s);
+      $fg: _get($scheme, '#{$s}-fg-color');
+      @if $surface and _is-color($fg) {
+        $bg: cm.over(_with-opacity($fg, 10%), $surface);
+        @if accent.contrast(_with-opacity($fg, $o), $bg) < $_aa + 0.05 {
+          $ok: false;
+        }
+      }
+    }
+    @if $ok {
+      @return $o;
+    }
+    $o: $o + 1%;
+  }
+  @return 100%;
+}
+
 // ---------------------------------------------------------------- output
 
 @mixin _overrides($scheme) {
@@ -139,6 +169,7 @@ $dimmed-surfaces: ('window', 'view', 'card', 'dialog', 'popover', 'sidebar', 'se
   @if _dim-changed() {
     --dim-opacity: #{dim-opacity($scheme)};
   }
+  --ac-field-dim-opacity: #{field-dim-opacity($scheme)};
 }
 
 @function _dim-changed() {
@@ -209,17 +240,22 @@ $dimmed-surfaces: ('window', 'view', 'card', 'dialog', 'popover', 'sidebar', 'se
   // The scheme blocks above have the same specificity as the generated
   // high-contrast blocks but come later, so restate the high-contrast
   // --dim-opacity after them.
-  @if _dim-changed() {
-    $hc-dim: math.max(dim-opacity('light-hc'), dim-opacity('dark-hc'));
+  $hc-field-dim: math.max(field-dim-opacity('light-hc'), field-dim-opacity('dark-hc'));
+  $hc-dim: math.max(dim-opacity('light-hc'), dim-opacity('dark-hc'));
 
-    @media (prefers-contrast: more) {
-      :root:not([data-ac-contrast='normal']) {
+  @media (prefers-contrast: more) {
+    :root:not([data-ac-contrast='normal']) {
+      @if _dim-changed() {
         --dim-opacity: #{$hc-dim};
       }
+      --ac-field-dim-opacity: #{$hc-field-dim};
     }
+  }
 
-    :root[data-ac-contrast='more'] {
+  :root[data-ac-contrast='more'] {
+    @if _dim-changed() {
       --dim-opacity: #{$hc-dim};
     }
+    --ac-field-dim-opacity: #{$hc-field-dim};
   }
 }

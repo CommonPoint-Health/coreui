@@ -98,11 +98,11 @@ export const Brand: Story = {
               <div class="heading">Fill</div>
               <code class="monospace caption">.brand-{{ c.name }}-bg</code>
             </div>
-            <div style="padding: 12px; border-radius: 12px; color-scheme: light; background: var(--window-bg-color)">
+            <div class="ac-story-scheme-light" style="padding: 12px; border-radius: 12px">
               <div [class]="'heading brand-' + c.name + '-fg-light'">Text on light</div>
               <code [class]="'monospace caption brand-' + c.name + '-fg-light'">.brand-{{ c.name }}-fg-light</code>
             </div>
-            <div style="padding: 12px; border-radius: 12px; color-scheme: dark; background: var(--window-bg-color)">
+            <div class="ac-story-scheme-dark" style="padding: 12px; border-radius: 12px">
               <div [class]="'heading brand-' + c.name + '-fg-dark'">Text on dark</div>
               <code [class]="'monospace caption brand-' + c.name + '-fg-dark'">.brand-{{ c.name }}-fg-dark</code>
             </div>
