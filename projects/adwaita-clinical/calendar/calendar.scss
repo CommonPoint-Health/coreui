@@ -40,7 +40,7 @@
       }
     }
 
-    > .grid {
+    .grid {
       border-collapse: separate;
       border-spacing: 0;
       // adw: > grid padding (L20–23), labels' 3px margins (L33–36).
@@ -98,6 +98,12 @@
       color: color-mix(in srgb, currentColor 30%, transparent);
     }
 
+    // Not in libadwaita (decision 0063): unavailable days stay reachable, so they are struck
+    // through as well as dimmed, to tell them apart from days outside min / max.
+    .day-number.unavailable {
+      text-decoration: line-through;
+    }
+
     // adw: .day-number:checked (L41–44): marked days.
     .day-number.marked {
       background-color: color-mix(in srgb, var(--accent-bg-color) 30%, transparent);
@@ -116,7 +122,109 @@
       }
     }
 
+    // Range selection (decision 0063): the ends as selected days, the days between in the
+    // selected-row tint (adw: _lists.scss row:selected in a .view, $view_selected_color).
+    // The tint also fills the 3px gap after each day, so the row reads as one band.
+    &.range .day-number {
+      &.range-start:not(.range-end) {
+        border-start-end-radius: 0;
+        border-end-end-radius: 0;
+
+        @include forced-colors {
+          background-image: none;
+          background-color: Highlight;
+        }
+      }
+
+      &.range-end:not(.range-start) {
+        border-start-start-radius: 0;
+        border-end-start-radius: 0;
+      }
+
+      &.in-range {
+        border-radius: 0;
+        background-color: c.$view_selected_color;
+        color: inherit;
+
+        // The day text keeps its own colour: other-month and unavailable days stay dimmed.
+        &.other-month,
+        &.unavailable {
+          color: color-mix(in srgb, currentColor var(--dim-opacity), transparent);
+        }
+      }
+
+      &:is(.range-start:not(.range-end), .in-range) {
+        background-clip: border-box;
+        background-origin: border-box;
+        background-image: linear-gradient(var(--ac-range-gap-color), var(--ac-range-gap-color));
+        background-repeat: no-repeat;
+        background-size: 100% calc(100% - 3px);
+        background-position: bottom;
+      }
+
+      // The fill is drawn by the gradient, which leaves the gap above the row clear.
+      &.range-start:not(.range-end) {
+        --ac-range-gap-color: var(--accent-bg-color);
+        background-color: transparent;
+      }
+
+      &.in-range {
+        --ac-range-gap-color: #{c.$view_selected_color};
+        background-color: transparent;
+      }
+    }
+
+    // Several months side by side, each with a small header (prev on the first, next on the last).
+    > .months {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-block-start: 6px;
+    }
+
+    .month-view {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .month-header {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding-inline: 6px;
+
+      > .adw-calendar-arrow {
+        border-radius: s.$button_radius;
+      }
+
+      > .arrow-space {
+        inline-size: 34px;
+        flex: none;
+      }
+
+      > .month-title {
+        flex: 1;
+        margin: 0;
+        font-size: inherit;
+        font-weight: bold;
+        text-align: center;
+        white-space: nowrap;
+      }
+    }
+
     @include forced-colors {
+      .day-number.in-range {
+        forced-color-adjust: auto;
+        background: none;
+        color: CanvasText;
+        outline: 1px solid Highlight;
+        outline-offset: -4px;
+      }
+
+      .day-number.unavailable {
+        color: GrayText;
+      }
+
       .day-number.today {
         text-decoration: underline;
       }

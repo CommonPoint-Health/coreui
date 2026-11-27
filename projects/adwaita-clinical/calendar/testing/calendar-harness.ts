@@ -30,16 +30,42 @@ export class AdwCalendarHarness extends ComponentHarness {
     return (await td?.getAttribute('aria-label')) ?? null;
   }
 
+  /** Every month heading shown ("December 2026"), for several months side by side. */
+  async getHeadings(): Promise<string[]> {
+    const hs = await this.locatorForAll(':scope > h2, .month-title')();
+    return Promise.all(hs.map(async (h) => (await h.text()).trim()));
+  }
+
+  /** The full date names of every selected cell (a range selects its ends and the days between). */
+  async getSelectedDays(): Promise<string[]> {
+    const tds = await this.locatorForAll('td[aria-selected="true"]')();
+    return Promise.all(tds.map(async (t) => (await t.getAttribute('aria-label')) ?? ''));
+  }
+
+  /** The full date names of the unavailable cells shown. */
+  async getUnavailableDays(): Promise<string[]> {
+    const tds = await this.locatorForAll('td.unavailable')();
+    return Promise.all(tds.map(async (t) => (await t.getAttribute('aria-label')) ?? ''));
+  }
+
   /** The cell with the tab stop: its full date name. */
   async getFocusDay(): Promise<string | null> {
     const td = await this.locatorForOptional('td[tabindex="0"]')();
     return (await td?.getAttribute('aria-label')) ?? null;
   }
 
-  /** Clicks the day of the shown month with this number. */
-  async selectDay(day: number): Promise<void> {
-    for (const td of await this.locatorForAll('td.day-number:not(.other-month)')()) {
-      if ((await td.text()).trim() === String(day)) return td.click();
+  /** Clicks the day of the shown month with this number (`month`: which one, when several are shown). */
+  async selectDay(day: number, month = 0): Promise<void> {
+    const grids = await this.locatorForAll('table.grid')();
+    const grid = grids[month];
+    if (!grid) throw new Error(`No month ${month} shown.`);
+    const tds = await this.locatorForAll('td.day-number:not(.other-month)')();
+    for (const td of tds) {
+      if ((await td.text()).trim() !== String(day)) continue;
+      // Match the cell to its grid through the grid's heading.
+      const label = await td.getAttribute('aria-label');
+      const heading = (await this.getHeadings())[month] ?? '';
+      if (!label || heading.split(' ').every((part) => label.includes(part))) return td.click();
     }
     throw new Error(`No day ${day} in the shown month.`);
   }

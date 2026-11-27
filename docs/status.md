@@ -1602,7 +1602,9 @@ Domain B – Framework parity review (accepted 2026-11-24, decision 0051)
 - [x] Classify (covered / composed / platform / gap / not wanted); propose gaps; maintainer review.
   Findings in `phase-2a-parity-and-qol.md`; rows in `widget-inventory.md` ("Phase 2a"); pulled-forward
   rows in `terra-mapping.md` now "Adwaita"
-- [ ] Calendar range mode and unavailable dates (needed by the date entries)
+- [x] Calendar range mode and unavailable dates (`calendar`, decision 0063): `selection="range"` with `[(range)]` and
+  `rangeStart`, `unavailable` day ranges (`AdwDateRange`, merged, binary search; reachable by arrows, not choosable),
+  `months` side by side. Harness `getHeadings()`, `getSelectedDays()`, `getUnavailableDays()`.
 - [x] `AdwBadge` + public `AdwIndicatorBin` (`badge`, decision 0054): five variants in standalone colours; the bin moved
   from `view-stack`, projects content, `max`, description linked to the first focusable child.
 - [x] `AdwIconLink` (`icon-link`, decision 0055): `a[adw-icon-link]`, `icon`, `iconPosition`, `external`.
@@ -1625,9 +1627,16 @@ Domain B – Framework parity review (accepted 2026-11-24, decision 0051)
 - [x] `AdwMultiCombo` (`dropdown`, decision 0060): the autocomplete field with an `aria-multiselectable` list; Enter /
   click toggle and keep it open; chosen values as removable chips (Backspace, arrows into the chips); "+n" fold past
   two lines while unfocused; CVA `T[]`. Harness `AdwMultiComboHarness`, unit tests, stories.
-- [ ] `AdwDateEntry`, `AdwDateRangeEntry` (after the calendar work)
-- [ ] `AdwTimeEntry`
-- [ ] `AdwDateTimeEntry` (after the date and time entries)
+- [x] `AdwDateEntry`, `AdwDateRangeEntry` (`date-entry`, decision 0065): locale-order text (any separator, ISO, Arabic
+  digits) read on blur / Enter, calendar popover (button, Alt+Down; APG Date Picker Dialog); `min` / `max` / `unavailable`
+  invalid with a message; range entry with two inputs, two-month range calendar, `adwDateRangeOrder` /
+  `adwDateRangeIncomplete`. Harnesses, unit tests, stories.
+- [x] `AdwTimeEntry` (`time-entry`, decision 0064): hour / minute / period spin-button segments (Intl order, digits,
+  12 / 24 h), `step`, list of times, value in minutes; `min` / `max` / `unavailable` (`AdwTimeRange`, end exclusive,
+  wrapping) invalid with a message. Form field: `data-ac-field-target`, errors' own `message`.
+- [x] `AdwDateTimeEntry` (`date-entry`, decision 0065): date + time entries, value an instant; `timeZone` badge,
+  `facilityTimeZone` warning and facility-time hint; `AdwDateTimeRange` unavailability split into calendar days and
+  times. Harness, unit tests, story.
 - [x] `AdwFileDropZone` (`file-drop`, decision 0062): hidden native file input behind a "Choose files…" button, drops
   through `AdwDropTarget`; CVA `File[]`, `accept` / `multiple` / `maxSize`, `rejected` with reasons, announced; border-only
   drag states (accent glow, rejected drag), compact row zone, disabled; upload list rows as a story recipe.
@@ -1639,9 +1648,9 @@ Domain C – Quality of life and bug fixes
   review below. Still open: the console-error / `NG0` check (no e2e suite listens for `console` or `pageerror`
   yet), the TODO / skip sweep (none in tracked code apart from the two Chromium skips above), and the systematic
   per-widget pass (keyboard, pointer, touch, focus return, RTL, compact, OpenDyslexic, 400 % zoom, text spacing).
-  - [ ] `npm run test:stories`: 12 stories with an open popover fail axe `aria-hidden-focus` on the CDK focus-trap
+  - [ ] `npm run test:stories`: 13 stories with an open popover fail axe `aria-hidden-focus` on the CDK focus-trap
     anchors (`div.cdk-focus-trap-anchor[tabindex=0][aria-hidden=true]`): Gear Menu, Submenu, Checks And Radios, Button
-    Sections, Menu Bar, Combo Row Open, and the open dropdown / autocomplete stories. Also fails on `main` (checked
+    Sections, Menu Bar, Combo Row Open, the open dropdown / autocomplete stories, and Time Entry List Open. Also fails on `main` (checked
     2026-11-26), so it predates Phase 2a; not in CI (unit, build, pack only). Fix: no anchors while the popover is
     non-modal, or exclude the anchors from the rule with a reason.
   - [x] Popover: only keyboard focus leaving closes it (WebKit moved focus on a press, so the next click reopened
