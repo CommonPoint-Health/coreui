@@ -54,6 +54,78 @@ $popup-max-height: 400px;
     }
   }
 
+  // Autocomplete (decision 0053): the trigger is an entry with GTK's dropdown arrow as its end icon.
+  .adw-dropdown > .combo-entry {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+
+    &:has(> .adw-entry:disabled) > .adw-entry-icon {
+      cursor: default;
+    }
+  }
+
+  // Multi combo (decision 0060): an entry box that wraps, chips before the text.
+  .adw-multi-combo {
+    display: inline-flex;
+    vertical-align: middle;
+    max-inline-size: 100%;
+
+    > .multi-combo-field {
+      flex: 1 1 auto;
+      flex-wrap: wrap;
+      min-inline-size: 0;
+      padding-block: 3px;
+
+      // Hidden chips are folded into "+n" (the chips' display would beat the UA's [hidden]).
+      > [hidden] {
+        display: none;
+      }
+
+      // 26px at regular density, so one line keeps the entry's height.
+      > .adw-chip {
+        min-block-size: max(24px, calc(var(--ac-control-min-height) - 8px));
+        cursor: default;
+      }
+
+      > .adw-entry {
+        flex: 1 1 8ch;
+        min-inline-size: 8ch;
+        min-block-size: 24px;
+      }
+
+      // Without focus the empty text field takes no line of its own after the chips.
+      &.idle > .adw-entry {
+        flex-basis: 0;
+        min-inline-size: 0;
+      }
+
+      > .adw-entry-icon {
+        align-self: flex-start;
+        margin-block-start: 1px;
+      }
+    }
+  }
+
+  // Autocomplete: the matched text in bold (GtkEntryCompletion marks it the same way).
+  .adw-option > .label > .marked > strong {
+    font-weight: 700;
+  }
+
+  // Autocomplete / search: "Searching…" and "No results" rows, laid out like an option.
+  .adw-dropdown-popup > .dropdown-status {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-inline: s.$menu_margin;
+    margin-block-end: s.$menu_margin;
+    padding-block: 9px;
+    padding-inline: s.$menu_padding;
+
+    > .adw-spinner {
+      flex: none;
+    }
+  }
+
   // Not in a popover: the popup waits, hidden, where it is declared.
   .adw-dropdown-popup {
     display: none;

@@ -317,6 +317,14 @@
         <source>slide</source>
       </segment>
     </unit>
+    <unit id="adw.chip.remove">
+      <notes>
+        <note category="location">chip/chip.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Remove</source>
+      </segment>
+    </unit>
     <unit id="adw.color-chooser.add">
       <notes>
         <note category="location">color-chooser/color-chooser.ts</note>
@@ -948,6 +956,15 @@
         <target>Close</target>
       </segment>
     </unit>
+    <unit id="adw.dropdown.no-matches">
+      <notes>
+        <note category="location">dropdown/dropdown-base.ts</note>
+        <note category="location">dropdown/multi-combo.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>No results for "<ph id="0" equiv="TEXT"/>"</source>
+      </segment>
+    </unit>
     <unit id="adw.dropdown.none">
       <notes>
         <note category="location">dropdown/dropdown.ts</note>
@@ -966,6 +983,15 @@
       <segment state="translated">
         <source>Search…</source>
         <target>Search…</target>
+      </segment>
+    </unit>
+    <unit id="adw.dropdown.searching">
+      <notes>
+        <note category="location">dropdown/dropdown-base.ts</note>
+        <note category="location">dropdown/multi-combo.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Searching…</source>
       </segment>
     </unit>
     <unit id="adw.editable-label.hint">
@@ -1194,6 +1220,14 @@
       </notes>
       <segment state="initial">
         <source>Opens in a new tab</source>
+      </segment>
+    </unit>
+    <unit id="adw.multi-combo.more">
+      <notes>
+        <note category="location">dropdown/multi-combo.ts</note>
+      </notes>
+      <segment state="initial">
+        <source><ph id="0" equiv="COUNT"/> more: <ph id="1" equiv="NAMES"/></source>
       </segment>
     </unit>
     <unit id="adw.navigation.back">
@@ -1603,6 +1637,30 @@
       <segment state="translated">
         <source>item is removable via Delete or Back Space key</source>
         <target>item is removable via Delete or Back Space key</target>
+      </segment>
+    </unit>
+    <unit id="adw.tag-entry.added">
+      <notes>
+        <note category="location">chip/tag-entry.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Added <ph id="0" equiv="TAG"/></source>
+      </segment>
+    </unit>
+    <unit id="adw.tag-entry.duplicate">
+      <notes>
+        <note category="location">chip/tag-entry.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>"<ph id="0" equiv="TAG"/>" is already added</source>
+      </segment>
+    </unit>
+    <unit id="adw.tag-entry.removed">
+      <notes>
+        <note category="location">chip/tag-entry.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Removed <ph id="0" equiv="TAG"/></source>
       </segment>
     </unit>
     <unit id="adw.toast.appeared">

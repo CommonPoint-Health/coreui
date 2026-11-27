@@ -1610,9 +1610,18 @@ Domain B – Framework parity review (accepted 2026-11-24, decision 0051)
 - [x] `AdwBreadcrumbs` (`breadcrumbs`, decision 0056): `nav[adw-breadcrumbs]`, `items` data, router links through the
   optional Router, folding into a "…" menu measured off-screen.
 - [x] `AdwPaginator` (`paginator`, decision 0057): `[(page)]`, `[(pageSize)]`, `length`, `compact`, announced.
-- [ ] `AdwChip`, `AdwChipSet`, `AdwTagEntry`
-- [ ] Dropdown / combo row `autocomplete` mode (decision 0053)
-- [ ] `AdwMultiCombo` (after chips and autocomplete)
+- [x] `AdwChip`, `AdwChipSet`, `AdwTagEntry` (`chip`, decision 0059): pill chips (static, removable with a 24 px
+  "Remove …" button, toggle with a check mark), a chip set with one tab stop (toolbar / radio group / group), and a
+  tag entry (Enter / comma, Backspace, duplicates refused, announced, CVA `string[]`).
+- [x] Dropdown `autocomplete` mode (decision 0053): `adw-dropdown autocomplete` is a text field (APG Combobox, list
+  autocomplete; focus stays, `aria-activedescendant`); typing filters and marks the match in bold, Enter picks,
+  Escape closes then clears; `loading` ("Searching…"), "No results" row (`noMatchesText`), `searchChange`,
+  `searchMatchMode="none"` for app-side filtering; on blur, text naming an option chooses it and other text fails
+  validation (`adwUnmatched`, `NG_VALIDATORS`). Harness `type()`, `blur()`, `getStatusText()`, option `getMatchedText()`.
+- [ ] Combo row `autocomplete` mode: needs an entry inside the row (AdwEntryRow layout); not built yet.
+- [x] `AdwMultiCombo` (`dropdown`, decision 0060): the autocomplete field with an `aria-multiselectable` list; Enter /
+  click toggle and keep it open; chosen values as removable chips (Backspace, arrows into the chips); "+n" fold past
+  two lines while unfocused; CVA `T[]`. Harness `AdwMultiComboHarness`, unit tests, stories.
 - [ ] `AdwDateEntry`, `AdwDateRangeEntry` (after the calendar work)
 - [ ] `AdwTimeEntry`
 - [ ] `AdwDateTimeEntry` (after the date and time entries)
@@ -1660,7 +1669,17 @@ Domain C – Quality of life and bug fixes
 - [ ] Findings accepted by the maintainer
 
 Domain D – Items carried from Phase 1 (accepted 2026-11-24)
-- [ ] D1 a11y and text-spacing suites in WebKit and Firefox (local, no screenshots)
+- [ ] D1 a11y and text-spacing suites in WebKit and Firefox (local, no screenshots). Projects `a11y-webkit`,
+  `a11y-firefox`, `text-spacing-webkit`, `text-spacing-firefox` added (`playwright.config.ts`, Desktop Safari /
+  Firefox). First full run (2026-11-26, 4 820 tests against the Group 2 Storybook): 4 749 passed, 71 failed. Open:
+  - Firefox `forced-colors` (53): Firefox's emulated palette pairs `HighlightText` #fff with `Highlight` #3399ff
+    (2.94:1) and draws disabled text `GrayText` #c0c0c0 on white; every selected or disabled item fails
+    `color-contrast`. The colours are the browser's system colours, not ours: likely an engine exception
+    (skip `color-contrast` for Firefox forced-colors), to be confirmed by the maintainer.
+  - WebKit `forced-colors` (2): `lists-boxed-list--boxed-list` and `--combo-rows`; cause not checked yet.
+  - `foundations-colors--brand` in every mode on both engines (16): the `-fg-dark` swatches show on the light
+    background. To investigate (the story, or the brand colour rules in these engines).
+  - Firefox text spacing (2): `adw-fading-label` (align story) reported as clipped horizontally.
 - [ ] D2 About / legal dialog (component or recipe; library credits as data)
 - [x] D3 Progress bar `pulse()` stepping (`progress-bar`): `pulse()` and `pulseStep` (default 0.1). Plan: port
   gtk_progress_bar_pulse / tick_cb; the first call enters stepped activity mode at the start (end when

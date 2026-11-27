@@ -1,0 +1,212 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Not in libadwaita: modelled on Nautilus's search filter tags (decision 0059). Shape from
+// libadwaita _buttons.scss `.pill`, fills and states from the button colours.
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  InjectionToken,
+  ViewEncapsulation,
+  booleanAttribute,
+  computed,
+  inject,
+  input,
+  model,
+  output,
+  viewChild,
+} from '@angular/core';
+import { __uniqueId as uniqueId } from 'adwaita-clinical';
+import { AdwIcon, type IconName } from 'adwaita-clinical/icon';
+
+/**
+ * @internal What a chip asks of the widget it sits in (a chip set or a tag
+ * entry): its tab stop, its selection, and what happens on removal.
+ */
+export interface AdwChipHost {
+  /** The tab index of the chip's focus target. */
+  tabIndexOf(chip: AdwChip): number;
+  /** The role the chip takes ('radio' in a single-selection set), else null. */
+  readonly selection: () => 'none' | 'single' | 'multiple';
+  /** Whether the host disables all its chips. */
+  readonly isDisabled: () => boolean;
+  /** Whether the chip is selected in the host. */
+  isSelected(chip: AdwChip): boolean;
+  /** The user toggled (or, in a single set, picked) the chip. */
+  toggle(chip: AdwChip): void;
+  /** The user removed the chip; called before `removed` is emitted. */
+  willRemove(chip: AdwChip): void;
+  /** The chip's focus target received focus. */
+  focused(chip: AdwChip): void;
+}
+
+/** @internal */
+export const ADW_CHIP_HOST = new InjectionToken<AdwChipHost>('ADW_CHIP_HOST');
+
+/**
+ * A compact pill for a value, a tag or a filter (AdwChip).
+ *
+ * ```html
+ * <adw-chip>Hypertension</adw-chip>
+ * <adw-chip removable (removed)="drop(a)">{{ a }}</adw-chip>
+ * <button adw-chip [(selected)]="unsigned">Unsigned</button>
+ * ```
+ *
+ * - `adw-chip` is static text; with `removable` it gets its own 24 px remove
+ *   button, labelled "Remove …", which is the chip's focus target. Delete or
+ *   Backspace on it removes the chip too. The chip does not leave the DOM by
+ *   itself: drop the value in `(removed)`.
+ * - `button[adw-chip]` is a toggle (`aria-pressed`); a selected chip shows a
+ *   check mark as well as the accent fill, so the state is not colour only.
+ *   A toggle chip cannot also be removable (no button inside a button).
+ *
+ * A projected `adw-avatar` (size 20) sits before the label.
+ */
+@Component({
+  selector: 'adw-chip, button[adw-chip]',
+  exportAs: 'adwChip',
+  imports: [AdwIcon],
+  template: `
+    @if (leadingIcon(); as icon) {
+      <adw-icon class="chip-icon" [name]="icon" />
+    }
+    <ng-content select="adw-avatar" />
+    <span class="label" [id]="labelId"><ng-content /></span>
+    @if (removable() && !isButton) {
+      <button
+        #removeButton
+        type="button"
+        class="remove"
+        [attr.aria-labelledby]="removeId + ' ' + labelId"
+        [attr.tabindex]="tabIndex()"
+        [disabled]="isDisabled()"
+        (click)="remove()"
+        (keydown)="onRemoveKeydown($event)"
+        (focus)="host?.focused(this)"
+      >
+        <span class="label-text" [id]="removeId" hidden>{{ removeText }}</span>
+        <adw-icon name="window-close-symbolic" />
+      </button>
+    }
+  `,
+  styleUrl: './chip.scss',
+  encapsulation: ViewEncapsulation.None,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    class: 'adw-chip',
+    '[class.removable]': 'removable() && !isButton',
+    '[class.toggle]': 'isButton',
+    '[class.error]': 'invalid()',
+    '[class.disabled]': 'isDisabled()',
+    '[attr.type]': 'isButton ? "button" : null',
+    '[attr.role]': 'isButton && host?.selection() === "single" ? "radio" : null',
+    '[attr.aria-pressed]': 'pressedAttr()',
+    '[attr.aria-checked]': 'checkedAttr()',
+    '[attr.tabindex]': 'isButton ? tabIndex() : null',
+    '[attr.disabled]': 'isButton && isDisabled() ? "" : null',
+    '[attr.aria-disabled]': '!isButton && isDisabled() ? "true" : null',
+    '(click)': 'onClick()',
+    '(focus)': 'isButton && host?.focused(this)',
+  },
+})
+export class AdwChip {
+  /** @internal */
+  readonly host = inject(ADW_CHIP_HOST, { optional: true });
+  /** @internal */
+  readonly el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  /** @internal */
+  readonly isButton = this.el.localName === 'button';
+
+  /** The value the chip stands for in an `adw-chip-set`; defaults to its label. */
+  readonly value = input<unknown>(undefined);
+  /** Adds a remove button (`adw-chip` only). */
+  readonly removable = input(false, { transform: booleanAttribute });
+  /** Whether a toggle chip is on. In a chip set, the set's value decides. */
+  readonly selected = model(false);
+  /** Shows the error colours, for a value that failed validation. */
+  readonly invalid = input(false, { transform: booleanAttribute });
+  /** Disables the chip (its remove button, or the toggle). */
+  readonly disabled = input(false, { transform: booleanAttribute });
+  /** A leading icon. Decorative: the label carries the meaning. */
+  readonly iconName = input<IconName | null>(null);
+
+  /** Emitted when the user removes the chip. */
+  readonly removed = output<void>();
+
+  private readonly removeButton = viewChild<ElementRef<HTMLButtonElement>>('removeButton');
+
+  protected readonly labelId = uniqueId('adw-chip-label-');
+  protected readonly removeId = uniqueId('adw-chip-remove-');
+  protected readonly removeText = $localize`:@@adw.chip.remove:Remove`;
+
+  /** Disabled by its own input or by the chip set / tag entry. */
+  readonly isDisabled = computed(() => this.disabled() || !!this.host?.isDisabled());
+
+  /** Whether the chip is on (from the chip set when it is in one). */
+  readonly isSelected = computed(() => {
+    if (!this.isButton) return false;
+    const host = this.host;
+    // `booleanAttribute` lets the bare `selected` attribute switch a chip on.
+    return host && host.selection() !== 'none' ? host.isSelected(this) : booleanAttribute(this.selected());
+  });
+
+  protected readonly leadingIcon = computed<IconName | null>(() =>
+    this.isSelected() ? 'object-select-symbolic' : this.iconName(),
+  );
+  protected readonly tabIndex = computed(() => (this.host ? this.host.tabIndexOf(this) : 0));
+  protected readonly pressedAttr = computed(() =>
+    this.isButton && this.host?.selection() !== 'single' ? String(this.isSelected()) : null,
+  );
+  protected readonly checkedAttr = computed(() =>
+    this.isButton && this.host?.selection() === 'single' ? String(this.isSelected()) : null,
+  );
+
+  /** @internal The chip's value in a set: `value`, else its label. */
+  key(): unknown {
+    const value = this.value();
+    return value === undefined ? this.label() : value;
+  }
+
+  /** The chip's label text. */
+  label(): string {
+    return this.el.querySelector(':scope > .label')?.textContent?.trim() ?? '';
+  }
+
+  /** @internal The element that takes focus: the toggle itself or the remove button. */
+  focusTarget(): HTMLElement | null {
+    if (this.isButton) return this.el;
+    return this.removeButton()?.nativeElement ?? null;
+  }
+
+  /** @internal Whether keyboard focus can land on the chip. */
+  focusable(): boolean {
+    return !this.isDisabled() && this.focusTarget() !== null;
+  }
+
+  /** Moves focus to the chip's focus target. */
+  focus(): void {
+    this.focusTarget()?.focus();
+  }
+
+  /** Removes the chip, as its remove button does. */
+  remove(): void {
+    if (this.isDisabled() || !this.removable()) return;
+    this.host?.willRemove(this);
+    this.removed.emit();
+  }
+
+  protected onClick(): void {
+    if (!this.isButton || this.isDisabled()) return;
+    if (this.host && this.host.selection() !== 'none') {
+      this.host.toggle(this);
+    } else {
+      this.selected.set(!booleanAttribute(this.selected()));
+    }
+  }
+
+  protected onRemoveKeydown(event: KeyboardEvent): void {
+    if (event.key === 'Delete' || event.key === 'Backspace') {
+      event.preventDefault();
+      this.remove();
+    }
+  }
+}

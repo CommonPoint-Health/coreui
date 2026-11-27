@@ -331,6 +331,15 @@
         <target>slide</target>
       </segment>
     </unit>
+    <unit id="adw.chip.remove">
+      <notes>
+        <note category="location">chip/chip.ts</note>
+      </notes>
+      <segment state="final">
+        <source>Remove</source>
+        <target>Remove</target>
+      </segment>
+    </unit>
     <unit id="adw.color-chooser.add">
       <notes>
         <note category="location">color-chooser/color-chooser.ts</note>
@@ -967,6 +976,16 @@
         <target>Close</target>
       </segment>
     </unit>
+    <unit id="adw.dropdown.no-matches">
+      <notes>
+        <note category="location">dropdown/dropdown-base.ts</note>
+        <note category="location">dropdown/multi-combo.ts</note>
+      </notes>
+      <segment state="final">
+        <source>No results for "<ph id="0" equiv="TEXT"/>"</source>
+        <target>No results for "<ph id="0" equiv="TEXT"/>"</target>
+      </segment>
+    </unit>
     <unit id="adw.dropdown.none">
       <notes>
         <note category="location">dropdown/dropdown.ts</note>
@@ -985,6 +1004,16 @@
       <segment state="final">
         <source>Search…</source>
         <target>Search…</target>
+      </segment>
+    </unit>
+    <unit id="adw.dropdown.searching">
+      <notes>
+        <note category="location">dropdown/dropdown-base.ts</note>
+        <note category="location">dropdown/multi-combo.ts</note>
+      </notes>
+      <segment state="final">
+        <source>Searching…</source>
+        <target>Searching…</target>
       </segment>
     </unit>
     <unit id="adw.editable-label.hint">
@@ -1224,6 +1253,15 @@
       <segment state="final">
         <source>Opens in a new tab</source>
         <target>Opens in a new tab</target>
+      </segment>
+    </unit>
+    <unit id="adw.multi-combo.more">
+      <notes>
+        <note category="location">dropdown/multi-combo.ts</note>
+      </notes>
+      <segment state="final">
+        <source><ph id="0" equiv="COUNT"/> more: <ph id="1" equiv="NAMES"/></source>
+        <target><ph id="0" equiv="COUNT"/> more: <ph id="1" equiv="NAMES"/></target>
       </segment>
     </unit>
     <unit id="adw.navigation.back">
@@ -1652,6 +1690,33 @@
       <segment state="final">
         <source>item is removable via Delete or Back Space key</source>
         <target>item is removable via Delete or Back Space key</target>
+      </segment>
+    </unit>
+    <unit id="adw.tag-entry.added">
+      <notes>
+        <note category="location">chip/tag-entry.ts</note>
+      </notes>
+      <segment state="final">
+        <source>Added <ph id="0" equiv="TAG"/></source>
+        <target>Added <ph id="0" equiv="TAG"/></target>
+      </segment>
+    </unit>
+    <unit id="adw.tag-entry.duplicate">
+      <notes>
+        <note category="location">chip/tag-entry.ts</note>
+      </notes>
+      <segment state="final">
+        <source>"<ph id="0" equiv="TAG"/>" is already added</source>
+        <target>"<ph id="0" equiv="TAG"/>" is already added</target>
+      </segment>
+    </unit>
+    <unit id="adw.tag-entry.removed">
+      <notes>
+        <note category="location">chip/tag-entry.ts</note>
+      </notes>
+      <segment state="final">
+        <source>Removed <ph id="0" equiv="TAG"/></source>
+        <target>Removed <ph id="0" equiv="TAG"/></target>
       </segment>
     </unit>
     <unit id="adw.toast.appeared">

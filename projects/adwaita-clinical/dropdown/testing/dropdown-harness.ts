@@ -4,11 +4,16 @@ import { AdwOptionHarness, OptionHarnessFilters } from './option-harness';
 
 export interface DropdownHarnessFilters extends BaseHarnessFilters {}
 
-/** Harness for a dropdown (`adw-dropdown`). The open list lives in the CDK overlay container. */
+/**
+ * Harness for a dropdown (`adw-dropdown`), also in `autocomplete` mode, where
+ * the combobox is a text field. The open list lives in the CDK overlay container.
+ */
 export class AdwDropdownHarness extends ComponentHarness {
   static hostSelector = '.adw-dropdown';
 
-  private readonly button = this.locatorFor('button.combo');
+  /** The combobox: the button, or the text field in autocomplete mode. */
+  private readonly button = this.locatorFor('button.combo, .combo-entry > input');
+  private readonly field = this.locatorForOptional('.combo-entry > input');
 
   static with(options: DropdownHarnessFilters = {}): HarnessPredicate<AdwDropdownHarness> {
     return new HarnessPredicate(AdwDropdownHarness, options);
@@ -16,7 +21,32 @@ export class AdwDropdownHarness extends ComponentHarness {
 
   /** The text on the button: the selected option's label, or the placeholder. */
   async getValueText(): Promise<string> {
+    const field = await this.field();
+    if (field) return field.getProperty<string>('value');
     return (await (await this.locatorFor('button.combo > .label')()).text()).trim();
+  }
+
+  /** Autocomplete: replaces the text in the field, as typing does. */
+  async type(text: string): Promise<void> {
+    const field = await this.field();
+    if (!field) throw new Error('The dropdown is not in autocomplete mode.');
+    await field.clear();
+    if (text) await field.sendKeys(text);
+  }
+
+  /** Autocomplete: moves focus out of the field (which commits its text). */
+  async blur(): Promise<void> {
+    return (await this.button()).blur();
+  }
+
+  /** The "Searching…" or "No results" row of the open list, or null. */
+  async getStatusText(): Promise<string | null> {
+    if (!(await this.isOpen())) return null;
+    // Only one list is open at a time.
+    const status = await this.documentRootLocatorFactory().locatorForOptional(
+      '.adw-popover .adw-dropdown-popup > .dropdown-status',
+    )();
+    return status ? (await status.text()).trim() : null;
   }
 
   async isOpen(): Promise<boolean> {
@@ -31,9 +61,12 @@ export class AdwDropdownHarness extends ComponentHarness {
     return (await (await this.button()).getAttribute('aria-invalid')) === 'true';
   }
 
-  /** Opens the list with a click (does nothing if open). */
+  /** Opens the list with a click, or Down in autocomplete mode (does nothing if open). */
   async open(): Promise<void> {
-    if (!(await this.isOpen())) await (await this.button()).click();
+    if (await this.isOpen()) return;
+    const field = await this.field();
+    if (field) return field.sendKeys(TestKey.DOWN_ARROW);
+    await (await this.button()).click();
   }
 
   /** Closes the list with Escape (does nothing if closed). */

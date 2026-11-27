@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 export { AdwDropdown } from './dropdown';
+export { AdwMultiCombo } from './multi-combo';
 export { type DropdownSearchMatchMode } from './dropdown-base';
 export { AdwOption, AdwOptionSection } from './option';
 

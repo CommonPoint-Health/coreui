@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { ChangeDetectionStrategy, Component, afterNextRender, input, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, afterNextRender, inject, input, signal, viewChild } from '@angular/core';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { moduleMetadata } from '@storybook/angular-vite';
 import { AdwDropdown } from './dropdown';
@@ -46,10 +47,104 @@ class DropdownShown {
   }
 }
 
+const MEDICATIONS = {
+  recent: ['Amlodipine 5 mg tablet', 'Metformin 500 mg tablet'],
+  formulary: [
+    'Amlodipine 10 mg tablet',
+    'Amlodipine and benazepril',
+    'Atorvastatin 20 mg tablet',
+    'Lisinopril 10 mg tablet',
+    'Metoprolol 25 mg tablet',
+  ],
+};
+
+/** An autocomplete with `text` typed on render, so screenshots show the open, filtered list. */
+@Component({
+  selector: 'adw-autocomplete-shown',
+  imports: [AdwDropdown, AdwOption, AdwOptionSection, ReactiveFormsModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <adw-dropdown aria-label="Medication" autocomplete [formControl]="control" [loading]="loading()"
+                  noMatchesText="No medications match" style="inline-size: 20rem">
+      @if (!loading()) {
+        <adw-option-section title="Recent">
+          @for (m of meds.recent; track m) {
+            <adw-option [value]="m">{{ m }}</adw-option>
+          }
+        </adw-option-section>
+        <adw-option-section title="Formulary">
+          @for (m of meds.formulary; track m) {
+            <adw-option [value]="m">{{ m }}</adw-option>
+          }
+        </adw-option-section>
+      }
+    </adw-dropdown>
+  `,
+})
+class AutocompleteShown {
+  readonly text = input('');
+  readonly loading = input(false);
+  readonly invalid = input(false);
+  protected readonly meds = MEDICATIONS;
+  protected readonly control = new FormControl<string | null>(null);
+  private readonly el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+
+  constructor() {
+    afterNextRender(() => {
+      const field = this.el.querySelector('input') as HTMLInputElement;
+      if (!this.text()) return;
+      field.focus();
+      field.value = this.text();
+      field.dispatchEvent(new Event('input'));
+      if (this.invalid()) {
+        // An event rather than blur(): the story frame may not have focus, and then no blur fires.
+        field.dispatchEvent(new FocusEvent('blur'));
+        this.control.markAsTouched();
+      }
+    });
+  }
+}
+
+/** Options loaded for the typed text after a delay, as from a server. */
+@Component({
+  selector: 'adw-autocomplete-async',
+  imports: [AdwDropdown, AdwOption],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <label for="ac-patient" class="heading">Patient</label>
+    <adw-dropdown buttonId="ac-patient" autocomplete searchMatchMode="none" [loading]="loading()"
+                  (searchChange)="find($event)" [(value)]="value" style="inline-size: 20rem">
+      @for (p of results(); track p) {
+        <adw-option [value]="p">{{ p }}</adw-option>
+      }
+    </adw-dropdown>
+    <p class="dim">value = {{ value() ?? 'null' }}</p>
+  `,
+})
+class AutocompleteAsync {
+  private static readonly PATIENTS = ['Jane Smith', 'John Smithers', 'Asmita Rao', 'Dana Kim', 'Kofi Osei', 'Priya Patel'];
+  protected readonly loading = signal(false);
+  protected readonly results = signal<string[]>([]);
+  protected readonly value = signal<string | null>(null);
+  private timer: ReturnType<typeof setTimeout> | undefined;
+
+  protected find(text: string): void {
+    clearTimeout(this.timer);
+    this.loading.set(!!text.trim());
+    this.results.set([]);
+    if (!text.trim()) return;
+    this.timer = setTimeout(() => {
+      const t = text.trim().toLocaleLowerCase();
+      this.results.set(AutocompleteAsync.PATIENTS.filter((p) => p.toLocaleLowerCase().includes(t)));
+      this.loading.set(false);
+    }, 600);
+  }
+}
+
 const meta: Meta<AdwDropdown> = {
   title: 'Controls/Dropdown',
   tags: ['autodocs'],
-  decorators: [moduleMetadata({ imports: [AdwDropdown, AdwOption, DropdownShown] })],
+  decorators: [moduleMetadata({ imports: [AdwDropdown, AdwOption, DropdownShown, AutocompleteShown, AutocompleteAsync] })],
   parameters: {
     docs: {
       description: {
@@ -61,6 +156,9 @@ const meta: Meta<AdwDropdown> = {
           '("(None)"), `compareWith`, `disabled`, `invalid`; `buttonId` for `<label for>`, or `aria-label` / ' +
           '`aria-labelledby`. `adw-option-section [title]` groups options under a header (GtkDropDown:header-factory; ' +
           'role group), in `adw-combo-row` too; a search hides sections it empties. Angular forms. ' +
+          '`autocomplete` makes it a text field that filters as you type (APG Combobox, list autocomplete; ' +
+          'decision 0053): `loading`, `noMatchesText`, `searchChange`, `searchMatchMode="none"` for app-side ' +
+          'filtering; unmatched text fails validation with `adwUnmatched`. ' +
           'Harness: `adwaita-clinical/dropdown/testing`.',
       },
     },
@@ -142,5 +240,54 @@ export const Interactive: Story = {
           <adw-option value="4">Paediatrics</adw-option>
         </adw-dropdown>
       </div>`,
+  }),
+};
+
+/**
+ * `autocomplete` turns the button into a text field (APG Combobox, list autocomplete): typing filters
+ * the options and marks the match in bold, focus stays in the field (`aria-activedescendant`), Enter
+ * picks, Escape closes and then clears. Text that names no option fails validation (`adwUnmatched`).
+ * `loading` shows "Searching…"; `searchChange` and `searchMatchMode="none"` let an app load options.
+ */
+export const Autocomplete: Story = {
+  render: () => ({
+    template: `
+      <div class="background" style="display: grid; gap: 280px; padding: 24px; align-content: start">
+        <adw-autocomplete-shown text="Amlo" />
+      </div>`,
+  }),
+};
+
+export const AutocompleteStates: Story = {
+  render: () => ({
+    template: `
+      <div class="background" style="display: grid; gap: 120px; padding: 24px; align-content: start">
+        <adw-autocomplete-shown text="xyzzy" />
+      </div>`,
+  }),
+};
+
+export const AutocompleteLoading: Story = {
+  render: () => ({
+    template: `
+      <div class="background" style="display: grid; padding: 24px; padding-block-end: 120px">
+        <adw-autocomplete-shown text="Amlo" [loading]="true" />
+      </div>`,
+  }),
+};
+
+export const AutocompleteInvalid: Story = {
+  render: () => ({
+    template: `
+      <div class="background" style="display: grid; padding: 24px">
+        <adw-autocomplete-shown text="Aspirin" [invalid]="true" />
+      </div>`,
+  }),
+};
+
+export const AutocompleteAsyncSource: Story = {
+  tags: ['no-visual'],
+  render: () => ({
+    template: `<div class="background" style="display: grid; gap: 6px; padding: 24px; padding-block-end: 240px"><adw-autocomplete-async /></div>`,
   }),
 };
