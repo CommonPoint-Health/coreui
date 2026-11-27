@@ -5,6 +5,7 @@ import { moduleMetadata } from '@storybook/angular-vite';
 import { AdwButton } from 'adwaita-clinical/button';
 import { AdwIcon } from 'adwaita-clinical/icon';
 import { AdwPopover } from 'adwaita-clinical/popover';
+import { AdwSwitch } from 'adwaita-clinical/switch';
 import { AdwMenuBar, AdwMenuBarItem } from './menu-bar';
 import { AdwMenuButton } from './menu-button';
 import { AdwMenuItem, AdwMenuSection, AdwPopoverMenu } from './popover-menu';
@@ -200,7 +201,8 @@ const meta: Meta<AdwMenuButton> = {
         component:
           'Import from `adwaita-clinical/menu`. `button[adw-menu-button]` (GtkMenuButton; APG Menu Button) opens an ' +
           '`adw-popover-menu` (`[menu]`) or an `adw-popover` (`[popover]`). Inputs: `iconName`, `label`, `direction` ' +
-          '(down, up, start, end, none), `alwaysShowArrow`, `primary` (F10), and the button inputs (`flat`, `circular`, ' +
+          '(down, up, start, end, none), `alwaysShowArrow`, `primary` (F10), `[(active)]` (GtkMenuButton:active: ' +
+          'follows the popup and opens or closes it from code), and the button inputs (`flat`, `circular`, ' +
           '`variant` …). Items: `button[adw-menu-item]` (`a` for links), `button[adw-menu-item-check]`, ' +
           '`button[adw-menu-item-radio]` with `[(checked)]`, `accel`, `disabled` (still focusable), `(activated)`, ' +
           "`[submenu]` (another `adw-popover-menu` with a `label`, which slides in with a back item: GTK's sliding " +
@@ -282,6 +284,30 @@ export const SplitButtons: Story = {
           <div style="inline-size: 120px"><adw-split-button label="Sign and send to the referring physician" canShrink [menu]="m" style="max-inline-size: 100%" /></div>
         </div>
         <adw-popover-menu #m aria-label="Sign options"><button adw-menu-item>Sign and close</button></adw-popover-menu>
+      </div>`,
+  }),
+};
+
+export const ActiveModel: Story = {
+  decorators: [moduleMetadata({ imports: [AdwSwitch] })],
+  render: () => ({
+    props: { open: signal(false) },
+    template: `
+      <div class="background" style="display: flex; gap: 18px; align-items: center; padding: 24px 24px 220px">
+        <button adw-menu-button label="Encounter actions" [menu]="actions" [(active)]="open"></button>
+        <adw-popover-menu #actions aria-label="Encounter actions">
+          <button adw-menu-item>Edit note</button>
+          <button adw-menu-item>Send to patient portal</button>
+          <button adw-menu-item>Schedule follow-up</button>
+          <adw-menu-section>
+            <button adw-menu-item>Void encounter</button>
+          </adw-menu-section>
+        </adw-popover-menu>
+        <label style="display: flex; gap: 8px; align-items: center">
+          <button adw-switch [(active)]="open"></button>
+          Open from code
+        </label>
+        <code class="dimmed">active = {{ open() }}</code>
       </div>`,
   }),
 };
