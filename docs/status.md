@@ -1593,7 +1593,9 @@ In progress. Plan: `docs/spec/phase-2a-parity-and-qol.md` (decision 0046). Desig
 (`2a-component-mockups/` under `AC_REFERENCE_DIR`); entry points and autocomplete on the dropdown: decision 0053.
 
 Domain A – Skeleton loader (accepted)
-- [ ] `AdwSkeleton` (`skeleton`): inventory row, plan comment, decision for the design
+- [x] `AdwSkeleton` (`skeleton`, decision 0058): `.skeleton` utility class (`.circle`, `.card`, `.button`), `adw-skeleton`
+  with `lines` (1lh each, last shorter), `width`, `shape`, `delay` (300 ms, space kept). Region pattern (`aria-busy`, one
+  announcement) documented in the stories. Column view / grid view `loading` comes with the column-view additions.
 
 Domain B – Framework parity review (accepted 2026-11-24, decision 0051)
 - [x] Capability checklist from `reference/docs/` (Angular Material, Bootstrap, Yeti)
@@ -1601,11 +1603,13 @@ Domain B – Framework parity review (accepted 2026-11-24, decision 0051)
   Findings in `phase-2a-parity-and-qol.md`; rows in `widget-inventory.md` ("Phase 2a"); pulled-forward
   rows in `terra-mapping.md` now "Adwaita"
 - [ ] Calendar range mode and unavailable dates (needed by the date entries)
-- [ ] `AdwBadge` + public `AdwIndicatorBin`
-- [ ] `AdwIconLink`
+- [x] `AdwBadge` + public `AdwIndicatorBin` (`badge`, decision 0054): five variants in standalone colours; the bin moved
+  from `view-stack`, projects content, `max`, description linked to the first focusable child.
+- [x] `AdwIconLink` (`icon-link`, decision 0055): `a[adw-icon-link]`, `icon`, `iconPosition`, `external`.
 - [ ] `AdwFormField`, `AdwFieldset`, `AdwValidationSummary`
-- [ ] `AdwBreadcrumbs`
-- [ ] `AdwPaginator`
+- [x] `AdwBreadcrumbs` (`breadcrumbs`, decision 0056): `nav[adw-breadcrumbs]`, `items` data, router links through the
+  optional Router, folding into a "…" menu measured off-screen.
+- [x] `AdwPaginator` (`paginator`, decision 0057): `[(page)]`, `[(pageSize)]`, `length`, `compact`, announced.
 - [ ] `AdwChip`, `AdwChipSet`, `AdwTagEntry`
 - [ ] Dropdown / combo row `autocomplete` mode (decision 0053)
 - [ ] `AdwMultiCombo` (after chips and autocomplete)
