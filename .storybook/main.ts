@@ -7,7 +7,13 @@ const lib = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../proje
 
 const config: StorybookConfig = {
   stories: ['./*.mdx', '../projects/adwaita-clinical/**/*.stories.ts'],
-  addons: ['@storybook/addon-docs', '@storybook/addon-a11y', '@storybook/addon-vitest'],
+  addons: [
+    {
+      name: 'addon-storybook-sync',
+      options: {
+        port: Number(process.env.WEBSTORM_ADDON_STORYBOOK_SYNC_PORT) || undefined,
+      },
+    },'@storybook/addon-docs', '@storybook/addon-a11y', '@storybook/addon-vitest'],
   framework: '@storybook/angular-vite',
   staticDirs: [{ from: '../projects/adwaita-clinical/fonts', to: '/assets/adwaita-clinical/fonts' }],
   core: { disableTelemetry: true },
