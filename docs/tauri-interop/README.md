@@ -200,8 +200,8 @@ T2–T4 can run in parallel once T1 is done; T3 does not need T1.
 - [ ] Linux tiled-edge state (shim), for frame styling.
 
 ### T2 – Window chrome (`window-chrome.md`)
-- [ ] Icons: `window-minimize-symbolic`, `window-maximize-symbolic`, `window-restore-symbolic`
-      (the set has none; the maintainer adds them to the generator, Q4). Blocks
+- [x] Icons: `window-minimize-symbolic`, `window-maximize-symbolic`, `window-restore-symbolic`
+      (added to `icons/` by the maintainer, Q4; icon font rebuilt 2026-11-27). No longer blocks
       `AdwWindowControls`.
 - [ ] `AdwWindowControls` (decoration-layout parsing ported from `gtkwindowcontrols.c`, styles
       from `_header-bar.scss` `windowcontrols`).
@@ -279,7 +279,7 @@ CLAUDE.md §11 applies to the `ui` components unchanged. For `src` services and 
 - **Q7** CI runners: left open until development starts.
 
 Answered (2026-11-27): Q1 no `StatusNotifierItem`; Q2 Adwaita-styled controls (D10); Q3 exact
-system accent with an AA adjustment (D9); Q4 the maintainer adds the missing icons; Q5 system text
+system accent with an AA adjustment (D9); Q4 the maintainer adds the missing icons (done, 2026-11-27); Q5 system text
 scaling with our fonts (D11); Q6 not on the roadmap; Q8 AppMenu registrar and
 `appmenu-gtk-module` supported (D8).
 

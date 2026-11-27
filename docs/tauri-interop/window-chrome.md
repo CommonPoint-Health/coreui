@@ -27,7 +27,7 @@ OS's). Renders the buttons for its side of the layout string:
 |---|---|---|
 | `icon` | app icon (`.icon`, decorative unless it opens the window menu) | an icon is configured |
 | `menu` | window menu button (`open-menu-symbolic`, accessible name "Window Menu") | the backend can show a window menu |
-| `minimize` | `window-minimize-symbolic` (new icons from the maintainer's generator, Q4) | not a dialog-like window |
+| `minimize` | `window-minimize-symbolic` (in the icon set since 2026-11-27, Q4) | not a dialog-like window |
 | `maximize` | `window-maximize-symbolic` / `window-restore-symbolic` when maximized; name "Maximize" / "Restore" | resizable |
 | `close` | `window-close-symbolic` | deletable |
 
