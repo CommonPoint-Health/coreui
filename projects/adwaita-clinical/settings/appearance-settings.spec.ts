@@ -94,18 +94,24 @@ describe('AdwAppearanceSettings', () => {
     expect(localStorage.getItem('adwaita-clinical.contrast')).toBe('system');
   });
 
-  it('sets density and font through the combo rows', async () => {
+  it('sets density on the scale and font through the combo row', async () => {
     const { fixture, settings } = await setup();
-    expect(await settings.getDensity()).toBe('Regular');
+    expect(await settings.getDensity()).toBe(0);
+    expect(await settings.getDensityText()).toBe('Regular, 0');
     expect(await settings.getFont()).toBe('Adwaita Sans');
-    await settings.selectDensity('Compact');
+    await settings.setDensity(50);
     await settings.selectFont('OpenDyslexic');
     await fixture.whenStable();
     expect(TestBed.inject(DensityService).density()).toBe('compact');
     expect(TestBed.inject(FontService).font()).toBe('opendyslexic');
     expect(html().getAttribute('data-ac-density')).toBe('compact');
     expect(html().getAttribute('data-ac-font')).toBe('opendyslexic');
-    expect(await settings.getDensity()).toBe('Compact');
+    expect(localStorage.getItem('adwaita-clinical.density')).toBe('compact');
+    await settings.setDensity(85);
+    await fixture.whenStable();
+    expect(TestBed.inject(DensityService).level()).toBe(85);
+    expect(await settings.getDensityText()).toBe('Dense, 85');
+    expect(localStorage.getItem('adwaita-clinical.density')).toBe('85');
   });
 
   it('names the brand typeface as the default document font', async () => {

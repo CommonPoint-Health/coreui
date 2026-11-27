@@ -1,17 +1,26 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 //
-// Density. Adwaita has a single, touch-friendly density ("regular"). The
-// compact density comes from Terra and is for data-heavy screens.
+// Density (decision 0069). Adwaita has a single, touch-friendly density
+// ("regular"). Data-heavy screens need less: the user picks a level on a scale
+// from 0 (regular, libadwaita's measurements) to 100 (dense, from Terra).
+// Named stops: regular 0, compact 50, dense 100.
 //
-// Selected by the user at runtime: DensityService sets data-ac-density on <html>
-// (or on any container, for a compact region) and saves the choice to
-// localStorage. Apps can supply a DensityStorage to sync it with a server.
+// DensityService sets the level on <html> (the --ac-density-level property,
+// 0–1, inline) together with data-ac-density, the nearest named stop, and
+// saves the choice to localStorage; apps can supply a DensityStorage to sync it
+// with a server. A region can use another density with its own
+// data-ac-density="regular|compact|dense" attribute.
 //
-// Components must size themselves from these properties, never from
-// hard-coded pixel heights, so both densities work everywhere.
+// Every size below is interpolated between its regular and dense values and
+// rounded to whole pixels. Components must size themselves from these
+// properties, never from hard-coded pixel heights, so every level works.
 //
-// Regular values are libadwaita's own measurements. Compact values are the
-// starting point; tune them in Phase 1 and keep this file the only source.
+// OpenDyslexic's glyphs are much taller than Adwaita Sans's at the same size:
+// dense rows and controls squeeze them against their edges and each other.
+// With that font the level counts for half (dense looks like compact), so the
+// reader who picked it for readability keeps the room it needs.
+
+@use 'sass:map';
 
 $regular: (
   'spacing': 6px,             // libadwaita's base unit ($menu_margin); layouts use multiples
@@ -21,10 +30,11 @@ $regular: (
   'row-padding-inline': 12px,
   'headerbar-min-height': 47px,
   'table-row-min-height': 36px,
+  'table-cell-padding-block': 8px, // column view cells (adw: _lists.scss columnview cell)
   'menu-item-min-height': 32px, // popover menu items (modelbutton) and dropdown rows
 ) !default;
 
-$compact: (
+$dense: (
   'spacing': 4px,
   'control-min-height': 28px,
   'control-padding-inline': 8px,
@@ -32,20 +42,50 @@ $compact: (
   'row-padding-inline': 10px,
   'headerbar-min-height': 40px,
   'table-row-min-height': 28px,
+  'table-cell-padding-block': 2px,
   'menu-item-min-height': 28px,
 ) !default;
 
-@mixin _props($map) {
-  @each $k, $v in $map { --ac-#{$k}: #{$v}; }
+// How much of the level applies with OpenDyslexic (see above).
+$opendyslexic-factor: 0.5 !default;
+
+// The named stops on the scale, as fractions (DensityService DENSITY_LEVELS, in %).
+$levels: (
+  'regular': 0,
+  'compact': 0.5,
+  'dense': 1,
+);
+
+@mixin _props {
+  @each $k, $v in $regular {
+    $d: map.get($dense, $k);
+    @if $d == null or $d == $v {
+      --ac-#{$k}: #{$v};
+    } @else {
+      --ac-#{$k}: round(calc(#{$v} + #{$d - $v} * var(--ac-density-level, 0) * var(--ac-density-font-factor, 1)), 1px);
+    }
+  }
 }
 
 @mixin density-tokens {
-  :root,
-  [data-ac-density='regular'] {
-    @include _props($regular);
+  @each $name, $level in $levels {
+    [data-ac-density='#{$name}'] {
+      --ac-density-level: #{$level};
+    }
   }
 
-  [data-ac-density='compact'] {
-    @include _props($compact);
+  [data-ac-font='opendyslexic'] {
+    --ac-density-font-factor: #{$opendyslexic-factor};
+  }
+
+  [data-ac-font='adwaita'] {
+    --ac-density-font-factor: 1;
+  }
+
+  // Restated wherever the level or the font can change, since custom properties resolve where declared.
+  :root,
+  [data-ac-density],
+  [data-ac-font] {
+    @include _props;
   }
 }

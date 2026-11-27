@@ -1733,6 +1733,34 @@ test. Decision 0067. -->
   to the button as for a click; a disabled button stays closed and reports `false`. Unit tests, story
   "Active Model" (mockup `menu-button-active`).
 
+QoL pass (maintainer list, 2026-11-27)
+- [x] View switcher (`view-stack`): its button styles were lost when the indicator bin moved to `badge`
+  (403bbd0); restored (flat buttons, 6px icon/label gap, narrow layout in the bottom bar).
+- [x] Demo "In basket" button used a bare icon plus text (styled as an icon-only button); now `adw-button-content`.
+- [ ] `beaker-symbolic` is drawn at 82 % with a 0.94 px stroke (`data-optical-inset="crowded"`), lighter and
+  smaller than its neighbours; 20 other specialty icons share the inset. The SVGs come from outside the repo:
+  needs a redraw there (Phase 2b). Demo and stories use `results-multiple-symbolic` meanwhile.
+- [x] Fieldset (`form-field`): the legend is no longer floated; title/description spacing is its own 6px margin
+  (libadwaita `box.labels`), the same in WebKit and Chromium (overlapped where the float was not honoured).
+- [x] Date entries: the calendar popover is centred on the field (was start-aligned), still pushed into the viewport.
+- [x] Multi combo: choosing an option clears the typed text and shows the whole list again; `AdwOption.iconName`
+  shows a leading icon in the list and on the chip (pools vs people). Chip harness `getIconName()`.
+- [x] Carousel: a mouse drag turned snapping back on before scrolling, so the browser snapped to the nearer page
+  (usually the one the drag left) and then animated across it: drags felt like they were pulled back.
+  Snapping now returns after the scroll starts. Touchpad swipes were not reproducible here; recheck on a trackpad.
+- [x] Toast and banner `variant` (success, warning, error, urgent, critical) and `.urgent` / `.critical`
+  colours (decision 0068). Demo: Feedback page.
+  Badges take `urgent` and `critical` too; the OSD surfaces restate the urgency colours.
+- [x] One `variant` (`StatusVariant`) on chips, entries and every field, level bars and progress bars
+  (decision 0068); validation still shows `error`. Destructive buttons stay red. Demo: Forms and Feedback pages.
+  Visual baselines for the new Status stories not generated.
+- [x] Unavailable-day / time overrides: `allowOverride` on the date, date-range, time and date-time entries
+  (decision 0070): an error first, confirmed with the form field's Override link (then yellow, with Undo);
+  `override()` / `(overrideChange)` for endpoints. Demo: Forms page. Baselines for the Override stories not generated.
+- [x] Density scale: regular 0 – compact 50 – dense 100 (old compact), CSS interpolation, OpenDyslexic counts
+  half the level, settings scale (decision 0069). Scale end-mark labels stay inside the scale.
+  Visual baselines for `dense` (was `compact`) not regenerated.
+
 ## Phase 2b – Icon refinement
 Closed 2026-11-23: no changes needed. Findings: `docs/spec/phase-2b-icon-refinement.md`.
 - [x] Review against `icon-library-master/`: the app draws nothing itself (GTK does); our font

@@ -84,6 +84,13 @@ export interface AdwDateErrors {
   adwDateUnavailable?: { date: Date; range: AdwDateRange; message: string };
 }
 
+/**
+ * An unavailable day the user chose anyway, in an entry with `allowOverride`
+ * (decision 0070): the day, the unavailable range that holds it, and the
+ * message that would otherwise have been the error.
+ */
+export type AdwDateOverride = NonNullable<AdwDateErrors['adwDateUnavailable']>;
+
 /** The message for text that is no date. */
 export function parseError(text: string, locale: string): AdwDateErrors {
   const pattern = datePlaceholder(locale);

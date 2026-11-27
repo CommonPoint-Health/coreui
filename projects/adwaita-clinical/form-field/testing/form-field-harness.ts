@@ -14,7 +14,6 @@ export class AdwFormFieldHarness extends ComponentHarness {
   private readonly requiredMark = this.locatorForOptional('.label > .required');
   private readonly optionalMark = this.locatorForOptional('.label > .optional');
   private readonly hintEl = this.locatorForOptional('.message.hint');
-  private readonly errorEl = this.locatorForOptional('.message.error');
   private readonly counterEl = this.locatorForOptional('.counter');
 
   static with(options: FormFieldHarnessFilters = {}): HarnessPredicate<AdwFormFieldHarness> {
@@ -41,9 +40,31 @@ export class AdwFormFieldHarness extends ComponentHarness {
     return hint ? (await hint.text()).trim() : null;
   }
 
+  /** The error message (without the override sentence and link). */
   async getError(): Promise<string | null> {
-    const error = await this.errorEl();
-    return error ? (await error.text({ exclude: 'adw-icon' })).trim() : null;
+    const text = await this.locatorForOptional('.message.error > span > span')();
+    return text ? (await text.text()).trim() : null;
+  }
+
+  /** Whether the error offers an "Override" link (decision 0070). */
+  async canOverride(): Promise<boolean> {
+    return (await this.locatorForOptional('.message.error .override-link')()) !== null;
+  }
+
+  /** Clicks the error's "Override" link. */
+  async override(): Promise<void> {
+    await (await this.locatorFor('.message.error .override-link')()).click();
+  }
+
+  /** The confirmed override's message ("Overriding: …"), or null. */
+  async getOverrideWarning(): Promise<string | null> {
+    const text = await this.locatorForOptional('.message.warning > span > span')();
+    return text ? (await text.text()).trim() : null;
+  }
+
+  /** Clicks the override's "Undo" link. */
+  async undoOverride(): Promise<void> {
+    await (await this.locatorFor('.message.warning .override-link')()).click();
   }
 
   async getCounter(): Promise<string | null> {

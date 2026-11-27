@@ -29,7 +29,7 @@ export class AdwEntryIcon {}
 @Directive({
   host: {
     class: 'adw-entry-wrapper',
-    '[class.error]': 'entry()?.invalid()',
+    '[class]': 'entry()?.statusClass() ?? ""',
     '(click)': 'focusInput($event)',
   },
 })

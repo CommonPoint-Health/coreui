@@ -152,3 +152,26 @@ export const TextArea: Story = {
       </div>`,
   }),
 };
+
+/**
+ * `variant` (decision 0068) colours an entry's text and focus ring, as libadwaita's `.warning` or
+ * `.success` on an entry; a failed validation shows `error` instead. Say what the colour means in
+ * the hint.
+ */
+export const Status: Story = {
+  render: () => ({
+    template: `
+      <div class="background" style="padding: 16px; display: grid; gap: 12px; max-inline-size: 22rem">
+        <label for="es-ok">Sodium (normal)</label>
+        <input adw-entry id="es-ok" value="140" variant="success" />
+        <label for="es-warn">Glucose (high)</label>
+        <input adw-entry id="es-warn" value="11.2" variant="warning" />
+        <label for="es-urgent">Lactate (urgent)</label>
+        <adw-entry><input adw-entry id="es-urgent" value="3.1" variant="urgent" /></adw-entry>
+        <label for="es-crit">Potassium (critical)</label>
+        <adw-entry><input adw-entry id="es-crit" value="6.8" variant="critical" /></adw-entry>
+        <label for="es-err">Hemoglobin (invalid)</label>
+        <input adw-entry id="es-err" value="abc" variant="error" />
+      </div>`,
+  }),
+};

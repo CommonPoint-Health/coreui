@@ -135,7 +135,7 @@ export class AdwViewStackPage {
  * <adw-view-switcher [stack]="stack" policy="wide" />
  * <adw-view-stack #stack [(activePage)]="view">
  *   <adw-view-stack-page name="summary" title="Summary" iconName="go-home-symbolic">…</adw-view-stack-page>
- *   <adw-view-stack-page name="results" title="Results" iconName="beaker-symbolic" [badgeNumber]="3">
+ *   <adw-view-stack-page name="results" title="Results" iconName="results-multiple-symbolic" [badgeNumber]="3">
  *     <ng-template adwViewStackPageContent>…created when first shown…</ng-template>
  *   </adw-view-stack-page>
  * </adw-view-stack>

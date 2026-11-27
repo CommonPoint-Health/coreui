@@ -152,3 +152,28 @@ export const TagEntry: Story = {
       </div>`,
   }),
 };
+
+/**
+ * `variant` (decision 0068) tints a chip with a status colour; a selected toggle chip takes the
+ * status fill. `invalid` shows `error` whatever the variant. Pair the colour with wording or an icon.
+ */
+export const Status: Story = {
+  render: () => ({
+    template: `
+      <div class="background" style="padding: 16px; display: grid; gap: 12px">
+        <div style="display: flex; gap: 6px; flex-wrap: wrap">
+          <adw-chip variant="success" iconName="circle-check-symbolic">Verified</adw-chip>
+          <adw-chip variant="warning" iconName="dialog-warning-symbolic">Pending review</adw-chip>
+          <adw-chip variant="error" removable>Unknown code</adw-chip>
+          <adw-chip variant="urgent" iconName="alarm-clock-symbolic">Due in 1 hour</adw-chip>
+          <adw-chip variant="critical" iconName="dialog-error-symbolic" removable>Potassium 6.8</adw-chip>
+        </div>
+        <div style="display: flex; gap: 6px; flex-wrap: wrap">
+          <button adw-chip variant="urgent">Urgent</button>
+          <button adw-chip variant="urgent" [selected]="true">Urgent</button>
+          <button adw-chip variant="critical">Critical</button>
+          <button adw-chip variant="critical" [selected]="true">Critical</button>
+        </div>
+      </div>`,
+  }),
+};

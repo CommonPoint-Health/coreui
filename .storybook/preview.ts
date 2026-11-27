@@ -190,7 +190,7 @@ const preview: Preview = {
     },
     density: {
       description: 'Density',
-      toolbar: { title: 'Density', icon: 'component', items: ['regular', 'compact'], dynamicTitle: true },
+      toolbar: { title: 'Density', icon: 'component', items: ['regular', 'compact', 'dense'], dynamicTitle: true },
     },
     font: {
       description: 'Document font',

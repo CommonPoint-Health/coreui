@@ -256,8 +256,8 @@ $ease-out-cubic: e.easing('ease-out-cubic');
       }
     }
 
-    // adw: row.entry.error (L307–315): the title is not dimmed.
-    &.error .editable-area > .title {
+    // adw: row.entry.error (L307–315): the title is not dimmed; the other statuses alike.
+    &#{$any-status} .editable-area > .title {
       opacity: 1;
     }
   }

@@ -447,8 +447,11 @@ export class AdwCarousel {
       },
       end: (_velocity, to) => {
         this.dragging.set(false);
-        viewport.style.removeProperty('scroll-snap-type');
+        // Scroll first, then let snapping back: turned on while the drag sits between pages, it
+        // snaps to the nearer page (usually the one the drag left) before the animation starts,
+        // so a short drag jumped back and then crossed the page again.
         this.scrollTo(Math.round(to));
+        if (!this.snapTimer) this.restoreSnap();
       },
     };
     const tracker = new __SwipeTracker(swipeable);

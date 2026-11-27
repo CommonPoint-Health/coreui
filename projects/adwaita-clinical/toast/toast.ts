@@ -13,6 +13,7 @@ import {
   TemplateRef,
   ViewEncapsulation,
   afterNextRender,
+  computed,
   createComponent,
   inject,
   input,
@@ -24,10 +25,42 @@ import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { Observable, Subject } from 'rxjs';
 import { AdwButton } from 'adwaita-clinical/button';
-import { AdwIcon } from 'adwaita-clinical/icon';
+import { AdwIcon, type IconName } from 'adwaita-clinical/icon';
 
 /** AdwToastPriority: high toasts show at once, putting the current one back in the queue. */
 export type ToastPriority = 'normal' | 'high';
+
+/**
+ * Not in libadwaita (decision 0068): how urgent the message is. `default` is
+ * libadwaita's toast; the others fill it with the status colour and add an
+ * icon. `urgent` and `critical` are the clinical levels above `warning`.
+ */
+export type ToastVariant = 'default' | 'success' | 'warning' | 'error' | 'urgent' | 'critical';
+
+/** The icon of each status (AdwBanner has the same). Internal. */
+export const __STATUS_ICONS = {
+  success: 'circle-check-symbolic',
+  warning: 'dialog-warning-symbolic',
+  error: 'dialog-error-symbolic',
+  urgent: 'alarm-clock-symbolic',
+  critical: 'dialog-error-symbolic',
+} as const satisfies Record<Exclude<ToastVariant, 'default'>, IconName>;
+
+/** The spoken name of a status, read before the message. Internal. */
+export function __statusLabel(variant: Exclude<ToastVariant, 'default'>): string {
+  switch (variant) {
+    case 'success':
+      return $localize`:@@adw.status.success:Success`;
+    case 'warning':
+      return $localize`:@@adw.status.warning:Warning`;
+    case 'error':
+      return $localize`:@@adw.status.error:Error`;
+    case 'urgent':
+      return $localize`:@@adw.status.urgent:Urgent`;
+    case 'critical':
+      return $localize`:@@adw.status.critical:Critical`;
+  }
+}
 
 /** What a custom title template gets: the toast as `$implicit`. */
 export interface ToastTitleContext {
@@ -51,6 +84,11 @@ export interface ToastOptions {
   /** Seconds before it hides; 0 = until dismissed (AdwToast:timeout, default 5). */
   timeout?: number;
   priority?: ToastPriority;
+  /**
+   * Status colour and icon (decision 0068). Error, urgent and critical toasts
+   * are announced assertively. Independent of `priority`, which only orders the queue.
+   */
+  variant?: ToastVariant;
 }
 
 // adw-toast-overlay.c
@@ -59,6 +97,7 @@ const HIDE_DURATION = 300;
 const REPLACE_DURATION = 500;
 
 const CLOSE = $localize`:@@adw.toast.dismiss:Dismiss`;
+const statusTitle = (status: string, title: string) => $localize`:@@adw.toast.status-title:${status}:status:: ${title}:title:`;
 const appeared = (title: string, button: string | undefined) =>
   title && button
     ? $localize`:@@adw.toast.appeared-title-button:A toast appeared: ${title}:title:, has a button: ${button}:button:`
@@ -81,6 +120,7 @@ export class AdwToast {
   readonly buttonLabel = signal<string | undefined>(undefined);
   readonly timeout: number;
   readonly priority: ToastPriority;
+  readonly variant: ToastVariant;
   private readonly dismissedSubject = new Subject<void>();
   private readonly clickedSubject = new Subject<void>();
   /** Internal: the overlay showing or queueing it. */
@@ -98,6 +138,7 @@ export class AdwToast {
     this.buttonLabel.set(options.buttonLabel);
     this.timeout = options.timeout ?? 5;
     this.priority = options.priority ?? 'normal';
+    this.variant = options.variant ?? 'default';
   }
 
   /** Hides it, or takes it out of the queue (adw_toast_dismiss). */
@@ -125,6 +166,7 @@ export class AdwToast {
   host: {
     class: 'adw-toast',
     '[class.has-button]': '!!toast().buttonLabel()',
+    '[attr.data-ac-variant]': 'toast().variant === "default" ? null : toast().variant',
     '[class.showing]': 'state() === "showing"',
     '[class.replacing]': 'state() === "replacing"',
     '[class.hiding]': 'state() === "hiding"',
@@ -137,6 +179,9 @@ export class AdwToast {
     '(focusout)': 'inhibit("focus", false)',
   },
   template: `
+    @if (status(); as s) {
+      <adw-icon class="status-icon" [name]="s.icon" [label]="s.label" />
+    }
     @if (toast().customTitle(); as custom) {
       <!-- adw-toast-widget.c: the custom title widget takes the title label's place. -->
       <span class="title custom"><ng-container [ngTemplateOutlet]="custom" [ngTemplateOutletContext]="{ $implicit: toast() }" /></span>
@@ -156,6 +201,10 @@ export class AdwToastWidget {
   readonly toast = input.required<AdwToast>();
   readonly state = input<'showing' | 'replacing' | 'shown' | 'hiding'>('showing');
   protected readonly closeLabel = CLOSE;
+  protected readonly status = computed(() => {
+    const v = this.toast().variant;
+    return v === 'default' ? null : { icon: __STATUS_ICONS[v], label: __statusLabel(v) };
+  });
   private readonly inhibitors = new Set<string>();
   /** Whether hover, focus or a press holds the timeout (inhibit_hide / uninhibit_hide). */
   readonly inhibitChange = output<boolean>();
@@ -321,8 +370,12 @@ export class AdwToastOverlay {
    */
   private announce(s: Shown): void {
     const toast = s.toast;
+    const v = toast.variant;
+    // Not in libadwaita (decision 0068): the status is read first; the urgent levels interrupt.
+    const politeness = v === 'error' || v === 'urgent' || v === 'critical' ? 'assertive' : 'polite';
+    const withStatus = (title: string) => (v === 'default' ? title : statusTitle(__statusLabel(v), title));
     if (!toast.customTitle()) {
-      this.announcer.announce(appeared(toast.title(), toast.buttonLabel()), 'polite');
+      this.announcer.announce(appeared(withStatus(toast.title()), toast.buttonLabel()), politeness);
       return;
     }
     afterNextRender(
@@ -330,7 +383,7 @@ export class AdwToastOverlay {
         // The newest widget: an earlier one for the same toast may still be hiding.
         const widget = [...this.widgets()].reverse().find((w) => w.toast() === toast);
         if (this.current !== s) return; // replaced before it was drawn
-        this.announcer.announce(appeared(widget?.__titleText() ?? '', toast.buttonLabel()), 'polite');
+        this.announcer.announce(appeared(withStatus(widget?.__titleText() ?? ''), toast.buttonLabel()), politeness);
       },
       { injector: this.injector },
     );

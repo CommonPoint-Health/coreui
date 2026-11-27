@@ -107,6 +107,11 @@
     &.unavailable {
       color: color-mix(in srgb, currentColor 30%, transparent);
       text-decoration: line-through;
+
+      // Overridable (allowOverride, decision 0070): choosable, so dimmed only to --dim-opacity (AA).
+      &:not([aria-disabled='true']) {
+        color: color-mix(in srgb, currentColor var(--dim-opacity), transparent);
+      }
     }
 
     @include high-contrast {

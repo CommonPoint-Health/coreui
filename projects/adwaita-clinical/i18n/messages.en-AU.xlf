@@ -455,12 +455,28 @@
         <source>Compact</source>
       </segment>
     </unit>
+    <unit id="adw.appearance.density.dense">
+      <notes>
+        <note category="location">settings/appearance-settings.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Dense</source>
+      </segment>
+    </unit>
     <unit id="adw.appearance.density.regular">
       <notes>
         <note category="location">settings/appearance-settings.ts</note>
       </notes>
       <segment state="initial">
         <source>Regular</source>
+      </segment>
+    </unit>
+    <unit id="adw.appearance.density.valuetext">
+      <notes>
+        <note category="location">settings/appearance-settings.ts</note>
+      </notes>
+      <segment state="initial">
+        <source><ph id="0" equiv="name"/>, <ph id="1" equiv="level"/></source>
       </segment>
     </unit>
     <unit id="adw.appearance.font">
@@ -604,6 +620,22 @@
       </notes>
       <segment state="initial">
         <source>Previous Year</source>
+      </segment>
+    </unit>
+    <unit id="adw.calendar.unavailable-day">
+      <notes>
+        <note category="location">calendar/calendar.ts</note>
+      </notes>
+      <segment state="initial">
+        <source><ph id="0" equiv="DAY"/>, unavailable</source>
+      </segment>
+    </unit>
+    <unit id="adw.calendar.unavailable-day-reason">
+      <notes>
+        <note category="location">calendar/calendar.ts</note>
+      </notes>
+      <segment state="initial">
+        <source><ph id="0" equiv="DAY"/>, unavailable: <ph id="1" equiv="REASON"/></source>
       </segment>
     </unit>
     <unit id="adw.calendar.week">
@@ -1648,6 +1680,30 @@
         <source>(optional)</source>
       </segment>
     </unit>
+    <unit id="adw.form-field.override">
+      <notes>
+        <note category="location">form-field/form-field.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Override</source>
+      </segment>
+    </unit>
+    <unit id="adw.form-field.override-needed">
+      <notes>
+        <note category="location">form-field/form-field.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>. Using it needs an override.</source>
+      </segment>
+    </unit>
+    <unit id="adw.form-field.overriding">
+      <notes>
+        <note category="location">form-field/form-field.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Overriding: <ph id="0" equiv="MESSAGE"/></source>
+      </segment>
+    </unit>
     <unit id="adw.form-field.required">
       <notes>
         <note category="location">form-field/form-field.ts</note>
@@ -1662,6 +1718,14 @@
       </notes>
       <segment state="initial">
         <source><ph id="0" equiv="LABEL"/>: <ph id="1" equiv="MESSAGE"/></source>
+      </segment>
+    </unit>
+    <unit id="adw.form-field.undo-override">
+      <notes>
+        <note category="location">form-field/form-field.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Undo</source>
       </segment>
     </unit>
     <unit id="adw.form-field.unmatched">
@@ -1870,6 +1934,14 @@
       <segment state="translated">
         <source>Back</source>
         <target>Back</target>
+      </segment>
+    </unit>
+    <unit id="adw.override.description">
+      <notes>
+        <note category="location">src/lib/override.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Overriding: <ph id="0" equiv="MESSAGE"/></source>
       </segment>
     </unit>
     <unit id="adw.paginator.next">
@@ -2128,6 +2200,51 @@
         <source>Resize Sidebar</source>
       </segment>
     </unit>
+    <unit id="adw.status.critical">
+      <notes>
+        <note category="location">banner/banner.ts</note>
+        <note category="location">toast/toast.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Critical</source>
+      </segment>
+    </unit>
+    <unit id="adw.status.error">
+      <notes>
+        <note category="location">banner/banner.ts</note>
+        <note category="location">toast/toast.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Error</source>
+      </segment>
+    </unit>
+    <unit id="adw.status.success">
+      <notes>
+        <note category="location">banner/banner.ts</note>
+        <note category="location">toast/toast.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Success</source>
+      </segment>
+    </unit>
+    <unit id="adw.status.urgent">
+      <notes>
+        <note category="location">banner/banner.ts</note>
+        <note category="location">toast/toast.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Urgent</source>
+      </segment>
+    </unit>
+    <unit id="adw.status.warning">
+      <notes>
+        <note category="location">banner/banner.ts</note>
+        <note category="location">toast/toast.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Warning</source>
+      </segment>
+    </unit>
     <unit id="adw.tab-button.count">
       <notes>
         <note category="location">tab-view/tab-overview.ts</note>
@@ -2355,6 +2472,14 @@
         <source><ph id="0" equiv="RANGE"/> is unavailable</source>
       </segment>
     </unit>
+    <unit id="adw.time-entry.unavailable-option">
+      <notes>
+        <note category="location">time-entry/time-entry.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>, unavailable</source>
+      </segment>
+    </unit>
     <unit id="adw.time-entry.unavailable-reason">
       <notes>
         <note category="location">time-entry/time-entry.ts</note>
@@ -2408,6 +2533,14 @@
       <segment state="translated">
         <source>Dismiss</source>
         <target>Dismiss</target>
+      </segment>
+    </unit>
+    <unit id="adw.toast.status-title">
+      <notes>
+        <note category="location">toast/toast.ts</note>
+      </notes>
+      <segment state="initial">
+        <source><ph id="0" equiv="status"/>: <ph id="1" equiv="title"/></source>
       </segment>
     </unit>
     <unit id="adw.validation-summary.complete">

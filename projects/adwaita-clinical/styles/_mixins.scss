@@ -139,12 +139,13 @@ $focus-ring-color-hc: c.$focus_border_color_hc !default;
   }
 }
 
-// Compact density. data-ac-density can sit on <html> or on any container.
-// Prefer the --ac-* density properties; use this only for structural changes.
-// Limitation: a regular region nested inside a compact one still matches.
-@mixin compact {
+// Dense density: where the nearest named stop is `dense` (DensityService sets
+// data-ac-density to it; it can sit on <html> or on any container). Prefer the
+// --ac-* density properties, which follow the level continuously; use this only
+// for structural changes. Limitation: a regular region nested inside a dense one still matches.
+@mixin dense {
   $p: _parent();
-  @at-root #{selector.nest(":where([data-ac-density='compact'])", $p)} {
+  @at-root #{selector.nest(":where([data-ac-density='dense'])", $p)} {
     @content;
   }
 }
@@ -380,6 +381,27 @@ $focus-ring-color-hc: c.$focus_border_color_hc !default;
   }
 }
 
+// ---------------------------------------------------------------- Status
+
+// The contextual status classes (decision 0068): libadwaita's semantic colours
+// and the clinical urgency levels, with the prefix of their custom properties.
+$status-types: (success: '', warning: '', error: '', urgent: 'ac-', critical: 'ac-');
+// Any status class, for `&#{$any-status}`.
+$any-status: ':is(.success, .warning, .error, .urgent, .critical)';
+
+// adw: widgets/_labels.scss  .error/.warning/.success (L21–29): the status
+// colours stand in for the accent. The same remap as the utility classes, kept
+// in the component layer so a component does not rely on adw.utilities.
+@mixin status-accent {
+  @each $type, $prefix in $status-types {
+    &.#{$type} {
+      --accent-bg-color: var(--#{$prefix}#{$type}-bg-color);
+      --accent-fg-color: var(--#{$prefix}#{$type}-fg-color);
+      --accent-color: var(--#{$prefix}#{$type}-color);
+    }
+  }
+}
+
 // ---------------------------------------------------------------- OSD
 
 // adw: _common.scss  %osd (L43–60)
@@ -393,6 +415,9 @@ $focus-ring-color-hc: c.$focus_border_color_hc !default;
   --success-color: oklab(from var(--success-bg-color) var(--standalone-color-oklab));
   --warning-color: oklab(from var(--warning-bg-color) var(--standalone-color-oklab));
   --error-color: oklab(from var(--error-bg-color) var(--standalone-color-oklab));
+  // The urgency colours (decision 0068) resolve where declared: restate them too.
+  --ac-urgent-color: oklab(from var(--ac-urgent-bg-color) var(--standalone-color-oklab));
+  --ac-critical-color: oklab(from var(--ac-critical-bg-color) var(--standalone-color-oklab));
 
   color: c.$osd_fg_color;
   border: none;

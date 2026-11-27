@@ -14,7 +14,7 @@ import {
   input,
   signal,
 } from '@angular/core';
-import { AdwIcon } from 'adwaita-clinical/icon';
+import { AdwIcon, type IconName } from 'adwaita-clinical/icon';
 import { __uniqueId as uniqueId } from 'adwaita-clinical';
 
 /** What an option reports to: the dropdown or combo row it is in. Internal. */
@@ -32,6 +32,7 @@ export const ADW_OPTION_PARENT = new InjectionToken<AdwOptionParent>('ADW_OPTION
  * ```html
  * <adw-option value="po">Oral</adw-option>
  * <adw-option [value]="route" label="IV push">IV push <span class="dimmed">over 2 min</span></adw-option>
+ * <adw-option value="lab-pool" iconName="people-symbolic">Lab results pool</adw-option>
  * ```
  *
  * `label` is the text shown on the button and matched by search and
@@ -55,6 +56,9 @@ export const ADW_OPTION_PARENT = new InjectionToken<AdwOptionParent>('ADW_OPTION
     '(pointerenter)': 'onPointerEnter($event)',
   },
   template: `
+    @if (iconName(); as icon) {
+      <adw-icon class="option-icon" [name]="icon" />
+    }
     <span class="label"
       ><span class="content" [hidden]="!!parts()"><ng-content /></span
       >@if (parts(); as p) {<span class="marked">{{ p[0] }}<strong>{{ p[1] }}</strong>{{ p[2] }}</span>}</span
@@ -71,6 +75,11 @@ export class AdwOption<T = unknown> {
   /** Text for the button, search and typeahead; defaults to the option's text. */
   readonly label = input<string | null>(null);
   readonly disabled = input(false, { transform: booleanAttribute });
+  /**
+   * A leading icon, also shown on the option's chip in a multi combo (to tell
+   * pools from people, say). Decorative: the label carries the meaning.
+   */
+  readonly iconName = input<IconName | null>(null);
 
   readonly id = uniqueId('adw-option');
   /** Set by the parent. */

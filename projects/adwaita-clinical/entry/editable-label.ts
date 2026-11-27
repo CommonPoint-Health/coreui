@@ -20,6 +20,7 @@ import {
   signal,
 } from '@angular/core';
 import { NG_VALUE_ACCESSOR, NgControl, type ControlValueAccessor } from '@angular/forms';
+import { __statusClass, type StatusVariant } from 'adwaita-clinical';
 
 const HINT = $localize`:@@adw.editable-label.hint:Press Enter to edit`;
 
@@ -48,7 +49,7 @@ const HINT = $localize`:@@adw.editable-label.hint:Press Enter to edit`;
   host: {
     class: 'adw-editable-label',
     '[class.editing]': 'editing()',
-    '[class.error]': 'invalid()',
+    '[class]': 'statusClass()',
     '[attr.role]': 'editing() ? null : "button"',
     '[attr.tabindex]': 'editing() ? null : isDisabled() ? -1 : 0',
     '[attr.aria-label]': 'editing() ? null : accessibleName()',
@@ -83,6 +84,12 @@ export class AdwEditableLabel implements ControlValueAccessor, OnInit {
   readonly label = input('');
   /** Not editable (GtkEditable:editable = FALSE); also set by a disabled form control. */
   readonly disabled = input(false, { transform: booleanAttribute });
+  /**
+   * A status colour (decision 0068), e.g. `warning` for a value outside the
+   * reference range. A failed validation shows `error` instead. Say what the
+   * status means in the field's hint; colour alone does not (WCAG 1.4.1).
+   */
+  readonly variant = input<StatusVariant | null>(null);
 
   /** The text was changed by editing (GtkEditable::changed, once per edit). */
   readonly changed = output<string>();
@@ -92,6 +99,7 @@ export class AdwEditableLabel implements ControlValueAccessor, OnInit {
   private readonly formDisabled = signal(false);
   protected readonly isDisabled = computed(() => this.disabled() || this.formDisabled());
   protected readonly invalid = signal(false);
+  protected readonly statusClass = computed(() => __statusClass(this.invalid(), this.variant()));
   protected readonly accessibleName = computed(() => {
     const label = this.label();
     const text = this.text();

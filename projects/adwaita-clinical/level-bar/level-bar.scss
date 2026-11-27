@@ -181,6 +181,16 @@ $radius: 99px;
       }
     }
 
+    // Not in libadwaita (decision 0068): a status class on each filled block colours it, over the
+    // offsets' own colours. On the blocks only, so the empty ones keep the trough colour.
+    .adw-level-bar-block.filled {
+      @include status-accent;
+
+      &#{$any-status} {
+        background-color: var(--accent-bg-color);
+      }
+    }
+
     @include forced-colors {
       .adw-level-bar-block {
         forced-color-adjust: none;

@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, LOCALE_ID, signal } from '@angular/core';
+import { Component, LOCALE_ID, signal, viewChild } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { TestKey } from '@angular/cdk/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
-import { AdwTimeEntry } from './time-entry';
+import { AdwTimeEntry, type AdwTimeOverride } from './time-entry';
 import { __TimeRangeSet, type AdwTimeRange } from './time-range';
 import { AdwTimeEntryHarness } from './testing/time-entry-harness';
 
@@ -171,5 +171,44 @@ describe('__TimeRangeSet', () => {
     expect(set.has(420)).toBe(false);
     expect(set.find(30)).toBe(CLOSED);
     expect(set.find(790)?.start).toBe(770);
+  });
+});
+
+describe('AdwTimeEntry overrides (decision 0070)', () => {
+  @Component({
+    imports: [AdwTimeEntry, ReactiveFormsModule],
+    template: `<adw-time-entry #e="adwTimeEntry" aria-label="Start time" allowOverride [listStep]="60" [unavailable]="ranges"
+                               [formControl]="control" (overrideChange)="last = $event" />`,
+  })
+  class OverrideHost {
+    readonly e = viewChild.required<AdwTimeEntry>('e');
+    readonly ranges = [LUNCH, CLOSED];
+    readonly control = new FormControl<number | null>(570);
+    last: AdwTimeOverride | null = null;
+  }
+
+  it('lets the list pick an unavailable time, an error until the override is confirmed', async () => {
+    const { host, entry } = setup(OverrideHost);
+    const e = await entry();
+    await e.openList();
+    const options = await e.getListOptions();
+    const noon = options.find((o) => /^12:00\sPM$/.test(o.text))!;
+    expect(noon.unavailable).toBe(true);
+    await e.pickFromList(noon.text);
+    expect(host.control.value).toBe(720);
+    expect(host.control.errors?.['adwTimeUnavailable']).toBeTruthy();
+    expect(await e.isInvalid()).toBe(true);
+    expect(host.e().overrideNeeded()).toMatch(/^12:00\s*–\s*1:00\sPM is unavailable$/);
+
+    host.e().confirmOverride();
+    expect(host.control.valid).toBe(true);
+    expect(await e.isInvalid()).toBe(false);
+    expect(await e.isOverridden()).toBe(true);
+    expect(await e.getOverrideDescription()).toMatch(/^Overriding: 12:00\s*–\s*1:00\sPM is unavailable$/);
+    expect(host.last?.range).toBe(LUNCH);
+
+    host.e().cancelOverride();
+    expect(host.control.errors?.['adwTimeUnavailable']).toBeTruthy();
+    expect(await e.isOverridden()).toBe(false);
   });
 });

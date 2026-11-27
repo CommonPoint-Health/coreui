@@ -507,6 +507,15 @@
         <target>Compact</target>
       </segment>
     </unit>
+    <unit id="adw.appearance.density.dense">
+      <notes>
+        <note category="location">settings/appearance-settings.ts</note>
+      </notes>
+      <segment state="final">
+        <source>Dense</source>
+        <target>Dense</target>
+      </segment>
+    </unit>
     <unit id="adw.appearance.density.regular">
       <notes>
         <note category="location">settings/appearance-settings.ts</note>
@@ -514,6 +523,15 @@
       <segment state="final">
         <source>Regular</source>
         <target>Regular</target>
+      </segment>
+    </unit>
+    <unit id="adw.appearance.density.valuetext">
+      <notes>
+        <note category="location">settings/appearance-settings.ts</note>
+      </notes>
+      <segment state="final">
+        <source><ph id="0" equiv="name"/>, <ph id="1" equiv="level"/></source>
+        <target><ph id="0" equiv="name"/>, <ph id="1" equiv="level"/></target>
       </segment>
     </unit>
     <unit id="adw.appearance.font">
@@ -670,6 +688,24 @@
       <segment state="final">
         <source>Previous Year</source>
         <target>Previous Year</target>
+      </segment>
+    </unit>
+    <unit id="adw.calendar.unavailable-day">
+      <notes>
+        <note category="location">calendar/calendar.ts</note>
+      </notes>
+      <segment state="final">
+        <source><ph id="0" equiv="DAY"/>, unavailable</source>
+        <target><ph id="0" equiv="DAY"/>, unavailable</target>
+      </segment>
+    </unit>
+    <unit id="adw.calendar.unavailable-day-reason">
+      <notes>
+        <note category="location">calendar/calendar.ts</note>
+      </notes>
+      <segment state="final">
+        <source><ph id="0" equiv="DAY"/>, unavailable: <ph id="1" equiv="REASON"/></source>
+        <target><ph id="0" equiv="DAY"/>, unavailable: <ph id="1" equiv="REASON"/></target>
       </segment>
     </unit>
     <unit id="adw.calendar.week">
@@ -1835,6 +1871,33 @@
         <target>(optional)</target>
       </segment>
     </unit>
+    <unit id="adw.form-field.override">
+      <notes>
+        <note category="location">form-field/form-field.ts</note>
+      </notes>
+      <segment state="final">
+        <source>Override</source>
+        <target>Override</target>
+      </segment>
+    </unit>
+    <unit id="adw.form-field.override-needed">
+      <notes>
+        <note category="location">form-field/form-field.ts</note>
+      </notes>
+      <segment state="final">
+        <source>. Using it needs an override.</source>
+        <target>. Using it needs an override.</target>
+      </segment>
+    </unit>
+    <unit id="adw.form-field.overriding">
+      <notes>
+        <note category="location">form-field/form-field.ts</note>
+      </notes>
+      <segment state="final">
+        <source>Overriding: <ph id="0" equiv="MESSAGE"/></source>
+        <target>Overriding: <ph id="0" equiv="MESSAGE"/></target>
+      </segment>
+    </unit>
     <unit id="adw.form-field.required">
       <notes>
         <note category="location">form-field/form-field.ts</note>
@@ -1851,6 +1914,15 @@
       <segment state="final">
         <source><ph id="0" equiv="LABEL"/>: <ph id="1" equiv="MESSAGE"/></source>
         <target><ph id="0" equiv="LABEL"/>: <ph id="1" equiv="MESSAGE"/></target>
+      </segment>
+    </unit>
+    <unit id="adw.form-field.undo-override">
+      <notes>
+        <note category="location">form-field/form-field.ts</note>
+      </notes>
+      <segment state="final">
+        <source>Undo</source>
+        <target>Undo</target>
       </segment>
     </unit>
     <unit id="adw.form-field.unmatched">
@@ -2082,6 +2154,15 @@
       <segment state="final">
         <source>Back</source>
         <target>Back</target>
+      </segment>
+    </unit>
+    <unit id="adw.override.description">
+      <notes>
+        <note category="location">src/lib/override.ts</note>
+      </notes>
+      <segment state="final">
+        <source>Overriding: <ph id="0" equiv="MESSAGE"/></source>
+        <target>Overriding: <ph id="0" equiv="MESSAGE"/></target>
       </segment>
     </unit>
     <unit id="adw.paginator.next">
@@ -2365,6 +2446,56 @@
         <target>Resize Sidebar</target>
       </segment>
     </unit>
+    <unit id="adw.status.critical">
+      <notes>
+        <note category="location">banner/banner.ts</note>
+        <note category="location">toast/toast.ts</note>
+      </notes>
+      <segment state="final">
+        <source>Critical</source>
+        <target>Critical</target>
+      </segment>
+    </unit>
+    <unit id="adw.status.error">
+      <notes>
+        <note category="location">banner/banner.ts</note>
+        <note category="location">toast/toast.ts</note>
+      </notes>
+      <segment state="final">
+        <source>Error</source>
+        <target>Error</target>
+      </segment>
+    </unit>
+    <unit id="adw.status.success">
+      <notes>
+        <note category="location">banner/banner.ts</note>
+        <note category="location">toast/toast.ts</note>
+      </notes>
+      <segment state="final">
+        <source>Success</source>
+        <target>Success</target>
+      </segment>
+    </unit>
+    <unit id="adw.status.urgent">
+      <notes>
+        <note category="location">banner/banner.ts</note>
+        <note category="location">toast/toast.ts</note>
+      </notes>
+      <segment state="final">
+        <source>Urgent</source>
+        <target>Urgent</target>
+      </segment>
+    </unit>
+    <unit id="adw.status.warning">
+      <notes>
+        <note category="location">banner/banner.ts</note>
+        <note category="location">toast/toast.ts</note>
+      </notes>
+      <segment state="final">
+        <source>Warning</source>
+        <target>Warning</target>
+      </segment>
+    </unit>
     <unit id="adw.tab-button.count">
       <notes>
         <note category="location">tab-view/tab-overview.ts</note>
@@ -2618,6 +2749,15 @@
         <target><ph id="0" equiv="RANGE"/> is unavailable</target>
       </segment>
     </unit>
+    <unit id="adw.time-entry.unavailable-option">
+      <notes>
+        <note category="location">time-entry/time-entry.ts</note>
+      </notes>
+      <segment state="final">
+        <source>, unavailable</source>
+        <target>, unavailable</target>
+      </segment>
+    </unit>
     <unit id="adw.time-entry.unavailable-reason">
       <notes>
         <note category="location">time-entry/time-entry.ts</note>
@@ -2676,6 +2816,15 @@
       <segment state="final">
         <source>Dismiss</source>
         <target>Dismiss</target>
+      </segment>
+    </unit>
+    <unit id="adw.toast.status-title">
+      <notes>
+        <note category="location">toast/toast.ts</note>
+      </notes>
+      <segment state="final">
+        <source><ph id="0" equiv="status"/>: <ph id="1" equiv="title"/></source>
+        <target><ph id="0" equiv="status"/>: <ph id="1" equiv="title"/></target>
       </segment>
     </unit>
     <unit id="adw.validation-summary.complete">

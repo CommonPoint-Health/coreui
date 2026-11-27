@@ -15,7 +15,7 @@ import {
   output,
   viewChild,
 } from '@angular/core';
-import { __uniqueId as uniqueId } from 'adwaita-clinical';
+import { __statusClass, __uniqueId as uniqueId, type StatusVariant } from 'adwaita-clinical';
 import { AdwIcon, type IconName } from 'adwaita-clinical/icon';
 
 /**
@@ -95,7 +95,7 @@ export const ADW_CHIP_HOST = new InjectionToken<AdwChipHost>('ADW_CHIP_HOST');
     class: 'adw-chip',
     '[class.removable]': 'removable() && !isButton',
     '[class.toggle]': 'isButton',
-    '[class.error]': 'invalid()',
+    '[class]': 'statusClass()',
     '[class.disabled]': 'isDisabled()',
     '[attr.type]': 'isButton ? "button" : null',
     '[attr.role]': 'isButton && host?.selection() === "single" ? "radio" : null',
@@ -122,8 +122,14 @@ export class AdwChip {
   readonly removable = input(false, { transform: booleanAttribute });
   /** Whether a toggle chip is on. In a chip set, the set's value decides. */
   readonly selected = model(false);
-  /** Shows the error colours, for a value that failed validation. */
+  /** Shows the error colours, for a value that failed validation. Wins over `variant`. */
   readonly invalid = input(false, { transform: booleanAttribute });
+  /**
+   * A status colour (decision 0068): the chip is tinted with it, and a
+   * selected toggle chip takes its fill. Pair it with an icon or wording that
+   * carries the meaning; colour alone does not (WCAG 1.4.1).
+   */
+  readonly variant = input<StatusVariant | null>(null);
   /** Disables the chip (its remove button, or the toggle). */
   readonly disabled = input(false, { transform: booleanAttribute });
   /** A leading icon. Decorative: the label carries the meaning. */
@@ -152,6 +158,7 @@ export class AdwChip {
   protected readonly leadingIcon = computed<IconName | null>(() =>
     this.isSelected() ? 'object-select-symbolic' : this.iconName(),
   );
+  protected readonly statusClass = computed(() => __statusClass(this.invalid(), this.variant()));
   protected readonly tabIndex = computed(() => (this.host ? this.host.tabIndexOf(this) : 0));
   protected readonly pressedAttr = computed(() =>
     this.isButton && this.host?.selection() !== 'single' ? String(this.isSelected()) : null,

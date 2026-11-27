@@ -23,6 +23,7 @@ import { AdwIcon } from 'adwaita-clinical/icon';
 import { AdwSpinButton, type SpinButtonFormat, type SpinButtonParse } from 'adwaita-clinical/spin-button';
 import { AdwActionRowBase, ROW_TITLE } from './action-row';
 import { ADW_LIST_ROW, ROW_ACTIVATOR, trackInvalid } from './list-base';
+import { type StatusVariant } from 'adwaita-clinical';
 
 function optionalNumber(value: unknown): number | null {
   return value === null || value === undefined || value === '' ? null : numberAttribute(value);
@@ -56,7 +57,7 @@ function optionalNumber(value: unknown): number | null {
             [min]="min()" [max]="max()" [step]="step()" [page]="page()" [digits]="digits()"
             [wrap]="wrap()" [snapToTicks]="snapToTicks()"
             [parse]="parse()" [format]="format()" [inputMode]="inputMode()"
-            [disabled]="isDisabled()" [invalid]="invalid()"
+            [disabled]="isDisabled()" [invalid]="invalid()" [variant]="variant()"
             [aria-labelledby]="labelId()" [aria-describedby]="descriptionId()"
             (wrapped)="wrapped.emit()" />
         </div>
@@ -104,6 +105,8 @@ export class AdwSpinRow extends AdwActionRowBase implements ControlValueAccessor
   readonly format = input<SpinButtonFormat | null>(null);
   /** The on-screen keyboard; see AdwSpinButton `inputMode`. */
   readonly inputMode = input<'decimal' | 'numeric' | 'text' | null>(null);
+  /** A status colour for the spin button (decision 0068); see `adw-spin-button`. */
+  readonly variant = input<StatusVariant | null>(null);
   /** The value wrapped around a limit. */
   readonly wrapped = output<void>();
 

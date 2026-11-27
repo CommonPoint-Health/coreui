@@ -54,6 +54,9 @@ $natural-width: 450px;
     --success-color: oklab(from var(--success-bg-color) var(--standalone-color-oklab));
     --warning-color: oklab(from var(--warning-bg-color) var(--standalone-color-oklab));
     --error-color: oklab(from var(--error-bg-color) var(--standalone-color-oklab));
+    // The urgency colours (decision 0068) resolve where declared: restate them on the dark toast.
+    --ac-urgent-color: oklab(from var(--ac-urgent-bg-color) var(--standalone-color-oklab));
+    --ac-critical-color: oklab(from var(--ac-critical-bg-color) var(--standalone-color-oklab));
 
     display: flex;
     align-items: center;
@@ -99,6 +102,42 @@ $natural-width: 450px;
 
     > .adw-button {
       flex: none;
+    }
+
+    // Not in libadwaita (decision 0068): status variants. The toast takes the
+    // status fill and its text colour (AA-checked pairs), with an icon before
+    // the title; the focus ring and the buttons follow the text colour.
+    > .status-icon {
+      flex: none;
+      margin-inline-start: 2px;
+    }
+
+    @each $variant, $prefix in (success: '', warning: '', error: '', urgent: 'ac-', critical: 'ac-') {
+      &[data-ac-variant='#{$variant}'] {
+        background: var(--#{$prefix}#{$variant}-bg-color);
+        color: var(--#{$prefix}#{$variant}-fg-color);
+        --accent-color: currentColor;
+      }
+    }
+
+    // Buttons on a status fill darken it rather than lighten it (a current-colour tint): white
+    // text on red with a white tint fell to 4.4:1. The shade is the OSD button shade. Dark text on the warning fill keeps its contrast too.
+    &[data-ac-variant] > .adw-button {
+      background-color: color-mix(in srgb, $osd-button-shade 12%, transparent);
+
+      &.flat {
+        background-color: transparent;
+      }
+
+      @media (hover: hover) {
+        &:hover {
+          background-color: color-mix(in srgb, $osd-button-shade 18%, transparent);
+        }
+      }
+
+      &:active {
+        background-color: color-mix(in srgb, $osd-button-shade 24%, transparent);
+      }
     }
 
     @include forced-colors {

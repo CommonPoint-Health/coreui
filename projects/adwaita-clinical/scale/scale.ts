@@ -248,7 +248,8 @@ interface PlacedMark {
       @if (before().length) {
         <span class="adw-scale-marks before" aria-hidden="true">
           @for (mark of before(); track $index) {
-            <span class="adw-scale-mark" [style.--ac-scale-mark-at]="mark.at">
+            <span class="adw-scale-mark" [class.at-start]="mark.at === 0" [class.at-end]="mark.at === 1"
+                  [style.--ac-scale-mark-at]="mark.at">
               @if (mark.label) {
                 <span class="adw-scale-mark-label">{{ mark.label }}</span>
               }
@@ -261,7 +262,8 @@ interface PlacedMark {
       @if (after().length) {
         <span class="adw-scale-marks after" aria-hidden="true">
           @for (mark of after(); track $index) {
-            <span class="adw-scale-mark" [style.--ac-scale-mark-at]="mark.at">
+            <span class="adw-scale-mark" [class.at-start]="mark.at === 0" [class.at-end]="mark.at === 1"
+                  [style.--ac-scale-mark-at]="mark.at">
               <span class="adw-scale-mark-indicator"></span>
               @if (mark.label) {
                 <span class="adw-scale-mark-label">{{ mark.label }}</span>

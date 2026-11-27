@@ -3,6 +3,7 @@ export {
   AdwTimeEntry,
   validateTime,
   type AdwTimeErrors,
+  type AdwTimeOverride,
   type TimeHourCycle,
   type TimeSegment,
 } from './time-entry';

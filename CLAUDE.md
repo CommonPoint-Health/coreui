@@ -95,7 +95,7 @@ Do not revisit these without the maintainer.
 | Browsers | Current evergreen only. OKLab relative colours (`oklab(from …)`), `color-mix()`, `:dir()`, cascade layers are all allowed |
 | Colour scheme | Follows the OS (`prefers-color-scheme`, `prefers-contrast`); apps can pin it |
 | Accent | SCSS variables set the default; GNOME's 9 accents are presets; orgs can add/override presets; runtime override allowed; build-time WCAG check |
-| Density | Adwaita's (regular) by default; compact from Terra; user-selectable; saved to localStorage; apps can sync it to a server |
+| Density | A scale from Adwaita's regular (0, default) to dense (100, from Terra), with compact at 50; user-selectable; saved to localStorage; apps can sync it to a server (decision 0069) |
 | Fonts | Adwaita Sans and Adwaita Mono by default, bundled as WOFF2 (§8a). OpenDyslexic is bundled as a user-selectable alternative for readability. OS fonts only as fallback |
 | Icons | The Adwaita Clinical icon set in `icons/` (Adwaita-style symbolic icons plus Cerner/Terra icons redrawn in that style) as an icon font; upstream GTK/libadwaita names as aliases; recolourable, including multi-colour parts (decision 0006) |
 | Buttons | Terra emphasis → `suggested`, ghost / de-emphasis → `flat`, neutral → default; `destructive` added; utility and action dropped |
@@ -286,7 +286,7 @@ Port it **by hand, one widget at a time**, following these rules.
   `@layer adw.tokens, adw.base, adw.components, adw.utilities;`
   App styles are unlayered and therefore always win.
 - `_mixins.scss` provides: `dark`, `high-contrast`, `forced-colors`,
-  `compact`, `motion`, `focus-ring`, `undershoot`/`overshoot` (CSS-only). The
+  `dense`, `motion`, `focus-ring`, `undershoot`/`overshoot` (CSS-only). The
   `high-contrast` mixin must emit both the media query (guarded by
   `:not([data-ac-color-scheme='light'])` / `:not([data-ac-contrast='normal'])`)
   and the pinned attribute selector, matching how `_colors.generated.scss` does it.
@@ -456,7 +456,7 @@ Global toolbar controls: colour scheme, contrast, density, font (Adwaita /
 OpenDyslexic), accent, direction, locale. Stories are the source of truth for visual tests.
 
 **Playwright:**
-- `e2e/visual`: screenshot every story in light, dark, high contrast, compact,
+- `e2e/visual`: screenshot every story in light, dark, high contrast, dense,
   RTL, OpenDyslexic and `forced-colors`; diff against committed baselines.
 - `e2e/text-spacing`: every story with the WCAG 1.4.12 overrides (line height
   1.5, paragraph spacing 2em, letter spacing 0.12em, word spacing 0.16em), in
@@ -480,7 +480,7 @@ There are no GTK reference screenshots (removed by decision 0045).
   and the APG pattern; write a short plan as a comment in `docs/status.md`.
 - **Definition of done** for a widget (tick in `docs/status.md`):
   - [ ] styles ported with traceability comments; no literal colours
-  - [ ] light, dark, high contrast, forced-colors, compact, RTL, OpenDyslexic all correct
+  - [ ] light, dark, high contrast, forced-colors, dense, RTL, OpenDyslexic all correct
   - [ ] keyboard and ARIA per the APG pattern; axe clean
   - [ ] CVA (if an input), harness, unit tests
   - [ ] stories for every variant and state; visual baselines committed

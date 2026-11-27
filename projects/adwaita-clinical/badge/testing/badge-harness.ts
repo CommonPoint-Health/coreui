@@ -6,7 +6,7 @@ export interface BadgeHarnessFilters extends BaseHarnessFilters {
   text?: string | RegExp;
 }
 
-const VARIANTS: BadgeVariant[] = ['accent', 'success', 'warning', 'error'];
+const VARIANTS: BadgeVariant[] = ['accent', 'success', 'warning', 'error', 'urgent', 'critical'];
 
 /** Harness for `adw-badge`. */
 export class AdwBadgeHarness extends ComponentHarness {

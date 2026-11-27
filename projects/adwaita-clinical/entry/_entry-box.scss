@@ -38,12 +38,10 @@ $button-color: color-mix(in srgb, currentColor 10%, transparent); // adw: _butto
   @include focus-ring($focus-state: $focus-state);
 
   // adw: .error / .warning / .success (_labels.scss L21–29) on an entry: the
-  // text and the focus ring take the semantic colour.
-  &.error {
-    --accent-bg-color: var(--error-bg-color);
-    --accent-fg-color: var(--error-fg-color);
-    --accent-color: var(--error-color);
+  // text and the focus ring take the semantic colour; urgent and critical alike (decision 0068).
+  @include status-accent;
 
+  &#{$any-status} {
     color: var(--accent-color);
   }
 
@@ -62,7 +60,7 @@ $button-color: color-mix(in srgb, currentColor 10%, transparent); // adw: _butto
     color: FieldText;
     background-color: Field;
 
-    &.error {
+    &#{$any-status} {
       border-width: 2px;
     }
   }

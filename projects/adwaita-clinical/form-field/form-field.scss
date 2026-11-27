@@ -77,7 +77,8 @@
         opacity: var(--dim-opacity);
       }
 
-      &.error {
+      &.error,
+      &.warning {
         display: flex;
         align-items: flex-start;
         gap: 6px;
@@ -91,6 +92,32 @@
 
         @include forced-colors {
           color: CanvasText;
+        }
+      }
+
+      // Not in libadwaita (decision 0070): a confirmed override, in the warning colour.
+      &.warning {
+        color: var(--warning-color);
+      }
+
+      // The override's link (a button: it acts, it goes nowhere), in the warning colour on the
+      // error too. Inline in the message, so exempt from the 24px target size (WCAG 2.5.8).
+      .override-link {
+        margin: 0;
+        padding: 0;
+        border: none;
+        border-radius: 3px;
+        background: none;
+        color: var(--warning-color);
+        font: inherit;
+        font-weight: bold;
+        text-decoration: underline;
+        cursor: pointer;
+
+        @include focus-ring($focus-state: ':focus-visible');
+
+        @include forced-colors {
+          color: LinkText;
         }
       }
     }
@@ -136,11 +163,19 @@
     padding: 0;
     border: none;
 
+    // A rendered legend (no float): it sits above the flex column in every browser, so its
+    // spacing is its own margin. A floated legend became a flex item in Chromium but not
+    // everywhere, and the description's negative margin then pulled it over the title.
     > legend {
-      float: inline-start; // lets the legend sit in the flex column like the other children
       inline-size: 100%;
+      margin-block-end: 12px;
       padding: 0;
       font-weight: 700;
+
+      // adw: _preferences.scss  preferencesgroup box.labels border-spacing 6px (L7–8)
+      &:has(+ .fieldset-description) {
+        margin-block-end: 6px;
+      }
 
       > .required {
         margin-inline-start: 2px;
@@ -150,7 +185,6 @@
 
     > .fieldset-description {
       margin: 0;
-      margin-block-start: -6px;
       font-size: 87%;
       opacity: var(--dim-opacity);
     }

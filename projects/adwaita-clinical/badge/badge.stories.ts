@@ -42,11 +42,14 @@ export const Variants: Story = {
           <adw-badge variant="accent">New</adw-badge>
           <adw-badge variant="success">Signed</adw-badge>
           <adw-badge variant="warning">Pending</adw-badge>
-          <adw-badge variant="error">Critical</adw-badge>
+          <adw-badge variant="error">Failed</adw-badge>
+          <adw-badge variant="urgent">Urgent</adw-badge>
+          <adw-badge variant="critical">Critical</adw-badge>
         </div>
         <div style="${row}">
           <adw-badge variant="success" iconName="circle-check-symbolic">Verified</adw-badge>
           <adw-badge variant="warning" iconName="task-due-symbolic">Due today</adw-badge>
+          <adw-badge variant="urgent" iconName="alarm-clock-symbolic">Due in 1 hour</adw-badge>
         </div>
       </div>`,
   }),
@@ -58,7 +61,7 @@ export const InRows: Story = {
       <div class="background" style="padding: 16px; max-inline-size: 32rem">
         <adw-boxed-list>
           <adw-action-row title="Potassium, serum" subtitle="Resulted 09:42" activatable>
-            <adw-badge adwRowSuffix variant="error">Critical</adw-badge>
+            <adw-badge adwRowSuffix variant="critical">Critical</adw-badge>
             <adw-icon adwRowSuffix name="go-next-symbolic" />
           </adw-action-row>
           <adw-action-row title="Hemoglobin A1c" subtitle="Resulted 08:10" activatable>

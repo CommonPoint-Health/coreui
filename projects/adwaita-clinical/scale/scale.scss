@@ -340,6 +340,30 @@ $highlight-hover: color-mix(in srgb, var(--accent-bg-color) 90%, var(--accent-fg
       &:dir(rtl) {
         translate: 50% 0;
       }
+
+      // Not GTK: a label centred on a mark at either end would hang past the
+      // scale (and out of a row or card). Those labels line up with the end
+      // instead; the indicator stays at the thumb's centre.
+      &.at-start:has(> .adw-scale-mark-label) {
+        margin-inline-start: 0;
+        translate: none;
+        align-items: start;
+
+        > .adw-scale-mark-indicator {
+          margin-inline-start: #{$slider-width * 0.5 - 1px};
+        }
+      }
+
+      &.at-end:has(> .adw-scale-mark-label) {
+        justify-self: end;
+        margin-inline-start: 0;
+        translate: none;
+        align-items: end;
+
+        > .adw-scale-mark-indicator {
+          margin-inline-end: #{$slider-width * 0.5 - 1px};
+        }
+      }
     }
 
     // adw: > marks indicator / label (L62–71, L129–136)
@@ -377,8 +401,17 @@ $highlight-hover: color-mix(in srgb, var(--accent-bg-color) 90%, var(--accent-fg
         direction: rtl;
       }
 
-      .adw-scale-mark {
+      // Vertical marks keep GTK's centring; the end alignment above is for horizontal scales.
+      .adw-scale-mark,
+      .adw-scale-mark:is(.at-start, .at-end):has(> .adw-scale-mark-label) {
+        justify-self: auto;
+        align-items: center;
+        margin-inline-start: calc(#{$slider-width * 0.5} + (100% - #{$slider-width}) * var(--ac-scale-mark-at));
         translate: 0 50%;
+
+        > .adw-scale-mark-indicator {
+          margin-inline: 0;
+        }
       }
 
       .adw-scale-mark-label {

@@ -9,11 +9,13 @@ import {
   OnInit,
   ViewEncapsulation,
   booleanAttribute,
+  computed,
   inject,
   input,
   signal,
 } from '@angular/core';
 import { NgControl } from '@angular/forms';
+import { __statusClass, type StatusVariant } from 'adwaita-clinical';
 
 /**
  * Shared by AdwEntry and AdwTextArea: the native element, and the invalid
@@ -23,7 +25,7 @@ import { NgControl } from '@angular/forms';
 @Directive({
   host: {
     '[class.flat]': 'flat()',
-    '[class.error]': 'invalid()',
+    '[class]': 'statusClass()',
     '[attr.aria-invalid]': 'invalid() ? "true" : null',
     '(input)': 'value.set(el.value)',
   },
@@ -37,8 +39,18 @@ export abstract class AdwTextFieldBase implements OnInit {
   /** No background or padding (GTK `entry.flat`), for entries inside other widgets. */
   readonly flat = input(false, { transform: booleanAttribute });
 
+  /**
+   * A status colour for the text and focus ring (libadwaita's `.warning`,
+   * `.success` … on an entry; decision 0068), e.g. `warning` for a value
+   * outside the reference range. A failed validation shows `error` instead.
+   * Say what the status means in the field's hint; colour alone does not.
+   */
+  readonly variant = input<StatusVariant | null>(null);
+
   /** @internal The bound control is invalid and has been touched or changed. */
   readonly invalid = signal(false);
+  /** @internal The status class shown: `error` while invalid, else the variant. */
+  readonly statusClass = computed(() => __statusClass(this.invalid(), this.variant()));
   /** @internal The text, from input events and from the form control (values set from code fire no input event). */
   readonly value = signal('');
 

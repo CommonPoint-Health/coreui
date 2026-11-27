@@ -59,7 +59,7 @@ export const SEARCH_PLACEHOLDER = $localize`:@@adw.dropdown.search:Search…`;
   },
   template: `
     @if (autocomplete()) {
-      <span #field class="adw-entry-wrapper combo-entry" [class.error]="isInvalid()" (click)="onFieldClick($event)">
+      <span #field class="adw-entry-wrapper combo-entry" [class]="statusClass()" (click)="onFieldClick($event)">
         <input
           #input
           class="adw-entry"
@@ -102,6 +102,7 @@ export const SEARCH_PLACEHOLDER = $localize`:@@adw.dropdown.search:Search…`;
       role="combobox"
       aria-haspopup="listbox"
       [class.flat]="flat()"
+      [class]="statusClass()"
       [attr.id]="buttonId()"
       [attr.aria-label]="ariaLabel()"
       [attr.aria-labelledby]="ariaLabelledby()"

@@ -291,3 +291,18 @@ export const AutocompleteAsyncSource: Story = {
     template: `<div class="background" style="display: grid; gap: 6px; padding: 24px; padding-block-end: 240px"><adw-autocomplete-async /></div>`,
   }),
 };
+
+/** `variant` (decision 0068) colours the dropdown like an entry; a failed validation shows `error`. */
+export const Status: Story = {
+  render: () => ({
+    template: `
+      <div class="background" style="padding: 24px; display: grid; gap: 12px; max-inline-size: 18rem">
+        @for (v of ['success', 'warning', 'error', 'urgent', 'critical']; track v) {
+          <adw-dropdown [aria-label]="'Triage, ' + v" [variant]="$any(v)" [value]="'2'">
+            <adw-option value="1">Resuscitation</adw-option>
+            <adw-option value="2">Emergent</adw-option>
+          </adw-dropdown>
+        }
+      </div>`,
+  }),
+};

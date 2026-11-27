@@ -4,6 +4,7 @@ import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { type StatusVariant } from 'adwaita-clinical';
 import { AdwChip } from './chip';
 import { AdwChipSet, type ChipSetSelection } from './chip-set';
 import { AdwTagEntry } from './tag-entry';
@@ -193,5 +194,31 @@ describe('AdwTagEntry', () => {
     host.tags.disable();
     const entry = await loader.getHarness(AdwTagEntryHarness);
     expect(await entry.isDisabled()).toBe(true);
+  });
+});
+
+@Component({
+  imports: [AdwChip],
+  template: `
+    <adw-chip [variant]="variant()" [invalid]="invalid()">Potassium 6.8</adw-chip>
+    <button adw-chip variant="urgent" [selected]="true">Urgent</button>
+  `,
+})
+class StatusChips {
+  readonly variant = signal<StatusVariant | null>(null);
+  readonly invalid = signal(false);
+}
+
+describe('AdwChip variant', () => {
+  it('shows a status colour; validation wins over it', async () => {
+    const { host, loader } = load(StatusChips);
+    const [chip, toggle] = await loader.getAllHarnesses(AdwChipHarness);
+    expect(await chip.getVariant()).toBeNull();
+    host.variant.set('critical');
+    expect(await chip.getVariant()).toBe('critical');
+    host.invalid.set(true);
+    expect(await chip.getVariant()).toBe('error');
+    expect(await toggle.getVariant()).toBe('urgent');
+    expect(await toggle.isSelected()).toBe(true);
   });
 });

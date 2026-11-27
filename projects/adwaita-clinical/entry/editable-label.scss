@@ -54,11 +54,11 @@
       outline-offset: 0;
     }
 
-    // adw: .error (_labels.scss L21–29), as on an entry: the error colours stand in for the accent.
-    &.error {
-      --accent-bg-color: var(--error-bg-color);
-      --accent-fg-color: var(--error-fg-color);
-      --accent-color: var(--error-color);
+    // adw: .error (_labels.scss L21–29), as on an entry: the status colours stand in for the
+    // accent; the other statuses alike (decision 0068).
+    @include status-accent;
+
+    &#{$any-status} {
       color: var(--accent-color);
     }
 
@@ -70,7 +70,7 @@
       }
 
       // The error colour is lost here; keep the state visible.
-      &.error > .label {
+      &#{$any-status} > .label {
         text-decoration: underline wavy;
       }
     }

@@ -26,7 +26,7 @@ import { TEST_ENVIRONMENT } from '../shared/tokens';
           <adw-action-row title="Colour scheme" [subtitle]="scheme()" property />
           <adw-action-row title="Contrast" [subtitle]="theme.highContrast() ? 'High' : 'Normal'" property />
           <adw-action-row title="Accent" [subtitle]="accent.selected() ?? 'default'" property />
-          <adw-action-row title="Density" [subtitle]="density.density()" property />
+          <adw-action-row title="Density" [subtitle]="density.density() + ' (' + density.level() + ')'" property />
           <adw-action-row title="Font" [subtitle]="font.font() === 'opendyslexic' ? 'OpenDyslexic' : 'Adwaita Sans'" property />
           <adw-action-row title="Locale and direction" [subtitle]="env.locale + ' · ' + env.direction.toUpperCase()" property />
           <adw-action-row title="Change detection" subtitle="Zoneless" property />

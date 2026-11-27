@@ -52,10 +52,20 @@
       margin-inline-start: -8px;
     }
 
-    // adw: .error on a widget (_labels.scss L21–29), tinted like a badge.
-    &.error {
-      background-color: color-mix(in srgb, var(--error-bg-color) 18%, transparent);
-      color: var(--error-color);
+    // adw: .error on a widget (_labels.scss L21–29), tinted like a badge; the other statuses
+    // (decision 0068) alike. A selected toggle chip takes the status fill.
+    @include status-accent;
+
+    &#{$any-status} {
+      background-color: color-mix(in srgb, var(--accent-bg-color) 18%, transparent);
+      color: var(--accent-color);
+    }
+
+    // Light: the standalone green on its own tint is 4.2:1; l 0.44 reaches AA (as the badge).
+    &.success {
+      @include light {
+        --success-color: oklab(from var(--success-bg-color) min(l, 0.44) a b);
+      }
     }
 
     &.disabled {
@@ -138,6 +148,12 @@
         background-color: var(--accent-bg-color);
         color: var(--accent-fg-color);
 
+        // A status class's utility (adw.utilities, a later layer) sets the chip's colour to the
+        // standalone status colour; the label and icon keep the text colour of the fill.
+        &#{$any-status} > * {
+          color: var(--accent-fg-color);
+        }
+
         @include focus-ring($outer: true, $offset: 1px, $transition: s.$button_transition);
 
         @media (hover: hover) {
@@ -175,7 +191,7 @@
         }
       }
 
-      &.error {
+      &#{$any-status} {
         border-width: 2px;
       }
     }

@@ -14,6 +14,7 @@ import {
   input,
   linkedSignal,
   model,
+  output,
   numberAttribute,
   signal,
   untracked,
@@ -29,12 +30,12 @@ import {
 } from '@angular/forms';
 import { TZDate } from '@date-fns/tz';
 import { startOfDay } from 'date-fns';
-import { __uniqueId as uniqueId } from 'adwaita-clinical';
+import { ADW_OVERRIDABLE, __uniqueId as uniqueId, type AdwOverridable, type StatusVariant } from 'adwaita-clinical';
 import { AdwBadge } from 'adwaita-clinical/badge';
 import { __dayKey as dayKey, type AdwDateRange } from 'adwaita-clinical/calendar';
-import { AdwTimeEntry, type AdwTimeRange, type TimeHourCycle } from 'adwaita-clinical/time-entry';
+import { AdwTimeEntry, type AdwTimeOverride, type AdwTimeRange, type TimeHourCycle } from 'adwaita-clinical/time-entry';
 import { AdwDateEntry } from './date-entry';
-import type { AdwDateErrors } from './date-format';
+import type { AdwDateErrors, AdwDateOverride } from './date-format';
 
 /** A range of date-times: start inclusive, end exclusive (decision 0051). */
 export interface AdwDateTimeRange {
@@ -51,6 +52,17 @@ export interface AdwDateTimeErrors extends AdwDateErrors {
   adwDateTimeMax?: { max: Date; message: string };
   adwDateTimeUnavailable?: { range: AdwDateTimeRange; message: string };
   adwTimeUnavailable?: { range: AdwTimeRange; message: string };
+}
+
+/**
+ * What a date-time entry with `allowOverride` overrides (decision 0070): an
+ * unavailable day, an unavailable time of day, and / or an unavailable
+ * date-time range. At least one is set.
+ */
+export interface AdwDateTimeOverride {
+  date: AdwDateOverride | null;
+  time: AdwTimeOverride | null;
+  range: { range: AdwDateTimeRange; message: string } | null;
 }
 
 const DAY = 1440;
@@ -98,6 +110,9 @@ function wallBlocks(ranges: readonly AdwDateTimeRange[], zone: string | null): W
   return out;
 }
 
+/** The errors an override clears. */
+const OVERRIDABLE_ERRORS = new Set<string>(['adwDateUnavailable', 'adwTimeUnavailable', 'adwDateTimeUnavailable']);
+
 const DATE = $localize`:@@adw.date-time-entry.date:Date`;
 const TIME = $localize`:@@adw.date-time-entry.time:Time`;
 
@@ -123,6 +138,13 @@ const TIME = $localize`:@@adw.date-time-entry.time:Time`;
  * instants. Errors (each with a `message`): the date entry's, `adwTimeUnavailable`,
  * `adwDateTimeUnavailable`, `adwDateTimeMin`, `adwDateTimeMax`,
  * `adwDateTimeIncomplete`. Angular forms.
+ *
+ * With `allowOverride` (decision 0070) unavailable days, times and ranges can
+ * be chosen anyway. They are errors first; in an `adw-form-field` the message
+ * offers an "Override" link (outside one, call `confirmOverride()`), which
+ * confirms every part. Then the date or time entry turns `warning` (yellow),
+ * and `override()` / `(overrideChange)` say what was overridden. A new value
+ * needs a new confirmation. `min` and `max` stay hard limits.
  */
 @Component({
   selector: 'adw-date-time-entry',
@@ -143,10 +165,12 @@ const TIME = $localize`:@@adw.date-time-entry.time:Time`;
         [min]="minDay()"
         [max]="maxDay()"
         [unavailable]="calendarUnavailable()"
+        [allowOverride]="allowOverride()"
         [today]="todayInZone()"
         [disabled]="isDisabled()"
         [readonly]="readonly()"
         [invalid]="dateInvalid()"
+        [variant]="variant()"
         (valueChange)="onDate($event)"
       />
       <adw-time-entry
@@ -155,9 +179,11 @@ const TIME = $localize`:@@adw.date-time-entry.time:Time`;
         [step]="step()"
         [hourCycle]="hourCycle()"
         [unavailable]="timeUnavailable()"
+        [allowOverride]="allowOverride()"
         [disabled]="isDisabled()"
         [readonly]="readonly()"
         [invalid]="timeInvalid()"
+        [variant]="variant()"
         (valueChange)="onTime($event)"
       />
       @if (zoneName(); as zone) {
@@ -174,13 +200,15 @@ const TIME = $localize`:@@adw.date-time-entry.time:Time`;
   providers: [
     { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => AdwDateTimeEntry), multi: true },
     { provide: NG_VALIDATORS, useExisting: forwardRef(() => AdwDateTimeEntry), multi: true },
+    { provide: ADW_OVERRIDABLE, useExisting: forwardRef(() => AdwDateTimeEntry) },
   ],
   host: {
     class: 'adw-date-time-entry',
     '[class.disabled]': 'isDisabled()',
+    '[class.overridden]': 'overridden()',
   },
 })
-export class AdwDateTimeEntry implements ControlValueAccessor, Validator {
+export class AdwDateTimeEntry implements ControlValueAccessor, Validator, AdwOverridable {
   private readonly locale = inject(LOCALE_ID);
 
   /** The chosen date and time, or null. */
@@ -197,6 +225,11 @@ export class AdwDateTimeEntry implements ControlValueAccessor, Validator {
   readonly unavailableDates = input<readonly AdwDateRange[]>([]);
   /** Times that can't be chosen on any day (nights), end exclusive, wrapping. */
   readonly unavailableTimes = input<readonly AdwTimeRange[]>([]);
+  /**
+   * Lets the user choose unavailable days, times and ranges anyway (decision
+   * 0070). Set it only where overriding is allowed; the override is reported.
+   */
+  readonly allowOverride = input(false, { transform: booleanAttribute });
   /** Minutes the time's arrows step by. */
   readonly step = input(1, { transform: numberAttribute });
   readonly hourCycle = input<TimeHourCycle>('auto');
@@ -204,9 +237,17 @@ export class AdwDateTimeEntry implements ControlValueAccessor, Validator {
   readonly disabled = input(false, { transform: booleanAttribute });
   readonly readonly = input(false, { transform: booleanAttribute });
   readonly invalid = input(false, { transform: booleanAttribute });
+  /**
+   * A status colour (decision 0068), e.g. `warning` for a value outside the
+   * reference range. A failed validation shows `error` instead. Say what the
+   * status means in the field's hint; colour alone does not (WCAG 1.4.1).
+   */
+  readonly variant = input<StatusVariant | null>(null);
   readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
   readonly ariaLabelledby = input<string | null>(null, { alias: 'aria-labelledby' });
   readonly ariaDescribedby = input<string | null>(null, { alias: 'aria-describedby' });
+  /** Emitted when the value starts, changes or stops overriding (null when it stops). */
+  readonly overrideChange = output<AdwDateTimeOverride | null>();
 
   protected readonly dateLabel = DATE;
   protected readonly timeLabel = TIME;
@@ -292,6 +333,29 @@ export class AdwDateTimeEntry implements ControlValueAccessor, Validator {
   /** Text typed in the date entry that is no date, min / max days, unavailable days. */
   private readonly dateErrors = signal<AdwDateErrors | null>(null);
   private readonly timeErrors = signal<AdwDateTimeErrors | null>(null);
+  private readonly dateOverride = signal<AdwDateOverride | null>(null);
+  private readonly timeOverride = signal<AdwTimeOverride | null>(null);
+
+  /** The unavailable range holding the value, with its message, or null. */
+  private readonly rangeCheck = computed(() => {
+    const v = this.value();
+    if (!v) return null;
+    const range = this.unavailable().find((r) => v.getTime() >= r.start.getTime() && v.getTime() < r.end.getTime());
+    if (!range) return null;
+    const fmt = new Intl.DateTimeFormat(this.locale, {
+      month: 'short',
+      day: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit',
+      timeZone: this.timeZone() ?? undefined,
+    });
+    const text = fmt.formatRange(range.start, range.end);
+    const reason = range.reason;
+    const message = reason
+      ? $localize`:@@adw.date-time-entry.unavailable-reason:${text}:RANGE: is unavailable; ${reason}:REASON:`
+      : $localize`:@@adw.date-time-entry.unavailable:${text}:RANGE: is unavailable`;
+    return { range, message };
+  });
 
   /** The entry's errors, or null. */
   readonly errors = computed<AdwDateTimeErrors | null>(() => {
@@ -326,17 +390,58 @@ export class AdwDateTimeEntry implements ControlValueAccessor, Validator {
       const text = fmt.format(max);
       return { adwDateTimeMax: { max, message: $localize`:@@adw.date-time-entry.max:Choose a time on or before ${text}:DATE_TIME:` } };
     }
-    const range = this.unavailable().find((r) => v.getTime() >= r.start.getTime() && v.getTime() < r.end.getTime());
-    if (range) {
-      const text = fmt.formatRange(range.start, range.end);
-      const reason = range.reason;
-      const message = reason
-        ? $localize`:@@adw.date-time-entry.unavailable-reason:${text}:RANGE: is unavailable; ${reason}:REASON:`
-        : $localize`:@@adw.date-time-entry.unavailable:${text}:RANGE: is unavailable`;
-      return { adwDateTimeUnavailable: { range, message } };
-    }
+    const unavailable = this.rangeCheck();
+    if (unavailable && !this.rangeOverridden()) return { adwDateTimeUnavailable: unavailable };
     return this.timeErrors();
   });
+
+  /** The instant whose unavailable range the user confirmed overriding, or null. */
+  private readonly confirmedInstant = signal<number | null>(null);
+  private readonly rangeOverridden = computed(
+    () => this.allowOverride() && !!this.rangeCheck() && this.value()?.getTime() === this.confirmedInstant(),
+  );
+
+  /** What the value overrides, once confirmed (with `allowOverride`); else null. */
+  readonly override = computed<AdwDateTimeOverride | null>(() => {
+    if (!this.allowOverride()) return null;
+    const o = {
+      date: this.dateOverride(),
+      time: this.timeOverride(),
+      range: this.rangeOverridden() ? this.rangeCheck() : null,
+    };
+    return o.date || o.time || o.range ? o : null;
+  });
+  /** Whether the value overrides an unavailable day, time or range (confirmed). */
+  readonly overridden = computed(() => this.override() !== null);
+  /** The error's message while every error can be overridden; else null. */
+  readonly overrideNeeded = computed(() => {
+    const e = this.errors();
+    if (!this.allowOverride() || !e) return null;
+    const keys = Object.keys(e) as (keyof AdwDateTimeErrors)[];
+    if (!keys.every((k) => OVERRIDABLE_ERRORS.has(k))) return null;
+    return (e[keys[0]!] as { message: string }).message;
+  });
+  readonly overrideMessage = computed(() => {
+    const o = this.override();
+    return o ? [o.date?.message, o.time?.message, o.range?.message].filter(Boolean).join('; ') : null;
+  });
+
+  /** Confirms the override of every unavailable part of the value (with `allowOverride`). */
+  confirmOverride(): void {
+    if (!this.allowOverride()) return;
+    this.dateEntry().confirmOverride();
+    this.timeEntry().confirmOverride();
+    if (this.rangeCheck()) this.confirmedInstant.set(this.value()?.getTime() ?? null);
+    this.onValidatorChange();
+  }
+
+  /** Takes every confirmation back: the unavailable parts are errors again. */
+  cancelOverride(): void {
+    this.dateEntry().cancelOverride();
+    this.timeEntry().cancelOverride();
+    this.confirmedInstant.set(null);
+    this.onValidatorChange();
+  }
 
   /** The date entry draws the error when the date is at fault, the time entry otherwise. */
   protected readonly dateInvalid = computed(() => {
@@ -360,9 +465,13 @@ export class AdwDateTimeEntry implements ControlValueAccessor, Validator {
     effect(() => {
       const dateErrors = this.dateEntry().errors();
       const timeErrors = this.timeEntry().errors();
+      const dateOverride = this.dateEntry().override();
+      const timeOverride = this.timeEntry().override();
       untracked(() => {
         this.dateErrors.set(dateErrors);
         this.timeErrors.set(timeErrors as AdwDateTimeErrors | null);
+        this.dateOverride.set(dateOverride);
+        this.timeOverride.set(timeOverride);
         this.onValidatorChange();
       });
     });
@@ -372,7 +481,17 @@ export class AdwDateTimeEntry implements ControlValueAccessor, Validator {
       this.blocks();
       this.unavailableDates();
       this.unavailableTimes();
+      this.allowOverride();
       untracked(() => this.onValidatorChange());
+    });
+    // Reports the override as it starts, changes or stops.
+    let last = '';
+    effect(() => {
+      const o = this.override();
+      const key = o ? [o.date?.message, o.time?.message, o.range?.message].join('|') : '';
+      if (key === last) return;
+      last = key;
+      untracked(() => this.overrideChange.emit(o));
     });
   }
 

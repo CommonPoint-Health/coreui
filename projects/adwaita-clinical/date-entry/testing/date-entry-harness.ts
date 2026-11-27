@@ -22,6 +22,17 @@ abstract class CalendarFieldHarness extends ComponentHarness {
     if ((await button.getAttribute('aria-expanded')) !== 'true') await button.click();
     return this.documentRoot.locatorFor(AdwCalendarHarness.with({ selector: '.adw-popover .adw-calendar' }))();
   }
+
+  /** Whether the value overrides an unavailable day or time (decision 0070). */
+  async isOverridden(): Promise<boolean> {
+    return (await this.host()).hasClass('overridden');
+  }
+
+  /** The override's description read to screen readers ("Overridden: …"), or null. */
+  async getOverrideDescription(): Promise<string | null> {
+    const el = await this.locatorForOptional('[id*="-override"]')();
+    return el ? (await el.text()).trim() : null;
+  }
 }
 
 /** Harness for `adw-date-entry`. */
@@ -142,6 +153,11 @@ export class AdwDateTimeEntryHarness extends ComponentHarness {
   async isZoneDifferent(): Promise<boolean> {
     const z = await this.zone();
     return !!z && (await z.hasClass('warning'));
+  }
+
+  /** Whether the value overrides an unavailable day, time or range (decision 0070). */
+  async isOverridden(): Promise<boolean> {
+    return (await this.host()).hasClass('overridden');
   }
 
   /** The time in the facility's zone ("8:45 AM facility time"), or null. */

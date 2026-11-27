@@ -2,6 +2,7 @@
 import { Component, signal } from '@angular/core';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
+import { type StatusVariant } from 'adwaita-clinical';
 import { AdwLevelBar, LevelBarOffsets } from './level-bar';
 import { AdwLevelBarHarness } from './testing/level-bar-harness';
 
@@ -59,5 +60,25 @@ describe('AdwLevelBar', () => {
     host.pain.set(2);
     expect(await bar.getFilledBlockCount()).toBe(2);
     expect(await bar.getLevel()).toBe('low');
+  });
+});
+
+describe('AdwLevelBar variant', () => {
+  @Component({
+    imports: [AdwLevelBar],
+    template: `<adw-level-bar aria-label="Potassium" [value]="0.6" [variant]="variant()" />`,
+  })
+  class StatusHost {
+    readonly variant = signal<StatusVariant | null>(null);
+  }
+
+  it('colours the fill with a status, keeping the offset level', async () => {
+    const fixture = TestBed.createComponent(StatusHost);
+    fixture.detectChanges();
+    const bar = await TestbedHarnessEnvironment.loader(fixture).getHarness(AdwLevelBarHarness);
+    expect(await bar.getVariant()).toBeNull();
+    fixture.componentInstance.variant.set('critical');
+    expect(await bar.getVariant()).toBe('critical');
+    expect(await bar.getLevel()).toBe('high');
   });
 });

@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
 import { AdwEntry } from 'adwaita-clinical/entry';
+import { AdwTimeEntry } from 'adwaita-clinical/time-entry';
 import { AdwTagEntry } from 'adwaita-clinical/chip';
 import { AdwDropdown, AdwMultiCombo, AdwOption } from 'adwaita-clinical/dropdown';
 import { AdwFieldset } from './fieldset';
@@ -187,5 +188,30 @@ describe('AdwValidationSummary', () => {
     host.form.controls.pharmacy.setValue('w');
     fixture.detectChanges();
     expect(await summary.getHeading()).toBe('All fields are complete');
+  });
+});
+
+describe('AdwFormField override without Angular forms (decision 0070)', () => {
+  @Component({
+    imports: [AdwFormField, AdwTimeEntry],
+    template: `
+      <adw-form-field label="Start time">
+        <adw-time-entry allowOverride [unavailable]="lunch" [(value)]="time" />
+      </adw-form-field>`,
+  })
+  class ValueHost {
+    readonly lunch = [{ start: 720, end: 780 }];
+    readonly time = signal<number | null>(735);
+  }
+
+  it('offers the override for a control bound with [(value)]', async () => {
+    const fixture = TestBed.createComponent(ValueHost);
+    fixture.detectChanges();
+    const field = await TestbedHarnessEnvironment.loader(fixture).getHarness(AdwFormFieldHarness);
+    expect(await field.getError()).toMatch(/is unavailable$/);
+    expect(await field.canOverride()).toBe(true);
+    await field.override();
+    expect(await field.getError()).toBeNull();
+    expect(await field.getOverrideWarning()).toMatch(/^Overriding: .* is unavailable$/);
   });
 });

@@ -2,6 +2,7 @@
 import { BaseHarnessFilters, ComponentHarness, HarnessPredicate, TestKey } from '@angular/cdk/testing';
 import { AdwComboRowHarness, AdwSwitchRowHarness } from 'adwaita-clinical/list/testing';
 import { AdwPreferencesGroupHarness } from 'adwaita-clinical/preferences/testing';
+import { AdwScaleHarness } from 'adwaita-clinical/scale/testing';
 import { AdwToggleGroupHarness } from 'adwaita-clinical/toggle-group/testing';
 
 export interface AppearanceSettingsHarnessFilters extends BaseHarnessFilters {
@@ -27,9 +28,8 @@ export class AdwAppearanceSettingsHarness extends ComponentHarness {
   private readonly contrastRow = this.locatorForOptional(
     AdwSwitchRowHarness.with({ selector: '.adw-appearance-contrast' }),
   );
-  private readonly densityRow = this.locatorForOptional(
-    AdwComboRowHarness.with({ selector: '.adw-appearance-density' }),
-  );
+  private readonly densityScale = this.locatorForOptional(AdwScaleHarness.with({ ancestor: '.adw-appearance-density' }));
+  private readonly densityValueText = this.locatorForOptional('.adw-appearance-density input[type=range]');
   private readonly fontRow = this.locatorForOptional(AdwComboRowHarness.with({ selector: '.adw-appearance-font' }));
   private readonly swatches = this.locatorForAll('.adw-accent-swatch');
   private readonly checkedSwatch = this.locatorForOptional('.adw-accent-swatch[aria-checked="true"]');
@@ -84,17 +84,24 @@ export class AdwAppearanceSettingsHarness extends ComponentHarness {
     await (await this.required(this.contrastRow(), 'contrast')).toggle();
   }
 
-  /** The density combo row, if shown. */
-  async getDensityRow(): Promise<AdwComboRowHarness | null> {
-    return this.densityRow();
+  /** The density scale (0 regular – 50 compact – 100 dense), if shown. */
+  async getDensityScale(): Promise<AdwScaleHarness | null> {
+    return this.densityScale();
   }
 
-  async getDensity(): Promise<string> {
-    return (await this.required(this.densityRow(), 'density')).getValueText();
+  /** The density level, 0–100. */
+  async getDensity(): Promise<number> {
+    return (await this.required(this.densityScale(), 'density')).getValue();
   }
 
-  async selectDensity(label: string | RegExp): Promise<void> {
-    await (await this.required(this.densityRow(), 'density')).selectOption({ text: label });
+  /** What assistive technology reads for the density, e.g. "Compact, 50". */
+  async getDensityText(): Promise<string | null> {
+    return (await this.required(this.densityValueText(), 'density')).getAttribute('aria-valuetext');
+  }
+
+  /** Sets the density level as a drag and release would. */
+  async setDensity(level: number): Promise<void> {
+    await (await this.required(this.densityScale(), 'density')).setValue(level);
   }
 
   /** The font combo row, if shown. */

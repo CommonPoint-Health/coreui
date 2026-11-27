@@ -6,4 +6,5 @@ export {
   type ToastOptions,
   type ToastPriority,
   type ToastTitleContext,
+  type ToastVariant,
 } from './toast';
