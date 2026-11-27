@@ -1,0 +1,49 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Colours and states from ../link/link.scss (libadwaita _links.scss); not in libadwaita: the icon
+// layout (decision 0055).
+
+@use '../styles/mixins' as *;
+
+$disabled: '[aria-disabled="true"]';
+
+@layer adw.components {
+  .adw-icon-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    vertical-align: baseline;
+    border-radius: 6px;
+    // Only the label is underlined, never the icon.
+    text-decoration: none;
+
+    > .label {
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 2px;
+    }
+
+    @media (hover: hover) {
+      &:not(#{$disabled}):hover > .label {
+        text-decoration-thickness: 2px;
+      }
+    }
+
+    > .adw-icon {
+      flex: none;
+    }
+
+    > .adw-icon.external {
+      --ac-icon-size: 14px;
+    }
+
+    &#{$disabled} > .label {
+      text-decoration: none;
+    }
+
+    @include forced-colors {
+      &#{$disabled} {
+        color: GrayText;
+      }
+    }
+  }
+}
