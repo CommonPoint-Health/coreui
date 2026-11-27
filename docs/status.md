@@ -1610,7 +1610,9 @@ Domain B – Framework parity review (accepted 2026-11-24, decision 0051)
 - [x] `AdwBreadcrumbs` (`breadcrumbs`, decision 0056): `nav[adw-breadcrumbs]`, `items` data, router links through the
   optional Router, folding into a "…" menu measured off-screen.
 - [x] `AdwPaginator` (`paginator`, decision 0057): `[(page)]`, `[(pageSize)]`, `length`, `compact`, announced.
-- [ ] `AdwChip`, `AdwChipSet`, `AdwTagEntry`
+- [x] `AdwChip`, `AdwChipSet`, `AdwTagEntry` (`chip`, decision 0059): pill chips (static, removable with a 24 px
+  "Remove …" button, toggle with a check mark), a chip set with one tab stop (toolbar / radio group / group), and a
+  tag entry (Enter / comma, Backspace, duplicates refused, announced, CVA `string[]`).
 - [ ] Dropdown / combo row `autocomplete` mode (decision 0053)
 - [ ] `AdwMultiCombo` (after chips and autocomplete)
 - [ ] `AdwDateEntry`, `AdwDateRangeEntry` (after the calendar work)

@@ -313,6 +313,14 @@
         <source>slide</source>
       </segment>
     </unit>
+    <unit id="adw.chip.remove">
+      <notes>
+        <note category="location">chip/chip.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Remove</source>
+      </segment>
+    </unit>
     <unit id="adw.color-chooser.add">
       <notes>
         <note category="location">color-chooser/color-chooser.ts</note>
@@ -1599,6 +1607,30 @@
       <segment state="translated">
         <source>item is removable via Delete or Back Space key</source>
         <target>kan verwijderd worden via de toets Delete of de toets Backspace</target>
+      </segment>
+    </unit>
+    <unit id="adw.tag-entry.added">
+      <notes>
+        <note category="location">chip/tag-entry.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Added <ph id="0" equiv="TAG"/></source>
+      </segment>
+    </unit>
+    <unit id="adw.tag-entry.duplicate">
+      <notes>
+        <note category="location">chip/tag-entry.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>"<ph id="0" equiv="TAG"/>" is already added</source>
+      </segment>
+    </unit>
+    <unit id="adw.tag-entry.removed">
+      <notes>
+        <note category="location">chip/tag-entry.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Removed <ph id="0" equiv="TAG"/></source>
       </segment>
     </unit>
     <unit id="adw.toast.appeared">

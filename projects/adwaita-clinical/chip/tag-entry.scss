@@ -1,0 +1,64 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Not in libadwaita (decision 0059). The frame is src/stylesheet/widgets/_entries.scss %entry_basic
+// (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
+
+@use '../styles/mixins' as *;
+@use '../entry/entry-box' as *;
+
+@layer adw.components {
+  .adw-tag-entry {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 6px;
+    min-inline-size: 0;
+    vertical-align: middle;
+
+    > .box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding-block: 3px;
+      cursor: text;
+      @include entry-box(':focus-within');
+
+      // Chips inside the frame sit on its fill.
+      // 26px at regular density, so the frame keeps the entry's height.
+      > .adw-chip {
+        min-block-size: max(24px, calc(var(--ac-control-min-height) - 8px));
+        cursor: default;
+      }
+
+      > .text {
+        flex: 1 1 8ch;
+        min-inline-size: 8ch;
+        min-block-size: 24px;
+        margin: 0;
+        padding: 0;
+        border: none;
+        background: none;
+        color: inherit;
+        font: inherit;
+        outline: none;
+        @include placeholder;
+      }
+    }
+
+    &.disabled > .box {
+      filter: opacity(var(--disabled-opacity));
+      cursor: default;
+    }
+
+    > .message {
+      font-size: 82%; // .caption
+    }
+
+    > .message.error {
+      color: var(--error-color);
+
+      @include forced-colors {
+        color: CanvasText;
+      }
+    }
+  }
+}
