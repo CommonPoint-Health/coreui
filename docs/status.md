@@ -1595,7 +1595,7 @@ In progress. Plan: `docs/spec/phase-2a-parity-and-qol.md` (decision 0046). Desig
 Domain A – Skeleton loader (accepted)
 - [x] `AdwSkeleton` (`skeleton`, decision 0058): `.skeleton` utility class (`.circle`, `.card`, `.button`), `adw-skeleton`
   with `lines` (1lh each, last shorter), `width`, `shape`, `delay` (300 ms, space kept). Region pattern (`aria-busy`, one
-  announcement) documented in the stories. Column view / grid view `loading` comes with the column-view additions.
+  announcement) documented in the stories. Column view / grid view `loading`: decision 0066.
 
 Domain B – Framework parity review (accepted 2026-11-24, decision 0051)
 - [x] Capability checklist from `reference/docs/` (Angular Material, Bootstrap, Yeti)
@@ -1640,7 +1640,20 @@ Domain B – Framework parity review (accepted 2026-11-24, decision 0051)
 - [x] `AdwFileDropZone` (`file-drop`, decision 0062): hidden native file input behind a "Choose files…" button, drops
   through `AdwDropTarget`; CVA `File[]`, `accept` / `multiple` / `maxSize`, `rejected` with reasons, announced; border-only
   drag states (accent glow, rejected drag), compact row zone, disabled; upload list rows as a story recipe.
-- [ ] Column view: sticky header and columns, hidden columns, virtual scrolling
+<!-- Plan (2026-11-27, Group 6): mockup `column-view`; gtkcolumnview.c, gtkcolumnviewcolumn.c (`visible`), CDK table
+`sticky` / `stickyEnd`, CDK 22 table virtual scrolling (CdkTable inside cdk-virtual-scroll-viewport). Sticky: CDK only,
+styles new (opaque pinned cells under the row state colour, edge line, forced colours). Hidden: `[(hiddenColumns)]` +
+`visibleColumns()` in the row defs, first column stays; `adw-column-view-columns` menu (menu button + check items).
+Virtual: `adwColumnViewScroll` on the viewport (fixed-size strategy, row height measured), `aria-rowcount` /
+`aria-rowindex`, keys by data index (APG Treegrid keys unchanged). `loading` placeholder rows (skeleton) on the column
+view and tiles on the grid view (decision 0058 left it here). Decision 0066. -->
+- [x] Column view: sticky header and columns, hidden columns, virtual scrolling (`column-view`, decision 0066): CDK
+  `sticky` / `stickyEnd` columns with opaque pinned cells and an edge line; `[(hiddenColumns)]` + `visibleColumns()`,
+  `adw-column-view-columns` ("Columns" menu, first column locked); `cdk-virtual-scroll-viewport adwColumnViewScroll`
+  (measured row height, `aria-rowcount` / `aria-rowindex`, Up / Down / Home / End / Page keys and Shift ranges over
+  unrendered rows); `loading` / `loadingRows` placeholder rows (column view) and tiles (grid view), `aria-busy`.
+  Harness `AdwColumnViewColumnsHarness`, `isLoading()`, `getPlaceholderRowCount()`, `getAriaRowCount()`,
+  `getRowIndexes()`; stories Sticky And Hidden Columns, Virtual Scrolling (10 000 rows), Loading; grid view Loading.
 - [ ] Phase 3 recipes noted: stepper / wizard, standalone tree, composed items in the Findings
 
 Domain C – Quality of life and bug fixes

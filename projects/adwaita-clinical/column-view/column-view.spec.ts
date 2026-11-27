@@ -16,7 +16,10 @@ import {
 import { AdwColumnViewRow } from './row';
 import { AdwSortHeader } from './sort-header';
 import { AdwTreeExpander } from './tree-expander';
-import { AdwColumnViewHarness } from './testing/column-view-harness';
+import { AdwColumnViewColumnsHarness, AdwColumnViewHarness } from './testing/column-view-harness';
+import { ScrollingModule } from '@angular/cdk/scrolling';
+import { AdwColumnViewColumns } from './column-view-columns';
+import { AdwColumnViewScroll } from './column-view-scroll';
 
 interface Patient {
   name: string;
@@ -337,5 +340,178 @@ describe('AdwColumnView drag and drop, resizing and editing (decision 0040)', ()
   it('marks sticky header cells for the undershoot', () => {
     const { fixture } = setup();
     expect((fixture.nativeElement as HTMLElement).querySelector('thead th.cdk-table-sticky')).not.toBeNull();
+  });
+});
+
+// ---------------------------------------------------------------- Phase 2a (decision 0066)
+
+interface Row {
+  name: string;
+  mrn: string;
+  ward: string;
+}
+
+const ROWS: Row[] = [
+  { name: 'Ana', mrn: '100482', ward: '4B' },
+  { name: 'Ben', mrn: '100517', ward: '2A' },
+];
+
+@Component({
+  imports: [CdkTableModule, AdwColumnView, AdwColumnViewColumns],
+  template: `
+    <adw-column-view-columns [for]="view" [columns]="options" />
+    <table adw-column-view #view="adwColumnView" [dataSource]="rows" [(hiddenColumns)]="hidden" [loading]="loading()">
+      <ng-container cdkColumnDef="name" sticky>
+        <th cdk-header-cell *cdkHeaderCellDef>Name</th>
+        <td cdk-cell *cdkCellDef="let p">{{ p.name }}</td>
+      </ng-container>
+      <ng-container cdkColumnDef="mrn">
+        <th cdk-header-cell *cdkHeaderCellDef>MRN</th>
+        <td cdk-cell *cdkCellDef="let p">{{ p.mrn }}</td>
+      </ng-container>
+      <ng-container cdkColumnDef="ward">
+        <th cdk-header-cell *cdkHeaderCellDef>Ward</th>
+        <td cdk-cell *cdkCellDef="let p">{{ p.ward }}</td>
+      </ng-container>
+      <tr cdk-header-row *cdkHeaderRowDef="view.visibleColumns(cols); sticky: true"></tr>
+      <tr cdk-row *cdkRowDef="let p; columns: view.visibleColumns(cols)"></tr>
+    </table>
+  `,
+})
+class ColumnsHost {
+  readonly rows = ROWS;
+  readonly cols = ['name', 'mrn', 'ward'];
+  readonly options = [
+    { id: 'name', title: 'Name' },
+    { id: 'mrn', title: 'MRN' },
+    { id: 'ward', title: 'Ward' },
+  ];
+  readonly hidden = signal<readonly string[]>([]);
+  readonly loading = signal(false);
+}
+
+const MANY: Row[] = Array.from({ length: 1000 }, (_, i) => ({ name: `Patient ${i}`, mrn: String(100000 + i), ward: '4B' }));
+
+@Component({
+  imports: [CdkTableModule, ScrollingModule, AdwColumnView, AdwColumnViewRow, AdwColumnViewScroll],
+  template: `
+    <cdk-virtual-scroll-viewport adwColumnViewScroll style="block-size: 320px">
+      <table adw-column-view selectionMode="single" [dataSource]="rows" [(selection)]="selection">
+        <ng-container cdkColumnDef="name">
+          <th cdk-header-cell *cdkHeaderCellDef>Name</th>
+          <td cdk-cell *cdkCellDef="let p">{{ p.name }}</td>
+        </ng-container>
+        <tr cdk-header-row *cdkHeaderRowDef="['name']; sticky: true"></tr>
+        <tr cdk-row *cdkRowDef="let p; columns: ['name']" [adwRow]="p"></tr>
+      </table>
+    </cdk-virtual-scroll-viewport>
+  `,
+})
+class VirtualHost {
+  readonly rows = MANY;
+  readonly selection = signal<readonly unknown[]>([]);
+}
+
+describe('AdwColumnView – Phase 2a additions', () => {
+  async function setup<T>(type: new () => T) {
+    const fixture = TestBed.createComponent(type);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    return { fixture, host: fixture.componentInstance, loader: TestbedHarnessEnvironment.loader(fixture) };
+  }
+
+  it('hides columns through hiddenColumns, never the first one', async () => {
+    const { fixture, host, loader } = await setup(ColumnsHost);
+    const view = await loader.getHarness(AdwColumnViewHarness);
+    expect(await view.getHeaderTexts()).toEqual(['Name', 'MRN', 'Ward']);
+    host.hidden.set(['ward', 'name']);
+    fixture.detectChanges();
+    expect(await view.getHeaderTexts()).toEqual(['Name', 'MRN']);
+    expect(await (await view.getRows())[0]!.getCellTexts()).toEqual(['Ana', '100482']);
+  });
+
+  it('the Columns menu lists the columns, locks the first and toggles the others', async () => {
+    const { fixture, host, loader } = await setup(ColumnsHost);
+    const menu = await loader.getHarness(AdwColumnViewColumnsHarness);
+    expect(await menu.getColumns()).toEqual([
+      { title: 'Name', checked: true, disabled: true },
+      { title: 'MRN', checked: true, disabled: false },
+      { title: 'Ward', checked: true, disabled: false },
+    ]);
+    await menu.toggleColumn('MRN');
+    fixture.detectChanges();
+    expect(host.hidden()).toEqual(['mrn']);
+    expect(await (await loader.getHarness(AdwColumnViewHarness)).getHeaderTexts()).toEqual(['Name', 'Ward']);
+    expect((await menu.getColumns())[1]).toEqual({ title: 'MRN', checked: false, disabled: false });
+    await menu.toggleColumn('MRN');
+    fixture.detectChanges();
+    expect(host.hidden()).toEqual([]);
+  });
+
+  it('pins sticky columns with the CDK and marks the pinned edge', async () => {
+    const { fixture } = await setup(ColumnsHost);
+    const first = (fixture.nativeElement as HTMLElement).querySelector('tbody td') as HTMLElement;
+    expect(first.classList).toContain('cdk-table-sticky');
+    expect(first.classList).toContain('cdk-table-sticky-border-elem-left');
+    expect(first.style.position).toBe('sticky');
+  });
+
+  it('loading: placeholder rows under the headers, one cell per shown column, aria-busy', async () => {
+    const { fixture, host, loader } = await setup(ColumnsHost);
+    const view = await loader.getHarness(AdwColumnViewHarness);
+    expect(await view.isLoading()).toBe(false);
+    host.loading.set(true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(await view.isLoading()).toBe(true);
+    expect(await view.getPlaceholderRowCount()).toBe(5);
+    const table = (fixture.nativeElement as HTMLElement).querySelector('table')!;
+    expect(table.getAttribute('aria-busy')).toBe('true');
+    const placeholder = table.querySelector('tr.adw-column-view-placeholder')!;
+    expect(placeholder.getAttribute('aria-hidden')).toBe('true');
+    expect(placeholder.querySelectorAll('td > adw-skeleton').length).toBe(3);
+    expect(await view.getHeaderTexts()).toEqual(['Name', 'MRN', 'Ward']);
+    host.loading.set(false);
+    fixture.detectChanges();
+    expect(await view.getPlaceholderRowCount()).toBe(0);
+    expect(table.hasAttribute('aria-busy')).toBe(false);
+  });
+
+  it('virtual scrolling renders some rows and gives the full size to assistive technology', async () => {
+    const { fixture, loader } = await setup(VirtualHost);
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const view = await loader.getHarness(AdwColumnViewHarness);
+    const rows = await view.getRows();
+    expect(rows.length).toBeGreaterThan(0);
+    expect(rows.length).toBeLessThan(MANY.length);
+    expect(await view.getAriaRowCount()).toBe(MANY.length + 1);
+    const indexes = await view.getRowIndexes();
+    expect(indexes[0]).toBe(2);
+    expect(indexes[1]).toBe(3);
+  });
+
+  it('virtual scrolling: keys move over rows that are not rendered, by the data', async () => {
+    // jsdom has no Element.scrollTo.
+    const proto = Element.prototype as { scrollTo?: unknown };
+    const had = 'scrollTo' in proto;
+    if (!had) proto.scrollTo = () => undefined;
+    onTestFinished(() => {
+      if (!had) delete proto.scrollTo;
+    });
+    const { fixture, host, loader } = await setup(VirtualHost);
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const [first] = await (await loader.getHarness(AdwColumnViewHarness)).getRows();
+    await first!.click();
+    expect(host.selection()).toEqual([MANY[0]]);
+    await first!.press(TestKey.END);
+    expect(host.selection()).toEqual([MANY[MANY.length - 1]]);
   });
 });

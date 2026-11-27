@@ -19,7 +19,7 @@ const frames = (n = 3) =>
     <div [dir]="dir()">
       <adw-grid-view [items]="items" [minColumns]="3" [maxColumns]="3" [itemHeight]="40" aria-label="Beds"
                      [selectionMode]="mode()" [(selection)]="selection" (itemActivated)="activated.push($event)"
-                     [singleClickActivate]="singleClick()"
+                     [singleClickActivate]="singleClick()" [loading]="loading()"
                      style="display: block; block-size: 200px; inline-size: 300px">
         <ng-template adwGridViewItem let-bed let-i="index">Bed {{ bed }}</ng-template>
       </adw-grid-view>
@@ -33,6 +33,7 @@ class Host {
   readonly selection = signal<readonly number[]>([]);
   readonly activated: number[] = [];
   readonly singleClick = signal(false);
+  readonly loading = signal(false);
 }
 
 describe('AdwGridView', () => {
@@ -122,5 +123,25 @@ describe('AdwGridView', () => {
     expect(host.selection()).toEqual([1, 2, 4, 5]);
     await items[0]!.press('a', { control: true });
     expect(host.selection().length).toBe(1000);
+  });
+
+  it('loading: placeholder tiles instead of the items, aria-busy (decision 0066)', async () => {
+    const { fixture, host, grid } = await setup();
+    host.loading.set(true);
+    fixture.detectChanges();
+    await frames();
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const placeholders = el.querySelector('.adw-grid-view-placeholders')!;
+    expect(placeholders.getAttribute('aria-hidden')).toBe('true');
+    expect(placeholders.querySelectorAll('adw-skeleton').length).toBe(9);
+    expect(el.querySelector('[role="grid"]')!.getAttribute('aria-busy')).toBe('true');
+    expect((await (await grid()).getRenderedItems()).length).toBe(0);
+    host.loading.set(false);
+    fixture.detectChanges();
+    await frames();
+    fixture.detectChanges();
+    expect(el.querySelector('.adw-grid-view-placeholders')).toBeNull();
+    expect((await (await grid()).getRenderedItems()).length).toBeGreaterThan(0);
   });
 });

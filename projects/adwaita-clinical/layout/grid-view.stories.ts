@@ -42,7 +42,8 @@ const meta: Meta<AdwGridView<Bed>> = {
           'between `minColumns` (1) and `maxColumns` (7); `columnSpacing` / `rowSpacing` (px). Rows are as ' +
           'tall as the tallest rendered item, or `itemHeight`. `selectionMode` none / single / multiple with ' +
           '`[(selection)]`; `itemActivated` (Enter, double click; `singleClickActivate`: a click, and hover selects). APG Grid: one tab stop, arrows (mirrored in ' +
-          'RTL), Home / End, Ctrl+Home / End, Page Up / Down; `aria-rowcount` gives the full size. For a few ' +
+          'RTL), Home / End, Ctrl+Home / End, Page Up / Down; `aria-rowcount` gives the full size. `loading` ' +
+          'shows placeholder tiles (`loadingRows`, default 3) and makes the grid `aria-busy`. For a few ' +
           'items that need no virtual scrolling, `adw-flow-box homogeneous` has the same look. Harnesses: ' +
           '`adwaita-clinical/layout/testing`.',
       },
@@ -99,4 +100,22 @@ export const Selection: Story = {
         </adw-grid-view>
       </div>`,
   }),
+};
+
+/** `loading` (decision 0066): placeholder tiles in the grid's columns while the items load; the grid is busy. */
+export const Loading: Story = {
+  render: () => ({
+    props: { beds: BEDS.slice(0, 24) },
+    template: `
+      <div class="background" style="padding: 16px">
+        <adw-grid-view class="card" [items]="beds" [minColumnWidth]="140" [itemHeight]="96" [columnSpacing]="6"
+                       [rowSpacing]="6" loading aria-label="Beds" style="block-size: 320px">
+          ${ITEM}
+        </adw-grid-view>
+      </div>`,
+  }),
+  play: async ({ canvasElement }) => {
+    expect(canvasElement.querySelector('[role="grid"]')!.getAttribute('aria-busy')).toBe('true');
+    expect(canvasElement.querySelectorAll('.adw-grid-view-placeholders .adw-skeleton').length).toBeGreaterThan(0);
+  },
 };

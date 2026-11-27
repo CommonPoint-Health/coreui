@@ -14,6 +14,12 @@
 
 $selected: '[aria-selected="true"]';
 
+// A row's state colour, also handed to its sticky cells (which paint it over the view background).
+@mixin row-color($color) {
+  --ac-column-view-row-color: #{$color};
+  background-color: var(--ac-column-view-row-color);
+}
+
 @layer adw.components {
   // The header undershoot's scroll-driven fade (below).
   @keyframes ac-column-view-undershoot {
@@ -265,36 +271,89 @@ $selected: '[aria-selected="true"]';
       &.activatable {
         @media (hover: hover) {
           &:hover {
-            background-color: c.$view_hover_color;
+            @include row-color(c.$view_hover_color);
           }
         }
 
         &:active {
-          background-color: c.$view_active_color;
+          @include row-color(c.$view_active_color);
         }
 
         &#{$selected} {
           @media (hover: hover) {
             &:hover {
-              background-color: c.$view_selected_hover_color;
+              @include row-color(c.$view_selected_hover_color);
             }
           }
 
           &:active {
-            background-color: c.$view_selected_active_color;
+            @include row-color(c.$view_selected_active_color);
           }
         }
       }
 
       &#{$selected} {
-        background-color: c.$view_selected_color;
+        @include row-color(c.$view_selected_color);
       }
+    }
+
+    // ---------------------------------------------------------- sticky columns (decision 0066)
+
+    // Not in libadwaita's stylesheet: GtkColumnView has no sticky columns. CDK's `sticky` /
+    // `stickyEnd` columns pin their cells; body cells paint the view background under the
+    // row's own state colour, so rows scrolled sideways don't show through.
+    > tbody > tr > td.cdk-table-sticky {
+      background-color: var(--view-bg-color);
+      background-image: linear-gradient(var(--ac-column-view-row-color, transparent), var(--ac-column-view-row-color, transparent));
+    }
+
+    // The pinned group's edge. CDK names the edge cell by its physical side (`-left` is pinned
+    // to the left: the start columns in LTR, the end columns in RTL), so :dir() picks the edge.
+    > thead > tr > th,
+    > tbody > tr > td {
+      &.cdk-table-sticky-border-elem-left:dir(ltr),
+      &.cdk-table-sticky-border-elem-right:dir(rtl) {
+        border-inline-end: 1px solid c.$border_color;
+      }
+
+      &.cdk-table-sticky-border-elem-right:dir(ltr),
+      &.cdk-table-sticky-border-elem-left:dir(rtl) {
+        border-inline-start-color: c.$border_color;
+      }
+    }
+
+    // ---------------------------------------------------------- loading (decision 0066)
+
+    // Placeholder rows stand in for the data rows (and the "no data" row) under the real headers.
+    &.loading > tbody > tr:not(.adw-column-view-placeholder) {
+      display: none;
+    }
+
+    > tbody > tr.adw-column-view-placeholder > td {
+      vertical-align: middle;
     }
 
     @include forced-colors {
       > thead > tr > th {
         color: CanvasText;
         border-block-end: 1px solid CanvasText;
+      }
+
+      > thead > tr > th,
+      > tbody > tr > td {
+        &.cdk-table-sticky-border-elem-left:dir(ltr),
+        &.cdk-table-sticky-border-elem-right:dir(rtl) {
+          border-inline-end-color: CanvasText;
+        }
+
+        &.cdk-table-sticky-border-elem-right:dir(ltr),
+        &.cdk-table-sticky-border-elem-left:dir(rtl) {
+          border-inline-start-color: CanvasText;
+        }
+      }
+
+      &.interactive > tbody > tr.adw-column-view-row#{$selected} > td.cdk-table-sticky {
+        background: Highlight;
       }
 
       // Forced colors paint transparent borders; the spacing borders stay invisible
@@ -365,6 +424,15 @@ $selected: '[aria-selected="true"]';
     @include forced-colors {
       outline: 2px solid Highlight;
     }
+  }
+
+  // The virtual scroll viewport around a column view (decision 0066): the view's colours, as the
+  // GtkScrolledWindow around a GtkColumnView. The app gives it a height.
+  .adw-column-view-scroll {
+    display: block;
+    min-block-size: 0;
+    color: var(--view-fg-color);
+    background-color: var(--view-bg-color);
   }
 
   // adw: treeexpander (_column-view.scss L127–129), expander (_expanders.scss L1–10)

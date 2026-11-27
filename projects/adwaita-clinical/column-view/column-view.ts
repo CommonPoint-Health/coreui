@@ -16,17 +16,22 @@ import {
   Injector,
   OnInit,
   ViewEncapsulation,
+  afterEveryRender,
   afterRenderEffect,
   booleanAttribute,
+  computed,
   effect,
   inject,
   input,
   model,
+  numberAttribute,
   output,
   signal,
 } from '@angular/core';
 import { SelectionModel } from '@angular/cdk/collections';
 import { Directionality } from '@angular/cdk/bidi';
+import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
+import { AdwSkeleton } from 'adwaita-clinical/skeleton';
 import { type DragRef, type DropListRef, createDropListRef } from '@angular/cdk/drag-drop';
 import type { AdwColumnHeader } from './column-header';
 import type { AdwColumnViewRow } from './row';
@@ -84,6 +89,11 @@ export interface ColumnViewSort {
  * `multiple`), Enter or a double click (a single click with `singleClickActivate`) activates, Right / Left expand and
  * collapse tree rows (`adw-tree-expander`). The mode is decided when the
  * table starts.
+ *
+ * Phase 2a (decision 0066): sticky columns are the CDK's (`cdkColumnDef sticky` /
+ * `stickyEnd`); `hiddenColumns` with `visibleColumns()` and `adw-column-view-columns`
+ * hide columns; in a `cdk-virtual-scroll-viewport[adwColumnViewScroll]` only the rows
+ * in view are rendered; `loading` shows placeholder rows.
  */
 @Component({
   selector: 'table[adw-column-view]',
@@ -99,6 +109,15 @@ export interface ColumnViewSort {
     </thead>
     <tbody role="rowgroup">
       <ng-container rowOutlet />
+      @if (loading()) {
+        @for (row of placeholderWidths(); track $index) {
+          <tr class="adw-column-view-placeholder" aria-hidden="true">
+            @for (width of row; track $index) {
+              <td><adw-skeleton [width]="width" /></td>
+            }
+          </tr>
+        }
+      }
       <ng-container noDataRowOutlet />
     </tbody>
     <tfoot role="rowgroup">
@@ -106,7 +125,7 @@ export interface ColumnViewSort {
     </tfoot>
   `,
   styleUrl: './column-view.scss',
-  imports: [HeaderRowOutlet, DataRowOutlet, NoDataRowOutlet, FooterRowOutlet],
+  imports: [HeaderRowOutlet, DataRowOutlet, NoDataRowOutlet, FooterRowOutlet, AdwSkeleton],
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
@@ -120,6 +139,8 @@ export interface ColumnViewSort {
     '[class.column-separators]': 'showColumnSeparators()',
     '[class.row-separators]': 'showRowSeparators()',
     '[class.interactive]': 'interactive()',
+    '[class.loading]': 'loading()',
+    '[attr.aria-busy]': 'loading() ? "true" : null',
     '[attr.aria-multiselectable]': 'interactive() && selectionMode() === "multiple" ? "true" : null',
     '(keydown)': 'onKeydown($event)',
     '(focusin)': 'onFocusin($event)',
@@ -156,12 +177,47 @@ export class AdwColumnView<T> extends CdkTable<T> implements OnInit {
    * (GtkColumnView:reorderable); handle `columnsReordered`.
    */
   readonly reorderableColumns = input(false, { transform: booleanAttribute });
+  /**
+   * Ids of the hidden columns (GtkColumnViewColumn:visible set to false). Apply them with
+   * `visibleColumns()` in `cdkHeaderRowDef` and `cdkRowDef`; the first column always stays.
+   */
+  readonly hiddenColumns = model<readonly string[]>([]);
+  /**
+   * Data is loading: placeholder rows (`adw-skeleton`) stand under the headers instead of the
+   * rows, and the table is `aria-busy`. Announce the loading once from the app (decision 0058).
+   */
+  readonly loading = input(false, { transform: booleanAttribute });
+  /** How many placeholder rows `loading` shows. */
+  readonly loadingRows = input(5, { transform: numberAttribute });
 
   private readonly selectionModel = new SelectionModel<unknown>(true, [], false);
   private readonly selectionRevision = signal(0);
 
+  /** The data rows' viewport when the table is in a `cdk-virtual-scroll-viewport` (CdkTable renders only those rows). */
+  private readonly virtualViewport = inject(CdkVirtualScrollViewport, { optional: true, host: true });
+  /** Header cells in the first header row, for the placeholder rows. */
+  private readonly columnCount = signal(0);
+  /** Widths (%) of the placeholder rows' lines: varied, so the rows don't read as a grid of bars. */
+  protected readonly placeholderWidths = computed(() => {
+    const rows = Math.max(0, Math.floor(this.loadingRows()) || 0);
+    const columns = Math.max(1, this.columnCount());
+    return Array.from({ length: rows }, (_, r) =>
+      Array.from({ length: columns }, (_, c) => 45 + ((r * 17 + c * 31) % 45)),
+    );
+  });
+
   constructor() {
     super();
+    afterEveryRender({
+      write: () => {
+        if (this.virtualViewport) this.syncRowIndexes(this._elementRef.nativeElement as HTMLElement);
+      },
+      read: () => {
+        const host = this._elementRef.nativeElement as HTMLElement;
+        const count = host.querySelectorAll(':scope > thead > tr:first-child > th').length;
+        if (count !== this.columnCount()) this.columnCount.set(count);
+      },
+    });
     // Drags follow the rendered rows and headers (decision 0040).
     afterRenderEffect(() => {
       this.dragRevision();
@@ -194,7 +250,8 @@ export class AdwColumnView<T> extends CdkTable<T> implements OnInit {
   readonly interactive = signal(false);
   private readonly rowDirectives = new Set<AdwColumnViewRow>();
   private readonly focusedRow = signal<AdwColumnViewRow | null>(null);
-  private anchor: AdwColumnViewRow | null = null;
+  /** The value range selection starts from (a value: virtual rows are reused for other data). */
+  private anchor: { value: unknown } | null = null;
 
   override ngOnInit(): void {
     // Before the CDK renders any cell: cells read the table's role once (CdkTable._getCellRole).
@@ -203,6 +260,94 @@ export class AdwColumnView<T> extends CdkTable<T> implements OnInit {
     this.interactive.set(interactive);
     if (interactive) this._elementRef.nativeElement.setAttribute('role', 'treegrid');
     super.ngOnInit();
+  }
+
+  // ---------------------------------------------------------------- hidden columns
+
+  private readonly visibleCache = new WeakMap<readonly string[], { hidden: readonly string[]; result: readonly string[] }>();
+
+  /**
+   * `columns` without the hidden ones (`hiddenColumns`); the first column always stays. The
+   * same array comes back while neither changes, so it can sit in a row definition:
+   * `*cdkHeaderRowDef="view.visibleColumns(cols)"`.
+   */
+  visibleColumns(columns: readonly string[]): readonly string[] {
+    const hidden = this.hiddenColumns();
+    const cached = this.visibleCache.get(columns);
+    if (cached && cached.hidden === hidden) return cached.result;
+    const result = columns.filter((column, i) => i === 0 || !hidden.includes(column));
+    this.visibleCache.set(columns, { hidden, result });
+    return result;
+  }
+
+  /** Whether `column` is shown (GtkColumnViewColumn:visible). */
+  isColumnVisible(column: string): boolean {
+    return !this.hiddenColumns().includes(column);
+  }
+
+  /** Shows or hides `column` (gtk_column_view_column_set_visible). */
+  setColumnVisible(column: string, visible: boolean): void {
+    const hidden = this.hiddenColumns();
+    if (visible === !hidden.includes(column)) return;
+    this.hiddenColumns.set(visible ? hidden.filter((c) => c !== column) : [...hidden, column]);
+  }
+
+  // ---------------------------------------------------------------- virtual scrolling
+
+  /**
+   * Inside a `cdk-virtual-scroll-viewport` only some rows exist: give assistive technology the
+   * full size, as the grid view does (`aria-rowcount`, `aria-rowindex`).
+   */
+  private syncRowIndexes(host: HTMLElement): void {
+    const headerRows = [...host.querySelectorAll<HTMLElement>(':scope > thead > tr')];
+    headerRows.forEach((row, i) => row.setAttribute('aria-rowindex', String(i + 1)));
+    const total = headerRows.length + (this._data?.length ?? 0);
+    host.setAttribute('aria-rowcount', String(total));
+    const start = this.viewChange.value.start;
+    const rows = host.querySelectorAll<HTMLElement>(
+      ':scope > tbody > tr:not(.adw-column-view-placeholder, .cdk-no-data-row, .cdk-drag-placeholder)',
+    );
+    rows.forEach((row, i) => row.setAttribute('aria-rowindex', String(headerRows.length + start + i + 1)));
+  }
+
+  /**
+   * Every row's value in display order: with virtual scrolling the data (rows not rendered
+   * included; `adwRow` must then be the data item), else the rendered rows'.
+   */
+  private allValues(): readonly unknown[] {
+    return this.virtualViewport ? (this._data ?? []) : this.orderedRows().map((r) => r.value());
+  }
+
+  /** Scrolls the virtual viewport by as little as shows the data row at `index` below the sticky header. */
+  private scrollToRow(index: number, rowHeight: number): void {
+    const viewport = this.virtualViewport;
+    if (!viewport) return;
+    const header = (this._elementRef.nativeElement as HTMLElement).querySelector<HTMLElement>(':scope > thead');
+    const headerHeight = header?.offsetHeight ?? 0;
+    const top = index * rowHeight;
+    const offset = viewport.measureScrollOffset();
+    const size = viewport.getViewportSize();
+    if (top < offset) viewport.scrollToOffset(top);
+    else if (headerHeight + top + rowHeight > offset + size) viewport.scrollToOffset(headerHeight + top + rowHeight - size);
+  }
+
+  /**
+   * Focuses the row showing `value` (data row `index`) once the virtual viewport has rendered it.
+   * The viewport may still be growing (a new row height reaches its spacer a frame later, and
+   * the first scroll stops short): scroll again each frame until the row exists.
+   */
+  private focusWhenRendered(value: unknown, index: number, frames = 30): void {
+    const rows = [...this.rowDirectives];
+    const row = rows.find((r) => r.value() === value && r.element.isConnected);
+    if (row) {
+      row.element.focus({ preventScroll: true });
+      return;
+    }
+    const view = (this._elementRef.nativeElement as HTMLElement).ownerDocument.defaultView;
+    if (frames <= 0 || !view) return;
+    const height = rows.find((r) => r.element.isConnected)?.element.offsetHeight;
+    if (height) this.scrollToRow(index, height);
+    view.requestAnimationFrame(() => this.focusWhenRendered(value, index, frames - 1));
   }
 
   // ---------------------------------------------------------------- rows
@@ -458,16 +603,17 @@ export class AdwColumnView<T> extends CdkTable<T> implements OnInit {
   /** Selects every row (`multiple`). */
   selectAll(): void {
     if (this.selectionMode() !== 'multiple') return;
-    const values = this.orderedRows().map((r) => r.value());
+    const values = [...this.allValues()];
     this.selectionModel.setSelection(...values);
     this.selectionRevision.update((revision) => revision + 1);
     this.selection.set(values);
   }
 
-  private selectRange(from: AdwColumnViewRow, to: AdwColumnViewRow): void {
-    const rows = this.orderedRows();
-    const [a, b] = [rows.indexOf(from), rows.indexOf(to)].sort((x, y) => x - y);
-    this.selectionModel.setSelection(...rows.slice(a, b + 1).map((r) => r.value()));
+  private selectRange(from: unknown, to: unknown): void {
+    const values = this.allValues();
+    const [a, b] = [values.indexOf(from), values.indexOf(to)].sort((x, y) => x - y);
+    if (a! < 0) return;
+    this.selectionModel.setSelection(...values.slice(a, b! + 1));
     this.selectionRevision.update((revision) => revision + 1);
     this.selection.set(this.selectionModel.selected);
   }
@@ -491,12 +637,12 @@ export class AdwColumnView<T> extends CdkTable<T> implements OnInit {
     if (mode === 'none') return;
     const ctrl = event.ctrlKey || event.metaKey;
     if (mode === 'multiple' && event.shiftKey && this.anchor) {
-      this.selectRange(this.anchor, row);
+      this.selectRange(this.anchor.value, row.value());
       return;
     }
     if (ctrl) this.toggle(row.value());
     else this.select(row.value());
-    this.anchor = row;
+    this.anchor = { value: row.value() };
   }
 
   /** @internal gtklistfactorywidget.c click_gesture_pressed: a double click activates unless single clicks do. */
@@ -509,7 +655,7 @@ export class AdwColumnView<T> extends CdkTable<T> implements OnInit {
     if (!this.interactive() || !this.singleClickActivate() || event.pointerType !== 'mouse') return;
     if (this.selectionMode() === 'none' || row.selected()) return;
     this.select(row.value());
-    this.anchor = row;
+    this.anchor = { value: row.value() };
   }
 
   /** @internal */
@@ -569,10 +715,15 @@ export class AdwColumnView<T> extends CdkTable<T> implements OnInit {
       this.moveRowByKey(row, event.key);
       return;
     }
-    const rows = this.orderedRows();
-    const index = rows.indexOf(row);
     const mode = this.selectionMode();
     const ctrl = event.ctrlKey || event.metaKey;
+    if (this.virtualViewport && MOVE_KEYS.has(event.key)) {
+      event.preventDefault();
+      this.moveFocusVirtual(row, event.key, mode, ctrl, event.shiftKey);
+      return;
+    }
+    const rows = this.orderedRows();
+    const index = rows.indexOf(row);
     const page = this.pageSize(row);
     let next: AdwColumnViewRow | undefined;
     const rtl = getComputedStyle(this._elementRef.nativeElement).direction === 'rtl';
@@ -621,7 +772,7 @@ export class AdwColumnView<T> extends CdkTable<T> implements OnInit {
         if (mode === 'none') return;
         if (mode === 'multiple' || ctrl) this.toggle(row.value());
         else this.select(row.value());
-        this.anchor = row;
+        this.anchor = { value: row.value() };
         return;
       case 'Enter':
         event.preventDefault();
@@ -642,11 +793,40 @@ export class AdwColumnView<T> extends CdkTable<T> implements OnInit {
     event.preventDefault();
     if (!next || next === row) return;
     next.element.focus();
-    if (mode === 'single' && !ctrl) this.select(next.value());
-    else if (mode === 'multiple' && event.shiftKey) {
-      this.anchor ??= row;
-      this.selectRange(this.anchor, next);
+    this.selectAfterMove(row.value(), next.value(), mode, ctrl, event.shiftKey);
+  }
+
+  /** Selection follows a focus move: the single selection, or a Shift range in `multiple`. */
+  private selectAfterMove(from: unknown, to: unknown, mode: ColumnViewSelectionMode, ctrl: boolean, shift: boolean): void {
+    if (mode === 'single' && !ctrl) this.select(to);
+    else if (mode === 'multiple' && shift) {
+      this.anchor ??= { value: from };
+      this.selectRange(this.anchor.value, to);
     }
+  }
+
+  /**
+   * Up / Down / Home / End / Page Up / Page Down with virtual scrolling: the target row may not
+   * be rendered, so move by data index, scroll it in and focus it once it exists.
+   */
+  private moveFocusVirtual(row: AdwColumnViewRow, key: string, mode: ColumnViewSelectionMode, ctrl: boolean, shift: boolean): void {
+    const values = this.allValues();
+    const index = values.indexOf(row.value());
+    if (index < 0) return;
+    const page = this.pageSize(row);
+    const last = values.length - 1;
+    const target =
+      key === 'ArrowDown' ? index + 1
+      : key === 'ArrowUp' ? index - 1
+      : key === 'Home' ? 0
+      : key === 'End' ? last
+      : key === 'PageDown' ? Math.min(last, index + page)
+      : Math.max(0, index - page);
+    if (target < 0 || target > last || target === index) return;
+    const value = values[target];
+    this.selectAfterMove(row.value(), value, mode, ctrl, shift);
+    this.scrollToRow(target, row.element.offsetHeight || 1);
+    this.focusWhenRendered(value, target);
   }
 
   /** Rows per Page Up / Down: the visible height of the scroll container (or window) in rows. */
@@ -663,6 +843,9 @@ export class AdwColumnView<T> extends CdkTable<T> implements OnInit {
  * column view sets it for the neighbours' slide-aside rule (column-view.scss).
  */
 const DRAGGING_CLASS = 'cdk-drop-list-dragging';
+
+/** Keys that move focus between rows. */
+const MOVE_KEYS = new Set(['ArrowDown', 'ArrowUp', 'Home', 'End', 'PageDown', 'PageUp']);
 
 /**
  * CDK drag-drop moves the dragged element out of the page before the drop list's `beforeStarted`

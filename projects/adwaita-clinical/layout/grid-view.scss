@@ -92,6 +92,33 @@
       }
     }
 
+    // Loading (decision 0066): placeholder tiles over the empty viewport, in the grid's columns.
+    &.loading {
+      position: relative;
+    }
+
+    > .adw-grid-view-placeholders {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-template-columns: repeat(var(--ac-grid-view-columns, 1), minmax(0, 1fr));
+      grid-auto-rows: var(--ac-grid-view-placeholder-height, 96px);
+      align-content: start;
+      gap: var(--ac-grid-view-row-spacing, 0px) var(--ac-grid-view-column-spacing, 0px);
+      overflow: hidden;
+
+      // The item's cell padding (gridview > child), around a tile filling the rest.
+      > .adw-grid-view-placeholder {
+        box-sizing: border-box;
+        min-inline-size: 0;
+        padding: 3px;
+
+        > .adw-skeleton {
+          block-size: 100%;
+        }
+      }
+    }
+
     @include forced-colors {
       .adw-grid-view-child[aria-selected='true'] {
         forced-color-adjust: none;
