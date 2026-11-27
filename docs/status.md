@@ -1627,11 +1627,16 @@ Domain B – Framework parity review (accepted 2026-11-24, decision 0051)
 - [x] `AdwMultiCombo` (`dropdown`, decision 0060): the autocomplete field with an `aria-multiselectable` list; Enter /
   click toggle and keep it open; chosen values as removable chips (Backspace, arrows into the chips); "+n" fold past
   two lines while unfocused; CVA `T[]`. Harness `AdwMultiComboHarness`, unit tests, stories.
-- [ ] `AdwDateEntry`, `AdwDateRangeEntry` (after the calendar work)
+- [x] `AdwDateEntry`, `AdwDateRangeEntry` (`date-entry`, decision 0065): locale-order text (any separator, ISO, Arabic
+  digits) read on blur / Enter, calendar popover (button, Alt+Down; APG Date Picker Dialog); `min` / `max` / `unavailable`
+  invalid with a message; range entry with two inputs, two-month range calendar, `adwDateRangeOrder` /
+  `adwDateRangeIncomplete`. Harnesses, unit tests, stories.
 - [x] `AdwTimeEntry` (`time-entry`, decision 0064): hour / minute / period spin-button segments (Intl order, digits,
   12 / 24 h), `step`, list of times, value in minutes; `min` / `max` / `unavailable` (`AdwTimeRange`, end exclusive,
   wrapping) invalid with a message. Form field: `data-ac-field-target`, errors' own `message`.
-- [ ] `AdwDateTimeEntry` (after the date and time entries)
+- [x] `AdwDateTimeEntry` (`date-entry`, decision 0065): date + time entries, value an instant; `timeZone` badge,
+  `facilityTimeZone` warning and facility-time hint; `AdwDateTimeRange` unavailability split into calendar days and
+  times. Harness, unit tests, story.
 - [x] `AdwFileDropZone` (`file-drop`, decision 0062): hidden native file input behind a "Choose files…" button, drops
   through `AdwDropTarget`; CVA `File[]`, `accept` / `multiple` / `maxSize`, `rejected` with reasons, announced; border-only
   drag states (accent glow, rejected drag), compact row zone, disabled; upload list rows as a story recipe.

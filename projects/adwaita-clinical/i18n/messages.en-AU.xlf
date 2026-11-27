@@ -870,6 +870,198 @@
         <source>Resize <ph id="0" equiv="column"/></source>
       </segment>
     </unit>
+    <unit id="adw.date-entry.choose">
+      <notes>
+        <note category="location">date-entry/date-entry.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Choose date</source>
+      </segment>
+    </unit>
+    <unit id="adw.date-entry.day-letters">
+      <notes>
+        <note category="location">date-entry/date-format.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>DD</source>
+      </segment>
+    </unit>
+    <unit id="adw.date-entry.max">
+      <notes>
+        <note category="location">date-entry/date-format.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Choose a date on or before <ph id="0" equiv="DATE"/></source>
+      </segment>
+    </unit>
+    <unit id="adw.date-entry.min">
+      <notes>
+        <note category="location">date-entry/date-format.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Choose a date on or after <ph id="0" equiv="DATE"/></source>
+      </segment>
+    </unit>
+    <unit id="adw.date-entry.month-letters">
+      <notes>
+        <note category="location">date-entry/date-format.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>MM</source>
+      </segment>
+    </unit>
+    <unit id="adw.date-entry.parse">
+      <notes>
+        <note category="location">date-entry/date-format.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Enter a date as <ph id="0" equiv="PATTERN"/></source>
+      </segment>
+    </unit>
+    <unit id="adw.date-entry.unavailable">
+      <notes>
+        <note category="location">date-entry/date-format.ts</note>
+      </notes>
+      <segment state="initial">
+        <source><ph id="0" equiv="DATE"/> is unavailable</source>
+      </segment>
+    </unit>
+    <unit id="adw.date-entry.unavailable-reason">
+      <notes>
+        <note category="location">date-entry/date-format.ts</note>
+      </notes>
+      <segment state="initial">
+        <source><ph id="0" equiv="DATE"/> is unavailable; <ph id="1" equiv="REASON"/></source>
+      </segment>
+    </unit>
+    <unit id="adw.date-entry.year-letters">
+      <notes>
+        <note category="location">date-entry/date-format.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>YYYY</source>
+      </segment>
+    </unit>
+    <unit id="adw.date-range-entry.choose">
+      <notes>
+        <note category="location">date-entry/date-range-entry.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Choose dates</source>
+      </segment>
+    </unit>
+    <unit id="adw.date-range-entry.end">
+      <notes>
+        <note category="location">date-entry/date-range-entry.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>End date</source>
+      </segment>
+    </unit>
+    <unit id="adw.date-range-entry.missing-end">
+      <notes>
+        <note category="location">date-entry/date-range-entry.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Enter an end date</source>
+      </segment>
+    </unit>
+    <unit id="adw.date-range-entry.missing-start">
+      <notes>
+        <note category="location">date-entry/date-range-entry.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Enter a start date</source>
+      </segment>
+    </unit>
+    <unit id="adw.date-range-entry.order">
+      <notes>
+        <note category="location">date-entry/date-range-entry.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>The end date is before the start date</source>
+      </segment>
+    </unit>
+    <unit id="adw.date-range-entry.start">
+      <notes>
+        <note category="location">date-entry/date-range-entry.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Start date</source>
+      </segment>
+    </unit>
+    <unit id="adw.date-time-entry.date">
+      <notes>
+        <note category="location">date-entry/date-time-entry.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Date</source>
+      </segment>
+    </unit>
+    <unit id="adw.date-time-entry.facility-time">
+      <notes>
+        <note category="location">date-entry/date-time-entry.ts</note>
+      </notes>
+      <segment state="initial">
+        <source><ph id="0" equiv="TIME"/> facility time</source>
+      </segment>
+    </unit>
+    <unit id="adw.date-time-entry.max">
+      <notes>
+        <note category="location">date-entry/date-time-entry.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Choose a time on or before <ph id="0" equiv="DATE_TIME"/></source>
+      </segment>
+    </unit>
+    <unit id="adw.date-time-entry.min">
+      <notes>
+        <note category="location">date-entry/date-time-entry.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Choose a time on or after <ph id="0" equiv="DATE_TIME"/></source>
+      </segment>
+    </unit>
+    <unit id="adw.date-time-entry.missing-date">
+      <notes>
+        <note category="location">date-entry/date-time-entry.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Enter a date</source>
+      </segment>
+    </unit>
+    <unit id="adw.date-time-entry.missing-time">
+      <notes>
+        <note category="location">date-entry/date-time-entry.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Enter a time</source>
+      </segment>
+    </unit>
+    <unit id="adw.date-time-entry.time">
+      <notes>
+        <note category="location">date-entry/date-time-entry.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Time</source>
+      </segment>
+    </unit>
+    <unit id="adw.date-time-entry.unavailable">
+      <notes>
+        <note category="location">date-entry/date-time-entry.ts</note>
+      </notes>
+      <segment state="initial">
+        <source><ph id="0" equiv="RANGE"/> is unavailable</source>
+      </segment>
+    </unit>
+    <unit id="adw.date-time-entry.unavailable-reason">
+      <notes>
+        <note category="location">date-entry/date-time-entry.ts</note>
+      </notes>
+      <segment state="initial">
+        <source><ph id="0" equiv="RANGE"/> is unavailable; <ph id="1" equiv="REASON"/></source>
+      </segment>
+    </unit>
     <unit id="adw.dialog.close">
       <notes>
         <note category="location">dialog/dialog-container.ts</note>

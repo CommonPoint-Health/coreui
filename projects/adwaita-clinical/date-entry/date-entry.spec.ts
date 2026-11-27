@@ -1,0 +1,229 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+import { Component, LOCALE_ID, signal } from '@angular/core';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { TestKey } from '@angular/cdk/testing';
+import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
+import { TestBed } from '@angular/core/testing';
+import type { AdwDateRange } from 'adwaita-clinical/calendar';
+import { AdwDateEntry } from './date-entry';
+import { datePlaceholder, formatDate, parseDate } from './date-format';
+import { AdwDateRangeEntry } from './date-range-entry';
+import { AdwDateTimeEntry, instantOf, wallClock, type AdwDateTimeRange } from './date-time-entry';
+import { AdwDateEntryHarness, AdwDateRangeEntryHarness, AdwDateTimeEntryHarness } from './testing/date-entry-harness';
+
+const HOLIDAYS: AdwDateRange[] = [
+  { start: new Date(2026, 11, 24), end: new Date(2026, 11, 25), reason: 'the clinic is closed for the holiday' },
+  { start: new Date(2026, 11, 12), end: new Date(2026, 11, 13) },
+];
+
+@Component({
+  imports: [AdwDateEntry, ReactiveFormsModule],
+  template: `<adw-date-entry aria-label="Appointment date" [min]="min" [unavailable]="holidays" [today]="today" [formControl]="date" />`,
+})
+class DateHost {
+  readonly min = new Date(2026, 10, 24);
+  readonly today = new Date(2026, 10, 24);
+  readonly holidays = HOLIDAYS;
+  readonly date = new FormControl<Date | null>(new Date(2026, 11, 9));
+}
+
+@Component({
+  imports: [AdwDateRangeEntry],
+  template: `<adw-date-range-entry aria-label="Leave" [unavailable]="holidays" [today]="today" [(value)]="range" />`,
+})
+class RangeHost {
+  readonly today = new Date(2026, 11, 1);
+  readonly holidays = HOLIDAYS;
+  readonly range = signal<AdwDateRange | null>({ start: new Date(2026, 11, 8), end: new Date(2026, 11, 18) });
+}
+
+@Component({
+  imports: [AdwDateTimeEntry, ReactiveFormsModule],
+  template: `
+    <adw-date-time-entry aria-label="Procedure start" [timeZone]="zone()" facilityTimeZone="America/Los_Angeles"
+                         [unavailable]="surgery" [unavailableDates]="holidays" [formControl]="start" />
+  `,
+})
+class DateTimeHost {
+  readonly zone = signal('America/Los_Angeles');
+  readonly holidays = HOLIDAYS;
+  // 9 December 2026, 13:00–15:00 in Los Angeles (UTC−8).
+  readonly surgery: AdwDateTimeRange[] = [
+    { start: new Date(Date.UTC(2026, 11, 9, 21)), end: new Date(Date.UTC(2026, 11, 9, 23)), reason: 'provider in surgery' },
+  ];
+  readonly start = new FormControl<Date | null>(new Date(Date.UTC(2026, 11, 9, 18))); // 10:00 in Los Angeles
+}
+
+function setup<T>(type: new () => T, locale = 'en-US') {
+  TestBed.configureTestingModule({ providers: [{ provide: LOCALE_ID, useValue: locale }] });
+  const fixture = TestBed.createComponent(type);
+  fixture.detectChanges();
+  return { fixture, host: fixture.componentInstance, loader: TestbedHarnessEnvironment.loader(fixture) };
+}
+
+describe('date format', () => {
+  it('reads and writes the locale numeric date', () => {
+    expect(datePlaceholder('en-US')).toBe('MM/DD/YYYY');
+    expect(datePlaceholder('de')).toBe('DD.MM.YYYY');
+    expect(formatDate(new Date(2026, 11, 9), 'en-US')).toBe('12/09/2026');
+    expect(parseDate('12/9/2026', 'en-US')).toEqual(new Date(2026, 11, 9));
+    expect(parseDate('9.12.26', 'de')).toEqual(new Date(2026, 11, 9));
+    expect(parseDate('2026-12-09', 'en-GB')).toEqual(new Date(2026, 11, 9));
+    expect(parseDate('٠٩/١٢/٢٠٢٦', 'en-GB')).toEqual(new Date(2026, 11, 9));
+    expect(parseDate('02/30/2026', 'en-US')).toBeNull();
+    expect(parseDate('soon', 'en-US')).toBeNull();
+  });
+});
+
+describe('AdwDateEntry', () => {
+  it('shows the value in the locale pattern and reads typed dates', async () => {
+    const { host, loader } = setup(DateHost);
+    const entry = await loader.getHarness(AdwDateEntryHarness);
+    expect(await entry.getText()).toBe('12/09/2026');
+    expect(await entry.getPlaceholder()).toBe('MM/DD/YYYY');
+    await entry.setText('12/10/2026');
+    expect(host.date.value).toEqual(new Date(2026, 11, 10));
+    await entry.setText('');
+    expect(host.date.value).toBeNull();
+    expect(host.date.valid).toBe(true);
+  });
+
+  it('keeps text that is no date and reports it', async () => {
+    const { host, loader } = setup(DateHost);
+    const entry = await loader.getHarness(AdwDateEntryHarness);
+    await entry.setText('12/40/2026');
+    expect(host.date.value).toBeNull();
+    expect(await entry.getText()).toBe('12/40/2026');
+    expect(host.date.errors?.['adwDateParse'].message).toBe('Enter a date as MM/DD/YYYY');
+    expect(await entry.isInvalid()).toBe(true);
+  });
+
+  it('keeps an unavailable or too early date and makes it invalid', async () => {
+    const { host, loader } = setup(DateHost);
+    const entry = await loader.getHarness(AdwDateEntryHarness);
+    await entry.setText('12/25/2026');
+    expect(host.date.value).toEqual(new Date(2026, 11, 25));
+    expect(host.date.errors?.['adwDateUnavailable'].message).toBe('Dec 25 is unavailable; the clinic is closed for the holiday');
+    await entry.setText('11/02/2026');
+    expect(host.date.errors?.['adwDateMin'].message).toBe('Choose a date on or after Nov 24, 2026');
+    await entry.setText('12/12/2026');
+    expect(host.date.errors?.['adwDateUnavailable'].message).toBe('Dec 12 is unavailable');
+  });
+
+  it('opens the calendar on the value, chooses a day and closes', async () => {
+    const { host, loader } = setup(DateHost);
+    const entry = await loader.getHarness(AdwDateEntryHarness);
+    const calendar = await entry.openCalendar();
+    expect(await entry.isCalendarOpen()).toBe(true);
+    expect(await calendar.getHeading()).toBe('December 2026');
+    expect(await calendar.getFocusDay()).toBe('Wednesday, December 9, 2026');
+    expect(await calendar.getUnavailableDays()).toContain('Friday, December 25, 2026');
+    await calendar.pressKey(TestKey.RIGHT_ARROW);
+    await calendar.pressKey(TestKey.ENTER);
+    expect(host.date.value).toEqual(new Date(2026, 11, 10));
+    expect(await entry.isCalendarOpen()).toBe(false);
+    expect(await entry.getText()).toBe('12/10/2026');
+  });
+
+  it('follows disabled from forms', async () => {
+    const { host, fixture, loader } = setup(DateHost);
+    host.date.disable();
+    fixture.detectChanges();
+    expect(await (await loader.getHarness(AdwDateEntryHarness)).isDisabled()).toBe(true);
+  });
+});
+
+describe('AdwDateRangeEntry', () => {
+  it('shows both ends and reads typed ends', async () => {
+    const { host, loader } = setup(RangeHost);
+    const entry = await loader.getHarness(AdwDateRangeEntryHarness);
+    expect(await entry.getStartText()).toBe('12/08/2026');
+    expect(await entry.getEndText()).toBe('12/18/2026');
+    await entry.setEndText('12/22/2026');
+    expect(host.range()).toEqual({ start: new Date(2026, 11, 8), end: new Date(2026, 11, 22) });
+  });
+
+  it('reports an end before the start, and an unavailable end', async () => {
+    const { fixture, host, loader } = setup(RangeHost);
+    const entry = await loader.getHarness(AdwDateRangeEntryHarness);
+    const component = fixture.debugElement.children[0]!.componentInstance as AdwDateRangeEntry;
+    await entry.setStartText('12/18/2026');
+    await entry.setEndText('12/08/2026');
+    expect(component.errors()?.adwDateRangeOrder?.message).toBe('The end date is before the start date');
+    expect(await entry.getInvalidEnds()).toEqual({ start: true, end: true });
+    await entry.setStartText('12/08/2026');
+    await entry.setEndText('12/25/2026');
+    expect(component.errors()?.adwDateUnavailable?.message).toContain('Dec 25 is unavailable');
+    expect(await entry.getInvalidEnds()).toEqual({ start: false, end: true });
+    // A range may span unavailable days (12 and 13 December) when neither end is one.
+    await entry.setEndText('12/18/2026');
+    expect(component.errors()).toBeNull();
+    expect(host.range()?.end).toEqual(new Date(2026, 11, 18));
+  });
+
+  it('chooses a range in the two-month calendar', async () => {
+    const { host, loader } = setup(RangeHost);
+    const entry = await loader.getHarness(AdwDateRangeEntryHarness);
+    const calendar = await entry.openCalendar();
+    expect(await calendar.getHeadings()).toEqual(['December 2026', 'January 2027']);
+    await calendar.selectDay(28);
+    expect(await entry.getStartText()).toBe('12/28/2026');
+    expect(await entry.getEndText()).toBe('');
+    await calendar.selectDay(4, 1);
+    expect(host.range()).toEqual({ start: new Date(2026, 11, 28), end: new Date(2027, 0, 4) });
+    expect(await entry.isCalendarOpen()).toBe(false);
+  });
+});
+
+describe('AdwDateTimeEntry', () => {
+  it('converts between wall clock and instants in a zone', () => {
+    const instant = instantOf(new Date(2026, 11, 9), 13 * 60, 'America/New_York');
+    expect(instant.toISOString()).toBe('2026-12-09T18:00:00.000Z');
+    const wall = wallClock(instant, 'America/Los_Angeles');
+    expect(wall.day).toEqual(new Date(2026, 11, 9));
+    expect(wall.minutes).toBe(10 * 60);
+  });
+
+  it('shows the date and time in the zone, with its abbreviation', async () => {
+    const { loader } = setup(DateTimeHost);
+    const entry = await loader.getHarness(AdwDateTimeEntryHarness);
+    expect(await (await entry.getDateEntry()).getText()).toBe('12/09/2026');
+    expect(await (await entry.getTimeEntry()).getSegmentTexts()).toEqual(['10', '00', 'AM']);
+    expect(await entry.getZone()).toBe('PST');
+    expect(await entry.isZoneDifferent()).toBe(false);
+    expect(await entry.getFacilityTime()).toBeNull();
+  });
+
+  it('sets the instant from the parts and checks unavailable date-times', async () => {
+    const { host, loader } = setup(DateTimeHost);
+    const entry = await loader.getHarness(AdwDateTimeEntryHarness);
+    const time = await entry.getTimeEntry();
+    await time.pressKeys('period', TestKey.UP_ARROW); // 10:00 PM
+    await time.typeInto('hour', '1'); // 1:00 PM… the 1 may be the start of 10–12
+    await time.pressKeys('minute', TestKey.UP_ARROW); // 1:01 PM
+    expect(host.start.value?.toISOString()).toBe('2026-12-09T21:01:00.000Z');
+    expect(host.start.errors?.['adwDateTimeUnavailable'].message).toMatch(/^Dec 9, 1:00\s*–\s*3:00\sPM is unavailable; provider in surgery$/);
+    await time.typeInto('hour', '03');
+    expect(host.start.valid).toBe(true);
+  });
+
+  it('marks the zone and shows facility time when the zone differs', async () => {
+    const { fixture, host, loader } = setup(DateTimeHost);
+    host.zone.set('America/New_York');
+    fixture.detectChanges();
+    const entry = await loader.getHarness(AdwDateTimeEntryHarness);
+    expect(await entry.getZone()).toBe('EST');
+    expect(await entry.isZoneDifferent()).toBe(true);
+    expect(await entry.getFacilityTime()).toMatch(/^10:00\sAM facility time$/);
+    // The same instant, shown in New York.
+    expect(await (await entry.getTimeEntry()).getSegmentTexts()).toEqual(['01', '00', 'PM']);
+  });
+
+  it('is incomplete with a date and no time', async () => {
+    const { host, loader } = setup(DateTimeHost);
+    const entry = await loader.getHarness(AdwDateTimeEntryHarness);
+    await (await entry.getTimeEntry()).pressKeys('minute', TestKey.BACKSPACE);
+    expect(host.start.value).toBeNull();
+    expect(host.start.errors?.['adwDateTimeIncomplete'].message).toBe('Enter a time');
+  });
+});
