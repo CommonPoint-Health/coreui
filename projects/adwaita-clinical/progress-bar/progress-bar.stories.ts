@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { moduleMetadata } from '@storybook/angular-vite';
+import { Component, OnDestroy, signal, viewChild } from '@angular/core';
+import { AdwButton, AdwToggleButton } from 'adwaita-clinical/button';
 import { AdwProgressBar } from './progress-bar';
 
 const grid = 'padding: 16px; display: grid; gap: 16px; grid-template-columns: max-content minmax(0, 18rem); align-items: center';
@@ -15,7 +17,9 @@ const meta: Meta<AdwProgressBar> = {
       description: {
         component:
           'Import from `adwaita-clinical/progress-bar`. `adw-progress-bar` (role `progressbar`): `fraction` (0–1), ' +
-          '`indeterminate` (GTK activity mode; still under reduced motion; sets `aria-busy`), `showText` with the ' +
+          '`indeterminate` (GTK activity mode; still under reduced motion; sets `aria-busy`), `pulse()` with ' +
+          '`pulseStep` (stepped activity mode: one step per call, bouncing at the ends; left when `fraction` ' +
+          'changes), `showText` with the ' +
           'percentage or `text`, `inverted`, `vertical`, `osd` (thin, no trough). Label it. ' +
           'Harness: `adwaita-clinical/progress-bar/testing`.',
       },
@@ -52,4 +56,63 @@ export const Vertical: Story = {
         <adw-progress-bar vertical indeterminate aria-label="Working" />
       </div>`,
   }),
+};
+
+@Component({
+  selector: 'adw-pulse-demo',
+  imports: [AdwProgressBar, AdwButton, AdwToggleButton],
+  template: `
+    <div class="background" style="padding: 16px; display: grid; gap: 12px; max-inline-size: 28rem">
+      <span id="pulse-label">Syncing chart… <span class="dimmed">{{ count() }} pulses</span></span>
+      <adw-progress-bar #bar aria-labelledby="pulse-label" [pulseStep]="step()" />
+      <div style="display: flex; gap: 6px; flex-wrap: wrap">
+        <button adw-button (click)="pulseOnce()">pulse()</button>
+        <button adw-toggle-button [active]="running()" (activeChange)="toggle()">Pulse every 400 ms</button>
+      </div>
+      <span style="display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 12px">
+        <span>pulse()</span><adw-progress-bar aria-label="Stepped example" [pulseStep]="0.2" #stepped />
+        <span>indeterminate</span><adw-progress-bar aria-label="Indeterminate example" indeterminate />
+        <span>determinate 64 %</span><adw-progress-bar aria-label="Determinate example" [fraction]="0.64" />
+      </span>
+    </div>
+  `,
+})
+class PulseDemo implements OnDestroy {
+  private readonly bar = viewChild.required<AdwProgressBar>('bar');
+  private readonly stepped = viewChild.required<AdwProgressBar>('stepped');
+  protected readonly count = signal(0);
+  protected readonly step = signal(0.1);
+  protected readonly running = signal(false);
+  private timer: ReturnType<typeof setInterval> | undefined;
+
+  constructor() {
+    queueMicrotask(() => {
+      for (let i = 0; i < 3; i++) this.stepped().pulse();
+    });
+  }
+
+  protected pulseOnce(): void {
+    this.bar().pulse();
+    this.count.update((n) => n + 1);
+  }
+
+  protected toggle(): void {
+    if (this.timer) {
+      clearInterval(this.timer);
+      this.timer = undefined;
+      this.running.set(false);
+      return;
+    }
+    this.running.set(true);
+    this.timer = setInterval(() => this.pulseOnce(), 400);
+  }
+
+  ngOnDestroy(): void {
+    clearInterval(this.timer);
+  }
+}
+
+export const Pulse: Story = {
+  decorators: [moduleMetadata({ imports: [PulseDemo] })],
+  render: () => ({ template: `<adw-pulse-demo />` }),
 };

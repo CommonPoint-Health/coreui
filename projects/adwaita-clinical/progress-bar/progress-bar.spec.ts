@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, LOCALE_ID, signal } from '@angular/core';
+import { Component, LOCALE_ID, signal, viewChild } from '@angular/core';
 import { registerLocaleData } from '@angular/common';
 import localeDe from '@angular/common/locales/de';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
@@ -14,9 +14,12 @@ registerLocaleData(localeDe);
   template: `
     <adw-progress-bar aria-label="Upload" [fraction]="fraction()" showText [text]="text()" />
     <adw-progress-bar aria-label="Loading" indeterminate />
+    <adw-progress-bar #syncing aria-label="Syncing" [fraction]="syncFraction()" [pulseStep]="0.4" />
   `,
 })
 class Host {
+  readonly syncing = viewChild.required<AdwProgressBar>('syncing');
+  readonly syncFraction = signal(0);
   readonly fraction = signal(0.42);
   readonly text = signal<string | null>(null);
 }
@@ -58,5 +61,46 @@ describe('AdwProgressBar', () => {
     TestBed.configureTestingModule({ providers: [{ provide: LOCALE_ID, useValue: 'de' }] });
     const { loader } = setup();
     expect(await (await loader.getHarness(AdwProgressBarHarness.with({ label: 'Upload' }))).getText()).toBe('42\u00a0%');
+  });
+
+  describe('pulse()', () => {
+    function block(fixture: { nativeElement: HTMLElement }): HTMLElement {
+      return fixture.nativeElement.querySelector('[aria-label="Syncing"] .adw-progress-bar-progress') as HTMLElement;
+    }
+
+    it('enters stepped activity mode: busy, no value', async () => {
+      const { fixture, host, loader } = setup();
+      const syncing = await loader.getHarness(AdwProgressBarHarness.with({ label: 'Syncing' }));
+      expect(await syncing.isIndeterminate()).toBe(false);
+      host.syncing().pulse();
+      fixture.detectChanges();
+      expect(await syncing.isIndeterminate()).toBe(true);
+      expect(await syncing.getValue()).toBeNull();
+      expect(block(fixture).classList).toContain('stepped');
+      expect(block(fixture).style.getPropertyValue('--ac-pulse-pos')).toBe('0');
+    });
+
+    it('moves one pulseStep per call and bounces at either end', () => {
+      const { fixture, host } = setup();
+      const positions: string[] = [];
+      for (let i = 0; i < 6; i++) {
+        host.syncing().pulse();
+        fixture.detectChanges();
+        positions.push(block(fixture).style.getPropertyValue('--ac-pulse-pos'));
+      }
+      // Start 0, then 0.4, 0.8, the end (1), back 0.6, 0.2 (GTK clamps at the end and turns).
+      expect(positions.map(Number).map((n) => Math.round(n * 10) / 10)).toEqual([0, 0.4, 0.8, 1, 0.6, 0.2]);
+    });
+
+    it('leaves activity mode when the fraction changes', async () => {
+      const { fixture, host, loader } = setup();
+      host.syncing().pulse();
+      fixture.detectChanges();
+      host.syncFraction.set(0.5);
+      fixture.detectChanges();
+      const syncing = await loader.getHarness(AdwProgressBarHarness.with({ label: 'Syncing' }));
+      expect(await syncing.isIndeterminate()).toBe(false);
+      expect(await syncing.getValue()).toBe(50);
+    });
   });
 });
