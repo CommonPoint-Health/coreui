@@ -1712,7 +1712,16 @@ Domain D – Items carried from Phase 1 (accepted 2026-11-24)
   - `foundations-colors--brand` in every mode on both engines (16): the `-fg-dark` swatches show on the light
     background. To investigate (the story, or the brand colour rules in these engines).
   - Firefox text spacing (2): `adw-fading-label` (align story) reported as clipped horizontally.
-- [ ] D2 About / legal dialog (component or recipe; library credits as data)
+<!-- Plan (2026-11-27, Group 6): mockup `about-dialog`; adw-about-dialog.c / .ui, _misc.scss `dialog.about`. Component,
+not recipe: AdwDialog + toast overlay + navigation view (main, credits, legal, acknowledgements), each a toolbar view
+with a header bar and a preferences page; rows are action / link rows. Escape pops (navigation view) then closes;
+focus returns to the row (navigation view focus memory). Library credits as data from NOTICE, checked by a tools
+test. Decision 0067. -->
+- [x] D2 About / legal dialog (`dialog`, decision 0067): `AdwAboutDialog` component (icon, name, developer, version
+  button that copies with a toast, website / links / support / issue link rows; Credits, Legal, Acknowledgements
+  pages with back, Escape back then close, focus back on the row); `ADW_LIBRARY_CREDITS` added to every page, kept in
+  step with NOTICE by `tools/notice.test.mjs`. Release notes, details, troubleshooting, other apps not ported.
+  Harness `AdwAboutDialogHarness`, unit tests, stories (Dialogs/About Dialog).
 - [x] D3 Progress bar `pulse()` stepping (`progress-bar`): `pulse()` and `pulseStep` (default 0.1). Plan: port
   gtk_progress_bar_pulse / tick_cb; the first call enters stepped activity mode at the start (end when
   `inverted`), each call moves the block one step along the free track and turns at either end; the block

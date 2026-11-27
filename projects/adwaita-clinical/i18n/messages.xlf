@@ -3,6 +3,318 @@
 <!-- Adwaita Clinical translation catalogue (decision 0009). Update with `npm run i18n`. -->
 <xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en-US">
   <file id="ngi18n" original="ng.template">
+    <unit id="adw.about-dialog.acknowledgements">
+      <notes>
+        <note category="location">dialog/about-dialog.ts</note>
+      </notes>
+      <segment>
+        <source>Acknowledgements</source>
+      </segment>
+    </unit>
+    <unit id="adw.about-dialog.artists">
+      <notes>
+        <note category="location">dialog/about-dialog.ts</note>
+      </notes>
+      <segment>
+        <source>Artists</source>
+      </segment>
+    </unit>
+    <unit id="adw.about-dialog.built-with">
+      <notes>
+        <note category="location">dialog/about-dialog.ts</note>
+      </notes>
+      <segment>
+        <source>Built with</source>
+      </segment>
+    </unit>
+    <unit id="adw.about-dialog.copied">
+      <notes>
+        <note category="location">dialog/about-dialog.ts</note>
+      </notes>
+      <segment>
+        <source>Copied to clipboard</source>
+      </segment>
+    </unit>
+    <unit id="adw.about-dialog.copy-version">
+      <notes>
+        <note category="location">dialog/about-dialog.ts</note>
+      </notes>
+      <segment>
+        <source>Copy version <ph id="0" equiv="VERSION"/></source>
+      </segment>
+    </unit>
+    <unit id="adw.about-dialog.credits">
+      <notes>
+        <note category="location">dialog/about-dialog.ts</note>
+      </notes>
+      <segment>
+        <source>Credits</source>
+      </segment>
+    </unit>
+    <unit id="adw.about-dialog.designers">
+      <notes>
+        <note category="location">dialog/about-dialog.ts</note>
+      </notes>
+      <segment>
+        <source>Designers</source>
+      </segment>
+    </unit>
+    <unit id="adw.about-dialog.developers">
+      <notes>
+        <note category="location">dialog/about-dialog.ts</note>
+      </notes>
+      <segment>
+        <source>Developers</source>
+      </segment>
+    </unit>
+    <unit id="adw.about-dialog.documenters">
+      <notes>
+        <note category="location">dialog/about-dialog.ts</note>
+      </notes>
+      <segment>
+        <source>Documenters</source>
+      </segment>
+    </unit>
+    <unit id="adw.about-dialog.issue">
+      <notes>
+        <note category="location">dialog/about-dialog.ts</note>
+      </notes>
+      <segment>
+        <source>Report an Issue</source>
+      </segment>
+    </unit>
+    <unit id="adw.about-dialog.legal">
+      <notes>
+        <note category="location">dialog/about-dialog.ts</note>
+      </notes>
+      <segment>
+        <source>Legal</source>
+      </segment>
+    </unit>
+    <unit id="adw.about-dialog.library.angular-detail">
+      <notes>
+        <note category="location">dialog/library-credits.ts</note>
+      </notes>
+      <segment>
+        <source>Angular and the Angular CDK</source>
+      </segment>
+    </unit>
+    <unit id="adw.about-dialog.library.gnome">
+      <notes>
+        <note category="location">dialog/library-credits.ts</note>
+      </notes>
+      <segment>
+        <source>The GNOME Project</source>
+      </segment>
+    </unit>
+    <unit id="adw.about-dialog.library.gnome-detail">
+      <notes>
+        <note category="location">dialog/library-credits.ts</note>
+      </notes>
+      <segment>
+        <source>libadwaita, GTK, the Adwaita fonts and icons</source>
+      </segment>
+    </unit>
+    <unit id="adw.about-dialog.library.gnome-translators">
+      <notes>
+        <note category="location">dialog/library-credits.ts</note>
+      </notes>
+      <segment>
+        <source>GNOME translation teams</source>
+      </segment>
+    </unit>
+    <unit id="adw.about-dialog.library.terra-detail">
+      <notes>
+        <note category="location">dialog/library-credits.ts</note>
+      </notes>
+      <segment>
+        <source>Terra, the design source of the clinical components and icons</source>
+      </segment>
+    </unit>
+    <unit id="adw.about-dialog.license.0bsd">
+      <notes>
+        <note category="location">dialog/about-dialog.ts</note>
+      </notes>
+      <segment>
+        <source>BSD Zero-Clause License</source>
+      </segment>
+    </unit>
+    <unit id="adw.about-dialog.license.agpl-3.0-only">
+      <notes>
+        <note category="location">dialog/about-dialog.ts</note>
+      </notes>
+      <segment>
+        <source>GNU Affero General Public License, version 3 only</source>
+      </segment>
+    </unit>
+    <unit id="adw.about-dialog.license.agpl-3.0-or-later">
+      <notes>
+        <note category="location">dialog/about-dialog.ts</note>
+      </notes>
+      <segment>
+        <source>GNU Affero General Public License, version 3 or later</source>
+      </segment>
+    </unit>
+    <unit id="adw.about-dialog.license.apache-2.0">
+      <notes>
+        <note category="location">dialog/about-dialog.ts</note>
+      </notes>
+      <segment>
+        <source>Apache License, Version 2.0</source>
+      </segment>
+    </unit>
+    <unit id="adw.about-dialog.license.artistic-2.0">
+      <notes>
+        <note category="location">dialog/about-dialog.ts</note>
+      </notes>
+      <segment>
+        <source>Artistic License 2.0</source>
+      </segment>
+    </unit>
+    <unit id="adw.about-dialog.license.bsd-2-clause">
+      <notes>
+        <note category="location">dialog/about-dialog.ts</note>
+      </notes>
+      <segment>
+        <source>BSD 2-Clause License</source>
+      </segment>
+    </unit>
+    <unit id="adw.about-dialog.license.bsd-3-clause">
+      <notes>
+        <note category="location">dialog/about-dialog.ts</note>
+      </notes>
+      <segment>
+        <source>BSD 3-Clause License</source>
+      </segment>
+    </unit>
+    <unit id="adw.about-dialog.license.gpl-2.0-only">
+      <notes>
+        <note category="location">dialog/about-dialog.ts</note>
+      </notes>
+      <segment>
+        <source>GNU General Public License, version 2 only</source>
+      </segment>
+    </unit>
+    <unit id="adw.about-dialog.license.gpl-2.0-or-later">
+      <notes>
+        <note category="location">dialog/about-dialog.ts</note>
+      </notes>
+      <segment>
+        <source>GNU General Public License, version 2 or later</source>
+      </segment>
+    </unit>
+    <unit id="adw.about-dialog.license.gpl-3.0-only">
+      <notes>
+        <note category="location">dialog/about-dialog.ts</note>
+      </notes>
+      <segment>
+        <source>GNU General Public License, version 3 only</source>
+      </segment>
+    </unit>
+    <unit id="adw.about-dialog.license.gpl-3.0-or-later">
+      <notes>
+        <note category="location">dialog/about-dialog.ts</note>
+      </notes>
+      <segment>
+        <source>GNU General Public License, version 3 or later</source>
+      </segment>
+    </unit>
+    <unit id="adw.about-dialog.license.lgpl-2.1-only">
+      <notes>
+        <note category="location">dialog/about-dialog.ts</note>
+      </notes>
+      <segment>
+        <source>GNU Lesser General Public License, version 2.1 only</source>
+      </segment>
+    </unit>
+    <unit id="adw.about-dialog.license.lgpl-2.1-or-later">
+      <notes>
+        <note category="location">dialog/about-dialog.ts</note>
+      </notes>
+      <segment>
+        <source>GNU Lesser General Public License, version 2.1 or later</source>
+      </segment>
+    </unit>
+    <unit id="adw.about-dialog.license.lgpl-3.0-only">
+      <notes>
+        <note category="location">dialog/about-dialog.ts</note>
+      </notes>
+      <segment>
+        <source>GNU Lesser General Public License, version 3 only</source>
+      </segment>
+    </unit>
+    <unit id="adw.about-dialog.license.lgpl-3.0-or-later">
+      <notes>
+        <note category="location">dialog/about-dialog.ts</note>
+      </notes>
+      <segment>
+        <source>GNU Lesser General Public License, version 3 or later</source>
+      </segment>
+    </unit>
+    <unit id="adw.about-dialog.license.mit">
+      <notes>
+        <note category="location">dialog/about-dialog.ts</note>
+      </notes>
+      <segment>
+        <source>The MIT License (MIT)</source>
+      </segment>
+    </unit>
+    <unit id="adw.about-dialog.license.mpl-2.0">
+      <notes>
+        <note category="location">dialog/about-dialog.ts</note>
+      </notes>
+      <segment>
+        <source>Mozilla Public License 2.0</source>
+      </segment>
+    </unit>
+    <unit id="adw.about-dialog.support">
+      <notes>
+        <note category="location">dialog/about-dialog.ts</note>
+      </notes>
+      <segment>
+        <source>Support Questions</source>
+      </segment>
+    </unit>
+    <unit id="adw.about-dialog.this-application">
+      <notes>
+        <note category="location">dialog/about-dialog.ts</note>
+      </notes>
+      <segment>
+        <source>This Application</source>
+      </segment>
+    </unit>
+    <unit id="adw.about-dialog.title">
+      <notes>
+        <note category="location">dialog/about-dialog.ts</note>
+      </notes>
+      <segment>
+        <source>About</source>
+      </segment>
+    </unit>
+    <unit id="adw.about-dialog.translators">
+      <notes>
+        <note category="location">dialog/about-dialog.ts</note>
+      </notes>
+      <segment>
+        <source>Translators</source>
+      </segment>
+    </unit>
+    <unit id="adw.about-dialog.warranty">
+      <notes>
+        <note category="location">dialog/about-dialog.ts</note>
+      </notes>
+      <segment>
+        <source>This application comes with absolutely no warranty. See the <ph id="0" equiv="LICENSE"/> for details.</source>
+      </segment>
+    </unit>
+    <unit id="adw.about-dialog.website">
+      <notes>
+        <note category="location">dialog/about-dialog.ts</note>
+      </notes>
+      <segment>
+        <source>Website</source>
+      </segment>
+    </unit>
     <unit id="adw.appearance.accent">
       <notes>
         <note category="location">settings/appearance-settings.ts</note>
@@ -777,6 +1089,14 @@
       </notes>
       <segment>
         <source>Yellow</source>
+      </segment>
+    </unit>
+    <unit id="adw.column-view.columns">
+      <notes>
+        <note category="location">column-view/column-view-columns.ts</note>
+      </notes>
+      <segment>
+        <source>Columns</source>
       </segment>
     </unit>
     <unit id="adw.column-view.resize">

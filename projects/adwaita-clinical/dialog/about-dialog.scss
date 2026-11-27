@@ -1,0 +1,118 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Derived from libadwaita src/stylesheet/widgets/_misc.scss and src/adw-about-dialog.ui
+// (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
+//
+// AdwAboutDialog (`.adw-about-dialog`, inside the dialog sheet `.about`). The toast overlay,
+// navigation view and toolbar views fill the sheet, as in the preferences dialog; the pages
+// scroll themselves (`adw-preferences-page`).
+
+@use '../styles/mixins' as *;
+@use '../styles/tokens/shape.generated' as s;
+
+@layer adw.components {
+  .adw-toast-overlay.adw-about-dialog {
+    block-size: 100%;
+    min-block-size: 0;
+
+    > .adw-navigation-view {
+      block-size: 100%;
+      min-block-size: 0;
+    }
+
+    // adw: AdwAboutDialog width-request 360, height-request 200 (adw-about-dialog.ui)
+    .adw-navigation-page {
+      min-block-size: 0;
+    }
+
+    .adw-toolbar-view {
+      block-size: 100%;
+      min-inline-size: min(360px, 100%);
+      min-block-size: 200px;
+    }
+
+    // adw: dialog.about .main-page > viewport > clamp > box (_misc.scss L89–99): 12px margins,
+    // 6px between the details; the groups after them 18px apart. The inline margin is the
+    // preferences page's padding (preferences.scss).
+    .main-page > .scrolled-window > .clamp > .box {
+      margin-block: 12px;
+      gap: 18px;
+    }
+
+    .app-details {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      text-align: center;
+      overflow-wrap: anywhere;
+
+      > p,
+      > h2 {
+        margin: 0;
+      }
+    }
+
+    // GtkImage pixel-size 128 with .icon-dropshadow (_common.scss L87–93). 96px as the Phase 2a
+    // mockup draws it, so the dialog keeps its 360px width on small screens (decision 0067).
+    .app-icon {
+      inline-size: 96px;
+      block-size: 96px;
+      margin-block-end: 6px;
+      object-fit: contain;
+      filter: drop-shadow(0 1px 2px var(--shade-color));
+
+      // A symbolic icon name: the mockup's tile in the accent colours.
+      &.symbolic {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: calc(#{s.$card_radius} * 2);
+        color: var(--accent-fg-color);
+        background-color: var(--accent-bg-color);
+        --ac-icon-size: 32px;
+
+        @include forced-colors {
+          forced-color-adjust: none;
+          color: HighlightText;
+          background-color: Highlight;
+        }
+      }
+    }
+
+    // adw: dialog.about .main-page .app-version (_misc.scss L101–106)
+    .app-version {
+      margin-block-start: 3px;
+      padding-block: 3px;
+      padding-inline: 18px;
+      min-block-size: 0;
+      border-radius: 999px;
+      color: var(--accent-color);
+
+      @include forced-colors {
+        color: ButtonText;
+      }
+    }
+
+    // adw: dialog.about .subpage > viewport > clamp > box (_misc.scss L109–113): 18px 12px, 18px apart.
+    .subpage > .scrolled-window > .clamp > .box {
+      margin-block: 18px;
+      gap: 18px;
+    }
+
+    // add_legal_section: a heading, the copyright and the licence, each a wrapped label.
+    .legal-section {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+
+      > h3,
+      > p {
+        margin: 0;
+      }
+
+      > .license-text {
+        white-space: pre-line;
+      }
+    }
+  }
+}
