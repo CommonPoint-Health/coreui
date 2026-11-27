@@ -74,3 +74,22 @@
     grid-template-columns: 1fr;
   }
 }
+
+// The Foundations/Colors "Brand" story's fixed light and dark panels. scheme-tokens states the
+// surface colours with light-dark(), so the panel's own color-scheme picks them whatever
+// the page's scheme; color-scheme alone leaves the :root values (decision 0052). They are
+// swatches, so forced colours leave them as drawn.
+.ac-story-scheme-light,
+.ac-story-scheme-dark {
+  @include adw.scheme-tokens;
+  background-color: var(--window-bg-color);
+  forced-color-adjust: none;
+}
+
+.ac-story-scheme-light {
+  color-scheme: light;
+}
+
+.ac-story-scheme-dark {
+  color-scheme: dark;
+}

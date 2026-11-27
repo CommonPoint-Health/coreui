@@ -38,6 +38,14 @@
       ---badge-fill: var(--success-bg-color);
       ---badge-tint: 18%;
       color: var(--success-color);
+
+      // Light: the standalone green (--standalone-color-oklab caps l at 0.5) on its own tint
+      // is only 4.2:1 (3.9:1 on the overview surface); l 0.44 reaches AA on every light
+      // surface. Set through --success-color: the .success utility (adw.utilities, a later
+      // layer) sets this element's color from it.
+      @include light {
+        --success-color: oklab(from var(--success-bg-color) min(l, 0.44) a b);
+      }
     }
 
     // Yellow needs a little more tint to read as a fill.

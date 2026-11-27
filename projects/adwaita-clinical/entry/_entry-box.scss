@@ -27,6 +27,9 @@ $button-color: color-mix(in srgb, currentColor 10%, transparent); // adw: _butto
   background-color: $button-color;
   background-clip: padding-box;
   caret-color: currentColor;
+  // Dimmed text inside (placeholder, unit suffix) sits on the fill above, not the surface
+  // (decision 0002, styles/_contrast.scss).
+  --dim-opacity: var(--ac-field-dim-opacity);
 
   @include high-contrast {
     box-shadow: inset 0 0 0 1px c.$border_color;

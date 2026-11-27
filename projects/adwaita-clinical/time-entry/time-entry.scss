@@ -36,8 +36,13 @@
     }
 
     .segment {
-      display: inline-block;
-      min-inline-size: 2ch;
+      // Each segment is a focus target: at least 24×24 px (WCAG 2.5.8) in both densities.
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
+      min-inline-size: max(2ch, 24px);
+      min-block-size: 24px;
       padding-block: 1px;
       padding-inline: 2px;
       border-radius: 4px;

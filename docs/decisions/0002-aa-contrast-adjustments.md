@@ -32,6 +32,12 @@ Destructive, error and warning fills pass, and so does high contrast.
    it reaches only 4.4:1 with the default accent, and the accent can change at
    runtime. Dimmed text inside a selected row (action-row subtitles, property
    titles) is drawn at full opacity; its smaller size keeps the hierarchy.
+5. **Dimmed text inside entries** (added 2026-11-27, Phase 2a). An entry adds
+   its own 10 % `currentColor` fill, so a dimmed unit suffix on a dark card was
+   4.1:1. `--ac-field-dim-opacity` is computed like `--dim-opacity` but over
+   that fill on every surface (light 71 %, dark 62 %, high contrast 90 %,
+   forced colours 100 %), and the entry box uses it as its `--dim-opacity`.
+   Dimmed text elsewhere is unchanged.
 
 ## How
 
