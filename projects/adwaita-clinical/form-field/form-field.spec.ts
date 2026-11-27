@@ -4,7 +4,8 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
 import { AdwEntry } from 'adwaita-clinical/entry';
-import { AdwDropdown, AdwOption } from 'adwaita-clinical/dropdown';
+import { AdwTagEntry } from 'adwaita-clinical/chip';
+import { AdwDropdown, AdwMultiCombo, AdwOption } from 'adwaita-clinical/dropdown';
 import { AdwFieldset } from './fieldset';
 import { AdwFormField } from './form-field';
 import { AdwValidationSummary } from './validation-summary';
@@ -47,6 +48,20 @@ class Host {
   });
 }
 
+@Component({
+  imports: [AdwFormField, AdwTagEntry, AdwMultiCombo, AdwOption],
+  template: `
+    <adw-form-field label="Allergies"><adw-tag-entry [value]="['latex', 'penicillin']" /></adw-form-field>
+    <adw-form-field label="Care team">
+      <adw-multi-combo [value]="['kim']">
+        <adw-option value="kim">Dr. Kim</adw-option>
+        <adw-option value="osei">Dr. Osei</adw-option>
+      </adw-multi-combo>
+    </adw-form-field>
+  `,
+})
+class ChipsHost {}
+
 describe('AdwFormField', () => {
   function setup() {
     const fixture = TestBed.createComponent(Host);
@@ -76,6 +91,22 @@ describe('AdwFormField', () => {
     const button = el.querySelector('adw-dropdown button[role="combobox"]') as HTMLElement;
     expect(await field.getLabelFor()).toBe(button.id);
     expect(button.getAttribute('aria-required')).toBe('true');
+  });
+
+  it('labels the text input of a tag entry or multi combo, not a chip before it', async () => {
+    const fixture = TestBed.createComponent(ChipsHost);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const loader = TestbedHarnessEnvironment.loader(fixture);
+    const el = fixture.nativeElement as HTMLElement;
+    const tags = await loader.getHarness(AdwFormFieldHarness.with({ label: 'Allergies' }));
+    const tagInput = el.querySelector('adw-tag-entry input') as HTMLInputElement;
+    expect(el.querySelectorAll('adw-tag-entry .adw-chip').length).toBe(2);
+    expect(await tags.getLabelFor()).toBe(tagInput.id);
+    const team = await loader.getHarness(AdwFormFieldHarness.with({ label: 'Care team' }));
+    const combo = el.querySelector('adw-multi-combo [role="combobox"]') as HTMLElement;
+    expect(el.querySelectorAll('adw-multi-combo .adw-chip').length).toBeGreaterThan(0);
+    expect(await team.getLabelFor()).toBe(combo.id);
   });
 
   it('shows the error after the control is left, and clears it when valid', async () => {

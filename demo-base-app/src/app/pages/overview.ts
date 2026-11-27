@@ -17,7 +17,7 @@ import { TEST_ENVIRONMENT } from '../shared/tokens';
     <adw-status-page
       iconName="checklist-symbolic"
       title="Adwaita Clinical Demo"
-      description="A testing surface for every Phase 1 widget, wired together as a real app would wire them."
+      description="A testing surface for every widget, wired together as a real app would wire them."
     />
     <div class="demo-page">
       <section class="demo-section" aria-labelledby="ov-env">

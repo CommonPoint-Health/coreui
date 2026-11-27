@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import { AdwBreadcrumbs, type AdwBreadcrumb } from 'adwaita-clinical/breadcrumbs';
 import { AdwButton, AdwToggleButton } from 'adwaita-clinical/button';
 import { AdwEntry, AdwSearchEntry } from 'adwaita-clinical/entry';
 import { AdwHeaderBar, AdwHeaderBarEnd, AdwHeaderBarStart, AdwHeaderBarTitle } from 'adwaita-clinical/header-bar';
@@ -25,6 +26,7 @@ import {
   AdwSidebarSection,
   AdwSidebarSuffix,
 } from 'adwaita-clinical/sidebar';
+import { AdwPaginator } from 'adwaita-clinical/paginator';
 import { AdwStatusPage } from 'adwaita-clinical/status-page';
 import {
   AdwTabBar,
@@ -73,6 +75,7 @@ const NAMES = ['Carmen Ruiz', 'Dmitri Volkov', 'Emeka Obi', 'Fatima Khan', 'Grac
     AdwActionBar,
     AdwActionBarEnd,
     AdwActionBarStart,
+    AdwBreadcrumbs,
     AdwActionRow,
     AdwBottomBar,
     AdwBoxedList,
@@ -90,6 +93,7 @@ const NAMES = ['Carmen Ruiz', 'Dmitri Volkov', 'Emeka Obi', 'Fatima Khan', 'Grac
     AdwNavigationSplitView,
     AdwNavigationView,
     AdwOverlaySplitView,
+    AdwPaginator,
     AdwPopoverMenu,
     AdwRowSuffix,
     AdwSearchBar,
@@ -342,6 +346,20 @@ const NAMES = ['Carmen Ruiz', 'Dmitri Volkov', 'Emeka Obi', 'Fatima Khan', 'Grac
           </adw-overlay-split-view>
         </div>
       </section>
+
+      <section class="demo-section" aria-labelledby="nv-crumbs">
+        <h2 class="title-4" id="nv-crumbs">Breadcrumbs</h2>
+        <p class="dimmed">Links use the router. In narrow space the middle locations fold into a menu.</p>
+        <nav adw-breadcrumbs [items]="crumbs"></nav>
+        <div class="demo-narrow"><nav adw-breadcrumbs aria-label="Breadcrumb (narrow)" [items]="crumbs"></nav></div>
+      </section>
+
+      <section class="demo-section" aria-labelledby="nv-pages">
+        <h2 class="title-4" id="nv-pages">Paginator</h2>
+        <div class="card demo-pad"><adw-paginator [length]="results" [(page)]="page" [(pageSize)]="pageSize" /></div>
+        <div class="card demo-pad demo-narrow"><adw-paginator compact aria-label="Results, compact" [length]="results" [(page)]="page" /></div>
+        <p class="dimmed">Showing {{ firstResult() }}–{{ lastResult() }} of {{ results }} · page {{ page() }}, {{ pageSize() }} per page</p>
+      </section>
     </div>
   `,
   styles: `
@@ -351,9 +369,23 @@ const NAMES = ['Carmen Ruiz', 'Dmitri Volkov', 'Emeka Obi', 'Fatima Khan', 'Grac
     .demo-column { display: flex; flex-direction: column; }
     .demo-sidebar-search { margin: 6px; }
     .demo-sidebar-suffix { padding: 6px; }
+    .demo-narrow { max-inline-size: 22rem; }
   `,
 })
 export class NavigationPage {
+  protected readonly crumbs: AdwBreadcrumb[] = [
+    { label: 'Overview', link: ['/overview'], icon: 'go-home-symbolic' },
+    { label: 'Patients', link: ['/data'] },
+    { label: 'Alvarez, Rosa', link: ['/lists'] },
+    { label: 'Encounters', link: ['/forms'] },
+    { label: '2026-11-24 office visit' },
+  ];
+  protected readonly results = 312;
+  protected readonly page = signal(1);
+  protected readonly pageSize = signal(25);
+  protected readonly firstResult = computed(() => (this.page() - 1) * this.pageSize() + 1);
+  protected readonly lastResult = computed(() => Math.min(this.results, this.page() * this.pageSize()));
+
   protected readonly stack = signal<string[]>(['list']);
   protected readonly activePage = signal<string | null>('summary');
   protected readonly showOutline = signal(true);

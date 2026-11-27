@@ -2,6 +2,7 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { AdwButton, AdwButtonContent, AdwToggleButton } from 'adwaita-clinical/button';
 import { AdwIcon } from 'adwaita-clinical/icon';
+import { AdwIconLink } from 'adwaita-clinical/icon-link';
 import { AdwLink } from 'adwaita-clinical/link';
 import { AdwLinked } from 'adwaita-clinical/linked';
 import {
@@ -24,6 +25,7 @@ import { AdwTooltip } from 'adwaita-clinical/tooltip';
     AdwButton,
     AdwButtonContent,
     AdwIcon,
+    AdwIconLink,
     AdwLink,
     AdwLinked,
     AdwContextMenu,
@@ -159,6 +161,18 @@ import { AdwTooltip } from 'adwaita-clinical/tooltip';
           <a adw-link standalone href="#/feedback">Standalone link</a>
           <button adw-link>Link-styled button</button>
         </div>
+        <span class="heading">Icon links</span>
+        <div class="demo-row demo-wrap">
+          <a adw-icon-link icon="document-open-symbolic" href="#/lists">Discharge summary</a>
+          <a adw-icon-link icon="calendar-symbolic" iconPosition="end" href="#/forms">Next appointment</a>
+          <a adw-icon-link external href="https://gitlab.gnome.org/GNOME/libadwaita" target="_blank" rel="noopener">libadwaita</a>
+          <a adw-icon-link icon="people-symbolic" href="#/data" visited>Care team (visited)</a>
+          <a adw-icon-link icon="document-open-symbolic" href="#/data" disabled>Disabled</a>
+        </div>
+        <p>
+          In running text: review the <a adw-icon-link icon="document-open-symbolic" href="#/lists">prior authorization letter</a>
+          before scheduling.
+        </p>
       </section>
 
       <section class="demo-section" aria-labelledby="btn-keys">
@@ -210,6 +224,9 @@ import { AdwTooltip } from 'adwaita-clinical/tooltip';
     </adw-popover-menu>
   `,
   styles: `
+    .demo-wrap {
+      flex-wrap: wrap;
+    }
     .demo-osd {
       display: flex;
       gap: 12px;

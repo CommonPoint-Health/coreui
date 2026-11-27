@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal, viewChild } from '@angular/core';
+import { AdwBadge, AdwIndicatorBin } from 'adwaita-clinical/badge';
 import { AdwBanner } from 'adwaita-clinical/banner';
 import { AdwBottomSheet, AdwBottomSheetBar, AdwBottomSheetSheet } from 'adwaita-clinical/bottom-sheet';
 import { AdwButton } from 'adwaita-clinical/button';
@@ -20,10 +21,13 @@ import {
 } from 'adwaita-clinical/dialog';
 import { AdwHeaderBar } from 'adwaita-clinical/header-bar';
 import { AdwLevelBar } from 'adwaita-clinical/level-bar';
-import { AdwBoxedList, AdwEntryRow, AdwSwitchRow } from 'adwaita-clinical/list';
+import { AdwIcon } from 'adwaita-clinical/icon';
+import { AdwActionRow, AdwBoxedList, AdwEntryRow, AdwRowPrefix, AdwRowSuffix, AdwSwitchRow } from 'adwaita-clinical/list';
 import { AdwPopover, AdwPopoverContent, AdwPopoverTrigger } from 'adwaita-clinical/popover';
 import { AdwProgressBar } from 'adwaita-clinical/progress-bar';
+import { AdwAvatar } from 'adwaita-clinical/avatar';
 import { AdwScale } from 'adwaita-clinical/scale';
+import { AdwSkeleton } from 'adwaita-clinical/skeleton';
 import { AdwSpinner } from 'adwaita-clinical/spinner';
 import { AdwStatusPage, AdwStatusPageImage } from 'adwaita-clinical/status-page';
 import { AdwToast, AdwToastService } from 'adwaita-clinical/toast';
@@ -65,8 +69,11 @@ export class AllergyDialog {
 @Component({
   selector: 'demo-feedback-page',
   imports: [
+    AdwActionRow,
     AdwAlertDialog,
     AdwAlertExtraChild,
+    AdwAvatar,
+    AdwBadge,
     AdwBanner,
     AdwBottomSheet,
     AdwBottomSheetBar,
@@ -79,12 +86,17 @@ export class AllergyDialog {
     AdwDialogDefault,
     AdwEntryRow,
     AdwHeaderBar,
+    AdwIcon,
+    AdwIndicatorBin,
     AdwLevelBar,
     AdwPopover,
     AdwPopoverContent,
     AdwPopoverTrigger,
     AdwProgressBar,
+    AdwRowPrefix,
+    AdwRowSuffix,
     AdwScale,
+    AdwSkeleton,
     AdwSpinner,
     AdwStatusPage,
     AdwStatusPageImage,
@@ -172,6 +184,10 @@ export class AllergyDialog {
         </label>
         <adw-progress-bar aria-label="Upload" [fraction]="level() / 100" showText />
         <adw-progress-bar aria-label="Loading" indeterminate />
+        <div class="demo-row">
+          <adw-progress-bar class="demo-grow" aria-label="Pulsed" [pulseStep]="0.2" />
+          <button adw-button (click)="pulsed()?.pulse()">Pulse</button>
+        </div>
         <adw-progress-bar aria-label="Thin" osd [fraction]="level() / 100" />
         <adw-level-bar aria-label="Battery" [value]="level() / 100" />
         <adw-level-bar aria-label="Signal" mode="discrete" [min]="0" [max]="5" [value]="Math.round(level() / 20)" />
@@ -179,6 +195,66 @@ export class AllergyDialog {
           <adw-spinner [size]="16" />
           <adw-spinner [size]="32" />
           <adw-spinner [size]="64" label="Loading results" />
+        </div>
+      </section>
+
+      <section class="demo-section" aria-labelledby="fb-badges">
+        <h2 class="title-4" id="fb-badges">Badges and indicators</h2>
+        <div class="demo-row demo-wrap">
+          <adw-badge>Draft</adw-badge>
+          <adw-badge variant="accent">New</adw-badge>
+          <adw-badge variant="success">Signed</adw-badge>
+          <adw-badge variant="warning">Pending</adw-badge>
+          <adw-badge variant="error">Critical</adw-badge>
+          <adw-badge variant="success" iconName="circle-check-symbolic">Verified</adw-badge>
+          <adw-badge variant="warning" iconName="task-due-symbolic">Due today</adw-badge>
+        </div>
+        <adw-boxed-list>
+          <adw-action-row title="Potassium, serum" subtitle="Resulted 09:42">
+            <adw-badge adwRowSuffix variant="error">Critical</adw-badge>
+          </adw-action-row>
+          <adw-action-row title="Lipid panel" subtitle="Resulted yesterday">
+            <adw-badge adwRowSuffix>Normal</adw-badge>
+          </adw-action-row>
+        </adw-boxed-list>
+        <div class="demo-row demo-wrap">
+          <adw-indicator-bin [badgeNumber]="inbox()" [max]="99" [needsAttention]="inbox() > 0">
+            <button adw-button><adw-icon name="inbox-symbolic" /> In basket</button>
+          </adw-indicator-bin>
+          <adw-indicator-bin needsAttention>
+            <button adw-button aria-label="Messages"><adw-icon name="people-symbolic" /></button>
+          </adw-indicator-bin>
+          <button adw-button (click)="inbox.set(inbox() + 7)">Add 7</button>
+          <button adw-button flat (click)="inbox.set(0)">Clear</button>
+        </div>
+      </section>
+
+      <section class="demo-section" aria-labelledby="fb-skeleton">
+        <h2 class="title-4" id="fb-skeleton">Skeleton loader</h2>
+        <p class="dimmed">Reload waits 2 s; placeholders appear only after 300 ms, so fast loads don't flash.</p>
+        <div class="demo-row">
+          <button adw-button (click)="reload(2000)">Reload (2 s)</button>
+          <button adw-button (click)="reload(200)">Reload (200 ms)</button>
+        </div>
+        <adw-boxed-list aria-label="Patient" [attr.aria-busy]="loadingPatient() ? 'true' : null">
+          @if (loadingPatient()) {
+            <adw-action-row>
+              <adw-skeleton adwRowPrefix shape="circle" class="demo-avatar-skeleton" />
+              <div adwRowPrefix class="demo-skeleton-text">
+                <adw-skeleton [width]="60" />
+                <adw-skeleton class="caption" [width]="40" />
+              </div>
+            </adw-action-row>
+          } @else {
+            <adw-action-row title="Rosa Alvarez" subtitle="MRN 100482 · 65 y">
+              <adw-avatar adwRowPrefix text="Rosa Alvarez" showInitials [size]="32" />
+            </adw-action-row>
+          }
+        </adw-boxed-list>
+        <div class="demo-columns">
+          <div class="card demo-pad"><adw-skeleton lines="3" [delay]="0" /></div>
+          <div class="card demo-pad title-2"><adw-skeleton lines="2" [delay]="0" /></div>
+          <div class="card demo-pad"><adw-skeleton shape="rect" class="demo-rect" [delay]="0" /></div>
         </div>
       </section>
 
@@ -265,6 +341,11 @@ export class AllergyDialog {
     .demo-pad { padding: 12px; }
     .demo-pop { display: grid; gap: 6px; padding: 6px; max-inline-size: 260px; }
     .demo-sheet { block-size: 360px; }
+    .demo-wrap { flex-wrap: wrap; }
+    .demo-grow { flex: 1 1 auto; }
+    .demo-avatar-skeleton { inline-size: 32px; block-size: 32px; }
+    .demo-skeleton-text { display: grid; gap: 4px; inline-size: 12rem; }
+    .demo-rect { block-size: 64px; }
   `,
 })
 export class FeedbackPage {
@@ -283,6 +364,21 @@ export class FeedbackPage {
   protected readonly level = signal(60);
   protected readonly lastResult = signal('–');
   protected readonly alertOpen = signal(false);
+  protected readonly pulsed = viewChild(AdwProgressBar);
+  protected readonly inbox = signal(12);
+  protected readonly loadingPatient = signal(false);
+  private reloadTimer: ReturnType<typeof setTimeout> | undefined;
+
+  constructor() {
+    this.destroyRef.onDestroy(() => clearTimeout(this.reloadTimer));
+  }
+
+  /** Shows the skeleton for `ms`, then the content. */
+  protected reload(ms: number): void {
+    clearTimeout(this.reloadTimer);
+    this.loadingPatient.set(true);
+    this.reloadTimer = setTimeout(() => this.loadingPatient.set(false), ms);
+  }
   protected readonly dischargeResponses: readonly AlertResponse[] = [
     { id: 'cancel', label: 'Cancel' },
     { id: 'discharge', label: 'Discharge', appearance: 'suggested' },
