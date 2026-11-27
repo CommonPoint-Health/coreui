@@ -1648,9 +1648,9 @@ Domain C – Quality of life and bug fixes
   review below. Still open: the console-error / `NG0` check (no e2e suite listens for `console` or `pageerror`
   yet), the TODO / skip sweep (none in tracked code apart from the two Chromium skips above), and the systematic
   per-widget pass (keyboard, pointer, touch, focus return, RTL, compact, OpenDyslexic, 400 % zoom, text spacing).
-  - [ ] `npm run test:stories`: 12 stories with an open popover fail axe `aria-hidden-focus` on the CDK focus-trap
+  - [ ] `npm run test:stories`: 13 stories with an open popover fail axe `aria-hidden-focus` on the CDK focus-trap
     anchors (`div.cdk-focus-trap-anchor[tabindex=0][aria-hidden=true]`): Gear Menu, Submenu, Checks And Radios, Button
-    Sections, Menu Bar, Combo Row Open, and the open dropdown / autocomplete stories. Also fails on `main` (checked
+    Sections, Menu Bar, Combo Row Open, the open dropdown / autocomplete stories, and Time Entry List Open. Also fails on `main` (checked
     2026-11-26), so it predates Phase 2a; not in CI (unit, build, pack only). Fix: no anchors while the popover is
     non-modal, or exclude the anchors from the rule with a reason.
   - [x] Popover: only keyboard focus leaving closes it (WebKit moved focus on a press, so the next click reopened
