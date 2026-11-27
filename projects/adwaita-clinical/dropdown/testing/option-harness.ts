@@ -10,7 +10,8 @@ export interface OptionHarnessFilters extends BaseHarnessFilters {
 export class AdwOptionHarness extends ComponentHarness {
   static hostSelector = '.adw-option';
 
-  private readonly labelEl = this.locatorFor('.label');
+  private readonly labelEl = this.locatorFor('.label > .content');
+  private readonly markEl = this.locatorForOptional('.label > .marked > strong');
 
   static with(options: OptionHarnessFilters = {}): HarnessPredicate<AdwOptionHarness> {
     return new HarnessPredicate(AdwOptionHarness, options).addOption('text', options.text, (h, text) =>
@@ -20,6 +21,12 @@ export class AdwOptionHarness extends ComponentHarness {
 
   async getText(): Promise<string> {
     return (await (await this.labelEl()).text()).trim();
+  }
+
+  /** Autocomplete: the part of the label shown in bold as matching the text, or null. */
+  async getMatchedText(): Promise<string | null> {
+    const mark = await this.markEl();
+    return mark ? mark.text() : null;
   }
 
   async isSelected(): Promise<boolean> {

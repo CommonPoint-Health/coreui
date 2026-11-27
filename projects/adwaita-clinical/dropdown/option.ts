@@ -55,7 +55,10 @@ export const ADW_OPTION_PARENT = new InjectionToken<AdwOptionParent>('ADW_OPTION
     '(pointerenter)': 'onPointerEnter($event)',
   },
   template: `
-    <span class="label"><ng-content /></span>
+    <span class="label"
+      ><span class="content" [hidden]="!!parts()"><ng-content /></span
+      >@if (parts(); as p) {<span class="marked">{{ p[0] }}<strong>{{ p[1] }}</strong>{{ p[2] }}</span>}</span
+    >
     <adw-icon class="check" name="object-select-symbolic" [class.shown]="selected()" />
   `,
 })
@@ -76,16 +79,29 @@ export class AdwOption<T = unknown> {
   readonly active = signal(false);
   /** Hidden by the search. Set by the parent. */
   readonly filteredOut = signal(false);
+  /** Autocomplete: the matched part of the label, [start, end). Set by the parent. */
+  readonly match = signal<[number, number] | null>(null);
 
   private readonly text = signal('');
   /** The text shown on the button and matched by search. */
   readonly displayLabel = computed(() => this.label() ?? this.text());
+  /**
+   * The label split around the match, shown with the match in bold. Only for
+   * plain-text options (no `label` input), so the marked copy reads the same
+   * as the hidden original.
+   */
+  protected readonly parts = computed<[string, string, string] | null>(() => {
+    const range = this.match();
+    if (!range || this.label() !== null) return null;
+    const t = this.text();
+    return [t.slice(0, range[0]), t.slice(range[0], range[1]), t.slice(range[1])];
+  });
 
   constructor() {
     // The projected text, read after each render (it can change with bindings).
     afterEveryRender({
       read: () => {
-        const text = this.el.querySelector(':scope > .label')?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
+        const text = this.el.querySelector(':scope > .label > .content')?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
         if (text !== this.text()) this.text.set(text);
       },
     });

@@ -190,3 +190,118 @@ describe('AdwDropdown sections', () => {
     expect(fixture.componentInstance.ward()).toBe('ortho');
   });
 });
+
+@Component({
+  imports: [AdwDropdown, AdwOption, AdwOptionSection, ReactiveFormsModule],
+  template: `
+    <adw-dropdown id="med" aria-label="Medication" autocomplete [formControl]="med" (searchChange)="typed.set($event)">
+      <adw-option-section title="Recent">
+        <adw-option value="amlo5">Amlodipine 5 mg tablet</adw-option>
+      </adw-option-section>
+      <adw-option-section title="Formulary">
+        <adw-option value="amlo10">Amlodipine 10 mg tablet</adw-option>
+        <adw-option value="amlobz">Amlodipine and benazepril</adw-option>
+        <adw-option value="atorva">Atorvastatin 20 mg tablet</adw-option>
+      </adw-option-section>
+    </adw-dropdown>
+    <adw-dropdown id="async" aria-label="Patient" autocomplete searchMatchMode="none" [loading]="loading()">
+      @for (p of patients(); track p) {
+        <adw-option [value]="p">{{ p }}</adw-option>
+      }
+    </adw-dropdown>
+  `,
+})
+class AutocompleteHost {
+  readonly med = new FormControl<string | null>(null);
+  readonly typed = signal('');
+  readonly loading = signal(false);
+  readonly patients = signal<string[]>([]);
+}
+
+describe('AdwDropdown autocomplete', () => {
+  function setup() {
+    const fixture = TestBed.createComponent(AutocompleteHost);
+    fixture.detectChanges();
+    const loader = TestbedHarnessEnvironment.loader(fixture);
+    const dropdown = (id: string) => loader.getHarness(AdwDropdownHarness.with({ selector: `#${id}` }));
+    return { fixture, host: fixture.componentInstance, dropdown };
+  }
+
+  afterEach(() => document.querySelector('.cdk-overlay-container')?.replaceChildren());
+
+  it('is an editable combobox with list autocomplete', async () => {
+    const { fixture } = setup();
+    const input = fixture.nativeElement.querySelector('#med input') as HTMLInputElement;
+    expect(input.getAttribute('role')).toBe('combobox');
+    expect(input.getAttribute('aria-autocomplete')).toBe('list');
+    expect(input.getAttribute('aria-expanded')).toBe('false');
+    expect(fixture.nativeElement.querySelector('#med button.combo')).toBeNull();
+  });
+
+  it('filters as you type, marks the match, keeps focus and picks with Enter', async () => {
+    const { host, dropdown } = setup();
+    const med = await dropdown('med');
+    await med.type('amlo');
+    expect(host.typed()).toBe('amlo');
+    expect(await med.isOpen()).toBe(true);
+    expect(await med.isFocused()).toBe(true);
+    const shown = await med.getOptions();
+    const visible = [];
+    for (const o of shown) if (!(await o.isHidden())) visible.push(o);
+    expect(visible.length).toBe(3);
+    expect(await visible[0].getMatchedText()).toBe('Amlo');
+    expect(await med.getActiveDescendant()).toBe(await visible[0].getId());
+    await med.pressKey(TestKey.DOWN_ARROW);
+    await med.pressKey(TestKey.ENTER);
+    expect(host.med.value).toBe('amlo10');
+    expect(await med.getValueText()).toBe('Amlodipine 10 mg tablet');
+    expect(await med.isOpen()).toBe(false);
+  });
+
+  it('shows a row when nothing matches', async () => {
+    const { dropdown } = setup();
+    const med = await dropdown('med');
+    await med.type('xyzzy');
+    expect(await med.getStatusText()).toBe('No results for "xyzzy"');
+  });
+
+  it('chooses typed text that names an option, and fails validation otherwise', async () => {
+    const { host, dropdown } = setup();
+    const med = await dropdown('med');
+    await med.type('atorvastatin 20 mg tablet');
+    await med.blur();
+    expect(host.med.value).toBe('atorva');
+    expect(await med.getValueText()).toBe('Atorvastatin 20 mg tablet');
+    await med.type('aspirin');
+    await med.blur();
+    expect(host.med.value).toBeNull();
+    expect(host.med.errors).toEqual({ adwUnmatched: { text: 'aspirin' } });
+    expect(await med.isInvalid()).toBe(true);
+    expect(await med.getValueText()).toBe('aspirin');
+  });
+
+  it('clears the field with Escape when the list is closed', async () => {
+    const { dropdown } = setup();
+    const med = await dropdown('med');
+    await med.type('amlo');
+    await med.pressKey(TestKey.ESCAPE);
+    expect(await med.isOpen()).toBe(false);
+    expect(await med.getValueText()).toBe('amlo');
+    await med.pressKey(TestKey.ESCAPE);
+    expect(await med.getValueText()).toBe('');
+  });
+
+  it('shows "Searching…" while an app loads options, without filtering them', async () => {
+    const { host, fixture, dropdown } = setup();
+    const patient = await dropdown('async');
+    host.loading.set(true);
+    await patient.type('smi');
+    expect(await patient.getStatusText()).toBe('Searching…');
+    host.patients.set(['Jane Smith', 'Asmita Rao']);
+    host.loading.set(false);
+    fixture.detectChanges();
+    const options = await patient.getOptions();
+    expect(await Promise.all(options.map((o) => o.isHidden()))).toEqual([false, false]);
+    expect(await options[1].getMatchedText()).toBe('smi');
+  });
+});

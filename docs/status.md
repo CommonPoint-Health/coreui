@@ -1613,7 +1613,12 @@ Domain B – Framework parity review (accepted 2026-11-24, decision 0051)
 - [x] `AdwChip`, `AdwChipSet`, `AdwTagEntry` (`chip`, decision 0059): pill chips (static, removable with a 24 px
   "Remove …" button, toggle with a check mark), a chip set with one tab stop (toolbar / radio group / group), and a
   tag entry (Enter / comma, Backspace, duplicates refused, announced, CVA `string[]`).
-- [ ] Dropdown / combo row `autocomplete` mode (decision 0053)
+- [x] Dropdown `autocomplete` mode (decision 0053): `adw-dropdown autocomplete` is a text field (APG Combobox, list
+  autocomplete; focus stays, `aria-activedescendant`); typing filters and marks the match in bold, Enter picks,
+  Escape closes then clears; `loading` ("Searching…"), "No results" row (`noMatchesText`), `searchChange`,
+  `searchMatchMode="none"` for app-side filtering; on blur, text naming an option chooses it and other text fails
+  validation (`adwUnmatched`, `NG_VALIDATORS`). Harness `type()`, `blur()`, `getStatusText()`, option `getMatchedText()`.
+- [ ] Combo row `autocomplete` mode: needs an entry inside the row (AdwEntryRow layout); not built yet.
 - [ ] `AdwMultiCombo` (after chips and autocomplete)
 - [ ] `AdwDateEntry`, `AdwDateRangeEntry` (after the calendar work)
 - [ ] `AdwTimeEntry`

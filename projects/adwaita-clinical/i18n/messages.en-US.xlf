@@ -976,6 +976,15 @@
         <target>Close</target>
       </segment>
     </unit>
+    <unit id="adw.dropdown.no-matches">
+      <notes>
+        <note category="location">dropdown/dropdown-base.ts</note>
+      </notes>
+      <segment state="final">
+        <source>No results for "<ph id="0" equiv="TEXT"/>"</source>
+        <target>No results for "<ph id="0" equiv="TEXT"/>"</target>
+      </segment>
+    </unit>
     <unit id="adw.dropdown.none">
       <notes>
         <note category="location">dropdown/dropdown.ts</note>
@@ -994,6 +1003,15 @@
       <segment state="final">
         <source>Search…</source>
         <target>Search…</target>
+      </segment>
+    </unit>
+    <unit id="adw.dropdown.searching">
+      <notes>
+        <note category="location">dropdown/dropdown-base.ts</note>
+      </notes>
+      <segment state="final">
+        <source>Searching…</source>
+        <target>Searching…</target>
       </segment>
     </unit>
     <unit id="adw.editable-label.hint">

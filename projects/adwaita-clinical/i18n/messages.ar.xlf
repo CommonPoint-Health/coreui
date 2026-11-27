@@ -895,6 +895,14 @@
         <target>إغلاق</target>
       </segment>
     </unit>
+    <unit id="adw.dropdown.no-matches">
+      <notes>
+        <note category="location">dropdown/dropdown-base.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>No results for "<ph id="0" equiv="TEXT"/>"</source>
+      </segment>
+    </unit>
     <unit id="adw.dropdown.none">
       <notes>
         <note category="location">dropdown/dropdown.ts</note>
@@ -912,6 +920,14 @@
       </notes>
       <segment state="initial">
         <source>Search…</source>
+      </segment>
+    </unit>
+    <unit id="adw.dropdown.searching">
+      <notes>
+        <note category="location">dropdown/dropdown-base.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Searching…</source>
       </segment>
     </unit>
     <unit id="adw.editable-label.hint">
