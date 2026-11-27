@@ -1628,7 +1628,9 @@ Domain B – Framework parity review (accepted 2026-11-24, decision 0051)
   click toggle and keep it open; chosen values as removable chips (Backspace, arrows into the chips); "+n" fold past
   two lines while unfocused; CVA `T[]`. Harness `AdwMultiComboHarness`, unit tests, stories.
 - [ ] `AdwDateEntry`, `AdwDateRangeEntry` (after the calendar work)
-- [ ] `AdwTimeEntry`
+- [x] `AdwTimeEntry` (`time-entry`, decision 0064): hour / minute / period spin-button segments (Intl order, digits,
+  12 / 24 h), `step`, list of times, value in minutes; `min` / `max` / `unavailable` (`AdwTimeRange`, end exclusive,
+  wrapping) invalid with a message. Form field: `data-ac-field-target`, errors' own `message`.
 - [ ] `AdwDateTimeEntry` (after the date and time entries)
 - [x] `AdwFileDropZone` (`file-drop`, decision 0062): hidden native file input behind a "Choose files…" button, drops
   through `AdwDropTarget`; CVA `File[]`, `accept` / `multiple` / `maxSize`, `rejected` with reasons, announced; border-only

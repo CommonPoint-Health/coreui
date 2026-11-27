@@ -1847,6 +1847,94 @@
         <source>Removed <ph id="0" equiv="TAG"/></source>
       </segment>
     </unit>
+    <unit id="adw.time-entry.choose">
+      <notes>
+        <note category="location">time-entry/time-entry.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Choose time</source>
+      </segment>
+    </unit>
+    <unit id="adw.time-entry.empty">
+      <notes>
+        <note category="location">time-entry/time-entry.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Empty</source>
+      </segment>
+    </unit>
+    <unit id="adw.time-entry.hours">
+      <notes>
+        <note category="location">time-entry/time-entry.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Hours</source>
+      </segment>
+    </unit>
+    <unit id="adw.time-entry.max">
+      <notes>
+        <note category="location">time-entry/time-entry.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Choose a time at or before <ph id="0" equiv="TIME"/></source>
+      </segment>
+    </unit>
+    <unit id="adw.time-entry.min">
+      <notes>
+        <note category="location">time-entry/time-entry.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Choose a time at or after <ph id="0" equiv="TIME"/></source>
+      </segment>
+    </unit>
+    <unit id="adw.time-entry.minutes">
+      <notes>
+        <note category="location">time-entry/time-entry.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Minutes</source>
+      </segment>
+    </unit>
+    <unit id="adw.time-entry.period">
+      <notes>
+        <note category="location">time-entry/time-entry.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>AM/PM</source>
+      </segment>
+    </unit>
+    <unit id="adw.time-entry.range">
+      <notes>
+        <note category="location">time-entry/time-range.ts</note>
+      </notes>
+      <segment state="initial">
+        <source><ph id="0" equiv="START"/> – <ph id="1" equiv="END"/></source>
+      </segment>
+    </unit>
+    <unit id="adw.time-entry.times">
+      <notes>
+        <note category="location">time-entry/time-entry.ts</note>
+      </notes>
+      <segment state="initial">
+        <source>Times</source>
+      </segment>
+    </unit>
+    <unit id="adw.time-entry.unavailable">
+      <notes>
+        <note category="location">time-entry/time-entry.ts</note>
+      </notes>
+      <segment state="initial">
+        <source><ph id="0" equiv="RANGE"/> is unavailable</source>
+      </segment>
+    </unit>
+    <unit id="adw.time-entry.unavailable-reason">
+      <notes>
+        <note category="location">time-entry/time-entry.ts</note>
+      </notes>
+      <segment state="initial">
+        <source><ph id="0" equiv="RANGE"/> is unavailable; <ph id="1" equiv="REASON"/></source>
+      </segment>
+    </unit>
     <unit id="adw.toast.appeared">
       <notes>
         <note category="location">toast/toast.ts</note>

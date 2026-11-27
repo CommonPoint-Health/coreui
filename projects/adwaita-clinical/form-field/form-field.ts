@@ -29,7 +29,7 @@ export type FormFieldMessage = string | ((error: unknown) => string);
 /** Where the label goes: above the control, or beside it (stacking when narrow). */
 export type FormFieldLayout = 'stacked' | 'inline';
 
-/** Default messages for Angular's built-in validators and the dropdown's `adwUnmatched`. */
+/** Default messages for Angular's built-in validators and the dropdown's `adwUnmatched`; else the error's own `message`. */
 function defaultMessage(key: string, error: unknown, label: string): string {
   const e = error as Record<string, number> | null;
   switch (key) {
@@ -47,8 +47,11 @@ function defaultMessage(key: string, error: unknown, label: string): string {
       return $localize`:@@adw.form-field.max:Enter ${e?.['max']}:MAX: or less`;
     case 'adwUnmatched':
       return $localize`:@@adw.form-field.unmatched:Pick an option from the list`;
-    default:
-      return $localize`:@@adw.form-field.invalid:Check this value`;
+    default: {
+      // Library validators (dates, times) give their own message with the error.
+      const own = (error as { message?: unknown } | null)?.message;
+      return typeof own === 'string' ? own : $localize`:@@adw.form-field.invalid:Check this value`;
+    }
   }
 }
 
@@ -272,9 +275,14 @@ export class AdwFormField {
     return this.controlElement();
   }
 
-  /** Moves focus to the control. */
+  /** Moves focus to the control (a group's first focusable part, e.g. a time entry's hours). */
   focus(): void {
-    this.controlElement()?.focus();
+    const el = this.controlElement();
+    if (el?.hasAttribute('data-ac-field-target')) {
+      el.querySelector<HTMLElement>('input:not([type="hidden"]), [tabindex="0"], button:enabled')?.focus();
+    } else {
+      el?.focus();
+    }
   }
 
   /** @internal The field's host, for summaries ordering fields. */
@@ -286,7 +294,7 @@ export class AdwFormField {
     const slot = this.host.querySelector(':scope > .field > .control');
     const el =
       slot?.querySelector<HTMLElement>(
-        '[role="combobox"]:not([hidden] *), input:not([type="hidden"]), textarea, select, button',
+        '[data-ac-field-target], [role="combobox"]:not([hidden] *), input:not([type="hidden"]), textarea, select, button',
       ) ?? null;
     if (el !== this.controlElement()) this.controlElement.set(el);
     if (!el) return;
