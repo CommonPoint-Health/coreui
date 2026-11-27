@@ -52,8 +52,8 @@ export const States: Story = {
   render: () => ({
     template: `
       <div class="background" style="padding: 16px; display: grid; gap: 16px">
-        <div class="card" style="${card}"><adw-paginator [length]="312" [page]="1" /></div>
-        <div class="card" style="${card}"><adw-paginator [length]="62" [page]="3" /></div>
+        <div class="card" style="${card}"><adw-paginator aria-label="Results, first page" [length]="312" [page]="1" /></div>
+        <div class="card" style="${card}"><adw-paginator aria-label="Results, last page" [length]="62" [page]="3" /></div>
       </div>`,
   }),
 };

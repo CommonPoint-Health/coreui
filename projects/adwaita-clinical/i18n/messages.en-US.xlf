@@ -1053,6 +1053,213 @@
         <target>Progress</target>
       </segment>
     </unit>
+    <unit id="adw.file-drop.added-one">
+      <notes>
+        <note category="location">file-drop/file-drop-zone.ts</note>
+      </notes>
+      <segment state="final">
+        <source>Added <ph id="0" equiv="COUNT"/> file</source>
+        <target>Added <ph id="0" equiv="COUNT"/> file</target>
+      </segment>
+    </unit>
+    <unit id="adw.file-drop.added-other">
+      <notes>
+        <note category="location">file-drop/file-drop-zone.ts</note>
+      </notes>
+      <segment state="final">
+        <source>Added <ph id="0" equiv="COUNT"/> files</source>
+        <target>Added <ph id="0" equiv="COUNT"/> files</target>
+      </segment>
+    </unit>
+    <unit id="adw.file-drop.choose">
+      <notes>
+        <note category="location">file-drop/file-drop-zone.ts</note>
+      </notes>
+      <segment state="final">
+        <source>Choose files…</source>
+        <target>Choose files…</target>
+      </segment>
+    </unit>
+    <unit id="adw.file-drop.compact">
+      <notes>
+        <note category="location">file-drop/file-drop-zone.ts</note>
+      </notes>
+      <segment state="final">
+        <source>Drop or choose</source>
+        <target>Drop or choose</target>
+      </segment>
+    </unit>
+    <unit id="adw.file-drop.count-one">
+      <notes>
+        <note category="location">file-drop/file-drop-zone.ts</note>
+      </notes>
+      <segment state="final">
+        <source><ph id="0" equiv="COUNT"/> file</source>
+        <target><ph id="0" equiv="COUNT"/> file</target>
+      </segment>
+    </unit>
+    <unit id="adw.file-drop.count-other">
+      <notes>
+        <note category="location">file-drop/file-drop-zone.ts</note>
+      </notes>
+      <segment state="final">
+        <source><ph id="0" equiv="COUNT"/> files</source>
+        <target><ph id="0" equiv="COUNT"/> files</target>
+      </segment>
+    </unit>
+    <unit id="adw.file-drop.reject">
+      <notes>
+        <note category="location">file-drop/file-drop-zone.ts</note>
+      </notes>
+      <segment state="final">
+        <source>These files can’t be added</source>
+        <target>These files can’t be added</target>
+      </segment>
+    </unit>
+    <unit id="adw.file-drop.rejected-one">
+      <notes>
+        <note category="location">file-drop/file-drop-zone.ts</note>
+      </notes>
+      <segment state="final">
+        <source><ph id="0" equiv="COUNT"/> file can’t be added</source>
+        <target><ph id="0" equiv="COUNT"/> file can’t be added</target>
+      </segment>
+    </unit>
+    <unit id="adw.file-drop.rejected-other">
+      <notes>
+        <note category="location">file-drop/file-drop-zone.ts</note>
+      </notes>
+      <segment state="final">
+        <source><ph id="0" equiv="COUNT"/> files can’t be added</source>
+        <target><ph id="0" equiv="COUNT"/> files can’t be added</target>
+      </segment>
+    </unit>
+    <unit id="adw.file-drop.release">
+      <notes>
+        <note category="location">file-drop/file-drop-zone.ts</note>
+      </notes>
+      <segment state="final">
+        <source>Release to add</source>
+        <target>Release to add</target>
+      </segment>
+    </unit>
+    <unit id="adw.file-drop.size">
+      <notes>
+        <note category="location">file-drop/file-drop-zone.ts</note>
+      </notes>
+      <segment state="final">
+        <source><ph id="0" equiv="SIZE"/> is over the <ph id="1" equiv="LIMIT"/> limit</source>
+        <target><ph id="0" equiv="SIZE"/> is over the <ph id="1" equiv="LIMIT"/> limit</target>
+      </segment>
+    </unit>
+    <unit id="adw.file-drop.title">
+      <notes>
+        <note category="location">file-drop/file-drop-zone.ts</note>
+      </notes>
+      <segment state="final">
+        <source>Drop files here</source>
+        <target>Drop files here</target>
+      </segment>
+    </unit>
+    <unit id="adw.file-drop.type">
+      <notes>
+        <note category="location">file-drop/file-drop-zone.ts</note>
+      </notes>
+      <segment state="final">
+        <source>This file type isn’t accepted</source>
+        <target>This file type isn’t accepted</target>
+      </segment>
+    </unit>
+    <unit id="adw.form-field.email">
+      <notes>
+        <note category="location">form-field/form-field.ts</note>
+      </notes>
+      <segment state="final">
+        <source>Enter an email address</source>
+        <target>Enter an email address</target>
+      </segment>
+    </unit>
+    <unit id="adw.form-field.invalid">
+      <notes>
+        <note category="location">form-field/form-field.ts</note>
+      </notes>
+      <segment state="final">
+        <source>Check this value</source>
+        <target>Check this value</target>
+      </segment>
+    </unit>
+    <unit id="adw.form-field.max">
+      <notes>
+        <note category="location">form-field/form-field.ts</note>
+      </notes>
+      <segment state="final">
+        <source>Enter <ph id="0" equiv="MAX"/> or less</source>
+        <target>Enter <ph id="0" equiv="MAX"/> or less</target>
+      </segment>
+    </unit>
+    <unit id="adw.form-field.maxlength">
+      <notes>
+        <note category="location">form-field/form-field.ts</note>
+      </notes>
+      <segment state="final">
+        <source>Enter no more than <ph id="0" equiv="COUNT"/> characters</source>
+        <target>Enter no more than <ph id="0" equiv="COUNT"/> characters</target>
+      </segment>
+    </unit>
+    <unit id="adw.form-field.min">
+      <notes>
+        <note category="location">form-field/form-field.ts</note>
+      </notes>
+      <segment state="final">
+        <source>Enter <ph id="0" equiv="MIN"/> or more</source>
+        <target>Enter <ph id="0" equiv="MIN"/> or more</target>
+      </segment>
+    </unit>
+    <unit id="adw.form-field.minlength">
+      <notes>
+        <note category="location">form-field/form-field.ts</note>
+      </notes>
+      <segment state="final">
+        <source>Enter at least <ph id="0" equiv="COUNT"/> characters</source>
+        <target>Enter at least <ph id="0" equiv="COUNT"/> characters</target>
+      </segment>
+    </unit>
+    <unit id="adw.form-field.optional">
+      <notes>
+        <note category="location">form-field/form-field.ts</note>
+      </notes>
+      <segment state="final">
+        <source>(optional)</source>
+        <target>(optional)</target>
+      </segment>
+    </unit>
+    <unit id="adw.form-field.required">
+      <notes>
+        <note category="location">form-field/form-field.ts</note>
+      </notes>
+      <segment state="final">
+        <source><ph id="0" equiv="LABEL"/> is required</source>
+        <target><ph id="0" equiv="LABEL"/> is required</target>
+      </segment>
+    </unit>
+    <unit id="adw.form-field.summary-item">
+      <notes>
+        <note category="location">form-field/form-field.ts</note>
+      </notes>
+      <segment state="final">
+        <source><ph id="0" equiv="LABEL"/>: <ph id="1" equiv="MESSAGE"/></source>
+        <target><ph id="0" equiv="LABEL"/>: <ph id="1" equiv="MESSAGE"/></target>
+      </segment>
+    </unit>
+    <unit id="adw.form-field.unmatched">
+      <notes>
+        <note category="location">form-field/form-field.ts</note>
+      </notes>
+      <segment state="final">
+        <source>Pick an option from the list</source>
+        <target>Pick an option from the list</target>
+      </segment>
+    </unit>
     <unit id="adw.icon-link.new-tab">
       <notes>
         <note category="location">icon-link/icon-link.ts</note>
@@ -1768,6 +1975,33 @@
       <segment state="final">
         <source>Dismiss</source>
         <target>Dismiss</target>
+      </segment>
+    </unit>
+    <unit id="adw.validation-summary.complete">
+      <notes>
+        <note category="location">form-field/validation-summary.ts</note>
+      </notes>
+      <segment state="final">
+        <source>All fields are complete</source>
+        <target>All fields are complete</target>
+      </segment>
+    </unit>
+    <unit id="adw.validation-summary.one">
+      <notes>
+        <note category="location">form-field/validation-summary.ts</note>
+      </notes>
+      <segment state="final">
+        <source><ph id="0" equiv="COUNT"/> field needs attention</source>
+        <target><ph id="0" equiv="COUNT"/> field needs attention</target>
+      </segment>
+    </unit>
+    <unit id="adw.validation-summary.other">
+      <notes>
+        <note category="location">form-field/validation-summary.ts</note>
+      </notes>
+      <segment state="final">
+        <source><ph id="0" equiv="COUNT"/> fields need attention</source>
+        <target><ph id="0" equiv="COUNT"/> fields need attention</target>
       </segment>
     </unit>
     <unit id="adw.view-switcher.badge">

@@ -1,0 +1,234 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Not in libadwaita (decision 0061). Label weight and caption sizes from libadwaita's type scale
+// (src/stylesheet/_labels.scss .heading, .caption), the legend from widgets/_preferences.scss
+// preferencesgroup title, the summary's tint as adw-badge's (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
+
+@use '../styles/mixins' as *;
+@use '../styles/tokens/colors.generated' as c;
+@use '../styles/tokens/shape.generated' as s;
+
+@layer adw.components {
+  .adw-form-field {
+    display: block;
+    min-inline-size: 0;
+    container-type: inline-size;
+
+    > .field {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: 'top' 'control' 'message';
+      row-gap: 6px;
+    }
+
+    .top {
+      grid-area: top;
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .label {
+      font-size: 87%;
+      font-weight: 700;
+      overflow-wrap: anywhere;
+
+      > .required {
+        margin-inline-start: 2px;
+        color: var(--error-color);
+      }
+
+      > .optional {
+        margin-inline-start: 4px;
+        font-weight: 400;
+        opacity: var(--dim-opacity);
+      }
+    }
+
+    .counter {
+      margin-inline-start: auto;
+      font-size: 80%;
+      font-variant-numeric: tabular-nums;
+      opacity: var(--dim-opacity);
+    }
+
+    .control {
+      grid-area: control;
+      display: flex;
+      min-inline-size: 0;
+
+      // The control fills the field's width.
+      > * {
+        flex: 1 1 auto;
+        min-inline-size: 0;
+      }
+
+      // A dropdown's button stretches too, its arrow at the end (the label takes the space).
+      > .adw-dropdown > .combo {
+        flex: 1 1 auto;
+      }
+    }
+
+    .message {
+      grid-area: message;
+      font-size: 87%;
+      overflow-wrap: anywhere;
+
+      &.hint {
+        opacity: var(--dim-opacity);
+      }
+
+      &.error {
+        display: flex;
+        align-items: flex-start;
+        gap: 6px;
+        color: var(--error-color);
+
+        > .adw-icon {
+          --ac-icon-size: 14px;
+          flex: none;
+          margin-block-start: 0.15em;
+        }
+
+        @include forced-colors {
+          color: CanvasText;
+        }
+      }
+    }
+
+    // Read only: the entry loses its fill and keeps an outline (decision 0061).
+    &.readonly .control :is(.adw-entry, .adw-text-area, .adw-entry-wrapper) {
+      background-color: transparent;
+      box-shadow: inset 0 0 0 1px c.$border_color;
+    }
+
+    &.readonly .control .adw-entry-wrapper > .adw-entry {
+      box-shadow: none;
+    }
+
+    // Disabled: the label and messages dim with the control.
+    &.disabled > .field > :is(.top, .message) {
+      filter: opacity(var(--disabled-opacity));
+    }
+
+    // Inline: the label beside the control; stacked again when the field is narrow.
+    &.inline > .field {
+      grid-template-columns: 10rem minmax(0, 1fr);
+      grid-template-areas: 'top control' '. message';
+      column-gap: 16px;
+      align-items: center;
+    }
+
+    @container (max-width: 30rem) {
+      &.inline > .field {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: 'top' 'control' 'message';
+      }
+    }
+  }
+
+  // adw: preferencesgroup > box > box.header > box.labels > label.title (_preferences.scss)
+  .adw-fieldset {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: none;
+
+    > legend {
+      float: inline-start; // lets the legend sit in the flex column like the other children
+      inline-size: 100%;
+      padding: 0;
+      font-weight: 700;
+
+      > .required {
+        margin-inline-start: 2px;
+        color: var(--error-color);
+      }
+    }
+
+    > .fieldset-description {
+      margin: 0;
+      margin-block-start: -6px;
+      font-size: 87%;
+      opacity: var(--dim-opacity);
+    }
+
+    > .fieldset-error {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      margin: 0;
+      font-size: 87%;
+      color: var(--error-color);
+
+      > .adw-icon {
+        --ac-icon-size: 14px;
+        flex: none;
+        margin-block-start: 0.15em;
+      }
+
+      @include forced-colors {
+        color: CanvasText;
+      }
+    }
+
+    &:disabled > :is(legend, .fieldset-description) {
+      filter: opacity(var(--disabled-opacity));
+    }
+  }
+
+  .adw-validation-summary {
+    display: block;
+    padding-block: 14px;
+    padding-inline: 16px;
+    border-radius: s.$card_radius;
+    background-color: color-mix(in srgb, var(--error-bg-color) 14%, var(--window-bg-color));
+    color: var(--error-color);
+    outline: none;
+
+    @include focus-ring($outer: true, $offset: 2px);
+
+    &[hidden] {
+      display: none;
+    }
+
+    &.complete {
+      background-color: color-mix(in srgb, var(--success-bg-color) 14%, var(--window-bg-color));
+      color: var(--success-color);
+    }
+
+    > .heading {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+      font-size: inherit;
+    }
+
+    > ul {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 10px 0 0;
+      padding-inline-start: 26px;
+
+      a {
+        color: inherit;
+        text-underline-offset: 2px;
+
+        @include focus-ring($outer: true, $offset: 1px);
+      }
+    }
+
+    @include high-contrast {
+      box-shadow: inset 0 0 0 1px currentColor;
+    }
+
+    @include forced-colors {
+      border: 2px solid CanvasText;
+      color: CanvasText;
+    }
+  }
+}
