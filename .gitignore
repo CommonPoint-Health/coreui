@@ -49,3 +49,4 @@ yarn-error.log*
 
 # npm pack output
 *.tgz
+/e2e/visual/__screenshots__/
