@@ -55,6 +55,7 @@
     "@types/node": "^24.0.0",
     "@vitest/browser-playwright": "5.1.0",
     "@vitest/coverage-v8": "5.1.0",
+    "addon-storybook-sync": "0.1.0",
     "canvaskit-wasm": "^0.42.0",
     "fast-xml-parser": "^5.12.1",
     "jsdom": "^30.0.0",
