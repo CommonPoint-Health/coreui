@@ -1602,7 +1602,9 @@ Domain B – Framework parity review (accepted 2026-11-24, decision 0051)
 - [x] Classify (covered / composed / platform / gap / not wanted); propose gaps; maintainer review.
   Findings in `phase-2a-parity-and-qol.md`; rows in `widget-inventory.md` ("Phase 2a"); pulled-forward
   rows in `terra-mapping.md` now "Adwaita"
-- [ ] Calendar range mode and unavailable dates (needed by the date entries)
+- [x] Calendar range mode and unavailable dates (`calendar`, decision 0063): `selection="range"` with `[(range)]` and
+  `rangeStart`, `unavailable` day ranges (`AdwDateRange`, merged, binary search; reachable by arrows, not choosable),
+  `months` side by side. Harness `getHeadings()`, `getSelectedDays()`, `getUnavailableDays()`.
 - [x] `AdwBadge` + public `AdwIndicatorBin` (`badge`, decision 0054): five variants in standalone colours; the bin moved
   from `view-stack`, projects content, `max`, description linked to the first focusable child.
 - [x] `AdwIconLink` (`icon-link`, decision 0055): `a[adw-icon-link]`, `icon`, `iconPosition`, `external`.

@@ -4,6 +4,7 @@ import { TestKey } from '@angular/cdk/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
 import { AdwCalendar, weekStartFor } from './calendar';
+import { __DateRangeSet, type AdwDateRange } from './date-range';
 import { AdwCalendarHarness } from './testing/calendar-harness';
 
 @Component({
@@ -92,5 +93,104 @@ describe('AdwCalendar', () => {
   it('knows week starts from Intl', () => {
     expect(weekStartFor('en-US')).toBe(0);
     expect(weekStartFor('de')).toBe(1);
+  });
+});
+
+@Component({
+  imports: [AdwCalendar],
+  template: `<adw-calendar selection="range" months="2" [weekStart]="1" [(range)]="range" [unavailable]="closed" (rangeStart)="started = $event" />`,
+})
+class RangeHost {
+  started: Date | null = null;
+  readonly range = signal<AdwDateRange | null>({ start: new Date(2026, 11, 8), end: new Date(2026, 11, 10) });
+  readonly closed: AdwDateRange[] = [
+    { start: new Date(2026, 11, 24), end: new Date(2026, 11, 25), reason: 'holiday' },
+    { start: new Date(2026, 11, 12), end: new Date(2026, 11, 13) },
+  ];
+}
+
+describe('AdwCalendar range and unavailable days', () => {
+  function setup() {
+    TestBed.configureTestingModule({ providers: [{ provide: LOCALE_ID, useValue: 'en-GB' }] });
+    const fixture = TestBed.createComponent(RangeHost);
+    fixture.detectChanges();
+    const loader = TestbedHarnessEnvironment.loader(fixture);
+    return { fixture, host: fixture.componentInstance, cal: () => loader.getHarness(AdwCalendarHarness) };
+  }
+
+  it('shows two months and selects the range ends and the days between', async () => {
+    const { fixture, cal } = setup();
+    const c = await cal();
+    expect(await c.getHeadings()).toEqual(['December 2026', 'January 2027']);
+    expect(await c.getSelectedDays()).toEqual([
+      'Tuesday, 8 December 2026',
+      'Wednesday, 9 December 2026',
+      'Thursday, 10 December 2026',
+    ]);
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('table')!.getAttribute('aria-multiselectable')).toBe('true');
+    expect(el.querySelector('td.range-start')!.getAttribute('aria-label')).toContain('8 December');
+    expect(el.querySelector('td.in-range')!.getAttribute('aria-label')).toContain('9 December');
+    // Neighbouring months' days are left empty when several months are shown.
+    expect(el.querySelectorAll('td.other-month').length).toBe(0);
+  });
+
+  it('chooses a start, then an end; a day before the start starts again', async () => {
+    const { host, cal } = setup();
+    const c = await cal();
+    await c.selectDay(15);
+    expect(host.started).toEqual(new Date(2026, 11, 15));
+    expect(await c.getSelectedDays()).toEqual(['Tuesday, 15 December 2026']);
+    await c.selectDay(14);
+    expect(host.started).toEqual(new Date(2026, 11, 14));
+    await c.selectDay(5, 1);
+    expect(host.range()).toEqual({ start: new Date(2026, 11, 14), end: new Date(2027, 0, 5) });
+  });
+
+  it('draws unavailable days disabled, reachable by keys but not choosable', async () => {
+    const { host, cal } = setup();
+    const c = await cal();
+    expect(await c.getUnavailableDays()).toEqual([
+      'Saturday, 12 December 2026',
+      'Sunday, 13 December 2026',
+      'Thursday, 24 December 2026',
+      'Friday, 25 December 2026',
+    ]);
+    await c.pressKey(TestKey.RIGHT_ARROW); // 9
+    await c.pressKey(TestKey.RIGHT_ARROW); // 10
+    await c.pressKey(TestKey.RIGHT_ARROW); // 11
+    await c.pressKey(TestKey.RIGHT_ARROW); // 12, unavailable: still reached
+    expect(await c.getFocusDay()).toBe('Saturday, 12 December 2026');
+    await c.pressKey(TestKey.ENTER);
+    expect(await c.getSelectedDays()).toHaveLength(3);
+    await c.selectDay(25);
+    expect(host.started).toBeNull();
+  });
+
+  it('moves the shown months when the tab stop leaves them', async () => {
+    const { cal } = setup();
+    const c = await cal();
+    await c.pressKey(TestKey.PAGE_DOWN);
+    expect(await c.getHeadings()).toEqual(['December 2026', 'January 2027']);
+    await c.pressKey(TestKey.PAGE_DOWN);
+    expect(await c.getHeadings()).toEqual(['January 2027', 'February 2027']);
+    await c.pressKey(TestKey.PAGE_UP);
+    await c.pressKey(TestKey.PAGE_UP);
+    expect(await c.getHeadings()).toEqual(['December 2026', 'January 2027']);
+  });
+});
+
+describe('__DateRangeSet', () => {
+  it('sorts and merges ranges and finds the given range for its reason', () => {
+    const set = new __DateRangeSet([
+      { start: new Date(2026, 11, 24), end: new Date(2026, 11, 25), reason: 'holiday' },
+      { start: new Date(2026, 11, 26), end: new Date(2026, 11, 26), reason: 'stocktake' },
+      { start: new Date(2026, 11, 3), end: new Date(2026, 11, 1) },
+    ]);
+    expect(set.has(new Date(2026, 11, 2))).toBe(true);
+    expect(set.has(new Date(2026, 11, 4))).toBe(false);
+    expect(set.find(new Date(2026, 11, 25, 15))?.reason).toBe('holiday');
+    expect(set.find(new Date(2026, 11, 26))?.reason).toBe('stocktake');
+    expect(set.find(new Date(2026, 11, 27))).toBeNull();
   });
 });
