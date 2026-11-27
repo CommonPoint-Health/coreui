@@ -1,0 +1,315 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Not in libadwaita (decision 0061): libadwaita rows carry their own titles; web forms need a
+// label, hint and error around any control.
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ElementRef,
+  Injectable,
+  ViewEncapsulation,
+  afterEveryRender,
+  afterNextRender,
+  booleanAttribute,
+  computed,
+  contentChild,
+  effect,
+  inject,
+  input,
+  numberAttribute,
+  signal,
+} from '@angular/core';
+import { ControlContainer, FormGroupDirective, NgControl, NgForm, Validators, type ValidationErrors } from '@angular/forms';
+import { __uniqueId as uniqueId } from 'adwaita-clinical';
+import { AdwIcon } from 'adwaita-clinical/icon';
+
+/** A message for a validation error: text, or a function of the error's value. */
+export type FormFieldMessage = string | ((error: unknown) => string);
+
+/** Where the label goes: above the control, or beside it (stacking when narrow). */
+export type FormFieldLayout = 'stacked' | 'inline';
+
+/** Default messages for Angular's built-in validators and the dropdown's `adwUnmatched`. */
+function defaultMessage(key: string, error: unknown, label: string): string {
+  const e = error as Record<string, number> | null;
+  switch (key) {
+    case 'required':
+      return $localize`:@@adw.form-field.required:${label}:LABEL: is required`;
+    case 'email':
+      return $localize`:@@adw.form-field.email:Enter an email address`;
+    case 'minlength':
+      return $localize`:@@adw.form-field.minlength:Enter at least ${e?.['requiredLength']}:COUNT: characters`;
+    case 'maxlength':
+      return $localize`:@@adw.form-field.maxlength:Enter no more than ${e?.['requiredLength']}:COUNT: characters`;
+    case 'min':
+      return $localize`:@@adw.form-field.min:Enter ${e?.['min']}:MIN: or more`;
+    case 'max':
+      return $localize`:@@adw.form-field.max:Enter ${e?.['max']}:MAX: or less`;
+    case 'adwUnmatched':
+      return $localize`:@@adw.form-field.unmatched:Pick an option from the list`;
+    default:
+      return $localize`:@@adw.form-field.invalid:Check this value`;
+  }
+}
+
+/** @internal The form fields on the page, for validation summaries. */
+@Injectable({ providedIn: 'root' })
+export class __AdwFormFieldRegistry {
+  readonly fields = signal<readonly AdwFormField[]>([]);
+
+  add(field: AdwFormField): void {
+    this.fields.update((list) => [...list, field]);
+  }
+
+  remove(field: AdwFormField): void {
+    this.fields.update((list) => list.filter((f) => f !== field));
+  }
+}
+
+/**
+ * A label, hint and error message around a form control (AdwFormField).
+ *
+ * ```html
+ * <adw-form-field label="Phone number" hint="Mobile preferred, for appointment texts"
+ *                 [messages]="{ minlength: 'Enter all 10 digits' }">
+ *   <input adw-entry inputmode="tel" formControlName="phone" />
+ * </adw-form-field>
+ * ```
+ *
+ * Wraps any control (entry, text area, dropdown, multi combo, tag entry …)
+ * that has an Angular form control. It links the label to the control (`for`,
+ * or `aria-labelledby` for a control that is no labelable element), sets
+ * `aria-describedby` to the hint or the error, `aria-required` when the
+ * control has `Validators.required` (or `required` is set), and
+ * `aria-invalid` while an error shows. A required field shows `*`; with
+ * `optional`, "(optional)" instead.
+ *
+ * The error replaces the hint after the control is left (touched) or its form
+ * is submitted, and goes as soon as the value is valid. Messages come from
+ * `messages` (per error key), else defaults for the built-in validators;
+ * `error` sets one directly. `counter` shows "n / max" for a control with a
+ * `maxlength`. `layout="inline"` puts the label beside the control, stacking
+ * below 30rem of available width.
+ */
+@Component({
+  selector: 'adw-form-field',
+  exportAs: 'adwFormField',
+  imports: [AdwIcon],
+  template: `
+    <div class="field">
+      <div class="top">
+        <label class="label" [id]="labelId" [attr.for]="labelFor()"
+          >{{ label() }}@if (isRequired()) {<span class="required" aria-hidden="true">*</span>} @else if (optional()) {<span
+              class="optional"
+              >{{ optionalText }}</span
+            >}</label
+        >
+        @if (counterText(); as count) {
+          <span class="counter" aria-hidden="true">{{ count }}</span>
+        }
+      </div>
+      <div class="control"><ng-content /></div>
+      @if (shownError(); as message) {
+        <div class="message error" [id]="errorId"><adw-icon name="dialog-error-symbolic" />{{ message }}</div>
+      } @else if (hint()) {
+        <div class="message hint" [id]="hintId">{{ hint() }}</div>
+      }
+    </div>
+  `,
+  styleUrl: './form-field.scss',
+  encapsulation: ViewEncapsulation.None,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    class: 'adw-form-field',
+    '[class.inline]': 'layout() === "inline"',
+    '[class.disabled]': 'controlDisabled()',
+    '[class.readonly]': 'readonly()',
+    '[class.has-error]': '!!shownError()',
+  },
+})
+export class AdwFormField {
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly container = inject(ControlContainer, { optional: true });
+  private readonly registry = inject(__AdwFormFieldRegistry);
+
+  /** The label text. */
+  readonly label = input.required<string>();
+  /** Help text below the control, replaced by the error while one shows. */
+  readonly hint = input('');
+  /** Marks the field required (also detected from `Validators.required`). */
+  readonly required = input(false, { transform: booleanAttribute });
+  /** Shows "(optional)" after the label. */
+  readonly optional = input(false, { transform: booleanAttribute });
+  /** Messages per error key, for the control's validators. */
+  readonly messages = input<Partial<Record<string, FormFieldMessage>>>({});
+  /** An error to show now, whatever the control's state (e.g. from a server). */
+  readonly error = input<string | null>(null);
+  /** Shows "n / max" for a control with a `maxlength`. */
+  readonly counter = input(false, { transform: booleanAttribute });
+  /** Label above (default) or beside the control. */
+  readonly layout = input<FormFieldLayout>('stacked');
+  /** Shows the read-only look (also detected from a read-only `input` / `textarea`). */
+  readonly readonlyInput = input(false, { alias: 'readonly', transform: booleanAttribute });
+  /** Overrides the label width in the inline layout (default 10rem). */
+  readonly labelWidth = input<number | null, unknown>(null, { transform: (v: unknown) => (v == null ? null : numberAttribute(v)) });
+
+  protected readonly labelId = uniqueId('adw-form-field-label-');
+  protected readonly hintId = uniqueId('adw-form-field-hint-');
+  protected readonly errorId = uniqueId('adw-form-field-error-');
+  /** Given to a control that has no id. */
+  private readonly controlId = uniqueId('adw-form-field-control-');
+  protected readonly optionalText = $localize`:@@adw.form-field.optional:(optional)`;
+
+  private readonly ngControl = contentChild(NgControl, { descendants: true });
+  /** Bumped on every control event (value, status, touched, submit). */
+  private readonly tick = signal(0);
+  private readonly submitted = signal(false);
+  private readonly controlElement = signal<HTMLElement | null>(null);
+
+  protected readonly controlDisabled = computed(() => {
+    this.tick();
+    return this.ngControl()?.control?.disabled ?? false;
+  });
+  protected readonly isRequired = computed(() => {
+    this.tick();
+    const control = this.ngControl()?.control;
+    return this.required() || (!!control && control.hasValidator(Validators.required));
+  });
+  protected readonly readonly = computed(() => {
+    this.tick();
+    const el = this.controlElement();
+    return this.readonlyInput() || (!!el && 'readOnly' in el && (el as HTMLInputElement).readOnly);
+  });
+
+  /** The control's errors, once they should show (after blur or submit). */
+  private readonly visibleErrors = computed<ValidationErrors | null>(() => {
+    this.tick();
+    const control = this.ngControl()?.control;
+    if (!control || control.disabled || !control.invalid) return null;
+    return control.touched || this.submitted() ? control.errors : null;
+  });
+
+  /** The message shown under the control, or null. */
+  readonly shownError = computed<string | null>(() => {
+    const direct = this.error();
+    if (direct) return direct;
+    const errors = this.visibleErrors();
+    if (!errors) return null;
+    const [key, value] = Object.entries(errors)[0];
+    const message = this.messages()[key];
+    if (typeof message === 'function') return message(value);
+    return message ?? defaultMessage(key, value, this.label());
+  });
+
+  /** The error as a validation summary item: with the label unless the message names it. */
+  readonly summaryText = computed(() => {
+    const message = this.shownError() ?? this.pendingError();
+    if (!message) return null;
+    return message.includes(this.label()) ? message : $localize`:@@adw.form-field.summary-item:${this.label()}:LABEL:: ${message}:MESSAGE:`;
+  });
+
+  /** The error the field would show if revealed (for a summary right after submit). */
+  private readonly pendingError = computed<string | null>(() => {
+    this.tick();
+    const control = this.ngControl()?.control;
+    if (!control || control.disabled || !control.invalid || !control.errors) return null;
+    const [key, value] = Object.entries(control.errors)[0];
+    const message = this.messages()[key];
+    if (typeof message === 'function') return message(value);
+    return message ?? defaultMessage(key, value, this.label());
+  });
+
+  protected readonly counterText = computed(() => {
+    this.tick();
+    const el = this.controlElement() as HTMLInputElement | null;
+    const max = el?.maxLength ?? -1;
+    if (!this.counter() || !el || max < 0) return null;
+    const value = this.ngControl()?.control?.value;
+    return `${typeof value === 'string' ? value.length : (el.value?.length ?? 0)} / ${max}`;
+  });
+
+  protected readonly labelFor = computed(() => {
+    const el = this.controlElement();
+    return el && /^(input|textarea|select|button)$/.test(el.localName) ? el.id : null;
+  });
+
+  constructor() {
+    this.registry.add(this);
+    this.destroyRef.onDestroy(() => this.registry.remove(this));
+
+    // Re-read the control's state on its events, and the form's submissions.
+    effect((onCleanup) => {
+      const control = this.ngControl()?.control;
+      if (!control) return;
+      const sub = control.events.subscribe(() => this.tick.update((n) => n + 1));
+      onCleanup(() => sub.unsubscribe());
+    });
+    const form = this.container?.formDirective as FormGroupDirective | NgForm | null | undefined;
+    if (form) {
+      const sub = form.ngSubmit.subscribe(() => {
+        // Touched, so the control's own error look shows with the message.
+        this.ngControl()?.control?.markAsTouched();
+        this.submitted.set(true);
+        this.tick.update((n) => n + 1);
+      });
+      this.destroyRef.onDestroy(() => sub.unsubscribe());
+      // The form's group is bound after construction.
+      afterNextRender(() => {
+        const reset = form.form.events.subscribe(() => {
+          if (!form.submitted && this.submitted()) this.submitted.set(false);
+        });
+        this.destroyRef.onDestroy(() => reset.unsubscribe());
+      });
+    }
+
+    // The control's own bindings may rewrite these attributes, so they are checked after every render.
+    afterEveryRender({ write: () => this.wire() });
+  }
+
+  /** The element that takes focus for this field (the control's input or combobox). */
+  focusTarget(): HTMLElement | null {
+    return this.controlElement();
+  }
+
+  /** Moves focus to the control. */
+  focus(): void {
+    this.controlElement()?.focus();
+  }
+
+  /** @internal The field's host, for summaries ordering fields. */
+  element(): HTMLElement {
+    return this.host;
+  }
+
+  private wire(): void {
+    const slot = this.host.querySelector(':scope > .field > .control');
+    const el =
+      slot?.querySelector<HTMLElement>(
+        '[role="combobox"]:not([hidden] *), input:not([type="hidden"]), textarea, select, button',
+      ) ?? null;
+    if (el !== this.controlElement()) this.controlElement.set(el);
+    if (!el) return;
+    if (!el.id) el.id = this.controlId;
+    if (!this.labelFor()) addToken(el, 'aria-labelledby', this.labelId, true);
+    const describedBy = this.shownError() ? this.errorId : this.hint() ? this.hintId : null;
+    for (const id of [this.errorId, this.hintId]) addToken(el, 'aria-describedby', id, id === describedBy);
+    setAttr(el, 'aria-required', this.isRequired() ? 'true' : null);
+    if (this.shownError()) setAttr(el, 'aria-invalid', 'true');
+  }
+}
+
+function addToken(el: HTMLElement, attr: string, token: string, present: boolean): void {
+  const tokens = (el.getAttribute(attr) ?? '').split(/\s+/).filter(Boolean);
+  const has = tokens.includes(token);
+  if (present === has) return;
+  const next = present ? [...tokens, token] : tokens.filter((t) => t !== token);
+  if (next.length) el.setAttribute(attr, next.join(' '));
+  else el.removeAttribute(attr);
+}
+
+function setAttr(el: HTMLElement, attr: string, value: string | null): void {
+  if (el.getAttribute(attr) === value) return;
+  if (value === null) el.removeAttribute(attr);
+  else el.setAttribute(attr, value);
+}

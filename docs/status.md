@@ -1606,7 +1606,10 @@ Domain B – Framework parity review (accepted 2026-11-24, decision 0051)
 - [x] `AdwBadge` + public `AdwIndicatorBin` (`badge`, decision 0054): five variants in standalone colours; the bin moved
   from `view-stack`, projects content, `max`, description linked to the first focusable child.
 - [x] `AdwIconLink` (`icon-link`, decision 0055): `a[adw-icon-link]`, `icon`, `iconPosition`, `external`.
-- [ ] `AdwFormField`, `AdwFieldset`, `AdwValidationSummary`
+- [x] `AdwFormField`, `AdwFieldset`, `AdwValidationSummary` (`form-field`, decision 0061): label / hint / error around
+  any control, wired with `for` / `aria-labelledby`, `aria-describedby`, `aria-required`, `aria-invalid`; errors after
+  blur or submit; `counter`, `optional`, read-only and disabled looks, inline layout (container query); native
+  fieldset with description and group error; summary after a failed submit, focused, linking to fields.
 - [x] `AdwBreadcrumbs` (`breadcrumbs`, decision 0056): `nav[adw-breadcrumbs]`, `items` data, router links through the
   optional Router, folding into a "…" menu measured off-screen.
 - [x] `AdwPaginator` (`paginator`, decision 0057): `[(page)]`, `[(pageSize)]`, `length`, `compact`, announced.
