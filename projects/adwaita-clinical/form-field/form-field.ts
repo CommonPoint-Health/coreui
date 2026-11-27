@@ -292,10 +292,13 @@ export class AdwFormField {
 
   private wire(): void {
     const slot = this.host.querySelector(':scope > .field > .control');
-    const el =
-      slot?.querySelector<HTMLElement>(
-        '[data-ac-field-target], [role="combobox"]:not([hidden] *), input:not([type="hidden"]), textarea, select, button',
-      ) ?? null;
+    // Tried in order, not as one selector list: a selector list returns the first match in document
+    // order, which for a tag entry or multi combo holding chips is a chip's Remove button.
+    let el: HTMLElement | null = null;
+    for (const selector of FIELD_TARGETS) {
+      el = slot?.querySelector<HTMLElement>(selector) ?? null;
+      if (el) break;
+    }
     if (el !== this.controlElement()) this.controlElement.set(el);
     if (!el) return;
     if (!el.id) el.id = this.controlId;
@@ -306,6 +309,14 @@ export class AdwFormField {
     if (this.shownError()) setAttr(el, 'aria-invalid', 'true');
   }
 }
+
+/** Where a field finds its control, most specific first. */
+const FIELD_TARGETS = [
+  '[data-ac-field-target]',
+  '[role="combobox"]:not([hidden] *)',
+  'input:not([type="hidden"]), textarea, select',
+  'button',
+] as const;
 
 function addToken(el: HTMLElement, attr: string, token: string, present: boolean): void {
   const tokens = (el.getAttribute(attr) ?? '').split(/\s+/).filter(Boolean);
