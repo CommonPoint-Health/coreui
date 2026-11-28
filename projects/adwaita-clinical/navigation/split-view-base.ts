@@ -14,8 +14,9 @@ import {
   type Signal,
   type WritableSignal,
 } from '@angular/core';
-import { __observeResize as observeResize, __uniqueId as uniqueId } from 'adwaita-clinical';
+import { __observeResize as observeResize, __rootFontSize, __uniqueId as uniqueId } from 'adwaita-clinical';
 import { __panedKeyTarget as panedKeyTarget } from 'adwaita-clinical/paned';
+import { hasModifierKey } from '@angular/cdk/keycodes';
 
 const RESIZE_LABEL = $localize`:@@adw.split-view.resize-sidebar:Resize Sidebar`;
 
@@ -199,9 +200,7 @@ export class AdwSplitHandle {
       if (sidebar && !sidebar.id) sidebar.id = this.sidebarId;
       this.controls.set(sidebar?.id || null);
       const measure = () => {
-        const root = this.document.documentElement;
-        const fontSize = parseFloat(this.document.defaultView?.getComputedStyle(root).fontSize ?? '') || 16;
-        this.spPx.set(fontSize / 16);
+        this.spPx.set(__rootFontSize(this.document) / 16);
         this.total.set(this.view.el.clientWidth);
         this.width.set(sidebar?.getBoundingClientRect().width ?? 0);
       };
@@ -270,7 +269,7 @@ export class AdwSplitHandle {
 
   protected onKeydown(event: KeyboardEvent): void {
     this.pointerFocus.set(false);
-    if (event.altKey || event.metaKey) return;
+    if (hasModifierKey(event, 'altKey', 'metaKey')) return;
     switch (event.key) {
       // APG Window Splitter: Home / End give the sidebar (the primary pane) its limits.
       case 'Home':

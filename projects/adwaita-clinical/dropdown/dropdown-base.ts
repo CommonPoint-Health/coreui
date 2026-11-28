@@ -41,6 +41,14 @@ export interface DropdownPopupConfig {
 }
 
 const PAGE = 10;
+
+/** The status row while options load (dropdown and multi combo). */
+export const SEARCHING = $localize`:@@adw.dropdown.searching:Searching…`;
+
+/** The status row when no option matches the typed text (dropdown and multi combo). */
+export function noMatchesLabel(search: string): string {
+  return $localize`:@@adw.dropdown.no-matches:No results for "${search.trim()}:TEXT:"`;
+}
 /** What a DropdownController works for: AdwDropdown or AdwComboRow. Internal. */
 export interface DropdownHost<T> {
   readonly value: WritableSignal<T | null>;
@@ -577,9 +585,9 @@ export abstract class AdwDropdownBase<T = unknown>
   readonly isOpen = this.dropdown.isOpen;
   /** The row text when nothing matches. */
   protected readonly noMatches = computed(
-    () => this.noMatchesText() ?? $localize`:@@adw.dropdown.no-matches:No results for "${this.dropdown.search().trim()}:TEXT:"`,
+    () => this.noMatchesText() ?? noMatchesLabel(this.dropdown.search()),
   );
-  protected readonly searchingText = $localize`:@@adw.dropdown.searching:Searching…`;
+  protected readonly searchingText = SEARCHING;
 
   private onChange: (value: T | null) => void = () => {};
   private onValidatorChange: () => void = () => {};

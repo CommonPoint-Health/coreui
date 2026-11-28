@@ -27,9 +27,9 @@ import { AdwPreferencesGroup } from 'adwaita-clinical/preferences';
 import { AdwStatusPage } from 'adwaita-clinical/status-page';
 import { AdwToolbarView, AdwTopBar } from 'adwaita-clinical/toolbar-view';
 import { AdwShortcutLabel } from './shortcut-label';
-import { isApplePlatform, isBindableAccelerator, matchAccelerator } from './shortcut-match';
+import { isBindableAccelerator, matchAccelerator } from './shortcut-match';
 import { __AdwShortcutsStyles } from './shortcuts-styles';
-import { __loadStyles } from 'adwaita-clinical';
+import { __loadStyles, __isApplePlatform } from 'adwaita-clinical';
 
 /** A shortcut (AdwShortcutsItem). */
 export interface ShortcutsItem {
@@ -100,7 +100,7 @@ function isEditable(target: Element): boolean {
 export class AdwShortcutRegistry {
   private readonly doc = inject(DOCUMENT);
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
-  private readonly apple = isApplePlatform(this.doc.defaultView?.navigator);
+  private readonly apple = __isApplePlatform(this.doc.defaultView?.navigator);
   private readonly list = signal<ShortcutsSection[]>([]);
   private bindings: Binding[] = [];
   private count = 0;

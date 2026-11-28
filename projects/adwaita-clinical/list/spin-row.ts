@@ -23,14 +23,10 @@ import { AdwIcon } from 'adwaita-clinical/icon';
 import { AdwSpinButton, type SpinButtonFormat, type SpinButtonParse } from 'adwaita-clinical/spin-button';
 import { AdwActionRowBase, ROW_TITLE } from './action-row';
 import { ADW_LIST_ROW, ROW_ACTIVATOR, trackInvalid } from './list-base';
-import { type StatusVariant, __loadStyles } from 'adwaita-clinical';
+import { type StatusVariant, __loadStyles, __optionalNumber } from 'adwaita-clinical';
 import { __AdwActionRowStyles } from './action-row-styles';
 import { __AdwListStyles } from './list-styles';
 import { __AdwRowsStyles } from './rows-styles';
-
-function optionalNumber(value: unknown): number | null {
-  return value === null || value === undefined || value === '' ? null : numberAttribute(value);
-}
 
 /**
  * An action row with a spin button (AdwSpinRow): the number field is named by
@@ -90,13 +86,13 @@ export class AdwSpinRow extends AdwActionRowBase implements ControlValueAccessor
   /** The value (`null` when empty). */
   readonly value = model<number | null>(null);
   /** Lowest value. */
-  readonly min = input<number | null, unknown>(null, { transform: optionalNumber });
+  readonly min = input<number | null, unknown>(null, { transform: __optionalNumber });
   /** Highest value. */
-  readonly max = input<number | null, unknown>(null, { transform: optionalNumber });
+  readonly max = input<number | null, unknown>(null, { transform: __optionalNumber });
   /** Change per arrow key or button press. */
   readonly step = input(1, { transform: numberAttribute });
   /** Change per Page Up / Down (default 10 steps). */
-  readonly page = input<number | null, unknown>(null, { transform: optionalNumber });
+  readonly page = input<number | null, unknown>(null, { transform: __optionalNumber });
   /** Decimal places shown. */
   readonly digits = input(0, { transform: numberAttribute });
   /** Wrap around at the limits. */

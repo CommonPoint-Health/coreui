@@ -27,6 +27,7 @@ import {
 import { ControlValueAccessor, NgControl } from '@angular/forms';
 import { FocusKeyManager } from '@angular/cdk/a11y';
 import { SelectionModel } from '@angular/cdk/collections';
+import { hasModifierKey } from '@angular/cdk/keycodes';
 
 /**
  * GtkSelectionMode. `none`: a plain list (role `list`). The others make the
@@ -271,7 +272,7 @@ export function usesArrows(t: HTMLElement): boolean {
  */
 export function moveBetweenRows(event: KeyboardEvent, rows: readonly AdwListRowBase[]): void {
   const keys = ['ArrowUp', 'ArrowDown', 'Home', 'End'];
-  if (!keys.includes(event.key) || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  if (!keys.includes(event.key) || hasModifierKey(event)) return;
   const targets = rows.map((r) => r.focusTarget()).filter((t): t is HTMLElement => !!t);
   const index = targets.indexOf(event.target as HTMLElement);
   if (index < 0 || usesArrows(event.target as HTMLElement)) return;
@@ -479,7 +480,7 @@ export abstract class AdwListBase implements AdwListHost, ControlValueAccessor, 
 
   /** Plain list: navigation keys move between the rows' keyboard stops; controls keep keys they use. */
   private plainKeydown(event: KeyboardEvent): void {
-    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (hasModifierKey(event)) return;
     const targets = this.rows()
       .map((r) => r.focusTarget())
       .filter((t): t is HTMLElement => !!t);

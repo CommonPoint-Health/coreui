@@ -29,6 +29,7 @@ import { AdwActionRow, AdwComboRow, AdwRowBody, AdwRowSuffix, AdwSwitchRow } fro
 import { AdwPreferencesGroup } from 'adwaita-clinical/preferences';
 import { AdwScale, AdwScaleWrapper, type ScaleMark } from 'adwaita-clinical/scale';
 import { AdwToggle, AdwToggleGroup } from 'adwaita-clinical/toggle-group';
+import { hasModifierKey } from '@angular/cdk/keycodes';
 
 /** A row of `adw-appearance-settings`. */
 export type AppearanceSetting = 'color-scheme' | 'contrast' | 'density' | 'font' | 'accent';
@@ -316,7 +317,7 @@ export class AdwAppearanceSettings {
 
   protected onAccentKey(event: KeyboardEvent): void {
     const swatches = this.swatches();
-    if (swatches.length === 0 || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (swatches.length === 0 || hasModifierKey(event, 'altKey', 'ctrlKey', 'metaKey')) return;
     const options = swatches.map((swatch) => new AccentKeyOption(swatch, this.host));
     const currentName = (event.target as HTMLElement).dataset['accent'];
     const current = options.find((option) => option.swatch.name === currentName);

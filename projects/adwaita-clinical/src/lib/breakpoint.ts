@@ -30,6 +30,7 @@ import {
   type BreakpointCondition,
   type BreakpointSize,
 } from './breakpoint-condition';
+import { __rootFontSize } from './root-attribute';
 
 /**
  * Viewport breakpoints with libadwaita's condition syntax
@@ -150,7 +151,7 @@ export class __SizeBreakpointHost implements AdwBreakpointHost {
   resizeElement(element: HTMLElement, width: number, height: number, injector: Injector): void {
     const document = injector.get(DOCUMENT);
     const before = this.currentBreakpoint();
-    const rootFontSize = parseFloat(document.defaultView?.getComputedStyle(document.documentElement).fontSize ?? '') || 16;
+    const rootFontSize = __rootFontSize(document);
     const active = document.activeElement as HTMLElement | null;
     const focused = active && element.contains(active) ? active : null;
     if (!this.resize({ width, height, rootFontSize })) return;

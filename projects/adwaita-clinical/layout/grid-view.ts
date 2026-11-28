@@ -27,7 +27,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { Directionality } from '@angular/cdk/bidi';
 import { SelectionModel } from '@angular/cdk/collections';
 import { CdkFixedSizeVirtualScroll, CdkVirtualForOf, CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
-import { __observeResize } from 'adwaita-clinical';
+import { __observeResize, __optionalNumber } from 'adwaita-clinical';
 import { AdwSkeleton } from 'adwaita-clinical/skeleton';
 
 /** GtkSelectionModel for the grid view. */
@@ -153,7 +153,7 @@ export class AdwGridView<T> {
   readonly maxColumns = input(7, { transform: numberAttribute });
   /** A fixed item height in px; by default the tallest rendered item's. */
   readonly itemHeight = input<number | null, unknown>(null, {
-    transform: (v: unknown) => (v === null || v === undefined || v === '' ? null : numberAttribute(v)),
+    transform: __optionalNumber,
   });
   /** Space between columns, px. */
   readonly columnSpacing = input(0, { transform: numberAttribute });

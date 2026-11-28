@@ -31,6 +31,7 @@ import { AdwSpinner } from 'adwaita-clinical/spinner';
 import { AdwFadingLabel } from 'adwaita-clinical/layout';
 import { AdwDropTarget, DROP_ACTIVATE_DELAY, __uniqueId as uniqueId, type AdwDropEvent, __loadStyles } from 'adwaita-clinical';
 import { __AdwTabViewStyles } from './tab-view-styles';
+import { hasModifierKey } from '@angular/cdk/keycodes';
 
 /**
  * A reorder asked for by `reorderPage()` and friends (AdwTabView::page-reordered).
@@ -676,7 +677,7 @@ export class AdwTabBar implements OnInit {
       if (action()) this.refocusAfterMove(page);
       return;
     }
-    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (hasModifierKey(event)) return;
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
       this.view().select(page);

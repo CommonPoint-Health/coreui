@@ -1551,7 +1551,6 @@
     <unit id="adw.dropdown.no-matches">
       <notes>
         <note category="location">dropdown/dropdown-base.ts</note>
-        <note category="location">dropdown/multi-combo.ts</note>
       </notes>
       <segment state="initial">
         <source>No results for "<ph id="0" equiv="TEXT"/>"</source>
@@ -1580,7 +1579,6 @@
     <unit id="adw.dropdown.searching">
       <notes>
         <note category="location">dropdown/dropdown-base.ts</note>
-        <note category="location">dropdown/multi-combo.ts</note>
       </notes>
       <segment state="initial">
         <source>Searching…</source>

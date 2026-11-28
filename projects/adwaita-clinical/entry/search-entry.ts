@@ -15,7 +15,7 @@ import { AdwIcon } from 'adwaita-clinical/icon';
 import { DOCUMENT } from '@angular/common';
 import { AdwEntryIcon, AdwEntryWrapperBase } from './entry-wrapper';
 import { __AdwEntryWrapperStyles } from './entry-wrapper-styles';
-import { __loadStyles } from 'adwaita-clinical';
+import { __loadStyles, __isApplePlatform, __isPrimaryModifier } from 'adwaita-clinical';
 
 // Terra's string (Terra.searchField.clear), so its translations apply.
 const CLEAR = $localize`:@@adw.search-entry.clear:Clear`;
@@ -84,7 +84,7 @@ export class AdwSearchEntry extends AdwEntryWrapperBase {
   private timer: ReturnType<typeof setTimeout> | undefined;
   private lastText = '';
   // gtksearchentry.c binds <Control>g / <Shift><Control>g, and <Meta> on macOS (the primary modifier).
-  private readonly apple = /Mac|iPhone|iPad/.test(inject(DOCUMENT).defaultView?.navigator.platform ?? '');
+  private readonly apple = __isApplePlatform(inject(DOCUMENT).defaultView?.navigator);
 
   constructor() {
     super();
@@ -127,8 +127,7 @@ export class AdwSearchEntry extends AdwEntryWrapperBase {
   // gtk: gtksearchentry.c next-match / previous-match key bindings (class_init).
   protected onKeydown(event: KeyboardEvent): void {
     if (event.target !== this.entry()?.el || event.altKey || event.key.toLowerCase() !== 'g') return;
-    const primary = this.apple ? event.metaKey && !event.ctrlKey : event.ctrlKey && !event.metaKey;
-    if (!primary) return;
+    if (!__isPrimaryModifier(event, this.apple)) return;
     event.preventDefault();
     if (event.shiftKey) this.previousMatch.emit();
     else this.nextMatch.emit();

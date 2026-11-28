@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 // Derived from libadwaita src/adw-spinner.c and adw-spinner-paintable.c (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
-import { ChangeDetectionStrategy, Component, ViewEncapsulation, booleanAttribute, computed, input, numberAttribute } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ViewEncapsulation, booleanAttribute, computed, input } from '@angular/core';
+import { __optionalNumber } from 'adwaita-clinical';
 
 const LOADING = $localize`:@@adw.spinner.label:Loading`;
 
@@ -46,7 +47,7 @@ const LOADING = $localize`:@@adw.spinner.label:Loading`;
 export class AdwSpinner {
   /** Size in px, 16–64; null uses `--ac-spinner-size` (16px). */
   readonly size = input<number | null, unknown>(null, {
-    transform: (v: unknown) => (v === null || v === undefined || v === '' ? null : numberAttribute(v)),
+    transform: __optionalNumber,
   });
   /** Accessible name. */
   readonly label = input(LOADING);

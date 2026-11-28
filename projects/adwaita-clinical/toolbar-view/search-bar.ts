@@ -19,7 +19,7 @@ import {
 import { AdwButton } from 'adwaita-clinical/button';
 import { AdwIcon } from 'adwaita-clinical/icon';
 import { __AdwToolbarViewStyles } from './toolbar-view-styles';
-import { __loadStyles } from 'adwaita-clinical';
+import { __loadStyles, __isEditable, __isTypeToSearchKey } from 'adwaita-clinical';
 import { __AdwToolbarsStyles } from 'adwaita-clinical/header-bar';
 
 const CLOSE = $localize`:@@adw.search-bar.close:Close Search`;
@@ -146,9 +146,9 @@ export class AdwSearchBar {
   /** A printable key outside a text field opens the search; the character goes into the field. */
   private onCapturedKey(event: KeyboardEvent): void {
     if (event.defaultPrevented || event.isComposing) return;
-    if (event.ctrlKey || event.metaKey || event.altKey || event.key.length !== 1 || event.key === ' ') return;
+    if (!__isTypeToSearchKey(event)) return;
     const target = event.target as HTMLElement | null;
-    if (target && (this.host.contains(target) || isEditable(target))) return;
+    if (target && (this.host.contains(target) || __isEditable(target))) return;
     const entry = this.entry();
     if (!entry) return;
     if (!this.searchModeEnabled()) {
@@ -182,8 +182,4 @@ export class AdwSearchBar {
     entry.value = '';
     entry.dispatchEvent(new Event('input', { bubbles: true }));
   }
-}
-
-function isEditable(el: HTMLElement): boolean {
-  return el.isContentEditable || el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement;
 }

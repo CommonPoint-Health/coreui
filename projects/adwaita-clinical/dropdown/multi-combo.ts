@@ -29,7 +29,14 @@ import { __observeResize, __uniqueId as uniqueId, __statusClass, type StatusVari
 import { AdwChip, __ADW_CHIP_HOST, type __AdwChipHost } from 'adwaita-clinical/chip';
 import { AdwIcon, type IconName } from 'adwaita-clinical/icon';
 import { AdwSpinner } from 'adwaita-clinical/spinner';
-import { DropdownController, type DropdownHost, type DropdownPopupConfig, type DropdownSearchMatchMode } from './dropdown-base';
+import {
+  DropdownController,
+  SEARCHING,
+  noMatchesLabel,
+  type DropdownHost,
+  type DropdownPopupConfig,
+  type DropdownSearchMatchMode,
+} from './dropdown-base';
 import { ADW_OPTION_PARENT, AdwOption, type AdwOptionParent } from './option';
 import { __AdwDropdownStyles } from './dropdown-styles';
 import { __AdwEntryWrapperStyles } from 'adwaita-clinical/entry';
@@ -193,10 +200,8 @@ export class AdwMultiCombo<T = unknown>
   readonly isOpen = this.dropdown.isOpen;
   protected readonly values = computed(() => this.value());
 
-  protected readonly searchingText = $localize`:@@adw.dropdown.searching:Searching…`;
-  protected readonly noMatches = computed(
-    () => this.noMatchesText() ?? $localize`:@@adw.dropdown.no-matches:No results for "${this.dropdown.search().trim()}:TEXT:"`,
-  );
+  protected readonly searchingText = SEARCHING;
+  protected readonly noMatches = computed(() => this.noMatchesText() ?? noMatchesLabel(this.dropdown.search()));
 
   /** Whether focus is inside the control (chips never collapse then). */
   protected readonly focusWithin = signal(false);

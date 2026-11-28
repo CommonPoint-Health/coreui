@@ -30,6 +30,7 @@ import {
 import { AdwViewStack, type AdwViewStackPage } from './view-stack';
 import { __uniqueId as uniqueId, __loadStyles } from 'adwaita-clinical';
 import { __AdwViewStackStyles } from './view-stack-styles';
+import { hasModifierKey } from '@angular/cdk/keycodes';
 
 /** The text on a badge: "999+" above 999, "" for 0. Internal. */
 export function badgeLabel(n: number): string {
@@ -72,7 +73,7 @@ export abstract class AdwViewSwitcherBase {
   }
 
   protected onKeydown(event: KeyboardEvent): void {
-    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (hasModifierKey(event, 'altKey', 'ctrlKey', 'metaKey')) return;
     const pages = this.pages();
     const current = pages.findIndex((p) => this.tabId(p) === (event.target as HTMLElement).id);
     if (current < 0) return;

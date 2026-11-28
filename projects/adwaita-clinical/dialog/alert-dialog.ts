@@ -27,7 +27,7 @@ import {
 import { NgTemplateOutlet } from '@angular/common';
 import { AdwButton } from 'adwaita-clinical/button';
 import { __uniqueId as uniqueId } from 'adwaita-clinical';
-import { __observeResize } from 'adwaita-clinical';
+import { __observeResize, __rootFontSize } from 'adwaita-clinical';
 import { ADW_DIALOG_DATA, AdwDialogRef, AdwDialogService } from './dialog';
 
 /** How a response button looks (AdwResponseAppearance). */
@@ -222,7 +222,7 @@ export class AdwAlertDialogContent {
     // DIALOG_MAX_WIDE_WIDTH to keep the responses side by side, if they fit.
     this.el.style.minInlineSize = '';
     if (this.options.preferWideLayout || this.short()) {
-      const rem = parseFloat(getComputedStyle(this.el.ownerDocument.documentElement).fontSize) || 16;
+      const rem = __rootFontSize(this.el.ownerDocument);
       // The room the dialog host leaves for the sheet (its content box).
       const host = this.el.closest<HTMLElement>('.adw-dialog-host');
       const cs = host ? getComputedStyle(host) : null;

@@ -39,6 +39,9 @@ export {
   type BreakpointUnit,
 } from './lib/breakpoint-condition';
 export { __uniqueId } from './lib/unique-id';
+export { __optionalNumber } from './lib/optional-number';
+export { __rootFontSize } from './lib/root-attribute';
+export { __isApplePlatform, __isEditable, __isPrimaryModifier, __isTypeToSearchKey } from './lib/keyboard';
 export { __isRendered, __observeResize, type __ObserveResizeOptions } from './lib/resize-observer';
 export { AdwDisabledLink as __AdwDisabledLink } from './lib/disabled-link';
 export {

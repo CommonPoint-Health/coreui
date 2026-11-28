@@ -34,7 +34,7 @@ import {
   Validator,
 } from '@angular/forms';
 import { Directionality } from '@angular/cdk/bidi';
-import { __uniqueId as uniqueId, __statusClass, type StatusVariant, __overrideDescription, ADW_OVERRIDABLE, __ADW_OVERRIDE_PRESENTER, type AdwOverridable, __loadStyles } from 'adwaita-clinical';
+import { __uniqueId as uniqueId, __statusClass, type StatusVariant, __overrideDescription, ADW_OVERRIDABLE, __ADW_OVERRIDE_PRESENTER, type AdwOverridable, __loadStyles, __optionalNumber } from 'adwaita-clinical';
 import { AdwIcon } from 'adwaita-clinical/icon';
 import { AdwPopover } from 'adwaita-clinical/popover';
 import {
@@ -48,6 +48,7 @@ import {
 } from './time-range';
 import { __AdwTimeEntryStyles } from './time-entry-styles';
 import { __AdwEntryWrapperStyles } from 'adwaita-clinical/entry';
+import { hasModifierKey } from '@angular/cdk/keycodes';
 
 /** A segment of the time: hours, minutes or the day period (AM / PM). */
 export type TimeSegment = 'hour' | 'minute' | 'period';
@@ -273,7 +274,7 @@ export class AdwTimeEntry implements ControlValueAccessor, Validator, AdwOverrid
   readonly step = input(1, { transform: numberAttribute });
   /** Minutes between the times in the list; by default `step`, at least 15. */
   readonly listStep = input<number | null, unknown>(null, {
-    transform: (v: unknown) => (v === null || v === undefined || v === '' ? null : numberAttribute(v)),
+    transform: __optionalNumber,
   });
   /** Earliest valid time, in minutes since midnight. */
   readonly min = input<number | null>(null);
@@ -554,7 +555,7 @@ export class AdwTimeEntry implements ControlValueAccessor, Validator, AdwOverrid
         this.clearSegment(type);
         return;
     }
-    if (this.readonly() || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (this.readonly() || hasModifierKey(event, 'ctrlKey', 'metaKey', 'altKey')) return;
     const digit = digitOf(event.key);
     if (digit !== null && type !== 'period') {
       event.preventDefault();

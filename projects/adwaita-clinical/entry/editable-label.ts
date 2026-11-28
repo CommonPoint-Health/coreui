@@ -21,6 +21,7 @@ import {
 } from '@angular/core';
 import { NG_VALUE_ACCESSOR, NgControl, type ControlValueAccessor } from '@angular/forms';
 import { __statusClass, type StatusVariant } from 'adwaita-clinical';
+import { hasModifierKey } from '@angular/cdk/keycodes';
 
 const HINT = $localize`:@@adw.editable-label.hint:Press Enter to edit`;
 
@@ -171,7 +172,7 @@ export class AdwEditableLabel implements ControlValueAccessor, OnInit {
 
   protected onHostKeydown(event: KeyboardEvent): void {
     // Keys from the text field bubble here too, after Enter has already ended editing.
-    if (event.target !== this.host || this.editing() || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.target !== this.host || this.editing() || hasModifierKey(event, 'altKey', 'ctrlKey', 'metaKey')) return;
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
       this.startEditing();

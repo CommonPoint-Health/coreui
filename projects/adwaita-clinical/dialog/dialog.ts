@@ -19,7 +19,6 @@ import {
   inject,
   input,
   model,
-  numberAttribute,
   output,
   signal,
   untracked,
@@ -35,9 +34,11 @@ import {
   type AdwBreakpoint,
   __SizeBreakpointHost as SizeBreakpointHost,
   __uniqueId as uniqueId,
+  __optionalNumber,
 } from 'adwaita-clinical';
 import { Observable, Subject } from 'rxjs';
 import { AdwDialogContainer, type AdwDialogConfig, type DialogPresentation } from './dialog-container';
+import { hasModifierKey } from '@angular/cdk/keycodes';
 
 /** Options for AdwDialogService.open (AdwDialog's properties). */
 export interface AdwDialogOpenOptions<D = unknown> {
@@ -130,7 +131,7 @@ export class AdwDialogRef<R = unknown> {
         this.activateDefault(event);
         return;
       }
-      if (event.key !== 'Escape' || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (event.key !== 'Escape' || event.defaultPrevented || hasModifierKey(event)) return;
       event.preventDefault();
       this.tryClose();
     });
@@ -415,7 +416,7 @@ export class AdwDialog {
 }
 
 function optionalNumber(value: unknown): number | undefined {
-  return value === undefined || value === null || value === '' ? undefined : numberAttribute(value);
+  return __optionalNumber(value) ?? undefined;
 }
 
 /**

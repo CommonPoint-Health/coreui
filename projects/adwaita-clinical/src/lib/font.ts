@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 import { DOCUMENT, Injectable, effect, inject, signal } from '@angular/core';
-import { FONT_STORAGE } from './preference-storage';
+import { FONT_STORAGE, isOneOf } from './preference-storage';
 import { setRootAttribute } from './root-attribute';
 
 /**
@@ -35,6 +35,6 @@ export class FontService {
   /** Loads the saved font, if any (called by provideAdwaitaClinical at startup). */
   async restore(): Promise<void> {
     const saved = await this.storage.get('font');
-    if (saved && (FONTS as readonly string[]).includes(saved)) this.font.set(saved as DocumentFont);
+    if (isOneOf(FONTS, saved)) this.font.set(saved);
   }
 }

@@ -16,7 +16,7 @@ import {
   signal,
 } from '@angular/core';
 import { ContentObserver } from '@angular/cdk/observers';
-import { __isRendered, __observeResize } from 'adwaita-clinical';
+import { __isRendered, __observeResize, __rootFontSize } from 'adwaita-clinical';
 
 /** AdwLengthUnit: `px` as is; `pt` and `sp` follow the text size (adw-length-unit.c). */
 export type ClampUnit = 'px' | 'pt' | 'sp';
@@ -172,10 +172,7 @@ export class AdwClamp {
     const forSize = vertical
       ? this.host.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom)
       : this.host.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
-    const rootFontSize = parseFloat(
-      this.document.defaultView?.getComputedStyle(this.document.documentElement).fontSize ?? '16',
-    );
-    const px = clampUnitToPx(this.unit(), rootFontSize || 16);
+    const px = clampUnitToPx(this.unit(), __rootFontSize(this.document));
     const { size, sizeClass } = clampChildSize(
       Math.max(forSize, 0),
       this.maximumSize() * px,

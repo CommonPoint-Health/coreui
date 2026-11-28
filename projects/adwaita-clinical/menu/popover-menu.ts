@@ -28,6 +28,7 @@ import { AdwIcon, type IconName } from 'adwaita-clinical/icon';
 import { __uniqueId as uniqueId } from 'adwaita-clinical';
 import { AdwPopover, type PopoverAlign, type PopoverPosition } from 'adwaita-clinical/popover';
 import { ContentObserver } from '@angular/cdk/observers';
+import { hasModifierKey } from '@angular/cdk/keycodes';
 
 /** How a menu was opened: keyboard opening focuses an item, a click focuses the menu. */
 export type MenuFocus = 'first' | 'last' | 'none';
@@ -596,7 +597,7 @@ export class AdwPopoverMenu extends RadioScope {
    */
   private moveByLine(event: KeyboardEvent): boolean {
     if (!['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) return false;
-    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return false;
+    if (hasModifierKey(event)) return false;
     const options = this.options();
     if (!options.some((o) => o instanceof AdwMenuItem && o.__row())) return false;
     // The first option of each line.

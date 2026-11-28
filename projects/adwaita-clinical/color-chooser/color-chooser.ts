@@ -38,6 +38,7 @@ import {
 } from './color';
 import { type AdwDropEvent, AdwDropTarget, __uniqueId as uniqueId, __loadStyles } from 'adwaita-clinical';
 import { __AdwColorChooserStyles } from './color-chooser-styles';
+import { hasModifierKey } from '@angular/cdk/keycodes';
 
 const COLUMNS = 9;
 const ROWS = 5;
@@ -383,7 +384,7 @@ export class AdwColorChooser implements ControlValueAccessor {
   /** gtkcolorswatch.c key_controller_key_pressed: Enter / Space on the selected swatch customizes it. */
   protected onSwatchKey(event: KeyboardEvent, hex: string, customIndex: number | null): void {
     if (event.key !== 'Enter' && event.key !== ' ') return;
-    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (hasModifierKey(event)) return;
     if (this.selectedHex() !== hex) return;
     event.preventDefault();
     event.stopPropagation();

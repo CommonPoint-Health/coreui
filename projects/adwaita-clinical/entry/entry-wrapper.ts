@@ -8,11 +8,10 @@ import {
   computed,
   contentChild,
   input,
-  numberAttribute,
 } from '@angular/core';
 import { AdwEntry } from './entry';
 import { __AdwEntryWrapperStyles } from './entry-wrapper-styles';
-import { __loadStyles } from 'adwaita-clinical';
+import { __loadStyles, __optionalNumber } from 'adwaita-clinical';
 
 /**
  * A small icon button inside an entry (GTK entry icons): `<button adwEntryIcon>`
@@ -89,7 +88,7 @@ export class AdwEntryWrapper extends AdwEntryWrapperBase {
   protected readonly __styles = __loadStyles(__AdwEntryWrapperStyles);
   /** Progress fraction, 0–1 (GtkEntry:progress-fraction); null hides the bar. */
   readonly progress = input<number | null, unknown>(null, {
-    transform: (v: unknown) => (v === null || v === undefined || v === '' ? null : numberAttribute(v)),
+    transform: __optionalNumber,
   });
   /** Accessible name of the progress bar. */
   readonly progressLabel = input($localize`:@@adw.entry.progress:Progress`);

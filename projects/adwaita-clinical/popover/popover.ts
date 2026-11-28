@@ -29,6 +29,7 @@ import { ConnectedPosition, ConnectionPositionPair, Overlay, OverlayRef } from '
 import { TemplatePortal } from '@angular/cdk/portal';
 import { Subscription } from 'rxjs';
 import { __uniqueId as uniqueId, __observeResize } from 'adwaita-clinical';
+import { hasModifierKey } from '@angular/cdk/keycodes';
 
 /** Where the popover opens relative to its anchor; `start` / `end` follow the text direction. */
 export type PopoverPosition = 'below' | 'above' | 'start' | 'end';
@@ -403,7 +404,7 @@ export class AdwPopover {
     const box = this.element;
     if (!box || !this.autohide() || this.releaseTabTrap) return;
     const onKeydown = (event: KeyboardEvent) => {
-      if (event.key !== 'Tab' || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.key !== 'Tab' || event.defaultPrevented || hasModifierKey(event, 'altKey', 'ctrlKey', 'metaKey')) return;
       event.preventDefault();
       const tabbable = [...box.querySelectorAll<HTMLElement>('*')].filter((el) => this.checker.isTabbable(el));
       const n = tabbable.length;

@@ -42,7 +42,7 @@ import { AdwBottomBar, AdwToolbarView, AdwTopBar } from 'adwaita-clinical/toolba
 import { AdwTooltip } from 'adwaita-clinical/tooltip';
 import { AdwViewStack, AdwViewStackPage, AdwViewSwitcher, AdwViewSwitcherBar } from 'adwaita-clinical/view-stack';
 import { AdwPreferencesGroup, AdwPreferencesPage } from 'adwaita-clinical/preferences';
-import { __observeResize } from 'adwaita-clinical';
+import { __observeResize, __optionalNumber, __isApplePlatform, __isEditable, __isPrimaryModifier, __isTypeToSearchKey } from 'adwaita-clinical';
 
 
 const TITLE = $localize`:@@adw.preferences-dialog.title:Preferences`;
@@ -291,7 +291,7 @@ export class AdwPreferencesDialog {
   readonly contentWidth = input(640, { transform: numberAttribute });
   /** Height the dialog asks for (AdwDialog:content-height); its content's height when unset. */
   readonly contentHeight = input<number | undefined, unknown>(undefined, {
-    transform: (v: unknown) => (v === undefined || v === null || v === '' ? undefined : numberAttribute(v)),
+    transform: (v: unknown) => __optionalNumber(v) ?? undefined,
   });
   /** Escape, the dimming and the close button close it (AdwDialog:can-close). */
   readonly canClose = input(true, { transform: booleanAttribute });
@@ -422,8 +422,8 @@ export class AdwPreferencesDialog {
   /** Ctrl+F opens the search (search_open_cb); with search enabled, typing a character starts it (key capture). */
   protected onRootKeydown(event: KeyboardEvent): void {
     if (!this.searchEnabled() || event.defaultPrevented || event.isComposing) return;
-    const primary = isApple(this.document) ? event.metaKey && !event.ctrlKey : event.ctrlKey && !event.metaKey;
-    if (primary && !event.altKey && !event.shiftKey && event.key.toLowerCase() === 'f') {
+    const apple = __isApplePlatform(this.document.defaultView?.navigator);
+    if (__isPrimaryModifier(event, apple) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === 'f') {
       if (this.searchActive()) {
         // Already open: Ctrl+F returns to the field.
         event.preventDefault();
@@ -434,9 +434,9 @@ export class AdwPreferencesDialog {
       this.searchActive.set(true);
       return;
     }
-    if (event.ctrlKey || event.metaKey || event.altKey || event.key.length !== 1 || event.key === ' ') return;
+    if (!__isTypeToSearchKey(event)) return;
     const target = event.target as HTMLElement | null;
-    if (target && isEditable(target)) return;
+    if (__isEditable(target)) return;
     // GtkSearchEntry:key-capture-widget: the character goes into the field.
     event.preventDefault();
     const field = this.field();
@@ -512,17 +512,8 @@ function isShown(row: HTMLElement, page: HTMLElement): boolean {
   return true;
 }
 
-function isEditable(el: HTMLElement): boolean {
-  return el.isContentEditable || el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement;
-}
-
 function insertText(field: HTMLInputElement, text: string): void {
   const end = field.selectionEnd ?? field.value.length;
   field.setRangeText(text, field.selectionStart ?? end, end, 'end');
   field.dispatchEvent(new Event('input', { bubbles: true }));
-}
-
-/** As AdwShortcutLabel: Ctrl is ⌘ on Apple systems. */
-function isApple(document: Document): boolean {
-  return /Mac|iPhone|iPad/.test(document.defaultView?.navigator?.platform ?? '');
 }

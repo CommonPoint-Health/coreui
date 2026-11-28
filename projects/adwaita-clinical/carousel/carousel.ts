@@ -20,9 +20,10 @@ import {
   viewChild,
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { __observeResize, __loadStyles } from 'adwaita-clinical';
+import { __observeResize, __loadStyles, __isEditable } from 'adwaita-clinical';
 import { __SwipeTracker, type __Swipeable } from 'adwaita-clinical/swipe';
 import { __AdwCarouselStyles } from './carousel-styles';
+import { hasModifierKey } from '@angular/cdk/keycodes';
 
 /** adw-carousel.c SCROLL_TIMEOUT_DURATION: one wheel step per this many ms. */
 const SCROLL_TIMEOUT_DURATION = 150;
@@ -59,13 +60,6 @@ interface WheelGesture {
 
 const slideRole = () => $localize`:@@adw.carousel.slide-roledescription:slide`;
 const slideLabel = (n: number, count: number) => $localize`:@@adw.carousel.slide-label:${n}:n: of ${count}:count:`;
-
-function isEditable(el: EventTarget | null): boolean {
-  return (
-    el instanceof HTMLElement &&
-    (el.isContentEditable || el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement)
-  );
-}
 
 /**
  * A paginated scrolling widget (AdwCarousel): each child is a page.
@@ -279,8 +273,8 @@ export class AdwCarousel {
 
   /** adw-carousel.c keynav_cb / keynav_bounds_cb. */
   protected onKeydown(event: KeyboardEvent): void {
-    if (!this.interactive() || this.nPages() === 0 || event.altKey || event.ctrlKey || event.metaKey) return;
-    if (isEditable(event.target)) return;
+    if (!this.interactive() || this.nPages() === 0 || hasModifierKey(event, 'altKey', 'ctrlKey', 'metaKey')) return;
+    if (__isEditable(event.target)) return;
     const current = this.targetPage ?? this.currentPage();
     let target: number | null = null;
     switch (event.key) {
@@ -460,7 +454,7 @@ export class AdwCarousel {
     let start: { id: number; x: number; y: number } | null = null;
 
     const onDown = (event: PointerEvent) => {
-      if (event.pointerType !== 'mouse' || event.button !== 0 || isEditable(event.target)) return;
+      if (event.pointerType !== 'mouse' || event.button !== 0 || __isEditable(event.target)) return;
       start = { id: event.pointerId, x: event.clientX, y: event.clientY };
     };
     const onMove = (event: PointerEvent) => {

@@ -17,6 +17,7 @@ import { CdkColumnDef } from '@angular/cdk/table';
 import { Directionality } from '@angular/cdk/bidi';
 import { type DragRef, createDragRef } from '@angular/cdk/drag-drop';
 import { AdwColumnView } from './column-view';
+import { hasModifierKey } from '@angular/cdk/keycodes';
 
 // gtkcolumnview.c: a resize grip of DRAG_WIDTH (8px) at the header's end; the column's minimum width.
 const MIN_WIDTH = 40;
@@ -197,7 +198,7 @@ export class AdwColumnHeader implements OnDestroy {
   }
 
   private onHandleKeydown(event: KeyboardEvent): void {
-    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (hasModifierKey(event, 'altKey', 'ctrlKey', 'metaKey')) return;
     const rtl = this.dir?.value === 'rtl';
     const step = event.shiftKey ? LARGE_STEP : STEP;
     const current = this.currentWidth();

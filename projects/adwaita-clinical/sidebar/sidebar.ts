@@ -27,6 +27,7 @@ import { AdwPreferencesGroup } from 'adwaita-clinical/preferences';
 import { __STATUS_PAGE_COMPACT } from 'adwaita-clinical/status-page';
 import { type AdwDropEvent, AdwDropTarget, DROP_ACTIVATE_DELAY, type DropEffect, __uniqueId as uniqueId, __loadStyles } from 'adwaita-clinical';
 import { __AdwSidebarStyles } from './sidebar-styles';
+import { hasModifierKey } from '@angular/cdk/keycodes';
 
 /** Content dropped on a sidebar item (AdwSidebar::drop). */
 export interface SidebarDropEvent extends AdwDropEvent {
@@ -394,7 +395,7 @@ export class AdwSidebar {
   }
 
   protected onKeydown(event: KeyboardEvent): void {
-    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (hasModifierKey(event, 'altKey', 'ctrlKey', 'metaKey')) return;
     const option = this.keyOptions().find((key) => key.item.id === (event.target as HTMLElement).id);
     if (!option) return;
     if (event.key === 'Enter' || event.key === ' ') {

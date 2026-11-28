@@ -11,7 +11,7 @@ import {
   numberAttribute,
 } from '@angular/core';
 import { FixedSizeVirtualScrollStrategy, VIRTUAL_SCROLL_STRATEGY } from '@angular/cdk/scrolling';
-import { __observeResize } from 'adwaita-clinical';
+import { __observeResize, __optionalNumber } from 'adwaita-clinical';
 
 /** The row height assumed until a row is measured: `--ac-table-row-min-height` in the regular density. */
 const ROW_HEIGHT_GUESS = 36;
@@ -46,7 +46,7 @@ export class AdwColumnViewScroll {
 
   /** A fixed row height in px; by default the first rendered row's. */
   readonly rowHeight = input<number | null, unknown>(null, {
-    transform: (v: unknown) => (v === null || v === undefined || v === '' ? null : numberAttribute(v)),
+    transform: __optionalNumber,
   });
   /** Rendered rows reach at least this far (px) past the edges of the view (CdkFixedSizeVirtualScroll). */
   readonly minBufferPx = input(200, { transform: numberAttribute });
