@@ -107,7 +107,7 @@ describe('AdwMultiCombo', () => {
     const { host, combo } = setup();
     const c = await combo();
     await c.focus();
-    await c.type('osei');
+    await c.type('dr. o');
     await c.pressKey(TestKey.ENTER);
     expect(host.team.value).toEqual(['kim', 'osei']);
     expect(await c.getText()).toBe('');

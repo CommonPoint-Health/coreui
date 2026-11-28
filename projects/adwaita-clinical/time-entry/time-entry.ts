@@ -155,6 +155,7 @@ const TIMES = $localize`:@@adw.time-entry.times:Times`;
       #field
       class="adw-entry-wrapper time-field"
       role="group"
+      [attr.id]="inputId()"
       data-ac-field-target
       [class]="statusClass()"
       [attr.aria-label]="ariaLabel()"
@@ -298,6 +299,8 @@ export class AdwTimeEntry extends __AdwValidatingValueAccessor<number | null> im
    * status means in the field's hint; colour alone does not (WCAG 1.4.1).
    */
   readonly variant = input<StatusVariant | null>(null);
+  /** The id of the segment group, which form fields and labels refer to. */
+  readonly inputId = input<string>(uniqueId('adw-time-entry'));
   readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
   readonly ariaLabelledby = input<string | null>(null, { alias: 'aria-labelledby' });
   readonly ariaDescribedby = input<string | null>(null, { alias: 'aria-describedby' });

@@ -215,8 +215,8 @@ export class AdwFileDropZone extends __AdwValueAccessor<File[]> implements OnIni
   /** Files that were not added, with the reasons. */
   readonly rejected = output<AdwFileRejection[]>();
 
-  protected readonly titleId = uniqueId('adw-file-drop-title-');
-  protected readonly descriptionId = uniqueId('adw-file-drop-description-');
+  protected readonly titleId = uniqueId('adw-file-drop-title');
+  protected readonly descriptionId = uniqueId('adw-file-drop-description');
   protected readonly isDisabled = computed(() => this.disabled() || this.formDisabled());
   private readonly input = viewChild.required<ElementRef<HTMLInputElement>>('input');
 

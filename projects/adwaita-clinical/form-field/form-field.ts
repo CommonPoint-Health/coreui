@@ -188,12 +188,12 @@ export class AdwFormField {
   /** Overrides the label width in the inline layout (default 10rem). */
   readonly labelWidth = input<number | null, unknown>(null, { transform: (v: unknown) => (v == null ? null : numberAttribute(v)) });
 
-  protected readonly labelId = uniqueId('adw-form-field-label-');
+  protected readonly labelId = uniqueId('adw-form-field-label');
   protected readonly descriptionId = uniqueId('adw-form-field-description');
-  protected readonly errorId = uniqueId('adw-form-field-error-');
-  protected readonly errorTextId = uniqueId('adw-form-field-error-text-');
-  protected readonly warningId = uniqueId('adw-form-field-warning-');
-  protected readonly warningTextId = uniqueId('adw-form-field-warning-text-');
+  protected readonly errorId = uniqueId('adw-form-field-error');
+  protected readonly errorTextId = uniqueId('adw-form-field-error-text');
+  protected readonly warningId = uniqueId('adw-form-field-warning');
+  protected readonly warningTextId = uniqueId('adw-form-field-warning-text');
   protected readonly overrideLabel = $localize`:@@adw.form-field.override:Override`;
   protected readonly undoLabel = $localize`:@@adw.form-field.undo-override:Undo`;
   protected readonly overrideNeededText = $localize`:@@adw.form-field.override-needed:. Using it needs an override.`;
@@ -201,7 +201,7 @@ export class AdwFormField {
     return $localize`:@@adw.form-field.overriding:Overriding: ${message}:MESSAGE:`;
   }
   /** Given to a control that has no id. */
-  private readonly controlId = uniqueId('adw-form-field-control-');
+  private readonly controlId = uniqueId('adw-form-field-control');
   protected readonly optionalText = $localize`:@@adw.form-field.optional:(optional)`;
 
   private readonly ngControl = contentChild(NgControl, { descendants: true });

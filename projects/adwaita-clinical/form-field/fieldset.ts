@@ -56,8 +56,8 @@ export class AdwFieldset {
   /** Marks the group required (`*`). */
   readonly required = input(false, { transform: booleanAttribute });
 
-  protected readonly descriptionId = uniqueId('adw-fieldset-description-');
-  protected readonly errorId = uniqueId('adw-fieldset-error-');
+  protected readonly descriptionId = uniqueId('adw-fieldset-description');
+  protected readonly errorId = uniqueId('adw-fieldset-error');
   protected readonly describedBy = computed(
     () => [this.description() ? this.descriptionId : null, this.error() ? this.errorId : null].filter(Boolean).join(' ') || null,
   );

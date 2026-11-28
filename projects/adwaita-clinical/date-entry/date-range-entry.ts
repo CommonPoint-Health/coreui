@@ -96,6 +96,7 @@ const END_DATE = $localize`:@@adw.date-range-entry.end:End date`;
     >
       <input
         #startInput
+        [attr.id]="inputId()"
         class="adw-entry"
         type="text"
         autocomplete="off"
@@ -205,6 +206,8 @@ export class AdwDateRangeEntry extends __AdwValidatingValueAccessor<AdwDateRange
    * status means in the field's hint; colour alone does not (WCAG 1.4.1).
    */
   readonly variant = input<StatusVariant | null>(null);
+  /** The id of the start date's text field, which form fields and labels refer to. */
+  readonly inputId = input<string>(uniqueId('adw-date-range-entry'));
   readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
   readonly ariaLabelledby = input<string | null>(null, { alias: 'aria-labelledby' });
   readonly ariaDescribedby = input<string | null>(null, { alias: 'aria-describedby' });

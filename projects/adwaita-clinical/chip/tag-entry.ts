@@ -102,7 +102,7 @@ export class AdwTagEntry extends __AdwValueAccessor<string[]> implements AdwChip
   /** Placeholder of the text field. */
   readonly placeholder = input('');
   /** Id of the text field, for a `<label for>`. */
-  readonly inputId = input<string>(uniqueId('adw-tag-entry-'));
+  readonly inputId = input<string>(uniqueId('adw-tag-entry'));
   /** Accessible name of the text field. */
   readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
   /** Ids of the elements that name the text field. */
@@ -130,7 +130,7 @@ export class AdwTagEntry extends __AdwValueAccessor<string[]> implements AdwChip
   readonly variant = input<StatusVariant | null>(null);
   protected readonly showInvalid = computed(() => this.error() !== null || this.controlInvalid());
   protected readonly statusClass = computed(() => __statusClass(this.showInvalid(), this.variant()));
-  protected readonly errorId = uniqueId('adw-tag-entry-error-');
+  protected readonly errorId = uniqueId('adw-tag-entry-error');
   protected readonly describedBy = computed(
     () => [this.ariaDescribedby(), this.error() ? this.errorId : null].filter(Boolean).join(' ') || null,
   );

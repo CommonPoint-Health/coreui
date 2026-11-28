@@ -157,6 +157,7 @@ const TIME = $localize`:@@adw.date-time-entry.time:Time`;
       [attr.aria-describedby]="describedby()"
     >
       <adw-date-entry
+        [inputId]="inputId()"
         [aria-label]="dateLabel"
         [value]="date()"
         [min]="minDay()"
@@ -241,6 +242,8 @@ export class AdwDateTimeEntry extends __AdwValidatingValueAccessor<Date | null> 
    * status means in the field's hint; colour alone does not (WCAG 1.4.1).
    */
   readonly variant = input<StatusVariant | null>(null);
+  /** The id of the date's text field, which form fields and labels refer to. */
+  readonly inputId = input<string>(uniqueId('adw-date-time-entry'));
   readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
   readonly ariaLabelledby = input<string | null>(null, { alias: 'aria-labelledby' });
   readonly ariaDescribedby = input<string | null>(null, { alias: 'aria-describedby' });

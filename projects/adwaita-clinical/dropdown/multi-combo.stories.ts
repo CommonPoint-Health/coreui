@@ -26,7 +26,7 @@ const meta: Meta<AdwMultiCombo> = {
         component:
           'Import from `adwaita-clinical/dropdown`. `adw-multi-combo` is the dropdown’s autocomplete field with a ' +
           'multi-select list (`aria-multiselectable`) and the chosen values as removable `adw-chip`s (decision ' +
-          '0060). Typing filters (`searchMatchMode`, default substring) and marks the match; Enter or a click ' +
+          '0060). Typing filters (`searchMatchMode`, default prefix) and marks the match; Enter or a click ' +
           'toggles, clears the typed text and keeps the list open; Backspace in an empty field removes the last chip; the left arrow at ' +
           'the start of the field moves into the chips. Without focus, chips past two lines fold into "+n". ' +
           '`[(value)]` (array) or forms; `inputId`, `aria-label`, `loading`, `noMatchesText`, `searchChanged`. ' +

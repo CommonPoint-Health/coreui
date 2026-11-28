@@ -140,8 +140,8 @@ export class AdwChip {
 
   private readonly removeButton = viewChild<ElementRef<HTMLButtonElement>>('removeButton');
 
-  protected readonly labelId = uniqueId('adw-chip-label-');
-  protected readonly removeId = uniqueId('adw-chip-remove-');
+  protected readonly labelId = uniqueId('adw-chip-label');
+  protected readonly removeId = uniqueId('adw-chip-remove');
   protected readonly removeText = $localize`:@@adw.chip.remove:Remove`;
 
   /** Disabled by its own input or by the chip set / tag entry. */

@@ -157,10 +157,10 @@ export class AdwMultiCombo<T = unknown> extends __AdwValueAccessor<T[]> implemen
   readonly value = model<T[]>([]);
   /** Compares option values with the chosen ones (for objects). */
   readonly compareWith = input<(a: T | null, b: T | null) => boolean>((a, b) => a === b);
-  readonly searchMatchMode = input<DropdownSearchMatchMode>('substring');
+  readonly searchMatchMode = input<DropdownSearchMatchMode>('prefix');
   readonly placeholder = input('');
   /** Id of the text field, for `<label for>`. */
-  readonly inputId = input(uniqueId('adw-multi-combo-'));
+  readonly inputId = input(uniqueId('adw-multi-combo'));
   readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
   readonly ariaLabelledby = input<string | null>(null, { alias: 'aria-labelledby' });
   readonly ariaDescribedby = input<string | null>(null, { alias: 'aria-describedby' });
