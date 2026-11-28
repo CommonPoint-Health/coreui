@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
 import { AdwMenuItem, AdwPopoverMenu } from './popover-menu';
@@ -7,6 +7,7 @@ import { AdwSplitButton } from './split-button';
 import { AdwSplitButtonHarness } from './testing/split-button-harness';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwSplitButton, AdwPopoverMenu, AdwMenuItem],
   template: `
     <adw-split-button id="sign" label="Sign" [menu]="m" [disabled]="off()" [flat]="flat()" (clicked)="clicks = clicks + 1" />

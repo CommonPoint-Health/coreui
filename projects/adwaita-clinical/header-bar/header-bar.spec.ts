@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, TemplateRef, computed, inject, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, TemplateRef, computed, inject, signal, viewChild } from '@angular/core';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
 import { ADW_HEADER_BAR_CONTEXT, AdwHeaderBar, AdwHeaderBarEnd, AdwHeaderBarStart, AdwHeaderBarTitle } from './header-bar';
@@ -7,6 +7,7 @@ import { AdwHeaderBarHarness, AdwWindowTitleHarness } from './testing/header-bar
 import { AdwWindowTitle } from './window-title';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwHeaderBar, AdwHeaderBarStart, AdwHeaderBarEnd, AdwHeaderBarTitle, AdwWindowTitle],
   template: `
     <adw-header-bar id="plain" [title]="title()" [showTitle]="showTitle()" [centeringPolicy]="policy()">
@@ -29,6 +30,7 @@ class Host {
 }
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwHeaderBar],
   providers: [
     {

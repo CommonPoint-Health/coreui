@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { Dir } from '@angular/cdk/bidi';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
@@ -17,6 +17,7 @@ interface Chart {
 }
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwTabView, AdwTabPage, AdwTabBar, Dir],
   template: `
     <div [dir]="dir()">
@@ -161,6 +162,7 @@ describe('AdwTabView / AdwTabBar', () => {
 });
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwTabView, AdwTabPage, AdwTabBar, AdwPopoverMenu, AdwMenuItem],
   template: `
     <adw-tab-bar [view]="view" aria-label="Charts" />
@@ -284,6 +286,7 @@ describe('AdwTabView page management', () => {
 });
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwTabView, AdwTabPage, AdwTabBar],
   template: `
     @for (side of sides; track side) {
@@ -427,6 +430,7 @@ describe('AdwTabBar drag and drop (decision 0040)', () => {
 });
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwTabView, AdwTabPage, AdwTabBar],
   template: `
     <adw-tab-bar [view]="view" aria-label="Media" />

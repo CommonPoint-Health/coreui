@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { CdkTableModule } from '@angular/cdk/table';
 import { TestKey } from '@angular/cdk/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
@@ -33,6 +33,7 @@ const PATIENTS: Patient[] = [
 ];
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CdkTableModule, AdwColumnView, AdwColumnViewRow, AdwSortHeader],
   template: `
     <table adw-column-view [dataSource]="patients" [selectionMode]="mode" [(selection)]="selection" [singleClickActivate]="singleClick"
@@ -62,6 +63,7 @@ class SelectHost {
 }
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CdkTableModule, AdwColumnView],
   template: `
     <table adw-column-view [dataSource]="patients">
@@ -85,6 +87,7 @@ interface Node {
 }
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CdkTableModule, AdwColumnView, AdwColumnViewRow, AdwTreeExpander],
   template: `
     <table adw-column-view tree [dataSource]="visible()">
@@ -222,6 +225,7 @@ describe('AdwColumnView', () => {
 });
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CdkTableModule, AdwColumnView, AdwColumnViewRow, AdwSortHeader, AdwColumnHeader, AdwEditableLabel],
   template: `
     <table adw-column-view [dataSource]="rows()" selectionMode="single" reorderableRows reorderableColumns
@@ -357,6 +361,7 @@ const ROWS: Row[] = [
 ];
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CdkTableModule, AdwColumnView, AdwColumnViewColumns],
   template: `
     <adw-column-view-columns [for]="view" [columns]="options" />
@@ -393,6 +398,7 @@ class ColumnsHost {
 const MANY: Row[] = Array.from({ length: 1000 }, (_, i) => ({ name: `Patient ${i}`, mrn: String(100000 + i), ward: '4B' }));
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CdkTableModule, ScrollingModule, AdwColumnView, AdwColumnViewRow, AdwColumnViewScroll],
   template: `
     <cdk-virtual-scroll-viewport adwColumnViewScroll style="block-size: 320px">

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AdwDropEvent, AdwDropTarget } from './drop-target';
 
@@ -13,6 +13,7 @@ function drag(type: string, target: Element, types: string[], data: Record<strin
 }
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwDropTarget],
   template: `<div [adwDropTarget]="types()" [activateDelay]="delay()" (dropped)="drops.push($event)"
                   (hoverActivate)="activations = activations + 1"><span>child</span></div>`,

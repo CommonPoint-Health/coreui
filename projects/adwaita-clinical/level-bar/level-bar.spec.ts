@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
 import { type StatusVariant } from 'adwaita-clinical';
@@ -7,6 +7,7 @@ import { AdwLevelBar, LevelBarOffsets } from './level-bar';
 import { AdwLevelBarHarness } from './testing/level-bar-harness';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwLevelBar],
   template: `
     <adw-level-bar aria-label="Strength" [value]="strength()" />

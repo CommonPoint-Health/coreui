@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
 import { AdwTooltip } from './tooltip';
 import { AdwTooltipHarness } from './testing/tooltip-harness';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwTooltip],
   template: `
     <button id="a" [adwTooltip]="text()" [adwTooltipShowDelay]="10" [adwTooltipDisabled]="off()">Print</button>

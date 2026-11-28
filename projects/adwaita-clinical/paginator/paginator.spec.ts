@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
@@ -7,6 +7,7 @@ import { AdwPaginator, pageItems } from './paginator';
 import { AdwPaginatorHarness } from './testing/paginator-harness';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwPaginator],
   template: `<adw-paginator [length]="length()" [(page)]="page" [(pageSize)]="size" [compact]="compact()" />`,
 })

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { Dir } from '@angular/cdk/bidi';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
@@ -11,6 +11,7 @@ import { AdwViewStack, AdwViewStackPage, AdwViewStackPageContent } from './view-
 import { AdwViewStackHarness, AdwViewSwitcherHarness } from './testing/view-stack-harness';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     AdwViewStack,
     AdwViewStackPage,
@@ -179,6 +180,7 @@ describe('AdwViewStack and switchers', () => {
 });
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwViewStack, AdwViewStackPage, AdwViewSwitcher],
   template: `
     <adw-view-switcher [stack]="stack" aria-label="Routed" />
@@ -194,6 +196,7 @@ class Routed {}
 class Empty {}
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwViewStack, AdwViewStackPage],
   template: `
     <adw-view-stack [hhomogeneous]="h()" [vhomogeneous]="v()">
@@ -251,6 +254,7 @@ class ResultsRoute {}
 
 /** Decision 0016: pages compose with the app's own routerLink and router-outlet. */
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwViewStack, AdwViewStackPage, RouterLink, RouterOutlet],
   template: `
     <a id="to-results" routerLink="/results">Results</a>
@@ -300,6 +304,7 @@ describe('AdwViewStack with routerLink and router-outlet', () => {
 });
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwViewStack, AdwViewStackPage, AdwViewSwitcher],
   template: `
     <adw-view-switcher [stack]="stack" aria-label="Local" />
@@ -312,6 +317,7 @@ describe('AdwViewStack with routerLink and router-outlet', () => {
 class Routed0 {}
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwViewStack, AdwViewStackPage, AdwStackSwitcher],
   template: `
     <adw-stack-switcher [stack]="stack" aria-label="Sections" />

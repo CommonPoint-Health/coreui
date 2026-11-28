@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { AdwIcon, iconLayers } from './icon';
@@ -7,6 +7,7 @@ import { ICON_ALIASES, ICON_GLYPHS, ICON_RTL, ICON_SIZES, IconName } from './ico
 import { AdwIconHarness } from './testing/icon-harness';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwIcon],
   template: `
     <adw-icon name="edit-copy-symbolic" />

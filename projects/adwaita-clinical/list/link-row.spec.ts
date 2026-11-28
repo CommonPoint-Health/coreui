@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { ReactiveFormsModule, FormControl } from '@angular/forms';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
@@ -15,6 +15,7 @@ import { AdwListBoxHarness } from './testing/list-harness';
 import { AdwSpinRowHarness } from './testing/rows-harness';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwBoxedList, AdwListBox, AdwActionRow, AdwExpanderRow, AdwLinkRow, AdwListHeader, AdwSpinRow, ReactiveFormsModule],
   template: `
     <adw-boxed-list>

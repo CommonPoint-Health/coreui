@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TestKey } from '@angular/cdk/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
@@ -14,6 +14,7 @@ import { AdwActionRowHarness } from './testing/action-row-harness';
 import { AdwListBoxHarness } from './testing/list-harness';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwBoxedList, AdwActionRow, AdwRowSuffix, AdwRowBody, AdwActivatableWidget, AdwSwitch],
   template: `
     <adw-boxed-list>
@@ -36,6 +37,7 @@ class PlainHost {
 }
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwListBox, AdwListBoxRow, ReactiveFormsModule],
   template: `
     <adw-list-box [selectionMode]="mode()" [formControl]="ward" aria-label="Ward" [activateOnSingleClick]="single()">

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
 import { AdwCard } from './card';
@@ -10,6 +10,7 @@ import { AdwFrameHarness } from './testing/frame-harness';
 import { AdwSeparatorHarness } from './testing/separator-harness';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwCard, AdwFrame, AdwSeparator],
   template: `
     <button adw-card id="b" [disabled]="disabled()" (click)="clicks = clicks + 1">Results</button>

@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AdwMenuBar, AdwMenuBarItem } from './menu-bar';
 import { AdwMenuItem, AdwPopoverMenu } from './popover-menu';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwMenuBar, AdwMenuBarItem, AdwPopoverMenu, AdwMenuItem],
   template: `
     <adw-menu-bar aria-label="Application">

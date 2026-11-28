@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 import { Directionality } from '@angular/cdk/bidi';
-import { Component, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
 import { TestKey } from '@angular/cdk/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
@@ -9,6 +9,7 @@ import { AdwCarouselIndicatorDots, AdwCarouselIndicatorLines, carouselDots } fro
 import { AdwCarouselHarness } from './testing/carousel-harness';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwCarousel, AdwCarouselIndicatorDots, AdwCarouselIndicatorLines],
   template: `
     <adw-carousel #c aria-label="Summary" [orientation]="orientation()" [interactive]="interactive()">

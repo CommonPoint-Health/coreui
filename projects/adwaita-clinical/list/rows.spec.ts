@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
@@ -20,6 +20,7 @@ import {
 } from './testing/rows-harness';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     AdwBoxedList,
     AdwActionRow,
@@ -190,6 +191,16 @@ describe('list rows', () => {
       expect(await row.isFocusedRow()).toBe(true);
       host.dose.disable();
       expect(await spin.isDisabled()).toBe(true);
+    });
+
+    it('shows the touched control failing validation on its spin button', async () => {
+      const { host, loader } = setup();
+      const spin = await (await loader.getHarness(AdwSpinRowHarness.with({ title: 'Dose' }))).getSpinButton();
+      host.dose.addValidators(Validators.max(5));
+      host.dose.updateValueAndValidity();
+      expect(await spin.isInvalid()).toBe(false);
+      host.dose.markAsTouched();
+      expect(await spin.isInvalid()).toBe(true);
     });
   });
 

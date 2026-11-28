@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TestKey } from '@angular/cdk/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
@@ -11,6 +11,7 @@ import { AdwSwitchRow } from './switch-row';
 import { AdwComboRowHarness } from './testing/combo-row-harness';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwComboRow, AdwOption, AdwOptionSection, AdwBoxedList, AdwSwitchRow, ReactiveFormsModule],
   template: `
     <adw-boxed-list>
@@ -104,6 +105,15 @@ describe('AdwComboRow', () => {
     expect(await unit.getSubtitle()).toBe('mL');
     expect(await unit.getValueText()).toBe('');
     expect(await unit.isInvalid()).toBe(false);
+  });
+
+  it('follows control.disable(): disabled and does not open', async () => {
+    const { host, row } = setup();
+    const unit = await row('unit');
+    host.unit.disable();
+    expect(await unit.isDisabled()).toBe(true);
+    await unit.open();
+    expect(await unit.isOpen()).toBe(false);
   });
 
   it('does not open with a single option and hides the arrow', async () => {

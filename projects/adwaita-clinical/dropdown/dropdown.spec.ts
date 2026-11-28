@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TestKey } from '@angular/cdk/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
@@ -10,6 +10,7 @@ import { AdwOption, AdwOptionSection } from './option';
 import { AdwDropdownHarness } from './testing/dropdown-harness';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwDropdown, AdwOption, ReactiveFormsModule],
   template: `
     <label for="route">Route</label>
@@ -170,6 +171,7 @@ describe('AdwDropdown', () => {
 });
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwDropdown, AdwOption, AdwOptionSection],
   template: `
     <adw-dropdown aria-label="Ward" searchEnabled searchMatchMode="substring" [(value)]="ward">
@@ -212,6 +214,7 @@ describe('AdwDropdown sections', () => {
 });
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwDropdown, AdwOption, AdwOptionSection, ReactiveFormsModule],
   template: `
     <adw-dropdown id="med" aria-label="Medication" autocomplete [formControl]="med" (searchChanged)="typed.set($event)">

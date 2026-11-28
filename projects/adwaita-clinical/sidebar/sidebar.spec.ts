@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
 import { AdwSidebar, AdwSidebarItem, AdwSidebarItemSuffix, AdwSidebarPlaceholder, AdwSidebarPrefix, AdwSidebarSection, type SidebarMode } from './sidebar';
@@ -8,6 +8,7 @@ import { AdwMenuItem, AdwPopoverMenu } from 'adwaita-clinical/menu';
 import { AdwSidebarHarness } from './testing/sidebar-harness';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwSidebar, AdwSidebarSection, AdwSidebarItem, AdwSidebarItemSuffix, AdwSidebarPrefix, AdwSidebarPlaceholder],
   template: `
     <adw-sidebar aria-label="Chart" [mode]="mode()" [(selected)]="selected" [filter]="filter()" (activated)="activated.push($event)">
@@ -132,6 +133,7 @@ describe('AdwSidebar', () => {
 });
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwSidebar, AdwSidebarSection, AdwSidebarItem, AdwSidebarPlaceholder, AdwStatusPage],
   template: `
     <adw-sidebar aria-label="Patients" [mode]="mode()">
@@ -177,6 +179,7 @@ function drag(type: string, target: Element, types: string[], data: Record<strin
 }
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwSidebar, AdwSidebarSection, AdwSidebarItem],
   template: `
     <adw-sidebar aria-label="Folders" [dropTypes]="['text/plain']" dropEffect="move" [(selected)]="selected"
@@ -237,6 +240,7 @@ describe('AdwSidebar drop targets', () => {
 });
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwSidebar, AdwSidebarSection, AdwSidebarItem, AdwPopoverMenu, AdwMenuItem],
   template: `
     <adw-sidebar #sidebar aria-label="Places" [mode]="mode()" [menu]="menu" (setupMenu)="setups.push($event?.title() ?? null)">

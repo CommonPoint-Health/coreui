@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
 import { breakpointLengthToPx } from 'adwaita-clinical';
@@ -7,6 +7,7 @@ import { AdwClamp, clampChildSize } from './clamp';
 import { AdwClampHarness } from './testing/clamp-harness';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwClamp],
   template: `
     <adw-clamp [maximumSize]="max()" [unit]="unit()" [orientation]="orientation()">

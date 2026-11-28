@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
 import { AdwBreakpoint } from 'adwaita-clinical';
@@ -7,6 +7,7 @@ import { AdwBreakpointBin } from './breakpoint-bin';
 import { AdwBreakpointBinHarness } from './testing/breakpoint-bin-harness';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwBreakpointBin, AdwBreakpoint],
   template: `
     <adw-breakpoint-bin>

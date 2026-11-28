@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
 import { AdwContextMenu, isContextMenuKey } from './context-menu';
@@ -7,6 +7,7 @@ import { AdwMenuItem, AdwPopoverMenu } from './popover-menu';
 import { AdwContextMenuHarness } from './testing/context-menu-harness';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwContextMenu, AdwPopoverMenu, AdwMenuItem],
   template: `
     <button id="target" [adwContextMenu]="withMenu() ? menu : null" adwContextMenuContext="item-1"

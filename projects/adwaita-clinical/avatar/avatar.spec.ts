@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
 import { AdwAvatar, avatarColorIndex, avatarInitials } from './avatar';
 import { AdwAvatarHarness } from './testing/avatar-harness';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwAvatar],
   template: `
     <adw-avatar id="a" [text]="name()" showInitials [size]="48" />

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
@@ -13,6 +13,7 @@ import { AdwValidationSummary } from './validation-summary';
 import { AdwFieldsetHarness, AdwFormFieldHarness, AdwValidationSummaryHarness } from './testing/form-field-harness';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ReactiveFormsModule, AdwFormField, AdwFieldset, AdwValidationSummary, AdwEntry, AdwDropdown, AdwOption],
   template: `
     <form [formGroup]="form" (ngSubmit)="saved = true">
@@ -50,6 +51,7 @@ class Host {
 }
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwFormField, AdwTagEntry, AdwMultiCombo, AdwOption],
   template: `
     <adw-form-field label="Allergies"><adw-tag-entry [value]="['latex', 'penicillin']" /></adw-form-field>

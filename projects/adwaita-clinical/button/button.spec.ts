@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
@@ -9,6 +9,7 @@ import { AdwButtonContent } from './button-content';
 import { AdwButtonContentHarness, AdwButtonHarness, AdwToggleButtonHarness } from './testing/button-harness';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwButton, AdwButtonContent, AdwIcon],
   template: `
     <button adw-button id="text" [variant]="variant()" [disabled]="disabled()" (click)="clicks.set(clicks() + 1)">
@@ -29,6 +30,7 @@ class ButtonHost {
 }
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwToggleButton, ReactiveFormsModule],
   template: `
     <button adw-toggle-button id="model" [(active)]="bold">Bold</button>
@@ -165,6 +167,7 @@ describe('AdwToggleButton', () => {
 });
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwToggleButton, ReactiveFormsModule],
   template: `<button adw-toggle-button [formControl]="consent">I agree</button>`,
 })

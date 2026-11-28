@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, LOCALE_ID, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, LOCALE_ID, signal, viewChild } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { TestKey } from '@angular/cdk/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
@@ -12,6 +12,7 @@ const LUNCH: AdwTimeRange = { start: 720, end: 780 };
 const CLOSED: AdwTimeRange = { start: 1080, end: 420, reason: 'the clinic is closed' };
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwTimeEntry],
   template: `<adw-time-entry aria-label="Start time" [step]="15" [listStep]="60" [unavailable]="ranges" [(value)]="time" />`,
 })
@@ -21,6 +22,7 @@ class Host {
 }
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwTimeEntry, ReactiveFormsModule],
   template: `<adw-time-entry aria-label="Start time" [unavailable]="ranges" [formControl]="control" />`,
 })

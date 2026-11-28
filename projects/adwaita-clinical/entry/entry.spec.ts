@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
@@ -13,6 +13,7 @@ import { AdwSearchEntry } from './search-entry';
 import { AdwEntryHarness, AdwPasswordEntryHarness, AdwSearchEntryHarness } from './testing/entry-harness';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwEntry, AdwTextArea, AdwEntryWrapper, AdwEntryIcon, AdwPasswordEntry, AdwSearchEntry, AdwIcon, ReactiveFormsModule],
   template: `
     <label for="mrn">MRN</label>
@@ -214,6 +215,7 @@ describe('entries', () => {
 });
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwEntry, AdwEntryWrapper, ReactiveFormsModule],
   template: `
     <input adw-entry id="k" aria-label="Potassium" [variant]="variant()" [formControl]="k" />

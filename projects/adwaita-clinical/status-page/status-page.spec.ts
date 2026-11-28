@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
 import { AdwStatusPage, AdwStatusPageImage } from './status-page';
 import { AdwStatusPageHarness } from './testing/status-page-harness';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwStatusPage, AdwStatusPageImage],
   template: `
     <adw-status-page iconName="patient-search-symbolic" title="No Patients Found" description="Try another name.">

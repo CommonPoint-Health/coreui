@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
 import { AdwExpander, AdwExpanderLabel } from './expander';
 import { AdwExpanderHarness } from './testing/expander-harness';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwExpander, AdwExpanderLabel],
   template: `
     <adw-expander label="History" [(expanded)]="open"><p>Admitted 2024</p></adw-expander>

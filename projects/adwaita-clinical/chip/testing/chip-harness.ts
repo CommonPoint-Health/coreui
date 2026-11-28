@@ -145,6 +145,14 @@ export class AdwChipSetHarness extends ComponentHarness {
   async getRole(): Promise<string | null> {
     return (await this.host()).getAttribute('role');
   }
+
+  async isInvalid(): Promise<boolean> {
+    return (await (await this.host()).getAttribute('aria-invalid')) === 'true';
+  }
+
+  async isDisabled(): Promise<boolean> {
+    return (await (await this.host()).getAttribute('aria-disabled')) === 'true';
+  }
 }
 
 /** Harness for `adw-tag-entry`. */

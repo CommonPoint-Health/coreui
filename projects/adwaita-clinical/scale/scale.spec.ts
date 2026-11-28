@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, LOCALE_ID, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, LOCALE_ID, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { registerLocaleData } from '@angular/common';
 import localeDe from '@angular/common/locales/de';
@@ -11,6 +11,7 @@ import { AdwScaleHarness, AdwScaleWrapperHarness } from './testing/scale-harness
 registerLocaleData(localeDe);
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwScale, AdwScaleWrapper, ReactiveFormsModule],
   template: `
     <label for="pain">Pain</label>

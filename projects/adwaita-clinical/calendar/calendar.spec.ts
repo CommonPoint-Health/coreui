@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, LOCALE_ID, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, LOCALE_ID, signal } from '@angular/core';
 import { TestKey } from '@angular/cdk/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
@@ -9,6 +9,7 @@ import { __DateRangeSet, rangeContains, type AdwDateRange } from './date-range';
 import { AdwCalendarHarness } from './testing/calendar-harness';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwCalendar],
   template: `<adw-calendar [(value)]="date" [weekStart]="1" [min]="min" [markedDays]="marked" showWeekNumbers [showHeading]="heading()" [showDayNames]="dayNames()" />`,
 })
@@ -98,6 +99,7 @@ describe('AdwCalendar', () => {
 });
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwCalendar],
   template: `<adw-calendar selectionMode="range" months="2" [weekStart]="1" [(range)]="range" [unavailable]="closed" (rangeStart)="started = $event" />`,
 })
@@ -214,6 +216,7 @@ describe('rangeContains', () => {
 });
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwCalendar, ReactiveFormsModule],
   template: `<adw-calendar [formControl]="date" />`,
 })
@@ -231,5 +234,15 @@ describe('AdwCalendar validity', () => {
     expect(await cal.isInvalid()).toBe(true);
     fixture.componentInstance.date.setValue(new Date(2026, 10, 15));
     expect(await cal.isInvalid()).toBe(false);
+  });
+
+  it('follows control.disable(): disabled, and a click selects nothing', async () => {
+    const fixture = TestBed.createComponent(InvalidHost);
+    fixture.detectChanges();
+    const cal = await TestbedHarnessEnvironment.loader(fixture).getHarness(AdwCalendarHarness);
+    fixture.componentInstance.date.disable();
+    expect(await cal.isDisabled()).toBe(true);
+    await cal.selectDay(10);
+    expect(fixture.componentInstance.date.value).toBeNull();
   });
 });

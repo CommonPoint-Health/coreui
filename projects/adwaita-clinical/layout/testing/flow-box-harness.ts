@@ -30,6 +30,10 @@ export class AdwFlowBoxHarness extends ComponentHarness {
     return (await this.host()).hasClass('homogeneous');
   }
 
+  async isInvalid(): Promise<boolean> {
+    return (await (await this.host()).getAttribute('aria-invalid')) === 'true';
+  }
+
   async getChildren(filters: ListBoxRowHarnessFilters = {}): Promise<AdwFlowBoxChildHarness[]> {
     return this.locatorForAll(AdwFlowBoxChildHarness.with(filters))();
   }

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, ElementRef, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AdwDialogService } from 'adwaita-clinical/dialog';
 import { matchAccelerator } from './shortcut-match';
@@ -49,6 +49,7 @@ describe('matchAccelerator', () => {
 });
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<div #outer><div #inner><button>b</button></div><input #field /></div><button #elsewhere>e</button>`,
 })
 class Host {

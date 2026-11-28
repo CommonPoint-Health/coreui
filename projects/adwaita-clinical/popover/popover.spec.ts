@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
 import { AdwPopover, AdwPopoverContent, AdwPopoverTrigger, popoverSide } from './popover';
 import { AdwPopoverHarness } from './testing/popover-harness';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwPopover, AdwPopoverTrigger, AdwPopoverContent],
   template: `
     <button id="a" [adwPopoverTrigger]="pa">Details</button>

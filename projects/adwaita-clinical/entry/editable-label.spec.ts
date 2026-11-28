@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -7,6 +7,7 @@ import { AdwEditableLabel } from './editable-label';
 import { AdwEditableLabelHarness } from './testing/editable-label-harness';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwEditableLabel],
   template: `<adw-editable-label label="Room" [(text)]="text" [disabled]="disabled()" (changed)="changes.push($event)" /><button>other</button>`,
 })
@@ -17,6 +18,7 @@ class Host {
 }
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwEditableLabel, ReactiveFormsModule],
   template: `<adw-editable-label label="Alias" [formControl]="control" />`,
 })

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
@@ -8,6 +8,7 @@ import { AdwFileDropZone, fileMatchesAccept, formatFileSize, type AdwFileRejecti
 import { AdwFileDropZoneHarness } from './testing/file-drop-zone-harness';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ReactiveFormsModule, AdwFileDropZone],
   template: `
     <adw-file-drop-zone
@@ -142,6 +143,7 @@ describe('file helpers', () => {
 });
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwFileDropZone],
   template: `<adw-file-drop-zone compact title="Insurance card" />`,
 })
@@ -159,6 +161,7 @@ describe('AdwFileDropZone compact', () => {
 });
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ReactiveFormsModule, AdwFileDropZone],
   template: `<adw-file-drop-zone title="Drop the referral here" [formControl]="files" />`,
 })

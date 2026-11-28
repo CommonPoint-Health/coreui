@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, TemplateRef, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, TemplateRef, viewChild } from '@angular/core';
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
@@ -7,6 +7,7 @@ import { AdwToast, AdwToastOverlay, AdwToastService, type ToastTitleContext } fr
 import { AdwToastHarness } from './testing/toast-harness';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwToastOverlay],
   template: `
     <adw-toast-overlay><p>Page</p></adw-toast-overlay>

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
 import { AdwHeaderBar } from 'adwaita-clinical/header-bar';
@@ -7,6 +7,7 @@ import { AdwBottomSheet, AdwBottomSheetBar, AdwBottomSheetSheet } from './bottom
 import { AdwBottomSheetHarness } from './testing/bottom-sheet-harness';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwBottomSheet, AdwBottomSheetSheet, AdwBottomSheetBar, AdwHeaderBar],
   template: `
     <adw-bottom-sheet [(open)]="open" [modal]="modal()" [canClose]="canClose()" [showDragHandle]="handle()"

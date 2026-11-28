@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestKey } from '@angular/cdk/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
@@ -10,6 +10,7 @@ import { AdwMenuButtonHarness } from './testing/menu-button-harness';
 import { AdwPopoverMenuHarness } from './testing/popover-menu-harness';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwMenuButton, AdwPopoverMenu, AdwMenuItem, AdwMenuSection, AdwPopover],
   template: `
     <button id="main" adw-menu-button iconName="open-menu-symbolic" aria-label="Main menu" [menu]="main" primary></button>
@@ -262,6 +263,7 @@ describe('AdwMenuButton / AdwPopoverMenu', () => {
 });
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwMenuButton, AdwPopoverMenu, AdwMenuItem, AdwMenuSection],
   template: `
     <button id="edit" adw-menu-button iconName="open-menu-symbolic" aria-label="Edit menu" [menu]="edit"></button>

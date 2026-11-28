@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, signal } from '@angular/core';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TestKey } from '@angular/cdk/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
@@ -9,6 +9,7 @@ import { AdwFlowBox, AdwFlowBoxChild } from './flow-box';
 import { AdwFlowBoxHarness } from './testing/flow-box-harness';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwFlowBox, AdwFlowBoxChild, ReactiveFormsModule],
   template: `
     <adw-flow-box [selectionMode]="mode()" [formControl]="bed" homogeneous [maxChildrenPerLine]="3"
@@ -24,7 +25,7 @@ import { AdwFlowBoxHarness } from './testing/flow-box-harness';
 })
 class Host {
   readonly mode = signal<ListSelectionMode>('single');
-  readonly bed = new FormControl<unknown>(null);
+  readonly bed = new FormControl<unknown>(null, Validators.required);
   readonly beds = [1, 2, 3, 4, 5];
   opened = 0;
 }
@@ -56,6 +57,19 @@ describe('AdwFlowBox', () => {
     expect(host.bed.value).toBe(3);
     host.bed.setValue(5);
     expect(await box.getSelectedTexts()).toEqual(['Bed 5']);
+  });
+
+  it('takes invalid and disabled from its form control', async () => {
+    const { host, loader } = setup();
+    const box = (await loader.getAllHarnesses(AdwFlowBoxHarness))[0]!;
+    expect(await box.isInvalid()).toBe(false);
+    host.bed.markAsTouched();
+    expect(await box.isInvalid()).toBe(true);
+    host.bed.disable();
+    const children = await box.getChildren();
+    expect(await children[0]!.isDisabled()).toBe(true);
+    await children[0]!.click();
+    expect(host.bed.value).toBeNull();
   });
 
   // Up / Down go by layout (the nearest child in the next line); the unit tests

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
 import { AdwDialogHarness } from 'adwaita-clinical/dialog/testing';
@@ -29,6 +29,7 @@ describe('parseAccelerator', () => {
 });
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwShortcutLabel],
   template: `<adw-shortcut-label [accelerator]="accel()" />`,
 })

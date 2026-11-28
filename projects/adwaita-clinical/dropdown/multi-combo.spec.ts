@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, signal } from '@angular/core';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TestKey } from '@angular/cdk/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
@@ -9,6 +9,7 @@ import { AdwOption } from './option';
 import { AdwMultiComboHarness } from './testing/multi-combo-harness';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwMultiCombo, AdwOption, ReactiveFormsModule],
   template: `
     <adw-multi-combo aria-label="Care team" [formControl]="team" [readonly]="readonly()">
@@ -116,6 +117,18 @@ describe('AdwMultiCombo', () => {
     const { host, combo } = setup();
     host.team.disable();
     expect(await (await combo()).isDisabled()).toBe(true);
+  });
+
+  it('is invalid once the touched control fails validation', async () => {
+    const { host, combo } = setup();
+    host.team.addValidators(Validators.required);
+    host.team.setValue([]);
+    const c = await combo();
+    expect(await c.isInvalid()).toBe(false);
+    host.team.markAsTouched();
+    expect(await c.isInvalid()).toBe(true);
+    host.team.setValue(['osei']);
+    expect(await c.isInvalid()).toBe(false);
   });
 
   it('clears the typed text after choosing an option, and keeps the list open', async () => {

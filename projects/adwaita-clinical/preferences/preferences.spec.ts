@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
 import { AdwActionRow, AdwExpanderRow, AdwSwitchRow } from 'adwaita-clinical/list';
@@ -8,6 +8,7 @@ import { AdwPreferencesPage } from './preferences-page';
 import { AdwPreferencesGroupHarness, AdwPreferencesPageHarness } from './testing/preferences-harness';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwPreferencesPage, AdwPreferencesGroup, AdwHeaderSuffix, AdwActionRow, AdwSwitchRow, AdwExpanderRow],
   template: `
     <adw-preferences-page title="Alerts" description="Changes apply to all your devices.">

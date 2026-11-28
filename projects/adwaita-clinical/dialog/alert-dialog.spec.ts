@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
 import { AdwAlertDialog, AdwAlertDialogService, AdwAlertExtraChild, type AlertResponse } from './alert-dialog';
 import { AdwDialogHarness } from './testing/dialog-harness';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwAlertDialog, AdwAlertExtraChild],
   template: `
     <adw-alert-dialog heading="Discard changes?" body="The unsaved changes will be lost." [responses]="responses()"

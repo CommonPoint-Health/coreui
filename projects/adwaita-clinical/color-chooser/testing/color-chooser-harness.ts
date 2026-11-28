@@ -16,6 +16,13 @@ export class AdwColorChooserHarness extends ComponentHarness {
     return (await this.locatorForOptional('[role="radiogroup"][aria-invalid="true"]')()) !== null;
   }
 
+  /** Whether every swatch and the add button are disabled. */
+  async isDisabled(): Promise<boolean> {
+    const buttons = await this.locatorForAll('button.adw-color-swatch')();
+    const states = await Promise.all(buttons.map((b) => b.getProperty<boolean>('disabled')));
+    return states.length > 0 && states.every(Boolean);
+  }
+
   /** The names of the palette swatches ("Color: Blue" …). */
   async getPaletteLabels(): Promise<string[]> {
     const swatches = await this.locatorForAll('.palette > .adw-color-swatch')();

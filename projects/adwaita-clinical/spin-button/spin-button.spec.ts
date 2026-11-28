@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, LOCALE_ID, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, LOCALE_ID, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { registerLocaleData } from '@angular/common';
 import localeDe from '@angular/common/locales/de';
@@ -12,6 +12,7 @@ import { AdwSpinButtonHarness } from './testing/spin-button-harness';
 registerLocaleData(localeDe);
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwSpinButton, ReactiveFormsModule],
   template: `
     <label for="qty">Quantity</label>
@@ -174,6 +175,7 @@ const timeFormat = (v: number): string =>
   `${String(Math.floor(v / 60)).padStart(2, '0')}:${String(v % 60).padStart(2, '0')}`;
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwSpinButton, ReactiveFormsModule],
   template: `
     <adw-spin-button aria-label="Time" [min]="0" [max]="1439" [step]="15" wrap

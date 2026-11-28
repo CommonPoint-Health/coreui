@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, type OnDestroy, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, type OnDestroy, inject, signal } from '@angular/core';
 import { TestKey } from '@angular/cdk/testing';
 import { Dir } from '@angular/cdk/bidi';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
@@ -22,6 +22,7 @@ import {
 
 /** Stands in for a header bar: reads the page it is in (convergence hook). */
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'test-header',
   template: `
     <header>
@@ -52,6 +53,7 @@ class Lazy implements OnDestroy {
 }
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwNavigationView, AdwNavigationPage, AdwNavigationPageContent, TestHeader, Lazy, Dir],
   template: `
     <adw-navigation-view #nav [(navigationStack)]="stack" [animateTransitions]="false" [nextPage]="next()" [dir]="dir()"
@@ -325,6 +327,7 @@ describe('AdwNavigationView', () => {
 });
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwNavigationSplitView, AdwNavigationPage, AdwSplitSidebar, AdwSplitContent, TestHeader, Dir],
   template: `
     <adw-navigation-split-view [collapsed]="collapsed()" [(showContent)]="showContent" [animateTransitions]="false"
@@ -515,6 +518,7 @@ describe('AdwNavigationSplitView', () => {
 });
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwOverlaySplitView, AdwSplitSidebar, AdwSplitContent],
   template: `
     <adw-overlay-split-view [collapsed]="collapsed()" [(showSidebar)]="showSidebar" [pinSidebar]="pin()"
@@ -666,6 +670,7 @@ describe('AdwOverlaySplitView', () => {
 class Empty {}
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwNavigationView, AdwNavigationPage],
   template: `
     <adw-navigation-view #nav [animateTransitions]="false">
@@ -724,6 +729,7 @@ describe('AdwNavigationView with the router', () => {
 });
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwNavigationView, AdwNavigationPage],
   template: `
     <adw-navigation-view [animateTransitions]="false" nextPage="chart">
@@ -735,6 +741,7 @@ describe('AdwNavigationView with the router', () => {
 class RoutedNextHost {}
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwNavigationView, AdwNavigationPage, AdwNavigationSplitView, AdwSplitSidebar, AdwSplitContent, AdwHeaderBar],
   template: `
     <adw-navigation-view #nav [animateTransitions]="false">

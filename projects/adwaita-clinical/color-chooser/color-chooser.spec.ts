@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TestKey } from '@angular/cdk/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
@@ -21,6 +21,7 @@ describe('colour maths', () => {
 });
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwColorChooser, AdwColorButton, ReactiveFormsModule],
   template: `
     <adw-color-chooser id="chooser" [(value)]="color" [(customColors)]="custom" />
@@ -174,6 +175,7 @@ describe('AdwColorButton', () => {
 });
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwColorChooser, AdwColorButton, ReactiveFormsModule],
   template: `
     <adw-color-chooser [formControl]="chosen" />
@@ -197,5 +199,15 @@ describe('AdwColorChooser and AdwColorButton validity', () => {
     fixture.componentInstance.tag.markAsTouched();
     expect(await chooser.isInvalid()).toBe(true);
     expect(button.getAttribute('aria-invalid')).toBe('true');
+  });
+
+  it('follows control.disable(): every swatch is disabled and a click chooses nothing', async () => {
+    const fixture = TestBed.createComponent(InvalidHost);
+    fixture.detectChanges();
+    const chooser = await TestbedHarnessEnvironment.loader(fixture).getHarness(AdwColorChooserHarness);
+    fixture.componentInstance.chosen.disable();
+    expect(await chooser.isDisabled()).toBe(true);
+    await chooser.selectSwatch((await chooser.getPaletteLabels())[0]!);
+    expect(fixture.componentInstance.chosen.value).toBeNull();
   });
 });

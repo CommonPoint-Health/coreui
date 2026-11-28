@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { Dir } from '@angular/cdk/bidi';
 import { TestKey } from '@angular/cdk/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
@@ -10,6 +10,7 @@ import { AdwAppearanceSettings, type AppearanceSetting } from './appearance-sett
 import { AdwAppearanceSettingsHarness } from './testing/appearance-settings-harness';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwAppearanceSettings, AdwPreferencesPage],
   template: `
     <adw-preferences-page title="Preferences">
@@ -183,6 +184,7 @@ describe('AdwAppearanceSettings', () => {
 });
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwAppearanceSettings, Dir],
   template: `<div dir="rtl"><adw-appearance-settings [rows]="['accent']" title="" /></div>`,
 })
