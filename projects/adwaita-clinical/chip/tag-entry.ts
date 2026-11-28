@@ -95,7 +95,7 @@ export class AdwTagEntry implements AdwChipHost, ControlValueAccessor, OnInit {
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
   private readonly announcer = inject(LiveAnnouncer);
-  private readonly dir = inject(Directionality, { optional: true });
+  private readonly dir = inject(Directionality);
 
   /** The tags. */
   readonly value = model<string[]>([]);
@@ -216,7 +216,7 @@ export class AdwTagEntry implements AdwChipHost, ControlValueAccessor, OnInit {
   protected onInputKeydown(event: KeyboardEvent): void {
     const field = this.input().nativeElement;
     const atStart = field.selectionStart === 0 && field.selectionEnd === 0;
-    const back = this.dir?.value === 'rtl' ? 'ArrowRight' : 'ArrowLeft';
+    const back = this.dir.value === 'rtl' ? 'ArrowRight' : 'ArrowLeft';
     if (event.key === 'Enter') {
       if (!field.value.trim()) return;
       event.preventDefault();
@@ -234,7 +234,7 @@ export class AdwTagEntry implements AdwChipHost, ControlValueAccessor, OnInit {
     const chips = this.chips();
     const index = chips.findIndex((chip) => chip.focusTarget() === event.target);
     if (index < 0) return;
-    const rtl = this.dir?.value === 'rtl';
+    const rtl = this.dir.value === 'rtl';
     const step = { ArrowLeft: rtl ? 1 : -1, ArrowRight: rtl ? -1 : 1 }[event.key as 'ArrowLeft'];
     if (event.key === 'Home') {
       event.preventDefault();

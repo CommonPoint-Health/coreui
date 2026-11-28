@@ -49,7 +49,7 @@ export function badgeDescription(page: AdwViewStackPage): string {
  */
 @Directive()
 export abstract class AdwViewSwitcherBase {
-  private readonly dir = inject(Directionality, { optional: true });
+  private readonly dir = inject(Directionality);
   private readonly hostEl = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   protected readonly baseId = uniqueId('adw-view-switcher');
 
@@ -77,7 +77,7 @@ export abstract class AdwViewSwitcherBase {
     const pages = this.pages();
     const current = pages.findIndex((p) => this.tabId(p) === (event.target as HTMLElement).id);
     if (current < 0) return;
-    const rtl = this.dir?.value === 'rtl';
+    const rtl = this.dir.value === 'rtl';
     const step: Record<string, number> = {
       ArrowRight: rtl ? -1 : 1,
       ArrowLeft: rtl ? 1 : -1,

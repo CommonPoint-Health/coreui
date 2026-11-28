@@ -266,7 +266,7 @@ export class AdwTimeEntry implements ControlValueAccessor, Validator, AdwOverrid
   protected readonly __styles = __loadStyles(__AdwEntryWrapperStyles, __AdwTimeEntryStyles);
   private readonly locale = inject(LOCALE_ID);
   protected readonly presenter = inject(__ADW_OVERRIDE_PRESENTER, { optional: true });
-  private readonly dir = inject(Directionality, { optional: true });
+  private readonly dir = inject(Directionality);
   private readonly injector = inject(Injector);
 
   /** Minutes since midnight (0–1439), or null when empty. */
@@ -524,7 +524,7 @@ export class AdwTimeEntry implements ControlValueAccessor, Validator, AdwOverrid
 
   protected onSegmentKeydown(event: KeyboardEvent, type: TimeSegment): void {
     if (this.isDisabled()) return;
-    const rtl = this.dir?.value === 'rtl';
+    const rtl = this.dir.value === 'rtl';
     switch (event.key) {
       case 'ArrowLeft':
       case 'ArrowRight': {

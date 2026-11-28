@@ -140,7 +140,7 @@ interface GridRow<T> {
 })
 export class AdwGridView<T> {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-  private readonly dir = inject(Directionality, { optional: true });
+  private readonly dir = inject(Directionality);
   private readonly injector = inject(Injector);
 
   /** The items (GtkGridView:model). */
@@ -428,7 +428,7 @@ export class AdwGridView<T> {
     const n = this.columns();
     const mode = this.selectionMode();
     const ctrl = event.ctrlKey || event.metaKey;
-    const rtl = this.dir?.value === 'rtl';
+    const rtl = this.dir.value === 'rtl';
     const rowStart = index - (index % n);
     const page = Math.max(1, Math.floor(this.viewport().getViewportSize() / (this.rowHeight() + this.rowSpacing()))) * n;
     let next: number | null;

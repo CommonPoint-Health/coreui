@@ -153,7 +153,7 @@ export class AdwMultiCombo<T = unknown>
   protected readonly __styles = __loadStyles(__AdwEntryWrapperStyles, __AdwDropdownStyles);
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly dir = inject(Directionality, { optional: true });
+  private readonly dir = inject(Directionality);
 
   /** The chosen values. */
   readonly value = model<T[]>([]);
@@ -357,7 +357,7 @@ export class AdwMultiCombo<T = unknown>
 
   protected onInputKeydown(event: KeyboardEvent): void {
     const field = this.inputEl().nativeElement;
-    const back = this.dir?.value === 'rtl' ? 'ArrowRight' : 'ArrowLeft';
+    const back = this.dir.value === 'rtl' ? 'ArrowRight' : 'ArrowLeft';
     if (event.key === back && field.selectionStart === 0 && field.selectionEnd === 0 && this.chips().length) {
       event.preventDefault();
       this.dropdown.close(false);
@@ -371,7 +371,7 @@ export class AdwMultiCombo<T = unknown>
     const chips = this.chips();
     const index = chips.findIndex((chip) => chip.focusTarget() === event.target);
     if (index < 0) return;
-    const rtl = this.dir?.value === 'rtl';
+    const rtl = this.dir.value === 'rtl';
     const step = { ArrowLeft: rtl ? 1 : -1, ArrowRight: rtl ? -1 : 1 }[event.key as 'ArrowLeft'];
     if (!step) return;
     event.preventDefault();

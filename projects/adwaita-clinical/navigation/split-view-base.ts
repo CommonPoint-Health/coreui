@@ -163,7 +163,7 @@ export class AdwSplitHandle {
   protected readonly view = inject(ADW_SPLIT_VIEW);
   private readonly el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly document = inject(DOCUMENT);
-  private readonly dir = inject(Directionality, { optional: true });
+  private readonly dir = inject(Directionality);
   protected readonly label = RESIZE_LABEL;
 
   /** The view's and the sidebar's widths, px, and px per sp (the root font size / 16). */
@@ -210,8 +210,7 @@ export class AdwSplitHandle {
   }
 
   private get rtl(): boolean {
-    if (this.dir) return this.dir.value === 'rtl';
-    return this.document.defaultView?.getComputedStyle(this.view.el).direction === 'rtl';
+    return this.dir.value === 'rtl';
   }
 
   private get atStart(): boolean {

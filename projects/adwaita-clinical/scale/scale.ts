@@ -18,6 +18,7 @@ import {
   numberAttribute,
   signal,
 } from '@angular/core';
+import { Directionality } from '@angular/cdk/bidi';
 import { NgControl } from '@angular/forms';
 import { __AdwScaleStyles } from './scale-styles';
 import { __loadStyles } from 'adwaita-clinical';
@@ -81,6 +82,7 @@ export class AdwScale implements OnInit {
   readonly el = inject<ElementRef<HTMLInputElement>>(ElementRef).nativeElement;
   private readonly ngControl = inject(NgControl, { self: true, optional: true });
   private readonly destroyRef = inject(DestroyRef);
+  private readonly dir = inject(Directionality);
 
   readonly min = input(0, { transform: numberAttribute });
   readonly max = input(100, { transform: numberAttribute });
@@ -210,7 +212,7 @@ export class AdwScale implements OnInit {
   /** Position along the scale's travel, growing towards the maximum (mirrored in RTL; up when vertical). */
   private coordinate(event: PointerEvent): number {
     if (this.vertical()) return -event.clientY;
-    return getComputedStyle(this.el).direction === 'rtl' ? -event.clientX : event.clientX;
+    return this.dir.value === 'rtl' ? -event.clientX : event.clientX;
   }
 
   protected onInput(): void {

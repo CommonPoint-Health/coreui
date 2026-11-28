@@ -156,7 +156,7 @@ export function panedComputePosition(o: {
 export class AdwPaned {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly document = inject(DOCUMENT);
-  private readonly dir = inject(Directionality, { optional: true });
+  private readonly dir = inject(Directionality);
   private readonly destroyRef = inject(DestroyRef);
   protected readonly startId = uniqueId('adw-paned-start');
   protected readonly handleLabel = HANDLE_LABEL;
@@ -253,8 +253,7 @@ export class AdwPaned {
 
   private get rtl(): boolean {
     if (this.vertical) return false;
-    if (this.dir) return this.dir.value === 'rtl';
-    return this.document.defaultView?.getComputedStyle(this.host).direction === 'rtl';
+    return this.dir.value === 'rtl';
   }
 
   /** gtk_paned_size_allocate → gtk_paned_calc_position. */

@@ -110,7 +110,7 @@ const slideLabel = (n: number, count: number) => $localize`:@@adw.carousel.slide
 export class AdwCarousel {
   /** Shared stylesheets, added to the page once (decision 0071). */
   protected readonly __styles = __loadStyles(__AdwCarouselStyles);
-  private readonly dir = inject(Directionality, { optional: true });
+  private readonly dir = inject(Directionality);
   private readonly viewport = viewChild.required<ElementRef<HTMLElement>>('viewport');
   private readonly destroyRef = inject(DestroyRef);
 
@@ -214,7 +214,7 @@ export class AdwCarousel {
   }
 
   private get rtl(): boolean {
-    return !this.vertical && (this.dir?.value ?? 'ltr') === 'rtl';
+    return !this.vertical && this.dir.value === 'rtl';
   }
 
   /** One page plus the spacing, in px. */

@@ -91,7 +91,7 @@ export class AdwNavigationSplitView implements AdwNavigationHost, AdwSplitViewHo
   /** Shared stylesheets, added to the page once (decision 0071). */
   protected readonly __styles = __loadStyles(__AdwSidebarStyles, __AdwNavigationStyles);
   private readonly breakpoints = inject(BreakpointService);
-  private readonly dir = inject(Directionality, { optional: true });
+  private readonly dir = inject(Directionality);
   protected readonly transitions = new NavigationTransitions();
 
   /** Show one pane at a time (AdwNavigationSplitView:collapsed). */
@@ -207,7 +207,7 @@ export class AdwNavigationSplitView implements AdwNavigationHost, AdwSplitViewHo
   protected onKeydown(event: KeyboardEvent): void {
     const content = this.contentPage();
     if (!content || !this.canGoBack(content) || event.defaultPrevented || !content.canPop()) return;
-    const rtl = this.dir?.value === 'rtl';
+    const rtl = this.dir.value === 'rtl';
     const plain = !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey;
     const altOnly = event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey;
     if (

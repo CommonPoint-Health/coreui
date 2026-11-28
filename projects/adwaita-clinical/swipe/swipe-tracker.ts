@@ -297,6 +297,7 @@ function previousPoint(points: readonly number[], pos: number): number {
  */
 export function scrollsAlong(target: Element | null, root: Element, axis: 'x' | 'y', toward: number): boolean {
   for (let el = target; el && el !== root.parentElement; el = el.parentElement) {
+    // The element's own computed direction, not Directionality: it decides which way its scrollLeft runs.
     const rtl = axis === 'x' && getComputedStyle(el).direction === 'rtl';
     // Finger moving right / down scrolls toward the start (left in RTL: toward the start there too).
     const towardStart = rtl ? toward < 0 : toward > 0;

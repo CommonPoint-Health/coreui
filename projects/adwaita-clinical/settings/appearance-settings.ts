@@ -206,7 +206,7 @@ export class AdwAppearanceSettings {
   protected readonly density = inject(DensityService);
   protected readonly font = inject(FontService);
   private readonly accentConfig = inject(ACCENT_CONFIG);
-  private readonly dir = inject(Directionality, { optional: true });
+  private readonly dir = inject(Directionality);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
   /** The group's title. Default "Appearance"; empty for none. */
@@ -323,7 +323,7 @@ export class AdwAppearanceSettings {
     const current = options.find((option) => option.swatch.name === currentName);
     if (!current) return;
     const manager = new FocusKeyManager<AccentKeyOption>(options)
-      .withHorizontalOrientation(this.dir?.value === 'rtl' ? 'rtl' : 'ltr')
+      .withHorizontalOrientation(this.dir.value)
       .withWrap()
       .withHomeAndEnd()
       .withTypeAhead()

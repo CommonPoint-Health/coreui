@@ -69,6 +69,7 @@ export class NavigationTransitions {
   private readonly injector = inject(Injector);
   private readonly interactivity = inject(InteractivityChecker);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly dir = inject(Directionality);
 
   constructor() {
     this.destroyRef.onDestroy(() => {
@@ -178,7 +179,7 @@ export class NavigationTransitions {
     goBack: () => void,
   ): void {
     if (!isPlatformBrowser(this.injector.get(PLATFORM_ID))) return;
-    const rtl = () => getComputedStyle(el).direction === 'rtl';
+    const rtl = () => this.dir.value === 'rtl';
     const detach = attachSwipeTracker(el, {
       orientation: 'horizontal',
       reversed: rtl,
@@ -319,7 +320,7 @@ export class AdwNavigationView implements AdwNavigationHost {
   protected readonly __styles = __loadStyles(__AdwNavigationStyles);
   private readonly injector = inject(Injector);
   private readonly interactivity = inject(InteractivityChecker);
-  private readonly dir = inject(Directionality, { optional: true });
+  private readonly dir = inject(Directionality);
   /** @internal */
   readonly el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   protected readonly transitions = new NavigationTransitions();
@@ -517,7 +518,7 @@ export class AdwNavigationView implements AdwNavigationHost {
 
   protected onKeydown(event: KeyboardEvent): void {
     if (event.defaultPrevented) return;
-    const rtl = this.dir?.value === 'rtl';
+    const rtl = this.dir.value === 'rtl';
     const plain = !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey;
     const altOnly = event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey;
     // Routed: the Back / Forward keys are the browser's history, which the stack follows.

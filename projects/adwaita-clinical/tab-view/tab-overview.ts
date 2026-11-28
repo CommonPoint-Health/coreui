@@ -235,7 +235,7 @@ export class AdwTabOverview {
   /** Shared stylesheets, added to the page once (decision 0071). */
   protected readonly __styles = __loadStyles(__AdwTabOverviewStyles);
   private readonly document = inject(DOCUMENT);
-  private readonly dir = inject(Directionality, { optional: true });
+  private readonly dir = inject(Directionality);
   private readonly destroyRef = inject(DestroyRef);
   private readonly injectorRef = inject(Injector);
   private readonly overviewRef = viewChild<ElementRef<HTMLElement>>('overview');
@@ -442,7 +442,7 @@ export class AdwTabOverview {
     const index = cards.indexOf(target);
     const pages = this.shownPages();
     let next: number | null;
-    const rtl = (this.dir?.value ?? 'ltr') === 'rtl';
+    const rtl = this.dir.value === 'rtl';
     switch (event.key) {
       case 'ArrowLeft':
       case 'ArrowRight':

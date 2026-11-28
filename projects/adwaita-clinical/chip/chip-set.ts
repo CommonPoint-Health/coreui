@@ -86,7 +86,7 @@ class ChipKeyOption implements FocusableOption {
 export class AdwChipSet implements AdwChipHost, ControlValueAccessor, OnInit {
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly dir = inject(Directionality, { optional: true });
+  private readonly dir = inject(Directionality);
   private readonly hostEl = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
   /** How chips are chosen (default 'none'). */
@@ -196,7 +196,7 @@ export class AdwChipSet implements AdwChipHost, ControlValueAccessor, OnInit {
       .withWrap()
       .withHomeAndEnd()
       .withVerticalOrientation(true)
-      .withHorizontalOrientation(this.dir?.value === 'rtl' ? 'rtl' : 'ltr');
+      .withHorizontalOrientation(this.dir.value);
     manager.setActiveItem(chips.indexOf(current));
     manager.onKeydown(event);
     const next = manager.activeItem?.chip;

@@ -527,7 +527,7 @@ export class AdwTabBarEnd {}
 export class AdwTabBar implements OnInit {
   /** Shared stylesheets, added to the page once (decision 0071). */
   protected readonly __styles = __loadStyles(__AdwTabViewStyles);
-  private readonly dir = inject(Directionality, { optional: true });
+  private readonly dir = inject(Directionality);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly baseId = uniqueId('adw-tab-bar');
   protected readonly hintId = `${this.baseId}-hint`;
@@ -629,7 +629,7 @@ export class AdwTabBar implements OnInit {
       (page) => new TabKeyOption(page, this.host, (item) => this.tabId(item)),
     );
     this.keyManager = new FocusKeyManager<TabKeyOption>(this.keyOptions)
-      .withHorizontalOrientation(this.dir?.value === 'rtl' ? 'rtl' : 'ltr')
+      .withHorizontalOrientation(this.dir.value)
       .withWrap()
       .withHomeAndEnd()
       .withTypeAhead()
@@ -665,7 +665,7 @@ export class AdwTabBar implements OnInit {
     }
     // adw-tab-box.c add_reorder_bindings: Shift moves the tab (decision 0040).
     if (event.shiftKey && !event.altKey && !event.ctrlKey && !event.metaKey) {
-      const rtl = this.dir?.value === 'rtl';
+      const rtl = this.dir.value === 'rtl';
       const view = this.view();
       const reorder: Record<string, () => boolean> = {
         ArrowLeft: () => (rtl ? view.reorderForward(page) : view.reorderBackward(page)),
@@ -698,7 +698,7 @@ export class AdwTabBar implements OnInit {
     const option = this.keyOptions.find((key) => key.page === page);
     if (!option || !this.keyManager) return;
     this.keyManager
-      .withHorizontalOrientation(this.dir?.value === 'rtl' ? 'rtl' : 'ltr')
+      .withHorizontalOrientation(this.dir.value)
       .setActiveItem(option);
     this.keyManager.onKeydown(event);
     const target = this.keyManager.activeItem?.page;

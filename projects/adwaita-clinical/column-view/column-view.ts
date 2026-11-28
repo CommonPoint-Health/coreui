@@ -427,7 +427,7 @@ export class AdwColumnView<T> extends CdkTable<T> implements OnInit {
   // templates, so the CdkDrag directives could not find drop lists inside this table's own template.
 
   private readonly injector = inject(Injector);
-  private readonly dir = inject(Directionality, { optional: true });
+  private readonly dir = inject(Directionality);
   private readonly headerDirectives = new Set<AdwColumnHeader>();
   private readonly dragRevision = signal(0);
   private rowDropList: DropListRef<AdwColumnView<T>> | null = null;
@@ -500,7 +500,7 @@ export class AdwColumnView<T> extends CdkTable<T> implements OnInit {
       list.withOrientation('horizontal');
       list.beforeStarted.subscribe(() => {
         row.classList.add(DRAGGING_CLASS);
-        list.withDirection(this.dir?.value === 'rtl' ? 'rtl' : 'ltr');
+        list.withDirection(this.dir.value);
         list.withItems(this.orderedHeaders().map((h) => h.createDrag()));
       });
       list.dropped.subscribe((event) => {
@@ -516,7 +516,7 @@ export class AdwColumnView<T> extends CdkTable<T> implements OnInit {
       });
       this.headerDropList = list;
     }
-    this.headerDropList.withDirection(this.dir?.value === 'rtl' ? 'rtl' : 'ltr');
+    this.headerDropList.withDirection(this.dir.value);
     this.headerDropList.withItems(headers.map((h) => h.createDrag()));
   }
 
@@ -747,7 +747,7 @@ export class AdwColumnView<T> extends CdkTable<T> implements OnInit {
     const index = rows.indexOf(row);
     const page = this.pageSize(row);
     let next: AdwColumnViewRow | undefined;
-    const rtl = getComputedStyle(this._elementRef.nativeElement).direction === 'rtl';
+    const rtl = this.dir.value === 'rtl';
     const expandKey = rtl ? 'ArrowLeft' : 'ArrowRight';
     const collapseKey = rtl ? 'ArrowRight' : 'ArrowLeft';
 

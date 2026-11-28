@@ -144,7 +144,7 @@ class ToggleKeyOption {
 export class AdwToggleGroup implements ControlValueAccessor, OnInit {
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly dir = inject(Directionality, { optional: true });
+  private readonly dir = inject(Directionality);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
   /** Name of the active toggle, or null (AdwToggleGroup:active-name). */
@@ -200,7 +200,7 @@ export class AdwToggleGroup implements ControlValueAccessor, OnInit {
   protected onKeydown(event: KeyboardEvent): void {
     const manager = this.keyManager;
     if (!manager) return;
-    const rtl = this.dir?.value === 'rtl';
+    const rtl = this.dir.value === 'rtl';
     manager
       .withVerticalOrientation(true)
       .withHorizontalOrientation(rtl ? 'rtl' : 'ltr');

@@ -137,7 +137,7 @@ export class AdwOverlaySplitView implements AdwSplitViewHost {
   private readonly sidebar = contentChild(AdwSplitSidebar);
   /** @internal */
   readonly sidebarEl = computed(() => this.sidebar()?.el);
-  private readonly dir = inject(Directionality, { optional: true });
+  private readonly dir = inject(Directionality);
   /** How far the sidebar is shown while swiped, 0–1 (show_progress); null when not swiping. */
   protected readonly swipeProgress = signal<number | null>(null);
 
@@ -218,7 +218,7 @@ export class AdwOverlaySplitView implements AdwSplitViewHost {
    * normal show / hide transition continues from there.
    */
   private enableSwipes(): () => void {
-    const rtl = () => this.dir?.value === 'rtl';
+    const rtl = () => this.dir.value === 'rtl';
     const atStart = () => this.sidebarPosition() === 'start';
     const sidebarWidth = () => this.sidebar()?.el.offsetWidth ?? 0;
     const progress = () => this.swipeProgress() ?? (this.showSidebar() ? 1 : 0);

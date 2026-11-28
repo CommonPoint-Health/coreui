@@ -88,7 +88,7 @@ class MenuBarKeyOption {
   template: '<ng-content />',
 })
 export class AdwMenuBar implements OnInit {
-  private readonly dir = inject(Directionality, { optional: true });
+  private readonly dir = inject(Directionality);
   private readonly items = contentChildren(AdwMenuBarItem);
   private keyOptions: MenuBarKeyOption[] = [];
   private keyManager: FocusKeyManager<MenuBarKeyOption> | null = null;
@@ -100,7 +100,7 @@ export class AdwMenuBar implements OnInit {
   private refreshKeyManager(): void {
     this.keyOptions = this.items().map((item) => new MenuBarKeyOption(item));
     this.keyManager = new FocusKeyManager<MenuBarKeyOption>(this.keyOptions)
-      .withHorizontalOrientation(this.dir?.value === 'rtl' ? 'rtl' : 'ltr')
+      .withHorizontalOrientation(this.dir.value)
       .withWrap()
       .withHomeAndEnd()
       .withTypeAhead()
@@ -166,7 +166,7 @@ export class AdwMenuBar implements OnInit {
     const option = this.keyOptions.find((key) => key.item === item);
     if (!option || !this.keyManager) return;
     this.keyManager
-      .withHorizontalOrientation(this.dir?.value === 'rtl' ? 'rtl' : 'ltr')
+      .withHorizontalOrientation(this.dir.value)
       .setActiveItem(option);
     this.keyManager.onKeydown(event);
     this.keyManager.activeItem?.item.element.focus();

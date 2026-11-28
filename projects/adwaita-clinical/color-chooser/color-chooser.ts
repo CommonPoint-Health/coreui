@@ -243,7 +243,7 @@ const swatch = (hex: string, label: string): Swatch => {
 export class AdwColorChooser implements ControlValueAccessor, OnInit {
   /** Shared stylesheets, added to the page once (decision 0071). */
   protected readonly __styles = __loadStyles(__AdwColorChooserStyles);
-  private readonly dir = inject(Directionality, { optional: true });
+  private readonly dir = inject(Directionality);
   private readonly el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
@@ -301,11 +301,11 @@ export class AdwColorChooser implements ControlValueAccessor, OnInit {
   protected readonly planeBackground = computed(() => {
     const hue = `hsl(${Math.round(this.hsv().h * 360)} 100% 50%)`;
     // gtkcolorplane.c: white → hue across, black upwards from the bottom.
-    const across = this.dir?.value === 'rtl' ? 'to left' : 'to right';
+    const across = this.dir.value === 'rtl' ? 'to left' : 'to right';
     return `linear-gradient(to top, rgb(0 0 0), transparent), linear-gradient(${across}, rgb(255 255 255), ${hue})`;
   });
   /** The sliders run from the inline start, so the gradients do too (a native range is mirrored in RTL). */
-  private readonly along = computed(() => (this.dir?.value === 'rtl' ? 'to left' : 'to right'));
+  private readonly along = computed(() => (this.dir.value === 'rtl' ? 'to left' : 'to right'));
   protected readonly hueGradient = computed(
     () => `linear-gradient(${this.along()}, ${[0, 60, 120, 180, 240, 300, 360].map((h) => `hsl(${h} 100% 50%)`).join(', ')})`,
   );
@@ -428,7 +428,7 @@ export class AdwColorChooser implements ControlValueAccessor, OnInit {
 
   // palette keys: 2-D radio group (columns are hues, rows shades)
   protected onPaletteKey(event: KeyboardEvent): void {
-    const rtl = this.dir?.value === 'rtl';
+    const rtl = this.dir.value === 'rtl';
     const i = this.paletteStop();
     const col = Math.floor(i / ROWS);
     const row = i % ROWS;
@@ -454,7 +454,7 @@ export class AdwColorChooser implements ControlValueAccessor, OnInit {
     const options = list.map((swatch, index) => new CustomColorKeyOption(swatch, index, this.el));
     if (options.length === 0) return;
     const manager = new FocusKeyManager<CustomColorKeyOption>(options)
-      .withHorizontalOrientation(this.dir?.value === 'rtl' ? 'rtl' : 'ltr')
+      .withHorizontalOrientation(this.dir.value)
       .withVerticalOrientation(true)
       .withWrap()
       .withHomeAndEnd()
@@ -491,14 +491,14 @@ export class AdwColorChooser implements ControlValueAccessor, OnInit {
   private planeAt(plane: HTMLElement, event: PointerEvent): void {
     const r = plane.getBoundingClientRect();
     let x = (event.clientX - r.left) / r.width;
-    if (this.dir?.value === 'rtl') x = 1 - x;
+    if (this.dir.value === 'rtl') x = 1 - x;
     const y = 1 - (event.clientY - r.top) / r.height;
     this.setHsv({ ...this.hsv(), s: Math.min(1, Math.max(0, x)), v: Math.min(1, Math.max(0, y)) });
   }
 
   /** gtkcolorplane.c key_controller_key_pressed: arrows move by 1 %, Shift by 10 %. */
   protected onPlaneKey(event: KeyboardEvent): void {
-    const rtl = this.dir?.value === 'rtl';
+    const rtl = this.dir.value === 'rtl';
     const step = event.shiftKey ? 0.1 : 0.01;
     const { s, v } = this.hsv();
     let ns = s;

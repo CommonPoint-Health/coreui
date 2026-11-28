@@ -252,7 +252,7 @@ const MAX_MONTHS = 3;
 })
 export class AdwCalendar implements ControlValueAccessor, OnInit {
   private readonly locale = inject(LOCALE_ID);
-  private readonly dir = inject(Directionality, { optional: true });
+  private readonly dir = inject(Directionality);
   private readonly el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
@@ -505,7 +505,7 @@ export class AdwCalendar implements ControlValueAccessor, OnInit {
 
   protected onKeydown(event: KeyboardEvent): void {
     if (this.isDisabled()) return;
-    const rtl = this.dir?.value === 'rtl';
+    const rtl = this.dir.value === 'rtl';
     const current = this.focusDay();
     const weekStartsOn = this.start();
     let next: Date | null;

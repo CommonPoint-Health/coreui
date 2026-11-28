@@ -348,7 +348,7 @@ export class AdwPopoverMenu extends RadioScope {
   private readonly el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly vcr = inject(ViewContainerRef);
   private readonly injector = inject(Injector);
-  private readonly dir = inject(Directionality, { optional: true });
+  private readonly dir = inject(Directionality);
 
   readonly id = input(uniqueId('adw-popover-menu'));
   /** Title of a submenu, shown on its back item (GMenu submenu label). Also names the menu. */
@@ -538,7 +538,7 @@ export class AdwPopoverMenu extends RadioScope {
   }
 
   protected onKeydown(event: KeyboardEvent): void {
-    const rtl = this.dir?.value === 'rtl';
+    const rtl = this.dir.value === 'rtl';
     const forward = rtl ? 'ArrowLeft' : 'ArrowRight';
     const backward = rtl ? 'ArrowRight' : 'ArrowLeft';
     const active = this.keys.activeItem as unknown;

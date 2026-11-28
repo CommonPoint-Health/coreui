@@ -179,7 +179,7 @@ export function parseAccelerator(accelerator: string, options: { rtl?: boolean; 
 export class AdwShortcutLabel {
   /** Shared stylesheets, added to the page once (decision 0071). */
   protected readonly __styles = __loadStyles(__AdwShortcutsStyles);
-  private readonly dir = inject(Directionality, { optional: true });
+  private readonly dir = inject(Directionality);
   private readonly apple = __isApplePlatform(inject(DOCUMENT).defaultView?.navigator);
 
   /** The shortcut, in GTK's accelerator format (AdwShortcutLabel:accelerator). */
@@ -188,6 +188,6 @@ export class AdwShortcutLabel {
   readonly disabledText = input($localize`:@@adw.shortcut-label.disabled:Disabled`);
 
   protected readonly parsed = computed(() =>
-    parseAccelerator(this.accelerator(), { rtl: this.dir?.value === 'rtl', apple: this.apple }),
+    parseAccelerator(this.accelerator(), { rtl: this.dir.value === 'rtl', apple: this.apple }),
   );
 }

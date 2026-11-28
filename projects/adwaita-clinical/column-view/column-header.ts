@@ -60,7 +60,7 @@ export class AdwColumnHeader implements OnDestroy {
   readonly element = inject<ElementRef<HTMLTableCellElement>>(ElementRef).nativeElement;
   protected readonly table = inject<AdwColumnView<unknown>>(AdwColumnView);
   private readonly columnDef = inject(CdkColumnDef);
-  private readonly dir = inject(Directionality, { optional: true });
+  private readonly dir = inject(Directionality);
   private readonly injector = inject(Injector);
 
   /** The column can be resized by the user (GtkColumnViewColumn:resizable). */
@@ -135,7 +135,7 @@ export class AdwColumnHeader implements OnDestroy {
   protected onKeydown(event: KeyboardEvent): void {
     if (event.target === this.handle) return;
     if (!this.table.reorderableColumns() || !event.ctrlKey || !event.shiftKey || event.altKey || event.metaKey) return;
-    const rtl = this.dir?.value === 'rtl';
+    const rtl = this.dir.value === 'rtl';
     let step: number;
     if (event.key === 'ArrowLeft') step = rtl ? 1 : -1;
     else if (event.key === 'ArrowRight') step = rtl ? -1 : 1;
@@ -199,7 +199,7 @@ export class AdwColumnHeader implements OnDestroy {
 
   private onHandleKeydown(event: KeyboardEvent): void {
     if (hasModifierKey(event, 'altKey', 'ctrlKey', 'metaKey')) return;
-    const rtl = this.dir?.value === 'rtl';
+    const rtl = this.dir.value === 'rtl';
     const step = event.shiftKey ? LARGE_STEP : STEP;
     const current = this.currentWidth();
     switch (event.key) {
@@ -231,7 +231,7 @@ export class AdwColumnHeader implements OnDestroy {
     handle.focus({ preventScroll: true });
     const start = this.currentWidth();
     const startX = event.clientX;
-    const rtl = this.dir?.value === 'rtl';
+    const rtl = this.dir.value === 'rtl';
     const move = (e: PointerEvent) => this.setWidth(start + (rtl ? startX - e.clientX : e.clientX - startX));
     const up = () => {
       handle.removeEventListener('pointermove', move);
