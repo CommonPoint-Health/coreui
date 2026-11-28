@@ -200,7 +200,7 @@ export const DateTime: Story = {
 /**
  * `allowOverride` (decision 0070): unavailable days, times and ranges can be chosen anyway. The
  * entry turns `warning` (yellow), describes the override to screen readers, and reports it through
- * `override()` and `(overrideChange)` so the app can send it with the value. `min` / `max` stay hard.
+ * `override()` and `(overrideChanged)` so the app can send it with the value. `min` / `max` stay hard.
  */
 export const Override: Story = {
   render: () => ({

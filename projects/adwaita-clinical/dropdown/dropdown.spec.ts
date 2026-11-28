@@ -195,7 +195,7 @@ describe('AdwDropdown sections', () => {
 @Component({
   imports: [AdwDropdown, AdwOption, AdwOptionSection, ReactiveFormsModule],
   template: `
-    <adw-dropdown id="med" aria-label="Medication" autocomplete [formControl]="med" (searchChange)="typed.set($event)">
+    <adw-dropdown id="med" aria-label="Medication" autocomplete [formControl]="med" (searchChanged)="typed.set($event)">
       <adw-option-section title="Recent">
         <adw-option value="amlo5">Amlodipine 5 mg tablet</adw-option>
       </adw-option-section>

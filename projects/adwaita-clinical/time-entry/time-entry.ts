@@ -142,7 +142,7 @@ const TIMES = $localize`:@@adw.time-entry.times:Times`;
  * picked from the list anyway. It is an error first; in an `adw-form-field`
  * the message offers an "Override" link (outside one, call
  * `confirmOverride()`). Once confirmed, the error goes, the entry turns
- * `warning` (yellow), and `override()` / `(overrideChange)` give its range and
+ * `warning` (yellow), and `override()` / `(overrideChanged)` give its range and
  * reason, so the app can send the override along with the value. Another
  * time needs a new confirmation. `min` and `max` stay hard limits.
  */
@@ -302,7 +302,7 @@ export class AdwTimeEntry extends __AdwValidatingValueAccessor<number | null> im
   readonly ariaLabelledby = input<string | null>(null, { alias: 'aria-labelledby' });
   readonly ariaDescribedby = input<string | null>(null, { alias: 'aria-describedby' });
   /** Emitted when the value starts or stops overriding an unavailable time (null when it stops). */
-  readonly overrideChange = output<AdwTimeOverride | null>();
+  readonly overrideChanged = output<AdwTimeOverride | null>();
 
   protected readonly chooseLabel = CHOOSE;
   protected readonly unavailableOption = $localize`:@@adw.time-entry.unavailable-option:, unavailable`;
@@ -464,7 +464,7 @@ export class AdwTimeEntry extends __AdwValidatingValueAccessor<number | null> im
       const o = this.override();
       if (o?.range === last?.range && o?.message === last?.message) return;
       last = o;
-      untracked(() => this.overrideChange.emit(o));
+      untracked(() => this.overrideChanged.emit(o));
     });
     afterNextRender(() => {
       const popover = this.popover();

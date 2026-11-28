@@ -178,7 +178,7 @@ describe('AdwTimeEntry overrides (decision 0070)', () => {
   @Component({
     imports: [AdwTimeEntry, ReactiveFormsModule],
     template: `<adw-time-entry #e="adwTimeEntry" aria-label="Start time" allowOverride [listStep]="60" [unavailable]="ranges"
-                               [formControl]="control" (overrideChange)="last = $event" />`,
+                               [formControl]="control" (overrideChanged)="last = $event" />`,
   })
   class OverrideHost {
     readonly e = viewChild.required<AdwTimeEntry>('e');

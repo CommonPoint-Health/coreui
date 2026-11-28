@@ -113,7 +113,7 @@ class AutocompleteShown {
   template: `
     <label for="ac-patient" class="heading">Patient</label>
     <adw-dropdown buttonId="ac-patient" autocomplete searchMatchMode="none" [loading]="loading()"
-                  (searchChange)="find($event)" [(value)]="value" style="inline-size: 20rem">
+                  (searchChanged)="find($event)" [(value)]="value" style="inline-size: 20rem">
       @for (p of results(); track p) {
         <adw-option [value]="p">{{ p }}</adw-option>
       }
@@ -157,7 +157,7 @@ const meta: Meta<AdwDropdown> = {
           '`aria-labelledby`. `adw-option-section [title]` groups options under a header (GtkDropDown:header-factory; ' +
           'role group), in `adw-combo-row` too; a search hides sections it empties. Angular forms. ' +
           '`autocomplete` makes it a text field that filters as you type (APG Combobox, list autocomplete; ' +
-          'decision 0053): `loading`, `noMatchesText`, `searchChange`, `searchMatchMode="none"` for app-side ' +
+          'decision 0053): `loading`, `noMatchesText`, `searchChanged`, `searchMatchMode="none"` for app-side ' +
           'filtering; unmatched text fails validation with `adwUnmatched`. ' +
           'Harness: `adwaita-clinical/dropdown/testing`.',
       },
@@ -247,7 +247,7 @@ export const Interactive: Story = {
  * `autocomplete` turns the button into a text field (APG Combobox, list autocomplete): typing filters
  * the options and marks the match in bold, focus stays in the field (`aria-activedescendant`), Enter
  * picks, Escape closes and then clears. Text that names no option fails validation (`adwUnmatched`).
- * `loading` shows "Searching…"; `searchChange` and `searchMatchMode="none"` let an app load options.
+ * `loading` shows "Searching…"; `searchChanged` and `searchMatchMode="none"` let an app load options.
  */
 export const Autocomplete: Story = {
   render: () => ({

@@ -22,7 +22,7 @@ import { __uniqueId as uniqueId } from 'adwaita-clinical';
 
 /**
  * How search matches option labels (GtkStringFilterMatchMode; GtkDropDown's default is prefix).
- * 'none' leaves the options as they are, for apps that filter them themselves (`searchChange`).
+ * 'none' leaves the options as they are, for apps that filter them themselves (`searchChanged`).
  */
 export type DropdownSearchMatchMode = 'prefix' | 'substring' | 'exact' | 'none';
 
@@ -61,7 +61,7 @@ interface DropdownHostBase<T> {
   /** Autocomplete mode: the trigger is a text field that filters the options (decision 0053). */
   readonly autocomplete?: Signal<boolean>;
   /** Autocomplete mode: the user typed `text`. */
-  searchChanged?(text: string): void;
+  searchTextChanged?(text: string): void;
 }
 
 /** A host with one value: AdwDropdown, AdwComboRow. Internal. */
@@ -316,7 +316,7 @@ export class DropdownController<T = unknown> implements AdwOptionParent {
         if (this.isAutocomplete() && this.text()) {
           this.text.set('');
           this.search.set('');
-          this.host.searchChanged?.('');
+          this.host.searchTextChanged?.('');
         }
       }
       return;
@@ -422,7 +422,7 @@ export class DropdownController<T = unknown> implements AdwOptionParent {
     this.text.set(text);
     this.search.set(text);
     this.unmatched.set(false);
-    this.host.searchChanged?.(text);
+    this.host.searchTextChanged?.(text);
     if (text.trim()) {
       if (this.isOpen()) afterNextRender(() => this.keys.setFirstItemActive(), { injector: this.injector });
       else this.open('first');
@@ -510,7 +510,7 @@ export class DropdownController<T = unknown> implements AdwOptionParent {
           this.text.set('');
           this.search.set('');
           (event.target as HTMLInputElement).value = '';
-          this.host.searchChanged?.('');
+          this.host.searchTextChanged?.('');
         }
         return;
       case 'Tab':

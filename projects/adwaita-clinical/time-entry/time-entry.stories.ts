@@ -93,7 +93,7 @@ export const ListOpen: Story = {
 
 /**
  * `allowOverride` (decision 0070): unavailable times can be typed or picked from the list anyway;
- * the entry turns `warning` and reports the override (`override()`, `(overrideChange)`).
+ * the entry turns `warning` and reports the override (`override()`, `(overrideChanged)`).
  */
 export const Override: Story = {
   render: () => ({

@@ -76,7 +76,7 @@ const END_DATE = $localize`:@@adw.date-range-entry.end:End date`;
  * It is an error first; in an `adw-form-field` the message offers an
  * "Override" link (outside one, call `confirmOverride()`), which confirms
  * both ends. Then the entry turns `warning` (yellow), and `override()` /
- * `(overrideChange)` say which ends override which ranges. Changing an
+ * `(overrideChanged)` say which ends override which ranges. Changing an
  * overridden end needs a new confirmation. `min` and `max` stay hard limits.
  */
 @Component({
@@ -209,7 +209,7 @@ export class AdwDateRangeEntry extends __AdwValidatingValueAccessor<AdwDateRange
   readonly ariaLabelledby = input<string | null>(null, { alias: 'aria-labelledby' });
   readonly ariaDescribedby = input<string | null>(null, { alias: 'aria-describedby' });
   /** Emitted when the value starts, changes or stops overriding unavailable days (null when it stops). */
-  readonly overrideChange = output<AdwDateRangeOverride | null>();
+  readonly overrideChanged = output<AdwDateRangeOverride | null>();
 
   protected readonly chooseLabel = CHOOSE_DATES;
   protected readonly startLabel = START_DATE;
@@ -364,7 +364,7 @@ export class AdwDateRangeEntry extends __AdwValidatingValueAccessor<AdwDateRange
       const key = o ? `${o.start?.date.getTime() ?? ''}/${o.end?.date.getTime() ?? ''}` : '';
       if (key === last) return;
       last = key;
-      untracked(() => this.overrideChange.emit(o));
+      untracked(() => this.overrideChanged.emit(o));
     });
     afterNextRender(() => __placeUnder(this.popover(), this.field().nativeElement));
   }

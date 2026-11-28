@@ -205,7 +205,7 @@ export class AdwDropdown<T = unknown> extends __AdwValidatingValueAccessor<T | n
   /** Text of the row shown when no option matches. Default: `No results for "…"`. */
   readonly noMatchesText = input<string | null>(null);
   /** Autocomplete: emitted as the user types, for apps that load options themselves. */
-  readonly searchChange = output<string>();
+  readonly searchChanged = output<string>();
 
   readonly options = contentChildren(AdwOption, { descendants: true });
 
@@ -241,8 +241,8 @@ export class AdwDropdown<T = unknown> extends __AdwValidatingValueAccessor<T | n
     });
   }
 
-  searchChanged(text: string): void {
-    this.searchChange.emit(text);
+  searchTextChanged(text: string): void {
+    this.searchChanged.emit(text);
   }
 
   /** Opens the list. */

@@ -140,7 +140,7 @@ const TIME = $localize`:@@adw.date-time-entry.time:Time`;
  * be chosen anyway. They are errors first; in an `adw-form-field` the message
  * offers an "Override" link (outside one, call `confirmOverride()`), which
  * confirms every part. Then the date or time entry turns `warning` (yellow),
- * and `override()` / `(overrideChange)` say what was overridden. A new value
+ * and `override()` / `(overrideChanged)` say what was overridden. A new value
  * needs a new confirmation. `min` and `max` stay hard limits.
  */
 @Component({
@@ -245,7 +245,7 @@ export class AdwDateTimeEntry extends __AdwValidatingValueAccessor<Date | null> 
   readonly ariaLabelledby = input<string | null>(null, { alias: 'aria-labelledby' });
   readonly ariaDescribedby = input<string | null>(null, { alias: 'aria-describedby' });
   /** Emitted when the value starts, changes or stops overriding (null when it stops). */
-  readonly overrideChange = output<AdwDateTimeOverride | null>();
+  readonly overrideChanged = output<AdwDateTimeOverride | null>();
 
   protected readonly dateLabel = DATE;
   protected readonly timeLabel = TIME;
@@ -486,7 +486,7 @@ export class AdwDateTimeEntry extends __AdwValidatingValueAccessor<Date | null> 
       const key = o ? [o.date?.message, o.time?.message, o.range?.message].join('|') : '';
       if (key === last) return;
       last = key;
-      untracked(() => this.overrideChange.emit(o));
+      untracked(() => this.overrideChanged.emit(o));
     });
   }
 

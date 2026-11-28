@@ -179,7 +179,7 @@ export class AdwToastWidget {
   });
   private readonly inhibitors = new Set<string>();
   /** Whether hover, focus or a press holds the timeout (inhibit_hide / uninhibit_hide). */
-  readonly inhibitChange = output<boolean>();
+  readonly inhibitChanged = output<boolean>();
 
   /** Internal: the title's text as shown, custom titles included. */
   __titleText(): string {
@@ -193,7 +193,7 @@ export class AdwToastWidget {
   protected inhibit(reason: string, on: boolean): void {
     if (on) this.inhibitors.add(reason);
     else this.inhibitors.delete(reason);
-    this.inhibitChange.emit(this.inhibitors.size > 0);
+    this.inhibitChanged.emit(this.inhibitors.size > 0);
   }
 }
 
@@ -234,7 +234,7 @@ let nextKey = 0;
     <ng-content />
     <div class="toasts">
       @for (s of shown(); track s.key) {
-        <adw-toast-widget [toast]="s.toast" [state]="s.state" (inhibitChange)="onInhibit(s, $event)"
+        <adw-toast-widget [toast]="s.toast" [state]="s.state" (inhibitChanged)="onInhibit(s, $event)"
                           (animationend)="onAnimationEnd(s, $event)" />
       }
     </div>

@@ -76,14 +76,14 @@ export function __placeUnder(popover: AdwPopover, field: HTMLElement): void {
  * `adw-form-field` the message offers an "Override" link (outside one, call
  * `confirmOverride()`). Once confirmed, the error goes, the entry turns
  * `warning` (yellow) and the field says it is being overridden;
- * `override()` / `(overrideChange)` give the day, its range and reason, so the
+ * `override()` / `(overrideChanged)` give the day, its range and reason, so the
  * app can send the override along with the value. Choosing another day needs a
  * new confirmation. `min` and `max` stay hard limits.
  *
  * ```html
  * <adw-form-field label="Appointment">
  *   <adw-date-entry allowOverride [unavailable]="closedDays" [formControl]="date"
- *                   (overrideChange)="dateOverride.set($event)" />
+ *                   (overrideChanged)="dateOverride.set($event)" />
  * </adw-form-field>
  * ```
  */
@@ -195,7 +195,7 @@ export class AdwDateEntry extends __AdwValidatingValueAccessor<Date | null> impl
   readonly ariaLabelledby = input<string | null>(null, { alias: 'aria-labelledby' });
   readonly ariaDescribedby = input<string | null>(null, { alias: 'aria-describedby' });
   /** Emitted when the value starts or stops overriding an unavailable day (null when it stops). */
-  readonly overrideChange = output<AdwDateOverride | null>();
+  readonly overrideChanged = output<AdwDateOverride | null>();
 
   protected readonly chooseLabel = CHOOSE_DATE;
   protected readonly defaultPlaceholder = computed(() => datePlaceholder(this.locale));
@@ -282,7 +282,7 @@ export class AdwDateEntry extends __AdwValidatingValueAccessor<Date | null> impl
       const o = this.override();
       if (o?.date.getTime() === last?.date.getTime() && o?.range === last?.range) return;
       last = o;
-      untracked(() => this.overrideChange.emit(o));
+      untracked(() => this.overrideChanged.emit(o));
     });
     afterNextRender(() => __placeUnder(this.popover(), this.field().nativeElement));
   }

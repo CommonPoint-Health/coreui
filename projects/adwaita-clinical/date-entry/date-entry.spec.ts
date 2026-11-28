@@ -235,7 +235,7 @@ describe('overrides (decision 0070)', () => {
   @Component({
     imports: [AdwDateEntry, ReactiveFormsModule],
     template: `<adw-date-entry aria-label="Appointment date" allowOverride [min]="min" [unavailable]="holidays" [today]="today"
-                               [formControl]="date" (overrideChange)="overrides.push($event)" />`,
+                               [formControl]="date" (overrideChanged)="overrides.push($event)" />`,
   })
   class OverrideHost {
     readonly min = new Date(2026, 10, 24);
@@ -353,7 +353,7 @@ describe('overrides (decision 0070)', () => {
     @Component({
       imports: [AdwDateTimeEntry, ReactiveFormsModule],
       template: `<adw-date-time-entry aria-label="Procedure start" timeZone="America/Los_Angeles" allowOverride
-                                      [unavailable]="surgery" [formControl]="start" (overrideChange)="last = $event" />`,
+                                      [unavailable]="surgery" [formControl]="start" (overrideChanged)="last = $event" />`,
     })
     class DateTimeOverrideHost {
       readonly surgery = new DateTimeHost().surgery;

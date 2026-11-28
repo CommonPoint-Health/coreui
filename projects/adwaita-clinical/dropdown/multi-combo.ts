@@ -178,7 +178,7 @@ export class AdwMultiCombo<T = unknown> extends __AdwValueAccessor<T[]> implemen
   /** Text of the row shown when no option matches. Default: `No results for "…"`. */
   readonly noMatchesText = input<string | null>(null);
   /** Emitted as the user types, for apps that load options themselves. */
-  readonly searchChange = output<string>();
+  readonly searchChanged = output<string>();
 
   readonly options = contentChildren(AdwOption, { descendants: true });
   readonly popupConfig: DropdownPopupConfig = { align: 'start', hasArrow: false, gap: 6 };
@@ -297,8 +297,8 @@ export class AdwMultiCombo<T = unknown> extends __AdwValueAccessor<T[]> implemen
 
   touched(): void {}
 
-  searchChanged(text: string): void {
-    this.searchChange.emit(text);
+  searchTextChanged(text: string): void {
+    this.searchChanged.emit(text);
   }
 
   __optionClicked(option: AdwOption): void {

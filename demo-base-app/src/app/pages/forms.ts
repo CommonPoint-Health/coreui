@@ -162,10 +162,10 @@ const TEAM: readonly (readonly [string, string, string])[] = [
           </adw-form-field>
           <adw-form-field label="24-hour clock"><adw-time-entry hourCycle="24" [(value)]="start" /></adw-form-field>
           <adw-form-field label="Add-on appointment" hint="Override allowed: weekends can be booked, and are flagged">
-            <adw-date-entry allowOverride [min]="today" [unavailable]="closed" [(value)]="addOn" (overrideChange)="addOnOverride.set($event)" />
+            <adw-date-entry allowOverride [min]="today" [unavailable]="closed" [(value)]="addOn" (overrideChanged)="addOnOverride.set($event)" />
           </adw-form-field>
           <adw-form-field label="After-hours start" hint="Override allowed: closed hours can be booked, and are flagged">
-            <adw-time-entry allowOverride [step]="15" [unavailable]="nights" [(value)]="afterHours" (overrideChange)="afterHoursOverride.set($event)" />
+            <adw-time-entry allowOverride [step]="15" [unavailable]="nights" [(value)]="afterHours" (overrideChanged)="afterHoursOverride.set($event)" />
           </adw-form-field>
         </div>
         <pre class="demo-state" aria-label="Date and time values">date: {{ date()?.toDateString() ?? '–' }}
