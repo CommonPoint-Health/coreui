@@ -218,8 +218,8 @@ const EMPTY_DESCRIPTION = $localize`:@@adw.shortcuts-dialog.empty-description:Tr
     <adw-toolbar-view>
       <adw-header-bar adwTopBar>
         <adw-clamp adwHeaderBarTitle class="search" [maximumSize]="400">
-          <adw-search-entry (searchChanged)="search.set($event)">
-            <input adw-entry type="search" [attr.aria-label]="searchLabel" [placeholder]="searchLabel" />
+          <adw-search-entry (searchChanged)="search.set($event)" (stopSearch)="stopSearch(searchField.value())">
+            <input #searchField adw-entry type="search" [attr.aria-label]="searchLabel" [placeholder]="searchLabel" />
           </adw-search-entry>
         </adw-clamp>
       </adw-header-bar>
@@ -293,6 +293,15 @@ export class AdwShortcutsDialogContent {
 
   protected toggle(section: ShortcutsSection): void {
     this.selected.set(this.selected() === section ? null : section);
+  }
+
+  /**
+   * Escape in the search field (adw-shortcuts-dialog.c stop_search_cb): with a search, the entry
+   * clears it; without one, the dialog closes. The field takes Escape, so the dialog's own
+   * Escape handling never sees it, and focus starts in the field.
+   */
+  protected stopSearch(text: string): void {
+    if (text === '') this.ref.close();
   }
 }
 

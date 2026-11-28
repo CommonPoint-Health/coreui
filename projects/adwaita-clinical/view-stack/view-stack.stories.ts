@@ -12,8 +12,8 @@ const pages = (extra = '') => `
     <adw-view-stack-page name="summary" title="Summary" iconName="go-home-symbolic">
       <adw-status-page iconName="go-home-symbolic" title="Summary" compact />
     </adw-view-stack-page>
-    <adw-view-stack-page name="results" title="Results" iconName="results-multiple-symbolic" [badgeNumber]="3">
-      <adw-status-page iconName="results-multiple-symbolic" title="Results" description="3 new results" compact />
+    <adw-view-stack-page name="results" title="Results" iconName="beaker-symbolic" [badgeNumber]="3">
+      <adw-status-page iconName="beaker-symbolic" title="Results" description="3 new results" compact />
     </adw-view-stack-page>
     <adw-view-stack-page name="orders" title="Orders" iconName="pill-symbolic" needsAttention>
       <adw-status-page iconName="pill-symbolic" title="Orders" description="Awaiting signature" compact />

@@ -24,6 +24,9 @@ $natural-width: 450px;
       inset-inline: 0;
       inset-block-end: 0;
       display: grid;
+      // One column as wide as the overlay: an auto column grew to a long toast's text, so the
+      // toast passed the overlay's edge (WCAG 1.4.10 at 320 px) instead of ellipsizing its title.
+      grid-template-columns: minmax(0, 1fr);
       justify-items: center;
       align-items: end;
       pointer-events: none;

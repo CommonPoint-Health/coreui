@@ -82,9 +82,13 @@ $radius: 99px;
           flex-direction: row-reverse;
         }
 
+        // adw: discrete blocks are at least 26px wide. That stays their natural width, but a bar given
+        // less room than its blocks need shrinks them instead of overflowing its trough (GTK would
+        // make the window wider; a web page reflows, WCAG 1.4.10).
         .adw-level-bar-block {
-          flex: 1 1 0;
-          min-inline-size: 26px;
+          flex: 1 1 26px;
+          inline-size: 26px;
+          min-inline-size: 0;
           border-radius: 0;
 
           &:first-child {

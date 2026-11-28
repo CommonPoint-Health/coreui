@@ -27,3 +27,9 @@ line) at 16 px; only full size at 1.15 px improves them without new problems.
 - The 21 glyphs fill the same box as their neighbours; they are still lighter (1.15 px against
   2 px). Codepoints and names are unchanged.
 - Stories that show these icons get new visual baselines.
+
+## Review
+
+2026-11-27: the maintainer compared the icons before and after in context (header bar, sidebar,
+boxed list, next to icons without an inset, light and dark, 16 and 32 px) and accepted the
+full-size result as the resolution. The lighter stroke is accepted; a redraw is no longer required.

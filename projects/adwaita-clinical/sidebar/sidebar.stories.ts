@@ -17,7 +17,7 @@ import {
 const items = `
   <adw-sidebar-section>
     <adw-sidebar-item title="Summary" iconName="go-home-symbolic" />
-    <adw-sidebar-item title="Results" iconName="results-multiple-symbolic">
+    <adw-sidebar-item title="Results" iconName="beaker-symbolic">
       <ng-template adwSidebarItemSuffix><span class="dimmed">3</span></ng-template>
     </adw-sidebar-item>
     <adw-sidebar-item title="Messages" iconName="mail-unread-symbolic" />
@@ -166,7 +166,7 @@ export const DropTargets: Story = {
                        (dropped)="last = 'Moved “' + $event.dataTransfer.getData('text/plain') + '” to item ' + $event.index">
             <adw-sidebar-section>
               <adw-sidebar-item title="Inbox" iconName="mail-unread-symbolic" />
-              <adw-sidebar-item title="Results" iconName="results-multiple-symbolic" />
+              <adw-sidebar-item title="Results" iconName="beaker-symbolic" />
               <adw-sidebar-item title="Archive" iconName="folder-symbolic" [dragMotionActivate]="false" />
             </adw-sidebar-section>
           </adw-sidebar>

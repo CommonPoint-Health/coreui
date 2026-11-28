@@ -59,7 +59,7 @@ import { AdwSwitch } from 'adwaita-clinical/switch';
     <div class="demo-page">
       <adw-preferences-group title="Action rows" description="Activatable rows, rows holding controls, property rows">
         <button adw-button adwHeaderSuffix flat>Edit</button>
-        <adw-action-row title="Lab results" subtitle="3 new since yesterday" iconName="results-multiple-symbolic" activatable>
+        <adw-action-row title="Lab results" subtitle="3 new since yesterday" iconName="beaker-symbolic" activatable>
           <adw-icon adwRowSuffix name="go-next-symbolic" />
         </adw-action-row>
         <adw-action-row title="Notify on critical results" subtitle="Clicking the row toggles the switch">

@@ -52,6 +52,16 @@ layout and adaptive design; forms and validation; i18n and RTL; accessibility; t
 Platform-First Order and what it means for apps; recipes for every "Composed" and "Platform"
 item from the 2a review.
 
+Recipes moved from Phase 2a domain B (maintainer, 2026-11-27), each a guide page with a working
+story, built only from existing components:
+- every "Composed" row in `phase-2a-parity-and-qol.md`: stepper / wizard, standalone tree (add a
+  "hide headers" option to the column view only if the recipe needs it), close button, input
+  group / affix, password strength, inline alert, empty and error states, navbar collapse and
+  Priority+ overflow, stretched link / clickable card, avatar stack / status dot, labelled
+  divider, app shell;
+- skeleton compositions (Domain A, decision 0058): skeleton rows in a boxed list, a skeleton card;
+- the file drop zone's upload list (decision 0062), now a story, promoted to a recipe page.
+
 ## Done when
 
 - Every component page follows the template; no component without a docs page.

@@ -135,8 +135,8 @@ export class AdwFlowBox extends AdwListBase {
       observer?.disconnect();
       observer = null;
       if (!this.homogeneous() || typeof ResizeObserver === 'undefined') return;
-      const measure = () => {
-        if (!__isRendered(this.host)) return; // hidden: keep the last size (see __observeResize)
+      const measure = (): number | null => {
+        if (!__isRendered(this.host)) return null; // hidden: keep the last size (see __observeResize)
         this.host.classList.add('measuring');
         let widest = 0;
         for (const content of this.host.querySelectorAll<HTMLElement>(
@@ -145,10 +145,31 @@ export class AdwFlowBox extends AdwListBase {
           widest = Math.max(widest, content.getBoundingClientRect().width);
         }
         this.host.classList.remove('measuring');
-        this.childSize.set(Math.ceil(widest));
+        return Math.ceil(widest);
       };
-      observer = __observeResize(this.host, measure, destroyRef, { skipHidden: true });
-      measure();
+      // From the observer, the box is measured and sized a frame later: inside the observer's
+      // delivery, the measuring layout and the new size (change detection runs in a microtask) resized
+      // the box again, and the browser reported a "ResizeObserver loop" error (seen when OpenDyslexic
+      // loaded). A host resize alone does not change the children's natural width, so the lag shows
+      // only when their text changes size.
+      let frame = 0;
+      const view = this.host.ownerDocument.defaultView;
+      observer = __observeResize(
+        this.host,
+        () => {
+          if (!view) return;
+          view.cancelAnimationFrame(frame);
+          frame = view.requestAnimationFrame(() => {
+            const size = measure();
+            if (size !== null) this.childSize.set(size);
+          });
+        },
+        destroyRef,
+        { skipHidden: true },
+      );
+      destroyRef.onDestroy(() => view?.cancelAnimationFrame(frame));
+      const size = measure();
+      if (size !== null) this.childSize.set(size);
     });
   }
 

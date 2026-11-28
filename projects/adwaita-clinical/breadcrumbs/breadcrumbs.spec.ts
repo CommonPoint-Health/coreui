@@ -95,6 +95,13 @@ describe('AdwBreadcrumbs', () => {
     const first = el.querySelector('.adw-breadcrumbs-list:not(.adw-breadcrumbs-measure) a')!;
     expect(first.getAttribute('aria-label')).toBe('Patients');
     expect(first.querySelector('.label')).toBeNull();
+    const current = () => el.querySelector('.adw-breadcrumbs-list:not(.adw-breadcrumbs-measure) [aria-current] .label')!;
+    expect(current().getAttribute('title')).toBeNull();
+    // 140 px: nothing left to fold; the current location is cut and shows its full name on hover.
+    layOut(fixture, el, 140);
+    expect(current().getAttribute('title')).toBe('2026-11-24 office visit');
+    layOut(fixture, el, 400);
+    expect(current().getAttribute('title')).toBeNull();
   });
 
   it('lists the folded locations in the overflow menu', async () => {

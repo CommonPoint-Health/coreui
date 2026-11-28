@@ -1,6 +1,6 @@
 # 0071 – Shared stylesheets loaded once
 
-Date: 2026-11-27 · Status: proposed
+Date: 2026-11-27 · Status: accepted (maintainer)
 
 ## Context
 

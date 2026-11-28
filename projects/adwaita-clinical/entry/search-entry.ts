@@ -118,8 +118,10 @@ export class AdwSearchEntry extends AdwEntryWrapperBase {
   protected onEscape(event: Event): void {
     if (event.target !== this.entry()?.el) return;
     event.preventDefault();
-    if (this.hasText()) this.clear();
+    // Before clearing, so a handler still sees whether a search was running (the shortcuts dialog
+    // closes on Escape only when there is none, as adw-shortcuts-dialog.c does).
     this.stopSearch.emit();
+    if (this.hasText()) this.clear();
   }
 
   // gtk: gtksearchentry.c next-match / previous-match key bindings (class_init).

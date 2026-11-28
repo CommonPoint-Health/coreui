@@ -114,7 +114,7 @@ export const NavigationView: Story = {
           <adw-navigation-page #results title="Results" tag="results">
             <adw-header-bar />
             <ng-template adwNavigationPageContent>
-              <adw-status-page iconName="results-multiple-symbolic" title="Results" description="Created when pushed" compact />
+              <adw-status-page iconName="beaker-symbolic" title="Results" description="Created when pushed" compact />
             </ng-template>
           </adw-navigation-page>
         </adw-navigation-view>
@@ -173,7 +173,7 @@ export const Forward: Story = {
 const splitItems = `
   <adw-sidebar-section>
     <adw-sidebar-item title="Summary" iconName="go-home-symbolic" />
-    <adw-sidebar-item title="Results" iconName="results-multiple-symbolic" />
+    <adw-sidebar-item title="Results" iconName="beaker-symbolic" />
     <adw-sidebar-item title="Orders" iconName="pill-symbolic" />
   </adw-sidebar-section>`;
 
