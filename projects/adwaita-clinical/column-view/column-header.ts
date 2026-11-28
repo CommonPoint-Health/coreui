@@ -155,7 +155,7 @@ export class AdwColumnHeader implements OnDestroy {
       this.handle = null;
       return;
     }
-    if (typeof document === 'undefined' || !this.element.isConnected) return;
+    if (!this.element.isConnected) return;
     if (!this.handle) {
       const handle = this.element.ownerDocument.createElement('span');
       handle.className = 'adw-column-resize-handle';

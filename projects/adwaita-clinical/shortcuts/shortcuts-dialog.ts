@@ -133,7 +133,10 @@ export class AdwShortcutRegistry {
    */
   bind(accelerator: string, handler: ShortcutHandler, options: ShortcutBindingOptions = {}): () => void {
     if (!isBindableAccelerator(accelerator)) {
-      console.warn(`AdwShortcutRegistry: "${accelerator}" has no single combination to bind; it is only listed.`);
+      throw new Error(
+        `AdwShortcutRegistry: "${accelerator}" has no single key combination to bind. Bind one combination, ` +
+          'or list the accelerator in a section item without an action.',
+      );
     }
     const scope = options.scope instanceof ElementRef ? options.scope.nativeElement : (options.scope ?? null);
     const binding: Binding = {

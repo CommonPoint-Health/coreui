@@ -370,10 +370,9 @@ export abstract class AdwListBase implements AdwListHost, ControlValueAccessor, 
       if (!isDevMode() || this.selectionMode() === 'none') return;
       for (const row of this.rows()) {
         if (row.element.querySelector(INTERACTIVE)) {
-          console.warn(
+          throw new Error(
             'adw-list: a row in a selectable list contains an interactive element. Listbox options ' +
               'cannot hold controls; use selectionMode="none" instead.',
-            row.element,
           );
         }
       }

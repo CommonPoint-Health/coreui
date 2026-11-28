@@ -182,7 +182,6 @@ export class AdwDialogContainer extends CdkDialogContainer<AdwDialogConfig> {
   /** Records the floating sheet's current size as its natural size, once the fonts are in. */
   private measure(): void {
     const doc = this._elementRef.nativeElement.ownerDocument;
-    const fonts = (doc as Document & { fonts?: FontFaceSet }).fonts;
     const read = () => {
       if (this.options.followsContentSize() || this.bottomSheet() || this.closing() || this.measured()) return;
       const cs = doc.defaultView?.getComputedStyle(this.sheetEl().nativeElement);
@@ -191,8 +190,7 @@ export class AdwDialogContainer extends CdkDialogContainer<AdwDialogConfig> {
       if (!(width > 0) || !(height > 0)) return;
       this.measured.set({ width, height });
     };
-    if (fonts?.ready) fonts.ready.then(read, read);
-    else read();
+    doc.fonts.ready.then(read, read);
   }
   protected readonly sheetClasses = computed(() =>
     ['adw-dialog-sheet', ...this.options.sheetClass, this.bottomSheet() ? 'bottom-sheet' : 'floating'].join(' '),
@@ -245,8 +243,7 @@ export class AdwDialogContainer extends CdkDialogContainer<AdwDialogConfig> {
   animateClose(): Promise<void> {
     this.closing.set(true);
     this._changeDetectorRef.detectChanges();
-    const sheet = this._elementRef.nativeElement.querySelector<HTMLElement>('.adw-dialog-sheet');
-    const animations = sheet?.getAnimations?.() ?? [];
+    const animations = this.sheetEl().nativeElement.getAnimations();
     if (!animations.length) return Promise.resolve();
     return Promise.all(animations.map((a) => a.finished.catch(() => undefined))).then(() => undefined);
   }

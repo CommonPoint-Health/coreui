@@ -91,10 +91,7 @@ describe('AdwAlertDialog', () => {
     ]);
     expect(document.querySelector('button[data-response="cancel"]')!.classList).toContain('destructive-action');
     expect(ref.getResponseLabel('sign')).toBe('Sign and Send');
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    ref.setResponseEnabled('missing', false);
-    expect(warn).toHaveBeenCalled();
-    warn.mockRestore();
+    expect(() => ref.setResponseEnabled('missing', false)).toThrowError(/AdwAlertDialogRef: no response "missing"/);
     let result: string | undefined;
     ref.closed.subscribe((r) => (result = r));
     await dialog.chooseResponse('sign');

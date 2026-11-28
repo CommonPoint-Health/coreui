@@ -121,6 +121,10 @@ describe('AdwShortcutRegistry binding', () => {
     expect(fn).not.toHaveBeenCalled();
   });
 
+  it('refuses to bind an accelerator with no single combination', () => {
+    expect(() => registry.bind('<Alt>1...9', vi.fn())).toThrowError(/AdwShortcutRegistry: "<Alt>1...9" has no single key combination/);
+  });
+
   it('binds the actions of registered items and unbinds them with the section', () => {
     const fn = vi.fn();
     const off = registry.register({ title: 'Edit', items: [{ title: 'Undo', accelerator: '<Primary>z', action: fn }] });

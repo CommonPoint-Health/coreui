@@ -4,6 +4,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  ErrorHandler,
   ViewEncapsulation,
   booleanAttribute,
   computed,
@@ -207,6 +208,7 @@ export class AdwAppearanceSettings {
   protected readonly font = inject(FontService);
   private readonly accentConfig = inject(ACCENT_CONFIG);
   private readonly dir = inject(Directionality);
+  private readonly errorHandler = inject(ErrorHandler);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
   /** The group's title. Default "Appearance"; empty for none. */
@@ -288,17 +290,17 @@ export class AdwAppearanceSettings {
   });
 
   protected setScheme(choice: string | null): void {
-    if (choice === 'system' || choice === 'light' || choice === 'dark') void this.theme.setColorScheme(choice);
+    if (choice === 'system' || choice === 'light' || choice === 'dark') this.save(this.theme.setColorScheme(choice));
   }
 
   /** Off follows the system again, unless the system asks for more contrast; then it pins normal. */
   protected setHighContrast(on: boolean): void {
-    void this.theme.setContrast(on ? 'more' : this.theme.systemHighContrast() ? 'normal' : 'system');
+    this.save(this.theme.setContrast(on ? 'more' : this.theme.systemHighContrast() ? 'normal' : 'system'));
   }
 
   protected setAccent(name: string): void {
     if (name === this.selectedAccent() && this.accent.accent() !== null) return;
-    void this.accent.setAccent(name);
+    this.save(this.accent.setAccent(name));
   }
 
   /** While dragging: apply the level without saving it. */
@@ -308,11 +310,16 @@ export class AdwAppearanceSettings {
 
   /** On release (or a key press): save it. */
   protected saveDensity(): void {
-    void this.density.setDensity(this.density.level());
+    this.save(this.density.setDensity(this.density.level()));
   }
 
   protected setFont(value: DocumentFont | null): void {
-    if (value) void this.font.setFont(value);
+    if (value) this.save(this.font.setFont(value));
+  }
+
+  /** The choice is applied already; a failed save in the app's storage goes to its ErrorHandler. */
+  private save(saving: Promise<void>): void {
+    saving.catch((error: unknown) => this.errorHandler.handleError(error));
   }
 
   protected onAccentKey(event: KeyboardEvent): void {

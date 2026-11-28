@@ -105,8 +105,7 @@ export class AdwAlertDialogRef extends AdwDialogRef<string> {
   private update(id: string, change: Partial<AlertResponse>): void {
     if (!this.hasResponse(id)) {
       // g_return_if_fail (adw_alert_dialog_has_response (self, response))
-      console.warn(`AdwAlertDialogRef: no response "${id}".`);
-      return;
+      throw new Error(`AdwAlertDialogRef: no response "${id}". Add it with setResponses() before changing it.`);
     }
     this.list.update((list) => list.map((r) => (r.id === id ? { ...r, ...change } : r)));
   }
