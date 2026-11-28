@@ -51,6 +51,13 @@ export {
   type AdwDropEvent,
   type DropEffect,
 } from './lib/drop-target';
-export { STATUS_VARIANTS, __readStatus, __statusClass, type StatusVariant } from './lib/status';
+export {
+  STATUS_VARIANTS,
+  __STATUS_ICONS,
+  __readStatus,
+  __statusClass,
+  __statusLabel,
+  type StatusVariant,
+} from './lib/status';
 export { ADW_OVERRIDABLE, __ADW_OVERRIDE_PRESENTER, __overrideDescription, type AdwOverridable } from './lib/override';
 export { __loadStyles } from './lib/load-styles';

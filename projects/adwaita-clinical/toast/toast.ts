@@ -25,7 +25,8 @@ import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { Observable, Subject } from 'rxjs';
 import { AdwButton } from 'adwaita-clinical/button';
-import { AdwIcon, type IconName } from 'adwaita-clinical/icon';
+import { AdwIcon } from 'adwaita-clinical/icon';
+import { __STATUS_ICONS, __statusLabel } from 'adwaita-clinical';
 
 /** AdwToastPriority: high toasts show at once, putting the current one back in the queue. */
 export type ToastPriority = 'normal' | 'high';
@@ -37,30 +38,6 @@ export type ToastPriority = 'normal' | 'high';
  */
 export type ToastVariant = 'default' | 'success' | 'warning' | 'error' | 'urgent' | 'critical';
 
-/** The icon of each status (AdwBanner has the same). */
-const STATUS_ICONS = {
-  success: 'circle-check-symbolic',
-  warning: 'dialog-warning-symbolic',
-  error: 'dialog-error-symbolic',
-  urgent: 'alarm-clock-symbolic',
-  critical: 'dialog-error-symbolic',
-} as const satisfies Record<Exclude<ToastVariant, 'default'>, IconName>;
-
-/** The spoken name of a status, read before the message. */
-function statusLabel(variant: Exclude<ToastVariant, 'default'>): string {
-  switch (variant) {
-    case 'success':
-      return $localize`:@@adw.status.success:Success`;
-    case 'warning':
-      return $localize`:@@adw.status.warning:Warning`;
-    case 'error':
-      return $localize`:@@adw.status.error:Error`;
-    case 'urgent':
-      return $localize`:@@adw.status.urgent:Urgent`;
-    case 'critical':
-      return $localize`:@@adw.status.critical:Critical`;
-  }
-}
 
 /** What a custom title template gets: the toast as `$implicit`. */
 export interface ToastTitleContext {
@@ -198,7 +175,7 @@ export class AdwToastWidget {
   protected readonly closeLabel = CLOSE;
   protected readonly status = computed(() => {
     const v = this.toast().variant;
-    return v === 'default' ? null : { icon: STATUS_ICONS[v], label: statusLabel(v) };
+    return v === 'default' ? null : { icon: __STATUS_ICONS[v], label: __statusLabel(v) };
   });
   private readonly inhibitors = new Set<string>();
   /** Whether hover, focus or a press holds the timeout (inhibit_hide / uninhibit_hide). */
@@ -368,7 +345,7 @@ export class AdwToastOverlay {
     const v = toast.variant;
     // Not in libadwaita (decision 0068): the status is read first; the urgent levels interrupt.
     const politeness = v === 'error' || v === 'urgent' || v === 'critical' ? 'assertive' : 'polite';
-    const withStatus = (title: string) => (v === 'default' ? title : statusTitle(statusLabel(v), title));
+    const withStatus = (title: string) => (v === 'default' ? title : statusTitle(__statusLabel(v), title));
     if (!toast.customTitle()) {
       this.announcer.announce(appeared(withStatus(toast.title()), toast.buttonLabel()), politeness);
       return;

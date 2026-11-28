@@ -2200,8 +2200,7 @@
     </unit>
     <unit id="adw.status.critical">
       <notes>
-        <note category="location">banner/banner.ts</note>
-        <note category="location">toast/toast.ts</note>
+        <note category="location">src/lib/status.ts</note>
       </notes>
       <segment state="initial">
         <source>Critical</source>
@@ -2209,8 +2208,7 @@
     </unit>
     <unit id="adw.status.error">
       <notes>
-        <note category="location">banner/banner.ts</note>
-        <note category="location">toast/toast.ts</note>
+        <note category="location">src/lib/status.ts</note>
       </notes>
       <segment state="initial">
         <source>Error</source>
@@ -2218,8 +2216,7 @@
     </unit>
     <unit id="adw.status.success">
       <notes>
-        <note category="location">banner/banner.ts</note>
-        <note category="location">toast/toast.ts</note>
+        <note category="location">src/lib/status.ts</note>
       </notes>
       <segment state="initial">
         <source>Success</source>
@@ -2227,8 +2224,7 @@
     </unit>
     <unit id="adw.status.urgent">
       <notes>
-        <note category="location">banner/banner.ts</note>
-        <note category="location">toast/toast.ts</note>
+        <note category="location">src/lib/status.ts</note>
       </notes>
       <segment state="initial">
         <source>Urgent</source>
@@ -2236,8 +2232,7 @@
     </unit>
     <unit id="adw.status.warning">
       <notes>
-        <note category="location">banner/banner.ts</note>
-        <note category="location">toast/toast.ts</note>
+        <note category="location">src/lib/status.ts</note>
       </notes>
       <segment state="initial">
         <source>Warning</source>
