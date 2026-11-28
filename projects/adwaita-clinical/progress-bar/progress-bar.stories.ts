@@ -116,3 +116,16 @@ export const Pulse: Story = {
   decorators: [moduleMetadata({ imports: [PulseDemo] })],
   render: () => ({ template: `<adw-pulse-demo />` }),
 };
+
+/** `variant` (decision 0068) colours the fill with a status colour. */
+export const Status: Story = {
+  render: () => ({
+    template: `
+      <div class="background" style="${grid}">
+        @for (v of ['success', 'warning', 'error', 'urgent', 'critical']; track v) {
+          <span [id]="'ps-' + v">{{ v }}</span>
+          <adw-progress-bar [attr.aria-labelledby]="'ps-' + v" [fraction]="0.6" [variant]="$any(v)" />
+        }
+      </div>`,
+  }),
+};

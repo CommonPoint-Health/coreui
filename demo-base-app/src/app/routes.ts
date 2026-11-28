@@ -45,6 +45,14 @@ export const PAGES: readonly DemoPage[] = [
     load: () => import('./pages/inputs').then((m) => m.InputsPage),
   },
   {
+    path: 'forms',
+    title: 'Forms & Dates',
+    subtitle: 'Form fields, dates, times, chips, files',
+    icon: 'calendar-symbolic',
+    section: 'Widgets',
+    load: () => import('./pages/forms').then((m) => m.FormsPage),
+  },
+  {
     path: 'lists',
     title: 'Lists & Rows',
     subtitle: 'Boxed lists, rows, preferences',

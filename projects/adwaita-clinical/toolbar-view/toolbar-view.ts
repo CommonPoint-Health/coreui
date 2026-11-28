@@ -14,7 +14,9 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { __observeResize } from 'adwaita-clinical';
+import { __observeResize, __loadStyles } from 'adwaita-clinical';
+import { __AdwToolbarViewStyles } from './toolbar-view-styles';
+import { __AdwToolbarsStyles } from 'adwaita-clinical/header-bar';
 
 /** AdwToolbarStyle: `flat` (no background; a shadow when content scrolls under it), `raised`, `raised-border`. */
 export type ToolbarStyle = 'flat' | 'raised' | 'raised-border';
@@ -68,7 +70,6 @@ export class AdwBottomBar {}
       </div>
     </div>
   `,
-  styleUrl: './toolbar-view.scss',
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
@@ -81,6 +82,8 @@ export class AdwBottomBar {}
   },
 })
 export class AdwToolbarView {
+  /** Shared stylesheets, added to the page once (decision 0071). */
+  protected readonly __styles = __loadStyles(__AdwToolbarsStyles, __AdwToolbarViewStyles);
   private readonly destroyRef = inject(DestroyRef);
 
   /** Look of the top bar area (AdwToolbarView:top-bar-style). */

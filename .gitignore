@@ -51,3 +51,6 @@ yarn-error.log*
 *.tgz
 /e2e/visual/__screenshots__/
 /worktrees/
+
+# Generated font binaries; keep their reproducible build scripts and metadata.
+/projects/adwaita-clinical/fonts/*.woff2

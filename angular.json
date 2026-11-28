@@ -40,7 +40,6 @@
             "browserTarget": "adwaita-clinical:build",
             "port": 6006,
             "tsConfig": ".storybook/tsconfig.json",
-            "styles": [".storybook/storybook.scss"],
             "compodoc": false
           }
         },
@@ -51,7 +50,6 @@
             "browserTarget": "adwaita-clinical:build",
             "outputDir": "dist/storybook",
             "tsConfig": ".storybook/tsconfig.json",
-            "styles": [".storybook/storybook.scss"],
             "compodoc": false
           }
         }

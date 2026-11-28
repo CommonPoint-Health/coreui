@@ -12,3 +12,6 @@ export {
 } from './dropdown-base';
 export { NONE_LABEL as __NONE_LABEL, SEARCH_PLACEHOLDER as __SEARCH_PLACEHOLDER } from './dropdown';
 export { ADW_OPTION_PARENT as __ADW_OPTION_PARENT } from './option';
+
+// Internal: shared stylesheets, loaded once (decision 0071). Not public API.
+export { __AdwDropdownStyles } from './dropdown-styles';

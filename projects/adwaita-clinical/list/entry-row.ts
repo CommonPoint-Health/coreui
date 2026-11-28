@@ -26,7 +26,9 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { AdwButton } from 'adwaita-clinical/button';
 import { AdwIcon } from 'adwaita-clinical/icon';
 import { ADW_LIST_ROW, AdwListRowBase, trackInvalid, type RowSearchText } from './list-base';
-import { __uniqueId as uniqueId } from 'adwaita-clinical';
+import { __uniqueId as uniqueId, __statusClass, type StatusVariant, __loadStyles } from 'adwaita-clinical';
+import { __AdwListStyles } from './list-styles';
+import { __AdwRowsStyles } from './rows-styles';
 
 const APPLY = $localize`:@@adw.entry-row.apply:Apply`;
 // Shared with AdwPasswordEntry: the same strings, translated once.
@@ -87,7 +89,7 @@ function entryRowTemplate(suffix: string): string {
     class: 'adw-entry-row entry',
     '[class.focused]': 'editing()',
     '[class.monospace]': 'monospace()',
-    '[class.error]': 'invalid()',
+    '[class]': 'statusClass()',
   },
 })
 export abstract class AdwEntryRowBase extends AdwListRowBase implements ControlValueAccessor, OnInit {
@@ -110,6 +112,12 @@ export abstract class AdwEntryRowBase extends AdwListRowBase implements ControlV
   readonly showApplyButton = input(false, { transform: booleanAttribute });
   /** The text in the monospace font (`.monospace`). */
   readonly monospace = input(false, { transform: booleanAttribute });
+  /**
+   * A status colour (decision 0068), e.g. `warning` for a value outside the
+   * reference range. A failed validation shows `error` instead. Say what the
+   * status means in the field's hint; colour alone does not (WCAG 1.4.1).
+   */
+  readonly variant = input<StatusVariant | null>(null);
   /** The `autocomplete` attribute of the text field. */
   readonly autocomplete = input<string | null>(null);
   /** The `inputmode` attribute of the text field. */
@@ -127,6 +135,7 @@ export abstract class AdwEntryRowBase extends AdwListRowBase implements ControlV
   /** Changed since focusing, with the apply button enabled (GTK's text_changed). */
   protected readonly textChanged = signal(false);
   protected readonly invalid = signal(false);
+  protected readonly statusClass = computed(() => __statusClass(this.invalid(), this.variant()));
   /** Show the indicator icon while editing (the password row's Caps Lock). */
   protected readonly showIndicator = signal(false);
 
@@ -227,7 +236,6 @@ export abstract class AdwEntryRowBase extends AdwListRowBase implements ControlV
   exportAs: 'adwEntryRow',
   imports: [AdwIcon, AdwButton],
   template: entryRowTemplate(''),
-  styleUrls: ['./list.scss', './rows.scss'],
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
@@ -236,6 +244,8 @@ export abstract class AdwEntryRowBase extends AdwListRowBase implements ControlV
   ],
 })
 export class AdwEntryRow extends AdwEntryRowBase {
+  /** Shared stylesheets, added to the page once (decision 0071). */
+  protected readonly __styles = __loadStyles(__AdwListStyles, __AdwRowsStyles);
   /** The input purpose (`type` of the text field). */
   readonly type = input<EntryRowType>('text');
 
@@ -265,7 +275,6 @@ export class AdwEntryRow extends AdwEntryRowBase {
             (mousedown)="$event.preventDefault()" (click)="togglePeek()">
       <adw-icon [name]="peeking() ? 'view-conceal-symbolic' : 'view-reveal-symbolic'" />
     </button>`),
-  styleUrls: ['./list.scss', './rows.scss'],
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
@@ -279,6 +288,8 @@ export class AdwEntryRow extends AdwEntryRowBase {
   },
 })
 export class AdwPasswordEntryRow extends AdwEntryRowBase {
+  /** Shared stylesheets, added to the page once (decision 0071). */
+  protected readonly __styles = __loadStyles(__AdwListStyles, __AdwRowsStyles);
   private readonly announcer = inject(LiveAnnouncer);
   protected readonly showLabel = SHOW;
   /** Whether the text is shown. */

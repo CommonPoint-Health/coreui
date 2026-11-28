@@ -258,4 +258,24 @@ $dimmed-surfaces: ('window', 'view', 'card', 'dialog', 'popover', 'sidebar', 'se
     }
     --ac-field-dim-opacity: #{$hc-field-dim};
   }
+
+  // The undershoot shade's stops (mixins: undershoot): a 4px fade, or in high contrast a 1px
+  // border line (adw: _drawing.scss undershoot). Lengths only: the colours resolve where the
+  // shade is drawn, so one rule draws both and components need no high-contrast copy.
+  :root {
+    --ac-undershoot-line: 0px;
+    --ac-undershoot-fade: 4px;
+  }
+
+  @media (prefers-contrast: more) {
+    :root:not([data-ac-contrast='normal']) {
+      --ac-undershoot-line: 1px;
+      --ac-undershoot-fade: 1px;
+    }
+  }
+
+  :root[data-ac-contrast='more'] {
+    --ac-undershoot-line: 1px;
+    --ac-undershoot-fade: 1px;
+  }
 }

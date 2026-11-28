@@ -26,7 +26,10 @@ import {
   moveBetweenRows,
   type RowSearchText,
 } from './list-base';
-import { __uniqueId as uniqueId } from 'adwaita-clinical';
+import { __uniqueId as uniqueId, __loadStyles } from 'adwaita-clinical';
+import { __AdwActionRowStyles } from './action-row-styles';
+import { __AdwListStyles } from './list-styles';
+import { __AdwRowsStyles } from './rows-styles';
 
 /**
  * A row that reveals nested rows below it (AdwExpanderRow; APG Disclosure).
@@ -83,7 +86,6 @@ import { __uniqueId as uniqueId } from 'adwaita-clinical';
         </div>
       </div>
     </div>`,
-  styleUrls: ['./list.scss', './action-row.scss', './rows.scss'],
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
@@ -98,6 +100,8 @@ import { __uniqueId as uniqueId } from 'adwaita-clinical';
   },
 })
 export class AdwExpanderRow extends AdwActionRowBase implements AdwListHost {
+  /** Shared stylesheets, added to the page once (decision 0071). */
+  protected readonly __styles = __loadStyles(__AdwListStyles, __AdwActionRowStyles, __AdwRowsStyles);
   protected readonly nestedId = uniqueId('adw-expander-row-list');
   private readonly headerActivator = viewChild.required<ElementRef<HTMLButtonElement>>('activator');
 

@@ -99,8 +99,9 @@ export class AdwTimeEntryHarness extends ComponentHarness {
     const options = await this.documentRoot.locatorForAll(`#${id} [role="option"]`)();
     return Promise.all(
       options.map(async (o) => ({
-        text: (await o.text()).trim(),
-        unavailable: (await o.getAttribute('aria-disabled')) === 'true',
+        text: (await o.text({ exclude: '.visually-hidden' })).trim(),
+        // Drawn unavailable; with allowOverride it can still be picked (not aria-disabled).
+        unavailable: await o.hasClass('unavailable'),
         selected: (await o.getAttribute('aria-selected')) === 'true',
       })),
     );
@@ -111,8 +112,19 @@ export class AdwTimeEntryHarness extends ComponentHarness {
     const id = await (await this.listButton())?.getAttribute('aria-controls');
     if (!id) throw new Error('The list is not open.');
     for (const o of await this.documentRoot.locatorForAll(`#${id} [role="option"]`)()) {
-      if ((await o.text()).trim() === text) return o.click();
+      if ((await o.text({ exclude: '.visually-hidden' })).trim() === text) return o.click();
     }
     throw new Error(`No option "${text}".`);
+  }
+
+  /** Whether the value overrides an unavailable time (decision 0070). */
+  async isOverridden(): Promise<boolean> {
+    return (await this.host()).hasClass('overridden');
+  }
+
+  /** The override's description read to screen readers ("Overridden: …"), or null. */
+  async getOverrideDescription(): Promise<string | null> {
+    const el = await this.locatorForOptional('[id*="-override"]')();
+    return el ? (await el.text()).trim() : null;
   }
 }

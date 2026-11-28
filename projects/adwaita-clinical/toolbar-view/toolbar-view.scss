@@ -14,7 +14,6 @@
 @use '../styles/mixins' as *;
 @use '../styles/tokens/colors.generated' as c;
 @use '../styles/tokens/shape.generated' as s;
-@use '../header-bar/toolbar' as t;
 
 // GtkRevealer: 250ms ease-out-cubic (gtkrevealer.c), as AdwBanner.
 $ease-out-cubic: e.easing('ease-out-cubic');
@@ -320,21 +319,7 @@ $raised-shadow-color: color-mix(in srgb, var(--headerbar-shade-color) 50%, trans
     }
   }
 
-  // ------------------------------------------------------------ %toolbar
-
-  // One copy of %toolbar for the three bars in this entry point: its button
-  // state selectors are long, and a copy per bar (or a selector list, which
-  // Sass expands per bar) broke the 64 kB component style budget. Its rules
-  // only target descendants. :is() takes its most specific argument, so
-  // AdwToolbar's flat buttons gain two classes; nothing else styles buttons
-  // inside a .toolbar at that specificity.
-  :is(
-      .adw-toolbar.toolbar,
-      .adw-action-bar > .revealer > .revealer-child > .box,
-      .adw-search-bar > .revealer > .revealer-child > .box
-    ) {
-    @include t.toolbar;
-  }
+  // %toolbar for the toolbar, action bar and search bar: header-bar/toolbars.scss, loaded once.
 
   // ------------------------------------------------------------ AdwActionBar
 

@@ -19,8 +19,9 @@ import {
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { AdwIcon } from 'adwaita-clinical/icon';
-import { __AdwDisabledLink } from 'adwaita-clinical';
+import { __AdwDisabledLink, __loadStyles } from 'adwaita-clinical';
 import { AdwButtonContent } from './button-content';
+import { __AdwButtonStyles } from './button-styles';
 
 /** Button appearance (Terra emphasis → `suggested`, CLAUDE.md §2). */
 export type ButtonVariant = 'default' | 'suggested' | 'destructive';
@@ -111,11 +112,13 @@ export abstract class AdwButtonBase {
   exportAs: 'adwButton',
   hostDirectives: [__AdwDisabledLink],
   template: '<ng-content />',
-  styleUrl: './button.scss',
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class AdwButton extends AdwButtonBase {}
+export class AdwButton extends AdwButtonBase {
+  /** Shared stylesheets, added to the page once (decision 0071). */
+  protected readonly __styles = __loadStyles(__AdwButtonStyles);
+}
 
 /**
  * A button that stays pressed (GtkToggleButton), exposed as `aria-pressed`.
@@ -133,7 +136,6 @@ export class AdwButton extends AdwButtonBase {}
   selector: 'button[adw-toggle-button]',
   exportAs: 'adwToggleButton',
   template: '<ng-content />',
-  styleUrl: './button.scss',
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => AdwToggleButton), multi: true }],
@@ -145,6 +147,8 @@ export class AdwButton extends AdwButtonBase {}
   },
 })
 export class AdwToggleButton extends AdwButtonBase implements ControlValueAccessor {
+  /** Shared stylesheets, added to the page once (decision 0071). */
+  protected readonly __styles = __loadStyles(__AdwButtonStyles);
   /** Whether the button is pressed (GtkToggleButton:active). */
   readonly active = model(false);
 

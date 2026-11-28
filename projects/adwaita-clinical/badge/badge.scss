@@ -61,6 +61,19 @@
       color: var(--error-color);
     }
 
+    // Not in libadwaita (decision 0068): the clinical urgency levels, tinted like error.
+    &.urgent {
+      ---badge-fill: var(--ac-urgent-bg-color);
+      ---badge-tint: 18%;
+      color: var(--ac-urgent-color);
+    }
+
+    &.critical {
+      ---badge-fill: var(--ac-critical-bg-color);
+      ---badge-tint: 18%;
+      color: var(--ac-critical-color);
+    }
+
     @include high-contrast {
       box-shadow: inset 0 0 0 1px currentColor;
     }

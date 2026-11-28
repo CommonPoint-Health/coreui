@@ -31,11 +31,15 @@ export default defineConfig({
     { name: 'a11y', testMatch: 'a11y/**/*.spec.ts' },
     { name: 'text-spacing', testMatch: 'text-spacing/**/*.spec.ts' },
     // Phase 2a D1: the a11y and text-spacing suites also run in WebKit (iPads and Macs) and
-    // Firefox, in every mode. No screenshots: the visual suite stays Chromium only.
+    // Firefox. No screenshots: the visual suite stays Chromium only.
+    // axe's DOM and ARIA rules give the same result in every engine; only what the engine draws
+    // differs (contrast, 24px targets). So a11y runs there in the modes that change colours or
+    // sizes (light, dark, hc-dark, dense); text spacing keeps both fonts (decision 0073).
     ...(['webkit', 'firefox'] as const).flatMap((engine) =>
       (['a11y', 'text-spacing'] as const).map((suite) => ({
         name: `${suite}-${engine}`,
         testMatch: `${suite}/**/*.spec.ts`,
+        ...(suite === 'a11y' ? { grep: /\[(light|dark|hc-dark|dense)\]$/ } : {}),
         use: {
           ...devices[engine === 'webkit' ? 'Desktop Safari' : 'Desktop Firefox'],
           viewport: { width: 800, height: 600 },

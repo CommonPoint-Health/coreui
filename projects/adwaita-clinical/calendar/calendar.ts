@@ -116,7 +116,9 @@ const MAX_MONTHS = 3;
  * are the app's concern (CLAUDE.md §9). Angular forms.
  *
  * `unavailable` days (ranges, decision 0051) are drawn disabled and struck
- * through; arrows still reach them, but they can't be chosen. `selection="range"`
+ * through; arrows still reach them, but they can't be chosen, unless
+ * `allowUnavailable` is set (an override, decision 0070): then they can be
+ * chosen and their name says they are unavailable. `selection="range"`
  * chooses `[(range)]` with two clicks (start, then end; a day before the start
  * starts again); the ends are filled and the days between take the selected-row
  * tint. `months="2"` shows months side by side, each with its own heading.
@@ -227,7 +229,7 @@ const MAX_MONTHS = 3;
                     [class.in-range]="isInRange(day.date)"
                     [attr.aria-selected]="isSelected(day.date)"
                     [attr.aria-current]="day.today ? 'date' : null"
-                    [attr.aria-disabled]="day.disabled || day.unavailable || isDisabled() ? 'true' : null"
+                    [attr.aria-disabled]="day.disabled || (day.unavailable && !allowUnavailable()) || isDisabled() ? 'true' : null"
                     [attr.aria-label]="day.name"
                     [attr.tabindex]="isFocusDay(day.date) && !isDisabled() ? 0 : -1"
                     [attr.data-date]="day.date.getTime()"
@@ -261,6 +263,11 @@ export class AdwCalendar implements ControlValueAccessor {
   readonly max = input<Date | null>(null);
   /** Days that can't be chosen: ranges of whole days, both ends inclusive (decision 0051). */
   readonly unavailable = input<readonly AdwDateRange[]>([]);
+  /**
+   * Lets unavailable days be chosen (an override, decision 0070). They stay
+   * struck through, and their accessible name says they are unavailable.
+   */
+  readonly allowUnavailable = input(false, { transform: booleanAttribute });
   /** Days drawn as marked (gtk_calendar_mark_day). */
   readonly markedDays = input<readonly Date[] | ((day: Date) => boolean)>([]);
   /** Months shown side by side (1 to 3); with more than one, each has its own heading. */
@@ -356,7 +363,7 @@ export class AdwCalendar implements ControlValueAccessor {
           return {
             date,
             label: dayFmt.format(date),
-            name: nameFmt.format(date),
+            name: this.dayName(nameFmt.format(date), unavailable.find(date)),
             otherMonth,
             blank: otherMonth && count > 1,
             today: isSameDay(date, today),
@@ -446,8 +453,20 @@ export class AdwCalendar implements ControlValueAccessor {
     this.focusDay.set(this.clamp(d));
   }
 
+  /**
+   * An overridable unavailable day is not aria-disabled, so its name says it
+   * is unavailable (and why); otherwise aria-disabled says enough.
+   */
+  private dayName(name: string, range: AdwDateRange | null): string {
+    if (!range || !this.allowUnavailable()) return name;
+    const reason = range.reason;
+    return reason
+      ? $localize`:@@adw.calendar.unavailable-day-reason:${name}:DAY:, unavailable: ${reason}:REASON:`
+      : $localize`:@@adw.calendar.unavailable-day:${name}:DAY:, unavailable`;
+  }
+
   protected choose(day: Day): void {
-    if (day.disabled || day.unavailable || this.isDisabled()) return;
+    if (day.disabled || (day.unavailable && !this.allowUnavailable()) || this.isDisabled()) return;
     // gtkcalendar.c: choosing a neighbouring month's day shows that month.
     if (day.otherMonth) this.month.set(startOfMonth(day.date));
     this.focusDay.set(day.date);

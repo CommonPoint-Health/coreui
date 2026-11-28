@@ -4,15 +4,19 @@ import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/c
 import {
   AdwColumnHeader,
   AdwColumnView,
+  AdwColumnViewColumns,
   AdwColumnViewRow,
   AdwSortHeader,
   AdwTreeExpander,
+  type ColumnViewColumnOption,
   type ColumnViewRowReorder,
   type SortDirection,
 } from 'adwaita-clinical/column-view';
 import { AdwEditableLabel } from 'adwaita-clinical/entry';
 import { AdwIcon } from 'adwaita-clinical/icon';
 import { AdwGridView, AdwGridViewItem } from 'adwaita-clinical/layout';
+import { AdwPaginator } from 'adwaita-clinical/paginator';
+import { AdwSwitch } from 'adwaita-clinical/switch';
 import { AdwToggle, AdwToggleGroup } from 'adwaita-clinical/toggle-group';
 
 interface Patient {
@@ -71,12 +75,15 @@ const BEDS: Bed[] = Array.from({ length: 600 }, (_, i) => ({
   imports: [
     AdwColumnHeader,
     AdwColumnView,
+    AdwColumnViewColumns,
     AdwColumnViewRow,
     AdwEditableLabel,
     AdwGridView,
     AdwGridViewItem,
     AdwIcon,
+    AdwPaginator,
     AdwSortHeader,
+    AdwSwitch,
     AdwToggle,
     AdwToggleGroup,
     AdwTreeExpander,
@@ -97,9 +104,13 @@ const BEDS: Bed[] = Array.from({ length: 600 }, (_, i) => ({
             <button adw-toggle name="single">Single</button>
             <button adw-toggle name="multiple">Multiple</button>
           </adw-toggle-group>
+          <span id="dt-loading">Loading</span>
+          <button adw-switch aria-labelledby="dt-loading" [(active)]="loading"></button>
+          <adw-column-view-columns class="demo-push" [for]="sortView" [columns]="columnOptions" />
         </div>
         <div class="demo-scroll">
-          <table adw-column-view showColumnSeparators showRowSeparators reorderableRows activatableRows
+          <table adw-column-view #sortView="adwColumnView" showColumnSeparators showRowSeparators reorderableRows activatableRows
+                 [loading]="loading()" [loadingRows]="4" [(hiddenColumns)]="hidden"
                  [selectionMode]="mode() === 'multiple' ? 'multiple' : 'single'"
                  [dataSource]="sorted()" [(selection)]="selection"
                  [(sortColumn)]="sortColumn" [(sortDirection)]="sortDirection"
@@ -123,18 +134,18 @@ const BEDS: Bed[] = Array.from({ length: 600 }, (_, i) => ({
               <th cdk-header-cell *cdkHeaderCellDef adwSortHeader="age">Age</th>
               <td cdk-cell *cdkCellDef="let p" class="numeric">{{ p.age }}</td>
             </ng-container>
-            <tr cdk-header-row *cdkHeaderRowDef="columns; sticky: true"></tr>
-            <tr cdk-row *cdkRowDef="let p; columns: columns" [adwRow]="p"></tr>
+            <tr cdk-header-row *cdkHeaderRowDef="sortView.visibleColumns(columns); sticky: true"></tr>
+            <tr cdk-row *cdkRowDef="let p; columns: sortView.visibleColumns(columns)" [adwRow]="p"></tr>
           </table>
         </div>
-        <p class="dimmed">Selected: {{ selectedNames() || '–' }} · sorted by {{ sortColumn() ?? 'none' }} {{ sortDirection() }}</p>
+        <p class="dimmed">Selected: {{ selectedNames() || '–' }} · sorted by {{ sortColumn() ?? 'none' }} {{ sortDirection() }} · hidden: {{ hidden().join(', ') || 'none' }}</p>
       </section>
 
       <section class="demo-section" aria-labelledby="dt-cols">
         <h2 class="title-4" id="dt-cols">Reorderable, resizable columns</h2>
         <p class="dimmed">Drag a header, or focus it and press Ctrl+Shift+Left/Right. Order: {{ columnOrder().join(', ') }}</p>
         <div class="demo-scroll">
-          <table adw-column-view showColumnSeparators reorderableColumns dataTable [dataSource]="patients()"
+          <table adw-column-view showColumnSeparators reorderableColumns dataTable [dataSource]="pagedPatients()"
                  (columnsReordered)="columnOrder.set([...$event.order])"
                  aria-label="Patients, reorderable columns">
             @for (column of allColumns; track column) {
@@ -147,6 +158,8 @@ const BEDS: Bed[] = Array.from({ length: 600 }, (_, i) => ({
             <tr cdk-row *cdkRowDef="let p; columns: columnOrder()"></tr>
           </table>
         </div>
+        <adw-paginator aria-label="Patients pages" [length]="patients().length" [(page)]="patientPage"
+                       [(pageSize)]="patientPageSize" [pageSizeOptions]="[2, 4, 6]" />
       </section>
 
       <section class="demo-section" aria-labelledby="dt-tree">
@@ -187,6 +200,7 @@ const BEDS: Bed[] = Array.from({ length: 600 }, (_, i) => ({
   `,
   styles: `
     .demo-scroll { overflow: auto; max-block-size: 360px; }
+    .demo-push { margin-inline-start: auto; }
     .demo-grid { block-size: 360px; }
     .demo-bed { display: grid; justify-items: center; gap: 4px; padding-block: 12px; text-align: center; --ac-icon-size: 32px; }
   `,
@@ -194,6 +208,21 @@ const BEDS: Bed[] = Array.from({ length: 600 }, (_, i) => ({
 export class DataPage {
   protected readonly patients = signal<Patient[]>(PATIENTS.map((p) => ({ ...p })));
   protected readonly columns = ['name', 'mrn', 'ward', 'age'];
+  protected readonly columnOptions: ColumnViewColumnOption[] = [
+    { id: 'name', title: 'Name' },
+    { id: 'mrn', title: 'MRN' },
+    { id: 'ward', title: 'Ward' },
+    { id: 'age', title: 'Age' },
+  ];
+  protected readonly hidden = signal<readonly string[]>([]);
+  protected readonly loading = signal(false);
+  protected readonly patientPage = signal(1);
+  protected readonly patientPageSize = signal(4);
+  protected readonly pagedPatients = computed(() => {
+    const size = this.patientPageSize();
+    const start = (this.patientPage() - 1) * size;
+    return this.patients().slice(start, start + size);
+  });
   protected readonly allColumns: (keyof Patient)[] = ['name', 'mrn', 'ward', 'age'];
   protected readonly headers: Record<string, string> = { name: 'Name', mrn: 'MRN', ward: 'Ward', age: 'Age' };
   protected readonly columnOrder = signal<string[]>(['name', 'mrn', 'ward', 'age']);

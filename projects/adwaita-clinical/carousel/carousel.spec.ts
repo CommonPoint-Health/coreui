@@ -66,6 +66,21 @@ describe('AdwCarousel', () => {
     expect(scrollTo).toHaveBeenLastCalledWith(0);
   });
 
+  it('turns the page from a mouse drag before snapping comes back', async () => {
+    const { scrollTo, el } = await setup();
+    const viewport = el.querySelector<HTMLElement>('.viewport')!;
+    // Snapping back on while the drag sits between pages would pull it to the nearer page first.
+    const snapAtScroll: string[] = [];
+    scrollTo.mockImplementation(() => void snapAtScroll.push(viewport.style.scrollSnapType));
+    const pointer = (type: string, x: number) =>
+      viewport.dispatchEvent(new PointerEvent(type, { pointerId: 1, pointerType: 'mouse', button: 0, clientX: x, clientY: 0, bubbles: true, cancelable: true }));
+    pointer('pointerdown', 200);
+    for (let x = 180; x >= 20; x -= 20) pointer('pointermove', x);
+    pointer('pointerup', 20);
+    expect(scrollTo).toHaveBeenCalledTimes(1);
+    expect(snapAtScroll).toEqual(['none']);
+  });
+
   it('mirrors the horizontal arrows in RTL', async () => {
     const { carousel, scrollTo } = await setup('rtl');
     await carousel.pressKey(TestKey.LEFT_ARROW);

@@ -25,13 +25,8 @@ import { AdwContextMenu, isContextMenuKey, type AdwPopoverMenu } from 'adwaita-c
 import { AdwActionRow, AdwRowSuffix } from 'adwaita-clinical/list';
 import { AdwPreferencesGroup } from 'adwaita-clinical/preferences';
 import { __STATUS_PAGE_COMPACT } from 'adwaita-clinical/status-page';
-import {
-  type AdwDropEvent,
-  AdwDropTarget,
-  DROP_ACTIVATE_DELAY,
-  type DropEffect,
-  __uniqueId as uniqueId,
-} from 'adwaita-clinical';
+import { type AdwDropEvent, AdwDropTarget, DROP_ACTIVATE_DELAY, type DropEffect, __uniqueId as uniqueId, __loadStyles } from 'adwaita-clinical';
+import { __AdwSidebarStyles } from './sidebar-styles';
 
 /** Content dropped on a sidebar item (AdwSidebar::drop). */
 export interface SidebarDropEvent extends AdwDropEvent {
@@ -255,7 +250,6 @@ class SidebarKeyOption {
     </div>
     <div class="placeholder" [hidden]="!empty()"><ng-content select="[adwSidebarPlaceholder]" /></div>
   `,
-  styleUrl: './sidebar.scss',
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   // adw: _sidebars.scss  sidebar:not(.page).empty statuspage { @extend .compact } (L248–250)
@@ -275,6 +269,8 @@ class SidebarKeyOption {
   },
 })
 export class AdwSidebar {
+  /** Shared stylesheets, added to the page once (decision 0071). */
+  protected readonly __styles = __loadStyles(__AdwSidebarStyles);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly injector = inject(Injector);
 

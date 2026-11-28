@@ -23,7 +23,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
-import { FocusTrap, FocusTrapFactory, InputModalityDetector, InteractivityChecker } from '@angular/cdk/a11y';
+import { InputModalityDetector, InteractivityChecker } from '@angular/cdk/a11y';
 import { Directionality } from '@angular/cdk/bidi';
 import { ConnectedPosition, ConnectionPositionPair, Overlay, OverlayRef } from '@angular/cdk/overlay';
 import { TemplatePortal } from '@angular/cdk/portal';
@@ -153,7 +153,6 @@ export class AdwPopover {
   private readonly dir = inject(Directionality, { optional: true });
   private readonly checker = inject(InteractivityChecker);
   private readonly modality = inject(InputModalityDetector);
-  private readonly focusTrapFactory = inject(FocusTrapFactory);
   private readonly document = inject(DOCUMENT);
 
   /** Preferred side (GtkPopover:position; GTK's default is below). */
@@ -204,7 +203,7 @@ export class AdwPopover {
   private subs = new Subscription();
   private resize: ResizeObserver | null | undefined;
   private initialFocus: PopoverFocus = 'first';
-  private focusTrap: FocusTrap | null = null;
+  private releaseTabTrap: (() => void) | null = null;
 
   constructor() {
     this.destroyRef.onDestroy(() => {
@@ -352,8 +351,8 @@ export class AdwPopover {
 
   private detach(restoreFocus: boolean, emit = true): void {
     this.subs.unsubscribe();
-    this.focusTrap?.destroy();
-    this.focusTrap = null;
+    this.releaseTabTrap?.();
+    this.releaseTabTrap = null;
     this.resize?.disconnect();
     this.resize = undefined;
     const ref = this.overlayRef;
@@ -391,14 +390,36 @@ export class AdwPopover {
   }
 
   /**
-   * An autohide popover is modal in GTK: Tab and Shift+Tab cycle inside it. CDK's focus trap
-   * wraps at both ends; without it a forward Tab from the last control left the page (the
-   * overlay is the last thing in the document) and the popover stayed open behind it.
+   * An autohide popover is modal in GTK: Tab and Shift+Tab cycle inside it. Without this a
+   * forward Tab from the last control left the page (the overlay is the last thing in the
+   * document) and the popover stayed open behind it.
+   *
+   * Own code rather than CDK's FocusTrap: its anchors are `tabindex="0"` elements with
+   * `aria-hidden="true"`, which fail axe `aria-hidden-focus` (WCAG 4.1.2). Every Tab moves focus
+   * itself, to the next or previous tabbable element, wrapping at the ends: leaving it to the
+   * browser let WebKit on macOS, whose Tab skips buttons, jump out past the last link or field.
    */
   private trapFocus(): void {
     const box = this.element;
-    if (!box || !this.autohide() || this.focusTrap) return;
-    this.focusTrap = this.focusTrapFactory.create(box);
+    if (!box || !this.autohide() || this.releaseTabTrap) return;
+    const onKeydown = (event: KeyboardEvent) => {
+      if (event.key !== 'Tab' || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+      event.preventDefault();
+      const tabbable = [...box.querySelectorAll<HTMLElement>('*')].filter((el) => this.checker.isTabbable(el));
+      const n = tabbable.length;
+      if (!n) return;
+      // From a non-tabbable element (the box, a roving item): step from where it sits in the order.
+      const active = this.document.activeElement;
+      let at = tabbable.findIndex((el) => el === active);
+      if (at < 0 && active) {
+        const next = tabbable.findIndex((el) => !!(active.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING));
+        // Forward lands on `next`, backward on the one before it; past the last, both wrap.
+        at = next < 0 ? (event.shiftKey ? n : n - 1) : event.shiftKey ? next : next - 1;
+      }
+      tabbable[(at + (event.shiftKey ? -1 : 1) + n) % n].focus();
+    };
+    box.addEventListener('keydown', onKeydown);
+    this.releaseTabTrap = () => box.removeEventListener('keydown', onKeydown);
   }
 
   private focusInitial(): void {

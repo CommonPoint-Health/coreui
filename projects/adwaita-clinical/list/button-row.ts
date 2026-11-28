@@ -3,7 +3,9 @@
 import { ChangeDetectionStrategy, Component, ViewEncapsulation, forwardRef, input } from '@angular/core';
 import { AdwIcon, type IconName } from 'adwaita-clinical/icon';
 import { ADW_LIST_ROW, AdwListRowBase, ROW_ACTIVATOR, type RowSearchText } from './list-base';
-import { __uniqueId as uniqueId } from 'adwaita-clinical';
+import { __uniqueId as uniqueId, __loadStyles } from 'adwaita-clinical';
+import { __AdwListStyles } from './list-styles';
+import { __AdwRowsStyles } from './rows-styles';
 
 /** Button row appearance, as AdwButton's. */
 export type ButtonRowVariant = 'default' | 'suggested' | 'destructive';
@@ -34,7 +36,6 @@ export type ButtonRowVariant = 'default' | 'suggested' | 'destructive';
         <adw-icon class="icon end" [name]="icon" />
       }
     </div>`,
-  styleUrls: ['./list.scss', './rows.scss'],
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [{ provide: ADW_LIST_ROW, useExisting: forwardRef(() => AdwButtonRow) }],
@@ -45,6 +46,8 @@ export type ButtonRowVariant = 'default' | 'suggested' | 'destructive';
   },
 })
 export class AdwButtonRow extends AdwListRowBase {
+  /** Shared stylesheets, added to the page once (decision 0071). */
+  protected readonly __styles = __loadStyles(__AdwListStyles, __AdwRowsStyles);
   protected override readonly alwaysActivatable = true;
   protected readonly titleId = uniqueId('adw-row-title');
 

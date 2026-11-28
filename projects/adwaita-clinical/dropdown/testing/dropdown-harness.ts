@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
+import { __readStatus, type StatusVariant } from 'adwaita-clinical';
 import { BaseHarnessFilters, ComponentHarness, HarnessPredicate, TestKey } from '@angular/cdk/testing';
 import { AdwOptionHarness, OptionHarnessFilters } from './option-harness';
 
@@ -133,5 +134,10 @@ export class AdwDropdownHarness extends ComponentHarness {
     return this.documentRootLocatorFactory().locatorForOptional(
       `.adw-popover .dropdown-searchbar input[aria-controls="${listId}"]`,
     )();
+  }
+
+  /** The status colour shown (decision 0068; `error` also while invalid), or null. */
+  async getVariant(): Promise<StatusVariant | null> {
+    return __readStatus(await this.locatorFor('button.combo, .combo-entry')());
   }
 }

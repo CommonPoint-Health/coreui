@@ -14,8 +14,9 @@ const meta: Meta<AdwBanner> = {
       description: {
         component:
           'Import from `adwaita-clinical/banner`. `adw-banner` (AdwBanner): `title`, `buttonLabel`, ' +
-          '`buttonStyle` (default | suggested), `revealed` (slides in), `buttonClicked`. `--banner-color` ' +
-          'recolours it. Harness: `adwaita-clinical/banner/testing`.',
+          '`buttonStyle` (default | suggested), `revealed` (slides in), `buttonClicked`, `variant` ' +
+          '(success | warning | error | urgent | critical, decision 0068: tinted with the status colour, with an ' +
+          'icon read before the title). `--banner-color` recolours it. Harness: `adwaita-clinical/banner/testing`.',
       },
     },
   },
@@ -35,6 +36,20 @@ export const Banners: Story = {
           <adw-banner revealed buttonLabel="Reconnect"
                       title="The connection to the server was lost. Changes are kept on this device until it is back." />
         </div>
+      </div>`,
+  }),
+};
+
+export const Variants: Story = {
+  render: () => ({
+    template: `
+      <div class="background" style="display: grid; gap: 16px; padding-block: 16px">
+        <adw-banner revealed variant="success" title="All results for this encounter are signed" />
+        <adw-banner revealed variant="warning" title="This chart is open in another session" buttonLabel="Take Over" />
+        <adw-banner revealed variant="error" title="Connection lost; changes are saved on this device" buttonLabel="Retry" />
+        <adw-banner revealed variant="urgent" title="Sepsis screen positive: reassess within 1 hour" buttonLabel="Open" />
+        <adw-banner revealed variant="critical" title="Critical result: potassium 6.8 mmol/L" buttonLabel="View"
+                    buttonStyle="suggested" />
       </div>`,
   }),
 };

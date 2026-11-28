@@ -1,6 +1,6 @@
 # 0049 – Resizable split view sidebar
 
-Date: 2026-11-23 · Status: proposed
+Date: 2026-11-23 · Status: accepted (maintainer, 2026-11-27)
 
 ## Context
 

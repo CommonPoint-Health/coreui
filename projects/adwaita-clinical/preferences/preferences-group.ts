@@ -20,7 +20,9 @@ import {
   type ListSelectionMode,
   __moveBetweenRows as moveBetweenRows,
 } from 'adwaita-clinical/list';
-import { __uniqueId as uniqueId } from 'adwaita-clinical';
+import { __uniqueId as uniqueId, __loadStyles } from 'adwaita-clinical';
+import { __AdwPreferencesStyles } from './preferences-styles';
+import { __AdwActionRowStyles, __AdwListStyles, __AdwRowsStyles } from 'adwaita-clinical/list';
 
 /** Content at the end of a preferences group's header (AdwPreferencesGroup:header-suffix). */
 @Directive({ selector: '[adwHeaderSuffix]', host: { class: 'adw-header-suffix' } })
@@ -63,7 +65,6 @@ export class AdwHeaderSuffix {}
       <ng-content />
     </div>
   `,
-  styleUrls: ['../list/list.scss', '../list/action-row.scss', '../list/rows.scss', './preferences.scss'],
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [{ provide: ADW_LIST, useExisting: forwardRef(() => AdwPreferencesGroup) }],
@@ -75,6 +76,8 @@ export class AdwHeaderSuffix {}
   },
 })
 export class AdwPreferencesGroup implements AdwListHost {
+  /** Shared stylesheets, added to the page once (decision 0071). */
+  protected readonly __styles = __loadStyles(__AdwListStyles, __AdwActionRowStyles, __AdwRowsStyles, __AdwPreferencesStyles);
   protected readonly titleId = uniqueId('adw-preferences-group-title');
   protected readonly descriptionId = uniqueId('adw-preferences-group-description');
 

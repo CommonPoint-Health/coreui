@@ -194,8 +194,8 @@ $align: var(--ac-bottom-sheet-align, 0.5);
         }
       }
 
-      // The stack: the sheet and the bottom bar crossfade (100ms); the one that
-      // faded out is then hidden.
+      // The stack: the sheet and the bottom bar crossfade (100ms, adw-bottom-sheet.c; GtkStack's
+      // crossfade is linear); the one that faded out is then hidden.
       > .sheet-page,
       > .bottom-bar-page {
         border-start-start-radius: inherit;
@@ -204,7 +204,7 @@ $align: var(--ac-bottom-sheet-align, 0.5);
 
         @include motion {
           transition:
-            opacity 100ms ease-out,
+            opacity 100ms linear,
             visibility 0s;
         }
       }
@@ -232,7 +232,7 @@ $align: var(--ac-bottom-sheet-align, 0.5);
 
         @include motion {
           transition:
-            opacity 100ms ease-out,
+            opacity 100ms linear,
             visibility 0s 100ms;
         }
       }
@@ -303,9 +303,11 @@ $align: var(--ac-bottom-sheet-align, 0.5);
         }
 
         @include forced-colors {
-          &:hover {
-            outline: 1px solid Highlight;
-            outline-offset: -1px;
+          @media (hover: hover) {
+            &:hover {
+              outline: 1px solid Highlight;
+              outline-offset: -1px;
+            }
           }
         }
       }

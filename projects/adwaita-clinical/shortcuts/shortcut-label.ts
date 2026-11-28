@@ -11,6 +11,8 @@ import {
 import { DOCUMENT } from '@angular/common';
 import { Directionality } from '@angular/cdk/bidi';
 import { isApplePlatform } from './shortcut-match';
+import { __AdwShortcutsStyles } from './shortcuts-styles';
+import { __loadStyles } from 'adwaita-clinical';
 
 /** A piece of a shortcut label: a keycap, or a dimmed separator. */
 export type ShortcutPart = { kind: 'key'; text: string } | { kind: 'dim'; text: string };
@@ -159,7 +161,6 @@ export function parseAccelerator(accelerator: string, options: { rtl?: boolean; 
 @Component({
   selector: 'adw-shortcut-label',
   exportAs: 'adwShortcutLabel',
-  styleUrl: './shortcuts.scss',
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'adw-shortcut-label' },
@@ -177,6 +178,8 @@ export function parseAccelerator(accelerator: string, options: { rtl?: boolean; 
   `,
 })
 export class AdwShortcutLabel {
+  /** Shared stylesheets, added to the page once (decision 0071). */
+  protected readonly __styles = __loadStyles(__AdwShortcutsStyles);
   private readonly dir = inject(Directionality, { optional: true });
   private readonly apple = isApplePlatform(inject(DOCUMENT).defaultView?.navigator);
 

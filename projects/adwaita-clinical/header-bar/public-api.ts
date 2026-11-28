@@ -9,3 +9,7 @@ export {
   type CenteringPolicy,
 } from './header-bar';
 export { AdwWindowTitle } from './window-title';
+
+// Internal: shared stylesheets, loaded once (decision 0071). Not public API.
+export { __AdwHeaderBarStyles } from './header-bar-styles';
+export { __AdwToolbarsStyles } from './toolbars-styles';

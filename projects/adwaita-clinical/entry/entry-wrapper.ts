@@ -11,6 +11,8 @@ import {
   numberAttribute,
 } from '@angular/core';
 import { AdwEntry } from './entry';
+import { __AdwEntryWrapperStyles } from './entry-wrapper-styles';
+import { __loadStyles } from 'adwaita-clinical';
 
 /**
  * A small icon button inside an entry (GTK entry icons): `<button adwEntryIcon>`
@@ -29,7 +31,7 @@ export class AdwEntryIcon {}
 @Directive({
   host: {
     class: 'adw-entry-wrapper',
-    '[class.error]': 'entry()?.invalid()',
+    '[class]': 'entry()?.statusClass() ?? ""',
     '(click)': 'focusInput($event)',
   },
 })
@@ -79,11 +81,12 @@ export abstract class AdwEntryWrapperBase {
       ></span>
     }
   `,
-  styleUrl: './entry-wrapper.scss',
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdwEntryWrapper extends AdwEntryWrapperBase {
+  /** Shared stylesheets, added to the page once (decision 0071). */
+  protected readonly __styles = __loadStyles(__AdwEntryWrapperStyles);
   /** Progress fraction, 0–1 (GtkEntry:progress-fraction); null hides the bar. */
   readonly progress = input<number | null, unknown>(null, {
     transform: (v: unknown) => (v === null || v === undefined || v === '' ? null : numberAttribute(v)),

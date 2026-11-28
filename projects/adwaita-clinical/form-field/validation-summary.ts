@@ -16,6 +16,8 @@ import {
 import { ControlContainer, FormGroupDirective, NgForm } from '@angular/forms';
 import { AdwIcon } from 'adwaita-clinical/icon';
 import { AdwFormField, __AdwFormFieldRegistry } from './form-field';
+import { __AdwFormFieldStyles } from './form-field-styles';
+import { __loadStyles } from 'adwaita-clinical';
 
 /**
  * The errors of a form, listed after a submit that fails
@@ -52,7 +54,6 @@ import { AdwFormField, __AdwFormFieldRegistry } from './form-field';
       }
     }
   `,
-  styleUrl: './form-field.scss',
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
@@ -64,6 +65,8 @@ import { AdwFormField, __AdwFormFieldRegistry } from './form-field';
   },
 })
 export class AdwValidationSummary {
+  /** Shared stylesheets, added to the page once (decision 0071). */
+  protected readonly __styles = __loadStyles(__AdwFormFieldStyles);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly injector = inject(Injector);
   private readonly registry = inject(__AdwFormFieldRegistry);

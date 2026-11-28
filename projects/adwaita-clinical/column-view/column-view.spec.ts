@@ -513,5 +513,13 @@ describe('AdwColumnView – Phase 2a additions', () => {
     expect(host.selection()).toEqual([MANY[0]]);
     await first!.press(TestKey.END);
     expect(host.selection()).toEqual([MANY[MANY.length - 1]]);
+    // Keys pressed before the target row is rendered still reach the old row: they move on from
+    // the pending target, not from the old row (fast or repeated presses are not lost).
+    const row = fixture.nativeElement.querySelector('tbody > tr') as HTMLElement;
+    for (let i = 0; i < 2; i++) {
+      row.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true, cancelable: true }));
+    }
+    fixture.detectChanges();
+    expect(host.selection()).toEqual([MANY[MANY.length - 3]]);
   });
 });

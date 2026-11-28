@@ -13,6 +13,7 @@ import {
   numberAttribute,
   signal,
 } from '@angular/core';
+import { type StatusVariant } from 'adwaita-clinical';
 
 /**
  * A progress bar (GtkProgressBar) with `role="progressbar"`.
@@ -40,6 +41,7 @@ import {
     <span class="adw-progress-bar-trough" [class.empty]="!busy() && clamped() === 0">
       <span
         class="adw-progress-bar-progress"
+        [class]="variant() ?? ''"
         [class.pulse]="indeterminate() || pulsing()"
         [class.stepped]="pulsing() && !indeterminate()"
         [style.--ac-progress-fill]="clamped()"
@@ -59,6 +61,7 @@ import {
     role: 'progressbar',
     '[class.horizontal]': '!vertical()',
     '[class.vertical]': 'vertical()',
+    '[attr.data-ac-variant]': 'variant()',
     '[class.inverted]': 'inverted()',
     '[class.osd]': 'osd()',
     '[attr.aria-valuemin]': 'busy() ? null : 0',
@@ -83,6 +86,12 @@ export class AdwProgressBar {
   readonly inverted = input(false, { transform: booleanAttribute });
   /** Vertical bar, filled from the top (GtkOrientable). */
   readonly vertical = input(false, { transform: booleanAttribute });
+  /**
+   * A status colour for the fill (decision 0068), e.g. `critical` for a
+   * value in the critical range. Say what it means in the label or nearby
+   * text; colour alone does not (WCAG 1.4.1).
+   */
+  readonly variant = input<StatusVariant | null>(null);
   /** Thin bar without a trough (`.osd`). */
   readonly osd = input(false, { transform: booleanAttribute });
   /** Share of the free track the block moves on each `pulse()` (GtkProgressBar:pulse-step). */

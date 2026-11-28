@@ -19,9 +19,11 @@ import { AdwButton, __AdwButtonBase } from 'adwaita-clinical/button';
 import { ADW_DIALOG_DATA, AdwDialogDefault, AdwDialogRef, AdwDialogService } from 'adwaita-clinical/dialog';
 import { AdwHeaderBar } from 'adwaita-clinical/header-bar';
 import { AdwToolbarView, AdwTopBar } from 'adwaita-clinical/toolbar-view';
-import { __uniqueId as uniqueId } from 'adwaita-clinical';
+import { __uniqueId as uniqueId, __loadStyles } from 'adwaita-clinical';
 import { describeColor, isLight, parseHex, toHex } from './color';
 import { AdwColorChooser } from './color-chooser';
+import { __AdwColorChooserStyles } from './color-chooser-styles';
+import { __AdwButtonStyles } from 'adwaita-clinical/button';
 
 const TITLE = $localize`:@@adw.color-dialog.title:Pick a Color`;
 const CANCEL = $localize`:@@adw.color-dialog.cancel:Cancel`;
@@ -37,7 +39,6 @@ interface ColorDialogData {
 @Component({
   selector: 'adw-color-dialog',
   imports: [AdwColorChooser, AdwButton, AdwDialogDefault, AdwToolbarView, AdwTopBar, AdwHeaderBar],
-  styleUrl: './color-chooser.scss',
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'adw-color-dialog' },
@@ -56,6 +57,8 @@ interface ColorDialogData {
   `,
 })
 export class AdwColorDialogContent {
+  /** Shared stylesheets, added to the page once (decision 0071). */
+  protected readonly __styles = __loadStyles(__AdwColorChooserStyles);
   protected readonly data = inject(ADW_DIALOG_DATA) as ColorDialogData;
   private readonly ref = inject(AdwDialogRef) as AdwDialogRef<{ value: string; customColors: string[] }>;
   protected readonly cancelLabel = CANCEL;
@@ -90,7 +93,6 @@ export class AdwColorDialogContent {
 @Component({
   selector: 'button[adw-color-button]',
   exportAs: 'adwColorButton',
-  styleUrls: ['../button/button.scss', './color-chooser.scss'],
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => AdwColorButton), multi: true }],
@@ -115,6 +117,8 @@ export class AdwColorDialogContent {
   `,
 })
 export class AdwColorButton extends __AdwButtonBase implements ControlValueAccessor {
+  /** Shared stylesheets, added to the page once (decision 0071). */
+  protected readonly __styles = __loadStyles(__AdwButtonStyles, __AdwColorChooserStyles);
   private readonly dialogs = inject(AdwDialogService);
   private readonly injector = inject(Injector);
 

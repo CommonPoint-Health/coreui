@@ -51,6 +51,10 @@ $pulse-size: 20%;
       border-radius: $radius;
       background-color: var(--accent-bg-color);
       color: var(--accent-fg-color);
+
+      // Not in libadwaita (decision 0068): a status class on the fill only, so the trough and the
+      // text keep their colours (the class's utility would tint everything from currentColor).
+      @include status-accent;
     }
 
     &.inverted .adw-progress-bar-progress {

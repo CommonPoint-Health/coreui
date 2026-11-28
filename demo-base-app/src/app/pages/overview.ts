@@ -17,7 +17,7 @@ import { TEST_ENVIRONMENT } from '../shared/tokens';
     <adw-status-page
       iconName="checklist-symbolic"
       title="Adwaita Clinical Demo"
-      description="A testing surface for every Phase 1 widget, wired together as a real app would wire them."
+      description="A testing surface for every widget, wired together as a real app would wire them."
     />
     <div class="demo-page">
       <section class="demo-section" aria-labelledby="ov-env">
@@ -26,7 +26,7 @@ import { TEST_ENVIRONMENT } from '../shared/tokens';
           <adw-action-row title="Colour scheme" [subtitle]="scheme()" property />
           <adw-action-row title="Contrast" [subtitle]="theme.highContrast() ? 'High' : 'Normal'" property />
           <adw-action-row title="Accent" [subtitle]="accent.selected() ?? 'default'" property />
-          <adw-action-row title="Density" [subtitle]="density.density()" property />
+          <adw-action-row title="Density" [subtitle]="density.density() + ' (' + density.level() + ')'" property />
           <adw-action-row title="Font" [subtitle]="font.font() === 'opendyslexic' ? 'OpenDyslexic' : 'Adwaita Sans'" property />
           <adw-action-row title="Locale and direction" [subtitle]="env.locale + ' · ' + env.direction.toUpperCase()" property />
           <adw-action-row title="Change detection" subtitle="Zoneless" property />

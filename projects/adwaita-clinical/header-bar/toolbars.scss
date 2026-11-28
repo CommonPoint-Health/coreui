@@ -1,0 +1,16 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Derived from libadwaita src/stylesheet/widgets/_toolbars.scss (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
+//
+// libadwaita's %toolbar for every bar that has it: header bar, toolbar, action bar and search bar.
+// One stylesheet, loaded once by the header-bar and toolbar-view components (decision 0071), instead
+// of a copy in each. :where() keeps the bar out of the specificity: the button selectors decide.
+
+@use 'toolbar' as t;
+
+@layer adw.components {
+  // adw: headerbar, .toolbar, actionbar > revealer > box, searchbar > revealer > box (@extend %toolbar).
+  // The action and search bars mark their box with data-ac-toolbar: the prefix is in every rule.
+  :where(.adw-header-bar, .adw-toolbar.toolbar, [data-ac-toolbar]) {
+    @include t.toolbar;
+  }
+}

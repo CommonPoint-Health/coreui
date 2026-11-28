@@ -29,12 +29,8 @@ import { AdwIcon, type IconName } from 'adwaita-clinical/icon';
 import type { AdwPopoverMenu } from 'adwaita-clinical/menu';
 import { AdwSpinner } from 'adwaita-clinical/spinner';
 import { AdwFadingLabel } from 'adwaita-clinical/layout';
-import {
-  AdwDropTarget,
-  DROP_ACTIVATE_DELAY,
-  __uniqueId as uniqueId,
-  type AdwDropEvent,
-} from 'adwaita-clinical';
+import { AdwDropTarget, DROP_ACTIVATE_DELAY, __uniqueId as uniqueId, type AdwDropEvent, __loadStyles } from 'adwaita-clinical';
+import { __AdwTabViewStyles } from './tab-view-styles';
 
 /**
  * A reorder asked for by `reorderPage()` and friends (AdwTabView::page-reordered).
@@ -210,7 +206,6 @@ export class AdwTabPage {
   selector: 'adw-tab-view',
   exportAs: 'adwTabView',
   template: '<ng-content />',
-  styleUrl: './tab-view.scss',
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
@@ -219,6 +214,8 @@ export class AdwTabPage {
   },
 })
 export class AdwTabView {
+  /** Shared stylesheets, added to the page once (decision 0071). */
+  protected readonly __styles = __loadStyles(__AdwTabViewStyles);
   /** @internal The view element, for the tab overview's thumbnail size. */
   readonly __element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   /** Name of the selected page (AdwTabView:selected-page). The first page when unset or unknown. */
@@ -511,7 +508,6 @@ export class AdwTabBarEnd {}
     </div>
     <span hidden [id]="hintId">{{ hint }}</span>
   `,
-  styleUrl: './tab-view.scss',
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
@@ -523,6 +519,8 @@ export class AdwTabBarEnd {}
   },
 })
 export class AdwTabBar implements OnInit {
+  /** Shared stylesheets, added to the page once (decision 0071). */
+  protected readonly __styles = __loadStyles(__AdwTabViewStyles);
   private readonly dir = inject(Directionality, { optional: true });
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly baseId = uniqueId('adw-tab-bar');

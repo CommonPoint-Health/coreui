@@ -36,7 +36,8 @@ import {
   rgbToHsv,
   toHex,
 } from './color';
-import { type AdwDropEvent, AdwDropTarget, __uniqueId as uniqueId } from 'adwaita-clinical';
+import { type AdwDropEvent, AdwDropTarget, __uniqueId as uniqueId, __loadStyles } from 'adwaita-clinical';
+import { __AdwColorChooserStyles } from './color-chooser-styles';
 
 const COLUMNS = 9;
 const ROWS = 5;
@@ -105,7 +106,6 @@ const swatch = (hex: string, label: string): Swatch => {
   selector: 'adw-color-chooser',
   exportAs: 'adwColorChooser',
   imports: [AdwIcon, AdwEntry, AdwContextMenu, AdwPopoverMenu, AdwMenuItem, AdwDropTarget],
-  styleUrl: './color-chooser.scss',
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => AdwColorChooser), multi: true }],
@@ -238,6 +238,8 @@ const swatch = (hex: string, label: string): Swatch => {
   `,
 })
 export class AdwColorChooser implements ControlValueAccessor {
+  /** Shared stylesheets, added to the page once (decision 0071). */
+  protected readonly __styles = __loadStyles(__AdwColorChooserStyles);
   private readonly dir = inject(Directionality, { optional: true });
   private readonly el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly injector = inject(Injector);

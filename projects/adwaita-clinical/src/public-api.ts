@@ -15,7 +15,7 @@ export {
   type GnomeAccent,
 } from './lib/accent';
 export { type AccentAaPolicy } from './lib/color';
-export { DensityService, type Density } from './lib/density';
+export { DENSITY_LEVELS, DensityService, nearestDensity, type Density } from './lib/density';
 export { FontService, type DocumentFont } from './lib/font';
 export {
   ACCENT_STORAGE,
@@ -47,3 +47,6 @@ export {
   type AdwDropEvent,
   type DropEffect,
 } from './lib/drop-target';
+export { STATUS_VARIANTS, __readStatus, __statusClass, type StatusVariant } from './lib/status';
+export { ADW_OVERRIDABLE, __ADW_OVERRIDE_PRESENTER, __overrideDescription, type AdwOverridable } from './lib/override';
+export { __loadStyles } from './lib/load-styles';

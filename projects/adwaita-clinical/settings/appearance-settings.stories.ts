@@ -20,7 +20,7 @@ const meta: Meta<AdwAppearanceSettings> = {
           'Import from `adwaita-clinical/settings`. `adw-appearance-settings` is a preferences group with the ' +
           "user's appearance settings, each wired to its service, which applies and saves the choice: colour " +
           'scheme (toggle group, `ThemeService`), high contrast (switch row, `ThemeService`), accent colour ' +
-          '(swatches, `AccentService`; System where the browser reports the OS accent), density (combo row, ' +
+          '(swatches, `AccentService`; System where the browser reports the OS accent), density (scale: Regular – Compact – Dense, ' +
           '`DensityService`) and document font (combo row, `FontService`). Inputs: `rows` (which rows, in ' +
           'order: `color-scheme`, `contrast`, `accent`, `density`, `font`), `accents` (presets on offer), ' +
           '`systemAccent`, `title` (default "Appearance"), `description`, `separateRows`. Works in a ' +

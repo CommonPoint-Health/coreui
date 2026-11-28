@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 // Behaviour modelled on GTK gtk/gtkactionbar.c (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
 import { ChangeDetectionStrategy, Component, Directive, ViewEncapsulation, booleanAttribute, input } from '@angular/core';
+import { __AdwToolbarViewStyles } from './toolbar-view-styles';
+import { __loadStyles } from 'adwaita-clinical';
+import { __AdwToolbarsStyles } from 'adwaita-clinical/header-bar';
 
 /** Content for the start of an action bar (gtk_action_bar_pack_start). */
 @Directive({ selector: '[adwActionBarStart]' })
@@ -29,7 +32,7 @@ export class AdwActionBarEnd {}
   template: `
     <div class="revealer" [class.revealed]="revealed()" [attr.inert]="revealed() ? null : ''">
       <div class="revealer-child">
-        <div class="box">
+        <div class="box" data-ac-toolbar>
           <div class="start"><ng-content select="[adwActionBarStart]" /></div>
           <div class="center"><ng-content /></div>
           <div class="end"><ng-content select="[adwActionBarEnd]" /></div>
@@ -37,7 +40,6 @@ export class AdwActionBarEnd {}
       </div>
     </div>
   `,
-  styleUrl: './toolbar-view.scss',
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
@@ -46,6 +48,8 @@ export class AdwActionBarEnd {}
   },
 })
 export class AdwActionBar {
+  /** Shared stylesheets, added to the page once (decision 0071). */
+  protected readonly __styles = __loadStyles(__AdwToolbarsStyles, __AdwToolbarViewStyles);
   /** Show the bar; it slides up and down (GtkActionBar:revealed). */
   readonly revealed = input(true, { transform: booleanAttribute });
 }

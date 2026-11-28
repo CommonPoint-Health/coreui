@@ -42,6 +42,7 @@
 @use 'density';
 @use 'forced-colors';
 @use 'contrast';
+@use 'urgency';
 @use 'utilities';
 @use 'linked';
 @use 'icons';
@@ -58,6 +59,7 @@
     @include accent.accent-tokens;
     @include colors.color-tokens;
     @include contrast.contrast-tokens;
+    @include urgency.urgency-tokens;
     @include brand-colors.brand-tokens;
     @include typography.typography-tokens;
     @include icons.icon-font-face;
@@ -80,6 +82,7 @@
 
   @layer adw.utilities {
     @include utilities.utilities;
+    @include urgency.urgency-utilities;
     @include icons.icon-utilities;
     @include brand-colors.brand-utilities;
   }

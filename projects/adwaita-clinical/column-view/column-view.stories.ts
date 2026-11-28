@@ -292,8 +292,11 @@ export const ReorderAndResizeColumns: Story = {
   }),
   play: async ({ canvasElement }) => {
     const headers = () => [...canvasElement.querySelectorAll('thead th')].map((h) => h.textContent?.trim());
-    canvasElement.querySelector<HTMLElement>('thead th')!.focus();
-    await userEvent.keyboard('{Control>}{Shift>}{ArrowRight}{/Shift}{/Control}');
+    const first = canvasElement.querySelector<HTMLElement>('thead th')!;
+    first.focus();
+    // Toward the end: Right in LTR, Left in RTL (mirrored, as GTK does).
+    const toEnd = getComputedStyle(first).direction === 'rtl' ? 'ArrowLeft' : 'ArrowRight';
+    await userEvent.keyboard(`{Control>}{Shift>}{${toEnd}}{/Shift}{/Control}`);
     await waitFor(() => expect(headers().slice(0, 2)).toEqual(['MRN', 'Name']));
     const grip = canvasElement.querySelector<HTMLElement>('thead th .adw-column-resize-handle')!;
     grip.focus();
@@ -418,7 +421,8 @@ export const StickyAndHiddenColumns: Story = {
     template: `
       <div class="background" style="padding: 16px; display: grid; gap: 8px">
         <adw-column-view-columns [for]="view" [columns]="options" style="justify-self: end" />
-        <div adwScrolledWindow class="card" style="block-size: 260px">
+        <!-- A read-only table has no focusable rows: the scroller takes focus so the keyboard can scroll it. -->
+        <div adwScrolledWindow class="card" style="block-size: 260px" tabindex="0" role="region" aria-label="Appointments, scrollable">
           <table adw-column-view #view="adwColumnView" [dataSource]="rows" [(hiddenColumns)]="hidden"
                  aria-label="Appointments" style="min-inline-size: 760px">
             ${APPOINTMENT_CELLS}

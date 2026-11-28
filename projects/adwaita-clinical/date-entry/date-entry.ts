@@ -18,6 +18,7 @@ import {
   input,
   linkedSignal,
   model,
+  output,
   signal,
   untracked,
   viewChild,
@@ -31,22 +32,26 @@ import {
   Validator,
 } from '@angular/forms';
 import { startOfDay } from 'date-fns';
-import { __uniqueId as uniqueId } from 'adwaita-clinical';
+import { ADW_OVERRIDABLE, __ADW_OVERRIDE_PRESENTER, __overrideDescription, __statusClass, __uniqueId as uniqueId, type AdwOverridable, type StatusVariant, __loadStyles } from 'adwaita-clinical';
 import { AdwCalendar, __DateRangeSet, type AdwDateRange } from 'adwaita-clinical/calendar';
 import { AdwIcon } from 'adwaita-clinical/icon';
 import { AdwPopover } from 'adwaita-clinical/popover';
-import { datePlaceholder, formatDate, parseDate, parseError, validateDate, type AdwDateErrors } from './date-format';
+import { datePlaceholder, formatDate, parseDate, parseError, validateDate, type AdwDateOverride, type AdwDateErrors } from './date-format';
+import { __AdwDateEntryStyles } from './date-entry-styles';
+import { __AdwEntryStyles, __AdwEntryWrapperStyles } from 'adwaita-clinical/entry';
 
 type Weekday = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 
 const CHOOSE_DATE = $localize`:@@adw.date-entry.choose:Choose date`;
 
 /**
- * Lines a popover up under a field, at its start edge, without an arrow (as
- * dropdown popups), and counts clicks in the field as inside. Internal.
+ * Lines a popover up under a field, centred on it, without an arrow, and
+ * counts clicks in the field as inside. Centred rather than start-aligned (as
+ * dropdown popups are): the calendar is often wider than the field, and a
+ * start-aligned one hangs off to the end side. Internal.
  */
 export function __placeUnder(popover: AdwPopover, field: HTMLElement): void {
-  popover.__align.set('start');
+  popover.__align.set('center');
   popover.__gap.set(6);
   popover.__position.set('below');
   popover.__owner.set(field);
@@ -69,13 +74,29 @@ export function __placeUnder(popover: AdwPopover, field: HTMLElement): void {
  * a typed date outside them is kept and made invalid. Angular forms (value and
  * validator; errors `adwDateParse`, `adwDateMin`, `adwDateMax`,
  * `adwDateUnavailable`, each with a `message`).
+ *
+ * With `allowOverride` (decision 0070) an unavailable day can be typed or
+ * chosen in the calendar anyway. It is an error first; in an
+ * `adw-form-field` the message offers an "Override" link (outside one, call
+ * `confirmOverride()`). Once confirmed, the error goes, the entry turns
+ * `warning` (yellow) and the field says it is being overridden;
+ * `override()` / `(overrideChange)` give the day, its range and reason, so the
+ * app can send the override along with the value. Choosing another day needs a
+ * new confirmation. `min` and `max` stay hard limits.
+ *
+ * ```html
+ * <adw-form-field label="Appointment">
+ *   <adw-date-entry allowOverride [unavailable]="closedDays" [formControl]="date"
+ *                   (overrideChange)="dateOverride.set($event)" />
+ * </adw-form-field>
+ * ```
  */
 @Component({
   selector: 'adw-date-entry',
   exportAs: 'adwDateEntry',
   imports: [AdwCalendar, AdwIcon, AdwPopover],
   template: `
-    <span #field class="adw-entry-wrapper date-field" [class.error]="isInvalid()">
+    <span #field class="adw-entry-wrapper date-field" [class]="statusClass()">
       <input
         #input
         class="adw-entry"
@@ -84,7 +105,7 @@ export function __placeUnder(popover: AdwPopover, field: HTMLElement): void {
         [attr.id]="inputId()"
         [attr.aria-label]="ariaLabel()"
         [attr.aria-labelledby]="ariaLabelledby()"
-        [attr.aria-describedby]="ariaDescribedby()"
+        [attr.aria-describedby]="describedBy()"
         [attr.aria-invalid]="isInvalid() ? 'true' : null"
         [disabled]="isDisabled()"
         [readOnly]="readonly()"
@@ -108,32 +129,42 @@ export function __placeUnder(popover: AdwPopover, field: HTMLElement): void {
         <adw-icon name="calendar-symbolic" />
       </button>
     </span>
+    @if (override(); as o) {
+      @if (!presenter) {
+        <span class="visually-hidden" [id]="overrideId">{{ overrideText(o.message) }}</span>
+      }
+    }
     <adw-popover #popover [aria-label]="chooseLabel" [hasArrow]="false" (closed)="onCalendarClosed()">
       <adw-calendar
         [value]="value()"
         [min]="min()"
         [max]="max()"
         [unavailable]="unavailable()"
+        [allowUnavailable]="allowOverride()"
         [today]="today()"
         [weekStart]="weekStart()"
         (valueChange)="pick($event)"
       />
     </adw-popover>
   `,
-  styleUrls: ['../entry/entry.scss', '../entry/entry-wrapper.scss', './date-entry.scss'],
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => AdwDateEntry), multi: true },
     { provide: NG_VALIDATORS, useExisting: forwardRef(() => AdwDateEntry), multi: true },
+    { provide: ADW_OVERRIDABLE, useExisting: forwardRef(() => AdwDateEntry) },
   ],
   host: {
     class: 'adw-date-entry',
     '[class.disabled]': 'isDisabled()',
+    '[class.overridden]': 'overridden()',
   },
 })
-export class AdwDateEntry implements ControlValueAccessor, Validator {
+export class AdwDateEntry implements ControlValueAccessor, Validator, AdwOverridable {
+  /** Shared stylesheets, added to the page once (decision 0071). */
+  protected readonly __styles = __loadStyles(__AdwEntryStyles, __AdwEntryWrapperStyles, __AdwDateEntryStyles);
   private readonly locale = inject(LOCALE_ID);
+  protected readonly presenter = inject(__ADW_OVERRIDE_PRESENTER, { optional: true });
   private readonly injector = inject(Injector);
 
   /** The chosen day (local midnight), or null. */
@@ -142,6 +173,11 @@ export class AdwDateEntry implements ControlValueAccessor, Validator {
   readonly max = input<Date | null>(null);
   /** Days that can't be chosen: whole days, both ends inclusive (decision 0051). */
   readonly unavailable = input<readonly AdwDateRange[]>([]);
+  /**
+   * Lets the user choose an unavailable day anyway (decision 0070). Set it
+   * only where overriding is allowed; the override is reported, not hidden.
+   */
+  readonly allowOverride = input(false, { transform: booleanAttribute });
   /** Today in the facility's or patient's zone, for the calendar (see `adw-calendar`). */
   readonly today = input<Date | null>(null);
   /** First day of the week in the calendar, 0 = Sunday; by default the locale's. */
@@ -153,9 +189,17 @@ export class AdwDateEntry implements ControlValueAccessor, Validator {
   readonly readonly = input(false, { transform: booleanAttribute });
   /** Draws the entry as invalid whatever its own checks say (an app's own rule). */
   readonly invalid = input(false, { transform: booleanAttribute });
+  /**
+   * A status colour (decision 0068), e.g. `warning` for a value outside the
+   * reference range. A failed validation shows `error` instead. Say what the
+   * status means in the field's hint; colour alone does not (WCAG 1.4.1).
+   */
+  readonly variant = input<StatusVariant | null>(null);
   readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
   readonly ariaLabelledby = input<string | null>(null, { alias: 'aria-labelledby' });
   readonly ariaDescribedby = input<string | null>(null, { alias: 'aria-describedby' });
+  /** Emitted when the value starts or stops overriding an unavailable day (null when it stops). */
+  readonly overrideChange = output<AdwDateOverride | null>();
 
   protected readonly chooseLabel = CHOOSE_DATE;
   protected readonly defaultPlaceholder = computed(() => datePlaceholder(this.locale));
@@ -175,13 +219,53 @@ export class AdwDateEntry implements ControlValueAccessor, Validator {
   private readonly unparsed = signal<string | null>(null);
 
   private readonly unavailableSet = computed(() => new __DateRangeSet(this.unavailable()));
-  /** The entry's errors (text that is no date, min, max, unavailable), or null. */
-  readonly errors = computed<AdwDateErrors | null>(() => {
+  /** Every check on the text and value, before any override. */
+  private readonly checks = computed<AdwDateErrors | null>(() => {
     const unparsed = this.unparsed();
     if (unparsed !== null) return parseError(unparsed, this.locale);
     return validateDate(this.value(), { min: this.min(), max: this.max(), unavailable: this.unavailableSet() }, this.locale);
   });
+  /** The unavailable day the value is on, when `allowOverride` lets it be overridden. */
+  private readonly overridable = computed<AdwDateOverride | null>(() =>
+    this.allowOverride() ? (this.checks()?.adwDateUnavailable ?? null) : null,
+  );
+  /** The day (its time) whose override the user confirmed, or null. */
+  private readonly confirmedDay = signal<number | null>(null);
+  /** The unavailable day the value overrides, once confirmed; else null. */
+  readonly override = computed<AdwDateOverride | null>(() => {
+    const o = this.overridable();
+    return o && o.date.getTime() === this.confirmedDay() ? o : null;
+  });
+  /** Whether the value overrides an unavailable day (confirmed). */
+  readonly overridden = computed(() => this.override() !== null);
+  readonly overrideNeeded = computed(() => (this.overridden() ? null : (this.overridable()?.message ?? null)));
+  readonly overrideMessage = computed(() => this.override()?.message ?? null);
+  /** The entry's errors (text that is no date, min, max, unavailable unless overridden), or null. */
+  readonly errors = computed<AdwDateErrors | null>(() => (this.overridden() ? null : this.checks()));
   protected readonly isInvalid = computed(() => this.invalid() || this.errors() !== null);
+  protected readonly statusClass = computed(() =>
+    __statusClass(this.isInvalid(), this.overridden() ? 'warning' : this.variant()),
+  );
+  protected readonly overrideId = uniqueId('adw-date-entry-override');
+  protected readonly overrideText = __overrideDescription;
+  protected readonly describedBy = computed(
+    () => [this.ariaDescribedby(), this.overridden() && !this.presenter ? this.overrideId : null].filter(Boolean).join(' ') || null,
+  );
+
+  /** Confirms the override of the unavailable day the value is on (with `allowOverride`). */
+  confirmOverride(): void {
+    const o = this.overridable();
+    if (!o) return;
+    this.confirmedDay.set(o.date.getTime());
+    this.onValidatorChange();
+  }
+
+  /** Takes the confirmation back: the unavailable day is an error again. */
+  cancelOverride(): void {
+    if (this.confirmedDay() === null) return;
+    this.confirmedDay.set(null);
+    this.onValidatorChange();
+  }
 
   private readonly formDisabled = signal(false);
   protected readonly isDisabled = computed(() => this.disabled() || this.formDisabled());
@@ -196,7 +280,16 @@ export class AdwDateEntry implements ControlValueAccessor, Validator {
       this.min();
       this.max();
       this.unavailableSet();
+      this.allowOverride();
       untracked(() => this.onValidatorChange());
+    });
+    // Reports the override as it starts, changes or stops.
+    let last: AdwDateOverride | null = null;
+    effect(() => {
+      const o = this.override();
+      if (o?.date.getTime() === last?.date.getTime() && o?.range === last?.range) return;
+      last = o;
+      untracked(() => this.overrideChange.emit(o));
     });
     afterNextRender(() => __placeUnder(this.popover(), this.field().nativeElement));
   }

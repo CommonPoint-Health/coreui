@@ -4,6 +4,7 @@ import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
+import { type StatusVariant } from 'adwaita-clinical';
 import { AdwIcon } from 'adwaita-clinical/icon';
 import { AdwEntry, AdwTextArea } from './entry';
 import { AdwEntryIcon, AdwEntryWrapper } from './entry-wrapper';
@@ -209,5 +210,35 @@ describe('entries', () => {
       fixture.detectChanges();
       expect(await (await loader.getHarness(AdwSearchEntryHarness)).hasClearButton()).toBe(true);
     });
+  });
+});
+
+@Component({
+  imports: [AdwEntry, AdwEntryWrapper, ReactiveFormsModule],
+  template: `
+    <input adw-entry id="k" aria-label="Potassium" [variant]="variant()" [formControl]="k" />
+    <adw-entry><input adw-entry id="na" aria-label="Sodium" variant="warning" /></adw-entry>
+  `,
+})
+class StatusEntries {
+  readonly variant = signal<StatusVariant | null>('urgent');
+  readonly k = new FormControl('', { nonNullable: true, validators: Validators.required });
+}
+
+describe('entry variant', () => {
+  it('shows a status colour on the entry and its wrapper; validation wins', async () => {
+    const fixture = TestBed.createComponent(StatusEntries);
+    fixture.detectChanges();
+    const loader = TestbedHarnessEnvironment.loader(fixture);
+    const k = await loader.getHarness(AdwEntryHarness.with({ selector: '#k' }));
+    expect(await k.getVariant()).toBe('urgent');
+    fixture.componentInstance.variant.set('critical');
+    expect(await k.getVariant()).toBe('critical');
+    await k.focus();
+    await k.blur();
+    expect(await k.getVariant()).toBe('error');
+    const na = await loader.getHarness(AdwEntryHarness.with({ selector: '#na' }));
+    expect(await na.getVariant()).toBe('warning');
+    expect((fixture.nativeElement.querySelector('.adw-entry-wrapper') as HTMLElement).classList.contains('warning')).toBe(true);
   });
 });

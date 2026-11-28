@@ -17,6 +17,9 @@ import { AdwIcon, type IconName } from 'adwaita-clinical/icon';
 import type { PopoverPosition } from 'adwaita-clinical/popover';
 import { AdwPopover } from 'adwaita-clinical/popover';
 import { AdwPopoverMenu, type MenuFocus } from './popover-menu';
+import { __AdwMenuButtonStyles } from './menu-button-styles';
+import { __loadStyles } from 'adwaita-clinical';
+import { __AdwButtonStyles } from 'adwaita-clinical/button';
 
 /** GtkMenuButton:direction (GtkArrowType): where the popup opens, and the arrow drawn. */
 export type MenuButtonDirection = 'down' | 'up' | 'start' | 'end' | 'none';
@@ -61,7 +64,6 @@ const ARROW: Record<MenuButtonDirection, IconName> = {
   selector: 'button[adw-menu-button]',
   exportAs: 'adwMenuButton',
   imports: [AdwIcon],
-  styleUrls: ['../button/button.scss', './menu-button.scss'],
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
@@ -90,6 +92,8 @@ const ARROW: Record<MenuButtonDirection, IconName> = {
   `,
 })
 export class AdwMenuButton extends __AdwButtonBase {
+  /** Shared stylesheets, added to the page once (decision 0071). */
+  protected readonly __styles = __loadStyles(__AdwButtonStyles, __AdwMenuButtonStyles);
   /** The menu to open (GtkMenuButton:menu-model). */
   readonly menu = input<AdwPopoverMenu | null>(null);
   /** A popover to open instead of a menu (GtkMenuButton:popover). */

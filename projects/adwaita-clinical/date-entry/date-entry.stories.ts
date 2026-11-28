@@ -196,3 +196,37 @@ export const DateTime: Story = {
       </div>`,
   }),
 };
+
+/**
+ * `allowOverride` (decision 0070): unavailable days, times and ranges can be chosen anyway. The
+ * entry turns `warning` (yellow), describes the override to screen readers, and reports it through
+ * `override()` and `(overrideChange)` so the app can send it with the value. `min` / `max` stay hard.
+ */
+export const Override: Story = {
+  render: () => ({
+    props: {
+      closed: CLOSED,
+      nights: NIGHTS,
+      surgery: SURGERY,
+      today: TODAY,
+      date: new FormControl<Date | null>(new Date(2026, 11, 25)),
+      leave: new FormControl<AdwDateRange | null>({ start: new Date(2026, 11, 7), end: new Date(2026, 11, 12) }),
+      start: new FormControl<Date | null>(new Date(Date.UTC(2026, 11, 9, 21, 30))),
+    },
+    template: `
+      <div class="background" style="padding: 24px 24px 360px; display: grid; gap: 24px; max-inline-size: 36rem">
+        <adw-form-field label="Appointment date" hint="Unavailable days can be booked as an override">
+          <adw-date-entry allowOverride [today]="today" [unavailable]="closed" [formControl]="date" #d="adwDateEntry" />
+        </adw-form-field>
+        <p>Overridden: {{ d.overridden() ? d.override()!.message : 'no' }}</p>
+        <adw-form-field label="Leave of absence">
+          <adw-date-range-entry allowOverride [today]="today" [unavailable]="closed" [formControl]="leave" />
+        </adw-form-field>
+        <adw-form-field label="Procedure start" hint="Facility time (America/Los_Angeles)">
+          <adw-date-time-entry allowOverride timeZone="America/Los_Angeles" facilityTimeZone="America/Los_Angeles" [step]="15"
+                               [today]="today" [unavailableDates]="closed" [unavailableTimes]="nights" [unavailable]="surgery"
+                               [formControl]="start" />
+        </adw-form-field>
+      </div>`,
+  }),
+};

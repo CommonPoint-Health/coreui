@@ -21,7 +21,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { AdwBanner } from 'adwaita-clinical/banner';
-import { AdwAlertDialogService } from 'adwaita-clinical/dialog';
+import { AdwAboutDialog } from 'adwaita-clinical/dialog';
 import { AdwHeaderBar, AdwHeaderBarEnd, AdwHeaderBarTitle, AdwWindowTitle } from 'adwaita-clinical/header-bar';
 import { AdwIcon } from 'adwaita-clinical/icon';
 import { AdwActionRow, AdwButtonRow, AdwRowSuffix, AdwSpinRow } from 'adwaita-clinical/list';
@@ -56,6 +56,7 @@ function readWidth(doc: Document): number | null {
 @Component({
   selector: 'demo-root',
   imports: [
+    AdwAboutDialog,
     AdwActionRow,
     AdwBanner,
     AdwButtonRow,
@@ -155,9 +156,15 @@ function readWidth(doc: Document): number | null {
       <adw-menu-section>
         <button adw-menu-item (activated)="prefsOpen.set(true)" accel="Ctrl+,">Preferences</button>
         <button adw-menu-item (activated)="showShortcuts()" accel="Ctrl+?">Keyboard Shortcuts</button>
-        <button adw-menu-item (activated)="about()">About the Demo</button>
+        <button adw-menu-item (activated)="aboutOpen.set(true)">About the Demo</button>
       </adw-menu-section>
     </adw-popover-menu>
+
+    <!-- A testing surface for the library compiled from source. Adwaita-styled; not an official GNOME product. -->
+    <adw-about-dialog [(open)]="aboutOpen" applicationName="Adwaita Clinical Demo" applicationIcon="checklist-symbolic"
+                      developerName="Adwaita Clinical contributors" version="Development build"
+                      [developers]="['Adwaita Clinical contributors']"
+                      copyright="© 2026 Adwaita Clinical contributors" licenseType="LGPL-3.0-or-later" />
 
 
     <adw-preferences-dialog #prefs="adwPreferencesDialog" [(open)]="prefsOpen" searchEnabled [contentHeight]="560">
@@ -190,7 +197,6 @@ function readWidth(doc: Document): number | null {
 })
 export class App {
   private readonly router = inject(Router);
-  private readonly alerts = inject(AdwAlertDialogService);
   private readonly shortcuts = inject(AdwShortcutsDialogService);
 
   protected readonly sections = SECTIONS.map((title) => ({ title, pages: PAGES.filter((p) => p.section === title) }));
@@ -199,6 +205,7 @@ export class App {
 
   protected readonly showContent = signal(false);
   protected readonly prefsOpen = signal(false);
+  protected readonly aboutOpen = signal(false);
   /** The sidebar width the user dragged to (sp), restored on reload; null: the split view's default. */
   protected readonly sidebarWidth = signal<number | null>(readWidth(inject(DOCUMENT)));
 
@@ -263,17 +270,5 @@ export class App {
 
   protected showShortcuts(): void {
     this.shortcuts.open();
-  }
-
-  protected about(): void {
-    void this.alerts.choose({
-      heading: 'Adwaita Clinical Demo',
-      body:
-        'A testing surface for the Adwaita Clinical component library. Every page uses the library ' +
-        'compiled from source, so changes to a component show here on save. Adwaita-styled; not an ' +
-        'official GNOME product. LGPL-3.0-or-later.',
-      responses: [{ id: 'close', label: 'Close' }],
-      defaultResponse: 'close',
-    });
   }
 }

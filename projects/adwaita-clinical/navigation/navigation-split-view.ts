@@ -19,7 +19,7 @@ import {
   type Signal,
 } from '@angular/core';
 import { Directionality } from '@angular/cdk/bidi';
-import { BreakpointService } from 'adwaita-clinical';
+import { BreakpointService, __loadStyles } from 'adwaita-clinical';
 import { ADW_NAVIGATION_HOST, AdwNavigationPage, type AdwNavigationHost, type NavigationPageState } from './navigation-page';
 import { NavigationTransitions } from './navigation-view';
 import {
@@ -31,6 +31,8 @@ import {
   type AdwSplitViewHost,
   type SidebarPosition,
 } from './split-view-base';
+import { __AdwNavigationStyles } from './navigation-styles';
+import { __AdwSidebarStyles } from 'adwaita-clinical/sidebar';
 
 /**
  * A sidebar and content side by side that becomes a navigation view when
@@ -65,7 +67,6 @@ import {
     }
   `,
   imports: [AdwSplitHandle],
-  styleUrls: ['../sidebar/sidebar.scss', './navigation.scss'],
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
@@ -87,6 +88,8 @@ import {
   },
 })
 export class AdwNavigationSplitView implements AdwNavigationHost, AdwSplitViewHost {
+  /** Shared stylesheets, added to the page once (decision 0071). */
+  protected readonly __styles = __loadStyles(__AdwSidebarStyles, __AdwNavigationStyles);
   private readonly breakpoints = inject(BreakpointService);
   private readonly dir = inject(Directionality, { optional: true });
   protected readonly transitions = new NavigationTransitions();

@@ -3,12 +3,15 @@ import { Component, LOCALE_ID, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { TestKey } from '@angular/cdk/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
-import { TestBed } from '@angular/core/testing';
+import { TestBed, type ComponentFixture } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { AdwFormField } from 'adwaita-clinical/form-field';
+import { AdwFormFieldHarness } from 'adwaita-clinical/form-field/testing';
 import type { AdwDateRange } from 'adwaita-clinical/calendar';
 import { AdwDateEntry } from './date-entry';
-import { datePlaceholder, formatDate, parseDate } from './date-format';
+import { datePlaceholder, formatDate, parseDate, type AdwDateOverride } from './date-format';
 import { AdwDateRangeEntry } from './date-range-entry';
-import { AdwDateTimeEntry, instantOf, wallClock, type AdwDateTimeRange } from './date-time-entry';
+import { AdwDateTimeEntry, instantOf, wallClock, type AdwDateTimeOverride, type AdwDateTimeRange } from './date-time-entry';
 import { AdwDateEntryHarness, AdwDateRangeEntryHarness, AdwDateTimeEntryHarness } from './testing/date-entry-harness';
 
 const HOLIDAYS: AdwDateRange[] = [
@@ -225,5 +228,148 @@ describe('AdwDateTimeEntry', () => {
     await (await entry.getTimeEntry()).pressKeys('minute', TestKey.BACKSPACE);
     expect(host.start.value).toBeNull();
     expect(host.start.errors?.['adwDateTimeIncomplete'].message).toBe('Enter a time');
+  });
+});
+
+describe('overrides (decision 0070)', () => {
+  @Component({
+    imports: [AdwDateEntry, ReactiveFormsModule],
+    template: `<adw-date-entry aria-label="Appointment date" allowOverride [min]="min" [unavailable]="holidays" [today]="today"
+                               [formControl]="date" (overrideChange)="overrides.push($event)" />`,
+  })
+  class OverrideHost {
+    readonly min = new Date(2026, 10, 24);
+    readonly today = new Date(2026, 10, 24);
+    readonly holidays = HOLIDAYS;
+    readonly date = new FormControl<Date | null>(new Date(2026, 11, 9));
+    readonly overrides: (AdwDateOverride | null)[] = [];
+  }
+
+  @Component({
+    imports: [AdwDateEntry, AdwFormField, ReactiveFormsModule],
+    template: `
+      <adw-form-field label="Appointment date">
+        <adw-date-entry allowOverride [unavailable]="holidays" [formControl]="date" />
+      </adw-form-field>`,
+  })
+  class FieldHost {
+    readonly holidays = HOLIDAYS;
+    readonly date = new FormControl<Date | null>(null);
+  }
+
+  function entryOf(fixture: ComponentFixture<unknown>) {
+    return fixture.debugElement.query(By.directive(AdwDateEntry)).componentInstance as AdwDateEntry;
+  }
+
+  it('starts as an error; a confirmed override is valid, a warning, and reported', async () => {
+    const { fixture, host, loader } = setup(OverrideHost);
+    const entry = await loader.getHarness(AdwDateEntryHarness);
+    const component = entryOf(fixture);
+    await entry.setText('12/25/2026');
+    expect(host.date.errors?.['adwDateUnavailable'].message).toBe('Dec 25 is unavailable; the clinic is closed for the holiday');
+    expect(await entry.isInvalid()).toBe(true);
+    expect(await entry.isOverridden()).toBe(false);
+    expect(component.overrideNeeded()).toBe('Dec 25 is unavailable; the clinic is closed for the holiday');
+    expect(host.overrides).toEqual([]);
+
+    component.confirmOverride();
+    fixture.detectChanges();
+    expect(host.date.valid).toBe(true);
+    expect(await entry.isInvalid()).toBe(false);
+    expect(await entry.isOverridden()).toBe(true);
+    expect(component.overrideNeeded()).toBeNull();
+    expect(await entry.getOverrideDescription()).toBe('Overriding: Dec 25 is unavailable; the clinic is closed for the holiday');
+    const field = fixture.nativeElement.querySelector('.date-field') as HTMLElement;
+    expect(field.classList.contains('warning')).toBe(true);
+    expect(host.overrides.at(-1)?.message).toBe('Dec 25 is unavailable; the clinic is closed for the holiday');
+
+    // Another unavailable day needs its own confirmation.
+    await entry.setText('12/12/2026');
+    expect(host.date.errors?.['adwDateUnavailable']).toBeTruthy();
+    expect(await entry.isOverridden()).toBe(false);
+    expect(host.overrides.at(-1)).toBeNull();
+    // min stays a hard limit.
+    await entry.setText('11/02/2026');
+    expect(host.date.errors?.['adwDateMin']).toBeTruthy();
+    expect(component.overrideNeeded()).toBeNull();
+  });
+
+  it('lets the calendar choose an unavailable day, named unavailable', async () => {
+    const { host, loader } = setup(OverrideHost);
+    const entry = await loader.getHarness(AdwDateEntryHarness);
+    const calendar = await entry.openCalendar();
+    expect(await calendar.getUnavailableDays()).toContain('Friday, December 25, 2026, unavailable: the clinic is closed for the holiday');
+    await calendar.selectDay(25);
+    expect(host.date.value).toEqual(new Date(2026, 11, 25));
+    expect(host.date.errors?.['adwDateUnavailable']).toBeTruthy();
+  });
+
+  it('offers the override in the form field, then shows it as a warning with undo', async () => {
+    const { fixture, host, loader } = setup(FieldHost);
+    const field = await loader.getHarness(AdwFormFieldHarness);
+    const entry = await loader.getHarness(AdwDateEntryHarness);
+    await entry.setText('12/25/2026');
+    expect(await field.getError()).toBe('Dec 25 is unavailable; the clinic is closed for the holiday');
+    expect(await field.canOverride()).toBe(true);
+
+    await field.override();
+    expect(host.date.valid).toBe(true);
+    expect(await field.getError()).toBeNull();
+    expect(await field.getOverrideWarning()).toBe('Overriding: Dec 25 is unavailable; the clinic is closed for the holiday');
+    expect(await entry.isOverridden()).toBe(true);
+    // The field describes the override; the entry adds no description of its own.
+    expect(await entry.getOverrideDescription()).toBeNull();
+    const input = fixture.nativeElement.querySelector('.date-field input') as HTMLInputElement;
+    expect(input.getAttribute('aria-describedby')).toMatch(/adw-form-field-warning-/);
+    expect(document.activeElement).toBe(input);
+
+    await field.undoOverride();
+    expect(host.date.errors?.['adwDateUnavailable']).toBeTruthy();
+    expect(await field.canOverride()).toBe(true);
+  });
+
+  it('overrides either end of a range once confirmed', async () => {
+    @Component({
+      imports: [AdwDateRangeEntry],
+      template: `<adw-date-range-entry aria-label="Leave" allowOverride [unavailable]="holidays" [(value)]="range" />`,
+    })
+    class RangeOverrideHost {
+      readonly holidays = HOLIDAYS;
+      readonly range = signal<AdwDateRange | null>({ start: new Date(2026, 11, 8), end: new Date(2026, 11, 25) });
+    }
+    const { fixture, loader } = setup(RangeOverrideHost);
+    const entry = await loader.getHarness(AdwDateRangeEntryHarness);
+    const component = fixture.debugElement.query(By.directive(AdwDateRangeEntry)).componentInstance as AdwDateRangeEntry;
+    expect(component.errors()?.adwDateUnavailable).toBeTruthy();
+    expect(component.overrideNeeded()).toContain('Dec 25 is unavailable');
+    component.confirmOverride();
+    expect(component.errors()).toBeNull();
+    expect(component.override()?.start).toBeNull();
+    expect(component.override()?.end?.message).toContain('Dec 25 is unavailable');
+    expect(await entry.isOverridden()).toBe(true);
+  });
+
+  it('overrides an unavailable date-time range once confirmed', async () => {
+    @Component({
+      imports: [AdwDateTimeEntry, ReactiveFormsModule],
+      template: `<adw-date-time-entry aria-label="Procedure start" timeZone="America/Los_Angeles" allowOverride
+                                      [unavailable]="surgery" [formControl]="start" (overrideChange)="last = $event" />`,
+    })
+    class DateTimeOverrideHost {
+      readonly surgery = new DateTimeHost().surgery;
+      readonly start = new FormControl<Date | null>(new Date(Date.UTC(2026, 11, 9, 21, 30))); // 1:30 PM, in surgery
+      last: AdwDateTimeOverride | null = null;
+    }
+    const { fixture, host, loader } = setup(DateTimeOverrideHost);
+    const entry = await loader.getHarness(AdwDateTimeEntryHarness);
+    const component = fixture.debugElement.query(By.directive(AdwDateTimeEntry)).componentInstance as AdwDateTimeEntry;
+    expect(host.start.valid).toBe(false);
+    expect(component.overrideNeeded()).toMatch(/provider in surgery$/);
+    component.confirmOverride();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(host.start.valid).toBe(true);
+    expect(await entry.isOverridden()).toBe(true);
+    expect(host.last?.range?.message).toMatch(/provider in surgery$/);
   });
 });

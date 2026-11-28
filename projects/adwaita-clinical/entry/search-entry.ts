@@ -14,6 +14,8 @@ import {
 import { AdwIcon } from 'adwaita-clinical/icon';
 import { DOCUMENT } from '@angular/common';
 import { AdwEntryIcon, AdwEntryWrapperBase } from './entry-wrapper';
+import { __AdwEntryWrapperStyles } from './entry-wrapper-styles';
+import { __loadStyles } from 'adwaita-clinical';
 
 // Terra's string (Terra.searchField.clear), so its translations apply.
 const CLEAR = $localize`:@@adw.search-entry.clear:Clear`;
@@ -51,7 +53,6 @@ const CLEAR = $localize`:@@adw.search-entry.clear:Clear`;
     }
     <ng-content select="[adwEntryEnd]" />
   `,
-  styleUrl: './entry-wrapper.scss',
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
@@ -63,6 +64,8 @@ const CLEAR = $localize`:@@adw.search-entry.clear:Clear`;
   },
 })
 export class AdwSearchEntry extends AdwEntryWrapperBase {
+  /** Shared stylesheets, added to the page once (decision 0071). */
+  protected readonly __styles = __loadStyles(__AdwEntryWrapperStyles);
   /** Milliseconds from the last change to `searchChanged` (GtkSearchEntry:search-delay). */
   readonly searchDelay = input(150, { transform: numberAttribute });
   /** The text, after `searchDelay` (GtkSearchEntry::search-changed). */
@@ -115,8 +118,10 @@ export class AdwSearchEntry extends AdwEntryWrapperBase {
   protected onEscape(event: Event): void {
     if (event.target !== this.entry()?.el) return;
     event.preventDefault();
-    if (this.hasText()) this.clear();
+    // Before clearing, so a handler still sees whether a search was running (the shortcuts dialog
+    // closes on Escape only when there is none, as adw-shortcuts-dialog.c does).
     this.stopSearch.emit();
+    if (this.hasText()) this.clear();
   }
 
   // gtk: gtksearchentry.c next-match / previous-match key bindings (class_init).

@@ -3,6 +3,8 @@
 // (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
 import { ChangeDetectionStrategy, Component, ViewEncapsulation, computed, input } from '@angular/core';
 import type { AdwCarousel } from './carousel';
+import { __AdwCarouselStyles } from './carousel-styles';
+import { __loadStyles } from 'adwaita-clinical';
 
 // adw-carousel-indicator-dots.c
 const DOTS_RADIUS = 3;
@@ -53,7 +55,6 @@ export function carouselDots(position: number, nPages: number): CarouselDot[] {
       <span class="dot" [class.current]="dot.current" [style.--ac-dot-radius.px]="dot.radius" [style.opacity]="dot.opacity"></span>
     }
   `,
-  styleUrl: './carousel.scss',
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
@@ -65,6 +66,8 @@ export function carouselDots(position: number, nPages: number): CarouselDot[] {
   },
 })
 export class AdwCarouselIndicatorDots {
+  /** Shared stylesheets, added to the page once (decision 0071). */
+  protected readonly __styles = __loadStyles(__AdwCarouselStyles);
   /** The carousel it shows (AdwCarouselIndicatorDots:carousel). */
   readonly carousel = input.required<AdwCarousel>();
   /** `horizontal` (default) or `vertical`. */
@@ -85,7 +88,6 @@ export class AdwCarouselIndicatorDots {
     }
     <span class="line active"></span>
   `,
-  styleUrl: './carousel.scss',
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
@@ -98,6 +100,8 @@ export class AdwCarouselIndicatorDots {
   },
 })
 export class AdwCarouselIndicatorLines {
+  /** Shared stylesheets, added to the page once (decision 0071). */
+  protected readonly __styles = __loadStyles(__AdwCarouselStyles);
   /** The carousel it shows (AdwCarouselIndicatorLines:carousel). */
   readonly carousel = input.required<AdwCarousel>();
   /** `horizontal` (default) or `vertical`. */

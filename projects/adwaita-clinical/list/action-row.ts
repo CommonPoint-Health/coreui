@@ -14,7 +14,9 @@ import {
 } from '@angular/core';
 import { AdwIcon, type IconName } from 'adwaita-clinical/icon';
 import { ADW_LIST_ROW, AdwListRowBase, ROW_ACTIVATOR, type RowSearchText } from './list-base';
-import { __uniqueId as uniqueId } from 'adwaita-clinical';
+import { __uniqueId as uniqueId, __loadStyles } from 'adwaita-clinical';
+import { __AdwActionRowStyles } from './action-row-styles';
+import { __AdwListStyles } from './list-styles';
 
 /** Content before the title (AdwActionRow prefix). */
 @Directive({ selector: '[adwRowPrefix]', host: { class: 'adw-row-prefix' } })
@@ -138,12 +140,13 @@ export abstract class AdwActionRowBase extends AdwListRowBase {
       </div>
       <ng-content select="[adwRowBody]" />
     </div>`,
-  styleUrls: ['./list.scss', './action-row.scss'],
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [{ provide: ADW_LIST_ROW, useExisting: forwardRef(() => AdwActionRow) }],
 })
 export class AdwActionRow extends AdwActionRowBase {
+  /** Shared stylesheets, added to the page once (decision 0071). */
+  protected readonly __styles = __loadStyles(__AdwListStyles, __AdwActionRowStyles);
   /** The row's value in a selectable list (defaults to the row itself). */
   readonly value = input<unknown>(undefined);
 

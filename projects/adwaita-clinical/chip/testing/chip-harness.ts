@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
+import { __readStatus, type StatusVariant } from 'adwaita-clinical';
+import { AdwIconHarness } from 'adwaita-clinical/icon/testing';
 import { BaseHarnessFilters, ComponentHarness, HarnessPredicate, TestKey } from '@angular/cdk/testing';
 
 export interface ChipHarnessFilters extends BaseHarnessFilters {
@@ -49,12 +51,23 @@ export class AdwChipHarness extends ComponentHarness {
     return state === 'true';
   }
 
+  /** The leading icon's name (the check mark on a selected toggle chip), or null. */
+  async getIconName(): Promise<string | null> {
+    const icon = await this.locatorForOptional(AdwIconHarness.with({ selector: '.chip-icon' }))();
+    return icon ? icon.getName() : null;
+  }
+
   async isRemovable(): Promise<boolean> {
     return (await this.removeButton()) !== null;
   }
 
   async isInvalid(): Promise<boolean> {
     return (await this.host()).hasClass('error');
+  }
+
+  /** The status colour shown (`error` also while invalid), or null. */
+  async getVariant(): Promise<StatusVariant | null> {
+    return __readStatus(await this.host());
   }
 
   async isDisabled(): Promise<boolean> {

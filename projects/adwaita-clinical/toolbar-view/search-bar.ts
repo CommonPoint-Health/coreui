@@ -18,6 +18,9 @@ import {
 } from '@angular/core';
 import { AdwButton } from 'adwaita-clinical/button';
 import { AdwIcon } from 'adwaita-clinical/icon';
+import { __AdwToolbarViewStyles } from './toolbar-view-styles';
+import { __loadStyles } from 'adwaita-clinical';
+import { __AdwToolbarsStyles } from 'adwaita-clinical/header-bar';
 
 const CLOSE = $localize`:@@adw.search-bar.close:Close Search`;
 
@@ -46,7 +49,7 @@ const CLOSE = $localize`:@@adw.search-bar.close:Close Search`;
   template: `
     <div class="revealer" #revealer [class.revealed]="searchModeEnabled()" [attr.inert]="searchModeEnabled() ? null : ''">
       <div class="revealer-child">
-        <div class="box">
+        <div class="box" data-ac-toolbar>
           <div class="center"><ng-content /></div>
           @if (showCloseButton()) {
             <button adw-button flat class="close" [attr.aria-label]="closeLabel" [attr.title]="closeLabel"
@@ -58,7 +61,6 @@ const CLOSE = $localize`:@@adw.search-bar.close:Close Search`;
       </div>
     </div>
   `,
-  styleUrl: './toolbar-view.scss',
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
@@ -69,6 +71,8 @@ const CLOSE = $localize`:@@adw.search-bar.close:Close Search`;
   },
 })
 export class AdwSearchBar {
+  /** Shared stylesheets, added to the page once (decision 0071). */
+  protected readonly __styles = __loadStyles(__AdwToolbarsStyles, __AdwToolbarViewStyles);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly document = inject(DOCUMENT);
   protected readonly closeLabel = CLOSE;

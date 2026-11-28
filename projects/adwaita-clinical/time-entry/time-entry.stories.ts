@@ -90,3 +90,19 @@ export const ListOpen: Story = {
     template: `<div class="background" style="padding: 24px 24px 300px"><adw-story-time-list-shown /></div>`,
   }),
 };
+
+/**
+ * `allowOverride` (decision 0070): unavailable times can be typed or picked from the list anyway;
+ * the entry turns `warning` and reports the override (`override()`, `(overrideChange)`).
+ */
+export const Override: Story = {
+  render: () => ({
+    props: { unavailable, lunch: new FormControl<number | null>(12 * 60 + 15) },
+    template: `
+      <div class="background" style="padding: 24px; max-inline-size: 24rem">
+        <adw-form-field label="Start time" hint="Unavailable times can be booked as an override">
+          <adw-time-entry allowOverride [step]="15" [unavailable]="unavailable" [formControl]="lunch" />
+        </adw-form-field>
+      </div>`,
+  }),
+};

@@ -10,7 +10,7 @@ import { AdwBadgeHarness, AdwIndicatorBinHarness } from './testing/badge-harness
   imports: [AdwBadge, AdwIndicatorBin],
   template: `
     <adw-badge>Draft</adw-badge>
-    <adw-badge variant="error" iconName="dialog-warning-symbolic">Critical</adw-badge>
+    <adw-badge variant="critical" iconName="dialog-warning-symbolic">Critical</adw-badge>
 
     <adw-indicator-bin id="basket" [badgeNumber]="count()" [max]="max()" [needsAttention]="attention()">
       <button id="basket-button" aria-describedby="hint">In basket</button>
@@ -34,8 +34,8 @@ describe('AdwBadge', () => {
     const [draft, critical] = await loader.getAllHarnesses(AdwBadgeHarness);
     expect(await draft!.getText()).toBe('Draft');
     expect(await draft!.getVariant()).toBe('neutral');
-    expect(await critical!.getVariant()).toBe('error');
-    expect((fixture.nativeElement as HTMLElement).querySelector('.adw-badge.error adw-icon')?.getAttribute('aria-hidden')).toBe('true');
+    expect(await critical!.getVariant()).toBe('critical');
+    expect((fixture.nativeElement as HTMLElement).querySelector('.adw-badge.critical adw-icon')?.getAttribute('aria-hidden')).toBe('true');
   });
 });
 

@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
 import { AdwEntry } from 'adwaita-clinical/entry';
-import { AdwDropdown, AdwOption } from 'adwaita-clinical/dropdown';
+import { AdwTimeEntry } from 'adwaita-clinical/time-entry';
+import { AdwTagEntry } from 'adwaita-clinical/chip';
+import { AdwDropdown, AdwMultiCombo, AdwOption } from 'adwaita-clinical/dropdown';
 import { AdwFieldset } from './fieldset';
 import { AdwFormField } from './form-field';
 import { AdwValidationSummary } from './validation-summary';
@@ -47,6 +49,20 @@ class Host {
   });
 }
 
+@Component({
+  imports: [AdwFormField, AdwTagEntry, AdwMultiCombo, AdwOption],
+  template: `
+    <adw-form-field label="Allergies"><adw-tag-entry [value]="['latex', 'penicillin']" /></adw-form-field>
+    <adw-form-field label="Care team">
+      <adw-multi-combo [value]="['kim']">
+        <adw-option value="kim">Dr. Kim</adw-option>
+        <adw-option value="osei">Dr. Osei</adw-option>
+      </adw-multi-combo>
+    </adw-form-field>
+  `,
+})
+class ChipsHost {}
+
 describe('AdwFormField', () => {
   function setup() {
     const fixture = TestBed.createComponent(Host);
@@ -76,6 +92,22 @@ describe('AdwFormField', () => {
     const button = el.querySelector('adw-dropdown button[role="combobox"]') as HTMLElement;
     expect(await field.getLabelFor()).toBe(button.id);
     expect(button.getAttribute('aria-required')).toBe('true');
+  });
+
+  it('labels the text input of a tag entry or multi combo, not a chip before it', async () => {
+    const fixture = TestBed.createComponent(ChipsHost);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const loader = TestbedHarnessEnvironment.loader(fixture);
+    const el = fixture.nativeElement as HTMLElement;
+    const tags = await loader.getHarness(AdwFormFieldHarness.with({ label: 'Allergies' }));
+    const tagInput = el.querySelector('adw-tag-entry input') as HTMLInputElement;
+    expect(el.querySelectorAll('adw-tag-entry .adw-chip').length).toBe(2);
+    expect(await tags.getLabelFor()).toBe(tagInput.id);
+    const team = await loader.getHarness(AdwFormFieldHarness.with({ label: 'Care team' }));
+    const combo = el.querySelector('adw-multi-combo [role="combobox"]') as HTMLElement;
+    expect(el.querySelectorAll('adw-multi-combo .adw-chip').length).toBeGreaterThan(0);
+    expect(await team.getLabelFor()).toBe(combo.id);
   });
 
   it('shows the error after the control is left, and clears it when valid', async () => {
@@ -156,5 +188,30 @@ describe('AdwValidationSummary', () => {
     host.form.controls.pharmacy.setValue('w');
     fixture.detectChanges();
     expect(await summary.getHeading()).toBe('All fields are complete');
+  });
+});
+
+describe('AdwFormField override without Angular forms (decision 0070)', () => {
+  @Component({
+    imports: [AdwFormField, AdwTimeEntry],
+    template: `
+      <adw-form-field label="Start time">
+        <adw-time-entry allowOverride [unavailable]="lunch" [(value)]="time" />
+      </adw-form-field>`,
+  })
+  class ValueHost {
+    readonly lunch = [{ start: 720, end: 780 }];
+    readonly time = signal<number | null>(735);
+  }
+
+  it('offers the override for a control bound with [(value)]', async () => {
+    const fixture = TestBed.createComponent(ValueHost);
+    fixture.detectChanges();
+    const field = await TestbedHarnessEnvironment.loader(fixture).getHarness(AdwFormFieldHarness);
+    expect(await field.getError()).toMatch(/is unavailable$/);
+    expect(await field.canOverride()).toBe(true);
+    await field.override();
+    expect(await field.getError()).toBeNull();
+    expect(await field.getOverrideWarning()).toMatch(/^Overriding: .* is unavailable$/);
   });
 });

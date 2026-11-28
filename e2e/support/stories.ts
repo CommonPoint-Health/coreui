@@ -36,7 +36,7 @@ export const MODES: Mode[] = [
   { name: 'dark', globals: { colorScheme: 'dark' } },
   { name: 'hc', globals: { colorScheme: 'light', contrast: 'more' } },
   { name: 'hc-dark', globals: { colorScheme: 'dark', contrast: 'more' } },
-  { name: 'compact', globals: { colorScheme: 'light', density: 'compact' } },
+  { name: 'dense', globals: { colorScheme: 'light', density: 'dense' } },
   { name: 'rtl', globals: { colorScheme: 'light', direction: 'rtl', locale: 'ar' } },
   { name: 'opendyslexic', globals: { colorScheme: 'light', font: 'opendyslexic' } },
   { name: 'forced-colors', globals: { colorScheme: 'light' }, forcedColors: true },

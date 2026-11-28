@@ -520,6 +520,24 @@ function iconLayers(name, file, notes) {
     }
   }
 
+  // Decision 0072: the set shrinks some line-art icons for "optical inset" (data-optical-inset,
+  // a centred `translate(t t) scale(s)` on a top-level group), which also thins their stroke to
+  // about 1 px; they then look smaller and lighter than their 2 px neighbours. Until the set
+  // redraws them, the build draws them at full size: that one transform is dropped, nothing else.
+  if (svgAttrs['data-optical-inset']) {
+    const [cx, cy] = [vb[0] + vb[2] / 2, vb[1] + vb[3] / 2];
+    for (const child of svgNode.svg) {
+      if (tagOf(child) !== 'g') continue;
+      const m = /^\s*translate\(\s*([\d.]+)[\s,]+([\d.]+)\s*\)\s*scale\(\s*([\d.]+)\s*\)\s*$/.exec(attrsOf(child).transform ?? '');
+      if (!m) continue;
+      const [tx, ty, scale] = m.slice(1).map(Number);
+      const centred = Math.abs(tx - cx * (1 - scale)) < 0.01 && Math.abs(ty - cy * (1 - scale)) < 0.01;
+      if (!centred) continue;
+      delete child[':@'].transform;
+      notes.add(`${name}: optical inset ${svgAttrs['data-optical-inset']} (scale ${scale}) drawn at full size (decision 0072)`);
+    }
+  }
+
   let ignoreStates = false;
   walk(svgNode.svg, { ctm: IDENTITY, opacity: 1, props: {}, clip: null });
   if (drawn.length === 0 && gpaVersion > 0) {

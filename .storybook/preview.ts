@@ -15,9 +15,14 @@
 // locale in the toolbar reloads the preview iframe with the new locale in that
 // URL. Untranslated messages (state "initial") show the English source.
 import '@angular/localize/init';
+// The global stylesheet (fonts, icon font, tokens) is imported here rather than through
+// angular.json's `styles`, which only `ng run` passes on: launched as `storybook dev`
+// (WebStorm's Storybook plugin does this), the preview would otherwise have none of it.
+import './storybook.scss';
 import { clearTranslations, loadTranslations } from '@angular/localize';
 import { effect, inject, Injectable, provideEnvironmentInitializer, signal, untracked } from '@angular/core';
 import type { Decorator, Preview } from '@storybook/angular-vite';
+import { consoleCheckAfterEach, consoleCheckBeforeEach } from './console-check';
 import { ADAPTIVE_PREVIEW_GLOBAL_TYPES, ADAPTIVE_PREVIEW_INITIAL_GLOBALS, adaptivePreview } from './adaptive-preview';
 // The root entry point has no $localize strings, so importing it before the
 // translations below are loaded is safe.
@@ -186,7 +191,7 @@ const preview: Preview = {
     },
     density: {
       description: 'Density',
-      toolbar: { title: 'Density', icon: 'component', items: ['regular', 'compact'], dynamicTitle: true },
+      toolbar: { title: 'Density', icon: 'component', items: ['regular', 'compact', 'dense'], dynamicTitle: true },
     },
     font: {
       description: 'Document font',
@@ -226,6 +231,8 @@ const preview: Preview = {
   },
   // adaptivePreview runs first, so its frame wraps the story inside the application applyGlobals configures.
   decorators: [adaptivePreview, applyGlobals],
+  beforeEach: consoleCheckBeforeEach,
+  afterEach: consoleCheckAfterEach,
   parameters: {
     controls: { matchers: { color: /(background|color)$/i, date: /Date$/i } },
     a11y: { test: 'error' },

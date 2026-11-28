@@ -65,3 +65,18 @@ export const Vertical: Story = {
       </div>`,
   }),
 };
+
+/** `variant` (decision 0068) colours the whole fill with one status, over the offsets' colours. */
+export const Status: Story = {
+  render: () => ({
+    template: `
+      <div class="background" style="${grid}">
+        @for (v of ['success', 'warning', 'error', 'urgent', 'critical']; track v) {
+          <span [id]="'ls-' + v">{{ v }}</span>
+          <adw-level-bar [attr.aria-labelledby]="'ls-' + v" [value]="0.6" [variant]="$any(v)" />
+        }
+        <span id="ls-discrete">Pain 9 / 10, critical</span>
+        <adw-level-bar aria-labelledby="ls-discrete" mode="discrete" [min]="0" [max]="10" [value]="9" variant="critical" />
+      </div>`,
+  }),
+};

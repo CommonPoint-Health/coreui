@@ -11,7 +11,8 @@ import {
   inject,
   input,
 } from '@angular/core';
-import { __AdwDisabledLink } from 'adwaita-clinical';
+import { __AdwDisabledLink, __loadStyles } from 'adwaita-clinical';
+import { __AdwLinkStyles } from './link-styles';
 
 /**
  * A link with libadwaita's link colours.
@@ -36,7 +37,6 @@ import { __AdwDisabledLink } from 'adwaita-clinical';
   exportAs: 'adwLink',
   hostDirectives: [__AdwDisabledLink],
   template: '<ng-content />',
-  styleUrl: './link.scss',
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
@@ -50,6 +50,8 @@ import { __AdwDisabledLink } from 'adwaita-clinical';
   },
 })
 export class AdwLink {
+  /** Shared stylesheets, added to the page once (decision 0071). */
+  protected readonly __styles = __loadStyles(__AdwLinkStyles);
   private readonly el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   protected readonly isButton = this.el.tagName === 'BUTTON';
 

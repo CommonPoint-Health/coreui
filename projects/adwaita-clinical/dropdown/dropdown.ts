@@ -17,7 +17,10 @@ import { AdwIcon } from 'adwaita-clinical/icon';
 import { AdwSpinner } from 'adwaita-clinical/spinner';
 import { AdwDropdownBase, type DropdownPopupConfig } from './dropdown-base';
 import { ADW_OPTION_PARENT } from './option';
-import { __uniqueId as uniqueId } from 'adwaita-clinical';
+import { __uniqueId as uniqueId, __loadStyles } from 'adwaita-clinical';
+import { __AdwDropdownStyles } from './dropdown-styles';
+import { __AdwButtonStyles } from 'adwaita-clinical/button';
+import { __AdwEntryWrapperStyles } from 'adwaita-clinical/entry';
 
 /** Strings shared with the combo row. */
 export const NONE_LABEL = $localize`:@@adw.dropdown.none:(None)`;
@@ -45,7 +48,6 @@ export const SEARCH_PLACEHOLDER = $localize`:@@adw.dropdown.search:Search…`;
   selector: 'adw-dropdown',
   exportAs: 'adwDropdown',
   imports: [AdwIcon, AdwSearchEntry, AdwEntry, AdwSpinner],
-  styleUrls: ['../button/button.scss', '../entry/entry-wrapper.scss', './dropdown.scss'],
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
@@ -59,7 +61,7 @@ export const SEARCH_PLACEHOLDER = $localize`:@@adw.dropdown.search:Search…`;
   },
   template: `
     @if (autocomplete()) {
-      <span #field class="adw-entry-wrapper combo-entry" [class.error]="isInvalid()" (click)="onFieldClick($event)">
+      <span #field class="adw-entry-wrapper combo-entry" [class]="statusClass()" (click)="onFieldClick($event)">
         <input
           #input
           class="adw-entry"
@@ -102,6 +104,7 @@ export const SEARCH_PLACEHOLDER = $localize`:@@adw.dropdown.search:Search…`;
       role="combobox"
       aria-haspopup="listbox"
       [class.flat]="flat()"
+      [class]="statusClass()"
       [attr.id]="buttonId()"
       [attr.aria-label]="ariaLabel()"
       [attr.aria-labelledby]="ariaLabelledby()"
@@ -153,6 +156,8 @@ export const SEARCH_PLACEHOLDER = $localize`:@@adw.dropdown.search:Search…`;
   `,
 })
 export class AdwDropdown<T = unknown> extends AdwDropdownBase<T> {
+  /** Shared stylesheets, added to the page once (decision 0071). */
+  protected readonly __styles = __loadStyles(__AdwButtonStyles, __AdwEntryWrapperStyles, __AdwDropdownStyles);
   /** No button fill until hovered (GtkDropDown `.flat`). */
   readonly flat = input(false, { transform: booleanAttribute });
   /** Text when nothing is selected; GTK's is "(None)". */

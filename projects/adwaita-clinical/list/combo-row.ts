@@ -32,6 +32,11 @@ import { AdwEntry, AdwSearchEntry } from 'adwaita-clinical/entry';
 import { AdwIcon } from 'adwaita-clinical/icon';
 import { AdwActionRowBase } from './action-row';
 import { ADW_LIST_ROW, trackInvalid } from './list-base';
+import { __statusClass, type StatusVariant, __loadStyles } from 'adwaita-clinical';
+import { __AdwActionRowStyles } from './action-row-styles';
+import { __AdwComboRowStyles } from './combo-row-styles';
+import { __AdwListStyles } from './list-styles';
+import { __AdwDropdownStyles } from 'adwaita-clinical/dropdown';
 
 /**
  * An action row that shows one of a list of options and opens the list to
@@ -98,7 +103,7 @@ import { ADW_LIST_ROW, trackInvalid } from './list-base';
         <div class="suffixes">
           <ng-content select="[adwRowSuffix]" />
           @if (!useSubtitle() && selectedLabel()) {
-            <span class="current" aria-hidden="true" [attr.title]="selectedLabel()">{{ selectedLabel() }}</span>
+            <span class="current" [class]="statusClass()" aria-hidden="true" [attr.title]="selectedLabel()">{{ selectedLabel() }}</span>
           }
           <div #arrow class="arrow-box" [hidden]="options().length < 2">
             <adw-icon class="dropdown-arrow" name="pan-down-symbolic" />
@@ -133,7 +138,6 @@ import { ADW_LIST_ROW, trackInvalid } from './list-base';
       </div>
     </div>
   `,
-  styleUrls: ['./list.scss', './action-row.scss', '../dropdown/dropdown.scss', './combo-row.scss'],
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
@@ -150,6 +154,8 @@ export class AdwComboRow<T = unknown>
   extends AdwActionRowBase
   implements ControlValueAccessor, OnInit, __DropdownHost<T>
 {
+  /** Shared stylesheets, added to the page once (decision 0071). */
+  protected readonly __styles = __loadStyles(__AdwListStyles, __AdwActionRowStyles, __AdwDropdownStyles, __AdwComboRowStyles);
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
   /** The whole row opens the list (activatable while it has options to choose from). */
@@ -164,6 +170,12 @@ export class AdwComboRow<T = unknown>
   /** Shows a search entry above the options (AdwComboRow:enable-search). */
   readonly enableSearch = input(false, { transform: booleanAttribute });
   readonly searchMatchMode = input<DropdownSearchMatchMode>('prefix');
+  /**
+   * A status colour (decision 0068), e.g. `warning` for a value outside the
+   * reference range. A failed validation shows `error` instead. Say what the
+   * status means in the field's hint; colour alone does not (WCAG 1.4.1).
+   */
+  readonly variant = input<StatusVariant | null>(null);
 
   readonly options = contentChildren(AdwOption, { descendants: true });
   readonly popupConfig: __DropdownPopupConfig = { align: 'center', hasArrow: true, gap: 0 };
@@ -179,6 +191,7 @@ export class AdwComboRow<T = unknown>
   protected readonly shownSubtitle = computed(() => (this.useSubtitle() ? this.selectedLabel() : this.subtitle()));
   protected readonly invalid = signal(false);
   protected readonly isInvalid = this.invalid.asReadonly();
+  protected readonly statusClass = computed(() => __statusClass(this.isInvalid(), this.variant()));
 
   private onChange: (value: T | null) => void = () => {};
   private onTouched: () => void = () => {};

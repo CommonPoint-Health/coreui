@@ -19,7 +19,8 @@ import {
   type __AdwListRowBase as AdwListRowBase,
   type __AdwRowRegistry as AdwRowRegistry,
 } from 'adwaita-clinical/list';
-import { __uniqueId as uniqueId } from 'adwaita-clinical';
+import { __uniqueId as uniqueId, __loadStyles } from 'adwaita-clinical';
+import { __AdwPreferencesStyles } from './preferences-styles';
 
 /** A banner shown above a preferences page's scrolling content (AdwPreferencesPage:banner). */
 @Directive({ selector: '[adwBanner]', host: { class: 'adw-page-banner' } })
@@ -60,7 +61,6 @@ export class AdwPageBanner {}
       </adw-clamp>
     </div>
   `,
-  styleUrl: './preferences.scss',
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   // Rows on the page, in its groups or in components' views, register here for the dialog's search.
@@ -73,6 +73,8 @@ export class AdwPageBanner {}
   },
 })
 export class AdwPreferencesPage implements AdwRowRegistry {
+  /** Shared stylesheets, added to the page once (decision 0071). */
+  protected readonly __styles = __loadStyles(__AdwPreferencesStyles);
   protected readonly descriptionId = uniqueId('adw-preferences-page-description');
   /** @internal */
   readonly el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
