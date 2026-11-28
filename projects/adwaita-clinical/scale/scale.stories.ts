@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { moduleMetadata } from '@storybook/angular-vite';
+import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AdwScale, AdwScaleWrapper, ScaleMark } from './scale';
 
 const grid = 'padding: 16px; display: grid; gap: 16px; grid-template-columns: max-content minmax(0, 18rem); align-items: center';
@@ -12,11 +13,18 @@ const painMarks: ScaleMark[] = [
 ];
 const tickMarks: ScaleMark[] = [0, 25, 50, 75, 100].map((value) => ({ value, position: 'before' }));
 
+/** A touched control over its maximum, so the scale shows as invalid on render. */
+function overLimit(): FormControl<number> {
+  const control = new FormControl(90, { nonNullable: true, validators: Validators.max(80) });
+  control.markAsTouched();
+  return control;
+}
+
 const meta: Meta<AdwScale> = {
   title: 'Controls/Scale',
   component: AdwScale,
   tags: ['autodocs'],
-  decorators: [moduleMetadata({ imports: [AdwScale, AdwScaleWrapper] })],
+  decorators: [moduleMetadata({ imports: [AdwScale, AdwScaleWrapper, ReactiveFormsModule] })],
   parameters: {
     docs: {
       description: {
@@ -38,12 +46,14 @@ type Story = StoryObj<AdwScale>;
 
 export const Horizontal: Story = {
   render: () => ({
+    props: { overLimit: overLimit() },
     template: `
       <div class="background" style="${grid}">
         <label for="sc1">Volume</label><input type="range" adw-scale id="sc1" [value]="40" />
         <label for="sc2">Minimum</label><input type="range" adw-scale id="sc2" [value]="0" />
         <label for="sc3">Maximum</label><input type="range" adw-scale id="sc3" [value]="100" />
         <label for="sc4">Disabled</label><input type="range" adw-scale id="sc4" [value]="60" disabled />
+        <label for="sc5">Over the limit</label><input type="range" adw-scale id="sc5" [formControl]="overLimit" />
       </div>`,
   }),
 };

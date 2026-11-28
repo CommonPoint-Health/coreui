@@ -38,6 +38,13 @@ export const Palette: Story = {
   }),
 };
 
+export const Disabled: Story = {
+  render: () => ({
+    props: { custom: ['#2190a4'] },
+    template: `<div class="background" style="padding: 24px"><adw-color-chooser value="#3584e4" [customColors]="custom" disabled /></div>`,
+  }),
+};
+
 export const Editor: Story = {
   render: () => ({
     template: `<div class="background" style="padding: 24px"><adw-color-chooser value="#c061cb" [editing]="true" /></div>`,

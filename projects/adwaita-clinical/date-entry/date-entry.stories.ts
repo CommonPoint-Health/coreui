@@ -48,7 +48,16 @@ const imports = [AdwDateEntry, AdwDateRangeEntry, AdwDateTimeEntry, AdwFormField
       </adw-form-field>
       <adw-form-field label="Before minimum"><adw-date-entry [min]="min" [formControl]="early" /></adw-form-field>
       <adw-form-field label="Disabled"><adw-date-entry [formControl]="locked" /></adw-form-field>
+      <adw-form-field label="Read-only"><adw-date-entry readonly [formControl]="signed" /></adw-form-field>
       <adw-form-field label="Range: end before start"><adw-date-range-entry [formControl]="backwards" /></adw-form-field>
+      <adw-form-field label="Range: disabled"><adw-date-range-entry [formControl]="lockedRange" /></adw-form-field>
+      <adw-form-field label="Range: read-only"><adw-date-range-entry readonly [formControl]="signedRange" /></adw-form-field>
+      <adw-form-field label="Date and time: disabled">
+        <adw-date-time-entry timeZone="America/Los_Angeles" [formControl]="lockedStart" />
+      </adw-form-field>
+      <adw-form-field label="Date and time: read-only">
+        <adw-date-time-entry timeZone="America/Los_Angeles" readonly [formControl]="signedStart" />
+      </adw-form-field>
     </div>
   `,
 })
@@ -60,6 +69,14 @@ class DateStates {
   protected readonly early = new FormControl<Date | null>(new Date(2026, 10, 2));
   protected readonly locked = new FormControl<Date | null>({ value: new Date(2026, 11, 9), disabled: true });
   protected readonly backwards = new FormControl<AdwDateRange | null>({ start: new Date(2026, 11, 18), end: new Date(2026, 11, 8) });
+  protected readonly signed = new FormControl<Date | null>(new Date(2026, 11, 9));
+  protected readonly lockedRange = new FormControl<AdwDateRange | null>({
+    value: { start: new Date(2026, 11, 8), end: new Date(2026, 11, 18) },
+    disabled: true,
+  });
+  protected readonly signedRange = new FormControl<AdwDateRange | null>({ start: new Date(2026, 11, 8), end: new Date(2026, 11, 18) });
+  protected readonly lockedStart = new FormControl<Date | null>({ value: new Date(Date.UTC(2026, 11, 9, 18)), disabled: true });
+  protected readonly signedStart = new FormControl<Date | null>(new Date(Date.UTC(2026, 11, 9, 18)));
 
   constructor() {
     afterNextRender(() => [this.holiday, this.early, this.backwards].forEach((c) => c.markAsTouched()));

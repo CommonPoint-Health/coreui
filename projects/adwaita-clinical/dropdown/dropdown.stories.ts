@@ -207,6 +207,10 @@ export const States: Story = {
         <adw-dropdown buttonId="dd-disabled" disabled value="mg">
           <adw-option value="mg">mg</adw-option><adw-option value="ml">mL</adw-option>
         </adw-dropdown>
+        <label for="dd-readonly">Read-only</label>
+        <adw-dropdown buttonId="dd-readonly" readonly value="ml">
+          <adw-option value="mg">mg</adw-option><adw-option value="ml">mL</adw-option>
+        </adw-dropdown>
         <label for="dd-invalid">Invalid</label>
         <adw-dropdown buttonId="dd-invalid" invalid placeholder="Choose a unit">
           <adw-option value="mg">mg</adw-option><adw-option value="ml">mL</adw-option>

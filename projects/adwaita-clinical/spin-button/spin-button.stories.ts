@@ -51,6 +51,8 @@ export const States: Story = {
         <adw-spin-button inputId="sb4" [min]="0" [max]="10" [formControl]="invalid" />
         <label for="sb5">Disabled</label>
         <adw-spin-button inputId="sb5" [min]="0" [max]="10" [value]="4" disabled />
+        <label for="sb6">Read-only</label>
+        <adw-spin-button inputId="sb6" [min]="0" [max]="10" [value]="4" readonly />
       </div>`,
   }),
 };

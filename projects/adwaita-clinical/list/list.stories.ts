@@ -2,6 +2,7 @@
 import { ChangeDetectionStrategy, Component, afterNextRender, viewChild } from '@angular/core';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { moduleMetadata } from '@storybook/angular-vite';
+import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AdwButton } from 'adwaita-clinical/button';
 import { AdwCheck } from 'adwaita-clinical/check';
 import { AdwIcon } from 'adwaita-clinical/icon';
@@ -54,6 +55,7 @@ const meta: Meta<AdwBoxedList> = {
   decorators: [
     moduleMetadata({
       imports: [
+        ReactiveFormsModule,
         AdwBoxedList,
         AdwListBox,
         AdwListBoxRow,
@@ -265,6 +267,37 @@ export const ValueRows: Story = {
         <adw-boxed-list>
           <adw-spin-row title="Dose" subtitle="mg" [min]="0" [max]="1000" [step]="50" [(value)]="dose" />
           <adw-spin-row title="Disabled" [value]="3" disabled />
+        </adw-boxed-list>
+      </div>`,
+  }),
+};
+
+/** Touched controls that fail validation, so the rows show as invalid on render. */
+function touched<T>(control: FormControl<T>): FormControl<T> {
+  control.markAsTouched();
+  return control;
+}
+
+export const InvalidRows: Story = {
+  render: () => ({
+    props: {
+      consent: touched(new FormControl(false, { nonNullable: true, validators: Validators.requiredTrue })),
+      name: touched(new FormControl('', { nonNullable: true, validators: Validators.required })),
+      password: touched(new FormControl('', { nonNullable: true, validators: Validators.required })),
+      dose: touched(new FormControl<number | null>(1200, Validators.max(1000))),
+      route: touched(new FormControl<string | null>(null, Validators.required)),
+    },
+    template: `
+      <div class="background" style="${page}">
+        <adw-boxed-list>
+          <adw-switch-row title="Consent recorded" [formControl]="consent" />
+          <adw-entry-row title="Preferred name" [formControl]="name" />
+          <adw-password-entry-row title="Password" [formControl]="password" />
+          <adw-spin-row title="Dose" subtitle="mg, at most 1000" [min]="0" [max]="2000" [step]="50" [formControl]="dose" />
+          <adw-combo-row title="Route" [formControl]="route">
+            <adw-option value="po">Oral</adw-option>
+            <adw-option value="iv">Intravenous</adw-option>
+          </adw-combo-row>
         </adw-boxed-list>
       </div>`,
   }),

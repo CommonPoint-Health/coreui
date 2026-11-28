@@ -149,6 +149,10 @@ export const TagEntry: Story = {
           <span class="heading">Disabled</span>
           <adw-tag-entry aria-label="Signed tags" [value]="['signed', 'final']" disabled />
         </div>
+        <div style="display: grid; gap: 6px">
+          <span class="heading">Read-only</span>
+          <adw-tag-entry aria-label="Reviewed tags" [value]="['reviewed', 'final']" readonly />
+        </div>
       </div>`,
   }),
 };

@@ -74,6 +74,7 @@ export const States: Story = {
       afternoon: new FormControl<number | null>(14 * 60 + 30),
       empty: new FormControl<number | null>(null),
       locked: new FormControl<number | null>({ value: 9 * 60 + 30, disabled: true }),
+      signed: new FormControl<number | null>(8 * 60 + 45),
     },
     template: `
       <div class="background" style="padding: 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 24px; max-inline-size: 48rem">
@@ -81,6 +82,7 @@ export const States: Story = {
         <adw-form-field label="Unavailable"><adw-time-entry [unavailable]="unavailable" [formControl]="lunch" /></adw-form-field>
         <adw-form-field label="Empty"><adw-time-entry [formControl]="empty" /></adw-form-field>
         <adw-form-field label="Disabled"><adw-time-entry [formControl]="locked" /></adw-form-field>
+        <adw-form-field label="Read-only"><adw-time-entry readonly [formControl]="signed" /></adw-form-field>
       </div>`,
   }),
 };

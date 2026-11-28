@@ -63,6 +63,33 @@ export const Interactive: Story = {
   }),
 };
 
+export const States: Story = {
+  render: () => ({
+    props: { team: TEAM },
+    template: `
+      <div class="background" style="display: grid; grid-template-columns: max-content minmax(0, 22rem); gap: 12px 18px; align-items: center; padding: 24px">
+        <label for="mc-readonly">Read-only</label>
+        <adw-multi-combo inputId="mc-readonly" readonly [value]="['kim', 'rao']">
+          @for (m of team; track m[0]) {
+            <adw-option [value]="m[0]">{{ m[1] }}</adw-option>
+          }
+        </adw-multi-combo>
+        <label for="mc-disabled">Disabled</label>
+        <adw-multi-combo inputId="mc-disabled" disabled [value]="['osei']">
+          @for (m of team; track m[0]) {
+            <adw-option [value]="m[0]">{{ m[1] }}</adw-option>
+          }
+        </adw-multi-combo>
+        <label for="mc-invalid">Invalid</label>
+        <adw-multi-combo inputId="mc-invalid" invalid placeholder="Add clinicians">
+          @for (m of team; track m[0]) {
+            <adw-option [value]="m[0]">{{ m[1] }}</adw-option>
+          }
+        </adw-multi-combo>
+      </div>`,
+  }),
+};
+
 export const Recipients: Story = {
   render: () => ({
     props: { team: TEAM, value: signal(['kim', 'pool-lab']) },
