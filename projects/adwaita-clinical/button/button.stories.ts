@@ -24,7 +24,7 @@ const meta: Meta<AdwButton> = {
           '`variant` (`default`, `suggested` → `.suggested-action`, `destructive` → `.destructive-action`), ' +
           '`flat`, `pill`, `circular`, `raised`, `osd`, `opaque`, `disabled`, `type` (defaults to `button`). ' +
           '`.text-button`, `.image-button` and `.image-text-button` follow the content: a lone `<adw-icon>`, ' +
-          'or `<adw-button-content icon label [canShrink]>`. Icon-only buttons need an `aria-label`. ' +
+          'or `<adw-button-content iconName label [canShrink]>`. Icon-only buttons need an `aria-label`. ' +
           'Harnesses: `adwaita-clinical/button/testing`.',
       },
     },
@@ -83,14 +83,14 @@ export const Content: Story = {
         <div style="${row}">
           <button adw-button>Text</button>
           <button adw-button aria-label="Open menu"><adw-icon name="open-menu-symbolic" /></button>
-          <button adw-button><adw-button-content icon="document-open-symbolic" label="Open" /></button>
-          <button adw-button variant="suggested"><adw-button-content icon="document-save-symbolic" label="Save" /></button>
-          <button adw-button flat><adw-button-content icon="edit-copy-symbolic" label="Copy" /></button>
-          <a adw-button href="#help"><adw-button-content icon="help-symbolic" label="Help (link)" /></a>
+          <button adw-button><adw-button-content iconName="document-open-symbolic" label="Open" /></button>
+          <button adw-button variant="suggested"><adw-button-content iconName="document-save-symbolic" label="Save" /></button>
+          <button adw-button flat><adw-button-content iconName="edit-copy-symbolic" label="Copy" /></button>
+          <a adw-button href="#help"><adw-button-content iconName="help-symbolic" label="Help (link)" /></a>
         </div>
         <div style="inline-size: 10rem">
           <button adw-button style="inline-size: 100%">
-            <adw-button-content icon="document-open-symbolic" label="Open the patient's last discharge summary" canShrink />
+            <adw-button-content iconName="document-open-symbolic" label="Open the patient's last discharge summary" canShrink />
           </button>
         </div>
       </div>`,

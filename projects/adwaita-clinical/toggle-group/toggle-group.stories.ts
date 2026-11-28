@@ -53,8 +53,8 @@ export const Content: Story = {
         ${icons('Icons')}
         ${labels('Labels')}
         <adw-toggle-group aria-label="Icons and labels" active="chart">
-          <button adw-toggle name="chart"><adw-button-content icon="view-grid-symbolic" label="Chart" /></button>
-          <button adw-toggle name="notes"><adw-button-content icon="view-list-symbolic" label="Notes" /></button>
+          <button adw-toggle name="chart"><adw-button-content iconName="view-grid-symbolic" label="Chart" /></button>
+          <button adw-toggle name="notes"><adw-button-content iconName="view-list-symbolic" label="Notes" /></button>
         </adw-toggle-group>
         <div style="inline-size: 24rem; display: grid">${labels('Homogeneous', 'homogeneous')}</div>
       </div>`,

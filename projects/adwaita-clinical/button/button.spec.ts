@@ -16,7 +16,7 @@ import { AdwButtonContentHarness, AdwButtonHarness, AdwToggleButtonHarness } fro
     </button>
     <button adw-button id="icon" flat circular aria-label="Search"><adw-icon name="system-search-symbolic" /></button>
     <button adw-button id="content" pill type="submit">
-      <adw-button-content icon="document-open-symbolic" label="Open" canShrink />
+      <adw-button-content iconName="document-open-symbolic" label="Open" canShrink />
     </button>
     <a adw-button id="link" href="#x" [disabled]="disabled()" (click)="linkClicks.set(linkClicks() + 1)">Help</a>
   `,

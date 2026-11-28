@@ -8,9 +8,9 @@ import { AdwIconLinkHarness } from './testing/icon-link-harness';
 @Component({
   imports: [AdwIconLink],
   template: `
-    <a adw-icon-link icon="document-open-symbolic" href="#summary" [disabled]="disabled()" (click)="clicks = clicks + 1">Discharge summary</a>
+    <a adw-icon-link iconName="document-open-symbolic" href="#summary" [disabled]="disabled()" (click)="clicks = clicks + 1">Discharge summary</a>
     <a adw-icon-link external href="https://portal.example.org">Lab portal</a>
-    <a adw-icon-link icon="go-next-symbolic" iconPosition="end" href="#next">Next</a>
+    <a adw-icon-link iconName="go-next-symbolic" iconPosition="end" href="#next">Next</a>
   `,
 })
 class Host {

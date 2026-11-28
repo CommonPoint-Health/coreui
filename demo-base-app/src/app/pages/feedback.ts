@@ -242,7 +242,7 @@ export class AllergyDialog {
         </adw-boxed-list>
         <div class="demo-row demo-wrap">
           <adw-indicator-bin [badgeNumber]="inbox()" [max]="99" [needsAttention]="inbox() > 0">
-            <button adw-button><adw-button-content icon="inbox-symbolic" label="In basket" /></button>
+            <button adw-button><adw-button-content iconName="inbox-symbolic" label="In basket" /></button>
           </adw-indicator-bin>
           <adw-indicator-bin needsAttention>
             <button adw-button aria-label="Messages"><adw-icon name="people-symbolic" /></button>

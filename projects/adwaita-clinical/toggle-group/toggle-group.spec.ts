@@ -16,7 +16,7 @@ import { AdwToggleGroupHarness, AdwToggleHarness } from './testing/toggle-group-
       <adw-toggle-group aria-label="View" [(active)]="view" [disabled]="groupDisabled()">
         <button adw-toggle name="grid" aria-label="Grid"><adw-icon name="view-grid-symbolic" /></button>
         <button adw-toggle name="list" [disabled]="listDisabled()" aria-label="List"><adw-icon name="view-list-symbolic" /></button>
-        <button adw-toggle name="table"><adw-button-content icon="view-list-symbolic" label="Table" /></button>
+        <button adw-toggle name="table"><adw-button-content iconName="view-list-symbolic" label="Table" /></button>
         <button adw-toggle name="text">Text</button>
       </adw-toggle-group>
     </div>

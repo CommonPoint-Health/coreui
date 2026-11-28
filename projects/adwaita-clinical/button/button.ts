@@ -101,7 +101,7 @@ export abstract class AdwButtonBase {
  * ```html
  * <button adw-button variant="suggested">Save</button>
  * <button adw-button flat aria-label="Search"><adw-icon name="system-search-symbolic" /></button>
- * <a adw-button href="/help"><adw-button-content icon="help-about-symbolic" label="Help" /></a>
+ * <a adw-button href="/help"><adw-button-content iconName="help-about-symbolic" label="Help" /></a>
  * ```
  *
  * The libadwaita style classes (`.suggested-action`, `.flat`, `.pill` …) are

@@ -217,7 +217,7 @@ class TabSnapshotOutlet {
         </adw-toolbar-view>
         @if (enableNewTab()) {
           <button adw-button pill variant="suggested" class="new-tab-button" (click)="newTab()">
-            <adw-button-content icon="adw-tab-new-symbolic" [label]="labels.newTab" />
+            <adw-button-content iconName="adw-tab-new-symbolic" [label]="labels.newTab" />
           </button>
         }
       </div>
