@@ -51,7 +51,7 @@ Columns:
 | Toggle group | `AdwToggleGroup`, `AdwToggle` | `toggle-group` | `_toggle-group.scss` | `adw-toggle-group.c`; APG Radio Group / Toolbar |
 | Check / radio | `AdwCheck` `input[type=checkbox][adw-check]`, `input[type=radio][adw-check]`; `selection-mode` variant | `check` | `_checks.scss`; `assets/check.svg`, `bullet.svg`, `dash.svg` (inline as data URIs or masks) | `gtkcheckbutton.c`; APG Checkbox, Radio Group |
 | Switch | `AdwSwitch` `button[adw-switch][role=switch]` | `switch` | `_switch.scss` | `gtkswitch.c`; APG Switch |
-| Entry | `AdwEntry` `input[adw-entry]`; `AdwEntryWrapper` `adw-entry` for icons/progress | `entry` | `_entries.scss` | `gtkentry.c`, `gtktext.c` |
+| Entry | `AdwEntry` `input[adw-entry]`; `AdwEntryWrapper` `adw-entry-wrapper` for icons/progress | `entry` | `_entries.scss` | `gtkentry.c`, `gtktext.c` |
 | Password entry | `AdwPasswordEntry` (peek toggle, caps-lock hint) | `entry` | `_entries.scss` | `gtkpasswordentry.c` |
 | Search entry | `AdwSearchEntry` (clear button, debounce `search-changed`, next / previous match, search-started) | `entry` | `_entries.scss` | `gtksearchentry.c` |
 | Text area | `AdwTextArea` `textarea[adw-text-area]` (styled from entry + `textview`) | `entry` | `_entries.scss`, `_views.scss` (`textview` only) | – |

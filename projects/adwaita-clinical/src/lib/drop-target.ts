@@ -27,7 +27,7 @@ export const DROP_ACTIVATE_DELAY = 500;
  * <adw-action-row title="Inbox" [adwDropTarget]="['text/uri-list', 'Files']" (dropped)="file($event)" />
  * ```
  *
- * While an accepted drag is over the host it has `data-drop-active` (GTK's
+ * While an accepted drag is over the host it has `data-ac-drop-active` (GTK's
  * `:drop(active)`), styled by the library. `activateDelay` emits
  * `hoverActivate` after the drag rests on the host that long, as GTK
  * activates sidebar items and tabs under a drag. Moving items within a list
@@ -37,7 +37,7 @@ export const DROP_ACTIVATE_DELAY = 500;
   selector: '[adwDropTarget]',
   exportAs: 'adwDropTarget',
   host: {
-    '[attr.data-drop-active]': 'active() ? "" : null',
+    '[attr.data-ac-drop-active]': 'active() ? "" : null',
     '(dragenter)': 'onDragenter($event)',
     '(dragover)': 'onDragover($event)',
     '(dragleave)': 'onDragleave()',

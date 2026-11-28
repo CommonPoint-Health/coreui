@@ -131,7 +131,7 @@ export class AdwButtonContentHarness extends ComponentHarness {
 
   /** The icon name, or null without an icon. */
   async getIconName(): Promise<string | null> {
-    return (await this.iconEl())?.getAttribute('data-icon') ?? null;
+    return (await this.iconEl())?.getAttribute('data-ac-icon') ?? null;
   }
 
   async canShrink(): Promise<boolean> {

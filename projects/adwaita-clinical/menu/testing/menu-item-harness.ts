@@ -60,7 +60,7 @@ export class AdwMenuItemHarness extends ComponentHarness {
   /** The icon's name, for an icon-only item. */
   async getIconName(): Promise<string | null> {
     if (!(await this.isIconOnly())) return null;
-    return (await (await this.locatorForOptional('adw-icon')())?.getAttribute('data-icon')) ?? null;
+    return (await (await this.locatorForOptional('adw-icon')())?.getAttribute('data-ac-icon')) ?? null;
   }
 
   /** The tooltip (`title`), set on icon-only items. */

@@ -20,11 +20,11 @@ import { AdwEntryHarness, AdwPasswordEntryHarness, AdwSearchEntryHarness } from 
     <textarea adw-text-area id="note" aria-label="Note" [formControl]="note"></textarea>
     <textarea adw-text-area id="preset" aria-label="Preset">Default text</textarea>
     <textarea adw-text-area id="inline" aria-label="Inline" inline></textarea>
-    <adw-entry id="wrapped" [progress]="progress()">
+    <adw-entry-wrapper id="wrapped" [progress]="progress()">
       <adw-icon adwEntryStart name="system-search-symbolic" />
       <input adw-entry aria-label="Wrapped" [formControl]="wrapped" />
       <button adwEntryIcon adwEntryEnd aria-label="Copy"><adw-icon name="edit-copy-symbolic" /></button>
-    </adw-entry>
+    </adw-entry-wrapper>
     <adw-password-entry>
       <input adw-entry type="password" aria-label="Password" [formControl]="password" />
     </adw-password-entry>
@@ -217,7 +217,7 @@ describe('entries', () => {
   imports: [AdwEntry, AdwEntryWrapper, ReactiveFormsModule],
   template: `
     <input adw-entry id="k" aria-label="Potassium" [variant]="variant()" [formControl]="k" />
-    <adw-entry><input adw-entry id="na" aria-label="Sodium" variant="warning" /></adw-entry>
+    <adw-entry-wrapper><input adw-entry id="na" aria-label="Sodium" variant="warning" /></adw-entry-wrapper>
   `,
 })
 class StatusEntries {

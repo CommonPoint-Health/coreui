@@ -23,7 +23,7 @@ const meta: Meta<AdwScale> = {
         component:
           'Import from `adwaita-clinical/scale`. `input[type=range][adw-scale]` keeps the native slider (role, ' +
           "arrows / Page / Home / End, Angular's range accessor, decision 0008); `min`, `max`, `step`, `orientation`, " +
-          '`[(value)]`. `adw-scale` adds GTK marks (`{ value, label?, position: before | after }`) and a value ' +
+          '`[(value)]`. `adw-scale-wrapper` adds GTK marks (`{ value, label?, position: before | after }`) and a value ' +
           'label (`drawValue`, `valuePosition`, `digits`, formatted for `LOCALE_ID`), both visual only. ' +
           '`fillLevel` + `showFillLevel` draw a second fill up to a value (e.g. how much has loaded); the slider ' +
           'stops there unless `restrictToFillLevel` is off. `hasOrigin` (on) draws the highlight from the minimum. ' +
@@ -54,21 +54,21 @@ export const MarksAndValue: Story = {
     template: `
       <div class="background" style="${grid}">
         <label for="m1">Pain score</label>
-        <adw-scale [marks]="painMarks">
+        <adw-scale-wrapper [marks]="painMarks">
           <input type="range" adw-scale id="m1" [min]="0" [max]="10" [value]="3" />
-        </adw-scale>
+        </adw-scale-wrapper>
         <label for="m2">Ticks above</label>
-        <adw-scale [marks]="tickMarks">
+        <adw-scale-wrapper [marks]="tickMarks">
           <input type="range" adw-scale id="m2" [value]="75" />
-        </adw-scale>
+        </adw-scale-wrapper>
         <label for="m3">Value on top</label>
-        <adw-scale drawValue [digits]="0">
+        <adw-scale-wrapper drawValue [digits]="0">
           <input type="range" adw-scale id="m3" [value]="64" />
-        </adw-scale>
+        </adw-scale-wrapper>
         <label for="m4">Value at end</label>
-        <adw-scale drawValue valuePosition="end" [digits]="1">
+        <adw-scale-wrapper drawValue valuePosition="end" [digits]="1">
           <input type="range" adw-scale id="m4" [min]="35" [max]="42" [step]="0.1" [value]="37.2" />
-        </adw-scale>
+        </adw-scale-wrapper>
       </div>`,
   }),
 };
@@ -79,12 +79,12 @@ export const Vertical: Story = {
     template: `
       <div class="background" style="padding: 16px; display: flex; gap: 32px; block-size: 12rem">
         <input type="range" adw-scale orientation="vertical" aria-label="Level" [value]="70" />
-        <adw-scale [marks]="painMarks" style="block-size: 100%">
+        <adw-scale-wrapper [marks]="painMarks" style="block-size: 100%">
           <input type="range" adw-scale orientation="vertical" aria-label="Pain" [min]="0" [max]="10" [value]="5" />
-        </adw-scale>
-        <adw-scale drawValue valuePosition="bottom" [digits]="0" style="block-size: 100%">
+        </adw-scale-wrapper>
+        <adw-scale-wrapper drawValue valuePosition="bottom" [digits]="0" style="block-size: 100%">
           <input type="range" adw-scale orientation="vertical" aria-label="Gain" [value]="30" />
-        </adw-scale>
+        </adw-scale-wrapper>
       </div>`,
   }),
 };

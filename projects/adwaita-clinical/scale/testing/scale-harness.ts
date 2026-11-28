@@ -6,7 +6,7 @@ export interface ScaleHarnessFilters extends BaseHarnessFilters {
   label?: string | RegExp;
 }
 
-/** Harness for `input[type=range][adw-scale]`, with the marks and value of an enclosing `adw-scale`. */
+/** Harness for `input[type=range][adw-scale]`, with the marks and value of an enclosing `adw-scale-wrapper`. */
 export class AdwScaleHarness extends ComponentHarness {
   static hostSelector = '.adw-scale';
 
@@ -73,7 +73,7 @@ export class AdwScaleHarness extends ComponentHarness {
   }
 }
 
-/** Harness for `adw-scale` (marks and value label around a scale). */
+/** Harness for `adw-scale-wrapper` (marks and value label around a scale). */
 export class AdwScaleWrapperHarness extends ComponentHarness {
   static hostSelector = '.adw-scale-wrapper';
 

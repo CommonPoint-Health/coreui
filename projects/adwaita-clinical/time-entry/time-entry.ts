@@ -173,7 +173,7 @@ const TIMES = $localize`:@@adw.time-entry.times:Times`;
               #segment
               class="segment"
               role="spinbutton"
-              [attr.data-segment]="part.type"
+              [attr.data-ac-segment]="part.type"
               [attr.tabindex]="isDisabled() ? -1 : 0"
               [attr.aria-label]="segmentLabel(part.type)"
               [attr.aria-valuemin]="segmentMin(part.type)"
@@ -677,7 +677,7 @@ export class AdwTimeEntry extends __AdwValidatingValueAccessor<number | null> im
     const next = order[order.indexOf(from) + delta];
     if (!next) return;
     this.segments()
-      .find((s) => s.nativeElement.dataset['segment'] === next)
+      .find((s) => s.nativeElement.dataset['acSegment'] === next)
       ?.nativeElement.focus();
   }
 

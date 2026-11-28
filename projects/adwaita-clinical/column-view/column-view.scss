@@ -42,7 +42,7 @@ $selected: st.$selected;
     border-spacing: 0;
 
     // adw: columnview:drop(active) (L8–10): no ring around the whole view.
-    &[data-drop-active] {
+    &[data-ac-drop-active] {
       box-shadow: none;
     }
 

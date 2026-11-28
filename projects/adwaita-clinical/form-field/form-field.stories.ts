@@ -179,10 +179,10 @@ export const Fields: Story = {
         </div>
         <div class="card" style="padding: 16px; display: grid; gap: 12px">
           <adw-form-field label="Height" layout="inline">
-            <adw-entry><input adw-entry inputmode="decimal" [formControl]="height" /><span adwEntryEnd class="dimmed">cm</span></adw-entry>
+            <adw-entry-wrapper><input adw-entry inputmode="decimal" [formControl]="height" /><span adwEntryEnd class="dimmed">cm</span></adw-entry-wrapper>
           </adw-form-field>
           <adw-form-field label="Weight" layout="inline">
-            <adw-entry><input adw-entry inputmode="decimal" [formControl]="weight" /><span adwEntryEnd class="dimmed">kg</span></adw-entry>
+            <adw-entry-wrapper><input adw-entry inputmode="decimal" [formControl]="weight" /><span adwEntryEnd class="dimmed">kg</span></adw-entry-wrapper>
           </adw-form-field>
         </div>
       </div>`,

@@ -65,12 +65,12 @@ export class AdwFileDropZoneHarness extends ComponentHarness {
 
   /** Whether an accepted drag is over the zone. */
   async isDragActive(): Promise<boolean> {
-    return (await (await this.zone()).getAttribute('data-drop-active')) !== null;
+    return (await (await this.zone()).getAttribute('data-ac-drop-active')) !== null;
   }
 
   /** Whether the files dragged over the zone can't be added. */
   async isDragRejected(): Promise<boolean> {
-    return (await (await this.zone()).getAttribute('data-drop-reject')) !== null;
+    return (await (await this.zone()).getAttribute('data-ac-drop-reject')) !== null;
   }
 
   async focusChooseButton(): Promise<void> {

@@ -38,7 +38,7 @@ const meta: Meta<AdwEntry> = {
           'Import from `adwaita-clinical/entry`. `input[adw-entry]` and `textarea[adw-text-area]` style the ' +
           "native element; Angular's own value accessors bind them (decision 0008). An invalid control that " +
           'was touched or changed gets `aria-invalid` and the red `.error` style. `flat` drops the box. ' +
-          '`adw-entry` wraps an `input[adw-entry]` with `adwEntryStart` / `adwEntryEnd` content (icons, ' +
+          '`adw-entry-wrapper` wraps an `input[adw-entry]` with `adwEntryStart` / `adwEntryEnd` content (icons, ' +
           '`button[adwEntryIcon]`) and an optional `progress` (0–1). `adw-password-entry` adds a peek toggle ' +
           'and a Caps Lock indicator; `adw-search-entry` adds a search icon, a clear button, Escape to clear, ' +
           'a debounced `searchChanged` (`searchDelay`, 150 ms), `stopSearch`, `nextMatch` / `previousMatch` ' +
@@ -77,24 +77,24 @@ export const IconsAndProgress: Story = {
     template: `
       <div class="background" style="${grid}">
         <label for="w1">Location</label>
-        <adw-entry>
+        <adw-entry-wrapper>
           <adw-icon adwEntryStart name="mark-location-symbolic" />
           <input adw-entry id="w1" value="Ward 4B" />
-        </adw-entry>
+        </adw-entry-wrapper>
         <label for="w2">Copy</label>
-        <adw-entry>
+        <adw-entry-wrapper>
           <input adw-entry id="w2" value="MRN-0042-17" />
           <button adwEntryIcon adwEntryEnd aria-label="Copy"><adw-icon name="edit-copy-symbolic" /></button>
-        </adw-entry>
+        </adw-entry-wrapper>
         <label for="w3">Upload</label>
-        <adw-entry [progress]="0.6">
+        <adw-entry-wrapper [progress]="0.6">
           <input adw-entry id="w3" value="scan-2026-11-14.pdf" />
-        </adw-entry>
+        </adw-entry-wrapper>
         <label for="w4">Disabled</label>
-        <adw-entry>
+        <adw-entry-wrapper>
           <adw-icon adwEntryStart name="mark-location-symbolic" />
           <input adw-entry id="w4" value="Ward 4B" disabled />
-        </adw-entry>
+        </adw-entry-wrapper>
       </div>`,
   }),
 };
@@ -167,9 +167,9 @@ export const Status: Story = {
         <label for="es-warn">Glucose (high)</label>
         <input adw-entry id="es-warn" value="11.2" variant="warning" />
         <label for="es-urgent">Lactate (urgent)</label>
-        <adw-entry><input adw-entry id="es-urgent" value="3.1" variant="urgent" /></adw-entry>
+        <adw-entry-wrapper><input adw-entry id="es-urgent" value="3.1" variant="urgent" /></adw-entry-wrapper>
         <label for="es-crit">Potassium (critical)</label>
-        <adw-entry><input adw-entry id="es-crit" value="6.8" variant="critical" /></adw-entry>
+        <adw-entry-wrapper><input adw-entry id="es-crit" value="6.8" variant="critical" /></adw-entry-wrapper>
         <label for="es-err">Hemoglobin (invalid)</label>
         <input adw-entry id="es-err" value="abc" variant="error" />
       </div>`,

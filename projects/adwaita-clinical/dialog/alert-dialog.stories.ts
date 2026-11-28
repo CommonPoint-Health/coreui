@@ -135,7 +135,7 @@ export const ResponsesChangeWhileOpen: Story = {
   render: () => ({ template: `<div class="background" style="block-size: 100vh; padding: 12px"><adw-alert-live-demo /></div>` }),
   play: async () => {
     const sign = await waitFor(() => {
-      const el = document.querySelector<HTMLButtonElement>('button[data-response="sign"]');
+      const el = document.querySelector<HTMLButtonElement>('button[data-ac-response="sign"]');
       expect(el).not.toBeNull();
       return el!;
     });

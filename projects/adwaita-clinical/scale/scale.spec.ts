@@ -15,9 +15,9 @@ registerLocaleData(localeDe);
   template: `
     <label for="pain">Pain</label>
     <input type="range" adw-scale id="pain" [min]="0" [max]="10" [formControl]="pain" />
-    <adw-scale drawValue [digits]="1" [marks]="marks()">
+    <adw-scale-wrapper drawValue [digits]="1" [marks]="marks()">
       <input type="range" adw-scale aria-label="Volume" [min]="0" [max]="200" [step]="0.5" [(value)]="volume" />
-    </adw-scale>
+    </adw-scale-wrapper>
     <input type="range" adw-scale orientation="vertical" aria-label="Level" [(value)]="level" disabled />
     <input type="range" adw-scale id="play" aria-label="Position" [max]="60" [formControl]="position"
       [fillLevel]="loaded()" showFillLevel [restrictToFillLevel]="restrict()" [hasOrigin]="origin()" />

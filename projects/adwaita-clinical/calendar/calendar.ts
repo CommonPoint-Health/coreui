@@ -234,7 +234,7 @@ const MAX_MONTHS = 3;
                     [attr.aria-disabled]="day.disabled || (day.unavailable && !allowUnavailable()) || isDisabled() ? 'true' : null"
                     [attr.aria-label]="day.name"
                     [attr.tabindex]="isFocusDay(day.date) && !isDisabled() ? 0 : -1"
-                    [attr.data-date]="day.date.getTime()"
+                    [attr.data-ac-date]="day.date.getTime()"
                     (click)="choose(day)"
                     (keydown)="onKeydown($event)"
                     (focus)="onTouched()"
@@ -550,7 +550,7 @@ export class AdwCalendar extends __AdwValueAccessor<Date | AdwDateRange | null> 
 
   private focusCell(): void {
     afterNextRender(
-      () => this.el.querySelector<HTMLElement>(`td[data-date="${this.focusDay().getTime()}"]`)?.focus(),
+      () => this.el.querySelector<HTMLElement>(`td[data-ac-date="${this.focusDay().getTime()}"]`)?.focus(),
       { injector: this.injector },
     );
   }

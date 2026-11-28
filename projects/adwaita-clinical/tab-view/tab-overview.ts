@@ -168,7 +168,7 @@ class TabSnapshotOutlet {
                     @for (page of group.pages; track page) {
                       <li class="tab-thumbnail" [class.pinned]="page.pinned()" [class.selected]="page.selected()">
                         <div class="thumbnail">
-                          <button class="thumbnail-card" type="button" [attr.data-page]="page.id"
+                          <button class="thumbnail-card" type="button" [attr.data-ac-page]="page.id"
                                   [attr.tabindex]="focusPage() === page ? 0 : -1"
                                   [attr.aria-current]="page.selected() ? 'page' : null"
                                   [attr.aria-label]="page.title()"
@@ -419,7 +419,7 @@ export class AdwTabOverview {
     const page = this.focusPage();
     const overview = this.overviewEl();
     if (!page || !overview) return;
-    overview.querySelector<HTMLElement>(`button.thumbnail-card[data-page="${page.id}"]`)?.focus();
+    overview.querySelector<HTMLElement>(`button.thumbnail-card[data-ac-page="${page.id}"]`)?.focus();
   }
 
   protected onKeydown(event: KeyboardEvent): void {

@@ -184,7 +184,7 @@ export const DropTargets: Story = {
     const results = rows()[1]!;
     results.dispatchEvent(new DragEvent('dragenter', { bubbles: true, cancelable: true, dataTransfer }));
     results.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer }));
-    await waitFor(() => expect(results.hasAttribute('data-drop-active')).toBe(true));
+    await waitFor(() => expect(results.hasAttribute('data-ac-drop-active')).toBe(true));
     // Resting on the item selects it (drag-motion-activate).
     await waitFor(() => expect(rows()[1]!.getAttribute('aria-selected')).toBe('true'), { timeout: 2000 });
     results.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer }));

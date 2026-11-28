@@ -52,7 +52,7 @@ describe('AdwAlertDialog', () => {
     host.open.set(true);
     fixture.detectChanges();
     await settle();
-    (document.querySelector('button[data-response="discard"]') as HTMLElement).click();
+    (document.querySelector('button[data-ac-response="discard"]') as HTMLElement).click();
     await settle();
     fixture.detectChanges();
     expect(host.chosen).toBe('discard');
@@ -89,7 +89,7 @@ describe('AdwAlertDialog', () => {
       { id: 'cancel', label: 'Cancel', enabled: true },
       { id: 'sign', label: 'Sign and Send', enabled: true },
     ]);
-    expect(document.querySelector('button[data-response="cancel"]')!.classList).toContain('destructive-action');
+    expect(document.querySelector('button[data-ac-response="cancel"]')!.classList).toContain('destructive-action');
     expect(ref.getResponseLabel('sign')).toBe('Sign and Send');
     expect(() => ref.setResponseEnabled('missing', false)).toThrowError(/AdwAlertDialogRef: no response "missing"/);
     let result: string | undefined;
@@ -118,7 +118,7 @@ describe('AdwAlertDialog', () => {
     });
     fixture.detectChanges();
     await settle();
-    (document.querySelector('button[data-response="yes"]') as HTMLElement).click();
+    (document.querySelector('button[data-ac-response="yes"]') as HTMLElement).click();
     expect(await choice).toBe('yes');
   });
 });

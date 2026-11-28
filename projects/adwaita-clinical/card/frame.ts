@@ -30,7 +30,7 @@ import { __uniqueId as uniqueId } from 'adwaita-clinical';
     class: 'adw-frame',
     '[attr.role]': 'label() ? "group" : null',
     '[attr.aria-labelledby]': 'label() ? labelId : null',
-    '[attr.data-label-align]': 'labelAlign()',
+    '[attr.data-ac-label-align]': 'labelAlign()',
   },
 })
 export class AdwFrame {

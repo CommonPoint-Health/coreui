@@ -406,7 +406,7 @@ export const SelectableTitlesAndCustomText: Story = {
 
 /**
  * Rows as drop targets (decision 0040): `[adwDropTarget]` on any row takes content dragged with HTML drag and
- * drop (files, text) and marks the row with `data-drop-active`. Moving rows within a list is not upstream.
+ * drop (files, text) and marks the row with `data-ac-drop-active`. Moving rows within a list is not upstream.
  */
 export const DropOnRows: Story = {
   render: () => ({
@@ -435,9 +435,9 @@ export const DropOnRows: Story = {
     dataTransfer.setData('text/plain', 'Discharge note');
     row.dispatchEvent(new DragEvent('dragenter', { bubbles: true, cancelable: true, dataTransfer }));
     row.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer }));
-    await waitFor(() => expect(row.hasAttribute('data-drop-active')).toBe(true));
+    await waitFor(() => expect(row.hasAttribute('data-ac-drop-active')).toBe(true));
     row.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer }));
     await waitFor(() => expect(canvasElement.querySelector('[role="status"]')!.textContent).toContain('Sent: Discharge note'));
-    expect(row.hasAttribute('data-drop-active')).toBe(false);
+    expect(row.hasAttribute('data-ac-drop-active')).toBe(false);
   },
 };

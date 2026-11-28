@@ -71,11 +71,11 @@ import { AdwToggle, AdwToggleGroup } from 'adwaita-clinical/toggle-group';
           </label>
           <div class="demo-field">
             <label for="in-wrapped">Entry with icons and progress</label>
-            <adw-entry [progress]="progress()">
+            <adw-entry-wrapper [progress]="progress()">
               <adw-icon adwEntryStart name="person-symbolic" />
               <input adw-entry id="in-wrapped" placeholder="Patient name" [value]="text()" (input)="text.set(value($event))" />
               <button adwEntryIcon adwEntryEnd aria-label="Clear" (click)="text.set('')"><adw-icon name="edit-clear-symbolic" /></button>
-            </adw-entry>
+            </adw-entry-wrapper>
             <button adw-button type="button" (click)="simulateUpload()" [disabled]="uploading()">Simulate upload</button>
           </div>
           <div class="demo-field">
@@ -183,9 +183,9 @@ import { AdwToggle, AdwToggleGroup } from 'adwaita-clinical/toggle-group';
           </div>
           <div class="demo-field demo-wide">
             <span id="in-scale-marks">Scale with marks and value</span>
-            <adw-scale [marks]="marks" drawValue [digits]="0">
+            <adw-scale-wrapper [marks]="marks" drawValue [digits]="0">
               <input type="range" adw-scale aria-labelledby="in-scale-marks" [min]="0" [max]="100" [step]="5" [(value)]="volume" />
-            </adw-scale>
+            </adw-scale-wrapper>
           </div>
         </div>
       </section>

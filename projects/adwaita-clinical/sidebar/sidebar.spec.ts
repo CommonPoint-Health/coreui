@@ -207,10 +207,10 @@ describe('AdwSidebar drop targets', () => {
     const { fixture, host, rows } = setup();
     expect(drag('dragover', rows[1]!, ['text/plain']).defaultPrevented).toBe(true);
     fixture.detectChanges();
-    expect(rows[1]!.hasAttribute('data-drop-active')).toBe(true);
+    expect(rows[1]!.hasAttribute('data-ac-drop-active')).toBe(true);
     drag('drop', rows[1]!, ['text/plain'], { 'text/plain': 'lab-result.pdf' });
     fixture.detectChanges();
-    expect(rows[1]!.hasAttribute('data-drop-active')).toBe(false);
+    expect(rows[1]!.hasAttribute('data-ac-drop-active')).toBe(false);
     expect(host.drops).toEqual(['1:lab-result.pdf']);
     expect(drag('dragover', rows[0]!, ['Files']).defaultPrevented).toBe(false);
   });

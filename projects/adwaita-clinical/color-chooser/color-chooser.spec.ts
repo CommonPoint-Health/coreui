@@ -139,12 +139,12 @@ describe('AdwColorChooser', () => {
     };
     fire('dragenter');
     fixture.detectChanges();
-    expect(target.hasAttribute('data-drop-active')).toBe(true);
+    expect(target.hasAttribute('data-ac-drop-active')).toBe(true);
     fire('drop');
     fixture.detectChanges();
     expect(host.custom()).toEqual(['#2190a4', '#9141ac']);
     // Palette swatches are drag sources only.
-    expect(purple.hasAttribute('data-drop-active')).toBe(false);
+    expect(purple.hasAttribute('data-ac-drop-active')).toBe(false);
   });
 });
 

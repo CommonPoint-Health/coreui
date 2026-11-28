@@ -34,25 +34,25 @@
       line-height: 1;
     }
 
-    > [data-part='success'] {
+    > [data-ac-part='success'] {
       color: var(--ac-icon-success-color, var(--success-color));
     }
 
-    > [data-part='warning'] {
+    > [data-ac-part='warning'] {
       color: var(--ac-icon-warning-color, var(--warning-color));
     }
 
-    > [data-part='error'] {
+    > [data-ac-part='error'] {
       color: var(--ac-icon-error-color, var(--error-color));
     }
 
-    > [data-part='accent'] {
+    > [data-ac-part='accent'] {
       color: var(--ac-icon-accent-color, var(--accent-color));
     }
 
     // -rtl / -ltr variants (gtkicontheme.c choose_icon).
-    &:dir(ltr) > [data-dir='rtl'],
-    &:dir(rtl) > [data-dir='ltr'] {
+    &:dir(ltr) > [data-ac-dir='rtl'],
+    &:dir(rtl) > [data-ac-dir='ltr'] {
       display: none;
     }
 

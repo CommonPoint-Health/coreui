@@ -84,11 +84,11 @@ $handle-transition: inset-inline-start 100ms e.easing('ease-out-cubic');
       place-items: center;
       grid-row: 1;
 
-      &[data-state='on'] {
+      &[data-ac-state='on'] {
         grid-column: 1;
       }
 
-      &[data-state='off'] {
+      &[data-ac-state='off'] {
         grid-column: 2;
       }
     }

@@ -88,7 +88,7 @@ describe('AdwGridView', () => {
     await first!.focus();
     await first!.press(TestKey.END, { control: true });
     // Item 1000 is not rendered yet; the next presses still reach the first cell.
-    const cell = fixture.nativeElement.querySelector('.adw-grid-view-child[data-index="0"]') as HTMLElement;
+    const cell = fixture.nativeElement.querySelector('.adw-grid-view-child[data-ac-index="0"]') as HTMLElement;
     for (let i = 0; i < 2; i++) {
       cell.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true }));
     }

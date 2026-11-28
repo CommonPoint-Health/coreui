@@ -54,8 +54,8 @@ interface RenderedLayer extends IconLayer {
   selector: 'adw-icon',
   template: `@for (layer of layers(); track $index) {<span
       class="adw-icon-layer"
-      [attr.data-part]="layer.part"
-      [attr.data-dir]="layer.dir"
+      [attr.data-ac-part]="layer.part"
+      [attr.data-ac-dir]="layer.dir"
       [style.opacity]="layer.opacity === 1 ? null : layer.opacity"
       >{{ layer.char }}</span
     >}`,
@@ -64,7 +64,7 @@ interface RenderedLayer extends IconLayer {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'adw-icon',
-    '[attr.data-icon]': 'name()',
+    '[attr.data-ac-icon]': 'name()',
     '[attr.role]': 'label() ? "img" : null',
     '[attr.aria-label]': 'label() || null',
     '[attr.aria-hidden]': 'label() ? null : "true"',

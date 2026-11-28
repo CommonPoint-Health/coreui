@@ -163,7 +163,7 @@ const MAX_WIDE_WIDTH_REM = 37.5;
           adw-button
           [variant]="r.appearance ?? 'default'"
           [disabled]="r.enabled === false"
-          [attr.data-response]="r.id"
+          [attr.data-ac-response]="r.id"
           [class.default]="r.id === options.defaultResponse"
           (click)="respond(r.id)"
         >
@@ -264,7 +264,7 @@ export class AdwAlertDialogService {
     const bodyId = uniqueId('adw-alert-body', context);
     const data = { ...options, headingId, bodyId };
     const focus = options.defaultResponse
-      ? `button[data-response="${CSS.escape(options.defaultResponse)}"]:not(:disabled)`
+      ? `button[data-ac-response="${CSS.escape(options.defaultResponse)}"]:not(:disabled)`
       : undefined;
     return this.dialogs.__openWith<string, unknown, AdwAlertDialogContent, AdwAlertDialogRef>(new AdwAlertDialogRef(options.responses), AdwAlertDialogContent, {
       role: 'alertdialog',

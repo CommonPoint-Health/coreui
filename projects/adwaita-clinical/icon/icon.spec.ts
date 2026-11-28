@@ -54,8 +54,8 @@ describe('AdwIcon', () => {
     expect(ICON_RTL['go-previous-symbolic']).toBe('go-previous-rtl-symbolic');
     expect(ICON_ALIASES['go-previous-rtl-symbolic']).toBe('go-next-symbolic');
     const el = fixture.nativeElement.querySelectorAll('adw-icon')[1] as HTMLElement;
-    const ltr = el.querySelector('[data-dir="ltr"]')!.textContent;
-    const rtl = el.querySelector('[data-dir="rtl"]')!.textContent;
+    const ltr = el.querySelector('[data-ac-dir="ltr"]')!.textContent;
+    const rtl = el.querySelector('[data-ac-dir="rtl"]')!.textContent;
     expect(ltr).toBe(iconLayers('go-previous-symbolic')[0]!.char);
     expect(rtl).toBe(iconLayers('go-next-symbolic')[0]!.char);
     expect(await icon.getParts('rtl')).toEqual(['foreground']);
@@ -67,7 +67,7 @@ describe('AdwIcon', () => {
     fixture.detectChanges();
     const el = fixture.nativeElement.querySelectorAll('adw-icon')[1] as HTMLElement;
     expect(ICON_ALIASES['window-close-symbolic']).toBe('cross-symbolic');
-    expect(el.getAttribute('data-icon')).toBe('window-close-symbolic');
+    expect(el.getAttribute('data-ac-icon')).toBe('window-close-symbolic');
     expect(el.textContent).toBe(iconLayers('cross-symbolic').map((l) => l.char).join(''));
   });
 

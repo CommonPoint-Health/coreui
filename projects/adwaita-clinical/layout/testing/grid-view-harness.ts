@@ -24,7 +24,7 @@ export class AdwGridViewChildHarness extends ComponentHarness {
 
   /** The item's index in `items`. */
   async getIndex(): Promise<number> {
-    return Number(await (await this.host()).getAttribute('data-index'));
+    return Number(await (await this.host()).getAttribute('data-ac-index'));
   }
 
   async isSelected(): Promise<boolean> {

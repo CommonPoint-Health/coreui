@@ -19,7 +19,7 @@ export class AdwTimeEntryHarness extends ComponentHarness {
   }
 
   private async segment(name: TimeSegmentName): Promise<TestElement> {
-    return this.locatorFor(`.segment[data-segment="${name}"]`)();
+    return this.locatorFor(`.segment[data-ac-segment="${name}"]`)();
   }
 
   /** The segments' text in order ("09", ":", "30", "AM" without separators). */
@@ -34,7 +34,7 @@ export class AdwTimeEntryHarness extends ComponentHarness {
   }
 
   async hasSegment(name: TimeSegmentName): Promise<boolean> {
-    return (await this.locatorForOptional(`.segment[data-segment="${name}"]`)()) !== null;
+    return (await this.locatorForOptional(`.segment[data-ac-segment="${name}"]`)()) !== null;
   }
 
   async focusSegment(name: TimeSegmentName): Promise<void> {
@@ -70,7 +70,7 @@ export class AdwTimeEntryHarness extends ComponentHarness {
   /** The name of the segment with focus, or null. */
   async getFocusedSegment(): Promise<TimeSegmentName | null> {
     const s = await this.focusedSegment();
-    return s ? ((await s.getAttribute('data-segment')) as TimeSegmentName) : null;
+    return s ? ((await s.getAttribute('data-ac-segment')) as TimeSegmentName) : null;
   }
 
   async isInvalid(): Promise<boolean> {

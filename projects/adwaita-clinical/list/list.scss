@@ -55,7 +55,7 @@
     }
 
     // adw: list:drop(active) (L34–37): a list that takes a drop draws no ring of its own.
-    &[data-drop-active] {
+    &[data-ac-drop-active] {
       box-shadow: none;
     }
   }
@@ -240,7 +240,7 @@
       @include focus-ring($offset: -1px, $transition: $row-transition, $focus-state: $row-focus);
 
       // adw: boxed-list-separate > row:drop(active) (L583–596): the card keeps its shadow under the ring.
-      &[data-drop-active] {
+      &[data-ac-drop-active] {
         box-shadow: u.$card-shadow, inset 0 0 0 1px c.$drop_target_color;
 
         @include high-contrast {

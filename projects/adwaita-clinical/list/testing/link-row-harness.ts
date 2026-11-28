@@ -31,7 +31,7 @@ export class AdwLinkRowHarness extends AdwActionRowHarness {
 
   /** The suffix icon: `adw-external-link-symbolic` or `adw-mail-send-symbolic`. */
   async getIconName(): Promise<string | null> {
-    return (await this.iconEl()).getAttribute('data-icon');
+    return (await this.iconEl()).getAttribute('data-ac-icon');
   }
 
   /** Whether the link has been opened (`.visited`). */

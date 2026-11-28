@@ -42,10 +42,10 @@ export class AdwDialogHarness extends ComponentHarness {
 
   /** An alert dialog's responses as shown: id, label, whether enabled. */
   async getResponses(): Promise<{ id: string; label: string; enabled: boolean }[]> {
-    const buttons = await this.locatorForAll('.response-area > button[data-response]')();
+    const buttons = await this.locatorForAll('.response-area > button[data-ac-response]')();
     return Promise.all(
       buttons.map(async (b) => ({
-        id: (await b.getAttribute('data-response')) ?? '',
+        id: (await b.getAttribute('data-ac-response')) ?? '',
         label: (await b.text()).trim(),
         enabled: !(await b.getProperty<boolean>('disabled')),
       })),
@@ -54,7 +54,7 @@ export class AdwDialogHarness extends ComponentHarness {
 
   /** Clicks an alert dialog's response button. */
   async chooseResponse(id: string): Promise<void> {
-    const button = await this.locatorFor(`.response-area > button[data-response="${id}"]`)();
+    const button = await this.locatorFor(`.response-area > button[data-ac-response="${id}"]`)();
     return button.click();
   }
 

@@ -50,13 +50,13 @@ describe('AdwTimeEntry', () => {
     const group = el.querySelector('.time-field')!;
     expect(group.getAttribute('role')).toBe('group');
     expect(group.getAttribute('aria-label')).toBe('Start time');
-    const hour = el.querySelector('[data-segment="hour"]')!;
+    const hour = el.querySelector('[data-ac-segment="hour"]')!;
     expect(hour.getAttribute('role')).toBe('spinbutton');
     expect(hour.getAttribute('aria-label')).toBe('Hours');
     expect(hour.getAttribute('aria-valuemin')).toBe('1');
     expect(hour.getAttribute('aria-valuemax')).toBe('12');
     expect(hour.getAttribute('aria-valuenow')).toBe('9');
-    expect(el.querySelector('[data-segment="period"]')!.getAttribute('aria-valuetext')).toBe('AM');
+    expect(el.querySelector('[data-ac-segment="period"]')!.getAttribute('aria-valuetext')).toBe('AM');
   });
 
   it('steps segments with arrows, minutes by step and carrying into the hour', async () => {

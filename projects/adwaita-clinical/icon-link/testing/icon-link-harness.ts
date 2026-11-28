@@ -39,7 +39,7 @@ export class AdwIconLinkHarness extends ComponentHarness {
   /** The icon names in order (the label sits between them). */
   async getIconNames(): Promise<string[]> {
     const icons = await this.icons();
-    return Promise.all(icons.map(async (i) => (await i.getAttribute('data-icon')) ?? ''));
+    return Promise.all(icons.map(async (i) => (await i.getAttribute('data-ac-icon')) ?? ''));
   }
 
   async isExternal(): Promise<boolean> {

@@ -108,7 +108,7 @@ export const Drag: Story = {
     source.dispatchEvent(new DragEvent('dragstart', { bubbles: true, dataTransfer }));
     target().dispatchEvent(new DragEvent('dragenter', { bubbles: true, cancelable: true, dataTransfer }));
     target().dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer }));
-    await waitFor(() => expect(target().hasAttribute('data-drop-active')).toBe(true));
+    await waitFor(() => expect(target().hasAttribute('data-ac-drop-active')).toBe(true));
     target().dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer }));
     source.dispatchEvent(new DragEvent('dragend', { bubbles: true, dataTransfer }));
     await waitFor(() => expect(target().getAttribute('aria-label')).toContain('Custom color 2'));

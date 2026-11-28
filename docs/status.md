@@ -129,7 +129,7 @@ M0 is complete.
   - `input[adw-entry]`, `textarea[adw-text-area]`: native elements, Angular's built-in accessors (decision
     0008). Invalid + touched/dirty → `aria-invalid` and libadwaita's red `.error` (maintainer, 2026-11-14:
     validation errors may be red). `flat`. Sizes from density.
-  - `adw-entry` wrapper draws the box around a projected input (GTK's `text` node): `adwEntryStart` /
+  - `adw-entry-wrapper` draws the box around a projected input (GTK's `text` node): `adwEntryStart` /
     `adwEntryEnd` slots, `button[adwEntryIcon]` (24px target, GTK's 70 % icon opacity), `progress` bar
     (role progressbar). A click on the box focuses the text.
   - `adw-password-entry`: peek toggle (`aria-pressed`, switches the input type, stable label "Show Text"),
@@ -172,7 +172,7 @@ M0 is complete.
     = gradient up to `--ac-scale-fill`, kept in step with the value (input events, form control events,
     after render). WebKit and Firefox pseudo-elements. Vertical: native `writing-mode` range, minimum at the
     bottom. RTL mirrors. Focus ring on the slider.
-  - `adw-scale` wrapper: GTK marks (before / after, aligned with the slider's travel; vertical marks share
+  - `adw-scale-wrapper`: GTK marks (before / after, aligned with the slider's travel; vertical marks share
     the slider's writing mode, labels upright) and the value label (`drawValue`, `valuePosition` top / bottom /
     start / end, `digits`, LOCALE_ID). Both `aria-hidden`: the input carries the value.
   - All modes checked by eye, plus focus and keys; compared with the widget factory's scales.
@@ -363,7 +363,7 @@ Scope (decision 0010): Combo row waits for the M3 popover, with Dropdown; Flow b
     (.boxed-list-separate). The list is hidden while there are no rows.
   - adw-preferences-page: the page scrolls (overflow-y), content clamped to 600px (AdwClamp's default; the full
     clamp with tightening is M4), 24px 12px margins, 24px between groups; `description` (+ `descriptionCentered`)
-    at the top, `[adwBanner]` slot above the scroll area; `title` names the page (aria-label). -->
+    at the top, `[adwPageBanner]` slot above the scroll area; `title` names the page (aria-label). -->
 - [x] Expander (`expander` entry point)
   - `adw-expander`: title `<button>` (aria-expanded / aria-controls, 6px radius focus ring) with the pan-end /
     pan-down arrow (AdwIcon picks pan-end's RTL glyph) at 70 % until hovered or pressed; content `hidden` while

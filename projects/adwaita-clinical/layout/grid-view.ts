@@ -112,7 +112,7 @@ interface GridRow<T> {
         @for (cell of row.items; track cell.index) {
           <div class="adw-grid-view-child" role="gridcell"
                [class.activatable]="activatable()"
-               [attr.data-index]="cell.index"
+               [attr.data-ac-index]="cell.index"
                [attr.aria-colindex]="(cell.index % columns()) + 1"
                [attr.aria-selected]="selectionMode() !== 'none' ? (isSelected(cell.item) ? 'true' : 'false') : null"
                [attr.tabindex]="tabStop() === cell.index ? 0 : -1"
@@ -370,7 +370,7 @@ export class AdwGridView<T> {
   // height meanwhile (a font loading), moving the item: scroll again with the current height.
   private focusWhenRendered(index: number, frames: number): void {
     if (this.focusedIndex() !== index) return;
-    const cell = this.host.querySelector<HTMLElement>(`.adw-grid-view-child[data-index="${index}"]`);
+    const cell = this.host.querySelector<HTMLElement>(`.adw-grid-view-child[data-ac-index="${index}"]`);
     if (cell) {
       cell.focus({ preventScroll: true });
       return;
@@ -382,7 +382,7 @@ export class AdwGridView<T> {
 
   protected onFocusin(event: FocusEvent): void {
     const cell = (event.target as HTMLElement).closest<HTMLElement>('.adw-grid-view-child');
-    if (cell?.dataset['index']) this.focusedIndex.set(Number(cell.dataset['index']));
+    if (cell?.dataset['acIndex']) this.focusedIndex.set(Number(cell.dataset['acIndex']));
   }
 
   protected onClick(index: number, event: MouseEvent): void {

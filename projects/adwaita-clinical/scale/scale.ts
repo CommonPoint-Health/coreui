@@ -35,7 +35,7 @@ export interface ScaleMark {
 /**
  * A slider (GtkScale) on a native `<input type="range">`: role, keyboard
  * (arrows, Page Up/Down, Home/End) and Angular forms are the browser's and
- * Angular's own (decision 0008). Put it in `adw-scale` for marks or a value
+ * Angular's own (decision 0008). Put it in `adw-scale-wrapper` for marks or a value
  * label.
  *
  * ```html
@@ -235,16 +235,16 @@ interface PlacedMark {
  *
  * ```html
  * <label for="vol">Volume</label>
- * <adw-scale drawValue [digits]="0" [marks]="[{ value: 0, label: 'Off' }, { value: 50 }, { value: 100, label: 'Max' }]">
+ * <adw-scale-wrapper drawValue [digits]="0" [marks]="[{ value: 0, label: 'Off' }, { value: 50 }, { value: 100, label: 'Max' }]">
  *   <input type="range" adw-scale id="vol" [(value)]="volume" />
- * </adw-scale>
+ * </adw-scale-wrapper>
  * ```
  *
  * The value label and marks are visual only (`aria-hidden`); the input carries
  * the value. Numbers use the app's `LOCALE_ID` and `digits` (GtkScale:digits).
  */
 @Component({
-  selector: 'adw-scale',
+  selector: 'adw-scale-wrapper',
   exportAs: 'adwScaleWrapper',
   template: `
     @if (drawValue() && (valuePosition() === 'top' || valuePosition() === 'start')) {

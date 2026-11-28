@@ -136,7 +136,7 @@ export function formatFileSize(bytes: number, locale: string): string {
       [attr.aria-labelledby]="compact() ? null : titleId"
       [attr.aria-describedby]="description() && !compact() ? descriptionId : null"
       [attr.aria-label]="compact() ? title() : null"
-      [attr.data-drop-reject]="dragRejected() ? '' : null"
+      [attr.data-ac-drop-reject]="dragRejected() ? '' : null"
       [adwDropTarget]="['Files']"
       [dropDisabled]="isDisabled()"
       (dropEnter)="onDragEnter($event)"

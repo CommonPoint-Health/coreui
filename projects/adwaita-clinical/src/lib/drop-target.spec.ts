@@ -37,10 +37,10 @@ describe('AdwDropTarget', () => {
     const enter = drag('dragenter', el, ['text/plain']);
     expect(enter.defaultPrevented).toBe(true);
     fixture.detectChanges();
-    expect(el.hasAttribute('data-drop-active')).toBe(true);
+    expect(el.hasAttribute('data-ac-drop-active')).toBe(true);
     drag('drop', el, ['text/plain'], { 'text/plain': 'hello' });
     fixture.detectChanges();
-    expect(el.hasAttribute('data-drop-active')).toBe(false);
+    expect(el.hasAttribute('data-ac-drop-active')).toBe(false);
     expect(host.drops.length).toBe(1);
     expect(host.drops[0]!.dataTransfer.getData('text/plain')).toBe('hello');
     expect(host.drops[0]!.effect).toBe('copy');
@@ -50,7 +50,7 @@ describe('AdwDropTarget', () => {
     const { fixture, host, el } = setup();
     expect(drag('dragover', el, ['Files']).defaultPrevented).toBe(false);
     fixture.detectChanges();
-    expect(el.hasAttribute('data-drop-active')).toBe(false);
+    expect(el.hasAttribute('data-ac-drop-active')).toBe(false);
     drag('drop', el, ['Files']);
     expect(host.drops.length).toBe(0);
   });
@@ -61,10 +61,10 @@ describe('AdwDropTarget', () => {
     drag('dragenter', child, ['text/plain']);
     drag('dragleave', el, ['text/plain']);
     fixture.detectChanges();
-    expect(el.hasAttribute('data-drop-active')).toBe(true);
+    expect(el.hasAttribute('data-ac-drop-active')).toBe(true);
     drag('dragleave', child, ['text/plain']);
     fixture.detectChanges();
-    expect(el.hasAttribute('data-drop-active')).toBe(false);
+    expect(el.hasAttribute('data-ac-drop-active')).toBe(false);
   });
 
   it('activates after the drag rests for activateDelay', () => {

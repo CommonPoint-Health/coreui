@@ -90,7 +90,7 @@ class AccentKeyOption {
     return this.swatch.label;
   }
   focus(): void {
-    this.host.querySelector<HTMLElement>(`.adw-accent-swatch[data-accent="${this.swatch.name}"]`)?.focus();
+    this.host.querySelector<HTMLElement>(`.adw-accent-swatch[data-ac-accent="${this.swatch.name}"]`)?.focus();
   }
 }
 
@@ -163,7 +163,7 @@ class AccentKeyOption {
                           [attr.aria-label]="s.label" [attr.title]="s.label"
                           [attr.aria-checked]="selectedAccent() === s.name"
                           [attr.tabindex]="accentStop() === s.name ? 0 : -1"
-                          [attr.data-accent]="s.name"
+                          [attr.data-ac-accent]="s.name"
                           (keydown)="onAccentKey($event)"
                           (click)="setAccent(s.name)">
                     @if (selectedAccent() === s.name) {
@@ -177,11 +177,11 @@ class AccentKeyOption {
           @case ('density') {
             <!-- A scale, not a combo row (decision 0069): the layout follows while dragging; saved on release. -->
             <adw-action-row class="adw-appearance-density" [title]="labels.density">
-              <adw-scale adwRowBody class="density-scale" [marks]="densityMarks">
+              <adw-scale-wrapper adwRowBody class="density-scale" [marks]="densityMarks">
                 <input type="range" adw-scale [min]="0" [max]="100" [step]="5" [attr.aria-label]="labels.density"
                        [attr.aria-valuetext]="densityText()" [value]="density.level()"
                        (valueChange)="previewDensity($event)" (change)="saveDensity()" />
-              </adw-scale>
+              </adw-scale-wrapper>
             </adw-action-row>
           }
           @case ('font') {
@@ -326,7 +326,7 @@ export class AdwAppearanceSettings {
     const swatches = this.swatches();
     if (swatches.length === 0 || hasModifierKey(event, 'altKey', 'ctrlKey', 'metaKey')) return;
     const options = swatches.map((swatch) => new AccentKeyOption(swatch, this.host));
-    const currentName = (event.target as HTMLElement).dataset['accent'];
+    const currentName = (event.target as HTMLElement).dataset['acAccent'];
     const current = options.find((option) => option.swatch.name === currentName);
     if (!current) return;
     const manager = new FocusKeyManager<AccentKeyOption>(options)

@@ -52,8 +52,8 @@ import { __trackInvalid, __AdwValueAccessor } from 'adwaita-clinical';
   exportAs: 'adwSwitch',
   imports: [AdwIcon],
   template: `
-    <span class="adw-switch-image" data-state="on"><adw-icon name="switch-on-symbolic" /></span>
-    <span class="adw-switch-image" data-state="off"><adw-icon name="switch-off-symbolic" /></span>
+    <span class="adw-switch-image" data-ac-state="on"><adw-icon name="switch-on-symbolic" /></span>
+    <span class="adw-switch-image" data-ac-state="off"><adw-icon name="switch-off-symbolic" /></span>
     <span class="adw-switch-slider"></span>
   `,
   styleUrl: './switch.scss',

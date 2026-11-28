@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 // Derived from libadwaita src/stylesheet/widgets/_entries.scss (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
 //
-// adw-entry, adw-password-entry, adw-search-entry: the wrapper draws GTK's
+// adw-entry-wrapper, adw-password-entry, adw-search-entry: the wrapper draws GTK's
 // entry box; the projected input is GTK's `text` node and loses its own box.
 
 @use '../styles/mixins' as *;

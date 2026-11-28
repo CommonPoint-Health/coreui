@@ -352,7 +352,7 @@ $selected: st.$selected;
     }
 
     // adw: tabview:drop(active), tabbox:drop(active) (L300–302): no ring on the bar itself.
-    .tabbox[data-drop-active] {
+    .tabbox[data-ac-drop-active] {
       box-shadow: none;
     }
 
