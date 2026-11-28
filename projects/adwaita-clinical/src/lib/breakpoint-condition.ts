@@ -123,7 +123,7 @@ export function parseBreakpointCondition(condition: string): BreakpointCondition
 }
 
 /** The media query a parsed condition becomes. */
-export function breakpointConditionMediaQuery(condition: BreakpointCondition): string {
+function breakpointConditionMediaQuery(condition: BreakpointCondition): string {
   switch (condition.kind) {
     case 'length': {
       const { value, unit } = condition;

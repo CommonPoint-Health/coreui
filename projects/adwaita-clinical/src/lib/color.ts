@@ -157,7 +157,7 @@ function round8(c: Rgb): Rgb {
 
 export const WHITE: Rgb = { r: 1, g: 1, b: 1, alpha: 1 };
 /** libadwaita's dark text on coloured fills (`rgb(0 0 0 / 80%)`). */
-export const DARK_TEXT: Rgb = { r: 0, g: 0, b: 0, alpha: 0.8 };
+const DARK_TEXT: Rgb = { r: 0, g: 0, b: 0, alpha: 0.8 };
 const AA = 4.5;
 
 /**

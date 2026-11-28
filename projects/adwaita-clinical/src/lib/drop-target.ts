@@ -40,7 +40,7 @@ export const DROP_ACTIVATE_DELAY = 500;
     '[attr.data-drop-active]': 'active() ? "" : null',
     '(dragenter)': 'onDragenter($event)',
     '(dragover)': 'onDragover($event)',
-    '(dragleave)': 'onDragleave($event)',
+    '(dragleave)': 'onDragleave()',
     '(drop)': 'onDrop($event)',
   },
 })
@@ -82,7 +82,7 @@ export class AdwDropTarget {
     if (this.dropDisabled()) return [];
     const offered = [...(event.dataTransfer?.types ?? [])];
     const wanted = this.dropTypes();
-    return offered.filter((type) => wanted.includes(type) || (type === 'Files' && wanted.includes('Files')));
+    return offered.filter((type) => wanted.includes(type));
   }
 
   protected onDragenter(event: DragEvent): void {
@@ -110,7 +110,7 @@ export class AdwDropTarget {
     }
   }
 
-  protected onDragleave(_event: DragEvent): void {
+  protected onDragleave(): void {
     this.depth = Math.max(0, this.depth - 1);
     if (this.depth > 0) return;
     this.reset();

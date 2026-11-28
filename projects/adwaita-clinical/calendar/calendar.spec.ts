@@ -4,7 +4,7 @@ import { TestKey } from '@angular/cdk/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
 import { AdwCalendar, weekStartFor } from './calendar';
-import { __DateRangeSet, type AdwDateRange } from './date-range';
+import { __DateRangeSet, rangeContains, type AdwDateRange } from './date-range';
 import { AdwCalendarHarness } from './testing/calendar-harness';
 
 @Component({
@@ -192,5 +192,22 @@ describe('__DateRangeSet', () => {
     expect(set.find(new Date(2026, 11, 25, 15))?.reason).toBe('holiday');
     expect(set.find(new Date(2026, 11, 26))?.reason).toBe('stocktake');
     expect(set.find(new Date(2026, 11, 27))).toBeNull();
+  });
+});
+
+describe('rangeContains', () => {
+  const range: AdwDateRange = { start: new Date(2026, 11, 24), end: new Date(2026, 11, 26) };
+
+  it('includes both end days, whatever the time of day', () => {
+    expect(rangeContains(range, new Date(2026, 11, 24, 0, 0))).toBe(true);
+    expect(rangeContains(range, new Date(2026, 11, 26, 23, 59))).toBe(true);
+    expect(rangeContains(range, new Date(2026, 11, 23, 23, 59))).toBe(false);
+    expect(rangeContains(range, new Date(2026, 11, 27))).toBe(false);
+  });
+
+  it('accepts the ends in either order', () => {
+    const reversed: AdwDateRange = { start: range.end, end: range.start };
+    expect(rangeContains(reversed, new Date(2026, 11, 25))).toBe(true);
+    expect(rangeContains(reversed, new Date(2026, 11, 27))).toBe(false);
   });
 });

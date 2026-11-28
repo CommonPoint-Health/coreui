@@ -37,8 +37,8 @@ export type ToastPriority = 'normal' | 'high';
  */
 export type ToastVariant = 'default' | 'success' | 'warning' | 'error' | 'urgent' | 'critical';
 
-/** The icon of each status (AdwBanner has the same). Internal. */
-export const __STATUS_ICONS = {
+/** The icon of each status (AdwBanner has the same). */
+const STATUS_ICONS = {
   success: 'circle-check-symbolic',
   warning: 'dialog-warning-symbolic',
   error: 'dialog-error-symbolic',
@@ -46,8 +46,8 @@ export const __STATUS_ICONS = {
   critical: 'dialog-error-symbolic',
 } as const satisfies Record<Exclude<ToastVariant, 'default'>, IconName>;
 
-/** The spoken name of a status, read before the message. Internal. */
-export function __statusLabel(variant: Exclude<ToastVariant, 'default'>): string {
+/** The spoken name of a status, read before the message. */
+function statusLabel(variant: Exclude<ToastVariant, 'default'>): string {
   switch (variant) {
     case 'success':
       return $localize`:@@adw.status.success:Success`;
@@ -203,7 +203,7 @@ export class AdwToastWidget {
   protected readonly closeLabel = CLOSE;
   protected readonly status = computed(() => {
     const v = this.toast().variant;
-    return v === 'default' ? null : { icon: __STATUS_ICONS[v], label: __statusLabel(v) };
+    return v === 'default' ? null : { icon: STATUS_ICONS[v], label: statusLabel(v) };
   });
   private readonly inhibitors = new Set<string>();
   /** Whether hover, focus or a press holds the timeout (inhibit_hide / uninhibit_hide). */
@@ -373,7 +373,7 @@ export class AdwToastOverlay {
     const v = toast.variant;
     // Not in libadwaita (decision 0068): the status is read first; the urgent levels interrupt.
     const politeness = v === 'error' || v === 'urgent' || v === 'critical' ? 'assertive' : 'polite';
-    const withStatus = (title: string) => (v === 'default' ? title : statusTitle(__statusLabel(v), title));
+    const withStatus = (title: string) => (v === 'default' ? title : statusTitle(statusLabel(v), title));
     if (!toast.customTitle()) {
       this.announcer.announce(appeared(withStatus(toast.title()), toast.buttonLabel()), politeness);
       return;

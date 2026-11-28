@@ -19,10 +19,16 @@ export function dayKey(d: Date): number {
   return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86_400_000);
 }
 
-/** Whether `day` lies within `range` (inclusive). */
+/**
+ * Whether `day` lies within `range`. Compares whole calendar days, both ends
+ * inclusive, with the ends in either order; times of day are ignored, so the
+ * browser's time zone never moves the result (decision 0051).
+ */
 export function rangeContains(range: AdwDateRange, day: Date): boolean {
   const k = dayKey(day);
-  return k >= dayKey(range.start) && k <= dayKey(range.end);
+  const a = dayKey(range.start);
+  const b = dayKey(range.end);
+  return k >= Math.min(a, b) && k <= Math.max(a, b);
 }
 
 /** A range with its ends in order and at midnight. */
@@ -89,9 +95,8 @@ export class __DateRangeSet {
 
   /** The range given for this day (the first that holds it, for its reason), or null. */
   find(day: Date): AdwDateRange | null {
-    const key = dayKey(day);
-    const b = this.block(key);
+    const b = this.block(dayKey(day));
     if (!b) return null;
-    return b.sources.find((r) => key >= Math.min(dayKey(r.start), dayKey(r.end)) && key <= Math.max(dayKey(r.start), dayKey(r.end))) ?? b.sources[0]!;
+    return b.sources.find((r) => rangeContains(r, day)) ?? b.sources[0]!;
   }
 }

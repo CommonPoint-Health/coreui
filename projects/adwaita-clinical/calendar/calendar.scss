@@ -77,7 +77,6 @@
         background-clip: padding-box;
         border-radius: s.$button_radius + 3px;
         cursor: default;
-        outline-offset: -3px;
 
         @include focus-ring($focus-state: ':focus-visible', $offset: -5px);
       }
