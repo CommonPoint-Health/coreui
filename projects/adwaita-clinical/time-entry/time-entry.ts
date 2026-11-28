@@ -275,9 +275,9 @@ export class AdwTimeEntry extends __AdwValidatingValueAccessor<number | null> im
     transform: __optionalNumber,
   });
   /** Earliest valid time, in minutes since midnight. */
-  readonly min = input<number | null>(null);
+  readonly min = input<number | null, unknown>(null, { transform: __optionalNumber });
   /** Latest valid time, in minutes since midnight. */
-  readonly max = input<number | null>(null);
+  readonly max = input<number | null, unknown>(null, { transform: __optionalNumber });
   /** Times that can't be chosen: end-exclusive ranges that may wrap past midnight (decision 0051). */
   readonly unavailable = input<readonly AdwTimeRange[]>([]);
   /**

@@ -21,7 +21,7 @@ import {
 import { Directionality } from '@angular/cdk/bidi';
 import { NgControl } from '@angular/forms';
 import { __AdwScaleStyles } from './scale-styles';
-import { __loadStyles } from 'adwaita-clinical';
+import { __loadStyles, __optionalNumber } from 'adwaita-clinical';
 
 /** A mark on a scale (gtk_scale_add_mark). */
 export interface ScaleMark {
@@ -96,7 +96,7 @@ export class AdwScale implements OnInit {
   /** Highlight the trough from the minimum to the value (GtkScale:has-origin). */
   readonly hasOrigin = input(true, { transform: booleanAttribute });
   /** The fill level, or null for none (GtkRange:fill-level). */
-  readonly fillLevel = input<number | null>(null);
+  readonly fillLevel = input<number | null, unknown>(null, { transform: __optionalNumber });
   /** Draw the fill level on the trough (GtkRange:show-fill-level). */
   readonly showFillLevel = input(false, { transform: booleanAttribute });
   /** The value cannot pass the fill level (GtkRange:restrict-to-fill-level). */

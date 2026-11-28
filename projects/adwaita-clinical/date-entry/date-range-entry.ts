@@ -17,6 +17,7 @@ import {
   input,
   linkedSignal,
   model,
+  numberAttribute,
   output,
   signal,
   untracked,
@@ -196,7 +197,7 @@ export class AdwDateRangeEntry extends __AdwValidatingValueAccessor<AdwDateRange
   readonly today = input<Date | null>(null);
   readonly weekStart = input<Weekday | null>(null);
   /** Months side by side in the popover (default 2). */
-  readonly months = input(2);
+  readonly months = input(2, { transform: numberAttribute });
   readonly disabled = input(false, { transform: booleanAttribute });
   readonly readonly = input(false, { transform: booleanAttribute });
   readonly invalid = input(false, { transform: booleanAttribute });
