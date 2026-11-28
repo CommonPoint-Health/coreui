@@ -1,6 +1,16 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { BaseHarnessFilters, ComponentHarness, HarnessPredicate, TestKey } from '@angular/cdk/testing';
+import {
+  BaseHarnessFilters,
+  ComponentHarness,
+  type ComponentHarnessConstructor,
+  HarnessPredicate,
+  TestKey,
+} from '@angular/cdk/testing';
 import { AdwMenuButtonHarness, type AdwMenuItemHarness } from 'adwaita-clinical/menu/testing';
+
+export interface ColumnHeaderHarnessFilters extends BaseHarnessFilters {
+  text?: string | RegExp;
+}
 
 /** Harness for a data row of `adw-column-view`. */
 export class AdwColumnViewRowHarness extends ComponentHarness {
@@ -110,13 +120,8 @@ export class AdwColumnViewHarness extends ComponentHarness {
 
   /** The widths set on `adwColumnHeader`s (px), or null for natural widths, in display order. */
   async getColumnWidths(): Promise<(number | null)[]> {
-    const headers = await this.locatorForAll('thead th.adw-column-header')();
-    return Promise.all(
-      headers.map(async (h) => {
-        const match = /(?:^|;)\s*inline-size:\s*([\d.]+)px/.exec((await h.getAttribute('style')) ?? '');
-        return match ? Number(match[1]) : null;
-      }),
-    );
+    const headers = await this.locatorForAll(AdwColumnHeaderHarness)();
+    return Promise.all(headers.map((h) => h.getWidth()));
   }
 
   /** Presses a key on a resizable header's grip (Left / Right, Shift for larger steps, Home, End). */
@@ -218,5 +223,119 @@ export class AdwColumnViewColumnsHarness extends ComponentHarness {
       if ((await item.getText()).trim() === title) return item.click();
     }
     throw Error(`No column "${title}" in the menu.`);
+  }
+}
+
+/** A predicate on a harness's `getText()`, for the header and tree cell harnesses. */
+function withText<T extends ComponentHarness & { getText(): Promise<string> }>(
+  type: ComponentHarnessConstructor<T>,
+  options: ColumnHeaderHarnessFilters,
+): HarnessPredicate<T> {
+  return new HarnessPredicate(type, options).addOption('text', options.text, (h, text) =>
+    HarnessPredicate.stringMatches(h.getText(), text),
+  );
+}
+
+/** Harness for `th[adwColumnHeader]` (resizable and reorderable headers). */
+export class AdwColumnHeaderHarness extends ComponentHarness {
+  static hostSelector = '.adw-column-header';
+
+  static with(options: ColumnHeaderHarnessFilters = {}): HarnessPredicate<AdwColumnHeaderHarness> {
+    return withText(AdwColumnHeaderHarness, options);
+  }
+
+  async getText(): Promise<string> {
+    return (await (await this.host()).text()).trim();
+  }
+
+  async isResizable(): Promise<boolean> {
+    return (await this.host()).hasClass('resizable');
+  }
+
+  async isReorderable(): Promise<boolean> {
+    return (await this.host()).hasClass('reorderable');
+  }
+
+  /** The width set on the column in px, or null while it sizes to its content. */
+  async getWidth(): Promise<number | null> {
+    const match = /(?:^|;)\s*inline-size:\s*([\d.]+)px/.exec((await (await this.host()).getAttribute('style')) ?? '');
+    return match ? Number(match[1]) : null;
+  }
+}
+
+/** Harness for `th[adwSortHeader]`. */
+export class AdwSortHeaderHarness extends ComponentHarness {
+  static hostSelector = '.adw-sort-header';
+
+  private readonly button = this.locatorFor('.adw-sort-header-button');
+
+  static with(options: ColumnHeaderHarnessFilters = {}): HarnessPredicate<AdwSortHeaderHarness> {
+    return withText(AdwSortHeaderHarness, options);
+  }
+
+  async getText(): Promise<string> {
+    return (await (await this.locatorFor('.adw-sort-header-label')()).text()).trim();
+  }
+
+  /** `aria-sort`, or null while the column is not the sort column. */
+  async getSortDirection(): Promise<'ascending' | 'descending' | null> {
+    const sort = await (await this.host()).getAttribute('aria-sort');
+    return sort === 'ascending' || sort === 'descending' ? sort : null;
+  }
+
+  /** Sorts by this column, or reverses the order when it already is the sort column. */
+  async click(): Promise<void> {
+    return (await this.button()).click();
+  }
+}
+
+/** Harness for `adw-tree-expander` (the indented, expandable cell content of a tree row). */
+export class AdwTreeExpanderHarness extends ComponentHarness {
+  static hostSelector = '.adw-tree-expander';
+
+  private readonly expander = this.locatorForOptional('.expander');
+
+  static with(options: ColumnHeaderHarnessFilters = {}): HarnessPredicate<AdwTreeExpanderHarness> {
+    return withText(AdwTreeExpanderHarness, options);
+  }
+
+  async getText(): Promise<string> {
+    return (await (await this.locatorFor('.adw-tree-expander-child')()).text()).trim();
+  }
+
+  /** Whether the row has children, so the expander arrow shows. */
+  async isExpandable(): Promise<boolean> {
+    return (await this.expander()) !== null;
+  }
+
+  /** Indent steps before the content: one per level, plus one where a leaf has no arrow. */
+  async getIndentCount(): Promise<number> {
+    return (await this.locatorForAll(':scope > .indent')()).length;
+  }
+
+  /** Clicks the expander arrow. */
+  async toggle(): Promise<void> {
+    const arrow = await this.expander();
+    if (!arrow) throw new Error('This tree row has no children: there is no expander arrow.');
+    return arrow.click();
+  }
+}
+
+/** Harness for `cdk-virtual-scroll-viewport[adwColumnViewScroll]` (a virtually scrolled column view). */
+export class AdwColumnViewScrollHarness extends ComponentHarness {
+  static hostSelector = '.adw-column-view-scroll';
+
+  static with(options: BaseHarnessFilters = {}): HarnessPredicate<AdwColumnViewScrollHarness> {
+    return new HarnessPredicate(AdwColumnViewScrollHarness, options);
+  }
+
+  /** The column view inside. */
+  async getColumnView(): Promise<AdwColumnViewHarness> {
+    return this.locatorFor(AdwColumnViewHarness)();
+  }
+
+  /** Rows rendered now; with virtual scrolling fewer than the data has. */
+  async getRenderedRowCount(): Promise<number> {
+    return (await this.locatorForAll(AdwColumnViewRowHarness)()).length;
   }
 }

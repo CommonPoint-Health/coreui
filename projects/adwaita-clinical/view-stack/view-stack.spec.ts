@@ -5,10 +5,14 @@ import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
 import { Router, RouterLink, RouterOutlet, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { AdwSidebarHarness } from 'adwaita-clinical/sidebar/testing';
 import { AdwInlineViewSwitcher, AdwStackSwitcher, AdwViewSwitcher, AdwViewSwitcherBar, AdwViewSwitcherSidebar, badgeLabel } from './switchers';
 import { AdwViewStack, AdwViewStackPage, AdwViewStackPageContent } from './view-stack';
-import { AdwViewStackHarness, AdwViewSwitcherHarness } from './testing/view-stack-harness';
+import {
+  AdwViewStackHarness,
+  AdwViewSwitcherBarHarness,
+  AdwViewSwitcherHarness,
+  AdwViewSwitcherSidebarHarness,
+} from './testing/view-stack-harness';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -60,7 +64,7 @@ describe('AdwViewStack and switchers', () => {
       host: fixture.componentInstance,
       stack: () => loader.getHarness(AdwViewStackHarness),
       switcher: (label: string) => loader.getHarness(AdwViewSwitcherHarness.with({ label })),
-      sidebar: () => loader.getHarness(AdwSidebarHarness),
+      sidebar: async () => (await loader.getHarness(AdwViewSwitcherSidebarHarness)).getSidebar(),
     };
   }
 
@@ -147,14 +151,15 @@ describe('AdwViewStack and switchers', () => {
   });
 
   it('reveals the bar only when asked and with two or more pages', async () => {
-    const { fixture, el, host } = setup();
-    const bar = el.querySelector<HTMLElement>('.adw-view-switcher-bar')!;
-    expect(bar.hidden).toBe(true);
+    const { fixture, host } = setup();
+    const bar = await TestbedHarnessEnvironment.loader(fixture).getHarness(AdwViewSwitcherBarHarness);
+    expect(await bar.isRevealed()).toBe(false);
     host.reveal.set(true);
     fixture.detectChanges();
-    expect(bar.hidden).toBe(false);
-    expect(bar.querySelector('.adw-view-switcher')!.classList).toContain('narrow');
-    expect(bar.querySelector('.adw-view-switcher')!.getAttribute('aria-label')).toBe('Bar');
+    expect(await bar.isRevealed()).toBe(true);
+    const switcher = await bar.getSwitcher();
+    expect(await switcher.getPolicy()).toBe('narrow');
+    expect(await (await switcher.host()).getAttribute('aria-label')).toBe('Bar');
   });
 
   it('names icon-only inline toggles by their title', async () => {

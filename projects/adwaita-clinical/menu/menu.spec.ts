@@ -7,6 +7,7 @@ import { AdwPopover } from 'adwaita-clinical/popover';
 import { AdwMenuButton } from './menu-button';
 import { AdwMenuItem, AdwMenuSection, AdwPopoverMenu } from './popover-menu';
 import { AdwMenuButtonHarness } from './testing/menu-button-harness';
+import { AdwMenuSectionHarness } from './testing/menu-section-harness';
 import { AdwPopoverMenuHarness } from './testing/popover-menu-harness';
 
 @Component({
@@ -326,10 +327,10 @@ describe('AdwMenuSection display hints', () => {
     expect(await light.getRole()).toBe('menuitemradio');
     expect(await (await light.host()).hasClass('circular')).toBe(true);
     // The inline label names the section's group.
-    const row = document.querySelector('.items.inline-buttons')!;
-    const group = row.closest('.adw-menu-section')!;
-    expect(document.getElementById(group.getAttribute('aria-labelledby')!)!.textContent).toBe('Edit');
-    expect(row.querySelector('.indicator')).toBeNull();
+    const edit = await TestbedHarnessEnvironment.documentRootLoader(fixture).getHarness(AdwMenuSectionHarness.with({ label: 'Edit' }));
+    expect(await edit.isLabelled()).toBe(true);
+    expect(await Promise.all((await edit.getItems()).map((i) => i.getTooltip()))).toEqual(['Cut', 'Copy', 'Paste']);
+    expect(document.querySelector('.items.inline-buttons .indicator')).toBeNull();
   });
 
   it('moves between lines with Up / Down and along a row with Left / Right', async () => {

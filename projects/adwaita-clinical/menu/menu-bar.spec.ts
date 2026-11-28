@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { AdwMenuBar, AdwMenuBarItem } from './menu-bar';
+import { AdwMenuBarHarness } from './testing/menu-bar-harness';
 import { AdwMenuItem, AdwPopoverMenu } from './popover-menu';
 
 @Component({
@@ -40,19 +42,20 @@ describe('AdwMenuBar', () => {
   }
 
   it('is a menubar with one tab stop and arrow keys between items', async () => {
-    const { el, settle } = await setup();
-    const bar = el.querySelector('adw-menu-bar')!;
-    const [file, edit] = [...el.querySelectorAll<HTMLElement>('[adw-menu-bar-item]')];
-    expect(bar.getAttribute('role')).toBe('menubar');
-    expect(file!.getAttribute('role')).toBe('menuitem');
-    expect([file!.tabIndex, edit!.tabIndex]).toEqual([0, -1]);
-    file!.focus();
-    key(file!, 'ArrowRight');
-    await settle();
-    expect(active()).toBe('edit');
-    expect([file!.tabIndex, edit!.tabIndex]).toEqual([-1, 0]);
-    key(edit!, 'ArrowRight');
-    expect(active()).toBe('file'); // wraps
+    const { f } = await setup();
+    const bar = await TestbedHarnessEnvironment.loader(f).getHarness(AdwMenuBarHarness);
+    const [file, edit] = await bar.getItems();
+    expect(await (await bar.host()).getAttribute('role')).toBe('menubar');
+    expect(await (await file!.host()).getAttribute('role')).toBe('menuitem');
+    expect([await file!.isTabStop(), await edit!.isTabStop()]).toEqual([true, false]);
+    await file!.press('right');
+    expect(await edit!.isFocused()).toBe(true);
+    expect([await file!.isTabStop(), await edit!.isTabStop()]).toEqual([false, true]);
+    await edit!.press('right');
+    expect(await file!.isFocused()).toBe(true); // wraps
+    await file!.press('down');
+    expect(await file!.isOpen()).toBe(true);
+    expect(active()).toBe('new');
   });
 
   it('opens a menu with Down, moves to the next menu with Right, and closes with Escape', async () => {

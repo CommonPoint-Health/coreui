@@ -8,6 +8,7 @@ import { hsvToRgb, parseHex, rgbToHsv, toHex } from './color';
 import { AdwColorButton } from './color-button';
 import { AdwColorChooser } from './color-chooser';
 import { AdwColorChooserHarness } from './testing/color-chooser-harness';
+import { AdwColorButtonHarness } from './testing/color-button-harness';
 
 describe('colour maths', () => {
   it('parses and formats hex, round-trips HSV', () => {
@@ -192,13 +193,16 @@ describe('AdwColorChooser and AdwColorButton validity', () => {
     const fixture = TestBed.createComponent(InvalidHost);
     fixture.detectChanges();
     const chooser = await TestbedHarnessEnvironment.loader(fixture).getHarness(AdwColorChooserHarness);
-    const button = (fixture.nativeElement as HTMLElement).querySelector('button.adw-color-button')!;
+    const button = await TestbedHarnessEnvironment.loader(fixture).getHarness(AdwColorButtonHarness);
     expect(await chooser.isInvalid()).toBe(false);
-    expect(button.getAttribute('aria-invalid')).toBeNull();
+    expect(await button.isInvalid()).toBe(false);
     fixture.componentInstance.chosen.markAsTouched();
     fixture.componentInstance.tag.markAsTouched();
     expect(await chooser.isInvalid()).toBe(true);
-    expect(button.getAttribute('aria-invalid')).toBe('true');
+    expect(await button.isInvalid()).toBe(true);
+    expect(await button.getColorDescription()).toBeNull();
+    fixture.componentInstance.tag.disable();
+    expect(await button.isDisabled()).toBe(true);
   });
 
   it('follows control.disable(): every swatch is disabled and a click chooses nothing', async () => {

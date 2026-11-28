@@ -10,7 +10,12 @@ import { AdwEntry, AdwTextArea } from './entry';
 import { AdwEntryIcon, AdwEntryWrapper } from './entry-wrapper';
 import { AdwPasswordEntry } from './password-entry';
 import { AdwSearchEntry } from './search-entry';
-import { AdwEntryHarness, AdwPasswordEntryHarness, AdwSearchEntryHarness } from './testing/entry-harness';
+import {
+  AdwEntryHarness,
+  AdwEntryWrapperHarness,
+  AdwPasswordEntryHarness,
+  AdwSearchEntryHarness,
+} from './testing/entry-harness';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -100,26 +105,26 @@ describe('entries', () => {
   describe('AdwEntryWrapper', () => {
     it('takes the error state of its entry and focuses it on a click on the box', async () => {
       const { fixture, loader } = setup();
-      const wrapper = fixture.nativeElement.querySelector('#wrapped') as HTMLElement;
-      const entry = await loader.getHarness(AdwEntryHarness.with({ ancestor: '#wrapped' }));
+      const wrapper = await loader.getHarness(AdwEntryWrapperHarness.with({ selector: '#wrapped' }));
+      const entry = await wrapper.getEntry();
       await entry.focus();
       await entry.blur();
-      expect(wrapper.classList.contains('error')).toBe(true);
-      wrapper.click();
+      expect((fixture.nativeElement.querySelector('#wrapped') as HTMLElement).classList.contains('error')).toBe(true);
+      await wrapper.clickBox();
       expect(await entry.isFocused()).toBe(true);
     });
 
     it('shows a progress bar for a fraction and hides it for null', async () => {
-      const { fixture, host } = setup();
-      const bar = () => fixture.nativeElement.querySelector('#wrapped [role=progressbar]') as HTMLElement | null;
-      expect(bar()).toBeNull();
+      const { fixture, host, loader } = setup();
+      const wrapper = await loader.getHarness(AdwEntryWrapperHarness.with({ selector: '#wrapped' }));
+      expect(await wrapper.getProgress()).toBeNull();
       host.progress.set(0.42);
       fixture.detectChanges();
-      expect(bar()?.getAttribute('aria-valuenow')).toBe('42');
-      expect(bar()?.getAttribute('aria-label')).toBe('Progress');
+      expect(await wrapper.getProgress()).toBe(42);
+      expect(await wrapper.getProgressLabel()).toBe('Progress');
       host.progress.set(3);
       fixture.detectChanges();
-      expect(bar()?.getAttribute('aria-valuenow')).toBe('100');
+      expect(await wrapper.getProgress()).toBe(100);
     });
   });
 

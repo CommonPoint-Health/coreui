@@ -8,6 +8,7 @@ import { type StatusVariant } from 'adwaita-clinical';
 import { AdwDropdown } from './dropdown';
 import { AdwOption, AdwOptionSection } from './option';
 import { AdwDropdownHarness } from './testing/dropdown-harness';
+import { AdwOptionSectionHarness } from './testing/option-section-harness';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -199,15 +200,19 @@ describe('AdwDropdown sections', () => {
     const d = await TestbedHarnessEnvironment.loader(fixture).getHarness(AdwDropdownHarness);
     await d.open();
     expect(await d.getSectionTitles()).toEqual(['Medicine', 'Surgery']);
-    const group = document.querySelector('.adw-popover .adw-option-section')!;
-    expect(group.getAttribute('role')).toBe('group');
-    expect(document.getElementById(group.getAttribute('aria-labelledby')!)?.textContent).toBe('Medicine');
+    const root = TestbedHarnessEnvironment.documentRootLoader(fixture);
+    const medicine = await root.getHarness(AdwOptionSectionHarness.with({ title: 'Medicine' }));
+    const group = await medicine.host();
+    expect(await group.getAttribute('role')).toBe('group');
+    expect(document.getElementById((await group.getAttribute('aria-labelledby'))!)?.textContent).toBe('Medicine');
+    expect((await medicine.getOptions()).length).toBe(2);
     // The keys go from Neurology to the next section's first option.
     await d.pressKey(TestKey.DOWN_ARROW);
     const options = await d.getOptions();
     expect(await d.getActiveDescendant()).toBe(await options[2]!.getId());
     await d.search('ortho');
     expect(await d.getSectionTitles()).toEqual(['Surgery']);
+    expect(await medicine.isHidden()).toBe(true);
     await d.pressKey(TestKey.ENTER);
     expect(fixture.componentInstance.ward()).toBe('ortho');
   });
