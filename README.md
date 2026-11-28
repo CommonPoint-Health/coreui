@@ -204,7 +204,7 @@ and your app applies it, as for every other change (decision 0040).
   emits `dropped` with the `DataTransfer`. `adw-sidebar` takes `dropTypes` and
   emits `dropped` with the item index. A drag resting on a sidebar item or a tab
   for 500 ms opens it. Colour swatches can be dragged onto custom colours.
-- The element under an accepted drag gets `[data-drop-active]`, which the
+- The element under an accepted drag gets `[data-ac-drop-active]`, which the
   library styles.
 
 ```html

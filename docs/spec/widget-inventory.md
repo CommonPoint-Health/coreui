@@ -204,5 +204,5 @@ when planned.
 | `_compat-colors.scss` | GTK3-era public colour names |
 | `gtk4/` (GTK Default theme) | superseded by libadwaita's stylesheet; not in the reference bundle |
 | `:backdrop` everywhere | unfocused-window state has no web equivalent; drop those rules |
-| `:drop(active)` | only where a widget actually supports dropping; otherwise drop. Since M6: `[data-drop-active]`, set by `AdwDropTarget` and the drag-and-drop widgets (decision 0040) |
+| `:drop(active)` | only where a widget actually supports dropping; otherwise drop. Since M6: `[data-ac-drop-active]`, set by `AdwDropTarget` and the drag-and-drop widgets (decision 0040) |
 | `use-markup`, `use-underline` (mnemonics) | HTML-injection risk; templates cover rich content (M6 review) |
