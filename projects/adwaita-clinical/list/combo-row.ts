@@ -31,8 +31,8 @@ import {
 import { AdwEntry, AdwSearchEntry } from 'adwaita-clinical/entry';
 import { AdwIcon } from 'adwaita-clinical/icon';
 import { AdwActionRowBase } from './action-row';
-import { ADW_LIST_ROW, trackInvalid } from './list-base';
-import { __statusClass, type StatusVariant, __loadStyles } from 'adwaita-clinical';
+import { ADW_LIST_ROW } from './list-base';
+import { __statusClass, type StatusVariant, __loadStyles, __trackInvalid } from 'adwaita-clinical';
 import { __AdwActionRowStyles } from './action-row-styles';
 import { __AdwComboRowStyles } from './combo-row-styles';
 import { __AdwListStyles } from './list-styles';
@@ -197,7 +197,7 @@ export class AdwComboRow<T = unknown>
   private onTouched: () => void = () => {};
 
   ngOnInit(): void {
-    trackInvalid(this.injector, this.destroyRef, this.invalid);
+    __trackInvalid(this.injector, this.destroyRef, this.invalid);
   }
 
   override descriptionId(): string | null {

@@ -22,8 +22,8 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { AdwIcon } from 'adwaita-clinical/icon';
 import { AdwSpinButton, type SpinButtonFormat, type SpinButtonParse } from 'adwaita-clinical/spin-button';
 import { AdwActionRowBase, ROW_TITLE } from './action-row';
-import { ADW_LIST_ROW, ROW_ACTIVATOR, trackInvalid } from './list-base';
-import { type StatusVariant, __loadStyles, __optionalNumber } from 'adwaita-clinical';
+import { ADW_LIST_ROW, ROW_ACTIVATOR } from './list-base';
+import { type StatusVariant, __loadStyles, __optionalNumber, __trackInvalid } from 'adwaita-clinical';
 import { __AdwActionRowStyles } from './action-row-styles';
 import { __AdwListStyles } from './list-styles';
 import { __AdwRowsStyles } from './rows-styles';
@@ -122,7 +122,7 @@ export class AdwSpinRow extends AdwActionRowBase implements ControlValueAccessor
   }
 
   ngOnInit(): void {
-    trackInvalid(this.injector, this.destroyRef, this.invalid);
+    __trackInvalid(this.injector, this.destroyRef, this.invalid);
   }
 
   protected setValue(value: number | null): void {

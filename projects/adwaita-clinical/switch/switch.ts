@@ -16,8 +16,9 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR, NgControl } from '@angular/forms';
+import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { AdwIcon } from 'adwaita-clinical/icon';
+import { __trackInvalid } from 'adwaita-clinical';
 
 /**
  * An on/off switch (GtkSwitch) on a native `<button>` with `role="switch"`
@@ -112,13 +113,7 @@ export class AdwSwitch implements ControlValueAccessor, OnInit {
   protected onTouched: () => void = () => {};
 
   ngOnInit(): void {
-    // Looked up here, not injected: NgControl depends on this accessor.
-    const control = this.injector.get(NgControl, null, { self: true, optional: true })?.control;
-    if (!control) return;
-    const update = () => this.controlInvalid.set(control.invalid && (control.touched || control.dirty));
-    update();
-    const sub = control.events.subscribe(update);
-    this.destroyRef.onDestroy(() => sub.unsubscribe());
+    __trackInvalid(this.injector, this.destroyRef, this.controlInvalid);
   }
 
   /** Flips the state, as a click does. */

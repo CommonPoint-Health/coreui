@@ -19,8 +19,8 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { NG_VALUE_ACCESSOR, NgControl, type ControlValueAccessor } from '@angular/forms';
-import { __statusClass, type StatusVariant } from 'adwaita-clinical';
+import { NG_VALUE_ACCESSOR, type ControlValueAccessor } from '@angular/forms';
+import { __statusClass, type StatusVariant, __trackInvalid } from 'adwaita-clinical';
 import { hasModifierKey } from '@angular/cdk/keycodes';
 
 const HINT = $localize`:@@adw.editable-label.hint:Press Enter to edit`;
@@ -135,13 +135,7 @@ export class AdwEditableLabel implements ControlValueAccessor, OnInit {
   }
 
   ngOnInit(): void {
-    // Looked up, not injected: NgControl depends on this accessor.
-    const control = this.injector.get(NgControl, null, { self: true, optional: true })?.control;
-    if (!control) return;
-    const update = () => this.invalid.set(control.invalid && (control.touched || control.dirty));
-    update();
-    const sub = control.events.subscribe(update);
-    this.destroyRef.onDestroy(() => sub.unsubscribe());
+    __trackInvalid(this.injector, this.destroyRef, this.invalid);
   }
 
   /** Shows the text field (gtk_editable_label_start_editing). */

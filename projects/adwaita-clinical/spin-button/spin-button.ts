@@ -22,10 +22,10 @@ import {
   viewChild,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR, NgControl } from '@angular/forms';
+import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { AdwIcon } from 'adwaita-clinical/icon';
 import { NumberText } from './number-format';
-import { __statusClass, type StatusVariant } from 'adwaita-clinical';
+import { __statusClass, type StatusVariant, __trackInvalid } from 'adwaita-clinical';
 
 // gtkspinbutton.c TIMEOUT_INITIAL, TIMEOUT_REPEAT
 const TIMEOUT_INITIAL = 500;
@@ -254,13 +254,7 @@ export class AdwSpinButton implements ControlValueAccessor, OnInit {
 
   ngOnInit(): void {
     this.destroyRef.onDestroy(() => this.release());
-    // Looked up here, not injected: NgControl depends on this accessor.
-    const control = this.injector.get(NgControl, null, { self: true, optional: true })?.control;
-    if (!control) return;
-    const update = () => this.controlInvalid.set(control.invalid && (control.touched || control.dirty));
-    update();
-    const sub = control.events.subscribe(update);
-    this.destroyRef.onDestroy(() => sub.unsubscribe());
+    __trackInvalid(this.injector, this.destroyRef, this.controlInvalid);
   }
 
   /** Steps by `count` steps (negative to decrease), as the buttons and arrow keys do. */

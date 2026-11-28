@@ -22,8 +22,8 @@ import {
 } from '@angular/core';
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { Directionality } from '@angular/cdk/bidi';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR, NgControl } from '@angular/forms';
-import { __uniqueId as uniqueId, __statusClass, type StatusVariant } from 'adwaita-clinical';
+import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { __uniqueId as uniqueId, __statusClass, type StatusVariant, __trackInvalid } from 'adwaita-clinical';
 import { ADW_CHIP_HOST, AdwChip, type AdwChipHost } from './chip';
 
 /**
@@ -143,13 +143,7 @@ export class AdwTagEntry implements AdwChipHost, ControlValueAccessor, OnInit {
   protected onTouched: () => void = () => {};
 
   ngOnInit(): void {
-    // Looked up here, not injected: NgControl depends on this accessor.
-    const control = this.injector.get(NgControl, null, { self: true, optional: true })?.control;
-    if (!control) return;
-    const update = () => this.controlInvalid.set(control.invalid && (control.touched || control.dirty));
-    update();
-    const sub = control.events.subscribe(update);
-    this.destroyRef.onDestroy(() => sub.unsubscribe());
+    __trackInvalid(this.injector, this.destroyRef, this.controlInvalid);
   }
 
   /** Adds a tag, unless it is empty or already there. Returns whether it was added. */

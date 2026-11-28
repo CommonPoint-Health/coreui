@@ -24,8 +24,8 @@ import {
   viewChildren,
 } from '@angular/core';
 import { Directionality } from '@angular/cdk/bidi';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR, NgControl } from '@angular/forms';
-import { __observeResize, __uniqueId as uniqueId, __statusClass, type StatusVariant, __loadStyles } from 'adwaita-clinical';
+import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { __observeResize, __uniqueId as uniqueId, __statusClass, type StatusVariant, __loadStyles, __trackInvalid } from 'adwaita-clinical';
 import { AdwChip, __ADW_CHIP_HOST, type __AdwChipHost } from 'adwaita-clinical/chip';
 import { AdwIcon, type IconName } from 'adwaita-clinical/icon';
 import { AdwSpinner } from 'adwaita-clinical/spinner';
@@ -242,13 +242,7 @@ export class AdwMultiCombo<T = unknown>
   }
 
   ngOnInit(): void {
-    // Looked up here, not injected: NgControl depends on this accessor.
-    const control = this.injector.get(NgControl, null, { self: true, optional: true })?.control;
-    if (!control) return;
-    const update = () => this.controlInvalid.set(control.invalid && (control.touched || control.dirty));
-    update();
-    const sub = control.events.subscribe(update);
-    this.destroyRef.onDestroy(() => sub.unsubscribe());
+    __trackInvalid(this.injector, this.destroyRef, this.controlInvalid);
   }
 
   /** The label of a chosen value: its option's, else the last one seen. */

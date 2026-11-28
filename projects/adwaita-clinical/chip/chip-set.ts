@@ -20,8 +20,9 @@ import {
 } from '@angular/core';
 import { Directionality } from '@angular/cdk/bidi';
 import { FocusKeyManager, type FocusableOption } from '@angular/cdk/a11y';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR, NgControl } from '@angular/forms';
+import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { ADW_CHIP_HOST, AdwChip, type AdwChipHost } from './chip';
+import { __trackInvalid } from 'adwaita-clinical';
 
 /** How the chips of a set are chosen. */
 export type ChipSetSelection = 'none' | 'single' | 'multiple';
@@ -129,13 +130,7 @@ export class AdwChipSet implements AdwChipHost, ControlValueAccessor, OnInit {
   private onTouched: () => void = () => {};
 
   ngOnInit(): void {
-    // Looked up here, not injected: NgControl depends on this accessor.
-    const control = this.injector.get(NgControl, null, { self: true, optional: true })?.control;
-    if (!control) return;
-    const update = () => this.invalid.set(control.invalid && (control.touched || control.dirty));
-    update();
-    const sub = control.events.subscribe(update);
-    this.destroyRef.onDestroy(() => sub.unsubscribe());
+    __trackInvalid(this.injector, this.destroyRef, this.invalid);
   }
 
   /** @internal */

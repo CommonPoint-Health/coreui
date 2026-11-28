@@ -19,9 +19,10 @@ import {
 } from '@angular/core';
 import { Directionality } from '@angular/cdk/bidi';
 import { FocusKeyManager } from '@angular/cdk/a11y';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR, NgControl } from '@angular/forms';
+import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { AdwButtonContent } from 'adwaita-clinical/button';
 import { AdwIcon } from 'adwaita-clinical/icon';
+import { __trackInvalid } from 'adwaita-clinical';
 
 /**
  * One option of an `adw-toggle-group` (AdwToggle): a native `<button>` with
@@ -186,13 +187,7 @@ export class AdwToggleGroup implements ControlValueAccessor, OnInit {
       .withHomeAndEnd()
       .withTypeAhead()
       .skipPredicate((option) => option.disabled);
-    // Looked up here, not injected: NgControl depends on this accessor.
-    const control = this.injector.get(NgControl, null, { self: true, optional: true })?.control;
-    if (!control) return;
-    const update = () => this.invalid.set(control.invalid && (control.touched || control.dirty));
-    update();
-    const sub = control.events.subscribe(update);
-    this.destroyRef.onDestroy(() => sub.unsubscribe());
+    __trackInvalid(this.injector, this.destroyRef, this.invalid);
   }
 
   /** @internal Makes `toggle` active, as a click does. */

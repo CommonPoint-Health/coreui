@@ -26,7 +26,6 @@ import {
   ControlValueAccessor,
   NG_VALIDATORS,
   NG_VALUE_ACCESSOR,
-  NgControl,
   ValidationErrors,
   Validator,
 } from '@angular/forms';
@@ -42,7 +41,7 @@ import {
   type DropdownSearchMatchMode,
 } from './dropdown-base';
 import { ADW_OPTION_PARENT, AdwOption, type AdwOptionParent } from './option';
-import { __uniqueId as uniqueId, __loadStyles, __statusClass, type StatusVariant } from 'adwaita-clinical';
+import { __uniqueId as uniqueId, __loadStyles, __statusClass, type StatusVariant, __trackInvalid } from 'adwaita-clinical';
 import { __AdwDropdownStyles } from './dropdown-styles';
 import { __AdwButtonStyles } from 'adwaita-clinical/button';
 import { __AdwEntryWrapperStyles } from 'adwaita-clinical/entry';
@@ -240,15 +239,7 @@ export class AdwDropdown<T = unknown>
   protected onTouched: () => void = () => {};
 
   constructor() {
-    afterNextRender(() => {
-      // Looked up here, not injected: NgControl depends on this accessor.
-      const control = this.injector.get(NgControl, null, { self: true, optional: true })?.control;
-      if (!control) return;
-      const update = () => this.controlInvalid.set(control.invalid && (control.touched || control.dirty));
-      update();
-      const sub = control.events.subscribe(update);
-      this.injector.get(DestroyRef).onDestroy(() => sub.unsubscribe());
-    });
+    afterNextRender(() => __trackInvalid(this.injector, this.injector.get(DestroyRef), this.controlInvalid));
     effect(() => {
       this.dropdown.unmatched();
       untracked(() => this.onValidatorChange());

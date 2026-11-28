@@ -25,8 +25,8 @@ import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { AdwButton } from 'adwaita-clinical/button';
 import { AdwIcon } from 'adwaita-clinical/icon';
-import { ADW_LIST_ROW, AdwListRowBase, trackInvalid, type RowSearchText } from './list-base';
-import { __uniqueId as uniqueId, __statusClass, type StatusVariant, __loadStyles } from 'adwaita-clinical';
+import { ADW_LIST_ROW, AdwListRowBase, type RowSearchText } from './list-base';
+import { __uniqueId as uniqueId, __statusClass, type StatusVariant, __loadStyles, __trackInvalid } from 'adwaita-clinical';
 import { __AdwListStyles } from './list-styles';
 import { __AdwRowsStyles } from './rows-styles';
 
@@ -157,7 +157,7 @@ export abstract class AdwEntryRowBase extends AdwListRowBase implements ControlV
   }
 
   ngOnInit(): void {
-    trackInvalid(this.injector, this.destroyRef, this.invalid);
+    __trackInvalid(this.injector, this.destroyRef, this.invalid);
   }
 
   /** Applies the change (the apply button), as GTK's apply_button_clicked_cb. */

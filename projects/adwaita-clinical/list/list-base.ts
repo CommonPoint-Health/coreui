@@ -22,12 +22,12 @@ import {
   output,
   signal,
   type Signal,
-  type WritableSignal,
 } from '@angular/core';
-import { ControlValueAccessor, NgControl } from '@angular/forms';
+import { ControlValueAccessor } from '@angular/forms';
 import { FocusKeyManager } from '@angular/cdk/a11y';
 import { SelectionModel } from '@angular/cdk/collections';
 import { hasModifierKey } from '@angular/cdk/keycodes';
+import { __trackInvalid } from 'adwaita-clinical';
 
 /**
  * GtkSelectionMode. `none`: a plain list (role `list`). The others make the
@@ -245,20 +245,6 @@ export abstract class AdwListRowBase {
   }
 }
 
-/**
- * Keeps `invalid` in step with the form control bound to the component
- * (invalid and touched or changed). Call from ngOnInit. Internal.
- */
-export function trackInvalid(injector: Injector, destroyRef: DestroyRef, invalid: WritableSignal<boolean>): void {
-  // Looked up, not injected: NgControl depends on the component's accessor.
-  const control = injector.get(NgControl, null, { self: true, optional: true })?.control;
-  if (!control) return;
-  const update = () => invalid.set(control.invalid && (control.touched || control.dirty));
-  update();
-  const sub = control.events.subscribe(update);
-  destroyRef.onDestroy(() => sub.unsubscribe());
-}
-
 /** Controls that use the arrow keys themselves (text fields, radios, spin buttons). Internal. */
 export function usesArrows(t: HTMLElement): boolean {
   if (t instanceof HTMLInputElement && t.type !== 'checkbox') return true;
@@ -395,13 +381,7 @@ export abstract class AdwListBase implements AdwListHost, ControlValueAccessor, 
   }
 
   ngOnInit(): void {
-    // Looked up here, not injected: NgControl depends on this accessor.
-    const control = this.injector.get(NgControl, null, { self: true, optional: true })?.control;
-    if (!control) return;
-    const update = () => this.invalid.set(control.invalid && (control.touched || control.dirty));
-    update();
-    const sub = control.events.subscribe(update);
-    this.destroyRef.onDestroy(() => sub.unsubscribe());
+    __trackInvalid(this.injector, this.destroyRef, this.invalid);
   }
 
   isSelected(row: AdwListRowBase): boolean {

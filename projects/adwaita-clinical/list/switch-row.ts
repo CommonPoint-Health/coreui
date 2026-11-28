@@ -17,10 +17,10 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { AdwIcon } from 'adwaita-clinical/icon';
 import { AdwSwitch } from 'adwaita-clinical/switch';
 import { AdwActionRowBase, ROW_TITLE } from './action-row';
-import { ADW_LIST_ROW, AdwActivatableWidget, ROW_ACTIVATOR, trackInvalid } from './list-base';
+import { ADW_LIST_ROW, AdwActivatableWidget, ROW_ACTIVATOR } from './list-base';
 import { __AdwActionRowStyles } from './action-row-styles';
 import { __AdwListStyles } from './list-styles';
-import { __loadStyles } from 'adwaita-clinical';
+import { __loadStyles, __trackInvalid } from 'adwaita-clinical';
 
 /**
  * An action row with a switch (AdwSwitchRow). A click anywhere on the row
@@ -77,7 +77,7 @@ export class AdwSwitchRow extends AdwActionRowBase implements ControlValueAccess
   protected onTouched: () => void = () => {};
 
   ngOnInit(): void {
-    trackInvalid(this.injector, this.destroyRef, this.invalid);
+    __trackInvalid(this.injector, this.destroyRef, this.invalid);
   }
 
   protected setActive(value: boolean): void {
