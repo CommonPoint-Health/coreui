@@ -17,3 +17,6 @@ export {
 } from './wrap-box';
 export { AdwLayout, AdwLayoutChild, AdwLayoutSlot, AdwMultiLayoutView } from './multi-layout-view';
 export { AdwFadingLabel } from './fading-label';
+
+// Internal: shared stylesheets, loaded once (decision 0071). Not public API.
+export { __AdwFlowBoxStyles } from './flow-box-styles';

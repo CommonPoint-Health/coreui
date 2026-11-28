@@ -83,4 +83,25 @@ describe('AdwShortcutsDialog', () => {
     expect(host.textContent).toContain('No Results Found');
     off();
   });
+
+  it('Escape in the search field clears a search first, then closes the dialog', async () => {
+    const f = TestBed.createComponent(LabelHost);
+    f.detectChanges();
+    const ref = TestBed.inject(AdwShortcutsDialogService).open();
+    let closed = false;
+    ref.closed.subscribe(() => (closed = true));
+    f.detectChanges();
+    await f.whenStable();
+    const input = document.querySelector('.adw-dialog-host input[type=search]') as HTMLInputElement;
+    const escape = () => input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    input.value = 'order';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    escape();
+    await f.whenStable();
+    expect(input.value).toBe('');
+    expect(closed).toBe(false);
+    escape();
+    await f.whenStable();
+    expect(closed).toBe(true);
+  });
 });

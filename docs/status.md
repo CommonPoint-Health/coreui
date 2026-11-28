@@ -1597,7 +1597,7 @@ Domain A – Skeleton loader (accepted)
   with `lines` (1lh each, last shorter), `width`, `shape`, `delay` (300 ms, space kept). Region pattern (`aria-busy`, one
   announcement) documented in the stories. Column view / grid view `loading`: decision 0066.
 
-Domain B – Framework parity review (accepted 2026-11-24, decision 0051)
+Domain B – Framework parity review (accepted 2026-11-24, decision 0051) – done; recipes moved to Phase 3
 - [x] Capability checklist from `reference/docs/` (Angular Material, Bootstrap, Yeti)
 - [x] Classify (covered / composed / platform / gap / not wanted); propose gaps; maintainer review.
   Findings in `phase-2a-parity-and-qol.md`; rows in `widget-inventory.md` ("Phase 2a"); pulled-forward
@@ -1654,18 +1654,57 @@ view and tiles on the grid view (decision 0058 left it here). Decision 0066. -->
   unrendered rows); `loading` / `loadingRows` placeholder rows (column view) and tiles (grid view), `aria-busy`.
   Harness `AdwColumnViewColumnsHarness`, `isLoading()`, `getPlaceholderRowCount()`, `getAriaRowCount()`,
   `getRowIndexes()`; stories Sticky And Hidden Columns, Virtual Scrolling (10 000 rows), Loading; grid view Loading.
-- [ ] Phase 3 recipes noted: stepper / wizard, standalone tree, composed items in the Findings
+- [x] Unfinished recipes (stepper / wizard, standalone tree, the other "Composed" findings, skeleton
+  compositions, upload list) moved to Phase 3 (maintainer, 2026-11-27); listed in `phase-3-documentation.md`, Guides.
 
 Domain C – Quality of life and bug fixes
-- [ ] C1 bug sweep (incl. a permanent console-error check over every story). Partly done: fixes from the demo
-  review below. Still open: the console-error / `NG0` check (no e2e suite listens for `console` or `pageerror`
-  yet), the TODO / skip sweep (none in tracked code apart from the two Chromium skips above), and the systematic
-  per-widget pass (keyboard, pointer, touch, focus return, RTL, compact, OpenDyslexic, 400 % zoom, text spacing).
-  - [ ] `npm run test:stories`: 13 stories with an open popover fail axe `aria-hidden-focus` on the CDK focus-trap
-    anchors (`div.cdk-focus-trap-anchor[tabindex=0][aria-hidden=true]`): Gear Menu, Submenu, Checks And Radios, Button
-    Sections, Menu Bar, Combo Row Open, the open dropdown / autocomplete stories, and Time Entry List Open. Also fails on `main` (checked
-    2026-11-26), so it predates Phase 2a; not in CI (unit, build, pack only). Fix: no anchors while the popover is
-    non-modal, or exclude the anchors from the rule with a reason.
+- [x] C1 bug sweep (incl. a permanent console-error check over every story): fixes from the demo review below,
+  the console-error check, the story a11y failures and the per-widget pass. The TODO / skip sweep found none in
+  tracked code apart from the two Chromium wheel skips in `e2e/regressions`.
+  - [x] Per-widget pass (2026-11-27), every story: visual in all modes (light, dark, high contrast, dense, RTL,
+    OpenDyslexic, forced colours), axe in the same modes, WCAG 1.4.12 text spacing in both fonts, regressions in
+    Chromium, WebKit and Firefox, plus two one-off sweeps of the built Storybook: 400 % zoom (320 × 256 CSS px,
+    WCAG 1.4.10; 48 of 308 stories overflowed) and focus return (each popup trigger opened with Enter, closed
+    with Escape: 92 returned focus, 5 reports checked by hand). Keyboard, pointer and touch behaviour stay
+    covered by the unit tests and harnesses; no separate sweep. Found and fixed:
+    - Flow box (homogeneous): measuring inside its ResizeObserver callback resized the box during the delivery
+      ("ResizeObserver loop" error when OpenDyslexic loaded, which the console check failed); it now measures
+      a frame later.
+    - Toast: the overlay's auto grid column grew to a long toast, which passed the overlay's edge at 320 px;
+      the column is the overlay's width, so the title ellipsizes.
+    - Paginator: the page buttons wrap instead of running past a narrow edge.
+    - Level bar (discrete): blocks keep libadwaita's 26 px as natural width but shrink in a narrower bar
+      instead of overflowing the trough.
+    - Breadcrumbs: the hidden measuring list widened the bar's overflow (text-spacing failures in
+      OpenDyslexic and the narrow story); it sits in a 0 × 0 clipping box. A current location still cut
+      once everything has folded gets its full name as a title.
+    - Visual run: 2208 passed, 105 failed in 23 stories. All 105 fail the same way on a build of ddd1637
+      (before C3), so none come from C3 or this pass: they are the baselines not regenerated after the QoL
+      items (badge Failed / Urgent / Critical, density scale, scale end marks, centred calendar popover) and
+      the RTL column-view reorder story. The earlier C3 notes said "baselines unchanged"; that misread
+      the run. Regenerated at the maintainer's request (2026-11-27); the full visual run then passed
+      (2264 of 2264).
+    - Shortcuts dialog: Escape in the empty search field (where focus starts) did nothing, so the dialog
+      never closed from the keyboard; as in `adw-shortcuts-dialog.c`, it clears a search, else closes the
+      dialog. `AdwSearchEntry` emits `stopSearch` before clearing its text.
+    - Not changed: at 320 px, 22 stories overflow because of widths they set themselves and 17 more lay
+      examples out in a row or beside a label column; the colour chooser's 9-column palette and a header bar full of split buttons
+      keep GTK's fixed layouts. Opening the preferences dialog from the keyboard focuses its Search button,
+      whose tooltip takes the first Escape (WCAG 1.4.13), so closing takes two presses.
+  - [x] Console-error check (`.storybook/console-check.ts`, preview `beforeEach` / `afterEach`): a story fails when
+    its render or play logs `console.error`, an Angular `NG0…` warning, an uncaught error or an unhandled
+    rejection; `parameters.consoleCheck.allow` takes expected patterns. Runs in `npm run test:stories` (308 stories).
+    It found: entry and editable label stories passed a prop named `invalid`, which Storybook copied over
+    `AdwEntry.invalid` (`ctx.invalid is not a function`; prop renamed); `adw-dialog` and `adw-alert-dialog`
+    emitted `closed` / `open` / `response` after being destroyed (NG0953); the navigation view emitted a page's
+    `hidden` / `shown` when a slide ended after the view was destroyed (a closing about or preferences dialog).
+  - [x] `npm run test:stories`: 13 stories with an open popover failed axe `aria-hidden-focus` on the CDK
+    focus-trap anchors. Autohide popovers drop CDK's FocusTrap and move Tab / Shift+Tab focus themselves,
+    wrapping at the ends, so no anchors exist; WebKit on macOS (whose Tab skips buttons) now cycles too.
+    Regressions pass in Chromium, WebKit and Firefox.
+  - [x] Column view Sticky And Hidden Columns failed axe `scrollable-region-focusable`: a read-only table has no
+    focusable rows, so its scroller is a labelled, focusable region; `adwScrolledWindow` documents the pattern and
+    draws the focus ring on a scroller with `tabindex`.
   - [x] Popover: only keyboard focus leaving closes it (WebKit moved focus on a press, so the next click reopened
     it); autohide popovers trap Tab (f66397a)
   - [x] Column view drag: the CDK placeholder stands in for the dragged header or row, no rebuild mid-drag,
@@ -1679,16 +1718,63 @@ Domain C – Quality of life and bug fixes
   - [x] Hidden view stack pages kept their measured size: `__observeResize` gains `skipHidden`; clamp, flow box,
     wrap box, grid view and paned use it, so switching pages no longer flashes one-letter-per-line text (a84c41d)
 - [ ] C2 leftovers from generated code
-- [ ] C3 fluid UX (motion against libadwaita, layout shift, performance). Partly done:
+- [x] C3 fluid UX (motion against libadwaita, layout shift, performance):
   - [x] Scale track animates only its colour, not the fill gradient (f66397a)
   - [x] Toolbar view compiled to 82.9 kB and failed the 64 kB `anyComponentStyle` budget in the demo's production
-    build; `%toolbar` included once under `:is()`: 47 kB (894a0fc). Still open: per-entry-point bundle sizes, and
-    other component styles near the budget (the library build itself has no style budget; only the demo does)
+    build; `%toolbar` included once under `:is()`: 47 kB (894a0fc)
+  - [x] Motion audit against libadwaita's stylesheet and the C sources (`adw_timed_animation_new`, springs,
+    GtkStack / GtkRevealer defaults). Stylesheet transitions all match. Fixed: view stack crossfade
+    (`ADW_EASE`, was ease-out-quad), tab overview open (400 ms `ADW_EASE`, was 250 ms ease-out-quad), menu
+    submenu slide (GtkStack's ease-out-cubic, was ease-out-quad), bottom sheet sheet / bar crossfade (linear,
+    as GtkStack crossfades), preferences dialog pages ↔ search results and title ↔ search entry (GtkStack
+    crossfade, 200 ms linear; was instant). Known differences, kept: the tab overview's open motion is a
+    scale and fade, not libadwaita's thumbnail zoom; the bottom sheet's bar reveal uses the sheet's spring,
+    not its own 250 ms `ADW_EASE` animation. Overlay enter / leave match upstream (popovers and menus have
+    no motion in GTK 4; dialogs, sheets and toasts use their springs / timings). View Transitions API: not
+    adopted; the navigation view's CSS slides already match `adw-navigation-view.c` and a snapshot transition
+    would lose the live parallax dimming (decision 0032 stands).
+  - [x] Bundle size per entry point: `npm run sizes` (`tools/entry-sizes.mjs`) bundles each entry as a
+    production app would take it (minified, dev metadata dropped, Angular / CDK / date-fns external). Found
+    27 stylesheets compiled into several components each (`list.scss` 16 times); now loaded once per app
+    (decision 0071, accepted by the maintainer 2026-11-27). Sum over all entries 15.3 → 10.1 MB minified, 2.35 → 2.06 MB gzip;
+    `preferences-dialog` 1 448 → 793 kB (gzip 190 → 146 kB), `list` 626 → 332 kB. No new visual differences (see the C1 per-widget pass).
+  - [x] Touch targets: where the primary pointer is coarse the density level counts for half
+    (decision 0069), so dense keeps finger-sized rows (boxed-list row 44 px instead of 38 px, table row
+    32 px instead of 28 px). Checked with touch emulation; `styles/density.test.mjs`.
+  - [x] States: every hover rule sits under `@media (hover: hover)` except menu items (where hover moves
+    focus) and high-contrast / forced-colors outlines combined with focus; the list row and bottom-sheet
+    handle forced-colors hover outlines were guarded too.
+  - [x] Layout shift: dialogs block scrolling with CDK's block strategy, which keeps the page scrollbar,
+    so opening one does not shift the page.
+  - [x] First render (Storybook dev build, long tasks while a story loads): column view with 10 000 rows,
+    calendar and grid view each stay at Storybook's own 53–67 ms start-up task; grid view Selection
+    peaks at 113 ms including its play function.
+  - [x] Component stylesheets under the demo's 16 kB `anyComponentStyle` warning (largest now 15.8 kB;
+    `npm run sizes` reads every sheet of a component). The toolbar rules (header bar, action bar, search
+    bar, toolbar view, `adw-toolbar`) are one shared sheet, `toolbars.scss`, scoped by `:where()` so the
+    hosts keep their own specificity; the undershoot shade is one gradient with its high-contrast line
+    and fade in `--ac-undershoot-line` / `--ac-undershoot-fade`; the scale's hover and high-contrast
+    states change two private properties instead of repeating the trough gradient; the navigation view
+    and the collapsed split view share their page-transition rules, and the sidebar handle's focus ring
+    is emitted once; the boxed and boxed-separate expander headers share their row rules. No new
+    visual differences (see the C1 per-widget pass); the demo's production build has no budget warnings.
+  - [x] Long lists, production build (built Storybook, Chromium at 4× CPU slowdown): column view with
+    10 000 rows and grid view with 1 000 items (both virtual) scroll at 16.5–16.7 ms median frames
+    (p95 under 19 ms); each Arrow / Page key move renders in one frame. The only long task is Storybook's
+    a11y addon loading axe. Fixed: key presses made before the target row or cell was rendered were
+    lost (the next press still came from the old row: 16 of 20 fast presses landed, now all) in the
+    column view and the grid view; the column view looked rows up by element by walking every row
+    (O(n²) per key in a non-virtual table, now a map), and its roving tab stop scanned every row for
+    each row while no row was focused (now only the first row does). Unit tests for the lost presses.
+    Not measured: a long non-virtual table (no story has one; virtual scrolling is the documented
+    path for long lists).
+  - [x] `Reorder and resize columns` story: the play function moved the column with Right in RTL too
+    (direction-aware now). The full visual run had passed it; run on its own, RTL failed.
 - [ ] C4 consistency
 - [x] Resizable split view sidebar (`navigation`): opt-in `resizable` and `[(sidebarWidth)]` (sp) on
   `adw-navigation-split-view` and `adw-overlay-split-view`; a separator over the sidebar's inner edge built
   like the paned divider (shared key helper), within the min / max widths, side by side only. Not in
-  libadwaita: decision 0049 (**proposed**: needs the maintainer). Unit tests, harness methods, stories; the demo
+  libadwaita: decision 0049 (accepted by the maintainer 2026-11-27). Unit tests, harness methods, stories; the demo
   shell uses it. A feature outside the three domains; no Phase 2a inventory section exists yet.
 - [x] Brand stylesheet (`styles/_brand.scss`, decision 0052): `$brand-colors` → `.brand-<name>-bg`,
   `--ac-brand-<name>-bg-color` / `-fg-light` / `-fg-dark`, each moved the least (ΔE_OK) to reach AA,
@@ -1698,7 +1784,7 @@ Domain C – Quality of life and bug fixes
   replace Adwaita Sans (OpenDyslexic and Adwaita Mono fixed); `documentFontName` on the appearance
   settings. Tests in `styles/brand.test.mjs`; Foundations/Colors "Brand" story. Requested by the
   maintainer before continuing Phase 2a; outside the three domains.
-- [ ] Findings accepted by the maintainer
+- [x] Findings accepted by the maintainer
 
 Domain D – Items carried from Phase 1 (accepted 2026-11-24)
 - [ ] D1 a11y and text-spacing suites in WebKit and Firefox (local, no screenshots). Projects `a11y-webkit`,
@@ -1733,6 +1819,40 @@ test. Decision 0067. -->
   to the button as for a click; a disabled button stays closed and reports `false`. Unit tests, story
   "Active Model" (mockup `menu-button-active`).
 
+QoL pass (maintainer list, 2026-11-27)
+- [x] View switcher (`view-stack`): its button styles were lost when the indicator bin moved to `badge`
+  (403bbd0); restored (flat buttons, 6px icon/label gap, narrow layout in the bottom bar).
+- [x] Demo "In basket" button used a bare icon plus text (styled as an icon-only button); now `adw-button-content`.
+- [x] `beaker-symbolic` is drawn at 82 % with a 0.94 px stroke (`data-optical-inset="crowded"`), lighter and
+  smaller than its neighbours; 20 other specialty icons share the inset. The SVGs come from outside the repo:
+  needs a redraw there (Phase 2b), with geometry simplified for 2 px outlines. Interim (decision 0072,
+  maintainer's choice after comparing four variants): the icon font build drops the centred inset scale, so
+  the 21 icons fill the same box as their neighbours at the authored 1.15 px stroke; heavier strokes clogged
+  the detailed glyphs at 16 px.
+  Resolved: the maintainer reviewed the full-size icons in context (header bar, sidebar, boxed list, beside
+  icons without an inset, light and dark) and accepted them as they are (2026-11-27); no redraw needed.
+  Demo, stories and the view stack docs use `beaker-symbolic` for Results again (was `results-multiple-symbolic`).
+- [x] Fieldset (`form-field`): the legend is no longer floated; title/description spacing is its own 6px margin
+  (libadwaita `box.labels`), the same in WebKit and Chromium (overlapped where the float was not honoured).
+- [x] Date entries: the calendar popover is centred on the field (was start-aligned), still pushed into the viewport.
+- [x] Multi combo: choosing an option clears the typed text and shows the whole list again; `AdwOption.iconName`
+  shows a leading icon in the list and on the chip (pools vs people). Chip harness `getIconName()`.
+- [x] Carousel: a mouse drag turned snapping back on before scrolling, so the browser snapped to the nearer page
+  (usually the one the drag left) and then animated across it: drags felt like they were pulled back.
+  Snapping now returns after the scroll starts. Touchpad swipes were not reproducible here; recheck on a trackpad.
+- [x] Toast and banner `variant` (success, warning, error, urgent, critical) and `.urgent` / `.critical`
+  colours (decision 0068). Demo: Feedback page.
+  Badges take `urgent` and `critical` too; the OSD surfaces restate the urgency colours.
+- [x] One `variant` (`StatusVariant`) on chips, entries and every field, level bars and progress bars
+  (decision 0068); validation still shows `error`. Destructive buttons stay red. Demo: Forms and Feedback pages.
+  Visual baselines for the new Status stories generated 2026-11-27 (C1 per-widget pass).
+- [x] Unavailable-day / time overrides: `allowOverride` on the date, date-range, time and date-time entries
+  (decision 0070): an error first, confirmed with the form field's Override link (then yellow, with Undo);
+  `override()` / `(overrideChange)` for endpoints. Demo: Forms page. Override story baselines in place (C1 per-widget pass, 2026-11-27).
+- [x] Density scale: regular 0 – compact 50 – dense 100 (old compact), CSS interpolation, OpenDyslexic counts
+  half the level, settings scale (decision 0069). Scale end-mark labels stay inside the scale.
+  Visual baselines for `dense` (was `compact`) regenerated 2026-11-27 (C1 per-widget pass).
+
 ## Phase 2b – Icon refinement
 Closed 2026-11-23: no changes needed. Findings: `docs/spec/phase-2b-icon-refinement.md`.
 - [x] Review against `icon-library-master/`: the app draws nothing itself (GTK does); our font
@@ -1742,6 +1862,7 @@ Closed 2026-11-23: no changes needed. Findings: `docs/spec/phase-2b-icon-refinem
 
 ## Phase 3 – Documentation
 Not started (waits for 2a and 2b). Plan: `docs/spec/phase-3-documentation.md` (draft).
+Carries the recipes moved from Phase 2a domain B (listed in the plan's Guides section).
 
 ## Phase 4 – Clinical UI
 Not started (waits for Phase 3). Formerly Phase 2. Plan: `docs/spec/phase-4-clinical-ui.md` (draft);

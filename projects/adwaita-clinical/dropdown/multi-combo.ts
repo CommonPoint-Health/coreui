@@ -25,12 +25,14 @@ import {
 } from '@angular/core';
 import { Directionality } from '@angular/cdk/bidi';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR, NgControl } from '@angular/forms';
-import { __observeResize, __uniqueId as uniqueId } from 'adwaita-clinical';
+import { __observeResize, __uniqueId as uniqueId, __statusClass, type StatusVariant, __loadStyles } from 'adwaita-clinical';
 import { AdwChip, __ADW_CHIP_HOST, type __AdwChipHost } from 'adwaita-clinical/chip';
-import { AdwIcon } from 'adwaita-clinical/icon';
+import { AdwIcon, type IconName } from 'adwaita-clinical/icon';
 import { AdwSpinner } from 'adwaita-clinical/spinner';
 import { DropdownController, type DropdownHost, type DropdownPopupConfig, type DropdownSearchMatchMode } from './dropdown-base';
 import { ADW_OPTION_PARENT, AdwOption, type AdwOptionParent } from './option';
+import { __AdwDropdownStyles } from './dropdown-styles';
+import { __AdwEntryWrapperStyles } from 'adwaita-clinical/entry';
 
 /**
  * A text field that filters a list of options, where several can be chosen
@@ -47,11 +49,12 @@ import { ADW_OPTION_PARENT, AdwOption, type AdwOptionParent } from './option';
  * ```
  *
  * Typing filters (and marks the match); Down / Up move, Enter or a click
- * toggles the active option and keeps the list open, Escape closes, then
- * clears the text. Backspace in an empty field removes the last chip; the left
+ * toggles the active option and keeps the list open; choosing one clears the
+ * typed text. Escape closes, then clears the text. Backspace in an empty field removes the last chip; the left
  * arrow (right in right-to-left text) at the start of the field moves into the
  * chips, where Delete or Backspace removes one. While the control does not
- * have focus, chips beyond two lines collapse into a "+n" chip.
+ * have focus, chips beyond two lines collapse into a "+n" chip. An option's
+ * `iconName` is shown on its chip too.
  */
 @Component({
   selector: 'adw-multi-combo',
@@ -61,7 +64,7 @@ import { ADW_OPTION_PARENT, AdwOption, type AdwOptionParent } from './option';
     <div
       #field
       class="adw-entry-wrapper multi-combo-field"
-      [class.error]="isInvalid()"
+      [class]="statusClass()"
       [class.collapsed]="collapsed()"
       [class.idle]="!focusWithin() && values().length > 0"
       (click)="onFieldClick($event)"
@@ -70,7 +73,7 @@ import { ADW_OPTION_PARENT, AdwOption, type AdwOptionParent } from './option';
       (focusout)="onFocusout($event)"
     >
       @for (v of values(); track $index) {
-        <adw-chip removable (removed)="dropdown.deselect(v)">{{ labelOf(v) }}</adw-chip>
+        <adw-chip removable [iconName]="iconOf(v)" (removed)="dropdown.deselect(v)">{{ labelOf(v) }}</adw-chip>
       }
       <span #more class="adw-chip more" hidden></span>
       <input
@@ -126,7 +129,6 @@ import { ADW_OPTION_PARENT, AdwOption, type AdwOptionParent } from './option';
       }
     </div>
   `,
-  styleUrls: ['../entry/entry-wrapper.scss', './dropdown.scss'],
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
@@ -139,6 +141,8 @@ import { ADW_OPTION_PARENT, AdwOption, type AdwOptionParent } from './option';
 export class AdwMultiCombo<T = unknown>
   implements ControlValueAccessor, OnInit, AdwOptionParent, __AdwChipHost
 {
+  /** Shared stylesheets, added to the page once (decision 0071). */
+  protected readonly __styles = __loadStyles(__AdwEntryWrapperStyles, __AdwDropdownStyles);
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
   private readonly dir = inject(Directionality, { optional: true });
@@ -157,6 +161,12 @@ export class AdwMultiCombo<T = unknown>
   readonly disabled = input(false, { transform: booleanAttribute });
   /** Shows the control as invalid regardless of its form control. */
   readonly invalid = input(false, { transform: booleanAttribute });
+  /**
+   * A status colour (decision 0068), e.g. `warning` for a value outside the
+   * reference range. A failed validation shows `error` instead. Say what the
+   * status means in the field's hint; colour alone does not (WCAG 1.4.1).
+   */
+  readonly variant = input<StatusVariant | null>(null);
   /** Shows a "Searching…" row, while an app loads options for the text. */
   readonly loading = input(false, { transform: booleanAttribute });
   /** Text of the row shown when no option matches. Default: `No results for "…"`. */
@@ -176,6 +186,7 @@ export class AdwMultiCombo<T = unknown>
   readonly isDisabled = this.controlDisabled;
   private readonly controlInvalid = signal(false);
   protected readonly isInvalid = computed(() => this.invalid() || this.controlInvalid());
+  protected readonly statusClass = computed(() => __statusClass(this.isInvalid(), this.variant()));
 
   // The controller types its value as T; with `multiple` it holds T[].
   protected readonly dropdown = new DropdownController<T>(this as unknown as DropdownHost<T>);
@@ -200,6 +211,7 @@ export class AdwMultiCombo<T = unknown>
   private readonly chips = viewChildren(AdwChip);
   /** Labels of chosen values whose options have gone (async sources). */
   private readonly labels = new Map<unknown, string>();
+  private readonly icons = new Map<unknown, IconName | null>();
 
   private onChange: (value: T[]) => void = () => {};
   private onTouched: () => void = () => {};
@@ -243,6 +255,18 @@ export class AdwMultiCombo<T = unknown>
       return label;
     }
     return this.labels.get(value) ?? String(value);
+  }
+
+  /** The icon of a chosen value's chip: its option's `iconName`, else the last one seen. */
+  protected iconOf(value: T): IconName | null {
+    const compare = this.compareWith();
+    const option = this.options().find((o) => compare(o.value() as T, value));
+    if (option) {
+      const icon = option.iconName();
+      this.icons.set(value, icon);
+      return icon;
+    }
+    return this.icons.get(value) ?? null;
   }
 
   /** Opens the list. */

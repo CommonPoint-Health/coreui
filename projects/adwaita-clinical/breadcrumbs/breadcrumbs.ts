@@ -76,7 +76,7 @@ const hiddenLocations = (n: number) => $localize`:@@adw.breadcrumbs.hidden:Show 
                 @if (item.icon) {
                   <adw-icon [name]="item.icon" />
                 }
-                <span class="label">{{ item.label }}</span>
+                <span class="label" [attr.title]="currentCut() ? item.label : null">{{ item.label }}</span>
               </span>
             } @else {
               <a
@@ -109,29 +109,32 @@ const hiddenLocations = (n: number) => $localize`:@@adw.breadcrumbs.hidden:Show 
         <a adw-menu-item [attr.href]="hrefOf(item)" (click)="onLinkClick(item, $event)">{{ item.label }}</a>
       }
     </adw-popover-menu>
-    <!-- Natural widths, measured off-screen so folding never depends on the folded layout. -->
-    <ol #measure class="adw-breadcrumbs-list adw-breadcrumbs-measure" aria-hidden="true" inert>
-      @for (item of items(); track $index; let i = $index) {
-        <li class="adw-breadcrumb">
-          @if (i > 0) {
-            <span class="separator">/</span>
-          }
-          <span class="location">
-            @if (item.icon) {
-              <adw-icon [name]="item.icon" />
+    <!-- Natural widths, measured off-screen so folding never depends on the folded layout. The
+         0 × 0 box keeps the list out of the bar's overflow. -->
+    <div class="adw-breadcrumbs-measure-box" aria-hidden="true" inert>
+      <ol #measure class="adw-breadcrumbs-list adw-breadcrumbs-measure">
+        @for (item of items(); track $index; let i = $index) {
+          <li class="adw-breadcrumb">
+            @if (i > 0) {
+              <span class="separator">/</span>
             }
-            <span class="label">{{ item.label }}</span>
-          </span>
+            <span class="location">
+              @if (item.icon) {
+                <adw-icon [name]="item.icon" />
+              }
+              <span class="label">{{ item.label }}</span>
+            </span>
+          </li>
+        }
+        <li class="adw-breadcrumb icon-only">
+          <span class="location">@if (items()[0]?.icon; as icon) { <adw-icon [name]="icon" /> }</span>
         </li>
-      }
-      <li class="adw-breadcrumb icon-only">
-        <span class="location">@if (items()[0]?.icon; as icon) { <adw-icon [name]="icon" /> }</span>
-      </li>
-      <li class="adw-breadcrumb overflow">
-        <span class="separator">/</span>
-        <span class="location"><adw-icon name="view-more-horizontal-symbolic" /></span>
-      </li>
-    </ol>
+        <li class="adw-breadcrumb overflow">
+          <span class="separator">/</span>
+          <span class="location"><adw-icon name="view-more-horizontal-symbolic" /></span>
+        </li>
+      </ol>
+    </div>
   `,
   styleUrl: './breadcrumbs.scss',
   encapsulation: ViewEncapsulation.None,
@@ -158,6 +161,9 @@ export class AdwBreadcrumbs {
   protected readonly folded = signal(0);
   /** Whether the first location shows only its icon. */
   protected readonly firstIconOnly = signal(false);
+
+  /** The current location is still cut once everything that can fold has: its label gets a title. */
+  protected readonly currentCut = signal(false);
 
   protected readonly foldedItems = computed(() => this.items().slice(1, 1 + this.folded()));
   protected readonly overflowLabel = computed(() => hiddenLocations(this.folded()));
@@ -197,6 +203,8 @@ export class AdwBreadcrumbs {
     if (width() > available && n > 1 && items[0]?.icon) icon = true;
     if (folded !== this.folded()) this.folded.set(folded);
     if (icon !== this.firstIconOnly()) this.firstIconOnly.set(icon);
+    const cut = width() > available;
+    if (cut !== this.currentCut()) this.currentCut.set(cut);
   }
 
   private urlTree(item: AdwBreadcrumb): UrlTree | null {

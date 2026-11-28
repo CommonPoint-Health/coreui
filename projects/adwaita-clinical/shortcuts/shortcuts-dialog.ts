@@ -28,6 +28,8 @@ import { AdwStatusPage } from 'adwaita-clinical/status-page';
 import { AdwToolbarView, AdwTopBar } from 'adwaita-clinical/toolbar-view';
 import { AdwShortcutLabel } from './shortcut-label';
 import { isApplePlatform, isBindableAccelerator, matchAccelerator } from './shortcut-match';
+import { __AdwShortcutsStyles } from './shortcuts-styles';
+import { __loadStyles } from 'adwaita-clinical';
 
 /** A shortcut (AdwShortcutsItem). */
 export interface ShortcutsItem {
@@ -207,7 +209,6 @@ const EMPTY_DESCRIPTION = $localize`:@@adw.shortcuts-dialog.empty-description:Tr
     AdwHeaderBarTitle,
     AdwClamp,
   ],
-  styleUrl: './shortcuts.scss',
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'adw-shortcuts-dialog' },
@@ -217,8 +218,8 @@ const EMPTY_DESCRIPTION = $localize`:@@adw.shortcuts-dialog.empty-description:Tr
     <adw-toolbar-view>
       <adw-header-bar adwTopBar>
         <adw-clamp adwHeaderBarTitle class="search" [maximumSize]="400">
-          <adw-search-entry (searchChanged)="search.set($event)">
-            <input adw-entry type="search" [attr.aria-label]="searchLabel" [placeholder]="searchLabel" />
+          <adw-search-entry (searchChanged)="search.set($event)" (stopSearch)="stopSearch(searchField.value())">
+            <input #searchField adw-entry type="search" [attr.aria-label]="searchLabel" [placeholder]="searchLabel" />
           </adw-search-entry>
         </adw-clamp>
       </adw-header-bar>
@@ -256,6 +257,8 @@ const EMPTY_DESCRIPTION = $localize`:@@adw.shortcuts-dialog.empty-description:Tr
   `,
 })
 export class AdwShortcutsDialogContent {
+  /** Shared stylesheets, added to the page once (decision 0071). */
+  protected readonly __styles = __loadStyles(__AdwShortcutsStyles);
   private readonly data = inject(ADW_DIALOG_DATA) as { sections: () => readonly ShortcutsSection[] };
   protected readonly ref = inject(AdwDialogRef);
   protected readonly title = TITLE;
@@ -290,6 +293,15 @@ export class AdwShortcutsDialogContent {
 
   protected toggle(section: ShortcutsSection): void {
     this.selected.set(this.selected() === section ? null : section);
+  }
+
+  /**
+   * Escape in the search field (adw-shortcuts-dialog.c stop_search_cb): with a search, the entry
+   * clears it; without one, the dialog closes. The field takes Escape, so the dialog's own
+   * Escape handling never sees it, and focus starts in the field.
+   */
+  protected stopSearch(text: string): void {
+    if (text === '') this.ref.close();
   }
 }
 

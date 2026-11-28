@@ -4,6 +4,7 @@ import { registerLocaleData } from '@angular/common';
 import localeDe from '@angular/common/locales/de';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
+import { type StatusVariant } from 'adwaita-clinical';
 import { AdwProgressBar } from './progress-bar';
 import { AdwProgressBarHarness } from './testing/progress-bar-harness';
 
@@ -102,5 +103,24 @@ describe('AdwProgressBar', () => {
       expect(await syncing.isIndeterminate()).toBe(false);
       expect(await syncing.getValue()).toBe(50);
     });
+  });
+});
+
+describe('AdwProgressBar variant', () => {
+  @Component({
+    imports: [AdwProgressBar],
+    template: `<adw-progress-bar aria-label="Transfusion" [fraction]="0.5" [variant]="variant()" />`,
+  })
+  class StatusHost {
+    readonly variant = signal<StatusVariant | null>('urgent');
+  }
+
+  it('colours the fill with a status', async () => {
+    const fixture = TestBed.createComponent(StatusHost);
+    fixture.detectChanges();
+    const bar = await TestbedHarnessEnvironment.loader(fixture).getHarness(AdwProgressBarHarness);
+    expect(await bar.getVariant()).toBe('urgent');
+    fixture.componentInstance.variant.set(null);
+    expect(await bar.getVariant()).toBeNull();
   });
 });

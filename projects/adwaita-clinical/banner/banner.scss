@@ -77,11 +77,31 @@ $ease-out-cubic: e.easing('ease-out-cubic');
         flex: none;
         min-inline-size: 84px; // BUTTON_HORZ_MIN_WIDTH
       }
+
+      // Not in libadwaita (decision 0068): the status icon, in the status's text colour.
+      .status-icon {
+        margin-inline-end: 6px;
+        vertical-align: -0.15em;
+        color: var(---status-color);
+      }
+    }
+
+    // Not in libadwaita (decision 0068): status variants tint the banner with the
+    // status fill (libadwaita's 30 % mix, so the text keeps window-fg and its contrast).
+    @each $variant, $prefix in (success: '', warning: '', error: '', urgent: 'ac-', critical: 'ac-') {
+      &[data-ac-variant='#{$variant}'] {
+        --banner-color: var(--#{$prefix}#{$variant}-bg-color);
+        ---status-color: var(--#{$prefix}#{$variant}-color);
+      }
     }
 
     @include forced-colors {
       .content {
         border-block-end: 1px solid CanvasText;
+      }
+
+      .status-icon {
+        color: CanvasText;
       }
     }
   }

@@ -25,6 +25,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR, NgControl } from '@angular/forms';
 import { AdwIcon } from 'adwaita-clinical/icon';
 import { NumberText } from './number-format';
+import { __statusClass, type StatusVariant } from 'adwaita-clinical';
 
 // gtkspinbutton.c TIMEOUT_INITIAL, TIMEOUT_REPEAT
 const TIMEOUT_INITIAL = 500;
@@ -143,7 +144,7 @@ const optionalNumber = (v: unknown): number | null =>
   host: {
     class: 'adw-spin-button numeric',
     '[class.vertical]': 'vertical()',
-    '[class.error]': 'isInvalid()',
+    '[class]': 'statusClass()',
     '[class.disabled]': 'isDisabled()',
     // The labels belong to the text field, not the wrapper.
     '[attr.aria-label]': 'null',
@@ -209,7 +210,14 @@ export class AdwSpinButton implements ControlValueAccessor, OnInit {
    * components that wrap it, such as the switch and spin rows.
    */
   readonly invalid = input(false, { transform: booleanAttribute });
+  /**
+   * A status colour (decision 0068), e.g. `warning` for a value outside the
+   * reference range. A failed validation shows `error` instead. Say what the
+   * status means in the field's hint; colour alone does not (WCAG 1.4.1).
+   */
+  readonly variant = input<StatusVariant | null>(null);
   protected readonly isInvalid = computed(() => this.invalid() || this.controlInvalid());
+  protected readonly statusClass = computed(() => __statusClass(this.isInvalid(), this.variant()));
 
   private readonly numberText = computed(() => new NumberText(this.locale, this.digits()));
   /** The text for a value: `format`, else the locale number. */

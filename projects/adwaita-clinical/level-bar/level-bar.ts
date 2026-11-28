@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 // Behaviour modelled on GTK gtk/gtklevelbar.c (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
 import { ChangeDetectionStrategy, Component, ViewEncapsulation, booleanAttribute, computed, input, numberAttribute } from '@angular/core';
+import { type StatusVariant } from 'adwaita-clinical';
 
 /** Named offsets: a block takes the name of the first offset at or above the value (GtkLevelBar offsets). */
 export type LevelBarOffsets = Readonly<Record<string, number>>;
@@ -27,7 +28,8 @@ interface Block {
  * The filled part takes the class of its offset: libadwaita colours `low`
  * with the warning colour, `high` (and any other) with the accent colour and
  * `full` with the success colour. Apps style their own offset names with
- * `.adw-level-bar-block.<name>`. Give it a label.
+ * `.adw-level-bar-block.<name>`. A `variant` (decision 0068) colours the
+ * whole fill with one status colour instead. Give it a label.
  */
 @Component({
   selector: 'adw-level-bar',
@@ -37,11 +39,11 @@ interface Block {
       @if (mode() === 'continuous') {
         <span class="adw-level-bar-block empty"></span>
         @if (fill() > 0) {
-          <span class="adw-level-bar-block filled" [class]="level()"></span>
+          <span class="adw-level-bar-block filled" [class]="[level() ?? '', variant() ?? '']"></span>
         }
       } @else {
         @for (block of blocks(); track $index) {
-          <span class="adw-level-bar-block" [class.filled]="block.filled" [class.empty]="!block.filled" [class]="block.level ?? ''"></span>
+          <span class="adw-level-bar-block" [class.filled]="block.filled" [class.empty]="!block.filled" [class]="[block.level ?? '', block.filled ? (variant() ?? '') : '']"></span>
         }
       }
     </span>
@@ -54,6 +56,7 @@ interface Block {
     role: 'meter',
     '[class.horizontal]': '!vertical()',
     '[class.vertical]': 'vertical()',
+    '[attr.data-ac-variant]': 'variant()',
     '[class.discrete]': 'mode() === "discrete"',
     '[class.continuous]': 'mode() === "continuous"',
     '[class.inverted]': 'inverted()',
@@ -72,6 +75,12 @@ export class AdwLevelBar {
   readonly inverted = input(false, { transform: booleanAttribute });
   /** Vertical bar, filled from the top (from the bottom with `inverted`). */
   readonly vertical = input(false, { transform: booleanAttribute });
+  /**
+   * A status colour for the fill (decision 0068), e.g. `critical` for a
+   * value in the critical range. Say what it means in the label or nearby
+   * text; colour alone does not (WCAG 1.4.1).
+   */
+  readonly variant = input<StatusVariant | null>(null);
   /** Offsets that name the fill level (GtkLevelBar offsets); defaults to GTK's. */
   readonly offsets = input<LevelBarOffsets>(LEVEL_BAR_OFFSETS);
 

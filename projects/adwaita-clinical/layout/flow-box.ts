@@ -23,7 +23,9 @@ import {
   __AdwListRowBase as AdwListRowBase,
   __ROW_ACTIVATOR as ROW_ACTIVATOR,
 } from 'adwaita-clinical/list';
-import { __uniqueId as uniqueId, __isRendered, __observeResize } from 'adwaita-clinical';
+import { __uniqueId as uniqueId, __isRendered, __observeResize, __loadStyles } from 'adwaita-clinical';
+import { __AdwFlowBoxStyles } from './flow-box-styles';
+import { __AdwListStyles } from 'adwaita-clinical/list';
 
 /**
  * A child of `adw-flow-box` (GtkFlowBoxChild): any content, selectable in a
@@ -34,13 +36,14 @@ import { __uniqueId as uniqueId, __isRendered, __observeResize } from 'adwaita-c
   selector: 'adw-flow-box-child',
   exportAs: 'adwFlowBoxChild',
   template: `${ROW_ACTIVATOR}<div class="adw-flow-box-child-content" [id]="contentId"><ng-content /></div>`,
-  styleUrls: ['../list/list.scss', './flow-box.scss'],
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [{ provide: ADW_LIST_ROW, useExisting: forwardRef(() => AdwFlowBoxChild) }],
   host: { class: 'adw-flow-box-child' },
 })
 export class AdwFlowBoxChild extends AdwListRowBase {
+  /** Shared stylesheets, added to the page once (decision 0071). */
+  protected readonly __styles = __loadStyles(__AdwListStyles, __AdwFlowBoxStyles);
   protected readonly contentId = uniqueId('adw-flow-box-child');
 
   /** The child's value in a selectable flow box (defaults to the child itself). */
@@ -82,7 +85,6 @@ export class AdwFlowBoxChild extends AdwListRowBase {
   selector: 'adw-flow-box',
   exportAs: 'adwFlowBox',
   template: '<ng-content />',
-  styleUrls: ['../list/list.scss', './flow-box.scss'],
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
@@ -100,6 +102,8 @@ export class AdwFlowBoxChild extends AdwListRowBase {
   },
 })
 export class AdwFlowBox extends AdwListBase {
+  /** Shared stylesheets, added to the page once (decision 0071). */
+  protected readonly __styles = __loadStyles(__AdwListStyles, __AdwFlowBoxStyles);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly dir = inject(Directionality, { optional: true });
 
@@ -131,8 +135,8 @@ export class AdwFlowBox extends AdwListBase {
       observer?.disconnect();
       observer = null;
       if (!this.homogeneous() || typeof ResizeObserver === 'undefined') return;
-      const measure = () => {
-        if (!__isRendered(this.host)) return; // hidden: keep the last size (see __observeResize)
+      const measure = (): number | null => {
+        if (!__isRendered(this.host)) return null; // hidden: keep the last size (see __observeResize)
         this.host.classList.add('measuring');
         let widest = 0;
         for (const content of this.host.querySelectorAll<HTMLElement>(
@@ -141,10 +145,31 @@ export class AdwFlowBox extends AdwListBase {
           widest = Math.max(widest, content.getBoundingClientRect().width);
         }
         this.host.classList.remove('measuring');
-        this.childSize.set(Math.ceil(widest));
+        return Math.ceil(widest);
       };
-      observer = __observeResize(this.host, measure, destroyRef, { skipHidden: true });
-      measure();
+      // From the observer, the box is measured and sized a frame later: inside the observer's
+      // delivery, the measuring layout and the new size (change detection runs in a microtask) resized
+      // the box again, and the browser reported a "ResizeObserver loop" error (seen when OpenDyslexic
+      // loaded). A host resize alone does not change the children's natural width, so the lag shows
+      // only when their text changes size.
+      let frame = 0;
+      const view = this.host.ownerDocument.defaultView;
+      observer = __observeResize(
+        this.host,
+        () => {
+          if (!view) return;
+          view.cancelAnimationFrame(frame);
+          frame = view.requestAnimationFrame(() => {
+            const size = measure();
+            if (size !== null) this.childSize.set(size);
+          });
+        },
+        destroyRef,
+        { skipHidden: true },
+      );
+      destroyRef.onDestroy(() => view?.cancelAnimationFrame(frame));
+      const size = measure();
+      if (size !== null) this.childSize.set(size);
     });
   }
 

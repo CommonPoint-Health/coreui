@@ -4,19 +4,22 @@
 import { ChangeDetectionStrategy, Component, ViewEncapsulation, input } from '@angular/core';
 import { AdwIcon, type IconName } from 'adwaita-clinical/icon';
 
-/** The colour of a badge: neutral, the accent, or one of the semantic colours. */
-export type BadgeVariant = 'neutral' | 'accent' | 'success' | 'warning' | 'error';
+/**
+ * The colour of a badge: neutral, the accent, one of the semantic colours, or
+ * one of the clinical urgency levels (urgent orange, critical pink; decision 0068).
+ */
+export type BadgeVariant = 'neutral' | 'accent' | 'success' | 'warning' | 'error' | 'urgent' | 'critical';
 
 /**
  * An inline status label ("Signed", "Critical", "Due today").
  *
  * ```html
- * <adw-badge variant="error">Critical</adw-badge>
+ * <adw-badge variant="critical">Critical</adw-badge>
  * <adw-badge variant="success" iconName="circle-check-symbolic">Verified</adw-badge>
  * ```
  *
  * A pill tinted with the variant's colour; the text uses the standalone
- * colour (`--success-color` …), which reaches AA. It is plain text to
+ * colour (`--success-color`, `--ac-critical-color` …), which reaches AA. It is plain text to
  * assistive technology: write the label so it makes sense read in line.
  * Counts on icons belong in `adw-indicator-bin`.
  */
@@ -39,6 +42,8 @@ export type BadgeVariant = 'neutral' | 'accent' | 'success' | 'warning' | 'error
     '[class.success]': "variant() === 'success'",
     '[class.warning]': "variant() === 'warning'",
     '[class.error]': "variant() === 'error'",
+    '[class.urgent]': "variant() === 'urgent'",
+    '[class.critical]': "variant() === 'critical'",
   },
 })
 export class AdwBadge {

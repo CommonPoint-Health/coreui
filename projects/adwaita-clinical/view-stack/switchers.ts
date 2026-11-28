@@ -28,7 +28,8 @@ import {
   type SidebarMode,
 } from 'adwaita-clinical/sidebar';
 import { AdwViewStack, type AdwViewStackPage } from './view-stack';
-import { __uniqueId as uniqueId } from 'adwaita-clinical';
+import { __uniqueId as uniqueId, __loadStyles } from 'adwaita-clinical';
+import { __AdwViewStackStyles } from './view-stack-styles';
 
 /** The text on a badge: "999+" above 999, "" for 0. Internal. */
 export function badgeLabel(n: number): string {
@@ -134,7 +135,6 @@ export abstract class AdwViewSwitcherBase {
       </button>
     }
   `,
-  styleUrl: './view-stack.scss',
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
@@ -143,7 +143,10 @@ export abstract class AdwViewSwitcherBase {
     '(keydown)': 'onKeydown($event)',
   },
 })
-export class AdwStackSwitcher extends AdwViewSwitcherBase {}
+export class AdwStackSwitcher extends AdwViewSwitcherBase {
+  /** Shared stylesheets, added to the page once (decision 0071). */
+  protected readonly __styles = __loadStyles(__AdwViewStackStyles);
+}
 
 /** AdwViewSwitcherPolicy: `wide` (icon beside label) or `narrow` (icon above label). */
 export type ViewSwitcherPolicy = 'wide' | 'narrow';
@@ -184,7 +187,6 @@ export type ViewSwitcherPolicy = 'wide' | 'narrow';
       </button>
     }
   `,
-  styleUrl: './view-stack.scss',
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
@@ -196,6 +198,8 @@ export type ViewSwitcherPolicy = 'wide' | 'narrow';
   },
 })
 export class AdwViewSwitcher extends AdwViewSwitcherBase {
+  /** Shared stylesheets, added to the page once (decision 0071). */
+  protected readonly __styles = __loadStyles(__AdwViewStackStyles);
   /** Icon beside (`wide`) or above (`narrow`) the label (AdwViewSwitcher:policy). */
   readonly policy = input<ViewSwitcherPolicy>('narrow');
 }
@@ -218,7 +222,6 @@ export class AdwViewSwitcher extends AdwViewSwitcherBase {
       <adw-view-switcher [stack]="stack()" policy="narrow" [attr.aria-label]="label() || null" />
     </div>
   `,
-  styleUrl: './view-stack.scss',
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
@@ -227,6 +230,8 @@ export class AdwViewSwitcher extends AdwViewSwitcherBase {
   },
 })
 export class AdwViewSwitcherBar {
+  /** Shared stylesheets, added to the page once (decision 0071). */
+  protected readonly __styles = __loadStyles(__AdwViewStackStyles);
   /** The stack to switch (AdwViewSwitcherBar:stack). */
   readonly stack = input.required<AdwViewStack>();
   /** Whether the bar is shown (AdwViewSwitcherBar:reveal). */
@@ -290,7 +295,6 @@ export type InlineViewSwitcherDisplayMode = 'labels' | 'icons' | 'both';
       </button>
     }
   `,
-  styleUrl: './view-stack.scss',
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
@@ -306,6 +310,8 @@ export type InlineViewSwitcherDisplayMode = 'labels' | 'icons' | 'both';
   },
 })
 export class AdwInlineViewSwitcher extends AdwViewSwitcherBase {
+  /** Shared stylesheets, added to the page once (decision 0071). */
+  protected readonly __styles = __loadStyles(__AdwViewStackStyles);
   /** Labels, icons (titles become tooltips and names) or both (AdwInlineViewSwitcher:display-mode). */
   readonly displayMode = input<InlineViewSwitcherDisplayMode>('labels');
   /** Same width for every toggle (AdwInlineViewSwitcher:homogeneous). */
@@ -374,12 +380,13 @@ interface SwitcherSection {
       <div adwSidebarPlaceholder class="placeholder-bin"><ng-content select="[adwSidebarPlaceholder]" /></div>
     </adw-sidebar>
   `,
-  styleUrl: './view-stack.scss',
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'adw-view-switcher-sidebar' },
 })
 export class AdwViewSwitcherSidebar {
+  /** Shared stylesheets, added to the page once (decision 0071). */
+  protected readonly __styles = __loadStyles(__AdwViewStackStyles);
   /** The stack to switch (AdwViewSwitcherSidebar:stack). */
   readonly stack = input.required<AdwViewStack>();
   /** Sidebar or page of boxed lists (AdwViewSwitcherSidebar:mode). */

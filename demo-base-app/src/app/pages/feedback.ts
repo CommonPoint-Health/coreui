@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal, viewChild } from '@angular/core';
 import { AdwBadge, AdwIndicatorBin } from 'adwaita-clinical/badge';
-import { AdwBanner } from 'adwaita-clinical/banner';
+import { AdwBanner, type BannerVariant } from 'adwaita-clinical/banner';
 import { AdwBottomSheet, AdwBottomSheetBar, AdwBottomSheetSheet } from 'adwaita-clinical/bottom-sheet';
-import { AdwButton } from 'adwaita-clinical/button';
+import { AdwButton, AdwButtonContent, AdwToggleButton } from 'adwaita-clinical/button';
 import {
   ADW_DIALOG_DATA,
   AdwAlertDialog,
@@ -30,7 +30,7 @@ import { AdwScale } from 'adwaita-clinical/scale';
 import { AdwSkeleton } from 'adwaita-clinical/skeleton';
 import { AdwSpinner } from 'adwaita-clinical/spinner';
 import { AdwStatusPage, AdwStatusPageImage } from 'adwaita-clinical/status-page';
-import { AdwToast, AdwToastService } from 'adwaita-clinical/toast';
+import { AdwToast, AdwToastService, type ToastVariant } from 'adwaita-clinical/toast';
 import { AdwToggle, AdwToggleGroup } from 'adwaita-clinical/toggle-group';
 import { AdwToolbarView, AdwTopBar } from 'adwaita-clinical/toolbar-view';
 import { AdwTooltip } from 'adwaita-clinical/tooltip';
@@ -80,6 +80,8 @@ export class AllergyDialog {
     AdwBottomSheetSheet,
     AdwBoxedList,
     AdwButton,
+    AdwButtonContent,
+    AdwToggleButton,
     AdwDialog,
     AdwDialogClose,
     AdwDialogContent,
@@ -109,7 +111,7 @@ export class AllergyDialog {
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <adw-banner title="Results for this patient were updated while you were away" buttonLabel="Refresh"
+    <adw-banner [title]="bannerTitles[bannerVariant()]" buttonLabel="Refresh" [variant]="bannerVariant()"
                 buttonStyle="suggested" [revealed]="banner()" (buttonClicked)="refreshed()" />
     <div class="demo-page">
       <section class="demo-section" aria-labelledby="fb-toast">
@@ -126,6 +128,23 @@ export class AllergyDialog {
           <button adw-button (click)="queue()">Queue Three</button>
           <button adw-button variant="destructive" (click)="urgent()">High Priority</button>
           <button adw-button (click)="banner.set(!banner())">{{ banner() ? 'Hide' : 'Show' }} Banner</button>
+        </div>
+        <p class="dimmed">
+          Status variants colour the toast or banner and add an icon read before the message. Urgent (orange) and
+          critical (pink) are the clinical levels; error (red) is for system errors; the <code>.urgent</code> and <code>.critical</code>
+          classes colour any text: <span class="urgent">urgent</span>, <span class="critical">critical</span>.
+        </p>
+        <div class="demo-row demo-wrap">
+          @for (v of variants; track v.variant) {
+            <button adw-button (click)="variantToast(v.variant, v.title)">{{ v.label }} Toast</button>
+          }
+        </div>
+        <div class="demo-row demo-wrap">
+          @for (v of bannerVariants; track v) {
+            <button adw-toggle-button [active]="bannerVariant() === v" (activeChange)="$event && showBanner(v)">
+              {{ v === 'default' ? 'Default' : v[0].toUpperCase() + v.slice(1) }} Banner
+            </button>
+          }
         </div>
       </section>
 
@@ -191,6 +210,9 @@ export class AllergyDialog {
         <adw-progress-bar aria-label="Thin" osd [fraction]="level() / 100" />
         <adw-level-bar aria-label="Battery" [value]="level() / 100" />
         <adw-level-bar aria-label="Signal" mode="discrete" [min]="0" [max]="5" [value]="Math.round(level() / 20)" />
+        <p class="dimmed">A <code>variant</code> colours the fill with a status: urgent (orange), critical (pink).</p>
+        <adw-progress-bar aria-label="Transfusion, urgent" variant="urgent" [fraction]="level() / 100" />
+        <adw-level-bar aria-label="Pain, critical" mode="discrete" [min]="0" [max]="10" [value]="9" variant="critical" />
         <div class="demo-row">
           <adw-spinner [size]="16" />
           <adw-spinner [size]="32" />
@@ -205,13 +227,14 @@ export class AllergyDialog {
           <adw-badge variant="accent">New</adw-badge>
           <adw-badge variant="success">Signed</adw-badge>
           <adw-badge variant="warning">Pending</adw-badge>
-          <adw-badge variant="error">Critical</adw-badge>
+          <adw-badge variant="urgent">Urgent</adw-badge>
+          <adw-badge variant="critical">Critical</adw-badge>
           <adw-badge variant="success" iconName="circle-check-symbolic">Verified</adw-badge>
           <adw-badge variant="warning" iconName="task-due-symbolic">Due today</adw-badge>
         </div>
         <adw-boxed-list>
           <adw-action-row title="Potassium, serum" subtitle="Resulted 09:42">
-            <adw-badge adwRowSuffix variant="error">Critical</adw-badge>
+            <adw-badge adwRowSuffix variant="critical">Critical</adw-badge>
           </adw-action-row>
           <adw-action-row title="Lipid panel" subtitle="Resulted yesterday">
             <adw-badge adwRowSuffix>Normal</adw-badge>
@@ -219,7 +242,7 @@ export class AllergyDialog {
         </adw-boxed-list>
         <div class="demo-row demo-wrap">
           <adw-indicator-bin [badgeNumber]="inbox()" [max]="99" [needsAttention]="inbox() > 0">
-            <button adw-button><adw-icon name="inbox-symbolic" /> In basket</button>
+            <button adw-button><adw-button-content icon="inbox-symbolic" label="In basket" /></button>
           </adw-indicator-bin>
           <adw-indicator-bin needsAttention>
             <button adw-button aria-label="Messages"><adw-icon name="people-symbolic" /></button>
@@ -407,8 +430,36 @@ export class FeedbackPage {
     for (const n of [1, 2, 3]) this.toast(`Queued toast ${n}`, 3);
   }
 
+  protected readonly variants: readonly { variant: ToastVariant; label: string; title: string }[] = [
+    { variant: 'success', label: 'Success', title: 'Order signed and sent to pharmacy' },
+    { variant: 'warning', label: 'Warning', title: 'Dose is above the usual range' },
+    { variant: 'error', label: 'Error', title: 'Order could not be saved' },
+    { variant: 'urgent', label: 'Urgent', title: 'Lab result needs review within 1 hour' },
+    { variant: 'critical', label: 'Critical', title: 'Critical result: potassium 6.8 mmol/L' },
+  ];
+  protected readonly bannerVariants: readonly BannerVariant[] = ['default', 'success', 'warning', 'error', 'urgent', 'critical'];
+  protected readonly bannerVariant = signal<BannerVariant>('default');
+  protected readonly bannerTitles: Record<BannerVariant, string> = {
+    default: 'Results for this patient were updated while you were away',
+    success: 'All results for this encounter are signed',
+    warning: 'This chart is open in another session',
+    error: 'Connection lost; changes are saved locally',
+    urgent: 'Sepsis screen positive: reassess within 1 hour',
+    critical: 'Critical result: potassium 6.8 mmol/L',
+  };
+
+  protected variantToast(variant: ToastVariant, title: string): void {
+    const urgent = variant === 'urgent' || variant === 'critical';
+    this.toasts.add({ title, variant, priority: urgent ? 'high' : 'normal', buttonLabel: urgent ? 'View' : undefined, timeout: urgent ? 0 : 5 });
+  }
+
+  protected showBanner(variant: BannerVariant): void {
+    this.bannerVariant.set(variant);
+    this.banner.set(true);
+  }
+
   protected urgent(): void {
-    this.toasts.add({ title: 'Critical result: potassium 6.8 mmol/L', priority: 'high', buttonLabel: 'View' });
+    this.toasts.add({ title: 'Critical result: potassium 6.8 mmol/L', priority: 'high', variant: 'critical', buttonLabel: 'View' });
   }
 
   protected refreshed(): void {

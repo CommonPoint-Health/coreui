@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
+import { STATUS_VARIANTS, type StatusVariant } from 'adwaita-clinical';
 import { BaseHarnessFilters, ComponentHarness, HarnessPredicate } from '@angular/cdk/testing';
 
 export interface ProgressBarHarnessFilters extends BaseHarnessFilters {
@@ -30,5 +31,11 @@ export class AdwProgressBarHarness extends ComponentHarness {
   /** The shown text, or null when `showText` is off. */
   async getText(): Promise<string | null> {
     return (await this.textEl())?.text() ?? null;
+  }
+
+  /** The status colour of the fill (decision 0068), or null. */
+  async getVariant(): Promise<StatusVariant | null> {
+    const v = await (await this.host()).getAttribute('data-ac-variant');
+    return STATUS_VARIANTS.includes(v as StatusVariant) ? (v as StatusVariant) : null;
   }
 }

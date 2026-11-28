@@ -65,6 +65,33 @@ describe('AdwPopover', () => {
     expect((document.activeElement as HTMLElement).id).toBe('a');
   });
 
+  it('wraps Tab and Shift+Tab inside an autohide popover, with no focus-trap anchors', async () => {
+    const { loader } = setup();
+    const pop = await loader.getHarness(AdwPopoverHarness.with({ selector: '#a' }));
+    await pop.open();
+    const inner = document.getElementById('inner') as HTMLElement;
+    const box = inner.closest('.adw-popover') as HTMLElement;
+    expect(box.querySelector('[aria-hidden="true"][tabindex]')).toBeNull();
+    const tab = (shiftKey: boolean) => {
+      const event = new KeyboardEvent('keydown', { key: 'Tab', shiftKey, bubbles: true, cancelable: true });
+      document.activeElement!.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    // The only tabbable control is both first and last: Tab and Shift+Tab stay on it.
+    expect(tab(false)).toBe(true);
+    expect(document.activeElement).toBe(inner);
+    expect(tab(true)).toBe(true);
+    expect(document.activeElement).toBe(inner);
+    // From the box itself (nothing tabbable focused), Tab goes to the first control and Shift+Tab to the last.
+    box.tabIndex = -1;
+    box.focus();
+    expect(tab(false)).toBe(true);
+    expect(document.activeElement).toBe(inner);
+    box.focus();
+    expect(tab(true)).toBe(true);
+    expect(document.activeElement).toBe(inner);
+  });
+
   it('closes on a click outside, but not on a click on its trigger (which toggles it)', async () => {
     const { fixture, loader } = setup();
     const pop = await loader.getHarness(AdwPopoverHarness.with({ selector: '#a' }));

@@ -17,6 +17,7 @@ import {
   input,
   linkedSignal,
   model,
+  output,
   signal,
   untracked,
   viewChild,
@@ -34,10 +35,19 @@ import { AdwCalendar, __DateRangeSet, __dayKey as dayKey, type AdwDateRange } fr
 import { AdwIcon } from 'adwaita-clinical/icon';
 import { AdwPopover } from 'adwaita-clinical/popover';
 import { __placeUnder } from './date-entry';
-import { datePlaceholder, formatDate, parseDate, parseError, validateDate, type AdwDateErrors } from './date-format';
+import { datePlaceholder, formatDate, parseDate, parseError, validateDate, type AdwDateErrors, type AdwDateOverride } from './date-format';
+import { ADW_OVERRIDABLE, __ADW_OVERRIDE_PRESENTER, __overrideDescription, __statusClass, __uniqueId as uniqueId, type AdwOverridable, type StatusVariant, __loadStyles } from 'adwaita-clinical';
+import { __AdwDateEntryStyles } from './date-entry-styles';
+import { __AdwEntryStyles, __AdwEntryWrapperStyles } from 'adwaita-clinical/entry';
 
 type Weekday = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 type End = 'start' | 'end';
+
+/** The ends that override an unavailable day (decision 0070); at least one is set. */
+export interface AdwDateRangeOverride {
+  start: AdwDateOverride | null;
+  end: AdwDateOverride | null;
+}
 
 /** The errors the date range entry reports, each with a message for people. */
 export interface AdwDateRangeErrors extends AdwDateErrors {
@@ -65,6 +75,13 @@ const END_DATE = $localize`:@@adw.date-range-entry.end:End date`;
  * `adwDateParse`, `adwDateMin`, `adwDateMax`, `adwDateUnavailable` for either
  * end, `adwDateRangeOrder` when the end is before the start,
  * `adwDateRangeIncomplete` when one end is missing. Angular forms.
+ *
+ * With `allowOverride` (decision 0070) either end can be an unavailable day.
+ * It is an error first; in an `adw-form-field` the message offers an
+ * "Override" link (outside one, call `confirmOverride()`), which confirms
+ * both ends. Then the entry turns `warning` (yellow), and `override()` /
+ * `(overrideChange)` say which ends override which ranges. Changing an
+ * overridden end needs a new confirmation. `min` and `max` stay hard limits.
  */
 @Component({
   selector: 'adw-date-range-entry',
@@ -76,10 +93,10 @@ const END_DATE = $localize`:@@adw.date-range-entry.end:End date`;
       class="adw-entry-wrapper date-range-field"
       role="group"
       data-ac-field-target
-      [class.error]="isInvalid()"
+      [class]="statusClass()"
       [attr.aria-label]="ariaLabel()"
       [attr.aria-labelledby]="ariaLabelledby()"
-      [attr.aria-describedby]="ariaDescribedby()"
+      [attr.aria-describedby]="describedBy()"
     >
       <input
         #startInput
@@ -127,6 +144,11 @@ const END_DATE = $localize`:@@adw.date-range-entry.end:End date`;
         <adw-icon name="calendar-symbolic" />
       </button>
     </span>
+    @if (override(); as o) {
+      @if (!presenter) {
+        <span class="visually-hidden" [id]="overrideId">{{ overrideText(o) }}</span>
+      }
+    }
     <adw-popover #popover [aria-label]="chooseLabel" [hasArrow]="false" (closed)="onCalendarClosed()">
       <adw-calendar
         selection="range"
@@ -135,6 +157,7 @@ const END_DATE = $localize`:@@adw.date-range-entry.end:End date`;
         [min]="min()"
         [max]="max()"
         [unavailable]="unavailable()"
+        [allowUnavailable]="allowOverride()"
         [today]="today()"
         [weekStart]="weekStart()"
         (rangeStart)="onRangeStart($event)"
@@ -142,20 +165,24 @@ const END_DATE = $localize`:@@adw.date-range-entry.end:End date`;
       />
     </adw-popover>
   `,
-  styleUrls: ['../entry/entry.scss', '../entry/entry-wrapper.scss', './date-entry.scss'],
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => AdwDateRangeEntry), multi: true },
     { provide: NG_VALIDATORS, useExisting: forwardRef(() => AdwDateRangeEntry), multi: true },
+    { provide: ADW_OVERRIDABLE, useExisting: forwardRef(() => AdwDateRangeEntry) },
   ],
   host: {
     class: 'adw-date-range-entry',
     '[class.disabled]': 'isDisabled()',
+    '[class.overridden]': 'overridden()',
   },
 })
-export class AdwDateRangeEntry implements ControlValueAccessor, Validator {
+export class AdwDateRangeEntry implements ControlValueAccessor, Validator, AdwOverridable {
+  /** Shared stylesheets, added to the page once (decision 0071). */
+  protected readonly __styles = __loadStyles(__AdwEntryStyles, __AdwEntryWrapperStyles, __AdwDateEntryStyles);
   private readonly locale = inject(LOCALE_ID);
+  protected readonly presenter = inject(__ADW_OVERRIDE_PRESENTER, { optional: true });
   private readonly injector = inject(Injector);
 
   /** The chosen days, both ends inclusive, or null. */
@@ -164,6 +191,11 @@ export class AdwDateRangeEntry implements ControlValueAccessor, Validator {
   readonly max = input<Date | null>(null);
   /** Days that can't be either end: whole days, both ends inclusive (decision 0051). */
   readonly unavailable = input<readonly AdwDateRange[]>([]);
+  /**
+   * Lets either end be an unavailable day anyway (decision 0070). Set it only
+   * where overriding is allowed; the override is reported, not hidden.
+   */
+  readonly allowOverride = input(false, { transform: booleanAttribute });
   readonly today = input<Date | null>(null);
   readonly weekStart = input<Weekday | null>(null);
   /** Months side by side in the popover (default 2). */
@@ -171,9 +203,17 @@ export class AdwDateRangeEntry implements ControlValueAccessor, Validator {
   readonly disabled = input(false, { transform: booleanAttribute });
   readonly readonly = input(false, { transform: booleanAttribute });
   readonly invalid = input(false, { transform: booleanAttribute });
+  /**
+   * A status colour (decision 0068), e.g. `warning` for a value outside the
+   * reference range. A failed validation shows `error` instead. Say what the
+   * status means in the field's hint; colour alone does not (WCAG 1.4.1).
+   */
+  readonly variant = input<StatusVariant | null>(null);
   readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
   readonly ariaLabelledby = input<string | null>(null, { alias: 'aria-labelledby' });
   readonly ariaDescribedby = input<string | null>(null, { alias: 'aria-describedby' });
+  /** Emitted when the value starts, changes or stops overriding unavailable days (null when it stops). */
+  readonly overrideChange = output<AdwDateRangeOverride | null>();
 
   protected readonly chooseLabel = CHOOSE_DATES;
   protected readonly startLabel = START_DATE;
@@ -200,8 +240,8 @@ export class AdwDateRangeEntry implements ControlValueAccessor, Validator {
 
   private readonly unavailableSet = computed(() => new __DateRangeSet(this.unavailable()));
 
-  /** Each end's own errors. */
-  private readonly endErrors = computed(() => {
+  /** Each end's own checks, before any override. */
+  private readonly endChecks = computed(() => {
     const typed = this.typed();
     const value = this.value();
     const rules = { min: this.min(), max: this.max(), unavailable: this.unavailableSet() };
@@ -211,6 +251,69 @@ export class AdwDateRangeEntry implements ControlValueAccessor, Validator {
       return validateDate(t, rules, this.locale);
     };
     return { start: check('start'), end: check('end') };
+  });
+
+  /**
+   * The ends on unavailable days, when `allowOverride` lets them be overridden:
+   * only when every end's problem is an unavailable day (a day that is no
+   * date, or before `min`, can't be overridden).
+   */
+  private readonly overridable = computed<AdwDateRangeOverride | null>(() => {
+    if (!this.allowOverride()) return null;
+    const { start, end } = this.endChecks();
+    const only = (e: AdwDateErrors | null) => !e || (!!e.adwDateUnavailable && Object.keys(e).length === 1);
+    if (!only(start) || !only(end)) return null;
+    const o = { start: start?.adwDateUnavailable ?? null, end: end?.adwDateUnavailable ?? null };
+    return o.start || o.end ? o : null;
+  });
+  /** The ends' days (times) the user confirmed, as "start/end". */
+  private readonly confirmedKey = signal<string | null>(null);
+  private keyOf(o: AdwDateRangeOverride): string {
+    return `${o.start?.date.getTime() ?? ''}/${o.end?.date.getTime() ?? ''}`;
+  }
+  /** The ends that override an unavailable day, once confirmed; else null. */
+  readonly override = computed<AdwDateRangeOverride | null>(() => {
+    const o = this.overridable();
+    return o && this.keyOf(o) === this.confirmedKey() ? o : null;
+  });
+  /** Whether either end overrides an unavailable day (confirmed). */
+  readonly overridden = computed(() => this.override() !== null);
+  readonly overrideNeeded = computed(() => {
+    const o = this.overridable();
+    return o && !this.overridden() ? [o.start?.message, o.end?.message].filter(Boolean).join('; ') : null;
+  });
+  readonly overrideMessage = computed(() => {
+    const o = this.override();
+    return o ? [o.start?.message, o.end?.message].filter(Boolean).join('; ') : null;
+  });
+
+  /** Confirms the override of the ends on unavailable days (with `allowOverride`). */
+  confirmOverride(): void {
+    const o = this.overridable();
+    if (!o) return;
+    this.confirmedKey.set(this.keyOf(o));
+    this.onValidatorChange();
+  }
+
+  /** Takes the confirmation back: the unavailable ends are errors again. */
+  cancelOverride(): void {
+    if (this.confirmedKey() === null) return;
+    this.confirmedKey.set(null);
+    this.onValidatorChange();
+  }
+  protected readonly overrideId = uniqueId('adw-date-range-entry-override');
+  protected readonly describedBy = computed(
+    () => [this.ariaDescribedby(), this.overridden() && !this.presenter ? this.overrideId : null].filter(Boolean).join(' ') || null,
+  );
+  protected overrideText(o: AdwDateRangeOverride): string {
+    return __overrideDescription([o.start?.message, o.end?.message].filter(Boolean).join('; '));
+  }
+
+  /** Each end's own errors: its checks, less an overridden unavailable day. */
+  private readonly endErrors = computed(() => {
+    const { start, end } = this.endChecks();
+    const o = this.override();
+    return { start: o?.start ? null : start, end: o?.end ? null : end };
   });
 
   /** The entry's errors, or null. */
@@ -233,6 +336,9 @@ export class AdwDateRangeEntry implements ControlValueAccessor, Validator {
     return null;
   });
   protected readonly isInvalid = computed(() => this.invalid() || this.errors() !== null);
+  protected readonly statusClass = computed(() =>
+    __statusClass(this.isInvalid(), this.overridden() ? 'warning' : this.variant()),
+  );
 
   protected endInvalid(end: End): boolean {
     const errors = this.errors();
@@ -255,7 +361,17 @@ export class AdwDateRangeEntry implements ControlValueAccessor, Validator {
       this.min();
       this.max();
       this.unavailableSet();
+      this.allowOverride();
       untracked(() => this.onValidatorChange());
+    });
+    // Reports the override as it starts, changes or stops.
+    let last = '';
+    effect(() => {
+      const o = this.override();
+      const key = o ? `${o.start?.date.getTime() ?? ''}/${o.end?.date.getTime() ?? ''}` : '';
+      if (key === last) return;
+      last = key;
+      untracked(() => this.overrideChange.emit(o));
     });
     afterNextRender(() => __placeUnder(this.popover(), this.field().nativeElement));
   }

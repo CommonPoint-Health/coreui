@@ -12,7 +12,7 @@ import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { moduleMetadata } from '@storybook/angular-vite';
 import { AdwButton } from 'adwaita-clinical/button';
 import { AdwIcon } from 'adwaita-clinical/icon';
-import { AdwToast, AdwToastOverlay, AdwToastService, type ToastTitleContext } from './toast';
+import { AdwToast, AdwToastOverlay, AdwToastService, type ToastTitleContext, type ToastVariant } from './toast';
 
 /** An overlay with one toast that stays (timeout 0), for screenshots. */
 @Component({
@@ -35,6 +35,7 @@ class ToastShown {
   readonly buttonLabel = input<string | undefined>(undefined);
   /** Show the custom title template instead of the title. */
   readonly custom = input(false);
+  readonly variant = input<ToastVariant>('default');
   private readonly overlay = viewChild.required(AdwToastOverlay);
   private readonly signed = viewChild.required<TemplateRef<ToastTitleContext>>('signed');
   constructor() {
@@ -44,6 +45,7 @@ class ToastShown {
           title: this.title(),
           customTitle: this.custom() ? this.signed() : undefined,
           buttonLabel: this.buttonLabel(),
+          variant: this.variant(),
           timeout: 0,
         }),
       ),
@@ -59,7 +61,9 @@ class ToastShown {
     <div style="display: flex; gap: 12px; flex-wrap: wrap">
       <button adw-button (click)="toasts.add({ title: 'Order signed' })">Toast</button>
       <button adw-button (click)="toasts.add({ title: 'Order deleted', buttonLabel: 'Undo' })">With button</button>
-      <button adw-button (click)="toasts.add({ title: 'Lab result critical', priority: 'high' })">High priority</button>
+      <button adw-button (click)="toasts.add({ title: 'Lab result critical', priority: 'high', variant: 'critical', buttonLabel: 'View' })">High priority</button>
+      <button adw-button (click)="toasts.add({ title: 'Order signed', variant: 'success' })">Success</button>
+      <button adw-button (click)="toasts.add({ title: 'Sepsis screen positive', variant: 'urgent' })">Urgent</button>
     </div>
   `,
 })
@@ -75,13 +79,16 @@ const meta: Meta<AdwToastOverlay> = {
     docs: {
       description: {
         component:
-          'Import from `adwaita-clinical/toast`. `AdwToastService.add({ title, buttonLabel, timeout, priority })` ' +
+          'Import from `adwaita-clinical/toast`. `AdwToastService.add({ title, buttonLabel, timeout, priority, variant })` ' +
           'or `{ customTitle }`, an `ng-template` (context: the toast) shown instead of the title ' +
           '(AdwToast:custom-title; its text is announced) and ' +
           'returns an `AdwToast` (`dismiss()`, `dismissed`, `buttonClicked`). Toasts show in the latest ' +
           '`adw-toast-overlay`, or at the bottom of the page. One at a time; others queue, high priority first. ' +
           'Timeout 5 s (0 = until dismissed), paused while hovered, focused or pressed. Escape dismisses. Each ' +
-          'toast is announced to screen readers. Harness: `adwaita-clinical/toast/testing`.',
+          'toast is announced to screen readers. `variant` (decision 0068): `success`, `warning`, `error`, ' +
+          '`urgent` (orange) or `critical` (pink) fill the toast with the status colour and add an icon whose ' +
+          'name is read first; error, urgent and critical are announced assertively. Harness: ' +
+          '`adwaita-clinical/toast/testing`.',
       },
     },
   },
@@ -96,6 +103,19 @@ export const Shown: Story = {
 
 export const WithButton: Story = {
   render: () => ({ template: `<div style="padding: 16px"><adw-toast-shown title="Order deleted" buttonLabel="Undo" /></div>` }),
+};
+
+export const Variants: Story = {
+  render: () => ({
+    template: `
+      <div style="display: grid; gap: 8px; padding: 16px">
+        <adw-toast-shown variant="success" title="Order signed and sent to pharmacy" />
+        <adw-toast-shown variant="warning" title="Dose is above the usual range" buttonLabel="Review" />
+        <adw-toast-shown variant="error" title="Order could not be saved" buttonLabel="Retry" />
+        <adw-toast-shown variant="urgent" title="Lab result needs review within 1 hour" buttonLabel="View" />
+        <adw-toast-shown variant="critical" title="Critical result: potassium 6.8 mmol/L" buttonLabel="View" />
+      </div>`,
+  }),
 };
 
 export const CustomTitle: Story = {

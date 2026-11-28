@@ -25,6 +25,8 @@
 
   .adw-paginator-pages {
     display: flex;
+    // Narrow (WCAG 1.4.10 at 320 px): the page buttons wrap rather than run past the edge.
+    flex-wrap: wrap;
     align-items: center;
     gap: 2px;
   }

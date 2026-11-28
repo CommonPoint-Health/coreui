@@ -24,3 +24,9 @@ export {
   type AdwListHost as __AdwListHost,
   type AdwRowRegistry as __AdwRowRegistry,
 } from './list-base';
+
+// Internal: shared stylesheets, loaded once (decision 0071). Not public API.
+export { __AdwActionRowStyles } from './action-row-styles';
+export { __AdwComboRowStyles } from './combo-row-styles';
+export { __AdwListStyles } from './list-styles';
+export { __AdwRowsStyles } from './rows-styles';

@@ -18,6 +18,7 @@ import {
   input,
   linkedSignal,
   model,
+  output,
   numberAttribute,
   signal,
   untracked,
@@ -33,7 +34,7 @@ import {
   Validator,
 } from '@angular/forms';
 import { Directionality } from '@angular/cdk/bidi';
-import { __uniqueId as uniqueId } from 'adwaita-clinical';
+import { __uniqueId as uniqueId, __statusClass, type StatusVariant, __overrideDescription, ADW_OVERRIDABLE, __ADW_OVERRIDE_PRESENTER, type AdwOverridable, __loadStyles } from 'adwaita-clinical';
 import { AdwIcon } from 'adwaita-clinical/icon';
 import { AdwPopover } from 'adwaita-clinical/popover';
 import {
@@ -45,6 +46,8 @@ import {
   wrapMinutes,
   type AdwTimeRange,
 } from './time-range';
+import { __AdwTimeEntryStyles } from './time-entry-styles';
+import { __AdwEntryWrapperStyles } from 'adwaita-clinical/entry';
 
 /** A segment of the time: hours, minutes or the day period (AM / PM). */
 export type TimeSegment = 'hour' | 'minute' | 'period';
@@ -63,6 +66,13 @@ export interface AdwTimeErrors {
   adwTimeMin?: { min: number; message: string };
   adwTimeMax?: { max: number; message: string };
 }
+
+/**
+ * An unavailable time the user chose anyway, in an entry with `allowOverride`
+ * (decision 0070): the unavailable range that holds it, and the message that
+ * would otherwise have been the error.
+ */
+export type AdwTimeOverride = NonNullable<AdwTimeErrors['adwTimeUnavailable']>;
 
 /** Checks a time against min, max and unavailable ranges; null when it is fine (or empty). */
 export function validateTime(
@@ -130,6 +140,14 @@ const TIMES = $localize`:@@adw.time-entry.times:Times`;
  * times stay in the list, disabled, and reachable by arrows. Angular forms
  * (value and validator, errors `adwTimeMin`, `adwTimeMax`,
  * `adwTimeUnavailable`, each with a `message`).
+ *
+ * With `allowOverride` (decision 0070) an unavailable time can be typed or
+ * picked from the list anyway. It is an error first; in an `adw-form-field`
+ * the message offers an "Override" link (outside one, call
+ * `confirmOverride()`). Once confirmed, the error goes, the entry turns
+ * `warning` (yellow), and `override()` / `(overrideChange)` give its range and
+ * reason, so the app can send the override along with the value. Another
+ * time needs a new confirmation. `min` and `max` stay hard limits.
  */
 @Component({
   selector: 'adw-time-entry',
@@ -141,10 +159,10 @@ const TIMES = $localize`:@@adw.time-entry.times:Times`;
       class="adw-entry-wrapper time-field"
       role="group"
       data-ac-field-target
-      [class.error]="isInvalid()"
+      [class]="statusClass()"
       [attr.aria-label]="ariaLabel()"
       [attr.aria-labelledby]="ariaLabelledby()"
-      [attr.aria-describedby]="ariaDescribedby()"
+      [attr.aria-describedby]="describedBy()"
       [attr.aria-invalid]="isInvalid() ? 'true' : null"
       (click)="onFieldClick($event)"
     >
@@ -210,30 +228,42 @@ const TIMES = $localize`:@@adw.time-entry.times:Times`;
             [class.active]="option.minutes === active()"
             [class.unavailable]="option.unavailable"
             [attr.aria-selected]="option.minutes === value()"
-            [attr.aria-disabled]="option.unavailable ? 'true' : null"
+            [attr.aria-disabled]="option.unavailable && !allowOverride() ? 'true' : null"
             (mousedown)="$event.preventDefault()"
             (click)="pick(option.minutes)"
           >
             {{ option.label }}
+            @if (option.unavailable && allowOverride()) {
+              <span class="visually-hidden">{{ unavailableOption }}</span>
+            }
           </div>
         }
       </div>
     </adw-popover>
+    @if (override(); as o) {
+      @if (!presenter) {
+        <span class="visually-hidden" [id]="overrideId">{{ overrideText(o.message) }}</span>
+      }
+    }
   `,
-  styleUrls: ['../entry/entry-wrapper.scss', './time-entry.scss'],
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => AdwTimeEntry), multi: true },
     { provide: NG_VALIDATORS, useExisting: forwardRef(() => AdwTimeEntry), multi: true },
+    { provide: ADW_OVERRIDABLE, useExisting: forwardRef(() => AdwTimeEntry) },
   ],
   host: {
     class: 'adw-time-entry',
     '[class.disabled]': 'isDisabled()',
+    '[class.overridden]': 'overridden()',
   },
 })
-export class AdwTimeEntry implements ControlValueAccessor, Validator {
+export class AdwTimeEntry implements ControlValueAccessor, Validator, AdwOverridable {
+  /** Shared stylesheets, added to the page once (decision 0071). */
+  protected readonly __styles = __loadStyles(__AdwEntryWrapperStyles, __AdwTimeEntryStyles);
   private readonly locale = inject(LOCALE_ID);
+  protected readonly presenter = inject(__ADW_OVERRIDE_PRESENTER, { optional: true });
   private readonly dir = inject(Directionality, { optional: true });
   private readonly injector = inject(Injector);
 
@@ -251,6 +281,11 @@ export class AdwTimeEntry implements ControlValueAccessor, Validator {
   readonly max = input<number | null>(null);
   /** Times that can't be chosen: end-exclusive ranges that may wrap past midnight (decision 0051). */
   readonly unavailable = input<readonly AdwTimeRange[]>([]);
+  /**
+   * Lets the user choose an unavailable time anyway (decision 0070). Set it
+   * only where overriding is allowed; the override is reported, not hidden.
+   */
+  readonly allowOverride = input(false, { transform: booleanAttribute });
   /** 12- or 24-hour clock; `auto` (default) follows the locale. */
   readonly hourCycle = input<TimeHourCycle>('auto');
   /** The clock button with a list of times. */
@@ -259,11 +294,20 @@ export class AdwTimeEntry implements ControlValueAccessor, Validator {
   readonly readonly = input(false, { transform: booleanAttribute });
   /** Draws the entry as invalid whatever its own checks say (an app's own rule). */
   readonly invalid = input(false, { transform: booleanAttribute });
+  /**
+   * A status colour (decision 0068), e.g. `warning` for a value outside the
+   * reference range. A failed validation shows `error` instead. Say what the
+   * status means in the field's hint; colour alone does not (WCAG 1.4.1).
+   */
+  readonly variant = input<StatusVariant | null>(null);
   readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
   readonly ariaLabelledby = input<string | null>(null, { alias: 'aria-labelledby' });
   readonly ariaDescribedby = input<string | null>(null, { alias: 'aria-describedby' });
+  /** Emitted when the value starts or stops overriding an unavailable time (null when it stops). */
+  readonly overrideChange = output<AdwTimeOverride | null>();
 
   protected readonly chooseLabel = CHOOSE;
+  protected readonly unavailableOption = $localize`:@@adw.time-entry.unavailable-option:, unavailable`;
   protected readonly timesLabel = TIMES;
   protected readonly listId = uniqueId('adw-time-list');
 
@@ -328,8 +372,8 @@ export class AdwTimeEntry implements ControlValueAccessor, Validator {
   );
 
   private readonly unavailableSet = computed(() => new __TimeRangeSet(this.unavailable()));
-  /** The value's errors (min, max, unavailable), or null. */
-  readonly errors = computed<AdwTimeErrors | null>(() =>
+  /** Every check on the value, before any override. */
+  private readonly checks = computed<AdwTimeErrors | null>(() =>
     validateTime(
       this.value(),
       { min: this.min(), max: this.max(), unavailable: this.unavailableSet() },
@@ -337,7 +381,46 @@ export class AdwTimeEntry implements ControlValueAccessor, Validator {
       this.hour12(),
     ),
   );
+  /** The unavailable time the value is, when `allowOverride` lets it be overridden. */
+  private readonly overridable = computed<AdwTimeOverride | null>(() =>
+    this.allowOverride() ? (this.checks()?.adwTimeUnavailable ?? null) : null,
+  );
+  /** The time whose override the user confirmed, or null. */
+  private readonly confirmedTime = signal<number | null>(null);
+  /** The unavailable time the value overrides, once confirmed; else null. */
+  readonly override = computed<AdwTimeOverride | null>(() => {
+    const o = this.overridable();
+    return o && this.value() === this.confirmedTime() ? o : null;
+  });
+  /** Whether the value overrides an unavailable time (confirmed). */
+  readonly overridden = computed(() => this.override() !== null);
+  readonly overrideNeeded = computed(() => (this.overridden() ? null : (this.overridable()?.message ?? null)));
+  readonly overrideMessage = computed(() => this.override()?.message ?? null);
+  /** The value's errors (min, max, unavailable unless overridden), or null. */
+  readonly errors = computed<AdwTimeErrors | null>(() => (this.overridden() ? null : this.checks()));
   protected readonly isInvalid = computed(() => this.invalid() || this.errors() !== null);
+  protected readonly statusClass = computed(() =>
+    __statusClass(this.isInvalid(), this.overridden() ? 'warning' : this.variant()),
+  );
+  protected readonly overrideId = uniqueId('adw-time-entry-override');
+  protected readonly overrideText = __overrideDescription;
+  protected readonly describedBy = computed(
+    () => [this.ariaDescribedby(), this.overridden() && !this.presenter ? this.overrideId : null].filter(Boolean).join(' ') || null,
+  );
+
+  /** Confirms the override of the unavailable time the value is (with `allowOverride`). */
+  confirmOverride(): void {
+    if (!this.overridable()) return;
+    this.confirmedTime.set(this.value());
+    this.onValidatorChange();
+  }
+
+  /** Takes the confirmation back: the unavailable time is an error again. */
+  cancelOverride(): void {
+    if (this.confirmedTime() === null) return;
+    this.confirmedTime.set(null);
+    this.onValidatorChange();
+  }
   protected readonly isEmpty = computed(() => this.hour() === null && this.minute() === null);
 
   private readonly formDisabled = signal(false);
@@ -377,7 +460,16 @@ export class AdwTimeEntry implements ControlValueAccessor, Validator {
       this.min();
       this.max();
       this.unavailableSet();
+      this.allowOverride();
       untracked(() => this.onValidatorChange());
+    });
+    // Reports the override as it starts, changes or stops.
+    let last: AdwTimeOverride | null = null;
+    effect(() => {
+      const o = this.override();
+      if (o?.range === last?.range && o?.message === last?.message) return;
+      last = o;
+      untracked(() => this.overrideChange.emit(o));
     });
     afterNextRender(() => {
       const popover = this.popover();
@@ -662,9 +754,9 @@ export class AdwTimeEntry implements ControlValueAccessor, Validator {
     this.scrollActive();
   }
 
-  /** Chooses a time from the list (not an unavailable one) and closes it. */
+  /** Chooses a time from the list (not an unavailable one, unless overrides are allowed) and closes it. */
   protected pick(minutes: number): void {
-    if (this.unavailableSet().has(minutes)) return;
+    if (this.unavailableSet().has(minutes) && !this.allowOverride()) return;
     this.set(Math.floor(minutes / 60), minutes % 60);
     this.onTouched();
     this.popover().hide(false);

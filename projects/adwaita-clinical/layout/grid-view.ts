@@ -421,8 +421,10 @@ export class AdwGridView<T> {
   protected onKeydown(event: KeyboardEvent): void {
     const cell = (event.target as HTMLElement).closest<HTMLElement>('.adw-grid-view-child');
     if (!cell || cell !== event.target) return;
-    const index = Number(cell.dataset['index']);
     const count = this.items().length;
+    // The newest target, not the focused cell: a key move waits for its cell to render, and keys
+    // pressed meanwhile still reach the old cell (fast or repeated presses would be lost).
+    const index = Math.min(this.focusedIndex(), count - 1);
     const n = this.columns();
     const mode = this.selectionMode();
     const ctrl = event.ctrlKey || event.metaKey;

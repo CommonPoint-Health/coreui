@@ -224,7 +224,7 @@ $selected: '[aria-selected="true"]';
       background-clip: padding-box;
 
       > td {
-        padding-block: 8px;
+        padding-block: var(--ac-table-cell-padding-block); // 8px regular, 2px dense
         padding-inline: 6px;
         border-inline-start: 1px solid transparent;
         vertical-align: middle;
@@ -235,15 +235,9 @@ $selected: '[aria-selected="true"]';
       }
     }
 
-    // adw: &.data-table > listview > row > cell (L103–107); compact density too.
+    // adw: &.data-table > listview > row > cell (L103–107)
     &.data-table > tbody > tr > td {
       padding-block: 2px;
-    }
-
-    @include compact {
-      > tbody > tr > td {
-        padding-block: 2px;
-      }
     }
 
     // adw: &.column-separators (L91–96)

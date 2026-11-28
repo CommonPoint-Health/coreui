@@ -25,7 +25,7 @@ import { ActiveDescendantKeyManager, Highlightable } from '@angular/cdk/a11y';
 import { AbstractControl, ControlValueAccessor, NgControl, ValidationErrors, Validator } from '@angular/forms';
 import { AdwPopover, type PopoverAlign, type PopoverPosition } from 'adwaita-clinical/popover';
 import { AdwOption, type AdwOptionParent } from './option';
-import { __uniqueId as uniqueId } from 'adwaita-clinical';
+import { __uniqueId as uniqueId, __statusClass, type StatusVariant } from 'adwaita-clinical';
 
 /**
  * How search matches option labels (GtkStringFilterMatchMode; GtkDropDown's default is prefix).
@@ -268,6 +268,12 @@ export class DropdownController<T = unknown> implements AdwOptionParent {
         const next = [...values, value];
         this.host.value.set(next as unknown as T);
         this.host.changed(next as unknown as T);
+        // The query did its job: clear it so the next one starts fresh and the whole list shows again.
+        if (this.isAutocomplete() && this.text()) {
+          this.text.set('');
+          this.search.set('');
+          this.host.searchChanged?.('');
+        }
       }
       return;
     }
@@ -531,6 +537,12 @@ export abstract class AdwDropdownBase<T = unknown>
   /** Shows the control as invalid regardless of its form control. */
   readonly invalid = input(false, { transform: booleanAttribute });
   /**
+   * A status colour (decision 0068), e.g. `warning` for a value outside the
+   * reference range. A failed validation shows `error` instead. Say what the
+   * status means in the field's hint; colour alone does not (WCAG 1.4.1).
+   */
+  readonly variant = input<StatusVariant | null>(null);
+  /**
    * Makes the control a text field that filters the options as you type (APG
    * Combobox with list autocomplete; decision 0053). Text that names no option
    * leaves the value null and fails validation with `adwUnmatched`.
@@ -551,6 +563,7 @@ export abstract class AdwDropdownBase<T = unknown>
   protected readonly isInvalid = computed(
     () => this.invalid() || this.controlInvalid() || this.dropdown.unmatched(),
   );
+  protected readonly statusClass = computed(() => __statusClass(this.isInvalid(), this.variant()));
 
   abstract readonly popupConfig: DropdownPopupConfig;
   abstract trigger(): HTMLElement | undefined;

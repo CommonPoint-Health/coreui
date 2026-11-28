@@ -204,6 +204,11 @@ $card-shadow-hc:
   .adw-scrolled-window {
     overflow: auto;
     overscroll-behavior: contain;
+
+    // A scroller made focusable (nothing inside takes focus) shows the focus ring inside its edge.
+    &[tabindex] {
+      @include focus-ring;
+    }
   }
 
   $edges: (top, bottom, start, end);

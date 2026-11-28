@@ -5,6 +5,8 @@
 // no stylesheet rules of its own for it: this is the layout its .ui gets from GTK's boxes, so the toast
 // overlay, navigation view and toolbar views fill the sheet and the pages scroll themselves.
 
+@use '../styles/mixins' as *;
+
 @layer adw.components {
   // The toast overlay is the dialog's child: as tall as the sheet, and the navigation view fills it.
   .adw-toast-overlay.adw-preferences-dialog {
@@ -70,6 +72,18 @@
       min-block-size: 0;
     }
 
+    // adw-preferences-dialog.ui content_stack and title_stack: GtkStack crossfades (200ms, its
+    // default; linear, gtk_stack_snapshot_crossfade) between the pages and the search results, and
+    // between the title and the search entry. The incoming child fades in; the outgoing one goes at once.
+    .search-results,
+    .no-results,
+    .pages,
+    .adw-header-bar .adw-clamp.search {
+      @include motion {
+        animation: ac-preferences-crossfade 200ms linear;
+      }
+    }
+
     // adw: AdwClamp tightening-threshold 300, maximum-size 400 around the search entry
     // Basis 0: the clamp's width comes from the title area, not from the child it sizes.
     // The title area takes all free room while it holds the search (GTK gives the title
@@ -86,5 +100,11 @@
       flex: 1 1 0;
       min-inline-size: 0;
     }
+  }
+}
+
+@keyframes ac-preferences-crossfade {
+  from {
+    opacity: 0;
   }
 }

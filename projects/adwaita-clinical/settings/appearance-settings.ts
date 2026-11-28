@@ -19,6 +19,7 @@ import {
   FontService,
   SYSTEM_ACCENT,
   ThemeService,
+  nearestDensity,
   type Density,
   type DocumentFont,
 } from 'adwaita-clinical';
@@ -26,6 +27,7 @@ import { AdwOption } from 'adwaita-clinical/dropdown';
 import { AdwIcon } from 'adwaita-clinical/icon';
 import { AdwActionRow, AdwComboRow, AdwRowBody, AdwRowSuffix, AdwSwitchRow } from 'adwaita-clinical/list';
 import { AdwPreferencesGroup } from 'adwaita-clinical/preferences';
+import { AdwScale, AdwScaleWrapper, type ScaleMark } from 'adwaita-clinical/scale';
 import { AdwToggle, AdwToggleGroup } from 'adwaita-clinical/toggle-group';
 
 /** A row of `adw-appearance-settings`. */
@@ -43,6 +45,9 @@ const ACCENT = $localize`:@@adw.appearance.accent:Accent Color`;
 const DENSITY = $localize`:@@adw.appearance.density:Density`;
 const DENSITY_REGULAR = $localize`:@@adw.appearance.density.regular:Regular`;
 const DENSITY_COMPACT = $localize`:@@adw.appearance.density.compact:Compact`;
+const DENSITY_DENSE = $localize`:@@adw.appearance.density.dense:Dense`;
+const densityValueText = (name: string, level: number) =>
+  $localize`:@@adw.appearance.density.valuetext:${name}:name:, ${level}:level:`;
 const FONT = $localize`:@@adw.appearance.font:Font`;
 const FONT_DESCRIPTION = $localize`:@@adw.appearance.font.description:OpenDyslexic can make text easier to read`;
 
@@ -90,7 +95,8 @@ class AccentKeyOption {
 /**
  * A preferences group for the user's appearance settings: colour scheme
  * (toggle group: System / Light / Dark), high contrast (switch row), accent
- * colour (swatches), density and document font (combo rows). Every row is
+ * colour (swatches), density (a scale from Regular through Compact to Dense)
+ * and document font (combo row). Every row is
  * wired to its service (ThemeService, AccentService, DensityService,
  * FontService), which applies and saves the choice; nothing to bind.
  *
@@ -125,6 +131,8 @@ class AccentKeyOption {
     AdwToggleGroup,
     AdwToggle,
     AdwIcon,
+    AdwScale,
+    AdwScaleWrapper,
   ],
   template: `
     <adw-preferences-group [title]="title()" [description]="description()" [separateRows]="separateRows()">
@@ -165,11 +173,14 @@ class AccentKeyOption {
             </adw-action-row>
           }
           @case ('density') {
-            <adw-combo-row class="adw-appearance-density" [title]="labels.density"
-                           [value]="density.density()" (valueChange)="setDensity($event)">
-              <adw-option value="regular">{{ labels.regular }}</adw-option>
-              <adw-option value="compact">{{ labels.compact }}</adw-option>
-            </adw-combo-row>
+            <!-- A scale, not a combo row (decision 0069): the layout follows while dragging; saved on release. -->
+            <adw-action-row class="adw-appearance-density" [title]="labels.density">
+              <adw-scale adwRowBody class="density-scale" [marks]="densityMarks">
+                <input type="range" adw-scale [min]="0" [max]="100" [step]="5" [attr.aria-label]="labels.density"
+                       [attr.aria-valuetext]="densityText()" [value]="density.level()"
+                       (valueChange)="previewDensity($event)" (change)="saveDensity()" />
+              </adw-scale>
+            </adw-action-row>
           }
           @case ('font') {
             <adw-combo-row class="adw-appearance-font" [title]="labels.font" [subtitle]="labels.fontDescription"
@@ -222,6 +233,7 @@ export class AdwAppearanceSettings {
     density: DENSITY,
     regular: DENSITY_REGULAR,
     compact: DENSITY_COMPACT,
+    dense: DENSITY_DENSE,
     font: FONT,
     fontDescription: FONT_DESCRIPTION,
   };
@@ -229,6 +241,17 @@ export class AdwAppearanceSettings {
     { value: 'adwaita', label: this.documentFontName() || DEFAULT_DOCUMENT_FONT },
     { value: 'opendyslexic', label: 'OpenDyslexic' },
   ]);
+
+  protected readonly densityMarks: readonly ScaleMark[] = [
+    { value: 0, label: DENSITY_REGULAR },
+    { value: 50, label: DENSITY_COMPACT },
+    { value: 100, label: DENSITY_DENSE },
+  ];
+  protected readonly densityText = computed(() => {
+    const names: Record<Density, string> = { regular: DENSITY_REGULAR, compact: DENSITY_COMPACT, dense: DENSITY_DENSE };
+    const level = this.density.level();
+    return densityValueText(names[nearestDensity(level)], level);
+  });
 
   protected readonly shownRows = computed(() => [...new Set(this.rows())]);
 
@@ -277,8 +300,14 @@ export class AdwAppearanceSettings {
     void this.accent.setAccent(name);
   }
 
-  protected setDensity(value: Density | null): void {
-    if (value) void this.density.setDensity(value);
+  /** While dragging: apply the level without saving it. */
+  protected previewDensity(level: number | null): void {
+    if (level !== null) this.density.level.set(level);
+  }
+
+  /** On release (or a key press): save it. */
+  protected saveDensity(): void {
+    void this.density.setDensity(this.density.level());
   }
 
   protected setFont(value: DocumentFont | null): void {

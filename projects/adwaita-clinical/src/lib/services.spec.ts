@@ -11,7 +11,7 @@ import {
   parseBreakpointCondition,
 } from './breakpoint-condition';
 import { provideAdwaitaClinical } from './config';
-import { DensityService } from './density';
+import { DensityService, nearestDensity } from './density';
 import { FontService } from './font';
 import {
   ACCENT_STORAGE,
@@ -267,13 +267,31 @@ describe('DensityService and FontService', () => {
     expect(html().getAttribute('data-ac-font')).toBe('opendyslexic');
     expect(localStorage.getItem('adwaita-clinical.density')).toBe('compact');
     expect(localStorage.getItem('adwaita-clinical.font')).toBe('opendyslexic');
+    expect(html().style.getPropertyValue('--ac-density-level')).toBe('0.5');
+  });
+
+  it('take any level on the 0–100 scale and name the nearest stop', async () => {
+    const density = TestBed.inject(DensityService);
+    await density.setDensity(80);
+    TestBed.tick();
+    expect(density.level()).toBe(80);
+    expect(density.density()).toBe('dense');
+    expect(html().getAttribute('data-ac-density')).toBe('dense');
+    expect(html().style.getPropertyValue('--ac-density-level')).toBe('0.8');
+    expect(localStorage.getItem('adwaita-clinical.density')).toBe('80');
+    await density.setDensity(140);
+    expect(density.level()).toBe(100);
+    expect(localStorage.getItem('adwaita-clinical.density')).toBe('dense');
+    expect(nearestDensity(25)).toBe('regular');
+    expect(nearestDensity(26)).toBe('compact');
   });
 
   it('restore saved values at startup and ignore invalid ones', async () => {
-    localStorage.setItem('adwaita-clinical.density', 'compact');
+    localStorage.setItem('adwaita-clinical.density', '35');
     localStorage.setItem('adwaita-clinical.font', 'comic-sans');
     TestBed.configureTestingModule({ providers: [provideAdwaitaClinical()] });
     await TestBed.inject(ApplicationInitStatus).donePromise;
+    expect(TestBed.inject(DensityService).level()).toBe(35);
     expect(TestBed.inject(DensityService).density()).toBe('compact');
     expect(TestBed.inject(FontService).font()).toBe('adwaita');
   });

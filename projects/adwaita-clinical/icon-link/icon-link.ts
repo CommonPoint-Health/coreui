@@ -2,7 +2,9 @@
 // Behaviour modelled on GTK gtk/gtklinkbutton.c (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
 import { ChangeDetectionStrategy, Component, ViewEncapsulation, booleanAttribute, computed, input } from '@angular/core';
 import { AdwIcon, type IconName } from 'adwaita-clinical/icon';
-import { __AdwDisabledLink } from 'adwaita-clinical';
+import { __AdwDisabledLink, __loadStyles } from 'adwaita-clinical';
+import { __AdwIconLinkStyles } from './icon-link-styles';
+import { __AdwLinkStyles } from 'adwaita-clinical/link';
 
 /** Which side of the label the icon is on. */
 export type IconLinkPosition = 'start' | 'end';
@@ -42,7 +44,6 @@ const NEW_TAB = $localize`:@@adw.icon-link.new-tab:(opens in a new tab)`;
       <span class="visually-hidden">{{ ' ' + newTab }}</span>
     }
   `,
-  styleUrls: ['../link/link.scss', './icon-link.scss'],
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
@@ -55,6 +56,8 @@ const NEW_TAB = $localize`:@@adw.icon-link.new-tab:(opens in a new tab)`;
   },
 })
 export class AdwIconLink {
+  /** Shared stylesheets, added to the page once (decision 0071). */
+  protected readonly __styles = __loadStyles(__AdwLinkStyles, __AdwIconLinkStyles);
   /** The icon (decorative). */
   readonly icon = input<IconName | null>(null);
   /** Before (`start`, default) or after (`end`) the label. */

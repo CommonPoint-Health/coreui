@@ -20,8 +20,9 @@ import {
   signal,
 } from '@angular/core';
 import { ControlContainer, FormGroupDirective, NgControl, NgForm, Validators, type ValidationErrors } from '@angular/forms';
-import { __uniqueId as uniqueId } from 'adwaita-clinical';
+import { ADW_OVERRIDABLE, __ADW_OVERRIDE_PRESENTER, __uniqueId as uniqueId, __loadStyles } from 'adwaita-clinical';
 import { AdwIcon } from 'adwaita-clinical/icon';
+import { __AdwFormFieldStyles } from './form-field-styles';
 
 /** A message for a validation error: text, or a function of the error's value. */
 export type FormFieldMessage = string | ((error: unknown) => string);
@@ -93,6 +94,13 @@ export class __AdwFormFieldRegistry {
  * `error` sets one directly. `counter` shows "n / max" for a control with a
  * `maxlength`. `layout="inline"` puts the label beside the control, stacking
  * below 30rem of available width.
+ *
+ * Around a control with `allowOverride` (a date or time entry, decision 0070)
+ * an unavailable value's error says it needs an override and ends with an
+ * "Override" link (in the warning colour), shown as soon as the value is
+ * changed. The link confirms the override: the error goes, the control turns
+ * yellow, and the message becomes "Overriding: …" with an "Undo" link. Focus
+ * returns to the control.
  */
 @Component({
   selector: 'adw-form-field',
@@ -113,24 +121,47 @@ export class __AdwFormFieldRegistry {
       </div>
       <div class="control"><ng-content /></div>
       @if (shownError(); as message) {
-        <div class="message error" [id]="errorId"><adw-icon name="dialog-error-symbolic" />{{ message }}</div>
+        <div class="message error" [id]="errorId">
+          <adw-icon name="dialog-error-symbolic" />
+          <span
+            ><span [id]="errorTextId">{{ message }}</span
+            >@if (canOverride()) {{{ overrideNeededText }}
+              <button type="button" class="override-link" [attr.aria-describedby]="errorTextId" (click)="confirmOverride()">
+                {{ overrideLabel }}
+              </button>
+            }
+          </span>
+        </div>
+      } @else if (overrideMessage(); as message) {
+        <div class="message warning" [id]="warningId">
+          <adw-icon name="dialog-warning-symbolic" />
+          <span
+            ><span [id]="warningTextId">{{ overridingText(message) }}</span>&ngsp;<button type="button" class="override-link" [attr.aria-describedby]="warningTextId" (click)="cancelOverride()">
+              {{ undoLabel }}
+            </button>
+          </span>
+        </div>
       } @else if (hint()) {
         <div class="message hint" [id]="hintId">{{ hint() }}</div>
       }
     </div>
   `,
-  styleUrl: './form-field.scss',
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
+  // The field shows the override, so the control adds no description of its own.
+  providers: [{ provide: __ADW_OVERRIDE_PRESENTER, useValue: true }],
   host: {
     class: 'adw-form-field',
     '[class.inline]': 'layout() === "inline"',
     '[class.disabled]': 'controlDisabled()',
     '[class.readonly]': 'readonly()',
     '[class.has-error]': '!!shownError()',
+    '[class.has-warning]': '!shownError() && !!overrideMessage()',
   },
 })
 export class AdwFormField {
+  /** Shared stylesheets, added to the page once (decision 0071). */
+  protected readonly __styles = __loadStyles(__AdwFormFieldStyles);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly destroyRef = inject(DestroyRef);
   private readonly container = inject(ControlContainer, { optional: true });
@@ -160,11 +191,22 @@ export class AdwFormField {
   protected readonly labelId = uniqueId('adw-form-field-label-');
   protected readonly hintId = uniqueId('adw-form-field-hint-');
   protected readonly errorId = uniqueId('adw-form-field-error-');
+  protected readonly errorTextId = uniqueId('adw-form-field-error-text-');
+  protected readonly warningId = uniqueId('adw-form-field-warning-');
+  protected readonly warningTextId = uniqueId('adw-form-field-warning-text-');
+  protected readonly overrideLabel = $localize`:@@adw.form-field.override:Override`;
+  protected readonly undoLabel = $localize`:@@adw.form-field.undo-override:Undo`;
+  protected readonly overrideNeededText = $localize`:@@adw.form-field.override-needed:. Using it needs an override.`;
+  protected overridingText(message: string): string {
+    return $localize`:@@adw.form-field.overriding:Overriding: ${message}:MESSAGE:`;
+  }
   /** Given to a control that has no id. */
   private readonly controlId = uniqueId('adw-form-field-control-');
   protected readonly optionalText = $localize`:@@adw.form-field.optional:(optional)`;
 
   private readonly ngControl = contentChild(NgControl, { descendants: true });
+  /** A control whose unavailable values can be overridden (decision 0070). */
+  private readonly overridable = contentChild(ADW_OVERRIDABLE, { descendants: true });
   /** Bumped on every control event (value, status, touched, submit). */
   private readonly tick = signal(0);
   private readonly submitted = signal(false);
@@ -190,13 +232,37 @@ export class AdwFormField {
     this.tick();
     const control = this.ngControl()?.control;
     if (!control || control.disabled || !control.invalid) return null;
-    return control.touched || this.submitted() ? control.errors : null;
+    // An error that can be overridden shows as soon as the value changes, so its link is there.
+    const overridable = control.dirty && !!this.overridable()?.overrideNeeded();
+    return control.touched || this.submitted() || overridable ? control.errors : null;
   });
+
+  /** Whether the shown error can be overridden (its link shows). */
+  protected readonly canOverride = computed(() => {
+    this.tick();
+    return !this.error() && !!this.overridable()?.overrideNeeded();
+  });
+  /** The confirmed override's reason, or null. */
+  readonly overrideMessage = computed(() => this.overridable()?.overrideMessage() ?? null);
+
+  /** Confirms the control's override and returns focus to it. */
+  protected confirmOverride(): void {
+    this.overridable()?.confirmOverride();
+    this.focus();
+  }
+
+  /** Takes the override back and returns focus to the control. */
+  protected cancelOverride(): void {
+    this.overridable()?.cancelOverride();
+    this.focus();
+  }
 
   /** The message shown under the control, or null. */
   readonly shownError = computed<string | null>(() => {
     const direct = this.error();
     if (direct) return direct;
+    // A control bound without Angular forms ([(value)]) still needs its override offered.
+    if (!this.ngControl()?.control) return this.overridable()?.overrideNeeded() ?? null;
     const errors = this.visibleErrors();
     if (!errors) return null;
     const [key, value] = Object.entries(errors)[0];
@@ -303,8 +369,14 @@ export class AdwFormField {
     if (!el) return;
     if (!el.id) el.id = this.controlId;
     if (!this.labelFor()) addToken(el, 'aria-labelledby', this.labelId, true);
-    const describedBy = this.shownError() ? this.errorId : this.hint() ? this.hintId : null;
-    for (const id of [this.errorId, this.hintId]) addToken(el, 'aria-describedby', id, id === describedBy);
+    const describedBy = this.shownError()
+      ? this.errorId
+      : this.overrideMessage()
+        ? this.warningTextId
+        : this.hint()
+          ? this.hintId
+          : null;
+    for (const id of [this.errorId, this.warningTextId, this.hintId]) addToken(el, 'aria-describedby', id, id === describedBy);
     setAttr(el, 'aria-required', this.isRequired() ? 'true' : null);
     if (this.shownError()) setAttr(el, 'aria-invalid', 'true');
   }

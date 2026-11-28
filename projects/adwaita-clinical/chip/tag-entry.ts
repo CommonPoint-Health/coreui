@@ -23,7 +23,7 @@ import {
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { Directionality } from '@angular/cdk/bidi';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR, NgControl } from '@angular/forms';
-import { __uniqueId as uniqueId } from 'adwaita-clinical';
+import { __uniqueId as uniqueId, __statusClass, type StatusVariant } from 'adwaita-clinical';
 import { ADW_CHIP_HOST, AdwChip, type AdwChipHost } from './chip';
 
 /**
@@ -54,7 +54,7 @@ import { ADW_CHIP_HOST, AdwChip, type AdwChipHost } from './chip';
   exportAs: 'adwTagEntry',
   imports: [AdwChip],
   template: `
-    <div class="box" [class.error]="showInvalid()" (click)="onBoxClick($event)" (keydown)="onChipKeydown($event)">
+    <div class="box" [class]="statusClass()" (click)="onBoxClick($event)" (keydown)="onChipKeydown($event)">
       @for (tag of value(); track $index) {
         <adw-chip removable (removed)="removeAt($index)">{{ tag }}</adw-chip>
       }
@@ -123,7 +123,14 @@ export class AdwTagEntry implements AdwChipHost, ControlValueAccessor, OnInit {
   private readonly controlInvalid = signal(false);
   /** The message for a refused tag, cleared on the next edit. */
   protected readonly error = signal<string | null>(null);
+  /**
+   * A status colour (decision 0068), e.g. `warning` for a value outside the
+   * reference range. A failed validation shows `error` instead. Say what the
+   * status means in the field's hint; colour alone does not (WCAG 1.4.1).
+   */
+  readonly variant = input<StatusVariant | null>(null);
   protected readonly showInvalid = computed(() => this.error() !== null || this.controlInvalid());
+  protected readonly statusClass = computed(() => __statusClass(this.showInvalid(), this.variant()));
   protected readonly errorId = uniqueId('adw-tag-entry-error-');
   protected readonly describedBy = computed(
     () => [this.ariaDescribedby(), this.error() ? this.errorId : null].filter(Boolean).join(' ') || null,

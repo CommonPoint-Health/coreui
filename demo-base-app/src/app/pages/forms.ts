@@ -12,14 +12,14 @@ import { AdwButton } from 'adwaita-clinical/button';
 import type { AdwDateRange } from 'adwaita-clinical/calendar';
 import { AdwCheck } from 'adwaita-clinical/check';
 import { AdwChip, AdwChipSet, AdwTagEntry } from 'adwaita-clinical/chip';
-import { AdwDateEntry, AdwDateRangeEntry, AdwDateTimeEntry } from 'adwaita-clinical/date-entry';
+import { AdwDateEntry, AdwDateRangeEntry, AdwDateTimeEntry, type AdwDateOverride } from 'adwaita-clinical/date-entry';
 import { AdwDropdown, AdwMultiCombo, AdwOption, AdwOptionSection } from 'adwaita-clinical/dropdown';
 import { AdwEntry } from 'adwaita-clinical/entry';
 import { AdwFileDropZone, formatFileSize, type AdwFileRejection } from 'adwaita-clinical/file-drop';
 import { AdwFieldset, AdwFormField, AdwValidationSummary } from 'adwaita-clinical/form-field';
 import { AdwIcon } from 'adwaita-clinical/icon';
 import { AdwActionRow, AdwBoxedList, AdwRowSuffix } from 'adwaita-clinical/list';
-import { AdwTimeEntry, type AdwTimeRange } from 'adwaita-clinical/time-entry';
+import { AdwTimeEntry, type AdwTimeOverride, type AdwTimeRange } from 'adwaita-clinical/time-entry';
 
 const atLeastOne: ValidatorFn = (group) =>
   Object.values((group as FormGroup).controls).some((c) => c.value) ? null : { atLeastOne: true };
@@ -48,6 +48,8 @@ const TEAM: readonly (readonly [string, string, string])[] = [
   ['nguyen', 'Linh Nguyen, RN', 'Care staff'],
   ['garcia', 'Marco Garcia, RN', 'Care staff'],
   ['smith', 'Jo Smith, PharmD', 'Care staff'],
+  ['pool-lab', 'Lab results pool', 'Pools'],
+  ['pool-pharmacy', 'Pharmacy pool', 'Pools'],
 ];
 
 @Component({
@@ -94,6 +96,17 @@ const TEAM: readonly (readonly [string, string, string])[] = [
           <adw-form-field label="Visit" hint="Locked while the visit is open"><input adw-entry [formControl]="locked" /></adw-form-field>
           <adw-form-field label="Note to front desk" counter hint="Visible to front desk staff only">
             <input adw-entry maxlength="80" [formControl]="note" />
+          </adw-form-field>
+          <adw-form-field label="Glucose" hint="High: above 7.8 mmol/L"><input adw-entry value="11.2" variant="warning" /></adw-form-field>
+          <adw-form-field label="Potassium" hint="Critical: above 6.0 mmol/L">
+            <input adw-entry value="6.8" variant="critical" />
+          </adw-form-field>
+          <adw-form-field label="Triage" hint="Urgent: seen within 30 minutes">
+            <adw-dropdown variant="urgent" [value]="'3'">
+              <adw-option value="1">Resuscitation</adw-option>
+              <adw-option value="2">Emergent</adw-option>
+              <adw-option value="3">Urgent</adw-option>
+            </adw-dropdown>
           </adw-form-field>
           <adw-form-field class="demo-wide" label="Inline layout" layout="inline" hint="Label beside the control on wide screens">
             <input adw-entry [formControl]="inline" />
@@ -148,11 +161,19 @@ const TEAM: readonly (readonly [string, string, string])[] = [
             <adw-time-entry [step]="15" [unavailable]="nights" [(value)]="start" />
           </adw-form-field>
           <adw-form-field label="24-hour clock"><adw-time-entry hourCycle="24" [(value)]="start" /></adw-form-field>
+          <adw-form-field label="Add-on appointment" hint="Override allowed: weekends can be booked, and are flagged">
+            <adw-date-entry allowOverride [min]="today" [unavailable]="closed" [(value)]="addOn" (overrideChange)="addOnOverride.set($event)" />
+          </adw-form-field>
+          <adw-form-field label="After-hours start" hint="Override allowed: closed hours can be booked, and are flagged">
+            <adw-time-entry allowOverride [step]="15" [unavailable]="nights" [(value)]="afterHours" (overrideChange)="afterHoursOverride.set($event)" />
+          </adw-form-field>
         </div>
         <pre class="demo-state" aria-label="Date and time values">date: {{ date()?.toDateString() ?? '–' }}
 leave: {{ leave() ? leave()!.start.toDateString() + ' – ' + leave()!.end.toDateString() : '–' }}
 procedure (UTC): {{ procedure()?.toISOString() ?? '–' }}
-start: {{ start() === null ? '–' : start() + ' min after midnight' }}</pre>
+start: {{ start() === null ? '–' : start() + ' min after midnight' }}
+add-on: {{ addOn()?.toDateString() ?? '–' }} · overridden: {{ addOnOverride()?.message ?? 'no' }}
+after hours: {{ afterHours() ?? '–' }} · overridden: {{ afterHoursOverride()?.message ?? 'no' }}</pre>
       </section>
 
       <section class="demo-section" aria-labelledby="fm-chips">
@@ -166,6 +187,8 @@ start: {{ start() === null ? '–' : start() + ' min after midnight' }}</pre>
                 <adw-chip removable (removed)="removeProblem(p)">{{ p }}</adw-chip>
               }
               <adw-chip invalid iconName="dialog-error-symbolic">Invalid</adw-chip>
+              <adw-chip variant="urgent" iconName="alarm-clock-symbolic">Due in 1 hour</adw-chip>
+              <adw-chip variant="critical" iconName="dialog-error-symbolic">Potassium 6.8</adw-chip>
               <button adw-chip disabled>Disabled</button>
             </adw-chip-set>
             <button adw-button flat type="button" (click)="problems.set(initialProblems)">Restore</button>
@@ -200,10 +223,10 @@ start: {{ start() === null ? '–' : start() + ' min after midnight' }}</pre>
         <div class="demo-columns">
           <adw-form-field label="Care team">
             <adw-multi-combo placeholder="Add clinicians" [(value)]="team">
-              @for (group of ['Physicians', 'Care staff']; track group) {
+              @for (group of ['Physicians', 'Care staff', 'Pools']; track group) {
                 <adw-option-section [title]="group">
                   @for (m of teamIn(group); track m[0]) {
-                    <adw-option [value]="m[0]">{{ m[1] }}</adw-option>
+                    <adw-option [value]="m[0]" [iconName]="m[2] === 'Pools' ? 'group-symbolic' : null">{{ m[1] }}</adw-option>
                   }
                 </adw-option-section>
               }
@@ -271,7 +294,7 @@ start: {{ start() === null ? '–' : start() + ' min after midnight' }}</pre>
           <adw-form-field label="Care team" required>
             <adw-multi-combo formControlName="team">
               @for (m of teamList; track m[0]) {
-                <adw-option [value]="m[0]">{{ m[1] }}</adw-option>
+                <adw-option [value]="m[0]" [iconName]="m[2] === 'Pools' ? 'group-symbolic' : null">{{ m[1] }}</adw-option>
               }
             </adw-multi-combo>
           </adw-form-field>
@@ -336,6 +359,10 @@ export class FormsPage {
   protected readonly leave = signal<AdwDateRange | null>(null);
   protected readonly procedure = signal<Date | null>(new Date());
   protected readonly start = signal<number | null>(9 * 60 + 30);
+  protected readonly addOn = signal<Date | null>(null);
+  protected readonly addOnOverride = signal<AdwDateOverride | null>(null);
+  protected readonly afterHours = signal<number | null>(19 * 60);
+  protected readonly afterHoursOverride = signal<AdwTimeOverride | null>(null);
 
   // Chips
   protected readonly initialProblems = ['Hypertension', 'Type 2 diabetes', 'Asthma'];

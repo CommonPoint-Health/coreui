@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
+import { __readStatus, type StatusVariant } from 'adwaita-clinical';
 import { BaseHarnessFilters, ComponentHarness, HarnessPredicate, TestKey } from '@angular/cdk/testing';
 
 export interface SpinButtonHarnessFilters extends BaseHarnessFilters {
@@ -92,5 +93,10 @@ export class AdwSpinButtonHarness extends ComponentHarness {
 
   async blur(): Promise<void> {
     return (await this.text()).blur();
+  }
+
+  /** The status colour shown (decision 0068; `error` also while invalid), or null. */
+  async getVariant(): Promise<StatusVariant | null> {
+    return __readStatus(await this.host());
   }
 }

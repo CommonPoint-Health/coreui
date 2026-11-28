@@ -10,3 +10,7 @@ export {
   type TabPageTransfer,
 } from './tab-view';
 export { AdwTabButton, AdwTabOverview } from './tab-overview';
+
+// Internal: shared stylesheets, loaded once (decision 0071). Not public API.
+export { __AdwTabOverviewStyles } from './tab-overview-styles';
+export { __AdwTabViewStyles } from './tab-view-styles';

@@ -47,9 +47,12 @@ $popup-max-height: 400px;
         flex: none;
       }
 
-      &[aria-invalid='true'] {
-        color: var(--error-color);
-        box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--error-color) 50%, transparent);
+      // The error state, and the other statuses alike (decision 0068).
+      @include status-accent;
+
+      &#{$any-status} {
+        color: var(--accent-color);
+        box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent-color) 50%, transparent);
       }
     }
   }
@@ -191,6 +194,11 @@ $popup-max-height: 400px;
       min-inline-size: 0;
       margin-inline-end: auto;
       unicode-bidi: plaintext;
+    }
+
+    // Not in GtkDropDown's default factory: an optional leading icon (AdwOption.iconName).
+    > .option-icon {
+      flex: none;
     }
 
     // gtkdropdown.c: the selected item's check mark (object-select-symbolic); the

@@ -7,6 +7,7 @@
 // and AdwTabButton (`.adw-tab-button`, GTK's `tabbutton`). The grid's layout
 // is in C upstream (adw-tab-grid.c); it is a CSS grid here.
 
+@use '../styles/easing' as e;
 @use '../styles/mixins' as *;
 @use '../styles/utilities' as u;
 @use '../styles/tokens/colors.generated' as c;
@@ -44,7 +45,9 @@
       background-color: var(--overview-bg-color);
 
       @include motion {
-        animation: adw-tab-overview-open 250ms s.$ease-out-quad;
+        // adw-tab-overview.c TRANSITION_DURATION (400) with ADW_EASE. libadwaita zooms the tab's
+        // thumbnail into the grid; this scale and fade stands in for it.
+        animation: adw-tab-overview-open 400ms e.easing('ease');
       }
 
       > .adw-toolbar-view {

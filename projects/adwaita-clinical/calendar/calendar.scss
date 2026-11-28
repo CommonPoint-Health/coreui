@@ -102,6 +102,12 @@
     // through as well as dimmed, to tell them apart from days outside min / max.
     .day-number.unavailable {
       text-decoration: line-through;
+
+      // Overridable (allowUnavailable, decision 0070): choosable, so dimmed only as far as
+      // other-month days, which stay AA.
+      &:not([aria-disabled='true']) {
+        color: color-mix(in srgb, currentColor var(--dim-opacity), transparent);
+      }
     }
 
     // adw: .day-number:checked (L41–44): marked days.

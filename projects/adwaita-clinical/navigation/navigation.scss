@@ -193,7 +193,12 @@ $sidebar-easing: map.get($sidebar-spring, easing);
     > .adw-navigation-page {
       grid-area: 1 / 1;
     }
+  }
 
+  // The page slides of a navigation view and of a collapsed navigation split view, emitted once
+  // (two copies made this stylesheet 20 kB). :is() takes its most specific argument, so the
+  // navigation view's rules count one class more; nothing else styles its pages at that level.
+  :is(.adw-navigation-view, .adw-navigation-split-view.collapsed) {
     @include _page-transitions;
   }
 
@@ -231,7 +236,7 @@ $sidebar-easing: map.get($sidebar-spring, easing);
         grid-area: page;
       }
 
-      @include _page-transitions;
+      // Page slides: with the navigation view's, above.
     }
   }
 
@@ -418,8 +423,8 @@ $sidebar-easing: map.get($sidebar-spring, easing);
   // The sidebar resize handle (`resizable`; not in libadwaita, decision 0049). Built like the
   // paned divider (paned/paned.scss, decision 0015): no line of its own (the pane's border is the
   // divider), a 24px pointer area across the sidebar's inner edge, the focus ring on a thin line.
-  .adw-navigation-split-view,
-  .adw-overlay-split-view {
+  // One `:is()` keeps the focus-ring copies (base, high contrast, forced colors) to one selector each.
+  :is(.adw-navigation-split-view, .adw-overlay-split-view) {
     > .sidebar-handle {
       position: absolute;
       inset-block: 0;

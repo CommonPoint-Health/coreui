@@ -139,12 +139,13 @@ $focus-ring-color-hc: c.$focus_border_color_hc !default;
   }
 }
 
-// Compact density. data-ac-density can sit on <html> or on any container.
-// Prefer the --ac-* density properties; use this only for structural changes.
-// Limitation: a regular region nested inside a compact one still matches.
-@mixin compact {
+// Dense density: where the nearest named stop is `dense` (DensityService sets
+// data-ac-density to it; it can sit on <html> or on any container). Prefer the
+// --ac-* density properties, which follow the level continuously; use this only
+// for structural changes. Limitation: a regular region nested inside a dense one still matches.
+@mixin dense {
   $p: _parent();
-  @at-root #{selector.nest(":where([data-ac-density='compact'])", $p)} {
+  @at-root #{selector.nest(":where([data-ac-density='dense'])", $p)} {
     @content;
   }
 }
@@ -229,10 +230,14 @@ $focus-ring-color-hc: c.$focus_border_color_hc !default;
 //
 // $positions: any of top, bottom, start, end. $bg: the container background.
 //   .adw-toolbar-view-content { @include undershoot(top bottom, var(--view-bg-color)); }
-@function _undershoot-layers($positions, $bg, $hc: false) {
+@function _undershoot-layers($positions, $bg) {
   $cover: ();
   $shade: ();
   $shade-color: color-mix(in srgb, var(--shade-color) 75%, transparent);
+  // Normal contrast: the border colour has no width and the shade fades over 4px. High contrast
+  // (--ac-undershoot-line / -fade, _contrast.scss): a 1px border line and no fade.
+  $line: var(--ac-undershoot-line, 0px);
+  $fade: var(--ac-undershoot-fade, 4px);
   @each $p in $positions {
     $edge: $p;
     $dir: null;
@@ -251,15 +256,11 @@ $focus-ring-color-hc: c.$focus_border_color_hc !default;
       @error 'Unknown undershoot position #{$p}';
     }
     $cover: list.append($cover, linear-gradient($bg, $bg) $edge / $size no-repeat local, comma);
-    @if $hc {
-      $line: 100% 1px;
-      @if $p == left or $p == right {
-        $line: 1px 100%;
-      }
-      $shade: list.append($shade, linear-gradient(c.$border_color, c.$border_color) $edge / $line no-repeat scroll, comma);
-    } @else {
-      $shade: list.append($shade, linear-gradient($dir, $shade-color, transparent 4px) $edge / $size no-repeat scroll, comma);
-    }
+    $shade: list.append(
+      $shade,
+      linear-gradient($dir, c.$border_color $line, $shade-color $line, transparent $fade) $edge / $size no-repeat scroll,
+      comma
+    );
   }
   @return list.join($cover, $shade, comma);
 }
@@ -302,15 +303,6 @@ $focus-ring-color-hc: c.$focus_border_color_hc !default;
     }
   }
 
-  @include high-contrast {
-    background: _undershoot-layers($ltr, $bg, $hc: true), $bg;
-
-    @if $ltr != $rtl {
-      &:dir(rtl) {
-        background: _undershoot-layers($rtl, $bg, $hc: true), $bg;
-      }
-    }
-  }
 }
 
 // ---------------------------------------------------------------- overshoot
@@ -380,6 +372,27 @@ $focus-ring-color-hc: c.$focus_border_color_hc !default;
   }
 }
 
+// ---------------------------------------------------------------- Status
+
+// The contextual status classes (decision 0068): libadwaita's semantic colours
+// and the clinical urgency levels, with the prefix of their custom properties.
+$status-types: (success: '', warning: '', error: '', urgent: 'ac-', critical: 'ac-');
+// Any status class, for `&#{$any-status}`.
+$any-status: ':is(.success, .warning, .error, .urgent, .critical)';
+
+// adw: widgets/_labels.scss  .error/.warning/.success (L21–29): the status
+// colours stand in for the accent. The same remap as the utility classes, kept
+// in the component layer so a component does not rely on adw.utilities.
+@mixin status-accent {
+  @each $type, $prefix in $status-types {
+    &.#{$type} {
+      --accent-bg-color: var(--#{$prefix}#{$type}-bg-color);
+      --accent-fg-color: var(--#{$prefix}#{$type}-fg-color);
+      --accent-color: var(--#{$prefix}#{$type}-color);
+    }
+  }
+}
+
 // ---------------------------------------------------------------- OSD
 
 // adw: _common.scss  %osd (L43–60)
@@ -393,6 +406,9 @@ $focus-ring-color-hc: c.$focus_border_color_hc !default;
   --success-color: oklab(from var(--success-bg-color) var(--standalone-color-oklab));
   --warning-color: oklab(from var(--warning-bg-color) var(--standalone-color-oklab));
   --error-color: oklab(from var(--error-bg-color) var(--standalone-color-oklab));
+  // The urgency colours (decision 0068) resolve where declared: restate them too.
+  --ac-urgent-color: oklab(from var(--ac-urgent-bg-color) var(--standalone-color-oklab));
+  --ac-critical-color: oklab(from var(--ac-critical-bg-color) var(--standalone-color-oklab));
 
   color: c.$osd_fg_color;
   border: none;

@@ -33,7 +33,7 @@ const frame = (inner: string) =>
 
 export const States: Story = {
   render: () => ({
-    props: { invalid: (() => {
+    props: { invalidControl: (() => {
       const c = new FormControl('Too long a name', { nonNullable: true, validators: Validators.maxLength(8) });
       c.markAsTouched();
       return c;
@@ -43,7 +43,7 @@ export const States: Story = {
       <span>Editing</span><adw-editable-label label="Bed" text="Window side" [editing]="true" />
       <span>Empty</span><adw-editable-label label="Alias" />
       <span>Disabled</span><adw-editable-label label="Ward" text="Cardiology" disabled />
-      <span>Invalid</span><adw-editable-label label="Short name" [formControl]="invalid" />
+      <span>Invalid</span><adw-editable-label label="Short name" [formControl]="invalidControl" />
       <span>Long</span><adw-editable-label label="Note" text="Patient prefers to be addressed by their middle name during rounds" />
     `),
   }),

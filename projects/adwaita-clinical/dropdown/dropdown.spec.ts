@@ -4,6 +4,7 @@ import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TestKey } from '@angular/cdk/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
+import { type StatusVariant } from 'adwaita-clinical';
 import { AdwDropdown } from './dropdown';
 import { AdwOption, AdwOptionSection } from './option';
 import { AdwDropdownHarness } from './testing/dropdown-harness';
@@ -303,5 +304,35 @@ describe('AdwDropdown autocomplete', () => {
     const options = await patient.getOptions();
     expect(await Promise.all(options.map((o) => o.isHidden()))).toEqual([false, false]);
     expect(await options[1].getMatchedText()).toBe('smi');
+  });
+});
+
+describe('AdwDropdown variant', () => {
+  @Component({
+    imports: [AdwDropdown, AdwOption, ReactiveFormsModule],
+    template: `
+      <adw-dropdown aria-label="Triage" [variant]="variant()" [formControl]="triage">
+        <adw-option value="1">Resuscitation</adw-option>
+        <adw-option value="2">Emergent</adw-option>
+      </adw-dropdown>
+      <adw-dropdown aria-label="Search" autocomplete variant="warning">
+        <adw-option value="a">A</adw-option>
+      </adw-dropdown>
+    `,
+  })
+  class StatusHost {
+    readonly variant = signal<StatusVariant | null>('critical');
+    readonly triage = new FormControl<string | null>(null, Validators.required);
+  }
+
+  it('shows a status on the button and the autocomplete field; validation wins', async () => {
+    const fixture = TestBed.createComponent(StatusHost);
+    fixture.detectChanges();
+    const [button, field] = await TestbedHarnessEnvironment.loader(fixture).getAllHarnesses(AdwDropdownHarness);
+    expect(await button.getVariant()).toBe('critical');
+    expect(await field.getVariant()).toBe('warning');
+    fixture.componentInstance.triage.markAsTouched();
+    fixture.detectChanges();
+    expect(await button.getVariant()).toBe('error');
   });
 });

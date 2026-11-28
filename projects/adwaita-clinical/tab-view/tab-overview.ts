@@ -24,7 +24,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { __observeResize } from 'adwaita-clinical';
+import { __observeResize, __loadStyles } from 'adwaita-clinical';
 import { AdwButton, AdwButtonContent, AdwToggleButton, __AdwButtonBase } from 'adwaita-clinical/button';
 import { AdwEntry, AdwSearchEntry } from 'adwaita-clinical/entry';
 import { AdwHeaderBar, AdwHeaderBarEnd, AdwHeaderBarStart } from 'adwaita-clinical/header-bar';
@@ -35,6 +35,8 @@ import { AdwStatusPage } from 'adwaita-clinical/status-page';
 import { AdwSearchBar, AdwToolbarView, AdwTopBar } from 'adwaita-clinical/toolbar-view';
 import { AdwIndicatorBin } from 'adwaita-clinical/badge';
 import type { AdwTabPage, AdwTabView } from './tab-view';
+import { __AdwTabOverviewStyles } from './tab-overview-styles';
+import { __AdwButtonStyles } from 'adwaita-clinical/button';
 
 // adw-tab-overview.ui, adw-tab-thumbnail.ui, adw-tab-button.ui
 const OVERVIEW_LABEL = $localize`:@@adw.tab-overview.label:Open Tabs`;
@@ -221,7 +223,6 @@ class TabSnapshotOutlet {
       </div>
     }
   `,
-  styleUrl: './tab-overview.scss',
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
@@ -231,6 +232,8 @@ class TabSnapshotOutlet {
   },
 })
 export class AdwTabOverview {
+  /** Shared stylesheets, added to the page once (decision 0071). */
+  protected readonly __styles = __loadStyles(__AdwTabOverviewStyles);
   private readonly document = inject(DOCUMENT);
   private readonly dir = inject(Directionality, { optional: true });
   private readonly destroyRef = inject(DestroyRef);
@@ -520,7 +523,6 @@ function verticalNeighbour(cards: readonly HTMLElement[], index: number, step: 1
       <span class="label numeric" [class.small]="count() >= 10" aria-hidden="true">{{ count() }}</span>
     }
   `,
-  styleUrls: ['../button/button.scss', './tab-overview.scss'],
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
@@ -533,6 +535,8 @@ function verticalNeighbour(cards: readonly HTMLElement[], index: number, step: 1
   },
 })
 export class AdwTabButton extends __AdwButtonBase {
+  /** Shared stylesheets, added to the page once (decision 0071). */
+  protected readonly __styles = __loadStyles(__AdwButtonStyles, __AdwTabOverviewStyles);
   /** Always an icon button (GtkButton picks `.image-button` from its child). */
   protected override readonly kind = computed<'text' | 'image' | 'image-text'>(() => 'image');
   /** The tab view whose pages it counts (AdwTabButton:view). */

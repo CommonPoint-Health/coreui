@@ -16,6 +16,7 @@ import { AdwMultiComboHarness } from './testing/multi-combo-harness';
       <adw-option value="osei">Dr. Osei</adw-option>
       <adw-option value="patel">Dr. Patel</adw-option>
       <adw-option value="rao">Nurse Rao</adw-option>
+      <adw-option value="lab" iconName="people-symbolic">Lab results pool</adw-option>
     </adw-multi-combo>
   `,
 })
@@ -100,5 +101,25 @@ describe('AdwMultiCombo', () => {
     const { host, combo } = setup();
     host.team.disable();
     expect(await (await combo()).isDisabled()).toBe(true);
+  });
+
+  it('clears the typed text after choosing an option, and keeps the list open', async () => {
+    const { host, combo } = setup();
+    const c = await combo();
+    await c.focus();
+    await c.type('osei');
+    await c.pressKey(TestKey.ENTER);
+    expect(host.team.value).toEqual(['kim', 'osei']);
+    expect(await c.getText()).toBe('');
+    expect(await c.isOpen()).toBe(true);
+    expect((await c.getOptions()).length).toBe(5);
+  });
+
+  it("shows an option's icon on its chip", async () => {
+    const { host, combo } = setup();
+    host.team.setValue(['kim', 'lab']);
+    const chips = await (await combo()).getChips();
+    expect(await chips[0].getIconName()).toBeNull();
+    expect(await chips[1].getIconName()).toBe('people-symbolic');
   });
 });

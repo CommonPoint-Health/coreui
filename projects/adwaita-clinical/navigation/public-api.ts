@@ -19,3 +19,6 @@ export {
   type AdwSplitViewHost as __AdwSplitViewHost,
   type AdwSplitViewPane as __AdwSplitViewPane,
 } from './split-view-base';
+
+// Internal: shared stylesheets, loaded once (decision 0071). Not public API.
+export { __AdwNavigationStyles } from './navigation-styles';

@@ -335,6 +335,8 @@ export class AdwAlertDialog {
     return this.ref;
   }
 
+  private destroyed = false;
+
   constructor() {
     effect(() => {
       const open = this.open();
@@ -344,7 +346,10 @@ export class AdwAlertDialog {
       const responses = this.responses();
       untracked(() => this.ref?.setResponses(responses));
     });
-    inject(DestroyRef).onDestroy(() => this.ref?.close());
+    inject(DestroyRef).onDestroy(() => {
+      this.destroyed = true;
+      this.ref?.close();
+    });
   }
 
   private show(): void {
@@ -364,6 +369,8 @@ export class AdwAlertDialog {
     this.ref = ref;
     ref.closed.subscribe((r) => {
       this.ref = null;
+      // Closed because this component was destroyed: its outputs (and `open`) can no longer emit (NG0953).
+      if (this.destroyed) return;
       this.open.set(false);
       this.response.emit(r ?? this.closeResponse());
     });

@@ -205,6 +205,8 @@ $busy: ':is(#{$checked}, :focus-visible)';
         --success-color: oklab(from var(--success-bg-color) var(--standalone-color-oklab));
         --warning-color: oklab(from var(--warning-bg-color) var(--standalone-color-oklab));
         --error-color: oklab(from var(--error-bg-color) var(--standalone-color-oklab));
+        --ac-urgent-color: oklab(from var(--ac-urgent-bg-color) var(--standalone-color-oklab));
+        --ac-critical-color: oklab(from var(--ac-critical-bg-color) var(--standalone-color-oklab));
 
         @include focus-ring($transition: $toggle-transition, $outer: true, $offset: 1px);
 

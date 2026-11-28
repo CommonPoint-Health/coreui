@@ -15,7 +15,9 @@ import { DOCUMENT } from '@angular/common';
 import { AdwIcon, type IconName } from 'adwaita-clinical/icon';
 import { AdwActionRowBase, ROW_TITLE } from './action-row';
 import { ADW_LIST_ROW } from './list-base';
-import { __uniqueId as uniqueId } from 'adwaita-clinical';
+import { __uniqueId as uniqueId, __loadStyles } from 'adwaita-clinical';
+import { __AdwActionRowStyles } from './action-row-styles';
+import { __AdwListStyles } from './list-styles';
 
 const NEW_TAB = $localize`:@@adw.link-row.new-tab:Opens in a new tab`;
 
@@ -81,7 +83,6 @@ function unescape(uri: string): string {
     @if (linkTarget() === '_blank') {
       <span class="visually-hidden" [id]="newTabId">{{ newTabText }}</span>
     }`,
-  styleUrls: ['./list.scss', './action-row.scss'],
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [{ provide: ADW_LIST_ROW, useExisting: forwardRef(() => AdwLinkRow) }],
@@ -92,6 +93,8 @@ function unescape(uri: string): string {
   },
 })
 export class AdwLinkRow extends AdwActionRowBase {
+  /** Shared stylesheets, added to the page once (decision 0071). */
+  protected readonly __styles = __loadStyles(__AdwListStyles, __AdwActionRowStyles);
   private readonly document = inject(DOCUMENT);
   protected override readonly alwaysActivatable = true;
   protected readonly newTabId = uniqueId('adw-link-row-new-tab');

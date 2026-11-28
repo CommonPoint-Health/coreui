@@ -6,6 +6,7 @@
 // label.title (section titles). :selected (the focused item) is :focus.
 
 @use '../styles/check-marks' as marks;
+@use '../styles/easing' as e;
 @use '../styles/mixins' as *;
 @use '../styles/tokens/colors.generated' as c;
 @use '../styles/tokens/shape.generated' as s;
@@ -39,10 +40,11 @@ $indicator-space: $indicator-size + 2 * 2px - 2px + 6px;
     padding: s.$menu_margin;
     outline: none;
 
-    // GtkStack SLIDE_LEFT_RIGHT (gtkpopovermenu.c), 200ms (GtkStack's default).
+    // GtkStack SLIDE_LEFT_RIGHT (gtkpopovermenu.c), 200ms (GtkStack's default), ease-out-cubic
+    // (gtkstack.c gtk_progress_tracker_get_ease_out_cubic).
     @include motion {
-      &.slide-forward { animation: adw-menu-slide-forward 200ms s.$ease-out-quad; }
-      &.slide-back { animation: adw-menu-slide-back 200ms s.$ease-out-quad; }
+      &.slide-forward { animation: adw-menu-slide-forward 200ms e.easing('ease-out-cubic'); }
+      &.slide-back { animation: adw-menu-slide-back 200ms e.easing('ease-out-cubic'); }
 
       @include rtl {
         &.slide-forward { animation-name: adw-menu-slide-back; }

@@ -20,8 +20,9 @@ import {
   viewChild,
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { __observeResize } from 'adwaita-clinical';
+import { __observeResize, __loadStyles } from 'adwaita-clinical';
 import { __SwipeTracker, type __Swipeable } from 'adwaita-clinical/swipe';
+import { __AdwCarouselStyles } from './carousel-styles';
 
 /** adw-carousel.c SCROLL_TIMEOUT_DURATION: one wheel step per this many ms. */
 const SCROLL_TIMEOUT_DURATION = 150;
@@ -97,7 +98,6 @@ function isEditable(el: EventTarget | null): boolean {
       <ng-content />
     </div>
   `,
-  styleUrl: './carousel.scss',
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
@@ -114,6 +114,8 @@ function isEditable(el: EventTarget | null): boolean {
   },
 })
 export class AdwCarousel {
+  /** Shared stylesheets, added to the page once (decision 0071). */
+  protected readonly __styles = __loadStyles(__AdwCarouselStyles);
   private readonly dir = inject(Directionality, { optional: true });
   private readonly viewport = viewChild.required<ElementRef<HTMLElement>>('viewport');
   private readonly destroyRef = inject(DestroyRef);
@@ -447,8 +449,11 @@ export class AdwCarousel {
       },
       end: (_velocity, to) => {
         this.dragging.set(false);
-        viewport.style.removeProperty('scroll-snap-type');
+        // Scroll first, then let snapping back: turned on while the drag sits between pages, it
+        // snaps to the nearer page (usually the one the drag left) before the animation starts,
+        // so a short drag jumped back and then crossed the page again.
         this.scrollTo(Math.round(to));
+        if (!this.snapTimer) this.restoreSnap();
       },
     };
     const tracker = new __SwipeTracker(swipeable);

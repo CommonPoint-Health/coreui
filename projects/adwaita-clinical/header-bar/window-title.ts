@@ -2,7 +2,9 @@
 // Behaviour modelled on libadwaita src/adw-window-title.c and adw-window-title.ui (LGPL-2.1-or-later),
 // used under LGPL-3.0-or-later.
 import { ChangeDetectionStrategy, Component, ViewEncapsulation, input, numberAttribute } from '@angular/core';
-import { __uniqueId as uniqueId } from 'adwaita-clinical';
+import { __uniqueId as uniqueId, __loadStyles } from 'adwaita-clinical';
+import { __AdwHeaderBarStyles } from './header-bar-styles';
+import { __AdwToolbarsStyles } from './toolbars-styles';
 
 /**
  * A title and subtitle for a header bar (AdwWindowTitle), each on one line
@@ -31,12 +33,13 @@ import { __uniqueId as uniqueId } from 'adwaita-clinical';
       }
     </div>
   `,
-  styleUrl: './header-bar.scss',
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'adw-window-title' },
 })
 export class AdwWindowTitle {
+  /** Shared stylesheets, added to the page once (decision 0071). */
+  protected readonly __styles = __loadStyles(__AdwToolbarsStyles, __AdwHeaderBarStyles);
   /** The id of the title element, for `aria-labelledby`. */
   readonly titleId = uniqueId('adw-window-title');
 

@@ -21,8 +21,10 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { __uniqueId as uniqueId, __observeResize } from 'adwaita-clinical';
+import { __uniqueId as uniqueId, __observeResize, __loadStyles } from 'adwaita-clinical';
 import { AdwWindowTitle } from './window-title';
+import { __AdwHeaderBarStyles } from './header-bar-styles';
+import { __AdwToolbarsStyles } from './toolbars-styles';
 
 /** AdwCenteringPolicy. */
 export type CenteringPolicy = 'loose' | 'strict';
@@ -113,7 +115,6 @@ export class AdwHeaderBarTitle {}
       </div>
     </div>
   `,
-  styleUrl: './header-bar.scss',
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
@@ -125,6 +126,8 @@ export class AdwHeaderBarTitle {}
   },
 })
 export class AdwHeaderBar {
+  /** Shared stylesheets, added to the page once (decision 0071). */
+  protected readonly __styles = __loadStyles(__AdwToolbarsStyles, __AdwHeaderBarStyles);
   protected readonly context = inject(ADW_HEADER_BAR_CONTEXT, { optional: true });
   protected readonly defaultTitleId = uniqueId('adw-header-bar-title');
 
