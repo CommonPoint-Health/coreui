@@ -2,13 +2,10 @@
 // Derived from GTK gtk/gtkcolorchooserwidget.c (default palette, colour names) and gtk/gtkcolorutils.c
 // (HSV conversion) (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
 
+import { type __Rgba } from 'adwaita-clinical';
+
 /** An RGBA colour, channels 0–1. */
-export interface Rgba {
-  r: number;
-  g: number;
-  b: number;
-  a: number;
-}
+export type Rgba = __Rgba;
 
 /** Hue 0–1, saturation 0–1, value 0–1. */
 export interface Hsv {
@@ -84,23 +81,7 @@ export function defaultPaletteNames(): string[] {
   ];
 }
 
-const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
-
-/** Parses `#rgb`, `#rgba`, `#rrggbb` or `#rrggbbaa`; null otherwise. */
-export function parseHex(text: string): Rgba | null {
-  const m = /^#?([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.exec(text.trim());
-  if (!m) return null;
-  let hex = m[1]!;
-  if (hex.length <= 4) hex = [...hex].map((c) => c + c).join('');
-  const n = (i: number) => parseInt(hex.slice(i, i + 2), 16) / 255;
-  return { r: n(0), g: n(2), b: n(4), a: hex.length === 8 ? n(6) : 1 };
-}
-
-/** `#rrggbb`, or `#rrggbbaa` when not opaque. */
-export function toHex({ r, g, b, a }: Rgba): string {
-  const h = (n: number) => Math.round(clamp01(n) * 255).toString(16).padStart(2, '0');
-  return `#${h(r)}${h(g)}${h(b)}${a < 1 ? h(a) : ''}`;
-}
+export { __parseHex as parseHex, __toHex as toHex } from 'adwaita-clinical';
 
 /** gtk_rgb_to_hsv. */
 export function rgbToHsv({ r, g, b }: Rgba): Hsv {

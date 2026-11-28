@@ -15,6 +15,7 @@ export {
   type GnomeAccent,
 } from './lib/accent';
 export { type AccentAaPolicy } from './lib/color';
+export { type Rgba as __Rgba, parseHex as __parseHex, toHex as __toHex } from './lib/color';
 export { DENSITY_LEVELS, DensityService, nearestDensity, type Density } from './lib/density';
 export { FontService, type DocumentFont } from './lib/font';
 export {

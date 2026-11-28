@@ -2,7 +2,7 @@
 // Behaviour modelled on libadwaita src/adw-accent-color.c and adw-style-manager.c (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
 import { DOCUMENT, DestroyRef, Injectable, InjectionToken, PLATFORM_ID, computed, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { AccentAaPolicy, Rgb, accentColors, formatColor, parseColor } from './color';
+import { AccentAaPolicy, Rgba, accentColors, formatColor, parseColor } from './color';
 import { ACCENT_STORAGE } from './preference-storage';
 
 /** GNOME's nine accents, emitted as `--accent-<name>` presets by the Sass build. */
@@ -139,13 +139,13 @@ export class AccentService {
       return;
     }
     const source = parseColor(accent);
-    if (!source || source.alpha < 1) {
+    if (!source || source.a < 1) {
       throw new Error(`AccentService: "${accent}" is not a preset, 'system' or an opaque hex/rgb() colour.`);
     }
     this.applyColor(source);
   }
 
-  private applyColor(source: Rgb): void {
+  private applyColor(source: Rgba): void {
     const style = this.document.documentElement.style;
     const { bg, fg } = accentColors(source, this.config.aaPolicy ?? 'darken-fill');
     style.setProperty('--accent-bg-color', formatColor(bg));
@@ -190,7 +190,7 @@ function supportsAccentColor(doc: Document): boolean {
 }
 
 /** The computed sRGB value of `AccentColor`, or null if the browser does not resolve it. */
-function resolveAccentColor(doc: Document): Rgb | null {
+function resolveAccentColor(doc: Document): Rgba | null {
   const view = doc.defaultView;
   const probe = doc.createElement('span');
   probe.style.color = 'AccentColor';
@@ -199,7 +199,7 @@ function resolveAccentColor(doc: Document): Rgb | null {
   try {
     const value = view?.getComputedStyle(probe).color ?? '';
     const color = parseColor(value);
-    return color && color.alpha >= 1 ? color : null;
+    return color && color.a >= 1 ? color : null;
   } finally {
     probe.remove();
   }
