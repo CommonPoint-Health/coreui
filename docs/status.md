@@ -1722,6 +1722,22 @@ Domain C – Quality of life and bug fixes
   - [x] Lint tooling: ESLint (`npm run lint`), stylelint (`npm run lint:scss`), knip, jscpd, cloc; baseline recorded
   - [x] Skipped tests recorded: `e2e/regressions/toolkit-ui.spec.ts` skips the two carousel touchpad-wheel tests in
     Chromium only ("Chromium cannot synthesise precise (touchpad) wheel deltas"); they run in WebKit and Firefox
+  - [x] Dead code: `rangeContains` made public (calendar) and used by the range set; unreachable drop-target
+    branch, unused parameter and imports, needless exports removed (4531596)
+  - [x] Duplicated helpers: CDK `hasModifierKey`, one optional-number transform, shared keyboard guards
+    (`src/lib/keyboard.ts`), root font size, dropdown search text, preference allowlist (55f59bb);
+    `AdwDropdownBase` inlined into `AdwDropdown` (48d100d)
+  - [x] Over-defensive code: ResizeObserver, window and `composedPath` guards that the helpers already
+    cover (1325b87)
+  - [x] Type escapes: no `eslint-disable` left, no `this` aliases, eight avoidable `!` (f2528ca)
+  - [x] Comments: banner rules turned into plain section comments; one narrating comment (fe236ce)
+  - [x] Tests: shortcuts spec through its harnesses, breadcrumbs fitted through a resize, tautological
+    assertions removed (db813aa)
+  - [ ] Waiting on the maintainer (report IDs): public API naming P1–P14 (decision 0074 proposed),
+    aria-invalid on five controls (A1), menu arrow size (A2), first-tabbable / RTL detection / length-unit
+    helpers (DU-8–DU-12, DU-13), harness additions so the remaining spec DOM queries can go (TS-1, TS-4–TS-7),
+    the `as unknown as` adapters (TE-3, TE-4), header-bar ResizeObserver guard and EH-6–EH-10, and the
+    tooling findings (unused imports and constants, `no-useless-assignment`)
 - [x] C3 fluid UX (motion against libadwaita, layout shift, performance):
   - [x] Scale track animates only its colour, not the fill gradient (f66397a)
   - [x] Toolbar view compiled to 82.9 kB and failed the 64 kB `anyComponentStyle` budget in the demo's production
@@ -1775,6 +1791,12 @@ Domain C – Quality of life and bug fixes
   - [x] `Reorder and resize columns` story: the play function moved the column with Right in RTL too
     (direction-aware now). The full visual run had passed it; run on its own, RTL failed.
 - [ ] C4 consistency (with C2; see `docs/cleanup/report-2026-11-27.md`, SC / SD / SR items)
+  - [x] Shared SCSS values: button colour family, `styles/_states.scss`, shared shadows and fills in
+    `_mixins.scss`, `type()` mixin, numeric weights, dimmer opacity, navigation motion, `.tab-thumbnail`
+    scope, a reason on every `!important` group. Compiled CSS identical or equivalent (ed629af)
+  - [ ] Waiting on the maintainer: flat-button states and disabled `filter` (SC-6, SC-10; need a visual
+    run), the remaining `!important` removals (SC-12), and the density and type-scale changes that move
+    pixels (SD and SR items)
 - [x] Resizable split view sidebar (`navigation`): opt-in `resizable` and `[(sidebarWidth)]` (sp) on
   `adw-navigation-split-view` and `adw-overlay-split-view`; a separator over the sidebar's inner edge built
   like the paned divider (shared key helper), within the min / max widths, side by side only. Not in
