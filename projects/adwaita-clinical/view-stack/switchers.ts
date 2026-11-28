@@ -13,6 +13,7 @@ import {
   input,
   output,
 } from '@angular/core';
+import { FocusKeyManager } from '@angular/cdk/a11y';
 import { Directionality } from '@angular/cdk/bidi';
 import { AdwIndicatorBin, __indicatorDescription as indicatorDescription, __indicatorLabel as indicatorLabel } from 'adwaita-clinical/badge';
 import { AdwButton } from 'adwaita-clinical/button';
@@ -30,7 +31,6 @@ import {
 import { AdwViewStack, type AdwViewStackPage } from './view-stack';
 import { __uniqueId as uniqueId, __loadStyles } from 'adwaita-clinical';
 import { __AdwViewStackStyles } from './view-stack-styles';
-import { hasModifierKey } from '@angular/cdk/keycodes';
 
 /** The text on a badge: "999+" above 999, "" for 0. Internal. */
 export function badgeLabel(n: number): string {
@@ -73,26 +73,22 @@ export abstract class AdwViewSwitcherBase {
   }
 
   protected onKeydown(event: KeyboardEvent): void {
-    if (hasModifierKey(event, 'altKey', 'ctrlKey', 'metaKey')) return;
     const pages = this.pages();
     const current = pages.findIndex((p) => this.tabId(p) === (event.target as HTMLElement).id);
     if (current < 0) return;
-    const rtl = this.dir.value === 'rtl';
-    const step: Record<string, number> = {
-      ArrowRight: rtl ? -1 : 1,
-      ArrowLeft: rtl ? 1 : -1,
-      ArrowDown: 1,
-      ArrowUp: -1,
-    };
-    let next: number;
-    if (event.key === 'Home') next = 0;
-    else if (event.key === 'End') next = pages.length - 1;
-    else if (step[event.key] !== undefined) next = (current + step[event.key]! + pages.length) % pages.length;
-    else return;
-    event.preventDefault();
-    const page = pages[next]!;
-    this.select(page);
-    this.hostEl.querySelector<HTMLElement>(`#${this.tabId(page)}`)?.focus();
+    const focusTab = (page: AdwViewStackPage) => ({
+      focus: () => this.hostEl.querySelector<HTMLElement>(`#${this.tabId(page)}`)?.focus(),
+    });
+    const manager = new FocusKeyManager(pages.map(focusTab))
+      .withWrap()
+      .withHomeAndEnd()
+      .withVerticalOrientation(true)
+      .withHorizontalOrientation(this.dir.value);
+    manager.updateActiveItem(current);
+    manager.onKeydown(event);
+    const next = manager.activeItemIndex;
+    manager.destroy();
+    if (next !== null && next !== current) this.select(pages[next]!);
   }
 }
 
