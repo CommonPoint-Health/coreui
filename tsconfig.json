@@ -2,12 +2,9 @@
   "compileOnSave": false,
   "compilerOptions": {
     "paths": {
-      "adwaita-clinical": [
-        "./projects/adwaita-clinical/src/public-api.ts"
-      ],
-      "adwaita-clinical/*": [
-        "./projects/adwaita-clinical/*/public-api.ts"
-      ]
+      "ac-tauri-bridge": ["./dist/ac-tauri-bridge"],
+      "adwaita-clinical": ["./projects/adwaita-clinical/src/public-api.ts"],
+      "adwaita-clinical/*": ["./projects/adwaita-clinical/*/public-api.ts"],
     },
     "noImplicitOverride": true,
     "noPropertyAccessFromIndexSignature": true,
@@ -43,6 +40,18 @@
     },
     {
       "path": "./demo-base-app/tsconfig.app.json"
+    },
+    {
+      "path": "./projects/ngx-ac-tauri-bridge/tsconfig.lib.json"
+    },
+    {
+      "path": "./projects/ngx-ac-tauri-bridge/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/ac-tauri-bridge/tsconfig.lib.json"
+    },
+    {
+      "path": "./projects/ac-tauri-bridge/tsconfig.spec.json"
     }
   ]
 }

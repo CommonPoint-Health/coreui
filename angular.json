@@ -29,12 +29,8 @@
           "builder": "@angular/build:unit-test",
           "options": {
             "tsConfig": "projects/adwaita-clinical/tsconfig.spec.json",
-            "include": [
-              "**/*.spec.ts"
-            ],
-            "setupFiles": [
-              "projects/adwaita-clinical/test-setup.ts"
-            ]
+            "include": ["**/*.spec.ts"],
+            "setupFiles": ["projects/adwaita-clinical/test-setup.ts"]
           }
         },
         "storybook": {
@@ -77,12 +73,8 @@
           "options": {
             "browser": "demo-base-app/src/main.ts",
             "tsConfig": "demo-base-app/tsconfig.app.json",
-            "polyfills": [
-              "@angular/localize/init"
-            ],
-            "styles": [
-              "demo-base-app/src/styles.scss"
-            ],
+            "polyfills": ["@angular/localize/init"],
+            "styles": ["demo-base-app/src/styles.scss"],
             "outputPath": "dist/demo-base-app",
             "assets": [
               {
@@ -141,6 +133,58 @@
         "@schematics/angular:component": {
           "changeDetection": "OnPush",
           "style": "scss"
+        }
+      }
+    },
+    "ngx-ac-tauri-bridge": {
+      "projectType": "library",
+      "root": "projects/ngx-ac-tauri-bridge",
+      "sourceRoot": "projects/ngx-ac-tauri-bridge/src",
+      "prefix": "lib",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:ng-packagr",
+          "configurations": {
+            "production": {
+              "tsConfig": "projects/ngx-ac-tauri-bridge/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "projects/ngx-ac-tauri-bridge/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "projects/ngx-ac-tauri-bridge/tsconfig.spec.json"
+          }
+        }
+      }
+    },
+    "ac-tauri-bridge": {
+      "projectType": "library",
+      "root": "projects/ac-tauri-bridge",
+      "sourceRoot": "projects/ac-tauri-bridge/src",
+      "prefix": "lib",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:ng-packagr",
+          "configurations": {
+            "production": {
+              "tsConfig": "projects/ac-tauri-bridge/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "projects/ac-tauri-bridge/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "projects/ac-tauri-bridge/tsconfig.spec.json"
+          }
         }
       }
     }
