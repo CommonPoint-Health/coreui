@@ -119,7 +119,7 @@ export class AdwShortcutRegistry {
   /** Adds a section, binding its items' actions; returns a function that removes it again. */
   register(section: ShortcutsSection): () => void {
     this.list.update((l) => [...l, section]);
-    const unbind = section.items.filter((i) => i.action).map((i) => this.bind(i.accelerator, i.action!));
+    const unbind = section.items.flatMap((i) => (i.action ? [this.bind(i.accelerator, i.action)] : []));
     return () => {
       unbind.forEach((off) => off());
       this.list.update((l) => l.filter((s) => s !== section));

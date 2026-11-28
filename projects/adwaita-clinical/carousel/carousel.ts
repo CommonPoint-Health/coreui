@@ -416,12 +416,11 @@ export class AdwCarousel {
 
   /** Mouse drags go through the swipe tracker; touch stays native scrolling. */
   private attachMouseDrag(viewport: HTMLElement): void {
-    // eslint-disable-next-line @typescript-eslint/no-this-alias
-    const carousel = this;
+    const orientation = this.orientation;
     const swipeable: __Swipeable = {
       // Read on every drag, so they follow the inputs.
       get orientation() {
-        return carousel.orientation();
+        return orientation();
       },
       // One page per swipe, always: AdwCarousel:allow-long-swipes is not offered (decision 0048).
       allowLongSwipes: false,

@@ -414,10 +414,11 @@ export class AdwPopoverMenu extends RadioScope {
   ): void {
     if (this.rootMenu !== this) this.reset();
     this.nested.set(!!options.nested);
-    const popover = this.ensurePopover();
+    const ref = this.ensurePopover();
+    const popover = ref.instance;
     popover.__position.set(position);
     popover.__align.set(options.align ?? 'center');
-    this.popoverRef!.setInput('hasArrow', options.hasArrow ?? true);
+    ref.setInput('hasArrow', options.hasArrow ?? true);
     popover.__setElement(this.el);
     this.slide(this, null);
     popover.show(anchor, 'none');
@@ -496,16 +497,17 @@ export class AdwPopoverMenu extends RadioScope {
     submenu.parent.set(this);
     submenu.returnItem = from;
     submenu.nested.set(true);
-    const popover = submenu.ensurePopover();
+    const ref = submenu.ensurePopover();
+    const popover = ref.instance;
     popover.__position.set('end');
     popover.__align.set('start');
-    submenu.popoverRef!.setInput('hasArrow', false);
+    ref.setInput('hasArrow', false);
     popover.__setElement(submenu.el);
     popover.show(from.__element, 'none');
     this.openChild = submenu;
     // The nested box counts as this menu's (and its ancestors') for outside clicks and focus.
     const box = popover.element;
-    if (box) for (let m: AdwPopoverMenu | null = this; m; m = m.parent()) m.popoverRef?.instance.__owners.update((o) => [...o, box]);
+    if (box) for (const m of this.selfAndAncestors()) m.popoverRef?.instance.__owners.update((o) => [...o, box]);
     submenu.focusAfterRender(submenu, origin === 'keyboard' ? 'first' : 'none');
   }
 
@@ -514,9 +516,14 @@ export class AdwPopoverMenu extends RadioScope {
     if (!child) return;
     child.closeChild();
     const box = child.popoverRef?.instance.element;
-    if (box) for (let m: AdwPopoverMenu | null = this; m; m = m.parent()) m.popoverRef?.instance.__owners.update((o) => o.filter((x) => x !== box));
+    if (box) for (const m of this.selfAndAncestors()) m.popoverRef?.instance.__owners.update((o) => o.filter((x) => x !== box));
     child.popoverRef?.instance.hide(false);
     this.openChild = null;
+  }
+
+  private *selfAndAncestors(): Generator<AdwPopoverMenu> {
+    yield this;
+    for (let m = this.parent(); m; m = m.parent()) yield m;
   }
 
   /** Back to being a top-level menu (it was last shown as another menu's submenu). */
@@ -630,7 +637,7 @@ export class AdwPopoverMenu extends RadioScope {
     return true;
   }
 
-  private ensurePopover(): AdwPopover {
+  private ensurePopover(): ComponentRef<AdwPopover> {
     if (!this.popoverRef) {
       this.popoverRef = this.vcr.createComponent(AdwPopover);
       this.popoverRef.setInput('role', null);
@@ -639,7 +646,7 @@ export class AdwPopoverMenu extends RadioScope {
       popover.closed.subscribe(() => this.closed.emit());
       this.popoverSig.set(popover);
     }
-    return this.popoverRef.instance;
+    return this.popoverRef;
   }
 
   /** GtkStack SLIDE_LEFT_RIGHT: the incoming pane slides in (motion only, menu.scss). */

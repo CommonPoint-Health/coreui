@@ -37,7 +37,7 @@ export default tseslint.config(
       'no-useless-assignment': 'warn',
       'no-irregular-whitespace': 'warn',
       '@typescript-eslint/no-unused-expressions': 'warn',
-      '@typescript-eslint/no-this-alias': 'warn',
+      '@typescript-eslint/no-this-alias': 'error',
       '@angular-eslint/no-inputs-metadata-property': 'warn',
       '@angular-eslint/prefer-on-push-component-change-detection': 'error',
       '@angular-eslint/prefer-signals': 'warn',
@@ -46,7 +46,7 @@ export default tseslint.config(
         'error',
         { 'ts-expect-error': 'allow-with-description' },
       ],
-      '@eslint-community/eslint-comments/require-description': 'warn',
+      '@eslint-community/eslint-comments/require-description': 'error',
     },
   },
   {

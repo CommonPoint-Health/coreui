@@ -132,8 +132,14 @@ export class AdwColorButton extends __AdwButtonBase implements ControlValueAcces
 
   protected readonly swatchId = uniqueId('adw-color-button-swatch');
   protected readonly rgba = computed(() => parseHex(this.value() ?? ''));
-  protected readonly light = computed(() => (this.rgba() ? isLight(this.rgba()!) : true));
-  protected readonly description = computed(() => (this.rgba() ? describeColor(this.rgba()!) : ''));
+  protected readonly light = computed(() => {
+    const rgba = this.rgba();
+    return rgba ? isLight(rgba) : true;
+  });
+  protected readonly description = computed(() => {
+    const rgba = this.rgba();
+    return rgba ? describeColor(rgba) : '';
+  });
   protected override readonly kind = computed<'text' | 'image' | 'image-text'>(() => 'image');
 
   private onChange: (value: string | null) => void = () => {};
