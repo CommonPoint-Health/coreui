@@ -434,7 +434,7 @@ export class AdwTimeEntry implements ControlValueAccessor, Validator, AdwOverrid
   private onTouched: () => void = () => {};
   private onValidatorChange: () => void = () => {};
 
-  // ----------------------------------------------------------------- list
+  // list
 
   protected readonly listOpen = signal(false);
   /** The option with the list's focus (aria-activedescendant). */
@@ -481,7 +481,7 @@ export class AdwTimeEntry implements ControlValueAccessor, Validator, AdwOverrid
     });
   }
 
-  // ------------------------------------------------------------- segments
+  // segments
 
   protected segmentLabel(type: TimeSegment): string {
     return type === 'hour' ? HOURS : type === 'minute' ? MINUTES : PERIOD;
@@ -696,7 +696,7 @@ export class AdwTimeEntry implements ControlValueAccessor, Validator, AdwOverrid
     this.focus();
   }
 
-  // ----------------------------------------------------------------- list
+  // list
 
   protected toggleList(): void {
     if (this.listOpen()) this.popover().hide();
@@ -771,7 +771,7 @@ export class AdwTimeEntry implements ControlValueAccessor, Validator, AdwOverrid
     );
   }
 
-  // ---------------------------------------------------------------- forms
+  // forms
 
   writeValue(value: number | null): void {
     this.value.set(value === null || value === undefined ? null : wrapMinutes(value));

@@ -21,7 +21,7 @@ $card-shadow-hc:
   0 1px 3px 1px rgb(0 0 6 / 7%),
   0 2px 6px 2px rgb(0 0 6 / 3%) !default;
 
-// ---------------------------------------------------------------- adw.base
+// adw.base
 
 @mixin base {
   // The page surface. adw: _common.scss  .background (L25–28); GTK's window
@@ -81,7 +81,7 @@ $card-shadow-hc:
   }
 }
 
-// ---------------------------------------------------------------- adw.utilities
+// adw.utilities
 
 @mixin utilities {
   // adw: _common.scss  .background (L25–28)

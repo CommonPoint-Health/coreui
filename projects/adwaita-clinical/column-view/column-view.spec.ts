@@ -343,7 +343,7 @@ describe('AdwColumnView drag and drop, resizing and editing (decision 0040)', ()
   });
 });
 
-// ---------------------------------------------------------------- Phase 2a (decision 0066)
+// Phase 2a (decision 0066)
 
 interface Row {
   name: string;

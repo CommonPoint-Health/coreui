@@ -417,7 +417,7 @@ export class AdwColorChooser implements ControlValueAccessor {
     this.editIndex.set(null);
   }
 
-  // ---- palette keys: 2-D radio group (columns are hues, rows shades)
+  // palette keys: 2-D radio group (columns are hues, rows shades)
   protected onPaletteKey(event: KeyboardEvent): void {
     const rtl = this.dir?.value === 'rtl';
     const i = this.paletteStop();
@@ -465,7 +465,7 @@ export class AdwColorChooser implements ControlValueAccessor {
     });
   }
 
-  // ---- editor
+  // editor
   protected onPlanePointer(event: PointerEvent): void {
     if (event.button !== 0) return;
     const plane = event.currentTarget as HTMLElement;

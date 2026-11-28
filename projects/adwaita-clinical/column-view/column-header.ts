@@ -145,7 +145,7 @@ export class AdwColumnHeader implements OnDestroy {
     this.table.moveColumn(this.column, order.indexOf(this.column) + step);
   }
 
-  // ------------------------------------------------------------ resizing
+  // resizing
   // Own code, as the paned separator (decision 0015): CSS `resize` has no keyboard support and
   // does not apply to table cells.
 

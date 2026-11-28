@@ -269,7 +269,7 @@ export class AdwBottomSheet {
     this.userClose();
   }
 
-  // ------------------------------------------------------------ swipe to close
+  // swipe to close
   // adw-bottom-sheet.c: the swipe tracker covers the whole sheet for touch (get_swipe_area); a mouse
   // drags only the handle (allow-mouse-drag with the handle as the area). None while it cannot close
   // (prepare_cb).

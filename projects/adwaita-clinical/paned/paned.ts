@@ -310,7 +310,7 @@ export class AdwPaned {
     if (report || this.position() !== null) this.position.set(clamped);
   }
 
-  // ------------------------------------------------------------ pointer
+  // pointer
 
   protected onPointerDown(event: PointerEvent): void {
     if (event.button !== 0 || this.current() === null) return;
@@ -341,7 +341,7 @@ export class AdwPaned {
     return this.rtl ? rect.right - event.clientX : event.clientX - rect.left;
   }
 
-  // ------------------------------------------------------------ keyboard
+  // keyboard
 
   protected onHandleFocus(): void {
     this.originalPosition = this.current();

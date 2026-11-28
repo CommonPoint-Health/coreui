@@ -23,7 +23,7 @@ $ease: e.easing('ease');
 $ease-out-cubic: e.easing('ease-out-cubic');
 
 @layer adw.components {
-  // ------------------------------------------------------------ button row
+  // button row
 
   // adw: _lists.scss  row.button (L478–538)
   .adw-button-row {
@@ -91,7 +91,7 @@ $ease-out-cubic: e.easing('ease-out-cubic');
     }
   }
 
-  // ------------------------------------------------------------ entry row
+  // entry row
 
   // adw: _lists.scss  row.entry (L194–251)
   .adw-entry-row {
@@ -262,7 +262,7 @@ $ease-out-cubic: e.easing('ease-out-cubic');
     }
   }
 
-  // ------------------------------------------------------------ spin row
+  // spin row
 
   // adw: _lists.scss  row.spin (L260–293)
   .adw-spin-row .suffixes > .adw-spin-button {
@@ -338,7 +338,7 @@ $ease-out-cubic: e.easing('ease-out-cubic');
     }
   }
 
-  // ------------------------------------------------------------ expander row
+  // expander row
 
   // adw: _lists.scss  row.expander (L387–444), list > row.expander (L22–23)
   .adw-list > .adw-expander-row.expander {

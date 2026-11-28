@@ -39,7 +39,7 @@ $semantic-fills: ('destructive', 'success', 'error') !default;
 $dimmed-surfaces: ('window', 'view', 'card', 'dialog', 'popover', 'sidebar', 'secondary-sidebar',
   'headerbar', 'overview') !default;
 
-// ---------------------------------------------------------------- helpers
+// helpers
 
 @function _get($scheme, $name) {
   @return map.get(map.get(generated.$scheme-values, $scheme), $name);
@@ -67,7 +67,7 @@ $dimmed-surfaces: ('window', 'view', 'card', 'dialog', 'popover', 'sidebar', 'se
   @return math.div(math.round($n * 100), 100);
 }
 
-// ---------------------------------------------------------------- semantic fills
+// semantic fills
 
 // Returns (bg, fg) for a semantic fill after the AA policy.
 @function semantic-fill($scheme, $name) {
@@ -93,7 +93,7 @@ $dimmed-surfaces: ('window', 'view', 'card', 'dialog', 'popover', 'sidebar', 'se
   @return ($bg, $fg);
 }
 
-// ---------------------------------------------------------------- dim opacity
+// dim opacity
 
 // The lowest --dim-opacity (in 1 % steps, never below libadwaita's) at which
 // dimmed text reaches 4.5:1 on every surface of the scheme.
@@ -147,7 +147,7 @@ $dimmed-surfaces: ('window', 'view', 'card', 'dialog', 'popover', 'sidebar', 'se
   @return 100%;
 }
 
-// ---------------------------------------------------------------- output
+// output
 
 @mixin _overrides($scheme) {
   @each $name in $semantic-fills {

@@ -264,7 +264,7 @@ export class AdwColumnView<T> extends CdkTable<T> implements OnInit {
     super.ngOnInit();
   }
 
-  // ---------------------------------------------------------------- hidden columns
+  // hidden columns
 
   private readonly visibleCache = new WeakMap<readonly string[], { hidden: readonly string[]; result: readonly string[] }>();
 
@@ -294,7 +294,7 @@ export class AdwColumnView<T> extends CdkTable<T> implements OnInit {
     this.hiddenColumns.set(visible ? hidden.filter((c) => c !== column) : [...hidden, column]);
   }
 
-  // ---------------------------------------------------------------- virtual scrolling
+  // virtual scrolling
 
   /**
    * Inside a `cdk-virtual-scroll-viewport` only some rows exist: give assistive technology the
@@ -367,7 +367,7 @@ export class AdwColumnView<T> extends CdkTable<T> implements OnInit {
     });
   }
 
-  // ---------------------------------------------------------------- rows
+  // rows
 
   /** @internal */
   registerRow(row: AdwColumnViewRow): void {
@@ -422,7 +422,7 @@ export class AdwColumnView<T> extends CdkTable<T> implements OnInit {
     return this.selectionModel.isSelected(value);
   }
 
-  // ---------------------------------------------------------------- drag and drop (decision 0040)
+  // drag and drop (decision 0040)
   // CDK drag-drop through DragRef / DropListRef: rows and header cells are declared in the app's
   // templates, so the CdkDrag directives could not find drop lists inside this table's own template.
 
@@ -601,7 +601,7 @@ export class AdwColumnView<T> extends CdkTable<T> implements OnInit {
     });
   }
 
-  // ---------------------------------------------------------------- selection
+  // selection
 
   /** Selects one row's value, replacing the selection. */
   select(value: unknown): void {
@@ -684,7 +684,7 @@ export class AdwColumnView<T> extends CdkTable<T> implements OnInit {
     this.rowActivated.emit(row.value());
   }
 
-  // ---------------------------------------------------------------- sorting
+  // sorting
 
   /** @internal A header was clicked: same column flips, a new one sorts ascending (GtkColumnViewSorter). */
   sortBy(column: string): void {
@@ -695,7 +695,7 @@ export class AdwColumnView<T> extends CdkTable<T> implements OnInit {
     this.sortChange.emit({ column, direction });
   }
 
-  // ---------------------------------------------------------------- keyboard
+  // keyboard
 
   protected onFocusin(event: FocusEvent): void {
     const row = this.rowFor(event.target as Element);

@@ -226,7 +226,7 @@ export class AdwSplitHandle {
     this.width.set(clamped);
   }
 
-  // ------------------------------------------------------------ pointer
+  // pointer
 
   /** The divider's distance from the view's inline start edge, px. */
   private dividerPos(): number {
@@ -261,7 +261,7 @@ export class AdwSplitHandle {
     this.originalWidth = this.view.sidebarWidth();
   }
 
-  // ------------------------------------------------------------ keyboard
+  // keyboard
 
   protected onFocus(): void {
     this.originalWidth = this.view.sidebarWidth();

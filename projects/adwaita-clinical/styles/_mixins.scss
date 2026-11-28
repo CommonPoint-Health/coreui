@@ -78,7 +78,7 @@ $banner-color: #7d7d83 !default;
 $focus-ring-color: c.$focus_border_color !default;
 $focus-ring-color-hc: c.$focus_border_color_hc !default;
 
-// ---------------------------------------------------------------- environment
+// environment
 
 // Requires a parent selector: these wrap the current rule in an ancestor
 // condition on <html>. selector.nest applies the condition to every selector
@@ -166,7 +166,7 @@ $focus-ring-color-hc: c.$focus_border_color_hc !default;
   }
 }
 
-// ---------------------------------------------------------------- focus ring
+// focus ring
 
 // adw: _drawing.scss  focus-ring (L12–28)
 // $target: apply the ring to a descendant instead of the element itself.
@@ -219,7 +219,7 @@ $focus-ring-color-hc: c.$focus_border_color_hc !default;
   }
 }
 
-// ---------------------------------------------------------------- undershoot
+// undershoot
 
 // adw: _drawing.scss  undershoot (L30–71)
 // GTK draws undershoot as child nodes shown while content is scrolled past an
@@ -305,7 +305,7 @@ $focus-ring-color-hc: c.$focus_border_color_hc !default;
 
 }
 
-// ---------------------------------------------------------------- overshoot
+// overshoot
 
 // adw: _drawing.scss  overshoot (L73–111)
 // The glow GTK draws at an edge. $p: top, bottom, start or end.
@@ -340,7 +340,7 @@ $focus-ring-color-hc: c.$focus_border_color_hc !default;
   box-shadow: none;
 }
 
-// ---------------------------------------------------------------- background shadow
+// background shadow
 
 // adw: _drawing.scss  background-shadow (L113–123)
 // $direction: a gradient direction (to bottom, to top) or start / end (the
@@ -372,7 +372,7 @@ $focus-ring-color-hc: c.$focus_border_color_hc !default;
   }
 }
 
-// ---------------------------------------------------------------- Status
+// Status
 
 // The contextual status classes (decision 0068): libadwaita's semantic colours
 // and the clinical urgency levels, with the prefix of their custom properties.
@@ -393,7 +393,7 @@ $any-status: ':is(.success, .warning, .error, .urgent, .critical)';
   }
 }
 
-// ---------------------------------------------------------------- OSD
+// OSD
 
 // adw: _common.scss  %osd (L43–60)
 @mixin osd {
@@ -416,7 +416,7 @@ $any-status: ':is(.success, .warning, .error, .urgent, .critical)';
   background-clip: padding-box;
 }
 
-// ---------------------------------------------------------------- visually hidden
+// visually hidden
 
 @mixin visually-hidden {
   position: absolute !important;

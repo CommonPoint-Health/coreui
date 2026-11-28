@@ -356,7 +356,7 @@ export const Scrolling: Story = {
       </div>`,
   }),
 };
-// ---------------------------------------------------------------- Phase 2a (decision 0066, mockup `column-view`)
+// Phase 2a (decision 0066, mockup `column-view`)
 
 interface Appointment {
   name: string;

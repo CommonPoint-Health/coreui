@@ -59,7 +59,7 @@ $raised-shadow-color: color-mix(in srgb, var(--headerbar-shade-color) 50%, trans
 }
 
 @layer adw.components {
-  // ------------------------------------------------------------ AdwToolbarView
+  // AdwToolbarView
 
   .adw-toolbar-view {
     display: grid;
@@ -298,7 +298,7 @@ $raised-shadow-color: color-mix(in srgb, var(--headerbar-shade-color) 50%, trans
     }
   }
 
-  // ------------------------------------------------------------ AdwToolbar
+  // AdwToolbar
 
   // adw: .toolbar (L99–110)
   .adw-toolbar.toolbar {
@@ -321,7 +321,7 @@ $raised-shadow-color: color-mix(in srgb, var(--headerbar-shade-color) 50%, trans
 
   // %toolbar for the toolbar, action bar and search bar: header-bar/toolbars.scss, loaded once.
 
-  // ------------------------------------------------------------ AdwActionBar
+  // AdwActionBar
 
   .adw-action-bar {
     display: block;
@@ -372,7 +372,7 @@ $raised-shadow-color: color-mix(in srgb, var(--headerbar-shade-color) 50%, trans
     }
   }
 
-  // ------------------------------------------------------------ AdwSearchBar
+  // AdwSearchBar
 
   .adw-search-bar {
     display: block;

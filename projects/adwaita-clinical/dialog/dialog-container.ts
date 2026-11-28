@@ -127,7 +127,7 @@ export class AdwDialogContainer extends CdkDialogContainer<AdwDialogConfig> {
   });
   readonly closing = signal(false);
 
-  // ------------------------------------------------------------ size (adw-dialog.c set_content_size)
+  // size (adw-dialog.c set_content_size)
   // content-width / -height, else the content's natural size, measured once when the dialog opens.
   // With follows-content-size the dialog always takes its content's size.
   /** The width / height measured when it opened (followsContentSize false), in px. */
@@ -198,7 +198,7 @@ export class AdwDialogContainer extends CdkDialogContainer<AdwDialogConfig> {
     ['adw-dialog-sheet', ...this.options.sheetClass, this.bottomSheet() ? 'bottom-sheet' : 'floating'].join(' '),
   );
 
-  // ------------------------------------------------------------ swipe down to close (bottom sheet)
+  // swipe down to close (bottom sheet)
   // adw-dialog.c: the bottom sheet has no drag handle, so swipes are touch only (adw-bottom-sheet.c
   // allow-mouse-drag), anywhere on the sheet; none while the dialog cannot close (prepare_cb).
 
