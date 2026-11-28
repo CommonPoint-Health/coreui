@@ -121,7 +121,8 @@ Added by the maintainer on 2026-11-24, from the review of what Phase 1 skipped.
 Today only the regression suite runs in all three engines. The visual, a11y and text-spacing
 suites run in Chromium only. Clinical staff use iPads and Macs, where WebKit draws focus rings,
 scrollbars and `color-mix()` edge cases differently.
-- Add WebKit and Firefox projects for `e2e/a11y` and `e2e/text-spacing`, in all eight modes.
+- Add WebKit and Firefox projects for `e2e/a11y` and `e2e/text-spacing`. a11y runs there in the
+  engine-sensitive modes (light, dark, hc-dark, dense); text spacing in both fonts (decision 0073).
 - No committed screenshots for these engines; the visual suite stays Chromium only.
 - They stay local like the other Playwright suites; CI is unchanged.
 - Fix what they find, or record engine-specific exceptions with the reason.

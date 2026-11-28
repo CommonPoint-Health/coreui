@@ -59,6 +59,11 @@ for (const story of loadStories()) {
           if (ellipsis) continue;
           // So is Adwaita's fade (AdwFadingLabel), which sets the full text as its title while cut.
           if (el.matches('.adw-fading-label[title]')) continue;
+          // An uncut fading label is not clipped if its text fits the line. Firefox counts the
+          // label's untranslated box (it is placed by `inset` + `translate`) in scrollWidth.
+          if (el.matches('.adw-fading-label') && el.firstElementChild instanceof HTMLElement) {
+            if (el.firstElementChild.offsetWidth <= el.clientWidth + 1) continue;
+          }
           // A carousel hides its other pages, not their text; each page is still checked itself.
           if (el.matches('.adw-carousel > .viewport')) continue;
           // Tab overview thumbnails are scaled, decorative copies of pages taken before the overrides (decision 0037).
