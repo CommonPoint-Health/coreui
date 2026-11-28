@@ -146,7 +146,7 @@ export class AdwBottomSheet {
   /** The user can close the sheet (Escape, the dimming, dragging) (AdwBottomSheet:can-close). */
   readonly canClose = input(true, { transform: booleanAttribute });
   /** Show the bottom bar while the sheet is closed (AdwBottomSheet:reveal-bottom-bar). */
-  readonly revealBottomBar = input(true, { transform: booleanAttribute });
+  readonly revealBottomBars = input(true, { transform: booleanAttribute });
   /** The open sheet's accessible name (a dialog); default "Bottom Sheet". */
   readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
 
@@ -159,7 +159,7 @@ export class AdwBottomSheet {
   readonly bottomBarHeight = signal(0);
 
   protected readonly bar = contentChild(AdwBottomSheetBar);
-  protected readonly showingBar = computed(() => !!this.bar() && this.revealBottomBar());
+  protected readonly showingBar = computed(() => !!this.bar() && this.revealBottomBars());
   protected readonly blocking = computed(() => this.open() && this.modal());
   protected readonly dragOffset = signal<number | null>(null);
 

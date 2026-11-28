@@ -236,7 +236,7 @@ export class AdwHoldsPage {
                                            [iconName]="page.iconName()" />
                     }
                   </adw-view-stack>
-                  <adw-view-switcher-bar adwBottomBar [stack]="stack" [reveal]="narrow()" [attr.aria-label]="title()" />
+                  <adw-view-switcher-bar adwBottomBar [stack]="stack" [revealed]="narrow()" [attr.aria-label]="title()" />
                 </adw-toolbar-view>
                 @if (searchActive()) {
                   @if (results().length) {

@@ -56,7 +56,7 @@ import { __AdwDropdownStyles } from 'adwaita-clinical/dropdown';
  * rows, as in GTK, until it is open. In the list: arrows, Home / End, Page Up
  * / Down and typing move, Enter / Space / Tab choose, Escape closes. The
  * selected option shows at the end of the row, or as the subtitle with
- * `useSubtitle`. `enableSearch` adds a search entry. Angular forms or
+ * `useSubtitle`. `searchEnabled` adds a search entry. Angular forms or
  * `[(value)]`.
  */
 @Component({
@@ -75,7 +75,7 @@ import { __AdwDropdownStyles } from 'adwaita-clinical/dropdown';
       [attr.aria-describedby]="descriptionId()"
       [attr.aria-expanded]="dropdown.isOpen()"
       [attr.aria-controls]="dropdown.listId"
-      [attr.aria-activedescendant]="dropdown.isOpen() && !enableSearch() ? dropdown.activeId() : null"
+      [attr.aria-activedescendant]="dropdown.isOpen() && !searchEnabled() ? dropdown.activeId() : null"
       [attr.aria-invalid]="isInvalid() ? 'true' : null"
       (click)="onTriggerClick()"
       (keydown)="onKeydown($event)"
@@ -114,7 +114,7 @@ import { __AdwDropdownStyles } from 'adwaita-clinical/dropdown';
     </div>
 
     <div #popup class="adw-dropdown-popup combo">
-      @if (enableSearch()) {
+      @if (searchEnabled()) {
         <div class="dropdown-searchbar combo-searchbar">
           <adw-search-entry (stopSearch)="dropdown.close()">
             <input
@@ -168,7 +168,7 @@ export class AdwComboRow<T = unknown>
   /** Shows the selected option as the subtitle instead of at the end (AdwComboRow:use-subtitle). */
   readonly useSubtitle = input(false, { transform: booleanAttribute });
   /** Shows a search entry above the options (AdwComboRow:enable-search). */
-  readonly enableSearch = input(false, { transform: booleanAttribute });
+  readonly searchEnabled = input(false, { transform: booleanAttribute });
   readonly searchMatchMode = input<DropdownSearchMatchMode>('prefix');
   /**
    * A status colour (decision 0068), e.g. `warning` for a value outside the

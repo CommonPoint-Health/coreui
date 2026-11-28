@@ -239,12 +239,12 @@ describe('AdwSidebar drop targets', () => {
 @Component({
   imports: [AdwSidebar, AdwSidebarSection, AdwSidebarItem, AdwPopoverMenu, AdwMenuItem],
   template: `
-    <adw-sidebar #sidebar aria-label="Places" [mode]="mode()" [menuModel]="menu" (setupMenu)="setups.push($event?.title() ?? null)">
+    <adw-sidebar #sidebar aria-label="Places" [mode]="mode()" [menu]="menu" (setupMenu)="setups.push($event?.title() ?? null)">
       <adw-sidebar-section>
         <adw-sidebar-item title="Home" />
         <adw-sidebar-item title="Documents" />
       </adw-sidebar-section>
-      <adw-sidebar-section title="Bookmarks" [menuModel]="bookmarkMenu">
+      <adw-sidebar-section title="Bookmarks" [menu]="bookmarkMenu">
         <adw-sidebar-item title="Clinic" />
       </adw-sidebar-section>
     </adw-sidebar>

@@ -61,7 +61,7 @@ export const SEARCH_PLACEHOLDER = $localize`:@@adw.dropdown.search:Search…`;
  * The button keeps focus (role combobox, `aria-activedescendant`): Down / Up /
  * Home / End / Page Up / Page Down and typing move through the options, Enter,
  * Space or Tab choose, Escape closes. The popup lines up with the button's
- * start and is at least as wide (GTK). `enableSearch` adds a search entry,
+ * start and is at least as wide (GTK). `searchEnabled` adds a search entry,
  * which then takes focus. Angular forms: `formControl` / `ngModel`.
  */
 @Component({
@@ -131,7 +131,7 @@ export const SEARCH_PLACEHOLDER = $localize`:@@adw.dropdown.search:Search…`;
       [attr.aria-describedby]="ariaDescribedby()"
       [attr.aria-expanded]="isOpen()"
       [attr.aria-controls]="dropdown.listId"
-      [attr.aria-activedescendant]="isOpen() && !enableSearch() ? dropdown.activeId() : null"
+      [attr.aria-activedescendant]="isOpen() && !searchEnabled() ? dropdown.activeId() : null"
       [attr.aria-invalid]="isInvalid() ? 'true' : null"
       [attr.data-ac-open]="isOpen() ? '' : null"
       [disabled]="controlDisabled()"
@@ -145,7 +145,7 @@ export const SEARCH_PLACEHOLDER = $localize`:@@adw.dropdown.search:Search…`;
     }
 
     <div #popup class="adw-dropdown-popup" (mousedown)="onPopupMousedown($event)">
-      @if (enableSearch()) {
+      @if (searchEnabled()) {
         <div class="dropdown-searchbar">
           <adw-search-entry (stopSearch)="dropdown.close()">
             <input
@@ -184,7 +184,7 @@ export class AdwDropdown<T = unknown> extends __AdwValidatingValueAccessor<T | n
   readonly compareWith = input<(a: T | null, b: T | null) => boolean>((a, b) => a === b);
   readonly disabled = input(false, { transform: booleanAttribute });
   /** Shows a search entry above the options (GtkDropDown:enable-search). */
-  readonly enableSearch = input(false, { transform: booleanAttribute });
+  readonly searchEnabled = input(false, { transform: booleanAttribute });
   readonly searchMatchMode = input<DropdownSearchMatchMode>('prefix');
   /** Shows the control as invalid regardless of its form control. */
   readonly invalid = input(false, { transform: booleanAttribute });

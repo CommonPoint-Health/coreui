@@ -27,13 +27,13 @@ import { AdwSpinRowHarness } from './testing/rows-harness';
       <adw-spin-row title="Start" [min]="0" [max]="1439" [step]="30" [parse]="parse" [format]="format" [formControl]="start" />
     </adw-boxed-list>
     <adw-list-box id="plain">
-      <adw-list-header level="3">Morning</adw-list-header>
+      <adw-list-header headingLevel="3">Morning</adw-list-header>
       <adw-action-row title="Paracetamol" activatable />
       <adw-list-header>Evening</adw-list-header>
       <adw-action-row title="Enoxaparin" activatable />
     </adw-list-box>
     <adw-list-box id="select" selectionMode="single">
-      <adw-list-header level="3">Wards</adw-list-header>
+      <adw-list-header headingLevel="3">Wards</adw-list-header>
       <adw-action-row title="Ward 1" />
     </adw-list-box>
   `,

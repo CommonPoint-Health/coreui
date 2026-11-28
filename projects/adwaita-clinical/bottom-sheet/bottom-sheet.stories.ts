@@ -39,7 +39,7 @@ const meta: Meta<AdwBottomSheet> = {
           'stands in for the closed sheet and opens it when clicked. `[(open)]`, `fullWidth`, `align` (0 start … ' +
           '1 end), `showDragHandle` (drag it down to close; header bars in the sheet hide their title), `modal` ' +
           '(dims the content, makes it inert; the open sheet is a modal dialog named by `aria-label`), `canOpen`, ' +
-          '`canClose` (`closeAttempt`), `revealBottomBar`; `sheetHeight` / `bottomBarHeight` signals. Escape and ' +
+          '`canClose` (`closeAttempt`), `revealBottomBars`; `sheetHeight` / `bottomBarHeight` signals. Escape and ' +
           'the dimming close it; focus moves into the sheet and back. Give it a size. Harness: ' +
           '`adwaita-clinical/bottom-sheet/testing`.',
       },

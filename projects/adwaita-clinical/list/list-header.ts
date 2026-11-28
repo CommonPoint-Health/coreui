@@ -17,15 +17,15 @@ function optionalLevel(value: unknown): number | null {
  *
  * ```html
  * <adw-list-box>
- *   <adw-list-header level="3">Morning</adw-list-header>
+ *   <adw-list-header headingLevel="3">Morning</adw-list-header>
  *   <adw-action-row title="Paracetamol" subtitle="08:00" />
- *   <adw-list-header level="3">Evening</adw-list-header>
+ *   <adw-list-header headingLevel="3">Evening</adw-list-header>
  *   <adw-action-row title="Enoxaparin" subtitle="20:00" />
  * </adw-list-box>
  * ```
  *
  * Headers are not rows: arrow keys and selection skip them. In a plain list
- * the header is a list item; with `level` its text is also a heading of that
+ * the header is a list item; with `headingLevel` its text is also a heading of that
  * level, so screen-reader users can jump between sections. A selectable list
  * (listbox) can only hold options, so there the header is presentational (its
  * text is still read in the reading order); name the options so they make sense
@@ -35,7 +35,7 @@ function optionalLevel(value: unknown): number | null {
   selector: 'adw-list-header',
   exportAs: 'adwListHeader',
   template: `<span class="adw-list-header-text" [attr.role]="headingRole()"
-                   [attr.aria-level]="headingRole() ? level() : null"><ng-content /></span>`,
+                   [attr.aria-level]="headingRole() ? headingLevel() : null"><ng-content /></span>`,
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
@@ -49,9 +49,9 @@ export class AdwListHeader {
   private readonly list = inject(ADW_LIST, { optional: true });
 
   /** Heading level (1–6) of the header text in a plain list; none by default. */
-  readonly level = input<number | null, unknown>(null, { transform: optionalLevel });
+  readonly headingLevel = input<number | null, unknown>(null, { transform: optionalLevel });
 
   private readonly listbox = computed(() => (this.list?.selectionMode() ?? 'none') !== 'none');
   protected readonly role = computed(() => (this.listbox() ? 'presentation' : this.list ? 'listitem' : null));
-  protected readonly headingRole = computed(() => (!this.listbox() && this.level() !== null ? 'heading' : null));
+  protected readonly headingRole = computed(() => (!this.listbox() && this.headingLevel() !== null ? 'heading' : null));
 }

@@ -184,7 +184,7 @@ export class AdwMultiCombo<T = unknown> extends __AdwValueAccessor<T[]> implemen
   readonly popupConfig: DropdownPopupConfig = { align: 'start', hasArrow: false, gap: 6 };
   readonly autocomplete = signal(true).asReadonly();
   readonly multiple = true;
-  readonly enableSearch = signal(false).asReadonly();
+  readonly searchEnabled = signal(false).asReadonly();
 
   readonly controlDisabled = computed(() => this.disabled() || this.formDisabled());
   /** @internal (chip host) */

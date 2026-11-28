@@ -82,7 +82,7 @@ export class AdwDropdownHarness extends ComponentHarness {
     return (await this.button()).sendKeys(key);
   }
 
-  /** Types into the search entry (the list must be open with `enableSearch`). */
+  /** Types into the search entry (the list must be open with `searchEnabled`). */
   async search(text: string): Promise<void> {
     const search = await this.searchInput();
     if (!search) throw new Error('The dropdown has no open search entry.');

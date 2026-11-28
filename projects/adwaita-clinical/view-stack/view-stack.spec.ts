@@ -33,7 +33,7 @@ import { AdwViewStackHarness, AdwViewSwitcherHarness } from './testing/view-stac
         <adw-view-stack-page name="messages" title="Messages" iconName="mail-unread-symbolic" needsAttention
                              startsSection sectionTitle="Inbox">Messages page</adw-view-stack-page>
       </adw-view-stack>
-      <adw-view-switcher-bar [stack]="stack" [reveal]="reveal()" aria-label="Bar" />
+      <adw-view-switcher-bar [stack]="stack" [revealed]="reveal()" aria-label="Bar" />
       <adw-inline-view-switcher [stack]="stack" [displayMode]="mode()" aria-label="Inline" />
       <adw-view-switcher-sidebar [stack]="stack" aria-label="Sidebar" />
     </div>

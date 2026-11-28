@@ -144,7 +144,7 @@ import { AdwToggle, AdwToggleGroup } from 'adwaita-clinical/toggle-group';
           </div>
           <div class="demo-field">
             <label for="in-dropdown-search">Dropdown with search</label>
-            <adw-dropdown buttonId="in-dropdown-search" enableSearch searchMatchMode="substring" [(value)]="drug">
+            <adw-dropdown buttonId="in-dropdown-search" searchEnabled searchMatchMode="substring" [(value)]="drug">
               @for (d of drugs; track d) {
                 <adw-option [value]="d">{{ d }}</adw-option>
               }

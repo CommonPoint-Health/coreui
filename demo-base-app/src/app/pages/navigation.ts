@@ -204,7 +204,7 @@ const NAMES = ['Carmen Ruiz', 'Dmitri Volkov', 'Emeka Obi', 'Fatima Khan', 'Grac
                 </ng-template>
               </adw-view-stack-page>
             </adw-view-stack>
-            <adw-view-switcher-bar adwBottomBar [stack]="stack1" reveal aria-label="Chart, bottom bar" />
+            <adw-view-switcher-bar adwBottomBar [stack]="stack1" revealed aria-label="Chart, bottom bar" />
           </adw-toolbar-view>
         </div>
       </section>
@@ -267,7 +267,7 @@ const NAMES = ['Carmen Ruiz', 'Dmitri Volkov', 'Emeka Obi', 'Fatima Khan', 'Grac
               <adw-icon name="list-add-symbolic" />
             </button>
           </adw-tab-bar>
-          <adw-tab-view #tabs class="demo-grow" [(selected)]="selectedChart" [menuModel]="tabMenu"
+          <adw-tab-view #tabs class="demo-grow" [(selected)]="selectedChart" [menu]="tabMenu"
                         (closePage)="closeChart($event.name())" (pageReordered)="reorder($event)">
             @for (chart of charts(); track chart.id) {
               <adw-tab-page [name]="chart.id" [title]="chart.title" [pinned]="!!chart.pinned" [needsAttention]="!!chart.attention"

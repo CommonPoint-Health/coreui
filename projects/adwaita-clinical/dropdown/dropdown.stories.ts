@@ -14,7 +14,7 @@ const ROUTES = ['Oral', 'Intravenous', 'Intramuscular', 'Subcutaneous', 'Topical
   imports: [AdwDropdown, AdwOption, AdwOptionSection],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <adw-dropdown aria-label="Route" [value]="'Intravenous'" [enableSearch]="search()" [flat]="flat()">
+    <adw-dropdown aria-label="Route" [value]="'Intravenous'" [searchEnabled]="search()" [flat]="flat()">
       @if (sections()) {
         <adw-option-section title="Enteral">
           @for (r of enteral; track r) {
@@ -152,7 +152,7 @@ const meta: Meta<AdwDropdown> = {
           'Import from `adwaita-clinical/dropdown`. `<adw-dropdown [(value)]>` with `<adw-option [value]>` children ' +
           '(GtkDropDown; APG Select-only Combobox). The button keeps focus; arrows, Home / End, Page Up / Down and ' +
           'typing move, Enter / Space / Tab choose, Escape closes. The popup lines up with the button and is at ' +
-          'least as wide. `enableSearch` (+ `searchMatchMode`: prefix, substring, exact), `flat`, `placeholder` ' +
+          'least as wide. `searchEnabled` (+ `searchMatchMode`: prefix, substring, exact), `flat`, `placeholder` ' +
           '("(None)"), `compareWith`, `disabled`, `invalid`; `buttonId` for `<label for>`, or `aria-label` / ' +
           '`aria-labelledby`. `adw-option-section [title]` groups options under a header (GtkDropDown:header-factory; ' +
           'role group), in `adw-combo-row` too; a search hides sections it empties. Angular forms. ' +
@@ -233,7 +233,7 @@ export const Interactive: Story = {
             <adw-option [value]="r">{{ r }}</adw-option>
           }
         </adw-dropdown>
-        <adw-dropdown aria-label="Ward" enableSearch searchMatchMode="substring">
+        <adw-dropdown aria-label="Ward" searchEnabled searchMatchMode="substring">
           <adw-option value="1">Cardiology</adw-option>
           <adw-option value="2">Neurology</adw-option>
           <adw-option value="3">Oncology</adw-option>

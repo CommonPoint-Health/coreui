@@ -60,7 +60,7 @@ const meta: Meta<AdwViewStack> = {
           '`hhomogeneous` / `vhomogeneous` (both on by default, as GTK): the stack takes its largest page\'s width / ' +
           'height, so switching does not move what is around it; lazy content counts once created. ' +
           'Switchers take `[stack]`: `adw-view-switcher` (tablist; `policy` `wide` / `narrow`; the header bar title ' +
-          'widget), `adw-view-switcher-bar` (bottom bar, `reveal`, needs two pages), `adw-inline-view-switcher` ' +
+          'widget), `adw-view-switcher-bar` (bottom bar, `revealed`, needs two pages), `adw-inline-view-switcher` ' +
           '(toggle group look; `displayMode` `labels` / `icons` / `both`, `flat`, `round`, `homogeneous`) and ' +
           '`adw-view-switcher-sidebar` (an `adw-sidebar`; `mode`, `filter`, `aria-label`, `activated`). Tabs: one tab stop; ' +
           'arrows / Home / End move and switch (mirrored in RTL). Badges are described ("Has a badge: 3."). ' +
@@ -95,7 +95,7 @@ export const Narrow: Story = {
                         style="inline-size: 360px; block-size: 520px">
         <adw-header-bar adwTopBar title="Chart" />
         ${pages()}
-        <adw-view-switcher-bar adwBottomBar [stack]="stack" reveal aria-label="Chart" />
+        <adw-view-switcher-bar adwBottomBar [stack]="stack" revealed aria-label="Chart" />
       </adw-toolbar-view>`,
   }),
 };

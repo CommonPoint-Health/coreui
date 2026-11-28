@@ -55,7 +55,7 @@ function entryRowTemplate(suffix: string): string {
                [readOnly]="!editable()"
                [disabled]="isDisabled()"
                [attr.autocomplete]="autocomplete()"
-               [attr.inputmode]="inputmode()"
+               [attr.inputmode]="inputMode()"
                [attr.maxlength]="maxLength() || null"
                [attr.aria-invalid]="invalid() ? 'true' : null"
                (input)="onInput(field.value)"
@@ -121,7 +121,7 @@ export abstract class AdwEntryRowBase extends AdwListRowBase implements ControlV
   /** The `autocomplete` attribute of the text field. */
   readonly autocomplete = input<string | null>(null);
   /** The `inputmode` attribute of the text field. */
-  readonly inputmode = input<string | null>(null);
+  readonly inputMode = input<string | null>(null);
   /** Maximum length of the text; 0 = no limit (GtkEditable max-length). */
   readonly maxLength = input(0, { transform: numberAttribute });
 

@@ -193,7 +193,7 @@ export class AdwTabPage {
  * (`reorderPage()`, `reorderForward()` …) emits `pageReordered` with the new
  * order; apply it to your pages (decision 0025).
  *
- * Context menu: give `menuModel` an `adw-popover-menu`; right-clicking a tab,
+ * Context menu: give `menu` an `adw-popover-menu`; right-clicking a tab,
  * Shift+F10 or the Menu key opens it under the tab. `setupMenu` emits the page
  * first (and `menuPage` holds it) and null once the menu closed, so the items
  * can act on that page (`closeOtherPages(view.menuPage()!)` …).
@@ -228,7 +228,7 @@ export class AdwTabView {
   /** A page was dragged onto this view from another (decision 0040); move it in your lists. */
   readonly pageTransferred = output<TabPageTransfer>();
   /** The tabs' context menu (AdwTabView:menu-model). */
-  readonly menuModel = input<AdwPopoverMenu | null>(null);
+  readonly menu = input<AdwPopoverMenu | null>(null);
   /** The page a context menu opens for, then null once it closed (AdwTabView::setup-menu). */
   readonly setupMenu = output<AdwTabPage | null>();
   /** A page's activatable indicator was clicked (AdwTabView::indicator-activated). */
@@ -359,10 +359,10 @@ export class AdwTabView {
 
   /**
    * @internal Opens the context menu for `page` under `anchor` (adw-tab-box.c do_popup):
-   * no arrow, start-aligned. False without a `menuModel`.
+   * no arrow, start-aligned. False without a `menu`.
    */
   openMenu(page: AdwTabPage, anchor: HTMLElement, origin: 'keyboard' | 'mouse'): boolean {
-    const menu = this.menuModel();
+    const menu = this.menu();
     if (!menu) return false;
     if (menu.isOpen()) return true;
     this.menuPageSig.set(page);
@@ -442,7 +442,7 @@ export class AdwTabBarEnd {}
  * focus, Enter / Space select, Delete / Backspace close. A middle click also
  * closes. The close button shows on the selected and hovered tabs; it is not
  * a tab stop (GTK's can-focus false), so the keys close instead. With the
- * view's `menuModel`, a right click, Shift+F10 or the Menu key opens the tab's
+ * view's `menu`, a right click, Shift+F10 or the Menu key opens the tab's
  * context menu.
  */
 @Component({

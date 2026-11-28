@@ -164,7 +164,7 @@ describe('AdwTabView / AdwTabBar', () => {
   imports: [AdwTabView, AdwTabPage, AdwTabBar, AdwPopoverMenu, AdwMenuItem],
   template: `
     <adw-tab-bar [view]="view" aria-label="Charts" />
-    <adw-tab-view #view [(selected)]="selected" [menuModel]="withMenu() ? menu : null"
+    <adw-tab-view #view [(selected)]="selected" [menu]="withMenu() ? menu : null"
                   (closePage)="close($event.name())" (pageReordered)="reorder($event)"
                   (setupMenu)="setups.push($event?.name() ?? null)">
       @for (chart of charts(); track chart.id) {

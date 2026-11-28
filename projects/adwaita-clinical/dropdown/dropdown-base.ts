@@ -45,7 +45,7 @@ export function noMatchesLabel(search: string): string {
 /** What every DropdownController host has. Internal. */
 interface DropdownHostBase<T> {
   readonly compareWith: Signal<(a: T | null, b: T | null) => boolean>;
-  readonly enableSearch: Signal<boolean>;
+  readonly searchEnabled: Signal<boolean>;
   readonly searchMatchMode: Signal<DropdownSearchMatchMode>;
   readonly controlDisabled: Signal<boolean>;
   readonly options: Signal<readonly AdwOption[]>;
@@ -264,7 +264,7 @@ export class DropdownController<T = unknown> implements AdwOptionParent {
     // GtkDropDown makes the popup at least as wide as the button.
     popup.style.minInlineSize = this.host.popupConfig.align === 'start' ? `${anchor.offsetWidth}px` : '';
     popover.__setElement(popup);
-    popover.show(anchor, this.host.enableSearch() && !this.isAutocomplete() ? 'first' : 'none');
+    popover.show(anchor, this.host.searchEnabled() && !this.isAutocomplete() ? 'first' : 'none');
     afterNextRender(
       () => {
         const selected = this.selectedOption();
@@ -348,7 +348,7 @@ export class DropdownController<T = unknown> implements AdwOptionParent {
       this.onAutocompleteKeydown(event);
       return;
     }
-    const inSearch = this.host.enableSearch() && event.target !== this.host.trigger();
+    const inSearch = this.host.searchEnabled() && event.target !== this.host.trigger();
     const open = this.isOpen();
     const active = this.active();
 
@@ -368,7 +368,7 @@ export class DropdownController<T = unknown> implements AdwOptionParent {
           return;
       }
       // Typing opens the list on the first match (APG).
-      if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey && !this.host.enableSearch()) {
+      if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey && !this.host.searchEnabled()) {
         this.open('first');
         afterNextRender(() => this.keys.onKeydown(event), { injector: this.injector });
       }

@@ -26,7 +26,7 @@ import { AdwDropdownHarness } from './testing/dropdown-harness';
       <adw-option value="ml">mL</adw-option>
     </adw-dropdown>
 
-    <adw-dropdown id="c" aria-label="Ward" enableSearch searchMatchMode="substring" [(value)]="ward">
+    <adw-dropdown id="c" aria-label="Ward" searchEnabled searchMatchMode="substring" [(value)]="ward">
       <adw-option value="1">Cardiology</adw-option>
       <adw-option value="2">Neurology</adw-option>
       <adw-option value="3">Oncology</adw-option>
@@ -153,7 +153,7 @@ describe('AdwDropdown', () => {
 @Component({
   imports: [AdwDropdown, AdwOption, AdwOptionSection],
   template: `
-    <adw-dropdown aria-label="Ward" enableSearch searchMatchMode="substring" [(value)]="ward">
+    <adw-dropdown aria-label="Ward" searchEnabled searchMatchMode="substring" [(value)]="ward">
       <adw-option-section title="Medicine">
         <adw-option value="card">Cardiology</adw-option>
         <adw-option value="neuro">Neurology</adw-option>

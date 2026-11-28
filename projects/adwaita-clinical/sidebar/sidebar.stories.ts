@@ -70,8 +70,8 @@ const meta: Meta<AdwSidebar> = {
           'The `.navigation-sidebar` class is the styling hook. Drag and drop (decision 0040): `dropTypes` ' +
           '(`DataTransfer` types such as `text/uri-list` or `Files`) and `dropEffect` make every item a drop target; ' +
           '`dropped` emits `{ index, dataTransfer, types, effect }`. Any drag resting on an item for 500 ms selects and ' +
-          'activates it, unless the item sets `[dragMotionActivate]="false"`. Context menu: `menuModel` (or a section\'s ' +
-          '`menuModel`, which wins) takes an `adw-popover-menu`; a right click, long press, Shift+F10 or the Menu key ' +
+          'activates it, unless the item sets `[dragMotionActivate]="false"`. Context menu: `menu` (or a section\'s ' +
+          '`menu`, which wins) takes an `adw-popover-menu`; a right click, long press, Shift+F10 or the Menu key ' +
           'opens it under the item; `setupMenu` emits the item, then null when it closes, and `menuItem` holds it. ' +
           'Harnesses: `adwaita-clinical/sidebar/testing`.',
       },
@@ -199,7 +199,7 @@ export const ContextMenu: Story = {
     template: `
       <div class="background" style="display: flex; gap: 16px; padding: 16px; align-items: start">
         <div class="sidebar-pane" style="${pane}">
-          <adw-sidebar #sidebar aria-label="Chart" [(selected)]="selected" [menuModel]="itemMenu">${items}</adw-sidebar>
+          <adw-sidebar #sidebar aria-label="Chart" [(selected)]="selected" [menu]="itemMenu">${items}</adw-sidebar>
         </div>
         <span class="dimmed">Right-click an item, or press Shift+F10. Last: {{ last || '–' }}</span>
         <adw-popover-menu #itemMenu aria-label="Item">

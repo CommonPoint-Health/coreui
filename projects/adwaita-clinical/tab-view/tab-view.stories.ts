@@ -91,7 +91,7 @@ const meta: Meta<AdwTabView> = {
           'switch from anywhere in the view. Pinned tabs come first, icon only, not closable. `closeOtherPages()`, ' +
           '`closePagesBefore()` / `closePagesAfter()` ask to close several (never pinned ones). `reorderPage()`, ' +
           '`reorderBackward()` / `reorderForward()` / `reorderFirst()` / `reorderLast()` keep pinned pages first and ' +
-          'emit `pageReordered` with the new `order` for the app to apply. Context menu: `[menuModel]` takes an ' +
+          'emit `pageReordered` with the new `order` for the app to apply. Context menu: `[menu]` takes an ' +
           '`adw-popover-menu`; a right click, Shift+F10 or the Menu key opens it under the tab; `setupMenu` and ' +
           '`menuPage()` give the page. Drag and drop (decision 0040): drag a tab to reorder it (pinned tabs among ' +
           'pinned ones) or onto another tab bar on the page, which emits `pageTransferred` on the target view ' +
@@ -184,7 +184,7 @@ export const ContextMenu: Story = {
     template: `
       <div class="background" style="display: flex; flex-direction: column; block-size: 380px">
         <adw-tab-bar [view]="view" aria-label="Open charts" />
-        <adw-tab-view #view [(selected)]="selected" [menuModel]="tabMenu" style="flex: 1 1 auto"
+        <adw-tab-view #view [(selected)]="selected" [menu]="tabMenu" style="flex: 1 1 auto"
                       (closePage)="charts = remove(charts, $event.name())"
                       (pageReordered)="charts = sortBy(charts, $event.order)">
           @for (chart of charts; track chart.id) {
@@ -247,7 +247,7 @@ export const DragAndDrop: Story = {
         @for (side of ['left', 'right']; track side) {
           <div class="card" style="display: flex; flex-direction: column; min-block-size: 300px; overflow: hidden">
             <adw-tab-bar [view]="tv" [aria-label]="side === 'left' ? 'First group' : 'Second group'" inline />
-            <adw-tab-view #tv [attr.data-side]="side" [menuModel]="menu" style="flex: 1 1 auto"
+            <adw-tab-view #tv [attr.data-side]="side" [menu]="menu" style="flex: 1 1 auto"
                           [selected]="side === 'left' ? selectedLeft : selectedRight"
                           (selectedChange)="side === 'left' ? (selectedLeft = $event) : (selectedRight = $event)"
                           (pageReordered)="groups = { left: side === 'left' ? sortBy(groups.left, $event.order) : groups.left,

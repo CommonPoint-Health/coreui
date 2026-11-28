@@ -137,7 +137,7 @@ class TabSnapshotOutlet {
            (keydown)="onKeydown($event)">
         <adw-toolbar-view>
           <adw-header-bar adwTopBar [title]="title()" [showTitle]="!!title()">
-            @if (enableSearch()) {
+            @if (searchEnabled()) {
               <button adw-toggle-button adwHeaderBarStart [(active)]="searching"
                       [attr.aria-label]="labels.search" [attr.title]="labels.search">
                 <adw-icon name="edit-find-symbolic" />
@@ -148,7 +148,7 @@ class TabSnapshotOutlet {
                       [attr.aria-label]="labels.menu"></button>
             }
           </adw-header-bar>
-          @if (enableSearch()) {
+          @if (searchEnabled()) {
             <adw-search-bar adwTopBar [(searchModeEnabled)]="searching" [keyCaptureWidget]="overviewEl()">
               <adw-search-entry>
                 <input adw-entry type="search" [attr.aria-label]="labels.search" [placeholder]="labels.placeholder"
@@ -260,7 +260,7 @@ export class AdwTabOverview {
   /** The header bar title; the overview is named "Open Tabs" without one. */
   readonly title = input<string>('');
   /** Search tabs by title, tooltip and keyword (AdwTabOverview:enable-search). */
-  readonly enableSearch = input(true, { transform: booleanAttribute });
+  readonly searchEnabled = input(true, { transform: booleanAttribute });
   /** Show the new tab button; handle `createTab` (AdwTabOverview:enable-new-tab). */
   readonly enableNewTab = input(false, { transform: booleanAttribute });
   /** A menu in the header bar, e.g. to reopen closed tabs (AdwTabOverview:secondary-menu). */
@@ -424,7 +424,7 @@ export class AdwTabOverview {
 
   protected onKeydown(event: KeyboardEvent): void {
     const mod = event.ctrlKey || event.metaKey;
-    if (mod && !event.altKey && event.key.toLowerCase() === 'f' && this.enableSearch()) {
+    if (mod && !event.altKey && event.key.toLowerCase() === 'f' && this.searchEnabled()) {
       // adw-tab-overview.c: Ctrl / ⌘+F toggles the search.
       event.preventDefault();
       this.searching.update((s) => !s);

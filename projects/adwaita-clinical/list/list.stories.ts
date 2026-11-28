@@ -29,7 +29,7 @@ import { AdwListHeader } from './list-header';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <adw-boxed-list>
-      <adw-combo-row title="Route" value="iv" enableSearch>
+      <adw-combo-row title="Route" value="iv" searchEnabled>
         <adw-option value="po">Oral</adw-option>
         <adw-option value="iv">Intravenous</adw-option>
         <adw-option value="sc">Subcutaneous</adw-option>
@@ -96,7 +96,7 @@ const meta: Meta<AdwBoxedList> = {
           '(`[(active)]`), `adw-entry-row` / `adw-password-entry-row` (`[(text)]`, floating title, apply button), ' +
           '`adw-spin-row` (`[(value)]`) and `adw-expander-row` (`[(expanded)]`, nested rows); the value rows ' +
           'work with Angular forms. `adw-link-row` (`uri`, `[(visited)]`, `activateLink`) opens a link, in a new tab ' +
-          'unless it is `mailto:`. `adw-list-header` (`level`) heads a section of an `adw-list-box`. Rows built on ' +
+          'unless it is `mailto:`. `adw-list-header` (`headingLevel`) heads a section of an `adw-list-box`. Rows built on ' +
           'the action row take `titleSelectable` / `subtitleSelectable`; spin rows take `parse` / `format`. ' +
           'Harnesses: `adwaita-clinical/list/testing`.',
       },
@@ -356,10 +356,10 @@ export const SectionHeaders: Story = {
     template: `
       <div class="background" style="${page}">
         <adw-list-box separators>
-          <adw-list-header level="3">Morning</adw-list-header>
+          <adw-list-header headingLevel="3">Morning</adw-list-header>
           <adw-action-row title="Paracetamol" subtitle="1 g, 08:00" />
           <adw-action-row title="Omeprazole" subtitle="20 mg, 08:00" />
-          <adw-list-header level="3">Evening</adw-list-header>
+          <adw-list-header headingLevel="3">Evening</adw-list-header>
           <adw-action-row title="Enoxaparin" subtitle="40 mg, 20:00" />
         </adw-list-box>
         <adw-list-box richList selectionMode="single" [(value)]="ward" aria-label="Ward">

@@ -100,7 +100,7 @@ export class AdwSidebarSection {
   /** The section's heading. Untitled sections are set apart by a separator. */
   readonly title = input<string>('');
   /** Context menu for this section's items, instead of the sidebar's (AdwSidebarSection:menu-model). */
-  readonly menuModel = input<AdwPopoverMenu | null>(null);
+  readonly menu = input<AdwPopoverMenu | null>(null);
 
   /** @internal */
   readonly items = contentChildren(AdwSidebarItem);
@@ -162,7 +162,7 @@ class SidebarKeyOption {
  * activate (`activated`, also selecting). In page mode the items are activatable
  * rows; activating one selects it and emits `activated`.
  *
- * Context menu: give `menuModel` (or a section's `menuModel`) an
+ * Context menu: give `menu` (or a section's `menu`) an
  * `adw-popover-menu`; a right click, long press, Shift+F10 or the Menu key opens
  * it under the item. `setupMenu` emits the item first (`menuItem` holds it) and
  * null once the menu closed, so the menu's items can act on it.
@@ -296,7 +296,7 @@ export class AdwSidebar {
   /** Content was dropped on an item (AdwSidebar::drop); the app reads it from `dataTransfer`. */
   readonly dropped = output<SidebarDropEvent>();
   /** The items' context menu, unless their section has one (AdwSidebar:menu-model). */
-  readonly menuModel = input<AdwPopoverMenu | null>(null);
+  readonly menu = input<AdwPopoverMenu | null>(null);
   /** The item a context menu opens for, then null once it closed (AdwSidebar::setup-menu). */
   readonly setupMenu = output<AdwSidebarItem | null>();
 
@@ -351,7 +351,7 @@ export class AdwSidebar {
 
   /** adw-sidebar.c get_menu_model: the section's menu, else the sidebar's. */
   protected menuFor(section: AdwSidebarSection): AdwPopoverMenu | null {
-    return section.menuModel() ?? this.menuModel();
+    return section.menu() ?? this.menu();
   }
 
   protected onMenuOpened(item: AdwSidebarItem): void {

@@ -207,7 +207,7 @@ export class AdwViewSwitcher extends AdwViewSwitcherBase {
  * header bar. It stays hidden with fewer than two pages.
  *
  * ```html
- * <adw-view-switcher-bar [stack]="stack" [reveal]="narrow()" aria-label="Chart" />
+ * <adw-view-switcher-bar [stack]="stack" [revealed]="narrow()" aria-label="Chart" />
  * ```
  */
 @Component({
@@ -223,7 +223,7 @@ export class AdwViewSwitcher extends AdwViewSwitcherBase {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'adw-view-switcher-bar',
-    '[hidden]': '!revealed()',
+    '[hidden]': '!shown()',
   },
 })
 export class AdwViewSwitcherBar {
@@ -232,12 +232,12 @@ export class AdwViewSwitcherBar {
   /** The stack to switch (AdwViewSwitcherBar:stack). */
   readonly stack = input.required<AdwViewStack>();
   /** Whether the bar is shown (AdwViewSwitcherBar:reveal). */
-  readonly reveal = input(false, { transform: booleanAttribute });
+  readonly revealed = input(false, { transform: booleanAttribute });
   /** Accessible name of the tab list. */
   readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
 
   /** Shown only when revealed and there is something to switch between (update_bar_revealed). */
-  readonly revealed = computed(() => this.reveal() && this.stack().visiblePages().length > 1);
+  protected readonly shown = computed(() => this.revealed() && this.stack().visiblePages().length > 1);
 }
 
 /** AdwInlineViewSwitcherDisplayMode. */
