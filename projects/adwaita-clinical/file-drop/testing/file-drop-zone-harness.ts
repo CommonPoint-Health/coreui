@@ -54,6 +54,11 @@ export class AdwFileDropZoneHarness extends ComponentHarness {
     return (await this.chooseButton()).getProperty<boolean>('disabled');
   }
 
+  /** Whether the bound form control shows as invalid (`aria-invalid` on the zone's group). */
+  async isInvalid(): Promise<boolean> {
+    return (await (await this.locatorFor('[role="group"]')()).getAttribute('aria-invalid')) === 'true';
+  }
+
   async isCompact(): Promise<boolean> {
     return (await this.host()).hasClass('compact');
   }

@@ -105,6 +105,11 @@ export class AdwToggleButtonHarness extends AdwButtonHarnessBase {
   async toggle(): Promise<void> {
     return this.click();
   }
+
+  /** Whether the bound form control shows as invalid (`aria-invalid`). */
+  async isInvalid(): Promise<boolean> {
+    return (await (await this.host()).getAttribute('aria-invalid')) === 'true';
+  }
 }
 
 /** Harness for `<adw-button-content>`. */

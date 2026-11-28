@@ -114,10 +114,11 @@ $indicator-space: $indicator-size + 2 * 2px - 2px + 6px;
     }
 
     // adw: modelbutton arrow (L158–177)
+    // min- sizes, as upstream: the glyph follows --ac-icon-size (.large-icons) and the box grows with it.
     > .arrow {
       flex: none;
-      inline-size: 16px;
-      block-size: 16px;
+      min-inline-size: 16px;
+      min-block-size: 16px;
       margin-inline-start: 6px;
       margin-inline-end: -2px;
       opacity: c.$dimmer_opacity;

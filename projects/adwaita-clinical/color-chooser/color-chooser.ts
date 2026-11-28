@@ -17,6 +17,8 @@ import {
   model,
   signal,
   untracked,
+  DestroyRef,
+  type OnInit,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { Directionality } from '@angular/cdk/bidi';
@@ -36,7 +38,7 @@ import {
   rgbToHsv,
   toHex,
 } from './color';
-import { type AdwDropEvent, AdwDropTarget, __uniqueId as uniqueId, __loadStyles } from 'adwaita-clinical';
+import { type AdwDropEvent, AdwDropTarget, __uniqueId as uniqueId, __loadStyles, __trackInvalid } from 'adwaita-clinical';
 import { __AdwColorChooserStyles } from './color-chooser-styles';
 import { hasModifierKey } from '@angular/cdk/keycodes';
 
@@ -113,7 +115,7 @@ const swatch = (hex: string, label: string): Swatch => {
   host: { class: 'adw-color-chooser', '(keydown.escape)': 'onEscape($event)' },
   template: `
     @if (!editing()) {
-      <div class="palette" role="radiogroup" [attr.aria-label]="paletteLabel">
+      <div class="palette" role="radiogroup" [attr.aria-label]="paletteLabel" [attr.aria-invalid]="invalid() ? 'true' : null">
         @for (s of palette; track s.hex; let i = $index) {
           <button
             type="button"
@@ -146,7 +148,7 @@ const swatch = (hex: string, label: string): Swatch => {
         <button type="button" class="adw-color-swatch add" [attr.aria-label]="addLabel" [disabled]="isDisabled()" (click)="addCustom()">
           <adw-icon name="list-add-symbolic" />
         </button>
-        <div class="custom-swatches" role="radiogroup" [attr.aria-labelledby]="customId">
+        <div class="custom-swatches" role="radiogroup" [attr.aria-labelledby]="customId" [attr.aria-invalid]="invalid() ? 'true' : null">
           @for (s of custom(); track $index; let i = $index) {
             <button
               type="button"
@@ -238,12 +240,15 @@ const swatch = (hex: string, label: string): Swatch => {
     }
   `,
 })
-export class AdwColorChooser implements ControlValueAccessor {
+export class AdwColorChooser implements ControlValueAccessor, OnInit {
   /** Shared stylesheets, added to the page once (decision 0071). */
   protected readonly __styles = __loadStyles(__AdwColorChooserStyles);
   private readonly dir = inject(Directionality, { optional: true });
   private readonly el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly injector = inject(Injector);
+  private readonly destroyRef = inject(DestroyRef);
+  /** The bound form control is invalid and has been touched or changed. */
+  protected readonly invalid = signal(false);
 
   /** The colour, as hex (GtkColorChooser:rgba). */
   readonly value = model<string | null>(null);
@@ -321,6 +326,10 @@ export class AdwColorChooser implements ControlValueAccessor {
         if (hex && toHex(hsvToRgb(this.hsv(), this.rgba().a)) !== hex) this.syncHsv();
       });
     });
+  }
+
+  ngOnInit(): void {
+    __trackInvalid(this.injector, this.destroyRef, this.invalid);
   }
 
   private readonly formDisabled = signal(false);

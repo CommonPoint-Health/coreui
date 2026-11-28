@@ -11,6 +11,11 @@ export class AdwColorChooserHarness extends ComponentHarness {
     return new HarnessPredicate(AdwColorChooserHarness, options);
   }
 
+  /** Whether the bound form control shows as invalid (`aria-invalid` on the swatch groups). */
+  async isInvalid(): Promise<boolean> {
+    return (await this.locatorForOptional('[role="radiogroup"][aria-invalid="true"]')()) !== null;
+  }
+
   /** The names of the palette swatches ("Color: Blue" …). */
   async getPaletteLabels(): Promise<string[]> {
     const swatches = await this.locatorForAll('.palette > .adw-color-swatch')();

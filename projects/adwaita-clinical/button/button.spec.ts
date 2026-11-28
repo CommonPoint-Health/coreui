@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 import { Component, signal } from '@angular/core';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
 import { AdwIcon } from 'adwaita-clinical/icon';
@@ -161,5 +161,26 @@ describe('AdwToggleButton', () => {
     expect(await italic.isDisabled()).toBe(true);
     await italic.toggle();
     expect(host.control.value).toBe(true);
+  });
+});
+
+@Component({
+  imports: [AdwToggleButton, ReactiveFormsModule],
+  template: `<button adw-toggle-button [formControl]="consent">I agree</button>`,
+})
+class InvalidToggleHost {
+  readonly consent = new FormControl(false, { nonNullable: true, validators: Validators.requiredTrue });
+}
+
+describe('AdwToggleButton validity', () => {
+  it('sets aria-invalid once the invalid control is touched', async () => {
+    const fixture = TestBed.createComponent(InvalidToggleHost);
+    fixture.detectChanges();
+    const toggle = await TestbedHarnessEnvironment.loader(fixture).getHarness(AdwToggleButtonHarness);
+    expect(await toggle.isInvalid()).toBe(false);
+    fixture.componentInstance.consent.markAsTouched();
+    expect(await toggle.isInvalid()).toBe(true);
+    await toggle.toggle();
+    expect(await toggle.isInvalid()).toBe(false);
   });
 });

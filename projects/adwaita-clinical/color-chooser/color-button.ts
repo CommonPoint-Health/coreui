@@ -13,13 +13,15 @@ import {
   input,
   model,
   signal,
+  DestroyRef,
+  type OnInit,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { AdwButton, __AdwButtonBase } from 'adwaita-clinical/button';
 import { ADW_DIALOG_DATA, AdwDialogDefault, AdwDialogRef, AdwDialogService } from 'adwaita-clinical/dialog';
 import { AdwHeaderBar } from 'adwaita-clinical/header-bar';
 import { AdwToolbarView, AdwTopBar } from 'adwaita-clinical/toolbar-view';
-import { __uniqueId as uniqueId, __loadStyles } from 'adwaita-clinical';
+import { __uniqueId as uniqueId, __loadStyles, __trackInvalid } from 'adwaita-clinical';
 import { describeColor, isLight, parseHex, toHex } from './color';
 import { AdwColorChooser } from './color-chooser';
 import { __AdwColorChooserStyles } from './color-chooser-styles';
@@ -100,6 +102,7 @@ export class AdwColorDialogContent {
     class: 'adw-color-button color',
     'aria-haspopup': 'dialog',
     '[attr.aria-describedby]': 'ariaLabel() ? swatchId : null',
+    '[attr.aria-invalid]': 'invalid() ? "true" : null',
     '(click)': 'open()',
     '(blur)': 'onTouched()',
   },
@@ -116,11 +119,14 @@ export class AdwColorDialogContent {
     ></span>
   `,
 })
-export class AdwColorButton extends __AdwButtonBase implements ControlValueAccessor {
+export class AdwColorButton extends __AdwButtonBase implements ControlValueAccessor, OnInit {
   /** Shared stylesheets, added to the page once (decision 0071). */
   protected readonly __styles = __loadStyles(__AdwButtonStyles, __AdwColorChooserStyles);
   private readonly dialogs = inject(AdwDialogService);
   private readonly injector = inject(Injector);
+  private readonly destroyRef = inject(DestroyRef);
+  /** The bound form control is invalid and has been touched or changed. */
+  protected readonly invalid = signal(false);
 
   /** The colour, as hex (GtkColorDialogButton:rgba). */
   readonly value = model<string | null>(null);
@@ -162,6 +168,10 @@ export class AdwColorButton extends __AdwButtonBase implements ControlValueAcces
         this.onChange(hex);
       }
     });
+  }
+
+  ngOnInit(): void {
+    __trackInvalid(this.injector, this.destroyRef, this.invalid);
   }
 
   writeValue(value: string | null): void {

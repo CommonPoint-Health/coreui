@@ -20,6 +20,8 @@ import {
   output,
   signal,
   untracked,
+  DestroyRef,
+  type OnInit,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
@@ -41,7 +43,7 @@ import {
   startOfWeek,
 } from 'date-fns';
 import { AdwIcon } from 'adwaita-clinical/icon';
-import { __uniqueId as uniqueId } from 'adwaita-clinical';
+import { __uniqueId as uniqueId, __trackInvalid } from 'adwaita-clinical';
 import { __DateRangeSet, dayKey, normalizeRange, type AdwDateRange } from './date-range';
 
 /** What clicking days chooses: one day, or a range of days (decision 0063). */
@@ -135,6 +137,7 @@ const MAX_MONTHS = 3;
     class: 'adw-calendar view',
     role: 'group',
     '[attr.aria-labelledby]': 'labelledby()',
+    '[attr.aria-invalid]': 'invalid() ? "true" : null',
     '[class.range]': "selection() === 'range'",
     '[class.multi-month]': 'monthCount() > 1',
     '[class.disabled]': 'isDisabled()',
@@ -247,11 +250,14 @@ const MAX_MONTHS = 3;
     </ng-template>
   `,
 })
-export class AdwCalendar implements ControlValueAccessor {
+export class AdwCalendar implements ControlValueAccessor, OnInit {
   private readonly locale = inject(LOCALE_ID);
   private readonly dir = inject(Directionality, { optional: true });
   private readonly el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly injector = inject(Injector);
+  private readonly destroyRef = inject(DestroyRef);
+  /** The bound form control is invalid and has been touched or changed. */
+  protected readonly invalid = signal(false);
 
   /** The chosen day (GtkCalendar:date), or null. Single selection. */
   readonly value = model<Date | null>(null);
@@ -395,6 +401,10 @@ export class AdwCalendar implements ControlValueAccessor {
         if (clamped.getTime() !== day.getTime()) this.focusDay.set(clamped);
       });
     });
+  }
+
+  ngOnInit(): void {
+    __trackInvalid(this.injector, this.destroyRef, this.invalid);
   }
 
   /** The range shown: the chosen one, or its start alone while the end is being chosen. */

@@ -3,6 +3,7 @@ import { Component, LOCALE_ID, signal } from '@angular/core';
 import { TestKey } from '@angular/cdk/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
+import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AdwCalendar, weekStartFor } from './calendar';
 import { __DateRangeSet, rangeContains, type AdwDateRange } from './date-range';
 import { AdwCalendarHarness } from './testing/calendar-harness';
@@ -209,5 +210,26 @@ describe('rangeContains', () => {
     const reversed: AdwDateRange = { start: range.end, end: range.start };
     expect(rangeContains(reversed, new Date(2026, 11, 25))).toBe(true);
     expect(rangeContains(reversed, new Date(2026, 11, 27))).toBe(false);
+  });
+});
+
+@Component({
+  imports: [AdwCalendar, ReactiveFormsModule],
+  template: `<adw-calendar [formControl]="date" />`,
+})
+class InvalidHost {
+  readonly date = new FormControl<Date | null>(null, Validators.required);
+}
+
+describe('AdwCalendar validity', () => {
+  it('sets aria-invalid once the invalid control is touched', async () => {
+    const fixture = TestBed.createComponent(InvalidHost);
+    fixture.detectChanges();
+    const cal = await TestbedHarnessEnvironment.loader(fixture).getHarness(AdwCalendarHarness);
+    expect(await cal.isInvalid()).toBe(false);
+    fixture.componentInstance.date.markAsTouched();
+    expect(await cal.isInvalid()).toBe(true);
+    fixture.componentInstance.date.setValue(new Date(2026, 10, 15));
+    expect(await cal.isInvalid()).toBe(false);
   });
 });

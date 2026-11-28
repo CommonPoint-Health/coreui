@@ -17,10 +17,13 @@ import {
   output,
   signal,
   viewChild,
+  DestroyRef,
+  Injector,
+  type OnInit,
 } from '@angular/core';
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { AdwDropTarget, __uniqueId as uniqueId, type AdwDropEvent } from 'adwaita-clinical';
+import { AdwDropTarget, __uniqueId as uniqueId, type AdwDropEvent, __trackInvalid } from 'adwaita-clinical';
 import { AdwButton } from 'adwaita-clinical/button';
 import { AdwIcon, type IconName } from 'adwaita-clinical/icon';
 
@@ -129,6 +132,7 @@ export function formatFileSize(bytes: number, locale: string): string {
     <div
       class="zone"
       role="group"
+      [attr.aria-invalid]="invalid() ? 'true' : null"
       [attr.aria-labelledby]="compact() ? null : titleId"
       [attr.aria-describedby]="description() && !compact() ? descriptionId : null"
       [attr.aria-label]="compact() ? heading() : null"
@@ -173,9 +177,13 @@ export function formatFileSize(bytes: number, locale: string): string {
     '[class.disabled]': 'isDisabled()',
   },
 })
-export class AdwFileDropZone implements ControlValueAccessor {
+export class AdwFileDropZone implements ControlValueAccessor, OnInit {
   private readonly announcer = inject(LiveAnnouncer);
   private readonly locale = inject(LOCALE_ID);
+  private readonly injector = inject(Injector);
+  private readonly destroyRef = inject(DestroyRef);
+  /** The bound form control is invalid and has been touched or changed. */
+  protected readonly invalid = signal(false);
   private readonly plural = new Intl.PluralRules(this.locale);
 
   /** The files added. */
@@ -318,6 +326,10 @@ export class AdwFileDropZone implements ControlValueAccessor {
       );
     }
     if (parts.length) this.announcer.announce(parts.join('. '));
+  }
+
+  ngOnInit(): void {
+    __trackInvalid(this.injector, this.destroyRef, this.invalid);
   }
 
   writeValue(value: File[] | null): void {

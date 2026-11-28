@@ -14,10 +14,13 @@ import {
   input,
   model,
   signal,
+  DestroyRef,
+  Injector,
+  type OnInit,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { AdwIcon } from 'adwaita-clinical/icon';
-import { __AdwDisabledLink, __loadStyles } from 'adwaita-clinical';
+import { __AdwDisabledLink, __loadStyles, __trackInvalid } from 'adwaita-clinical';
 import { AdwButtonContent } from './button-content';
 import { __AdwButtonStyles } from './button-styles';
 
@@ -140,18 +143,27 @@ export class AdwButton extends AdwButtonBase {
   host: {
     class: 'toggle',
     '[attr.aria-pressed]': 'active() ? "true" : "false"',
+    '[attr.aria-invalid]': 'invalid() ? "true" : null',
     '(click)': 'toggle()',
     '(blur)': 'onTouched()',
   },
 })
-export class AdwToggleButton extends AdwButtonBase implements ControlValueAccessor {
+export class AdwToggleButton extends AdwButtonBase implements ControlValueAccessor, OnInit {
   /** Shared stylesheets, added to the page once (decision 0071). */
   protected readonly __styles = __loadStyles(__AdwButtonStyles);
   /** Whether the button is pressed (GtkToggleButton:active). */
   readonly active = model(false);
+  private readonly injector = inject(Injector);
+  private readonly destroyRef = inject(DestroyRef);
+  /** The bound form control is invalid and has been touched or changed. */
+  protected readonly invalid = signal(false);
 
   private onChange: (value: boolean) => void = () => {};
   protected onTouched: () => void = () => {};
+
+  ngOnInit(): void {
+    __trackInvalid(this.injector, this.destroyRef, this.invalid);
+  }
 
   /** Flips the state, as a click does. */
   toggle(): void {

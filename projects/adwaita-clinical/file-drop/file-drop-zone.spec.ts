@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 import { Component, signal, viewChild } from '@angular/core';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
@@ -155,5 +155,24 @@ describe('AdwFileDropZone compact', () => {
     expect(await zone.isCompact()).toBe(true);
     expect(await zone.getHeading()).toBe('Insurance card');
     expect(await zone.getChooseLabel()).toBe('Drop or choose');
+  });
+});
+
+@Component({
+  imports: [ReactiveFormsModule, AdwFileDropZone],
+  template: `<adw-file-drop-zone heading="Drop the referral here" [formControl]="files" />`,
+})
+class InvalidHost {
+  readonly files = new FormControl<File[]>([], { nonNullable: true, validators: Validators.required });
+}
+
+describe('AdwFileDropZone validity', () => {
+  it('sets aria-invalid once the invalid control is touched', async () => {
+    const fixture = TestBed.createComponent(InvalidHost);
+    fixture.detectChanges();
+    const zone = await TestbedHarnessEnvironment.loader(fixture).getHarness(AdwFileDropZoneHarness);
+    expect(await zone.isInvalid()).toBe(false);
+    fixture.componentInstance.files.markAsTouched();
+    expect(await zone.isInvalid()).toBe(true);
   });
 });

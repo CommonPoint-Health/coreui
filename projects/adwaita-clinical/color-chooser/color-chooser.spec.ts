@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 import { Component, signal } from '@angular/core';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TestKey } from '@angular/cdk/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
@@ -170,5 +170,32 @@ describe('AdwColorButton', () => {
     [...host.querySelectorAll<HTMLButtonElement>('.buttons > button')].find((b) => b.textContent!.includes('Select'))!.click();
     await new Promise((r) => setTimeout(r, 30));
     expect(fixture.componentInstance.tag.value).toBe('#9141ac');
+  });
+});
+
+@Component({
+  imports: [AdwColorChooser, AdwColorButton, ReactiveFormsModule],
+  template: `
+    <adw-color-chooser [formControl]="chosen" />
+    <button adw-color-button aria-label="Tag colour" [formControl]="tag"></button>
+  `,
+})
+class InvalidHost {
+  readonly chosen = new FormControl<string | null>(null, Validators.required);
+  readonly tag = new FormControl<string | null>(null, Validators.required);
+}
+
+describe('AdwColorChooser and AdwColorButton validity', () => {
+  it('set aria-invalid once the invalid control is touched', async () => {
+    const fixture = TestBed.createComponent(InvalidHost);
+    fixture.detectChanges();
+    const chooser = await TestbedHarnessEnvironment.loader(fixture).getHarness(AdwColorChooserHarness);
+    const button = (fixture.nativeElement as HTMLElement).querySelector('button.adw-color-button')!;
+    expect(await chooser.isInvalid()).toBe(false);
+    expect(button.getAttribute('aria-invalid')).toBeNull();
+    fixture.componentInstance.chosen.markAsTouched();
+    fixture.componentInstance.tag.markAsTouched();
+    expect(await chooser.isInvalid()).toBe(true);
+    expect(button.getAttribute('aria-invalid')).toBe('true');
   });
 });
