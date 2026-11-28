@@ -293,11 +293,11 @@
         }
       }
 
-      .adw-tab-overview.inverted & .tab-indicator {
+      @at-root .adw-tab-overview.inverted .tab-thumbnail .tab-indicator {
         justify-self: end;
       }
 
-      .adw-tab-overview.inverted & .tab-close-button {
+      @at-root .adw-tab-overview.inverted .tab-thumbnail .tab-close-button {
         justify-self: start;
       }
 

@@ -1717,7 +1717,7 @@ Domain C – Quality of life and bug fixes
   - [x] OpenDyslexic line metrics: `normal` line 1.30 em instead of 1.82 em (decision 0047, f66397a)
   - [x] Hidden view stack pages kept their measured size: `__observeResize` gains `skipHidden`; clamp, flow box,
     wrap box, grid view and paned use it, so switching pages no longer flashes one-letter-per-line text (a84c41d)
-- [ ] C2 leftovers from generated code (run with C4 as one cleanup under `docs/cleanup_agent.md`; baseline and
+- [x] C2 leftovers from generated code (run with C4 as one cleanup under `docs/cleanup_agent.md`; baseline and
   inventory in `docs/cleanup/`, accepted by the maintainer 2026-11-27):
   - [x] Lint tooling: ESLint (`npm run lint`), stylelint (`npm run lint:scss`), knip, jscpd, cloc; baseline recorded
   - [x] Skipped tests recorded: `e2e/regressions/toolkit-ui.spec.ts` skips the two carousel touchpad-wheel tests in
@@ -1733,11 +1733,17 @@ Domain C – Quality of life and bug fixes
   - [x] Comments: banner rules turned into plain section comments; one narrating comment (fe236ce)
   - [x] Tests: shortcuts spec through its harnesses, breadcrumbs fitted through a resize, tautological
     assertions removed (db813aa)
-  - [ ] Waiting on the maintainer (report IDs): public API naming P1–P14 (decision 0074 proposed),
-    aria-invalid on five controls (A1), menu arrow size (A2), first-tabbable / RTL detection / length-unit
-    helpers (DU-8–DU-12, DU-13), harness additions so the remaining spec DOM queries can go (TS-1, TS-4–TS-7),
-    the `as unknown as` adapters (TE-3, TE-4), header-bar ResizeObserver guard and EH-6–EH-10, and the
-    tooling findings (unused imports and constants, `no-useless-assignment`)
+  - [x] Second round, after the maintainer's determinations (report 2026-11-27): lint findings (952226f);
+    one form-validity tracker (5cd8927); aria-invalid on five controls and the menu arrow size, A1 / A2
+    (f3164e6); pt lengths, DU-10 (df11d78); one status icon map (d7cbd81); colour helpers, DU-4 (54387ed);
+    one tabbable helper, DU-8 (ef3baf6); CDK Directionality everywhere, DU-9 / EH-6 (df5c97a); view
+    switchers on FocusKeyManager, DU-11 (4dc7b51); shared ControlValueAccessor base, DU-12 (d4d6742); error
+    handling, EH-7–EH-10 (0e79bba); type-safe key manager adapters and dropdown hosts, TE-3 / TE-4 (4dcd836)
+  - [x] Public API naming, decision 0074 P1–P14 (5a219af … b1ddfe4, a828d85). P13 kept as it is
+  - [x] Tests: OnPush spec hosts, CVA disable and invalid tests, TS-5 (0bbb5d9); harnesses for the remaining
+    components, TS-6 (9c25b35); readonly, disabled and invalid stories, TS-7 (16d9c2f)
+  - [ ] Kept as they are (maintainer): spec assertions on internal classes and `--ac-*` values where no
+    harness method covers them (TS-1, TS-4)
 - [x] C3 fluid UX (motion against libadwaita, layout shift, performance):
   - [x] Scale track animates only its colour, not the fill gradient (f66397a)
   - [x] Toolbar view compiled to 82.9 kB and failed the 64 kB `anyComponentStyle` budget in the demo's production
@@ -1794,9 +1800,11 @@ Domain C – Quality of life and bug fixes
   - [x] Shared SCSS values: button colour family, `styles/_states.scss`, shared shadows and fills in
     `_mixins.scss`, `type()` mixin, numeric weights, dimmer opacity, navigation motion, `.tab-thumbnail`
     scope, a reason on every `!important` group. Compiled CSS identical or equivalent (ed629af)
-  - [ ] Waiting on the maintainer: flat-button states and disabled `filter` (SC-6, SC-10; need a visual
-    run), the remaining `!important` removals (SC-12), and the density and type-scale changes that move
-    pixels (SD and SR items)
+  - [x] Density and type scale, SD-1–SD-4, SR-1, SR-2 (d8de8b0): `--ac-spacing` gaps, density properties
+    for fixed control sizes, `sidebar-row-min-height`, `small-control-min-height` and
+    `list-row-padding-block` keys, 82 % caption size. Icon sizes (SR-3) and 8 / 10 px gaps (SR-4) kept
+  - [x] Kept as they are (maintainer): flat-button states and the disabled `filter` (SC-6, SC-10)
+  - [ ] Remaining `!important` removals (SC-12): each needs the visual suite
 - [x] Resizable split view sidebar (`navigation`): opt-in `resizable` and `[(sidebarWidth)]` (sp) on
   `adw-navigation-split-view` and `adw-overlay-split-view`; a separator over the sidebar's inner edge built
   like the paned divider (shared key helper), within the min / max widths, side by side only. Not in
