@@ -203,4 +203,8 @@ export class AdwTagEntryHarness extends ComponentHarness {
   async isDisabled(): Promise<boolean> {
     return (await (await this.input()).getProperty<boolean>('disabled')) === true;
   }
+
+  async isReadonly(): Promise<boolean> {
+    return (await (await this.input()).getProperty<boolean>('readOnly')) === true;
+  }
 }

@@ -81,7 +81,7 @@ import { __AdwEntryWrapperStyles } from 'adwaita-clinical/entry';
       (focusout)="onFocusout($event)"
     >
       @for (v of values(); track $index) {
-        <adw-chip removable [iconName]="iconOf(v)" (removed)="dropdown.deselect(v)">{{ labelOf(v) }}</adw-chip>
+        <adw-chip [removable]="!readonly()" [iconName]="iconOf(v)" (removed)="dropdown.deselect(v)">{{ labelOf(v) }}</adw-chip>
       }
       <span #more class="adw-chip more" hidden></span>
       <input
@@ -94,6 +94,7 @@ import { __AdwEntryWrapperStyles } from 'adwaita-clinical/entry';
         [id]="inputId()"
         [placeholder]="values().length ? '' : placeholder()"
         [disabled]="controlDisabled()"
+        [readOnly]="readonly()"
         [attr.aria-label]="ariaLabel()"
         [attr.aria-labelledby]="ariaLabelledby()"
         [attr.aria-describedby]="ariaDescribedby()"
@@ -111,7 +112,7 @@ import { __AdwEntryWrapperStyles } from 'adwaita-clinical/entry';
         class="adw-entry-icon"
         tabindex="-1"
         aria-hidden="true"
-        [disabled]="controlDisabled()"
+        [disabled]="controlDisabled() || readonly()"
         (mousedown)="$event.preventDefault()"
         (click)="onArrowClick()"
       >
@@ -165,6 +166,8 @@ export class AdwMultiCombo<T = unknown> extends __AdwValueAccessor<T[]> implemen
   readonly ariaLabelledby = input<string | null>(null, { alias: 'aria-labelledby' });
   readonly ariaDescribedby = input<string | null>(null, { alias: 'aria-describedby' });
   readonly disabled = input(false, { transform: booleanAttribute });
+  /** The value shows and can be focused, but the user cannot change it: the list stays closed and chips cannot be removed. */
+  readonly readonly = input(false, { transform: booleanAttribute });
   /** Shows the control as invalid regardless of its form control. */
   readonly invalid = input(false, { transform: booleanAttribute });
   /**

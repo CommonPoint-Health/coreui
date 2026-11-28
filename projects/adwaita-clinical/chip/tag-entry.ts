@@ -56,7 +56,7 @@ import { ADW_CHIP_HOST, AdwChip, type AdwChipHost } from './chip';
   template: `
     <div class="box" role="presentation" [class]="statusClass()" (click)="onBoxClick($event)">
       @for (tag of value(); track $index) {
-        <adw-chip removable (removed)="removeAt($index)" (keydown)="onChipKeydown($event)">{{ tag }}</adw-chip>
+        <adw-chip [removable]="!readonly()" (removed)="removeAt($index)" (keydown)="onChipKeydown($event)">{{ tag }}</adw-chip>
       }
       <input
         #input
@@ -66,6 +66,7 @@ import { ADW_CHIP_HOST, AdwChip, type AdwChipHost } from './chip';
         [id]="inputId()"
         [placeholder]="placeholder()"
         [disabled]="isDisabled()"
+        [readOnly]="readonly()"
         [attr.aria-label]="ariaLabel()"
         [attr.aria-labelledby]="ariaLabelledby()"
         [attr.aria-describedby]="describedBy()"
@@ -113,6 +114,8 @@ export class AdwTagEntry extends __AdwValueAccessor<string[]> implements AdwChip
   readonly normalize = input<(text: string) => string>((text) => text.trim());
   /** Disables the entry. */
   readonly disabled = input(false, { transform: booleanAttribute });
+  /** The tags show and can be focused, but none can be added or removed. */
+  readonly readonly = input(false, { transform: booleanAttribute });
 
   /** @internal */
   readonly selectionMode = () => 'none' as const;
@@ -218,7 +221,7 @@ export class AdwTagEntry extends __AdwValueAccessor<string[]> implements AdwChip
       if (!field.value.trim()) return;
       event.preventDefault();
       if (this.add(field.value)) field.value = '';
-    } else if (event.key === 'Backspace' && field.value === '' && this.value().length) {
+    } else if (event.key === 'Backspace' && field.value === '' && this.value().length && !this.readonly()) {
       event.preventDefault();
       this.removeAt(this.value().length - 1);
     } else if (event.key === back && atStart && this.chips().length) {

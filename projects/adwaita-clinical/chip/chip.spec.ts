@@ -57,10 +57,11 @@ class Selectable {
 
 @Component({
   imports: [AdwTagEntry, ReactiveFormsModule],
-  template: `<adw-tag-entry aria-label="Encounter tags" [formControl]="tags" />`,
+  template: `<adw-tag-entry aria-label="Encounter tags" [formControl]="tags" [readonly]="readonly()" />`,
 })
 class Tags {
   readonly tags = new FormControl<string[]>(['hypertension'], { nonNullable: true });
+  readonly readonly = signal(false);
 }
 
 function load<T>(type: new () => T) {
@@ -144,6 +145,17 @@ describe('AdwChipSet', () => {
 });
 
 describe('AdwTagEntry', () => {
+  it('readonly: shows the tags; Backspace and the chips remove none', async () => {
+    const { fixture, loader, host } = load(Tags);
+    host.readonly.set(true);
+    fixture.detectChanges();
+    const entry = await loader.getHarness(AdwTagEntryHarness);
+    expect(await entry.isReadonly()).toBe(true);
+    expect(await (await entry.getChips())[0].isRemovable()).toBe(false);
+    await entry.pressInInput('backspace');
+    expect(host.tags.value).toEqual(['hypertension']);
+  });
+
   it('adds tags with Enter and comma and announces them', async () => {
     const { loader, host } = load(Tags);
     const announce = vi.spyOn(TestBed.inject(LiveAnnouncer), 'announce').mockResolvedValue();

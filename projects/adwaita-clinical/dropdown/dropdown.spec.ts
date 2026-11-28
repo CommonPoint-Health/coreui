@@ -31,9 +31,15 @@ import { AdwDropdownHarness } from './testing/dropdown-harness';
       <adw-option value="2">Neurology</adw-option>
       <adw-option value="3">Oncology</adw-option>
     </adw-dropdown>
+
+    <adw-dropdown id="d" aria-label="Site" readonly [(value)]="site">
+      <adw-option value="arm">Arm</adw-option>
+      <adw-option value="leg">Leg</adw-option>
+    </adw-dropdown>
   `,
 })
 class Host {
+  readonly site = signal<string | null>('arm');
   readonly route = signal<string | null>('iv');
   readonly ward = signal<string | null>(null);
   readonly unit = new FormControl<string | null>(null, Validators.required);
@@ -59,6 +65,19 @@ describe('AdwDropdown', () => {
     expect(button.getAttribute('aria-expanded')).toBe('false');
     expect(await a.getValueText()).toBe('Intravenous');
     expect(await (await dropdown('c')).getValueText()).toBe('(None)');
+  });
+
+  it('readonly: shows the value, stays closed and keys change nothing', async () => {
+    const { host, dropdown } = setup();
+    const d = await dropdown('d');
+    expect(await d.isReadonly()).toBe(true);
+    expect(await d.isDisabled()).toBe(false);
+    await d.open();
+    expect(await d.isOpen()).toBe(false);
+    await d.pressKey(TestKey.DOWN_ARROW);
+    await d.pressKey('l');
+    expect(await d.isOpen()).toBe(false);
+    expect(host.site()).toBe('arm');
   });
 
   it('opens a listbox with the selected option checked and active', async () => {

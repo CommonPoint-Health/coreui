@@ -97,6 +97,7 @@ const optionalNumber = (v: unknown): number | null =>
       [attr.aria-valuetext]="value() === null ? null : formatted()"
       [attr.aria-invalid]="isInvalid() ? 'true' : null"
       [disabled]="isDisabled()"
+      [readOnly]="readonly()"
       [value]="shown()"
       [style.--ac-spin-chars]="chars()"
       (input)="draft.set(text.value)"
@@ -116,7 +117,7 @@ const optionalNumber = (v: unknown): number | null =>
         class="adw-spin-button-button down"
         tabindex="-1"
         [attr.aria-label]="decreaseLabel"
-        [disabled]="isDisabled() || !canDecrease()"
+        [disabled]="isDisabled() || readonly() || !canDecrease()"
         (pointerdown)="press($event, -1)"
         (click)="assistiveClick($event, -1)"
       >
@@ -129,7 +130,7 @@ const optionalNumber = (v: unknown): number | null =>
         class="adw-spin-button-button up"
         tabindex="-1"
         [attr.aria-label]="increaseLabel"
-        [disabled]="isDisabled() || !canIncrease()"
+        [disabled]="isDisabled() || readonly() || !canIncrease()"
         (pointerdown)="press($event, 1)"
         (click)="assistiveClick($event, 1)"
       >
@@ -174,6 +175,8 @@ export class AdwSpinButton extends __AdwValueAccessor<number | null> implements 
   readonly digits = input(0, { transform: numberAttribute });
   /** Go round from the maximum to the minimum and back (GtkSpinButton:wrap). Needs both limits. */
   readonly wrap = input(false, { transform: booleanAttribute });
+  /** The value shows and can be focused and copied, but not changed (the text field's `readonly`). */
+  readonly readonly = input(false, { transform: booleanAttribute });
   /** Round typed values to the nearest step from the minimum (GtkSpinButton:snap-to-ticks). */
   readonly snapToTicks = input(false, { transform: booleanAttribute });
   /** GtkOrientable: `vertical` puts the buttons above and below the text. */
@@ -257,7 +260,7 @@ export class AdwSpinButton extends __AdwValueAccessor<number | null> implements 
 
   /** Steps by `count` steps (negative to decrease), as the buttons and arrow keys do. */
   spin(count: number): void {
-    if (this.isDisabled()) return;
+    if (this.isDisabled() || this.readonly()) return;
     this.commit();
     this.stepBy(count * this.step());
   }
@@ -280,6 +283,7 @@ export class AdwSpinButton extends __AdwValueAccessor<number | null> implements 
   }
 
   protected onKeydown(event: KeyboardEvent): void {
+    if (this.readonly()) return;
     const page = this.page() ?? this.step() * 10;
     let delta: number | null = null;
     let target: number | null = null;

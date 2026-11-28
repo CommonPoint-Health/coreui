@@ -83,6 +83,10 @@ export class AdwSpinButtonHarness extends ComponentHarness {
     return (await this.text()).getProperty<boolean>('disabled');
   }
 
+  async isReadonly(): Promise<boolean> {
+    return (await this.text()).getProperty<boolean>('readOnly');
+  }
+
   async isInvalid(): Promise<boolean> {
     return (await (await this.text()).getAttribute('aria-invalid')) === 'true';
   }

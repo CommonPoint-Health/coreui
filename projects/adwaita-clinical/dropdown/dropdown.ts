@@ -98,6 +98,7 @@ export const SEARCH_PLACEHOLDER = $localize`:@@adw.dropdown.search:Search…`;
           [attr.aria-activedescendant]="isOpen() ? dropdown.activeId() : null"
           [attr.aria-invalid]="isInvalid() ? 'true' : null"
           [disabled]="controlDisabled()"
+          [readOnly]="readonly()"
           [placeholder]="fieldPlaceholder()"
           [value]="dropdown.text()"
           (input)="dropdown.onAutocompleteInput($event)"
@@ -109,7 +110,7 @@ export const SEARCH_PLACEHOLDER = $localize`:@@adw.dropdown.search:Search…`;
           class="adw-entry-icon"
           tabindex="-1"
           aria-hidden="true"
-          [disabled]="controlDisabled()"
+          [disabled]="controlDisabled() || readonly()"
           (mousedown)="$event.preventDefault()"
           (click)="onArrowClick()"
         >
@@ -134,6 +135,7 @@ export const SEARCH_PLACEHOLDER = $localize`:@@adw.dropdown.search:Search…`;
       [attr.aria-activedescendant]="isOpen() && !searchEnabled() ? dropdown.activeId() : null"
       [attr.aria-invalid]="isInvalid() ? 'true' : null"
       [attr.data-ac-open]="isOpen() ? '' : null"
+      [attr.aria-readonly]="readonly() ? 'true' : null"
       [disabled]="controlDisabled()"
       (click)="onClick($event)"
       (keydown)="dropdown.onKeydown($event)"
@@ -183,6 +185,8 @@ export class AdwDropdown<T = unknown> extends __AdwValidatingValueAccessor<T | n
   /** Compares option values with the value (for objects). */
   readonly compareWith = input<(a: T | null, b: T | null) => boolean>((a, b) => a === b);
   readonly disabled = input(false, { transform: booleanAttribute });
+  /** The value shows and can be focused, but the user cannot change it: the list stays closed. */
+  readonly readonly = input(false, { transform: booleanAttribute });
   /** Shows a search entry above the options (GtkDropDown:enable-search). */
   readonly searchEnabled = input(false, { transform: booleanAttribute });
   readonly searchMatchMode = input<DropdownSearchMatchMode>('prefix');

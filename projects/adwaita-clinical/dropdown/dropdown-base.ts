@@ -48,6 +48,8 @@ interface DropdownHostBase<T> {
   readonly searchEnabled: Signal<boolean>;
   readonly searchMatchMode: Signal<DropdownSearchMatchMode>;
   readonly controlDisabled: Signal<boolean>;
+  /** The value shows but the user cannot change it: the popup stays closed. */
+  readonly readonly?: Signal<boolean>;
   readonly options: Signal<readonly AdwOption[]>;
   readonly popupConfig: DropdownPopupConfig;
   /** The element with role combobox (focus stays on it, or on the search entry). */
@@ -256,7 +258,7 @@ export class DropdownController<T = unknown> implements AdwOptionParent {
 
   /** Opens the popup with `focus` as the active option. */
   open(focus: 'selected' | 'first' | 'last' = 'selected'): void {
-    if (this.host.controlDisabled() || this.isOpen()) return;
+    if (this.host.controlDisabled() || this.host.readonly?.() || this.isOpen()) return;
     const anchor = this.host.anchor();
     const popup = this.host.popup();
     if (!anchor || !popup) return;
@@ -343,7 +345,7 @@ export class DropdownController<T = unknown> implements AdwOptionParent {
 
   /** Keys on the trigger or the search entry (APG Select-only Combobox). */
   onKeydown(event: KeyboardEvent): void {
-    if (this.host.controlDisabled()) return;
+    if (this.host.controlDisabled() || this.host.readonly?.()) return;
     if (this.isAutocomplete()) {
       this.onAutocompleteKeydown(event);
       return;

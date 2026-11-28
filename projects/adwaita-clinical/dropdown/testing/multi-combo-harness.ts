@@ -45,6 +45,10 @@ export class AdwMultiComboHarness extends ComponentHarness {
     return (await (await this.input()).getProperty<boolean>('disabled')) === true;
   }
 
+  async isReadonly(): Promise<boolean> {
+    return (await (await this.input()).getProperty<boolean>('readOnly')) === true;
+  }
+
   async getText(): Promise<string> {
     return (await this.input()).getProperty<string>('value');
   }

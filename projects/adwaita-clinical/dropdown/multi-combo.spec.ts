@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { TestKey } from '@angular/cdk/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
@@ -11,7 +11,7 @@ import { AdwMultiComboHarness } from './testing/multi-combo-harness';
 @Component({
   imports: [AdwMultiCombo, AdwOption, ReactiveFormsModule],
   template: `
-    <adw-multi-combo aria-label="Care team" [formControl]="team">
+    <adw-multi-combo aria-label="Care team" [formControl]="team" [readonly]="readonly()">
       <adw-option value="kim">Dr. Kim</adw-option>
       <adw-option value="osei">Dr. Osei</adw-option>
       <adw-option value="patel">Dr. Patel</adw-option>
@@ -22,6 +22,7 @@ import { AdwMultiComboHarness } from './testing/multi-combo-harness';
 })
 class Host {
   readonly team = new FormControl<string[]>(['kim'], { nonNullable: true });
+  readonly readonly = signal(false);
 }
 
 describe('AdwMultiCombo', () => {
@@ -45,6 +46,20 @@ describe('AdwMultiCombo', () => {
     const options = await c.getOptions();
     expect(await options[0].isSelected()).toBe(true);
     expect(await options[1].isSelected()).toBe(false);
+  });
+
+  it('readonly: keeps the chips, stays closed and removes nothing', async () => {
+    const { fixture, host, combo } = setup();
+    host.readonly.set(true);
+    fixture.detectChanges();
+    const c = await combo();
+    expect(await c.isReadonly()).toBe(true);
+    expect(await (await c.getChips())[0].isRemovable()).toBe(false);
+    await c.focus();
+    await c.pressKey(TestKey.DOWN_ARROW);
+    await c.pressKey(TestKey.BACKSPACE);
+    expect(await c.isOpen()).toBe(false);
+    expect(host.team.value).toEqual(['kim']);
   });
 
   it('toggles the active option with Enter and keeps the list open', async () => {
