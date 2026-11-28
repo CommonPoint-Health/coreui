@@ -88,8 +88,9 @@ export class AdwScale implements OnInit {
   readonly max = input(100, { transform: numberAttribute });
   /** Step; `any` for continuous values. */
   readonly step = input<number | 'any'>(1);
-  /** Vertical slider, minimum at the bottom (GtkOrientable). */
-  readonly vertical = input(false, { transform: booleanAttribute });
+  /** GtkOrientable: `vertical` puts the minimum at the bottom. */
+  readonly orientation = input<'horizontal' | 'vertical'>('horizontal');
+  protected readonly vertical = computed(() => this.orientation() === 'vertical');
   /** The value, when bound with `[(value)]` rather than forms. */
   readonly value = model<number | null>(null);
   /** Highlight the trough from the minimum to the value (GtkScale:has-origin). */
@@ -286,7 +287,7 @@ interface PlacedMark {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'adw-scale-wrapper',
-    '[class.vertical]': 'scale()?.vertical()',
+    '[class.vertical]': 'scale()?.orientation() === "vertical"',
     '[class.marks-before]': 'before().length > 0',
     '[class.marks-after]': 'after().length > 0',
     '[class.value-inline]': 'drawValue() && (valuePosition() === "start" || valuePosition() === "end")',

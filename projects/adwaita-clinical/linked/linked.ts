@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 // Derived from libadwaita src/stylesheet/widgets/_linked.scss (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
-import { Directive, booleanAttribute, input } from '@angular/core';
+import { Directive, input } from '@angular/core';
 
 /**
  * Joins buttons and entries into one visual group, like GTK's `.linked`
  * style class. The styles are global (`styles/_linked.scss`, emitted by
  * `adw.core`), so `class="linked"` works too; the directive adds a typed
- * `vertical` input.
+ * `orientation` input.
  *
  * ```html
  * <div adwLinked role="group" aria-label="Alignment">
@@ -22,10 +22,10 @@ import { Directive, booleanAttribute, input } from '@angular/core';
   exportAs: 'adwLinked',
   host: {
     class: 'linked',
-    '[class.vertical]': 'vertical()',
+    '[class.vertical]': 'orientation() === "vertical"',
   },
 })
 export class AdwLinked {
-  /** Stack the children vertically (GTK `.linked.vertical`). */
-  readonly vertical = input(false, { transform: booleanAttribute });
+  /** `vertical` stacks the children (GTK `.linked.vertical`). */
+  readonly orientation = input<'horizontal' | 'vertical'>('horizontal');
 }

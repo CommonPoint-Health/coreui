@@ -40,8 +40,8 @@ export class AdwScaleHarness extends ComponentHarness {
     return (await this.host()).getProperty<boolean>('disabled');
   }
 
-  async isVertical(): Promise<boolean> {
-    return (await this.host()).hasClass('vertical');
+  async getOrientation(): Promise<'horizontal' | 'vertical'> {
+    return (await (await this.host()).hasClass('vertical')) ? 'vertical' : 'horizontal';
   }
 
   async isInvalid(): Promise<boolean> {

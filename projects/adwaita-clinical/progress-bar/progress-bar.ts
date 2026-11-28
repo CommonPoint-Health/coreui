@@ -84,8 +84,9 @@ export class AdwProgressBar {
   readonly text = input<string | null>(null);
   /** Fill from the other end (GtkProgressBar:inverted). */
   readonly inverted = input(false, { transform: booleanAttribute });
-  /** Vertical bar, filled from the top (GtkOrientable). */
-  readonly vertical = input(false, { transform: booleanAttribute });
+  /** GtkOrientable: a `vertical` bar fills from the top. */
+  readonly orientation = input<'horizontal' | 'vertical'>('horizontal');
+  protected readonly vertical = computed(() => this.orientation() === 'vertical');
   /**
    * A status colour for the fill (decision 0068), e.g. `critical` for a
    * value in the critical range. Say what it means in the label or nearby

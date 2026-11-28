@@ -9,11 +9,11 @@ import { AdwLinkedHarness } from './testing/linked-harness';
   imports: [AdwLinked],
   template: `
     <div adwLinked id="h" role="group" aria-label="Horizontal"><button>A</button><button>B</button></div>
-    <div adwLinked [vertical]="vertical()" id="v"><button>A</button><button>B</button><button>C</button></div>
+    <div adwLinked [orientation]="orientation()" id="v"><button>A</button><button>B</button><button>C</button></div>
   `,
 })
 class Host {
-  readonly vertical = signal(true);
+  readonly orientation = signal<'horizontal' | 'vertical'>('vertical');
 }
 
 describe('AdwLinked', () => {
@@ -31,12 +31,12 @@ describe('AdwLinked', () => {
     expect(h.getAttribute('role')).toBe('group');
   });
 
-  it('reflects the vertical input', async () => {
+  it('reflects the orientation input', async () => {
     const { fixture, loader } = await setup();
-    const vertical = await loader.getHarness(AdwLinkedHarness.with({ vertical: true }));
+    const vertical = await loader.getHarness(AdwLinkedHarness.with({ orientation: 'vertical' }));
     expect(await vertical.getChildCount()).toBe(3);
-    fixture.componentInstance.vertical.set(false);
-    expect(await vertical.isVertical()).toBe(false);
-    expect((await loader.getAllHarnesses(AdwLinkedHarness.with({ vertical: true }))).length).toBe(0);
+    fixture.componentInstance.orientation.set('horizontal');
+    expect(await vertical.getOrientation()).toBe('horizontal');
+    expect((await loader.getAllHarnesses(AdwLinkedHarness.with({ orientation: 'vertical' }))).length).toBe(0);
   });
 });

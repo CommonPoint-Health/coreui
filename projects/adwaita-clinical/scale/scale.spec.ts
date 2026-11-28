@@ -18,7 +18,7 @@ registerLocaleData(localeDe);
     <adw-scale drawValue [digits]="1" [marks]="marks()">
       <input type="range" adw-scale aria-label="Volume" [min]="0" [max]="200" [step]="0.5" [(value)]="volume" />
     </adw-scale>
-    <input type="range" adw-scale vertical aria-label="Level" [(value)]="level" disabled />
+    <input type="range" adw-scale orientation="vertical" aria-label="Level" [(value)]="level" disabled />
     <input type="range" adw-scale id="play" aria-label="Position" [max]="60" [formControl]="position"
       [fillLevel]="loaded()" showFillLevel [restrictToFillLevel]="restrict()" [hasOrigin]="origin()" />
   `,
@@ -137,7 +137,7 @@ describe('AdwScale', () => {
   it('marks orientation and disabled', async () => {
     const { loader } = setup();
     const level = await loader.getHarness(AdwScaleHarness.with({ label: 'Level' }));
-    expect(await level.isVertical()).toBe(true);
+    expect(await level.getOrientation()).toBe('vertical');
     expect(await level.isDisabled()).toBe(true);
     expect(await (await level.host()).getAttribute('aria-orientation')).toBe('vertical');
   });

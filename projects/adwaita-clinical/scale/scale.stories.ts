@@ -22,7 +22,7 @@ const meta: Meta<AdwScale> = {
       description: {
         component:
           'Import from `adwaita-clinical/scale`. `input[type=range][adw-scale]` keeps the native slider (role, ' +
-          "arrows / Page / Home / End, Angular's range accessor, decision 0008); `min`, `max`, `step`, `vertical`, " +
+          "arrows / Page / Home / End, Angular's range accessor, decision 0008); `min`, `max`, `step`, `orientation`, " +
           '`[(value)]`. `adw-scale` adds GTK marks (`{ value, label?, position: before | after }`) and a value ' +
           'label (`drawValue`, `valuePosition`, `digits`, formatted for `LOCALE_ID`), both visual only. ' +
           '`fillLevel` + `showFillLevel` draw a second fill up to a value (e.g. how much has loaded); the slider ' +
@@ -78,12 +78,12 @@ export const Vertical: Story = {
     props: { tickMarks, painMarks },
     template: `
       <div class="background" style="padding: 16px; display: flex; gap: 32px; block-size: 12rem">
-        <input type="range" adw-scale vertical aria-label="Level" [value]="70" />
+        <input type="range" adw-scale orientation="vertical" aria-label="Level" [value]="70" />
         <adw-scale [marks]="painMarks" style="block-size: 100%">
-          <input type="range" adw-scale vertical aria-label="Pain" [min]="0" [max]="10" [value]="5" />
+          <input type="range" adw-scale orientation="vertical" aria-label="Pain" [min]="0" [max]="10" [value]="5" />
         </adw-scale>
         <adw-scale drawValue valuePosition="bottom" [digits]="0" style="block-size: 100%">
-          <input type="range" adw-scale vertical aria-label="Gain" [value]="30" />
+          <input type="range" adw-scale orientation="vertical" aria-label="Gain" [value]="30" />
         </adw-scale>
       </div>`,
   }),

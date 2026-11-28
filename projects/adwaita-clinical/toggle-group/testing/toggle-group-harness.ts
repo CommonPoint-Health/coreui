@@ -96,7 +96,7 @@ export class AdwToggleGroupHarness extends ComponentHarness {
     return (await (await this.host()).getAttribute('aria-invalid')) === 'true';
   }
 
-  async isVertical(): Promise<boolean> {
-    return (await this.host()).hasClass('vertical');
+  async getOrientation(): Promise<'horizontal' | 'vertical'> {
+    return (await (await this.host()).hasClass('vertical')) ? 'vertical' : 'horizontal';
   }
 }

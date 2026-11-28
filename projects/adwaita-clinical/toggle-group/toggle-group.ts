@@ -149,8 +149,9 @@ export class AdwToggleGroup extends __AdwValueAccessor<string | null> implements
 
   /** Name of the active toggle, or null (AdwToggleGroup:active-name). */
   readonly active = model<string | null>(null);
-  /** Lay the toggles out vertically (GtkOrientable). */
-  readonly vertical = input(false, { transform: booleanAttribute });
+  /** How the toggles are laid out (GtkOrientable). */
+  readonly orientation = input<'horizontal' | 'vertical'>('horizontal');
+  protected readonly vertical = computed(() => this.orientation() === 'vertical');
   /** Give every toggle the same size (AdwToggleGroup:homogeneous). */
   readonly homogeneous = input(false, { transform: booleanAttribute });
   /** No background; the active toggle uses the selection colour (`.flat`). */

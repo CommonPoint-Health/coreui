@@ -151,7 +151,7 @@ export const Linked: Story = {
           <button adw-button>Today</button>
           <button adw-button aria-label="Forward"><adw-icon name="go-next-symbolic" /></button>
         </div>
-        <div adwLinked vertical role="group" aria-label="Actions" style="inline-size: max-content">
+        <div adwLinked orientation="vertical" role="group" aria-label="Actions" style="inline-size: max-content">
           <button adw-button>Copy</button>
           <button adw-button>Move</button>
           <button adw-button variant="destructive">Delete</button>

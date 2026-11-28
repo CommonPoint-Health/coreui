@@ -176,8 +176,9 @@ export class AdwSpinButton extends __AdwValueAccessor<number | null> implements 
   readonly wrap = input(false, { transform: booleanAttribute });
   /** Round typed values to the nearest step from the minimum (GtkSpinButton:snap-to-ticks). */
   readonly snapToTicks = input(false, { transform: booleanAttribute });
-  /** Buttons above and below the text (vertical GtkSpinButton). */
-  readonly vertical = input(false, { transform: booleanAttribute });
+  /** GtkOrientable: `vertical` puts the buttons above and below the text. */
+  readonly orientation = input<'horizontal' | 'vertical'>('horizontal');
+  protected readonly vertical = computed(() => this.orientation() === 'vertical');
   /** Disables the field. */
   readonly disabled = input(false, { transform: booleanAttribute });
   /** `id` of the text field, for `<label for>`. */

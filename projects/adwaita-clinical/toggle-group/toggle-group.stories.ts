@@ -34,7 +34,7 @@ const meta: Meta<AdwToggleGroup> = {
           'Import from `adwaita-clinical/toggle-group`. `adw-toggle-group` (role `radiogroup`) holds ' +
           '`button[adw-toggle]` options (role `radio`), each with a `name`. The group value is the active ' +
           'toggle\'s name: `[(active)]` or Angular forms; invalid controls set `aria-invalid`. One tab stop; ' +
-          'arrow keys move and activate (mirrored in RTL). Inputs: `vertical`, `homogeneous`, `flat`, `round`, ' +
+          'arrow keys move and activate (mirrored in RTL). Inputs: `orientation`, `homogeneous`, `flat`, `round`, ' +
           '`osd`, `disabled`; toggles also take `disabled`. Toggle content is text, `<adw-icon>` (add an ' +
           '`aria-label`) or `<adw-button-content>`. Label the group. Harnesses: ' +
           '`adwaita-clinical/toggle-group/testing`.',
@@ -68,7 +68,7 @@ export const Variants: Story = {
         ${labels('Round', 'round')}
         ${labels('Flat', 'flat')}
         ${icons('Flat icons', 'flat')}
-        ${icons('Vertical', 'vertical')}
+        ${icons('Vertical', 'orientation="vertical"')}
         <div class="osd" style="padding: 12px; border-radius: 12px; display: grid; gap: 12px; justify-items: start">
           ${labels('On OSD')}
           ${icons('Flat on OSD', 'flat')}
