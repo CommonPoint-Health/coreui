@@ -41,7 +41,7 @@ export type NavigationPageState = 'shown' | 'hidden' | 'entering' | 'leaving' | 
 
 /**
  * What holds a navigation page: AdwNavigationView or AdwNavigationSplitView.
- * Internal; the header bar reaches it through the page (see ADW_NAVIGATION_PAGE).
+ * Internal; the header bar reaches it through the page's ADW_HEADER_BAR_CONTEXT.
  */
 export interface AdwNavigationHost {
   /** Whether the page shows a back button: it can be popped / the split view is collapsed on it. */
@@ -57,10 +57,7 @@ export interface AdwNavigationHost {
 /** The navigation view or split view a page is in. Internal. */
 export const ADW_NAVIGATION_HOST = new InjectionToken<AdwNavigationHost>('ADW_NAVIGATION_HOST');
 
-/**
- * The navigation page a widget is in. Internal, for the header bar: it shows
- * the page's `title()` and, while `canGoBack()`, a back button calling `goBack()`.
- */
+/** The navigation page a widget is in. Internal. */
 export const ADW_NAVIGATION_PAGE = new InjectionToken<AdwNavigationPage>('ADW_NAVIGATION_PAGE');
 
 /**

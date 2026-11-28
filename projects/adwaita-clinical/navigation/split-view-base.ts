@@ -45,11 +45,7 @@ export interface AdwSplitViewHost {
 /** The split view around a pane. Internal. */
 export const ADW_SPLIT_VIEW = new InjectionToken<AdwSplitViewHost>('ADW_SPLIT_VIEW');
 
-/**
- * What a widget in a split view pane can read, e.g. a header bar: GTK's header
- * bar hides window buttons on the panes' inner side (there are none on the
- * web) and the overlay split view's sidebar toggle depends on these. Internal.
- */
+/** What a widget in a split view pane can read about the pane and its split view. Internal. */
 export interface AdwSplitViewPane {
   readonly pane: 'sidebar' | 'content';
   readonly collapsed: Signal<boolean>;
