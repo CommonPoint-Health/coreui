@@ -11,7 +11,7 @@ import { AdwCarouselHarness } from './testing/carousel-harness';
 @Component({
   imports: [AdwCarousel, AdwCarouselIndicatorDots, AdwCarouselIndicatorLines],
   template: `
-    <adw-carousel #c label="Summary" [orientation]="orientation()" [interactive]="interactive()">
+    <adw-carousel #c aria-label="Summary" [orientation]="orientation()" [interactive]="interactive()">
       <div>Allergies</div>
       <div aria-labelledby="meds">Medications <input /></div>
       <div role="tabpanel">Problems</div>

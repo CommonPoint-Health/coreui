@@ -171,7 +171,7 @@ import { AdwBottomBar, AdwToolbarView, AdwTopBar } from 'adwaita-clinical/toolba
       <section class="demo-section" aria-labelledby="ly-paned">
         <h2 class="title-4" id="ly-paned">Paned</h2>
         <p class="dimmed">Drag the divider, or focus it and use the arrow keys; F8 jumps between panes.</p>
-        <adw-paned class="demo-stage demo-paned" [(position)]="panePosition" [shrinkStartChild]="false" label="Resize patient list">
+        <adw-paned class="demo-stage demo-paned" [(position)]="panePosition" [shrinkStartChild]="false" aria-label="Resize patient list">
           <adw-list-box adwPanedStart selectionMode="single" aria-label="Patients" class="demo-scroll">
             @for (p of patients; track p) {
               <adw-action-row [title]="p" subtitle="Ward 4B" [value]="p" />
@@ -192,7 +192,7 @@ import { AdwBottomBar, AdwToolbarView, AdwTopBar } from 'adwaita-clinical/toolba
 
       <section class="demo-section" aria-labelledby="ly-carousel">
         <h2 class="title-4" id="ly-carousel">Carousel</h2>
-        <adw-carousel #carousel label="Patient summary" [spacing]="12" class="demo-carousel">
+        <adw-carousel #carousel aria-label="Patient summary" [spacing]="12" class="demo-carousel">
           <adw-status-page iconName="heart-symbolic" title="Vitals" description="Stable overnight" compact />
           <adw-status-page iconName="beaker-symbolic" title="Results" description="3 new results" compact />
           <adw-status-page iconName="pill-symbolic" title="Medications" description="2 to sign" compact />

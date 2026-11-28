@@ -11,7 +11,7 @@ const LOADING = $localize`:@@adw.spinner.label:Loading`;
  *
  * ```html
  * <adw-spinner />                          <!-- 16px, "Loading" -->
- * <adw-spinner [size]="48" label="Loading results" />
+ * <adw-spinner [size]="48" aria-label="Loading results" />
  * <button adw-button disabled><adw-spinner decorative /> Saving</button>
  * ```
  *
@@ -38,7 +38,7 @@ const LOADING = $localize`:@@adw.spinner.label:Loading`;
   host: {
     class: 'adw-spinner',
     '[attr.role]': 'decorative() ? null : "progressbar"',
-    '[attr.aria-label]': 'decorative() ? null : label()',
+    '[attr.aria-label]': 'decorative() ? null : ariaLabel()',
     '[attr.aria-busy]': 'decorative() ? null : "true"',
     '[attr.aria-hidden]': 'decorative() ? "true" : null',
     '[style.--ac-spinner-size.px]': 'clampedSize()',
@@ -50,7 +50,7 @@ export class AdwSpinner {
     transform: __optionalNumber,
   });
   /** Accessible name. */
-  readonly label = input(LOADING);
+  readonly ariaLabel = input<string>(LOADING, { alias: 'aria-label' });
   /** Hide it from assistive technology. */
   readonly decorative = input(false, { transform: booleanAttribute });
 

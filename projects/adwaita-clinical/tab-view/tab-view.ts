@@ -178,7 +178,7 @@ export class AdwTabPage {
  * `adw-tab-overview` and an `adw-tab-button` (decision 0037). No drag and drop.
  *
  * ```html
- * <adw-tab-bar [view]="view" label="Open charts" />
+ * <adw-tab-bar [view]="view" aria-label="Open charts" />
  * <adw-tab-view #view [(selected)]="current" (closePage)="close($event.name())">
  *   @for (chart of charts(); track chart.id) {
  *     <adw-tab-page [name]="chart.id" [title]="chart.patient" iconName="person-symbolic">…</adw-tab-page>
@@ -452,7 +452,7 @@ export class AdwTabBarEnd {}
   template: `
     <div class="box">
       <div class="start-action"><ng-content select="[adwTabBarStart]" /></div>
-      <div class="tabbox" role="tablist" [attr.aria-label]="label() || null"
+      <div class="tabbox" role="tablist" [attr.aria-label]="ariaLabel() || null"
            [class.single-tab]="pages().length === 1" [class.expand]="expandTabs()"
            cdkDropList cdkDropListOrientation="horizontal" [cdkDropListData]="view()"
            [cdkDropListConnectedTo]="otherLists()" [cdkDropListEnterPredicate]="canEnter"
@@ -537,7 +537,7 @@ export class AdwTabBar implements OnInit {
   /** The tab view (AdwTabBar:view). */
   readonly view = input.required<AdwTabView>();
   /** Accessible name of the tab list. */
-  readonly label = input<string>('');
+  readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
   /** Hide the bar while it has one unpinned tab or none (AdwTabBar:autohide). */
   readonly autohide = input(false, { transform: booleanAttribute });
   /** Tabs share the bar's width; otherwise at most 220px each (AdwTabBar:expand-tabs). */

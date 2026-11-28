@@ -17,7 +17,7 @@ const meta: Meta<AdwCarousel> = {
       description: {
         component:
           'Import from `adwaita-clinical/carousel`. `adw-carousel` (AdwCarousel) shows each child as a page: ' +
-          '`label`, `orientation`, `spacing`, `interactive`, `allowMouseDrag`, `allowScrollWheel`; ' +
+          '`aria-label`, `orientation`, `spacing`, `interactive`, `allowMouseDrag`, `allowScrollWheel`; ' +
           '`position`, `nPages`, `currentPage` signals, `scrollTo(index, animate)` and ' +
           '`(pageChanged)`. Touch, touchpads and scroll bars scroll natively with CSS scroll snapping; a mouse ' +
           'drags it through the swipe tracker; a mouse wheel turns one page per step (decision 0036). Every swipe, ' +
@@ -46,7 +46,7 @@ export const Dots: Story = {
     props: { changed: [] as number[] },
     template: `
       <div class="background" style="display: grid; padding: 12px">
-        <adw-carousel #c label="Patient summary" style="block-size: 320px" (pageChanged)="changed.push($event)">${pages}</adw-carousel>
+        <adw-carousel #c aria-label="Patient summary" style="block-size: 320px" (pageChanged)="changed.push($event)">${pages}</adw-carousel>
         <adw-carousel-indicator-dots [carousel]="c" />
         <output class="caption dim-label" style="text-align: center">Current page: {{ c.currentPage() + 1 }}</output>
       </div>`,
@@ -70,7 +70,7 @@ export const Lines: Story = {
   render: () => ({
     template: `
       <div class="background" style="display: grid; padding: 12px">
-        <adw-carousel #c label="Patient summary" [spacing]="12" style="block-size: 320px">${pages}</adw-carousel>
+        <adw-carousel #c aria-label="Patient summary" [spacing]="12" style="block-size: 320px">${pages}</adw-carousel>
         <adw-carousel-indicator-lines [carousel]="c" />
       </div>`,
   }),
@@ -90,7 +90,7 @@ export const Vertical: Story = {
   render: () => ({
     template: `
       <div class="background" style="display: flex; padding: 12px">
-        <adw-carousel #c label="Patient summary" orientation="vertical" style="flex: 1; block-size: 360px">${pages}</adw-carousel>
+        <adw-carousel #c aria-label="Patient summary" orientation="vertical" style="flex: 1; block-size: 360px">${pages}</adw-carousel>
         <adw-carousel-indicator-dots [carousel]="c" orientation="vertical" />
       </div>`,
   }),
@@ -101,7 +101,7 @@ export const NotInteractive: Story = {
   render: () => ({
     template: `
       <div class="background" style="display: grid; gap: 6px; padding: 12px">
-        <adw-carousel #c label="Patient summary" [interactive]="false" style="block-size: 280px">${pages}</adw-carousel>
+        <adw-carousel #c aria-label="Patient summary" [interactive]="false" style="block-size: 280px">${pages}</adw-carousel>
         <adw-carousel-indicator-dots [carousel]="c" />
         <div style="display: flex; gap: 6px; justify-content: center">
           <button adw-button (click)="c.scrollTo(c.currentPage() - 1)">Previous</button>

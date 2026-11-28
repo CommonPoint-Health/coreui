@@ -41,7 +41,7 @@ import { __AdwSidebarStyles } from 'adwaita-clinical/sidebar';
  * ```html
  * <adw-navigation-split-view collapseAt="max-width: 400sp" [(showContent)]="showContent">
  *   <adw-navigation-page adwSplitSidebar title="Patients">
- *     <adw-sidebar label="Patients" (activated)="showContent.set(true)">…</adw-sidebar>
+ *     <adw-sidebar aria-label="Patients" (activated)="showContent.set(true)">…</adw-sidebar>
  *   </adw-navigation-page>
  *   <adw-navigation-page adwSplitContent title="Chart">…</adw-navigation-page>
  * </adw-navigation-split-view>

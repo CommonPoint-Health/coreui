@@ -216,7 +216,7 @@ export class AdwViewSwitcher extends AdwViewSwitcherBase {
   imports: [AdwViewSwitcher],
   template: `
     <div class="box">
-      <adw-view-switcher [stack]="stack()" policy="narrow" [attr.aria-label]="label() || null" />
+      <adw-view-switcher [stack]="stack()" policy="narrow" [attr.aria-label]="ariaLabel() || null" />
     </div>
   `,
   encapsulation: ViewEncapsulation.None,
@@ -234,7 +234,7 @@ export class AdwViewSwitcherBar {
   /** Whether the bar is shown (AdwViewSwitcherBar:reveal). */
   readonly reveal = input(false, { transform: booleanAttribute });
   /** Accessible name of the tab list. */
-  readonly label = input<string>('', { alias: 'aria-label' });
+  readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
 
   /** Shown only when revealed and there is something to switch between (update_bar_revealed). */
   readonly revealed = computed(() => this.reveal() && this.stack().visiblePages().length > 1);
@@ -335,7 +335,7 @@ interface SwitcherSection {
  * `startsSection` (titled by `sectionTitle`).
  *
  * ```html
- * <adw-view-switcher-sidebar [stack]="stack" label="Chart" (activated)="split.showContent.set(true)" />
+ * <adw-view-switcher-sidebar [stack]="stack" aria-label="Chart" (activated)="split.showContent.set(true)" />
  * ```
  */
 @Component({
@@ -351,7 +351,7 @@ interface SwitcherSection {
     AdwSidebarPlaceholder,
   ],
   template: `
-    <adw-sidebar [label]="label()" [mode]="mode()" [filter]="filter()"
+    <adw-sidebar [aria-label]="ariaLabel()" [mode]="mode()" [filter]="filter()"
                  [selected]="selectedIndex()" (selectedChange)="onSelected($event)" (activated)="activated.emit()">
       <div adwSidebarPrefix class="prefix-bin"><ng-content select="[adwSidebarPrefix]" /></div>
       @for (section of sections(); track $index) {
@@ -391,7 +391,7 @@ export class AdwViewSwitcherSidebar {
   /** Shows only the items this returns true for (AdwViewSwitcherSidebar:filter). */
   readonly filter = input<((item: AdwSidebarItem) => boolean) | null>(null);
   /** Accessible name of the item list. */
-  readonly label = input<string>('');
+  readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
   /** An item was activated (AdwViewSwitcherSidebar::activated), e.g. to show the content of a split view. */
   readonly activated = output<void>();
 

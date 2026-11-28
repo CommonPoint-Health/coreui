@@ -53,7 +53,7 @@ const meta: Meta<AdwToolbarView> = {
           '`revealTopBars` / `revealBottomBars` (slide), `extendContentToTopEdge` / `…BottomEdge`, and the ' +
           '`topBarHeight` / `bottomBarHeight` signals. Bars inside are flat; stacked bars are tighter. ' +
           '`--ac-toolbar-view-bg` is the page colour the undershoot is drawn over (default the window’s). ' +
-          'Also here: `adw-toolbar` (`.toolbar`, `osd`, `label`), `adw-action-bar` (GtkActionBar: ' +
+          'Also here: `adw-toolbar` (`.toolbar`, `osd`, `aria-label`), `adw-action-bar` (GtkActionBar: ' +
           '`adwActionBarStart` / `adwActionBarEnd` / centre, `revealed`) and `adw-search-bar` (GtkSearchBar, ' +
           'role search: `[(searchModeEnabled)]`, `showCloseButton`, `keyCaptureWidget`; Escape closes, the field ' +
           'is focused on open and cleared on close). Harnesses: `adwaita-clinical/toolbar-view/testing`.',
@@ -196,13 +196,13 @@ export const Bars: Story = {
             <input adw-entry type="search" aria-label="Search notes" placeholder="Search notes" />
           </adw-search-entry>
         </adw-search-bar>
-        <adw-toolbar label="Formatting">
+        <adw-toolbar aria-label="Formatting">
           <button adw-button aria-label="Copy"><adw-icon name="edit-copy-symbolic" /></button>
           <button adw-button aria-label="Paste"><adw-icon name="edit-paste-symbolic" /></button>
           <button adw-button>Insert Template</button>
         </adw-toolbar>
         <div style="display: grid; place-items: center; padding: 24px; background-color: var(--accent-bg-color)">
-          <adw-toolbar osd label="Image">
+          <adw-toolbar osd aria-label="Image">
             <button adw-button aria-label="Zoom Out"><adw-icon name="loupe-minus-symbolic" /></button>
             <button adw-button aria-label="Zoom In"><adw-icon name="loupe-plus-symbolic" /></button>
           </adw-toolbar>

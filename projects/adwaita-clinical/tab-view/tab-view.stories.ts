@@ -29,7 +29,7 @@ let next = 1;
 
 const view = (extraBar = '') => `
   <div class="background" style="display: flex; flex-direction: column; block-size: 380px">
-    <adw-tab-bar [view]="view" label="Open charts" ${extraBar}>
+    <adw-tab-bar [view]="view" aria-label="Open charts" ${extraBar}>
       <button adw-button flat adwTabBarEnd aria-label="New Tab" title="New Tab" (click)="charts = add(charts)">
         <adw-icon name="list-add-symbolic" />
       </button>
@@ -83,7 +83,7 @@ const meta: Meta<AdwTabView> = {
           'Import from `adwaita-clinical/tab-view`. `adw-tab-view [(selected)]` holds `adw-tab-page`s (`name`, ' +
           '`title`, `tooltip`, `iconName`, `loading`, `needsAttention`, `pinned`, `indicatorIcon` / ' +
           '`indicatorTooltip` / `indicatorActivatable`; tab panels that keep their state ' +
-          'while hidden). `adw-tab-bar [view]` shows the tabs (`label`, `autohide`, `expandTabs`, `inverted`, ' +
+          'while hidden). `adw-tab-bar [view]` shows the tabs (`aria-label`, `autohide`, `expandTabs`, `inverted`, ' +
           '`inline`; `[adwTabBarStart]` / `[adwTabBarEnd]` actions). The app owns the pages: closing a tab (close ' +
           'button, Delete / Backspace, middle click) emits `closePage` and the page\'s `closeRequest`; remove the page ' +
           'to close it. When the selected page goes, its neighbour is selected. Tabs: one tab stop, arrows / Home / ' +
@@ -144,7 +144,7 @@ export const InToolbarView: Story = {
             <adw-icon name="list-add-symbolic" />
           </button>
         </adw-header-bar>
-        <adw-tab-bar adwTopBar [view]="view" label="Open charts" />
+        <adw-tab-bar adwTopBar [view]="view" aria-label="Open charts" />
         <adw-tab-view #view [(selected)]="selected" (closePage)="charts = remove(charts, $event.name())">
           @for (chart of charts; track chart.id) {
             <adw-tab-page [name]="chart.id" [title]="chart.title" [pinned]="!!chart.pinned"
@@ -183,7 +183,7 @@ export const ContextMenu: Story = {
     },
     template: `
       <div class="background" style="display: flex; flex-direction: column; block-size: 380px">
-        <adw-tab-bar [view]="view" label="Open charts" />
+        <adw-tab-bar [view]="view" aria-label="Open charts" />
         <adw-tab-view #view [(selected)]="selected" [menuModel]="tabMenu" style="flex: 1 1 auto"
                       (closePage)="charts = remove(charts, $event.name())"
                       (pageReordered)="charts = sortBy(charts, $event.order)">
@@ -246,7 +246,7 @@ export const DragAndDrop: Story = {
       <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 12px">
         @for (side of ['left', 'right']; track side) {
           <div class="card" style="display: flex; flex-direction: column; min-block-size: 300px; overflow: hidden">
-            <adw-tab-bar [view]="tv" [label]="side === 'left' ? 'First group' : 'Second group'" inline />
+            <adw-tab-bar [view]="tv" [aria-label]="side === 'left' ? 'First group' : 'Second group'" inline />
             <adw-tab-view #tv [attr.data-side]="side" [menuModel]="menu" style="flex: 1 1 auto"
                           [selected]="side === 'left' ? selectedLeft : selectedRight"
                           (selectedChange)="side === 'left' ? (selectedLeft = $event) : (selectedRight = $event)"
@@ -289,7 +289,7 @@ export const DragAndDrop: Story = {
 };
 const indicatorView = (extraBar = '') => `
   <div class="background" style="display: flex; flex-direction: column; block-size: 240px">
-    <adw-tab-bar [view]="view" label="Open charts" ${extraBar} />
+    <adw-tab-bar [view]="view" aria-label="Open charts" ${extraBar} />
     <adw-tab-view #view [(selected)]="selected" (indicatorActivated)="muted = toggle(muted, $event.name())" style="flex: 1 1 auto">
       <adw-tab-page name="inbox" title="Inbox" pinned iconName="mail-unread-symbolic"
                     [indicatorIcon]="muted.includes('inbox') ? 'bell-no-symbolic' : null" indicatorTooltip="Alerts muted" indicatorActivatable>

@@ -216,7 +216,7 @@ export class AllergyDialog {
         <div class="demo-row">
           <adw-spinner [size]="16" />
           <adw-spinner [size]="32" />
-          <adw-spinner [size]="64" label="Loading results" />
+          <adw-spinner [size]="64" aria-label="Loading results" />
         </div>
       </section>
 
@@ -301,7 +301,7 @@ export class AllergyDialog {
 
       <section class="demo-section" aria-labelledby="fb-sheet">
         <h2 class="title-4" id="fb-sheet">Bottom sheet</h2>
-        <adw-bottom-sheet class="demo-stage demo-sheet" label="Now playing" showDragHandle [(open)]="sheetOpen">
+        <adw-bottom-sheet class="demo-stage demo-sheet" aria-label="Now playing" showDragHandle [(open)]="sheetOpen">
           <adw-status-page iconName="pill-symbolic" title="Medication round" description="Click the bar to open the sheet" compact />
           <div adwBottomSheetBar class="demo-pad">3 doses due</div>
           <div adwBottomSheetSheet class="demo-pad">

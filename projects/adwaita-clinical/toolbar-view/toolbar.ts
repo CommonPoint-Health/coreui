@@ -12,7 +12,7 @@ import { __AdwToolbarsStyles } from 'adwaita-clinical/header-bar';
  * `adw-toolbar-view`, or `osd` over content (e.g. image controls).
  *
  * ```html
- * <adw-toolbar adwBottomBar label="Formatting">
+ * <adw-toolbar adwBottomBar aria-label="Formatting">
  *   <button adw-button aria-label="Bold"><adw-icon name="format-text-bold-symbolic" /></button>
  * </adw-toolbar>
  * ```
@@ -29,8 +29,8 @@ import { __AdwToolbarsStyles } from 'adwaita-clinical/header-bar';
   host: {
     class: 'adw-toolbar toolbar',
     '[class.osd]': 'osd()',
-    '[attr.role]': 'label() ? "group" : null',
-    '[attr.aria-label]': 'label() || null',
+    '[attr.role]': 'ariaLabel() ? "group" : null',
+    '[attr.aria-label]': 'ariaLabel() || null',
   },
 })
 export class AdwToolbar {
@@ -39,5 +39,5 @@ export class AdwToolbar {
   /** A stand-alone OSD toolbar over content (`.toolbar.osd`). */
   readonly osd = input(false, { transform: booleanAttribute });
   /** Names the toolbar (role group). */
-  readonly label = input<string>('');
+  readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
 }

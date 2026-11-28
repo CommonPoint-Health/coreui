@@ -65,7 +65,7 @@ const slideLabel = (n: number, count: number) => $localize`:@@adw.carousel.slide
  * A paginated scrolling widget (AdwCarousel): each child is a page.
  *
  * ```html
- * <adw-carousel #c label="Patient summary">
+ * <adw-carousel #c aria-label="Patient summary">
  *   <adw-status-page title="Allergies" /> <adw-status-page title="Medications" />
  * </adw-carousel>
  * <adw-carousel-indicator-dots [carousel]="c" />
@@ -98,7 +98,7 @@ const slideLabel = (n: number, count: number) => $localize`:@@adw.carousel.slide
     class: 'adw-carousel',
     role: 'region',
     '[attr.aria-roledescription]': 'roleDescription',
-    '[attr.aria-label]': 'label() || null',
+    '[attr.aria-label]': 'ariaLabel() || null',
     '[class.vertical]': 'orientation() === "vertical"',
     '[class.interactive]': 'interactive()',
     '[class.dragging]': 'dragging()',
@@ -115,7 +115,7 @@ export class AdwCarousel {
   private readonly destroyRef = inject(DestroyRef);
 
   /** The carousel's accessible name (APG Carousel). */
-  readonly label = input<string>('');
+  readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
   /** `horizontal` (default) or `vertical` (give it a height). */
   readonly orientation = input<'horizontal' | 'vertical'>('horizontal');
   /** Spacing between pages in px (AdwCarousel:spacing). */

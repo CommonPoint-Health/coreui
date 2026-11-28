@@ -8,7 +8,7 @@ import { AdwPanedHarness } from './testing/paned-harness';
 @Component({
   imports: [AdwPaned, AdwPanedStart, AdwPanedEnd],
   template: `
-    <adw-paned [orientation]="orientation()" [wideHandle]="wide()" [label]="label()">
+    <adw-paned [orientation]="orientation()" [wideHandle]="wide()" [aria-label]="label()">
       <nav adwPanedStart>List</nav>
       <section adwPanedEnd>Details</section>
     </adw-paned>

@@ -9,7 +9,7 @@ import { AdwSpinnerHarness } from './testing/spinner-harness';
   imports: [AdwSpinner],
   template: `
     <adw-spinner id="a" />
-    <adw-spinner id="b" [size]="200" label="Loading results" />
+    <adw-spinner id="b" [size]="200" aria-label="Loading results" />
     <adw-spinner id="c" decorative />
   `,
 })

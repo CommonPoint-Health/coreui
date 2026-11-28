@@ -94,7 +94,7 @@ export class AdwBottomSheetBar {}
          [style.--ac-bottom-sheet-bar-height.px]="showingBar() ? bottomBarHeight() : 0"
          [style.--ac-bottom-sheet-drag.px]="dragOffset()"
          [attr.role]="open() ? 'dialog' : null" [attr.aria-modal]="open() && modal() ? 'true' : null"
-         [attr.aria-label]="open() ? label() || sheetLabel : null"
+         [attr.aria-label]="open() ? ariaLabel() || sheetLabel : null"
          (keydown.escape)="onEscape($event)">
       <div class="sheet-page" #page [attr.inert]="open() ? null : ''" [attr.aria-hidden]="open() ? null : 'true'">
         <ng-content select="[adwBottomSheetSheet]" />
@@ -148,7 +148,7 @@ export class AdwBottomSheet {
   /** Show the bottom bar while the sheet is closed (AdwBottomSheet:reveal-bottom-bar). */
   readonly revealBottomBar = input(true, { transform: booleanAttribute });
   /** The open sheet's accessible name (a dialog); default "Bottom Sheet". */
-  readonly label = input<string>('');
+  readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
 
   /** The user tried to close the sheet while `canClose` is false (AdwBottomSheet::close-attempt). */
   readonly closeAttempt = output<void>();

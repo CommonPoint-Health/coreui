@@ -86,7 +86,7 @@ const range = (from: string, to: string, total: string) => $localize`:@@adw.pagi
         <span class="dimmed numeric adw-paginator-range">{{ rangeText() }}</span>
       </div>
     }
-    <nav class="adw-paginator-pages" [attr.aria-label]="pagesLabel()">
+    <nav class="adw-paginator-pages" [attr.aria-label]="ariaLabel()">
       <button adw-button flat class="adw-paginator-previous" [attr.aria-label]="previousLabel" [disabled]="page() <= 1" (click)="go(page() - 1, $event)">
         <adw-icon name="go-previous-symbolic" />
       </button>
@@ -141,7 +141,7 @@ export class AdwPaginator {
 
   protected readonly sizeLabelId = uniqueId('adw-paginator-size');
   /** Name of the page navigation landmark (default "Pages"); give each paginator on a page its own. */
-  readonly pagesLabel = input<string>(PAGES, { alias: 'aria-label' });
+  readonly ariaLabel = input<string>(PAGES, { alias: 'aria-label' });
   protected readonly previousLabel = PREVIOUS;
   protected readonly nextLabel = NEXT;
   protected readonly rowsPerPage = ROWS_PER_PAGE;

@@ -122,7 +122,7 @@ function readWidth(doc: Document): number | null {
           </adw-header-bar>
           <adw-sidebar
             class="demo-fill"
-            label="Demo pages"
+            aria-label="Demo pages"
             [mode]="split.isCollapsed() ? 'page' : 'sidebar'"
             [selected]="selectedIndex()"
             (selectedChange)="open($event)"

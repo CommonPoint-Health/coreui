@@ -33,7 +33,7 @@ import { AdwBottomBar, AdwToolbarView, AdwTopBar, type ToolbarStyle } from './to
         </adw-action-bar>
       </adw-toolbar-view>
     </div>
-    <adw-toolbar osd label="Image"><button>Zoom</button></adw-toolbar>
+    <adw-toolbar osd aria-label="Image"><button>Zoom</button></adw-toolbar>
   `,
 })
 class Host {

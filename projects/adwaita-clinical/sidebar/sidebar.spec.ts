@@ -10,7 +10,7 @@ import { AdwSidebarHarness } from './testing/sidebar-harness';
 @Component({
   imports: [AdwSidebar, AdwSidebarSection, AdwSidebarItem, AdwSidebarItemSuffix, AdwSidebarPrefix, AdwSidebarPlaceholder],
   template: `
-    <adw-sidebar label="Chart" [mode]="mode()" [(selected)]="selected" [filter]="filter()" (activated)="activated.push($event)">
+    <adw-sidebar aria-label="Chart" [mode]="mode()" [(selected)]="selected" [filter]="filter()" (activated)="activated.push($event)">
       <p adwSidebarPrefix>Prefix</p>
       <adw-sidebar-section>
         <adw-sidebar-item title="Summary" iconName="view-list-symbolic" />
@@ -134,7 +134,7 @@ describe('AdwSidebar', () => {
 @Component({
   imports: [AdwSidebar, AdwSidebarSection, AdwSidebarItem, AdwSidebarPlaceholder, AdwStatusPage],
   template: `
-    <adw-sidebar label="Patients" [mode]="mode()">
+    <adw-sidebar aria-label="Patients" [mode]="mode()">
       <adw-sidebar-section>
         @for (name of names(); track name) {
           <adw-sidebar-item [title]="name" />
@@ -179,7 +179,7 @@ function drag(type: string, target: Element, types: string[], data: Record<strin
 @Component({
   imports: [AdwSidebar, AdwSidebarSection, AdwSidebarItem],
   template: `
-    <adw-sidebar label="Folders" [dropTypes]="['text/plain']" dropEffect="move" [(selected)]="selected"
+    <adw-sidebar aria-label="Folders" [dropTypes]="['text/plain']" dropEffect="move" [(selected)]="selected"
                  (activated)="activated.push($event)" (dropped)="drops.push($event.index + ':' + $event.dataTransfer.getData('text/plain'))">
       <adw-sidebar-section>
         <adw-sidebar-item title="Inbox" />
@@ -239,7 +239,7 @@ describe('AdwSidebar drop targets', () => {
 @Component({
   imports: [AdwSidebar, AdwSidebarSection, AdwSidebarItem, AdwPopoverMenu, AdwMenuItem],
   template: `
-    <adw-sidebar #sidebar label="Places" [mode]="mode()" [menuModel]="menu" (setupMenu)="setups.push($event?.title() ?? null)">
+    <adw-sidebar #sidebar aria-label="Places" [mode]="mode()" [menuModel]="menu" (setupMenu)="setups.push($event?.title() ?? null)">
       <adw-sidebar-section>
         <adw-sidebar-item title="Home" />
         <adw-sidebar-item title="Documents" />

@@ -35,7 +35,7 @@ import { AdwViewStackHarness, AdwViewSwitcherHarness } from './testing/view-stac
       </adw-view-stack>
       <adw-view-switcher-bar [stack]="stack" [reveal]="reveal()" aria-label="Bar" />
       <adw-inline-view-switcher [stack]="stack" [displayMode]="mode()" aria-label="Inline" />
-      <adw-view-switcher-sidebar [stack]="stack" label="Sidebar" />
+      <adw-view-switcher-sidebar [stack]="stack" aria-label="Sidebar" />
     </div>
   `,
 })

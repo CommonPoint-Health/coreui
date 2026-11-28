@@ -10,7 +10,7 @@ import { AdwBottomSheetHarness } from './testing/bottom-sheet-harness';
   imports: [AdwBottomSheet, AdwBottomSheetSheet, AdwBottomSheetBar, AdwHeaderBar],
   template: `
     <adw-bottom-sheet [(open)]="open" [modal]="modal()" [canClose]="canClose()" [showDragHandle]="handle()"
-                      label="Orders" (closeAttempt)="attempts = attempts + 1">
+                      aria-label="Orders" (closeAttempt)="attempts = attempts + 1">
       <main><button id="content-button">Content</button><adw-header-bar id="content-bar" title="Main" /></main>
       <div adwBottomSheetSheet>
         <adw-header-bar id="sheet-bar" title="Sheet" />

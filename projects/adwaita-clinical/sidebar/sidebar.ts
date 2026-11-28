@@ -145,7 +145,7 @@ class SidebarKeyOption {
  * while a navigation split view is collapsed).
  *
  * ```html
- * <adw-sidebar label="Chart" [(selected)]="section" (activated)="showContent()">
+ * <adw-sidebar aria-label="Chart" [(selected)]="section" (activated)="showContent()">
  *   <adw-sidebar-section>
  *     <adw-sidebar-item title="Summary" iconName="view-list-symbolic" />
  *     <adw-sidebar-item title="Results" iconName="document-open-recent-symbolic">
@@ -175,7 +175,7 @@ class SidebarKeyOption {
     <div class="scrolled-window">
       <div class="prefix"><ng-content select="[adwSidebarPrefix]" /></div>
       @if (mode() === 'sidebar') {
-        <div class="navigation-sidebar" role="listbox" [attr.aria-label]="label() || null"
+        <div class="navigation-sidebar" role="listbox" [attr.aria-label]="ariaLabel() || null"
              [hidden]="empty()">
           @for (view of sectionViews(); track view.section) {
             <div class="section" role="group" [attr.aria-labelledby]="view.section.title() ? view.section.headerId : null">
@@ -283,7 +283,7 @@ export class AdwSidebar {
   /** Shows only the items this returns true for (AdwSidebar:filter). */
   readonly filter = input<((item: AdwSidebarItem) => boolean) | null>(null);
   /** Accessible name of the item list (sidebar mode). */
-  readonly label = input<string>('');
+  readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
   /** An item was activated (click, Enter, Space); its index (AdwSidebar::activated). */
   readonly activated = output<number>();
   /**
