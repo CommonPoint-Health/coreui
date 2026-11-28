@@ -30,6 +30,7 @@
       background: none;
       box-shadow: none;
       color: inherit;
+      // !important: the wrapper draws the focus ring, so no focus rule may add one to the input.
       outline: none !important;
       filter: none;
     }
@@ -94,6 +95,7 @@
     @include forced-colors {
       > .adw-icon,
       > .adw-entry-icon {
+        // !important: full opacity in forced colors, whatever the state rules' specificity.
         opacity: 1 !important;
         color: FieldText;
       }
@@ -130,6 +132,7 @@
     @include focus-ring($width: 2px, $offset: -2px);
 
     &:disabled {
+      // !important: beats the wrapper's icon opacity rules, more specific in high contrast.
       opacity: c.$strong_disabled_opacity !important;
     }
   }

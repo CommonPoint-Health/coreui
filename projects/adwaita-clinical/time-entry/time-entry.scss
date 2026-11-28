@@ -100,12 +100,12 @@
     }
 
     &[aria-selected='true'] {
-      font-weight: bold;
+      font-weight: 700;
       color: var(--accent-color);
     }
 
     &.unavailable {
-      color: color-mix(in srgb, currentColor 30%, transparent);
+      color: color-mix(in srgb, currentColor c.$dimmer_opacity, transparent);
       text-decoration: line-through;
 
       // Overridable (allowOverride, decision 0070): choosable, so dimmed only to --dim-opacity (AA).

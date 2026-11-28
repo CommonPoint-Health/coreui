@@ -10,8 +10,9 @@
 @use '../styles/mixins' as *;
 @use '../styles/tokens/colors.generated' as c;
 @use '../styles/tokens/shape.generated' as s;
+@use '../styles/states' as st;
 
-$enabled: ':where(:not([aria-disabled="true"]))';
+$enabled: st.$enabled-aria;
 // check / radio indicator (adw: L83–118): 14px with 2px padding.
 $indicator-size: 14px;
 // The indicator's box plus its margins (-2px / 6px, adw: L120–132): what an
@@ -406,7 +407,7 @@ $indicator-space: $indicator-size + 2 * 2px - 2px + 6px;
     > .title {
       padding-block: 4px;
       padding-inline: s.$menu_padding + 20px;
-      font-weight: bold;
+      font-weight: 700;
     }
   }
 }

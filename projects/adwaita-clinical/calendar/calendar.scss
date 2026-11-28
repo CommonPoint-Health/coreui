@@ -62,8 +62,7 @@
       }
 
       .day-name {
-        font-weight: bold;
-        font-size: 82%;
+        @include type(caption-heading);
       }
 
       .week-number {
@@ -94,7 +93,7 @@
     }
 
     .day-number[aria-disabled='true'] {
-      color: color-mix(in srgb, currentColor 30%, transparent);
+      color: color-mix(in srgb, currentColor c.$dimmer_opacity, transparent);
     }
 
     // Not in libadwaita (decision 0063): unavailable days stay reachable, so they are struck
@@ -211,7 +210,7 @@
         flex: 1;
         margin: 0;
         font-size: inherit;
-        font-weight: bold;
+        font-weight: 700;
         text-align: center;
         white-space: nowrap;
       }

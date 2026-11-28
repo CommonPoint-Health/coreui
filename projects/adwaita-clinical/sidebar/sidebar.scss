@@ -11,8 +11,9 @@
 @use '../styles/mixins' as *;
 @use '../styles/tokens/colors.generated' as c;
 @use '../styles/tokens/shape.generated' as s;
+@use '../styles/states' as st;
 
-$selected: '[aria-selected="true"]';
+$selected: st.$selected;
 $rows: ':is(.row, .adw-row)';
 
 @layer adw.components {
@@ -349,6 +350,7 @@ $rows: ':is(.row, .adw-row)';
       #{$rows} {
         forced-color-adjust: none;
         color: CanvasText;
+        // !important: system colours in forced colors win over every state and variant rule.
         background: Canvas !important;
 
         &#{$selected} {

@@ -48,12 +48,23 @@ $sidebar-easing: map.get($sidebar-spring, easing);
     }
   }
 
-  > .entering {
-    animation: adw-navigation-slide-in $page-duration $page-easing both;
-  }
+  // Reduced motion: no slide (the view also skips the transition state).
+  @include motion {
+    > .entering {
+      animation: adw-navigation-slide-in $page-duration $page-easing both;
+    }
 
-  > .leaving {
-    animation: adw-navigation-slide-out $page-duration $page-easing both;
+    > .leaving {
+      animation: adw-navigation-slide-out $page-duration $page-easing both;
+    }
+
+    > .below-push::after {
+      animation: adw-navigation-dim-in $page-duration $page-easing both;
+    }
+
+    > .below-pop::after {
+      animation: adw-navigation-dim-out $page-duration $page-easing both;
+    }
   }
 
   > .below-push::after,
@@ -65,23 +76,7 @@ $sidebar-easing: map.get($sidebar-spring, easing);
     pointer-events: none;
   }
 
-  > .below-push::after {
-    animation: adw-navigation-dim-in $page-duration $page-easing both;
-  }
-
-  > .below-pop::after {
-    animation: adw-navigation-dim-out $page-duration $page-easing both;
-  }
-
-  // Reduced motion: no slide (the view also skips the transition state).
   @media (prefers-reduced-motion: reduce) {
-    > .entering,
-    > .leaving,
-    > .below-push::after,
-    > .below-pop::after {
-      animation: none;
-    }
-
     &:not(.swiping) > .leaving {
       display: none !important;
     }
@@ -149,6 +144,7 @@ $sidebar-easing: map.get($sidebar-spring, easing);
     }
 
     &[hidden] {
+      // !important: hidden must hold against unlayered app styles, which beat layered rules.
       display: none !important;
     }
   }

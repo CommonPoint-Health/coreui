@@ -11,7 +11,6 @@
 @use '../styles/tokens/shape.generated' as s;
 @use './split-button-flat' as *;
 
-$opaque-button-default-bg: color-mix(in srgb, var(--window-bg-color) 85%, var(--window-fg-color));
 
 @layer adw.components {
   // adw: splitbutton (L476–624)

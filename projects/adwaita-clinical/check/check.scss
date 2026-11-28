@@ -12,6 +12,7 @@
 @use '../styles/mixins' as *;
 @use '../styles/tokens/colors.generated' as c;
 @use '../styles/tokens/shape.generated' as s;
+@use '../styles/states' as st;
 
 $check-radius: 6px; // adw: _checks.scss L1
 $size: 14px;
@@ -21,7 +22,7 @@ $check-mark: marks.$check-mark;
 $bullet-mark: marks.$bullet-mark;
 $dash-mark: marks.$dash-mark;
 
-$enabled: ':where(:not(:disabled))';
+$enabled: st.$enabled-native;
 // :indeterminate also matches radios with no checked radio in their group; GTK's
 // inconsistent state exists only where the app sets it, i.e. on check boxes here.
 $on: ':is(:checked, [type="checkbox"]:indeterminate)';

@@ -14,6 +14,6 @@
     "scss/at-if-no-null": null,
     "scss/operator-no-newline-before": null,
     "scss/operator-no-unspaced": null,
-    "declaration-block-no-duplicate-properties": [true, { "severity": "warning" }]
+    "declaration-block-no-duplicate-properties": true
   }
 }

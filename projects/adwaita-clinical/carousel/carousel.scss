@@ -109,6 +109,7 @@
 
     @include forced-colors {
       > .dot {
+        // !important: full opacity in forced colors, whatever the state rules' specificity.
         opacity: 1 !important;
 
         &::before {

@@ -9,14 +9,9 @@
 @use '../styles/mixins' as *;
 @use '../styles/tokens/colors.generated' as c;
 @use '../styles/tokens/shape.generated' as s;
+@use '../button/button-states' as b;
 @use 'list-mixins' as *;
 
-// adw: _lists.scss  row.button.suggested-action:active (L511): a dark shade over the accent.
-$button-row-active-shade: rgb(0 0 6 / 20%) !default;
-// adw: _buttons.scss  $button_color / hover / active (L1–5), for the spin row's round buttons.
-$button-color: color-mix(in srgb, currentColor 10%, transparent);
-$button-hover-color: color-mix(in srgb, currentColor 15%, transparent);
-$button-active-color: color-mix(in srgb, currentColor 30%, transparent);
 // adw: ADW_EASE (adw-easing.c), the entry row's empty-title animation (150ms).
 $ease: e.easing('ease');
 // GtkRevealer: 250ms ease-out-cubic (gtkrevealer.c).
@@ -287,7 +282,7 @@ $ease-out-cubic: e.easing('ease-out-cubic');
       margin-block: 10px;
       margin-inline: 2px;
       border: none;
-      background: $button-color;
+      background: b.$button-color;
 
       // :last-child too: the standalone spin button rounds its last button's
       // outer corners (spin-button.scss), which would otherwise win here.
@@ -298,12 +293,12 @@ $ease-out-cubic: e.easing('ease-out-cubic');
 
       @media (hover: hover) {
         &:not(:disabled):hover {
-          background: $button-hover-color;
+          background: b.$button-hover-color;
         }
       }
 
       &:not(:disabled):active {
-        background: $button-active-color;
+        background: b.$button-active-color;
       }
 
       &:disabled {

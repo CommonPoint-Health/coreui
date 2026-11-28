@@ -6,6 +6,7 @@
 @use '../styles/mixins' as *;
 @use '../styles/tokens/colors.generated' as c;
 @use '../styles/tokens/shape.generated' as s;
+@use '../button/button-states' as b;
 
 // gtkcolorswatch.c measure: 48 × 32; gtkcolorchooserwidget.c add_palette: 4px columns, 2px rows.
 $swatch-width: 48px;
@@ -107,17 +108,17 @@ $swatch-height: 32px;
     // adw: #add-color-button > overlay (L84–90): a plain button.
     &.add {
       color: inherit;
-      background-color: color-mix(in srgb, currentColor 10%, transparent);
+      background-color: b.$button-color;
       border-radius: s.$button_radius;
 
       @media (hover: hover) {
         &:not(:disabled):hover {
-          background-color: color-mix(in srgb, currentColor 15%, transparent);
+          background-color: b.$button-hover-color;
         }
       }
 
       &:not(:disabled):active {
-        background-color: color-mix(in srgb, currentColor 30%, transparent);
+        background-color: b.$button-active-color;
       }
     }
 

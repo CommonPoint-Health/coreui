@@ -98,226 +98,229 @@
     }
   }
 
-  // adw: _tab-view.scss  tabthumbnail (L187–289)
-  .tab-thumbnail {
-    display: grid;
-    gap: 6px;
-    padding: 6px;
-    min-inline-size: 0;
-    border-radius: s.$card_radius + 4px;
-
-    > .thumbnail {
+  // :where() scopes the internal class without raising its specificity.
+  :where(.adw-tab-overview) {
+    // adw: _tab-view.scss  tabthumbnail (L187–289)
+    .tab-thumbnail {
       display: grid;
-      position: relative;
+      gap: 6px;
+      padding: 6px;
+      min-inline-size: 0;
+      border-radius: s.$card_radius + 4px;
 
-      > * {
-        grid-area: 1 / 1;
-      }
-    }
+      > .thumbnail {
+        display: grid;
+        position: relative;
 
-    // adw: _tab-view.scss  tabgrid > tabgridchild focus-ring (L183–185)
-    .thumbnail-card {
-      display: block;
-      position: relative;
-      padding: 0;
-      border: 0;
-      border-radius: s.$card_radius;
-      background: none;
-      color: inherit;
-      font: inherit;
-      box-shadow: u.$card-shadow;
-      cursor: pointer;
-
-      @include focus-ring($offset: 0, $outer: true);
-
-      @include high-contrast {
-        box-shadow: u.$card-shadow-hc;
+        > * {
+          grid-area: 1 / 1;
+        }
       }
 
-    }
+      // adw: _tab-view.scss  tabgrid > tabgridchild focus-ring (L183–185)
+      .thumbnail-card {
+        display: block;
+        position: relative;
+        padding: 0;
+        border: 0;
+        border-radius: s.$card_radius;
+        background: none;
+        color: inherit;
+        font: inherit;
+        box-shadow: u.$card-shadow;
+        cursor: pointer;
 
-    // The snapshot, scaled from the view's size to the thumbnail's. It lies over the
-    // (empty) card button and lets clicks through to it.
-    .picture {
-      display: block;
-      position: relative;
-      pointer-events: none;
-      aspect-ratio: var(--ac-thumbnail-ratio, 4 / 3);
-      overflow: hidden;
-      border-radius: s.$card_radius;
-      background-color: var(--window-bg-color);
-      color: var(--window-fg-color);
-      text-align: start;
-
-      // GTK's `outline: 1px; outline-offset: -1px`, on a layer above the copy, which
-      // (positioned) would paint over the picture's own outline.
-      &::after {
-        content: '';
-        position: absolute;
-        inset: 0;
-        border-radius: inherit;
-        box-shadow: inset 0 0 0 1px c.$window_outline_color;
+        @include focus-ring($offset: 0, $outer: true);
 
         @include high-contrast {
-          box-shadow: inset 0 0 0 1px c.$window_outline_color_hc;
+          box-shadow: u.$card-shadow-hc;
         }
 
-        @include forced-colors {
-          border: 1px solid CanvasText;
-        }
       }
 
-      > .adw-tab-snapshot {
+      // The snapshot, scaled from the view's size to the thumbnail's. It lies over the
+      // (empty) card button and lets clicks through to it.
+      .picture {
         display: block;
-        position: absolute;
-        inset-block-start: 0;
-        inset-inline-start: 0;
-        overflow: hidden;
+        position: relative;
         pointer-events: none;
-        transform: scale(var(--ac-thumbnail-scale, 0.25));
-        transform-origin: top left;
+        aspect-ratio: var(--ac-thumbnail-ratio, 4 / 3);
+        overflow: hidden;
+        border-radius: s.$card_radius;
+        background-color: var(--window-bg-color);
+        color: var(--window-fg-color);
+        text-align: start;
 
-        &:dir(rtl) {
-          transform-origin: top right;
+        // GTK's `outline: 1px; outline-offset: -1px`, on a layer above the copy, which
+        // (positioned) would paint over the picture's own outline.
+        &::after {
+          content: '';
+          position: absolute;
+          inset: 0;
+          border-radius: inherit;
+          box-shadow: inset 0 0 0 1px c.$window_outline_color;
+
+          @include high-contrast {
+            box-shadow: inset 0 0 0 1px c.$window_outline_color_hc;
+          }
+
+          @include forced-colors {
+            border: 1px solid CanvasText;
+          }
+        }
+
+        > .adw-tab-snapshot {
+          display: block;
+          position: absolute;
+          inset-block-start: 0;
+          inset-inline-start: 0;
+          overflow: hidden;
+          pointer-events: none;
+          transform: scale(var(--ac-thumbnail-scale, 0.25));
+          transform-origin: top left;
+
+          &:dir(rtl) {
+            transform-origin: top right;
+          }
         }
       }
-    }
 
-    .thumbnail-card[aria-current='page'] + .picture::after {
-      @include forced-colors {
-        border: 3px solid Highlight;
-      }
-    }
-
-    &.pinned .thumbnail-card {
-      background-color: var(--thumbnail-bg-color);
-      color: var(--thumbnail-fg-color);
-      // The high-contrast ring (L232–235) is the picture's (above); an outline here would replace the focus ring.
-    }
-
-    .icon-title-box {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      min-inline-size: 0;
-
-      > .tab-title {
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
+      .thumbnail-card[aria-current='page'] + .picture::after {
+        @include forced-colors {
+          border: 3px solid Highlight;
+        }
       }
 
-      > .tab-icon {
-        flex: none;
+      &.pinned .thumbnail-card {
+        background-color: var(--thumbnail-bg-color);
+        color: var(--thumbnail-fg-color);
+        // The high-contrast ring (L232–235) is the picture's (above); an outline here would replace the focus ring.
       }
-    }
 
-    .tab-unpin-icon,
-    .tab-close-button,
-    .tab-indicator {
-      align-self: start;
-      justify-self: end;
-      z-index: 1;
-    }
+      .icon-title-box {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-inline-size: 0;
 
-    // adw-tab-thumbnail.ui indicator_btn: halign start, valign start.
-    .tab-indicator {
-      justify-self: start;
-      // Only an activatable indicator takes clicks (adw-tab-thumbnail.c update_indicator: can-target).
-      pointer-events: none;
+        > .tab-title {
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
 
-      &.activatable {
-        pointer-events: auto;
+        > .tab-icon {
+          flex: none;
+        }
       }
-    }
 
-    .tab-unpin-icon {
-      margin: 6px;
-      min-inline-size: 24px;
-      min-block-size: 24px;
-      display: grid;
-      place-items: center;
-    }
+      .tab-unpin-icon,
+      .tab-close-button,
+      .tab-indicator {
+        align-self: start;
+        justify-self: end;
+        z-index: 1;
+      }
 
-    // adw: _tab-view.scss  tabthumbnail button (L247–279): the close button and the indicator.
-    .tab-close-button,
-    .tab-indicator {
-      display: grid;
-      place-items: center;
-      padding: 0;
-      border: 0;
-      border-radius: 99px;
-      background: none;
-      color: inherit;
-      cursor: pointer;
+      // adw-tab-thumbnail.ui indicator_btn: halign start, valign start.
+      .tab-indicator {
+        justify-self: start;
+        // Only an activatable indicator takes clicks (adw-tab-thumbnail.c update_indicator: can-target).
+        pointer-events: none;
 
-      @include focus-ring;
+        &.activatable {
+          pointer-events: auto;
+        }
+      }
 
-      > .adw-icon {
+      .tab-unpin-icon {
         margin: 6px;
         min-inline-size: 24px;
         min-block-size: 24px;
-        border-radius: 9999px;
-        background-color: color-mix(in srgb, var(--thumbnail-bg-color) 75%, transparent);
         display: grid;
         place-items: center;
+      }
 
-        @include motion {
-          transition: s.$button_transition;
+      // adw: _tab-view.scss  tabthumbnail button (L247–279): the close button and the indicator.
+      .tab-close-button,
+      .tab-indicator {
+        display: grid;
+        place-items: center;
+        padding: 0;
+        border: 0;
+        border-radius: 99px;
+        background: none;
+        color: inherit;
+        cursor: pointer;
+
+        @include focus-ring;
+
+        > .adw-icon {
+          margin: 6px;
+          min-inline-size: 24px;
+          min-block-size: 24px;
+          border-radius: 9999px;
+          background-color: color-mix(in srgb, var(--thumbnail-bg-color) 75%, transparent);
+          display: grid;
+          place-items: center;
+
+          @include motion {
+            transition: s.$button_transition;
+          }
+
+          @include high-contrast {
+            box-shadow: 0 0 0 1px currentColor;
+          }
+
+          @include forced-colors {
+            border: 1px solid ButtonText;
+          }
         }
 
-        @include high-contrast {
-          box-shadow: 0 0 0 1px currentColor;
+        @media (hover: hover) {
+          &:hover > .adw-icon {
+            background-color: color-mix(
+              in srgb,
+              var(--thumbnail-bg-color) calc(0.9 * 75%),
+              currentColor calc(0.1 * 75%)
+            );
+          }
+        }
+
+        &:active > .adw-icon {
+          background-color: color-mix(in srgb, var(--thumbnail-bg-color) calc(0.8 * 75%), currentColor calc(0.2 * 75%));
+        }
+      }
+
+      .adw-tab-overview.inverted & .tab-indicator {
+        justify-self: end;
+      }
+
+      .adw-tab-overview.inverted & .tab-close-button {
+        justify-self: start;
+      }
+
+      // adw: _tab-view.scss  tabthumbnail .needs-attention (L201–214)
+      .needs-attention {
+        align-self: start;
+        justify-self: end;
+        inline-size: 12px;
+        block-size: 12px;
+        margin: 3px;
+        border-radius: 8px;
+        background: var(--accent-color);
+        box-shadow: 0 1px 2px color-mix(in srgb, var(--accent-color) 40%, transparent);
+        transform: translate(8px, -8px);
+        z-index: 2;
+
+        &:dir(rtl) {
+          transform: translate(-8px, -8px);
         }
 
         @include forced-colors {
-          border: 1px solid ButtonText;
+          background: Highlight;
         }
-      }
-
-      @media (hover: hover) {
-        &:hover > .adw-icon {
-          background-color: color-mix(
-            in srgb,
-            var(--thumbnail-bg-color) calc(0.9 * 75%),
-            currentColor calc(0.1 * 75%)
-          );
-        }
-      }
-
-      &:active > .adw-icon {
-        background-color: color-mix(in srgb, var(--thumbnail-bg-color) calc(0.8 * 75%), currentColor calc(0.2 * 75%));
-      }
-    }
-
-    .adw-tab-overview.inverted & .tab-indicator {
-      justify-self: end;
-    }
-
-    .adw-tab-overview.inverted & .tab-close-button {
-      justify-self: start;
-    }
-
-    // adw: _tab-view.scss  tabthumbnail .needs-attention (L201–214)
-    .needs-attention {
-      align-self: start;
-      justify-self: end;
-      inline-size: 12px;
-      block-size: 12px;
-      margin: 3px;
-      border-radius: 8px;
-      background: var(--accent-color);
-      box-shadow: 0 1px 2px color-mix(in srgb, var(--accent-color) 40%, transparent);
-      transform: translate(8px, -8px);
-      z-index: 2;
-
-      &:dir(rtl) {
-        transform: translate(-8px, -8px);
-      }
-
-      @include forced-colors {
-        background: Highlight;
       }
     }
   }

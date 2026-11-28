@@ -23,7 +23,7 @@
     padding-inline: 12px;
     border: none;
     border-radius: 9999px; // adw: _buttons.scss  .pill
-    background-color: color-mix(in srgb, currentColor 10%, transparent); // adw: $button_color
+    background-color: b.$button-color;
     color: inherit;
     font: inherit;
     font-size: 93%;
@@ -136,12 +136,12 @@
 
       @media (hover: hover) {
         &#{b.$enabled}:hover {
-          background-color: color-mix(in srgb, currentColor 15%, transparent);
+          background-color: b.$button-hover-color;
         }
       }
 
       &#{b.$enabled}:active {
-        background-color: color-mix(in srgb, currentColor 30%, transparent);
+        background-color: b.$button-active-color;
       }
 
       &:is([aria-pressed='true'], [aria-checked='true']) {

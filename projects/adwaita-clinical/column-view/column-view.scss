@@ -11,8 +11,9 @@
 @use '../styles/tokens/shape.generated' as s;
 @use '../styles/utilities' as u;
 @use '../styles/easing' as e;
+@use '../styles/states' as st;
 
-$selected: '[aria-selected="true"]';
+$selected: st.$selected;
 
 // A row's state colour, also handed to its sticky cells (which paint it over the view background).
 @mixin row-color($color) {
@@ -53,8 +54,7 @@ $selected: '[aria-selected="true"]';
       padding-block: 3px;
       padding-inline: 6px;
       border-inline-start: 1px solid transparent;
-      font-weight: 700;
-      font-size: 82%; // .caption-heading
+      @include type(caption-heading);
       line-height: 100%;
       text-align: start;
       vertical-align: middle;

@@ -13,6 +13,7 @@
 //   }
 
 @use 'sass:list';
+@use 'sass:map';
 @use 'sass:selector';
 @use 'tokens/colors.generated' as c;
 @use 'tokens/shape.generated' as s;
@@ -29,6 +30,25 @@ $osd-button-shade: black !default;
 $osd-button-opacity: 65% !default;
 $osd-button-hover-fg-color: white !default;
 $opaque-button-shade: rgb(0 0 6) !default;
+$opaque-button-default-bg: color-mix(in srgb, var(--window-bg-color) 85%, var(--window-fg-color));
+// adw: widgets/_toggle-group.scss  toggle:checked shadow, also on the view switcher's selected button.
+$toggle-active-shadow:
+  0 1px 3px 1px rgb(from $opaque-button-shade r g b / 7%),
+  0 2px 6px 2px rgb(from $opaque-button-shade r g b / 3%);
+// adw: _lists.scss  row.button.suggested-action:active (L511): a dark shade over the accent.
+$button-row-active-shade: rgb(0 0 6 / 20%) !default;
+// adw: floating-sheet > dimming, bottom-sheet > dimming (L69–71)
+$dimming-color: rgb(from var(--shade-color) r g b / calc(alpha * 2));
+// adw: _common.scss  .lowres-icon, .icon-dropshadow (L78–93). -gtk-icon-shadow
+// becomes a chain of drop-shadow() filters on the whole stacked icon.
+$lowres-icon-shadow:
+  drop-shadow(0 -1px 0 rgb(0 0 6 / 5%))
+  drop-shadow(1px 0 0 rgb(0 0 6 / 10%))
+  drop-shadow(0 1px 0 rgb(0 0 6 / 30%))
+  drop-shadow(-1px 0 0 rgb(0 0 6 / 10%)) !default;
+$icon-dropshadow:
+  drop-shadow(0 1px 12px rgb(0 0 6 / 5%))
+  #{$lowres-icon-shadow} !default;
 // adw: widgets/_switch.scss  .osd switch:checked (L57–61)
 $osd-switch-checked-color: rgb(255 255 255 / 60%) !default;
 // adw: widgets/_toggle-group.scss  .osd toggle-group (L102–135)
@@ -173,6 +193,28 @@ $focus-ring-color-hc: c.$focus_border_color_hc !default;
 // $outer: the ring extends outward (otherwise inward).
 // $focus-state: GTK's ':focus:focus-visible' becomes ':focus-visible'
 //   (use ':focus-within' for composite widgets).
+// adw: widgets/_labels.scss  General Typography (L35–88). The utility classes and the widgets
+// that copy a style both take it from here.
+$type-styles: (
+  'title-1': (font-weight: 800, font-size: 181%),
+  'title-2': (font-weight: 800, font-size: 136%),
+  'title-3': (font-weight: 700, font-size: 136%),
+  'title-4': (font-weight: 700, font-size: 118%),
+  'heading': (font-weight: 700),
+  'body': (font-weight: 400, line-height: 140%),
+  'caption-heading': (font-weight: 700, font-size: 82%),
+  'caption': (font-weight: 400, font-size: 82%, line-height: 140%),
+);
+
+@mixin type($name) {
+  @if not map.has-key($type-styles, $name) {
+    @error 'type(): unknown style "#{$name}"; use one of #{map.keys($type-styles)}.';
+  }
+  @each $property, $value in map.get($type-styles, $name) {
+    #{$property}: $value;
+  }
+}
+
 @mixin focus-ring(
   $target: null,
   $width: 2px,
@@ -419,6 +461,7 @@ $any-status: ':is(.success, .warning, .error, .urgent, .critical)';
 // visually hidden
 
 @mixin visually-hidden {
+  // !important: stays hidden wherever it is applied, whatever the element's own rules.
   position: absolute !important;
   inline-size: 1px !important;
   block-size: 1px !important;

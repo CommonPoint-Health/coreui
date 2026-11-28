@@ -6,8 +6,9 @@
 @use '../styles/tokens/colors.generated' as c;
 @use '../styles/tokens/shape.generated' as s;
 @use '../entry/entry-box' as *;
+@use '../styles/states' as st;
 
-$enabled: ':where(:not(:disabled))';
+$enabled: st.$enabled-native;
 
 @layer adw.components {
   // adw: spinbutton (L1–6): an entry box, .numeric, no padding or spacing.
@@ -145,6 +146,7 @@ $enabled: ':where(:not(:disabled))';
         }
 
         > .adw-icon {
+          // !important: full opacity in forced colors, whatever the state rules' specificity.
           opacity: 1 !important;
         }
       }

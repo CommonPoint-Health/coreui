@@ -6,6 +6,7 @@
 @use '../styles/mixins' as *;
 @use '../styles/tokens/colors.generated' as c;
 @use '../styles/tokens/shape.generated' as s;
+@use '../styles/states' as st;
 
 // adw: _lists.scss  $row_transition (L1–3)
 $row-transition:
@@ -13,7 +14,7 @@ $row-transition:
   background-image 200ms s.$ease-out-quad,
   border-radius 200ms s.$ease-out-quad;
 
-$selected: '[aria-selected="true"]';
+$selected: st.$selected;
 $not-selected: ':not([aria-selected="true"])';
 // A row has focus itself (an option) or through its stretched activator.
 $row-focus: ':is(:focus-visible, :has(> .adw-row-activator:focus-visible))';

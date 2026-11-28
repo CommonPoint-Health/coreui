@@ -40,7 +40,7 @@
 
       > .label {
         font-size: 0.6rem;
-        font-weight: bold;
+        font-weight: 700;
         line-height: 1;
         padding-inline: 4px;
         color: ind.$label;
@@ -69,6 +69,7 @@
     @include forced-colors {
       > .indicator {
         forced-color-adjust: none;
+        // !important: system colours in forced colors win over every state and variant rule.
         background: CanvasText !important;
 
         > .label {

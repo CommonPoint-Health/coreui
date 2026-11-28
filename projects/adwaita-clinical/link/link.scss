@@ -4,10 +4,11 @@
 @use '../styles/mixins' as *;
 @use '../styles/tokens/colors.generated' as c;
 @use '../styles/tokens/shape.generated' as s;
+@use '../styles/states' as st;
 
 $visited: ':is(:visited, .visited)';
-$disabled: ':is(:disabled, [aria-disabled="true"])';
-$enabled: ':where(:not(:disabled, [aria-disabled="true"]))';
+$disabled: st.$disabled;
+$enabled: st.$enabled;
 
 @layer adw.components {
   // adw: _links.scss  link, button.link (L1–32)

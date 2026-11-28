@@ -7,17 +7,6 @@
 
 @use '../styles/mixins' as *;
 
-// adw: _common.scss  .lowres-icon, .icon-dropshadow (L78–93). -gtk-icon-shadow
-// becomes a chain of drop-shadow() filters on the whole stacked icon.
-$lowres-icon-shadow:
-  drop-shadow(0 -1px 0 rgb(0 0 6 / 5%))
-  drop-shadow(1px 0 0 rgb(0 0 6 / 10%))
-  drop-shadow(0 1px 0 rgb(0 0 6 / 30%))
-  drop-shadow(-1px 0 0 rgb(0 0 6 / 10%)) !default;
-$icon-dropshadow:
-  drop-shadow(0 1px 12px rgb(0 0 6 / 5%))
-  #{$lowres-icon-shadow} !default;
-
 @layer adw.components {
   .adw-icon {
     display: inline-grid;
@@ -78,6 +67,7 @@ $icon-dropshadow:
 
       > .adw-icon-layer {
         color: inherit;
+        // !important: full opacity in forced colors, whatever the state rules' specificity.
         opacity: 1 !important;
       }
     }

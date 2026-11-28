@@ -37,7 +37,7 @@
 
     // The current page: a suggested-action fill (libadwaita _buttons.scss `.suggested-action`).
     &.current {
-      font-weight: bold;
+      font-weight: 700;
       background-color: var(--accent-bg-color);
       color: var(--accent-fg-color);
 
