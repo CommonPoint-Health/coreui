@@ -120,11 +120,11 @@ export class AccentService {
     const saved = await this.storage.get('accent');
     if (!saved) return false;
     if (saved === 'default') {
-      this.reset({ persist: false });
+      void this.reset({ persist: false });
       return true;
     }
     try {
-      this.setAccent(saved, { persist: false });
+      void this.setAccent(saved, { persist: false });
       return true;
     } catch {
       return false;

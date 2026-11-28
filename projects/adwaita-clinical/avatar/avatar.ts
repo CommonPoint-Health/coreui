@@ -144,9 +144,7 @@ export class AdwAvatar {
       observer?.disconnect();
       if (!el) return;
       this.fit(el);
-      if (typeof ResizeObserver !== 'undefined') {
-        observer = __observeResize(el, () => this.fit(el), this.destroyRef);
-      }
+      observer = __observeResize(el, () => this.fit(el), this.destroyRef);
     });
   }
 

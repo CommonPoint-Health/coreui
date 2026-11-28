@@ -362,7 +362,7 @@ export class AdwPreferencesDialog {
       if (el === observed) return;
       observer?.disconnect();
       observed = el;
-      if (!el || typeof ResizeObserver === 'undefined') return;
+      if (!el) return;
       observer ??= __observeResize(el, (entries) => {
         const entry = entries.at(-1);
         if (entry) this.width.set(entry.contentRect.width);

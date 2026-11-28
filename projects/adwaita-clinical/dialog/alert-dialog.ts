@@ -199,9 +199,7 @@ export class AdwAlertDialogContent {
       const area = this.area().nativeElement;
       const update = () => this.vertical.set(this.needsVertical(area));
       update();
-      if (!observer && typeof ResizeObserver !== 'undefined') {
-        observer = __observeResize(this.el, update, this.destroyRef);
-      }
+      observer ??= __observeResize(this.el, update, this.destroyRef);
     });
   }
 

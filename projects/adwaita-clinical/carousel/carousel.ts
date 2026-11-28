@@ -152,7 +152,7 @@ export class AdwCarousel {
   protected readonly swipeHeld = signal(false);
   private settleTimer: ReturnType<typeof setTimeout> | null = null;
   private snapTimer: ReturnType<typeof setTimeout> | null = null;
-  private readonly hasScrollEnd = isPlatformBrowser(inject(PLATFORM_ID)) && typeof window !== 'undefined' && 'onscrollend' in window;
+  private readonly hasScrollEnd = isPlatformBrowser(inject(PLATFORM_ID)) && 'onscrollend' in window;
 
   constructor() {
     const contentObserver = inject(ContentObserver);

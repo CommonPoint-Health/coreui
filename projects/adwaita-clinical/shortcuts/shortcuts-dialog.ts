@@ -156,7 +156,7 @@ export class AdwShortcutRegistry {
   /** Runs the first matching binding for a keydown event. Called by the document listener. */
   dispatch(event: KeyboardEvent): boolean {
     if (event.defaultPrevented || event.isComposing) return false;
-    const path = event.composedPath?.() ?? [];
+    const path = event.composedPath();
     const first = path[0] ?? event.target;
     const target = first instanceof Element ? first : null;
     const editable = !!target && isEditable(target);

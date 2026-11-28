@@ -228,10 +228,8 @@ export class AdwTooltip {
     this.overlayRef.updatePosition();
     // Centred placement depends on the box's size, which can change after it
     // opens (a web font finishing loading, a new message, user text spacing).
-    if (typeof ResizeObserver !== 'undefined') {
-      const overlayRef = this.overlayRef;
-      this.resize = __observeResize(ref.location.nativeElement as HTMLElement, () => overlayRef.updatePosition(), this.destroyRef);
-    }
+    const overlayRef = this.overlayRef;
+    this.resize = __observeResize(ref.location.nativeElement as HTMLElement, () => overlayRef.updatePosition(), this.destroyRef);
     this.visible.set(true);
     visibleCount++;
   }

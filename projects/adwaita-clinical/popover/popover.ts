@@ -330,15 +330,13 @@ export class AdwPopover {
         this.hide();
       }),
     );
-    if (typeof ResizeObserver !== 'undefined') {
-      // The anchor too: a label that grows (a web font swapping in) moves its centre, and
-      // CDK only repositions on scroll and viewport resize.
-      const watched = this.anchor ? [ref.overlayElement, this.anchor] : ref.overlayElement;
-      this.resize = __observeResize(watched, () => {
-        ref.updatePosition();
-        this.placeArrow();
-      }, this.destroyRef);
-    }
+    // The anchor too: a label that grows (a web font swapping in) moves its centre, and
+    // CDK only repositions on scroll and viewport resize.
+    const watched = this.anchor ? [ref.overlayElement, this.anchor] : ref.overlayElement;
+    this.resize = __observeResize(watched, () => {
+      ref.updatePosition();
+      this.placeArrow();
+    }, this.destroyRef);
     afterNextRender(
       () => {
         ref.updatePosition();

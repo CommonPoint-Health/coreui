@@ -172,12 +172,10 @@ export class AdwDialogContainer extends CdkDialogContainer<AdwDialogConfig> {
   private observeBreakpoints(injector: Injector, destroyRef: DestroyRef): void {
     const breakpoints = this.options.breakpoints;
     const sheet = this.sheetEl().nativeElement;
-    if (typeof ResizeObserver !== 'undefined') {
-      observeResize(sheet, (records) => {
-        const rect = records.at(-1)?.contentRect;
-        if (rect && !this.closing()) breakpoints.resizeElement(sheet, rect.width, rect.height, injector);
-      }, destroyRef);
-    }
+    observeResize(sheet, (records) => {
+      const rect = records.at(-1)?.contentRect;
+      if (rect && !this.closing()) breakpoints.resizeElement(sheet, rect.width, rect.height, injector);
+    }, destroyRef);
     destroyRef.onDestroy(() => breakpoints.resize(null));
   }
 
