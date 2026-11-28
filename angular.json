@@ -136,32 +136,6 @@
         }
       }
     },
-    "ngx-ac-tauri-bridge": {
-      "projectType": "library",
-      "root": "projects/ngx-ac-tauri-bridge",
-      "sourceRoot": "projects/ngx-ac-tauri-bridge/src",
-      "prefix": "lib",
-      "architect": {
-        "build": {
-          "builder": "@angular/build:ng-packagr",
-          "configurations": {
-            "production": {
-              "tsConfig": "projects/ngx-ac-tauri-bridge/tsconfig.lib.prod.json"
-            },
-            "development": {
-              "tsConfig": "projects/ngx-ac-tauri-bridge/tsconfig.lib.json"
-            }
-          },
-          "defaultConfiguration": "production"
-        },
-        "test": {
-          "builder": "@angular/build:unit-test",
-          "options": {
-            "tsConfig": "projects/ngx-ac-tauri-bridge/tsconfig.spec.json"
-          }
-        }
-      }
-    },
     "ac-tauri-bridge": {
       "projectType": "library",
       "root": "projects/ac-tauri-bridge",
