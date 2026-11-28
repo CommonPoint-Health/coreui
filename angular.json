@@ -33,6 +33,12 @@
             "setupFiles": ["projects/adwaita-clinical/test-setup.ts"]
           }
         },
+        "lint": {
+          "builder": "@angular-eslint/builder:lint",
+          "options": {
+            "lintFilePatterns": ["projects/adwaita-clinical/**/*.ts"]
+          }
+        },
         "storybook": {
           "builder": "@storybook/angular-vite:start-storybook",
           "options": {

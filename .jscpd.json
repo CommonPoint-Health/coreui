@@ -1,0 +1,8 @@
+{
+  "path": ["projects/adwaita-clinical"],
+  "ignore": ["**/*.generated.scss", "**/*.generated.ts", "**/fonts/**", "**/icons.manifest.json"],
+  "reporters": ["console", "json"],
+  "output": "docs/cleanup/jscpd",
+  "absolute": false,
+  "silent": true
+}
