@@ -33,7 +33,7 @@ import {
   DropdownController,
   SEARCHING,
   noMatchesLabel,
-  type DropdownHost,
+  type MultipleDropdownHost,
   type DropdownPopupConfig,
   type DropdownSearchMatchMode,
 } from './dropdown-base';
@@ -146,7 +146,7 @@ import { __AdwEntryWrapperStyles } from 'adwaita-clinical/entry';
   ],
   host: { class: 'adw-multi-combo' },
 })
-export class AdwMultiCombo<T = unknown> extends __AdwValueAccessor<T[]> implements OnInit, AdwOptionParent, __AdwChipHost {
+export class AdwMultiCombo<T = unknown> extends __AdwValueAccessor<T[]> implements OnInit, AdwOptionParent, __AdwChipHost, MultipleDropdownHost<T> {
   /** Shared stylesheets, added to the page once (decision 0071). */
   protected readonly __styles = __loadStyles(__AdwEntryWrapperStyles, __AdwDropdownStyles);
   private readonly injector = inject(Injector);
@@ -183,7 +183,7 @@ export class AdwMultiCombo<T = unknown> extends __AdwValueAccessor<T[]> implemen
   readonly options = contentChildren(AdwOption, { descendants: true });
   readonly popupConfig: DropdownPopupConfig = { align: 'start', hasArrow: false, gap: 6 };
   readonly autocomplete = signal(true).asReadonly();
-  readonly multiple = signal(true).asReadonly();
+  readonly multiple = true;
   readonly enableSearch = signal(false).asReadonly();
 
   readonly controlDisabled = computed(() => this.disabled() || this.formDisabled());
@@ -193,8 +193,7 @@ export class AdwMultiCombo<T = unknown> extends __AdwValueAccessor<T[]> implemen
   protected readonly isInvalid = computed(() => this.invalid() || this.controlInvalid());
   protected readonly statusClass = computed(() => __statusClass(this.isInvalid(), this.variant()));
 
-  // The controller types its value as T; with `multiple` it holds T[].
-  protected readonly dropdown = new DropdownController<T>(this as unknown as DropdownHost<T>);
+  protected readonly dropdown = new DropdownController<T>(this);
   readonly isOpen = this.dropdown.isOpen;
   protected readonly values = computed(() => this.value());
 
@@ -292,8 +291,8 @@ export class AdwMultiCombo<T = unknown> extends __AdwValueAccessor<T[]> implemen
     return this.popupEl().nativeElement;
   }
 
-  changed(value: T | null): void {
-    this.onChange((value ?? []) as unknown as T[]);
+  changed(value: T[]): void {
+    this.onChange(value);
   }
 
   touched(): void {}

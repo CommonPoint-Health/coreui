@@ -285,6 +285,20 @@ export class AdwMenuSection extends RadioScope {
 }
 
 /** The back item at the top of a slid-in submenu (GTK_BUTTON_ROLE_TITLE). */
+/**
+ * The key manager's view of a menu item. AdwMenuItem's `disabled` is a signal input, which
+ * FocusableOption's boolean `disabled` does not accept; disabled items stay focusable anyway.
+ */
+class MenuItemKey implements FocusableOption {
+  constructor(readonly item: AdwMenuItem) {}
+  focus(): void {
+    this.item.focus();
+  }
+  getLabel(): string {
+    return this.item.getLabel();
+  }
+}
+
 class BackItem implements FocusableOption {
   disabled = false;
   constructor(private readonly el: () => HTMLElement | undefined) {}
@@ -380,9 +394,11 @@ export class AdwPopoverMenu extends RadioScope {
   // Disabled items stay focusable (APG Menu): the key manager skips nothing,
   // so the items' `disabled` input (a signal, not FocusableOption's boolean)
   // is never read by it.
-  private readonly options = computed(
-    () => [...(this.showBack() ? [this.backItem] : []), ...this.items()] as unknown as FocusableOption[],
-  );
+  private readonly itemKeys = new WeakMap<AdwMenuItem, MenuItemKey>();
+  private readonly options = computed<(BackItem | MenuItemKey)[]>(() => [
+    ...(this.showBack() ? [this.backItem] : []),
+    ...this.items().map((item) => this.keyOf(item)),
+  ]);
   private readonly keys = new FocusKeyManager(this.options, this.injector)
     .withWrap()
     .withTypeAhead()
@@ -469,12 +485,18 @@ export class AdwPopoverMenu extends RadioScope {
 
   /** Internal: focuses an item (pointer over it). */
   __setActive(item: AdwMenuItem): void {
-    this.keys.setActiveItem(item as unknown as FocusableOption);
+    this.keys.setActiveItem(this.keyOf(item));
+  }
+
+  private keyOf(item: AdwMenuItem): MenuItemKey {
+    let key = this.itemKeys.get(item);
+    if (!key) this.itemKeys.set(item, (key = new MenuItemKey(item)));
+    return key;
   }
 
   /** Internal: keeps the key manager on the focused item. */
   __itemFocused(item: AdwMenuItem): void {
-    const option = item as unknown as FocusableOption;
+    const option = this.keyOf(item);
     if (this.keys.activeItem !== option) this.keys.updateActiveItem(option);
   }
 
@@ -541,16 +563,17 @@ export class AdwPopoverMenu extends RadioScope {
     const rtl = this.dir.value === 'rtl';
     const forward = rtl ? 'ArrowLeft' : 'ArrowRight';
     const backward = rtl ? 'ArrowRight' : 'ArrowLeft';
-    const active = this.keys.activeItem as unknown;
+    const activeKey = this.keys.activeItem;
+    const active = activeKey instanceof MenuItemKey ? activeKey.item : null;
     // Buttons in a row (inline / circular sections): Left / Right move along
     // the row, as GTK's focus moves sideways there; at either end the keys do
     // what they do on any item.
-    if ((event.key === forward || event.key === backward) && active instanceof AdwMenuItem && active.__row()) {
+    if ((event.key === forward || event.key === backward) && active?.__row()) {
       const row = this.items().filter((item) => item.__row() === active.__row());
       const next = row[row.indexOf(active) + (event.key === forward ? 1 : -1)];
       if (next) {
         event.preventDefault();
-        this.keys.setActiveItem(next as unknown as FocusableOption);
+        this.keys.setActiveItem(this.keyOf(next));
         return;
       }
     }
@@ -568,7 +591,7 @@ export class AdwPopoverMenu extends RadioScope {
         this.rootMenu.close();
         return;
       case forward:
-        if (active instanceof AdwMenuItem && active.submenu()) {
+        if (active?.submenu()) {
           event.preventDefault();
           active.activate('keyboard');
         } else if (this.rootMenu.__bar) {
@@ -606,13 +629,13 @@ export class AdwPopoverMenu extends RadioScope {
     if (!['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) return false;
     if (hasModifierKey(event)) return false;
     const options = this.options();
-    if (!options.some((o) => o instanceof AdwMenuItem && o.__row())) return false;
+    if (!options.some((o) => o instanceof MenuItemKey && o.item.__row())) return false;
     // The first option of each line.
     const starts: number[] = [];
     options.forEach((o, i) => {
-      const row = o instanceof AdwMenuItem ? o.__row() : null;
+      const row = o instanceof MenuItemKey ? o.item.__row() : null;
       const prev = options[i - 1];
-      if (!row || !(prev instanceof AdwMenuItem) || prev.__row() !== row) starts.push(i);
+      if (!row || !(prev instanceof MenuItemKey) || prev.item.__row() !== row) starts.push(i);
     });
     const index = this.keys.activeItemIndex ?? -1;
     let line = -1;

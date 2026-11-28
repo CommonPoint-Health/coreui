@@ -24,7 +24,7 @@ import {
   type DropdownSearchMatchMode,
   __ADW_OPTION_PARENT,
   __DropdownController,
-  type __DropdownHost,
+  type __SingleDropdownHost,
   type __DropdownPopupConfig,
   __SEARCH_PLACEHOLDER,
 } from 'adwaita-clinical/dropdown';
@@ -152,7 +152,7 @@ import { __AdwDropdownStyles } from 'adwaita-clinical/dropdown';
 })
 export class AdwComboRow<T = unknown>
   extends AdwActionRowBase
-  implements ControlValueAccessor, OnInit, __DropdownHost<T>
+  implements ControlValueAccessor, OnInit, __SingleDropdownHost<T>
 {
   /** Shared stylesheets, added to the page once (decision 0071). */
   protected readonly __styles = __loadStyles(__AdwListStyles, __AdwActionRowStyles, __AdwDropdownStyles, __AdwComboRowStyles);

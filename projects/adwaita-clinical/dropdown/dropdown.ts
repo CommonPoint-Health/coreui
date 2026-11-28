@@ -32,7 +32,7 @@ import {
   DropdownController,
   SEARCHING,
   noMatchesLabel,
-  type DropdownHost,
+  type SingleDropdownHost,
   type DropdownPopupConfig,
   type DropdownSearchMatchMode,
 } from './dropdown-base';
@@ -175,7 +175,7 @@ export const SEARCH_PLACEHOLDER = $localize`:@@adw.dropdown.search:Search…`;
     </div>
   `,
 })
-export class AdwDropdown<T = unknown> extends __AdwValidatingValueAccessor<T | null> implements AdwOptionParent, DropdownHost<T> {
+export class AdwDropdown<T = unknown> extends __AdwValidatingValueAccessor<T | null> implements AdwOptionParent, SingleDropdownHost<T> {
   protected readonly injector = inject(Injector);
 
   /** The selected option's value (GtkDropDown:selected). */
