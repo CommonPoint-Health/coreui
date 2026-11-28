@@ -40,12 +40,12 @@ const imports = [
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 16px">
-      <adw-form-field label="Default" hint="Help text"><input adw-entry [formControl]="plain" /></adw-form-field>
+      <adw-form-field label="Default" description="Help text"><input adw-entry [formControl]="plain" /></adw-form-field>
       <adw-form-field label="Error" [messages]="{ minlength: 'Enter all 10 digits' }">
         <input adw-entry inputmode="tel" [formControl]="phone" />
       </adw-form-field>
-      <adw-form-field label="Read only" hint="MRN can’t be changed here"><input adw-entry readonly [formControl]="mrn" /></adw-form-field>
-      <adw-form-field label="Disabled" hint="Locked while the visit is open"><input adw-entry [formControl]="locked" /></adw-form-field>
+      <adw-form-field label="Read only" description="MRN can’t be changed here"><input adw-entry readonly [formControl]="mrn" /></adw-form-field>
+      <adw-form-field label="Disabled" description="Locked while the visit is open"><input adw-entry [formControl]="locked" /></adw-form-field>
     </div>
   `,
 })
@@ -126,10 +126,10 @@ const meta: Meta<AdwFormField> = {
       description: {
         component:
           'Import from `adwaita-clinical/form-field` (decision 0061). `adw-form-field` wraps any control with an ' +
-          'Angular form control: `label` (linked with `for` or `aria-labelledby`), `hint`, `required` (also from ' +
+          'Angular form control: `label` (linked with `for` or `aria-labelledby`), `description`, `required` (also from ' +
           '`Validators.required`; shows `*` and sets `aria-required`) or `optional`, `messages` per error key ' +
           '(defaults for the built-in validators), `error`, `counter` ("n / max" from `maxlength`), ' +
-          '`layout="inline"` (stacks below 30rem). The error replaces the hint after the control is left or the ' +
+          '`layout="inline"` (stacks below 30rem). The error replaces the description after the control is left or the ' +
           'form submitted. `fieldset[adw-fieldset]`: native fieldset with `legend`, `description`, group `error` ' +
           '(both linked with `aria-describedby`); native `disabled`. `adw-validation-summary` at the top of a ' +
           'form lists its fields’ errors after a failed submit and takes focus. Harnesses: ' +
@@ -156,24 +156,24 @@ export const Fields: Story = {
     template: `
       <div class="background" style="padding: 24px; display: grid; gap: 24px; max-inline-size: 48rem">
         <div class="card" style="padding: 16px">
-          <adw-form-field label="Preferred name" hint="Shown on the wristband and after-visit summary">
+          <adw-form-field label="Preferred name" description="Shown on the wristband and after-visit summary">
             <input adw-entry [formControl]="name" />
           </adw-form-field>
         </div>
         <div class="card" style="padding: 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 16px">
-          <adw-form-field label="Phone number" hint="Mobile preferred, for appointment texts" [messages]="{ minlength: 'Enter all 10 digits' }">
+          <adw-form-field label="Phone number" description="Mobile preferred, for appointment texts" [messages]="{ minlength: 'Enter all 10 digits' }">
             <input adw-entry inputmode="tel" [formControl]="phone" />
           </adw-form-field>
-          <adw-form-field label="Email" optional hint="For portal invitations">
+          <adw-form-field label="Email" optional description="For portal invitations">
             <input adw-entry type="email" placeholder="name@example.com" [formControl]="email" />
           </adw-form-field>
-          <adw-form-field label="Preferred pharmacy" hint="Prescriptions are sent here">
+          <adw-form-field label="Preferred pharmacy" description="Prescriptions are sent here">
             <adw-dropdown [formControl]="pharmacy">
               <adw-option value="w">Walgreens, Broadway E</adw-option>
               <adw-option value="c">CVS, Pike St</adw-option>
             </adw-dropdown>
           </adw-form-field>
-          <adw-form-field label="Note to front desk" counter hint="Visible to front desk staff only">
+          <adw-form-field label="Note to front desk" counter description="Visible to front desk staff only">
             <textarea adw-text-area rows="3" maxlength="200" [formControl]="note"></textarea>
           </adw-form-field>
         </div>

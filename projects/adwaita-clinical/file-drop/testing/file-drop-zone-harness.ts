@@ -2,8 +2,8 @@
 import { BaseHarnessFilters, ComponentHarness, HarnessPredicate } from '@angular/cdk/testing';
 
 export interface FileDropZoneHarnessFilters extends BaseHarnessFilters {
-  /** The heading text (the compact zone's accessible name). */
-  heading?: string | RegExp;
+  /** The title text (the compact zone's accessible name). */
+  title?: string | RegExp;
 }
 
 /**
@@ -14,21 +14,21 @@ export class AdwFileDropZoneHarness extends ComponentHarness {
   static hostSelector = '.adw-file-drop-zone';
 
   private readonly zone = this.locatorFor('.zone');
-  private readonly headingEl = this.locatorForOptional('.zone-title');
+  private readonly titleEl = this.locatorForOptional('.zone-title');
   private readonly descriptionEl = this.locatorForOptional('.zone-description');
   private readonly chooseButton = this.locatorFor('button.choose');
   private readonly input = this.locatorFor('input[type="file"]');
 
   static with(options: FileDropZoneHarnessFilters = {}): HarnessPredicate<AdwFileDropZoneHarness> {
-    return new HarnessPredicate(AdwFileDropZoneHarness, options).addOption('heading', options.heading, (h, heading) =>
-      HarnessPredicate.stringMatches(h.getHeading(), heading),
+    return new HarnessPredicate(AdwFileDropZoneHarness, options).addOption('title', options.title, (h, title) =>
+      HarnessPredicate.stringMatches(h.getTitle(), title),
     );
   }
 
-  /** The heading shown, or the compact zone's accessible name. */
-  async getHeading(): Promise<string> {
-    const heading = await this.headingEl();
-    if (heading) return (await heading.text()).trim();
+  /** The title shown, or the compact zone's accessible name. */
+  async getTitle(): Promise<string> {
+    const title = await this.titleEl();
+    if (title) return (await title.text()).trim();
     return (await (await this.zone()).getAttribute('aria-label')) ?? '';
   }
 

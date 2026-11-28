@@ -26,7 +26,7 @@ const imports = [AdwFileDropZone, AdwButton, AdwIcon, AdwBoxedList, AdwActionRow
   imports,
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <adw-file-drop-zone #zone heading="Drop scanned documents here" description="PDF, JPEG or PNG, up to 25 MB each"
+    <adw-file-drop-zone #zone title="Drop scanned documents here" description="PDF, JPEG or PNG, up to 25 MB each"
                         accept=".pdf,.jpg,.jpeg,.png" [maxSize]="25e6" [(value)]="files"
                         (rejected)="rejected.set([...rejected(), ...$event])" />
     @if (files().length || rejected().length) {
@@ -101,7 +101,7 @@ const meta: Meta<AdwFileDropZone> = {
           'path). Value `File[]` (`[(value)]` or Angular forms). `accept` (as on a file input), `multiple` ' +
           '(default true), `maxSize` in bytes; files that fail are emitted in `rejected` with a reason and a ' +
           'message, and the app lists them. While files are dragged over it only the border changes: accent with ' +
-          'a soft glow, or the error colour when the dragged types can’t be added. `heading`, `description`, ' +
+          'a soft glow, or the error colour when the dragged types can’t be added. `title`, `description`, ' +
           '`compact` (an inline zone for a row), `disabled`. Nothing is uploaded: list the files as rows with a ' +
           'progress bar while the app uploads them (see Upload list rows). Harness: `adwaita-clinical/file-drop/testing`.',
       },
@@ -123,15 +123,15 @@ export const States: Story = {
     template: `
       <div class="background" style="padding: 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 24px; max-inline-size: 48rem">
         <adw-story-file-drag [types]="['application/pdf', 'image/png', 'image/jpeg']">
-          <adw-file-drop-zone heading="Drop scanned documents here" description="PDF, JPEG or PNG, up to 25 MB each" accept=".pdf,.jpg,.jpeg,.png" />
+          <adw-file-drop-zone title="Drop scanned documents here" description="PDF, JPEG or PNG, up to 25 MB each" accept=".pdf,.jpg,.jpeg,.png" />
         </adw-story-file-drag>
         <adw-story-file-drag [types]="['application/msword']">
-          <adw-file-drop-zone heading="Drop scanned documents here" description="Only PDF, JPEG or PNG" accept=".pdf,.jpg,.jpeg,.png" />
+          <adw-file-drop-zone title="Drop scanned documents here" description="Only PDF, JPEG or PNG" accept=".pdf,.jpg,.jpeg,.png" />
         </adw-story-file-drag>
-        <adw-file-drop-zone heading="Uploads are closed" description="The visit is signed" disabled />
+        <adw-file-drop-zone title="Uploads are closed" description="The visit is signed" disabled />
         <adw-boxed-list style="align-self: start">
           <adw-action-row title="Insurance card" subtitle="Front and back">
-            <adw-file-drop-zone adwRowSuffix compact heading="Insurance card" accept="image/*,.pdf" />
+            <adw-file-drop-zone adwRowSuffix compact title="Insurance card" accept="image/*,.pdf" />
           </adw-action-row>
         </adw-boxed-list>
       </div>`,

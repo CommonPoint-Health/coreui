@@ -129,7 +129,7 @@ export const Interactive: Story = {
     props: { closed: CLOSED, min: MIN, max: MAX, today: TODAY, date: new FormControl<Date | null>(new Date(2026, 11, 9)) },
     template: `
       <div class="background" style="padding: 24px 24px 360px; max-inline-size: 24rem">
-        <adw-form-field label="Appointment date" hint="Weekdays only">
+        <adw-form-field label="Appointment date" description="Weekdays only">
           <adw-date-entry [min]="min" [max]="max" [today]="today" [unavailable]="closed" [formControl]="date" />
         </adw-form-field>
       </div>`,
@@ -157,7 +157,7 @@ export const DateRange: Story = {
     },
     template: `
       <div class="background" style="padding: 24px 24px 360px; max-inline-size: 32rem">
-        <adw-form-field label="Leave of absence" hint="A range may span weekends and holidays, but can't start or end on one">
+        <adw-form-field label="Leave of absence" description="A range may span weekends and holidays, but can't start or end on one">
           <adw-date-range-entry [today]="today" [unavailable]="closed" [formControl]="leave" />
         </adw-form-field>
       </div>`,
@@ -184,7 +184,7 @@ export const DateTime: Story = {
     },
     template: `
       <div class="background" style="padding: 24px 24px 360px; display: grid; gap: 24px; max-inline-size: 36rem">
-        <adw-form-field label="Procedure start" hint="Facility time (America/Los_Angeles)">
+        <adw-form-field label="Procedure start" description="Facility time (America/Los_Angeles)">
           <adw-date-time-entry timeZone="America/Los_Angeles" facilityTimeZone="America/Los_Angeles" [step]="15"
                                [today]="today" [unavailableDates]="closed" [unavailableTimes]="nights" [unavailable]="surgery"
                                [formControl]="start" />
@@ -215,14 +215,14 @@ export const Override: Story = {
     },
     template: `
       <div class="background" style="padding: 24px 24px 360px; display: grid; gap: 24px; max-inline-size: 36rem">
-        <adw-form-field label="Appointment date" hint="Unavailable days can be booked as an override">
+        <adw-form-field label="Appointment date" description="Unavailable days can be booked as an override">
           <adw-date-entry allowOverride [today]="today" [unavailable]="closed" [formControl]="date" #d="adwDateEntry" />
         </adw-form-field>
         <p>Overridden: {{ d.overridden() ? d.override()!.message : 'no' }}</p>
         <adw-form-field label="Leave of absence">
           <adw-date-range-entry allowOverride [today]="today" [unavailable]="closed" [formControl]="leave" />
         </adw-form-field>
-        <adw-form-field label="Procedure start" hint="Facility time (America/Los_Angeles)">
+        <adw-form-field label="Procedure start" description="Facility time (America/Los_Angeles)">
           <adw-date-time-entry allowOverride timeZone="America/Los_Angeles" facilityTimeZone="America/Los_Angeles" [step]="15"
                                [today]="today" [unavailableDates]="closed" [unavailableTimes]="nights" [unavailable]="surgery"
                                [formControl]="start" />

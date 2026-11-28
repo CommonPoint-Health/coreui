@@ -112,7 +112,7 @@ export function formatFileSize(bytes: number, locale: string): string {
  * Angular forms. Nothing is uploaded: the app does that with the files.
  *
  * ```html
- * <adw-file-drop-zone heading="Drop scanned documents here" description="PDF, JPEG or PNG, up to 25 MB each"
+ * <adw-file-drop-zone title="Drop scanned documents here" description="PDF, JPEG or PNG, up to 25 MB each"
  *                     accept=".pdf,.jpg,.jpeg,.png" [maxSize]="25e6" [(value)]="files" (rejected)="show($event)" />
  * ```
  *
@@ -135,7 +135,7 @@ export function formatFileSize(bytes: number, locale: string): string {
       [attr.aria-invalid]="invalid() ? 'true' : null"
       [attr.aria-labelledby]="compact() ? null : titleId"
       [attr.aria-describedby]="description() && !compact() ? descriptionId : null"
-      [attr.aria-label]="compact() ? heading() : null"
+      [attr.aria-label]="compact() ? title() : null"
       [attr.data-drop-reject]="dragRejected() ? '' : null"
       [adwDropTarget]="['Files']"
       [dropDisabled]="isDisabled()"
@@ -173,6 +173,8 @@ export function formatFileSize(bytes: number, locale: string): string {
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => AdwFileDropZone), multi: true }],
   host: {
     class: 'adw-file-drop-zone',
+    // The title input is shown in the zone; the static attribute must not also be a host tooltip.
+    '[attr.title]': 'null',
     '[class.compact]': 'compact()',
     '[class.disabled]': 'isDisabled()',
   },
@@ -194,9 +196,9 @@ export class AdwFileDropZone extends __AdwValueAccessor<File[]> implements OnIni
   readonly multiple = input(true, { transform: booleanAttribute });
   /** Largest file size in bytes; 0: no limit. */
   readonly maxSize = input(0, { transform: numberAttribute });
-  /** The heading ("Drop files here"); not `title`, which would give the host a tooltip. */
-  readonly heading = input($localize`:@@adw.file-drop.title:Drop files here`);
-  /** The line under the heading, typically what is accepted. */
+  /** The title ("Drop files here"). */
+  readonly title = input($localize`:@@adw.file-drop.title:Drop files here`);
+  /** The line under the title, typically what is accepted. */
   readonly description = input('');
   /** The choose button's label. */
   readonly chooseLabel = input($localize`:@@adw.file-drop.choose:Choose files…`);
@@ -223,7 +225,7 @@ export class AdwFileDropZone extends __AdwValueAccessor<File[]> implements OnIni
   protected readonly dragRejected = computed(() => this.drag()?.rejected ?? false);
   protected readonly shownTitle = computed(() => {
     const drag = this.drag();
-    if (!drag) return this.heading();
+    if (!drag) return this.title();
     return drag.rejected
       ? $localize`:@@adw.file-drop.reject:These files can’t be added`
       : $localize`:@@adw.file-drop.release:Release to add`;

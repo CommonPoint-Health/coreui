@@ -59,7 +59,7 @@ export const Interactive: Story = {
     props: { unavailable, start: new FormControl<number | null>(9 * 60 + 30) },
     template: `
       <div class="background" style="padding: 24px; max-inline-size: 24rem">
-        <adw-form-field label="Start time" hint="Weekday clinic hours">
+        <adw-form-field label="Start time" description="Weekday clinic hours">
           <adw-time-entry [step]="15" [unavailable]="unavailable" [formControl]="start" />
         </adw-form-field>
       </div>`,
@@ -100,7 +100,7 @@ export const Override: Story = {
     props: { unavailable, lunch: new FormControl<number | null>(12 * 60 + 15) },
     template: `
       <div class="background" style="padding: 24px; max-inline-size: 24rem">
-        <adw-form-field label="Start time" hint="Unavailable times can be booked as an override">
+        <adw-form-field label="Start time" description="Unavailable times can be booked as an override">
           <adw-time-entry allowOverride [step]="15" [unavailable]="unavailable" [formControl]="lunch" />
         </adw-form-field>
       </div>`,

@@ -13,7 +13,7 @@ export class AdwFormFieldHarness extends ComponentHarness {
   private readonly labelEl = this.locatorFor('.label');
   private readonly requiredMark = this.locatorForOptional('.label > .required');
   private readonly optionalMark = this.locatorForOptional('.label > .optional');
-  private readonly hintEl = this.locatorForOptional('.message.hint');
+  private readonly descriptionEl = this.locatorForOptional('.message.description');
   private readonly counterEl = this.locatorForOptional('.counter');
 
   static with(options: FormFieldHarnessFilters = {}): HarnessPredicate<AdwFormFieldHarness> {
@@ -35,9 +35,9 @@ export class AdwFormFieldHarness extends ComponentHarness {
     return (await this.optionalMark()) !== null;
   }
 
-  async getHint(): Promise<string | null> {
-    const hint = await this.hintEl();
-    return hint ? (await hint.text()).trim() : null;
+  async getDescription(): Promise<string | null> {
+    const description = await this.descriptionEl();
+    return description ? (await description.text()).trim() : null;
   }
 
   /** The error message (without the override sentence and link). */
