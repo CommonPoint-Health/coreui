@@ -74,7 +74,7 @@ $selected: st.$selected;
         appearance: none;
         display: flex;
         align-items: center;
-        gap: 6px;
+        gap: var(--ac-spacing);
         inline-size: 100%;
         margin: 0;
         padding-block: 3px;

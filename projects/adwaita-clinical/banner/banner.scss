@@ -55,7 +55,7 @@ $ease-out-cubic: e.easing('ease-out-cubic');
       flex-wrap: wrap;
       align-items: center;
       justify-content: center;
-      column-gap: 6px; // HORZ_SPACING
+      column-gap: var(--ac-spacing); // HORZ_SPACING
       row-gap: 9px; // VERT_SPACING
 
       > .title {

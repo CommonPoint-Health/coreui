@@ -170,7 +170,7 @@ $indicator-label: ind.$label;
 
         // adw: > stack > box.wide (L27–30)
         &.wide {
-          gap: 6px;
+          gap: var(--ac-spacing);
           padding-block: 2px;
           padding-inline: 12px;
         }
@@ -323,7 +323,7 @@ $indicator-label: ind.$label;
 
     // adw: &.icons > toggle (L228–230)
     &.icons > .adw-inline-view-switcher-toggle {
-      min-inline-size: 34px;
+      min-inline-size: var(--ac-control-min-height);
     }
 
     // adw: &.labels > toggle (L232–247)
@@ -335,7 +335,8 @@ $indicator-label: ind.$label;
         display: inline-flex;
         align-items: center;
         min-inline-size: 0;
-        padding-inline: calc(11px - var(---group-padding));
+        // 11px - padding at regular density, as the toggle group's text toggles.
+        padding-inline: calc(var(--ac-control-padding-inline) + 1px - var(---group-padding));
 
         > .label {
           padding-inline: 6px;
@@ -358,7 +359,7 @@ $indicator-label: ind.$label;
       min-inline-size: calc(10px + var(---group-padding) * 2);
 
       > .box {
-        gap: 6px;
+        gap: var(--ac-spacing);
         padding-inline: calc(15px - var(---group-padding));
       }
     }

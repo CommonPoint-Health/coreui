@@ -7,7 +7,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
+    gap: var(--ac-spacing);
     min-inline-size: 0;
 
     > .adw-button-content-label {

@@ -306,7 +306,7 @@ $raised-shadow-color: color-mix(in srgb, var(--headerbar-shade-color) 50%, trans
     align-items: center;
     flex-wrap: wrap;
     gap: var(--ac-spacing); // border-spacing: 6px
-    padding: 6px;
+    padding: var(--ac-spacing);
 
     // stand-alone OSD toolbars; the colours come from the `.osd` utility.
     &.osd {

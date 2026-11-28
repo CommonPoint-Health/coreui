@@ -63,7 +63,7 @@ $natural-width: 450px;
 
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--ac-spacing);
     box-sizing: border-box;
     max-inline-size: calc(100% - 24px);
     margin: 12px 12px 24px;

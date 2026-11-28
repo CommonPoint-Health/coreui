@@ -39,7 +39,7 @@
 
       > .zone-description {
         margin: 0;
-        font-size: 87%;
+        font-size: 82%; // libadwaita .caption size
         opacity: var(--dim-opacity);
         overflow-wrap: anywhere;
       }
@@ -99,7 +99,7 @@
         padding-inline: 12px;
         border-width: 1.5px;
         border-radius: s.$button_radius;
-        font-size: 87%;
+        font-size: 82%; // libadwaita .caption size
 
         @include focus-ring($focus-state: ':has(> .choose:focus-visible)');
 

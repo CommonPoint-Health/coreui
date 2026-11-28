@@ -50,7 +50,7 @@
     // adw: .image-button > button, .image-text-button > button (L496–509). 9px at regular density.
     > .main.image-text-button {
       padding-inline: calc(var(--ac-control-padding-inline) - 1px);
-      gap: 6px;
+      gap: var(--ac-spacing);
     }
 
     // can-shrink: the main button gives up width before the dropdown does.

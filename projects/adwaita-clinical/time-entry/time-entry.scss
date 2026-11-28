@@ -85,7 +85,7 @@
   // adw: popover.menu listview > row (_menus.scss L185–245)
   .adw-time-option {
     margin-inline: s.$menu_margin;
-    padding-block: 9px;
+    padding-block: var(--ac-list-row-padding-block);
     padding-inline: s.$menu_padding;
     border-radius: s.$menu_radius;
     cursor: default;

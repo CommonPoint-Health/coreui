@@ -194,7 +194,7 @@
     .month-header {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: var(--ac-spacing);
       padding-inline: 6px;
 
       > .adw-calendar-arrow {
@@ -202,7 +202,7 @@
       }
 
       > .arrow-space {
-        inline-size: 34px;
+        inline-size: var(--ac-control-min-height);
         flex: none;
       }
 
@@ -250,8 +250,8 @@
     display: inline-grid;
     place-items: center;
     box-sizing: border-box;
-    min-inline-size: 34px;
-    min-block-size: 34px;
+    min-inline-size: var(--ac-control-min-height);
+    min-block-size: var(--ac-control-min-height);
     margin: 0;
     padding: 5px;
     border: none;

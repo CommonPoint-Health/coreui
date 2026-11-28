@@ -103,7 +103,7 @@
     // adw: _tab-view.scss  tabthumbnail (L187–289)
     .tab-thumbnail {
       display: grid;
-      gap: 6px;
+      gap: var(--ac-spacing);
       padding: 6px;
       min-inline-size: 0;
       border-radius: s.$card_radius + 4px;
@@ -201,7 +201,7 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        gap: 6px;
+        gap: var(--ac-spacing);
         min-inline-size: 0;
 
         > .tab-title {

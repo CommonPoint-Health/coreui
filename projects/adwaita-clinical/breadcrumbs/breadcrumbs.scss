@@ -85,8 +85,8 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      min-block-size: 26px;
+      gap: var(--ac-spacing);
+      min-block-size: max(24px, var(--ac-small-control-min-height));
       min-inline-size: 24px;
       padding-block: 3px;
       padding-inline: 6px;

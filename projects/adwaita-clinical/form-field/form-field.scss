@@ -17,18 +17,18 @@
       display: grid;
       grid-template-columns: minmax(0, 1fr);
       grid-template-areas: 'top' 'control' 'message';
-      row-gap: 6px;
+      row-gap: var(--ac-spacing);
     }
 
     .top {
       grid-area: top;
       display: flex;
       align-items: baseline;
-      gap: 6px;
+      gap: var(--ac-spacing);
     }
 
     .label {
-      font-size: 87%;
+      font-size: 82%; // libadwaita .caption size
       font-weight: 700;
       overflow-wrap: anywhere;
 
@@ -46,7 +46,7 @@
 
     .counter {
       margin-inline-start: auto;
-      font-size: 80%;
+      font-size: 82%; // libadwaita .caption size
       font-variant-numeric: tabular-nums;
       opacity: var(--dim-opacity);
     }
@@ -70,7 +70,7 @@
 
     .message {
       grid-area: message;
-      font-size: 87%;
+      font-size: 82%; // libadwaita .caption size
       overflow-wrap: anywhere;
 
       &.description {
@@ -81,7 +81,7 @@
       &.warning {
         display: flex;
         align-items: flex-start;
-        gap: 6px;
+        gap: var(--ac-spacing);
         color: var(--error-color);
 
         > .adw-icon {
@@ -185,16 +185,16 @@
 
     > .fieldset-description {
       margin: 0;
-      font-size: 87%;
+      font-size: 82%; // libadwaita .caption size
       opacity: var(--dim-opacity);
     }
 
     > .fieldset-error {
       display: flex;
       align-items: flex-start;
-      gap: 6px;
+      gap: var(--ac-spacing);
       margin: 0;
-      font-size: 87%;
+      font-size: 82%; // libadwaita .caption size
       color: var(--error-color);
 
       > .adw-icon {

@@ -20,7 +20,7 @@ $swatch-size: 32px;
     .accent-swatches {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: var(--ac-spacing);
     }
   }
 

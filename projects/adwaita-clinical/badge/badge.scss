@@ -18,7 +18,6 @@
     padding-inline: 9px;
     border-radius: 9999px; // adw: _buttons.scss  .pill
     @include type(caption-heading);
-    line-height: 1.3;
     white-space: nowrap;
     background-color: color-mix(in srgb, var(---badge-fill) var(---badge-tint), transparent);
 

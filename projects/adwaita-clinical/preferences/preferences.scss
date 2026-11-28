@@ -52,12 +52,12 @@
   .adw-preferences-group {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: var(--ac-spacing);
 
     > .header {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: var(--ac-spacing);
 
       &:not(.single-line) {
         margin-block-end: 6px;
@@ -72,7 +72,7 @@
         flex-direction: column;
         flex: 1 1 auto;
         min-inline-size: 0;
-        gap: 6px;
+        gap: var(--ac-spacing);
 
         > .title {
           font-weight: 700;

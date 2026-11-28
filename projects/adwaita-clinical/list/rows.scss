@@ -26,7 +26,7 @@ $ease-out-cubic: e.easing('ease-out-cubic');
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: var(--ac-spacing);
       margin-inline: var(--ac-row-padding-inline);
       // GTK's 40px is 10px under the row height; it follows the density.
       min-block-size: calc(var(--ac-row-min-height) - 10px);
@@ -101,7 +101,7 @@ $ease-out-cubic: e.easing('ease-out-cubic');
       > .suffixes {
         display: flex;
         align-items: center;
-        gap: 6px;
+        gap: var(--ac-spacing);
         flex: none;
 
         &:empty {
@@ -263,7 +263,7 @@ $ease-out-cubic: e.easing('ease-out-cubic');
   .adw-spin-row .suffixes > .adw-spin-button {
     background: none;
     box-shadow: none;
-    gap: 6px;
+    gap: var(--ac-spacing);
 
     &,
     &:focus-within {

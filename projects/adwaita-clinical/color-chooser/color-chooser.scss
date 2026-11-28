@@ -194,7 +194,7 @@ $swatch-height: 32px;
 
     > .editor-row {
       display: flex;
-      gap: 6px;
+      gap: var(--ac-spacing);
       align-items: center;
 
       > input {
