@@ -175,7 +175,6 @@ Adwaita Clinical Web/                   # repository root
     ├── spec/roadmap.md  spec/widget-inventory.md  spec/phase-*.md  spec/terra-mapping.md
     ├── decisions/NNNN-title.md         # one file per decision you make
     └── status.md                       # per-widget checklist (§11)
-```
 
 Secondary entry point names are listed in the inventory's "Entry point" column.
 
@@ -183,10 +182,26 @@ Secondary entry point names are listed in the inventory's "Entry point" column.
 
 ## 5. Conventions
 
-### 5.1 Platform-First Hierarchy
+### 5.1 Clean Code
+#### Commands
+Run the checks for every area you touched. Work is not done until they pass.
+
+<!-- TODO: confirm script names against package.json -->
+
+| Check | Command |
+|---|---|
+| Design values | `npm run tokens` (only after the upstream stylesheet changes) |
+| Build | `npx ng build adwaita-clinical` |
+| Lint (TS + templates) | `npx ng lint` |
+| Lint (SCSS) | `npx stylelint "projects/**/*.scss"` |
+| Unit tests | `npm test` |
+| Storybook | `npm run storybook` |
+| Playwright | `npx playwright test e2e/<visual\|text-spacing\|a11y>` |
+| Rust/Wasm (§13, if present) | `cargo clippy --all-targets -- -D warnings` and `cargo test` |
+
+### 5.2 Platform-First Hierarchy
 Use the lowest layer that does the job. When a higher layer is needed, build on the layer below instead
-of replacing it. This replaces the earlier practice of treating a short list of CDK modules as approved
-or of reaching for custom code before checking HTML, CSS, Angular and all of the CDK.
+of replacing it.
 
 The following hierarchy should be used:
 1. **HTML**: native elements and attributes (`button`, `input`, `dialog`, `popover`, `inert`,
@@ -204,7 +219,7 @@ changes behavior. Keep the current implementation when a lower layer fails a rea
 requirement, and record the rejected layer and reason in code, the M5 audit table and a decision when
 the exception is a reusable pattern.
 
-### 5.2 Angular
+### 5.3 Angular
 
 - Standalone components only. No NgModules.
 - Signals: `input()`, `input.required()`, `output()`, `model()`, `computed()`,
@@ -225,6 +240,51 @@ the exception is a reusable pattern.
 - Public API is only what `public-api.ts` exports. Everything else is internal.
 - Services that apps configure use `InjectionToken`s with `provide…()` helper
   functions (e.g. `provideAdwaitaClinical({ density: { storage } })`).
+
+### 5.4 Changes and scope
+
+- Make the smallest change that does the task. Don't refactor, rename or
+  reformat code outside it; mention what you noticed in your summary instead.
+- Before writing a helper, mixin, utility class or `--ac-*` property, search
+  for an existing one (`rg`), starting with `_mixins.scss`, `_utilities.scss`,
+  the tokens and the other entry points. Extend what exists; don't add a
+  parallel version.
+- Don't add an abstraction (base class, generic, wrapper, `InjectionToken`,
+  input) for a single use.
+- No compatibility shims, deprecated aliases or "legacy" wrappers for internal
+  code; change the callers. Public API changes follow §5.1.
+- Delete code you replace. No commented-out code.
+- Create Markdown only for decision records, `docs/status.md` entries and files
+  a spec asks for. No summary, notes or changelog files.
+- Report accurately: which checks you ran and their results, and anything
+  stubbed, skipped or not verified.
+
+### 5.5 Comments
+
+Required, never removed: the SPDX line and derivation notices (§3), `// adw:`
+traceability comments (§6.4), the reason for using our own code over a lower
+layer (§5.1), and decision references (`decision 0041`).
+
+Everything else:
+- Comment *why*, not *what*. If code needs a comment to say what it does,
+  rename or restructure it first.
+- Never describe the change itself ("updated to…", "now uses…", "fixed…").
+  That belongs in the commit message.
+- Doc comments on public API describe the contract (inputs, outputs, keyboard
+  and ARIA behaviour); they don't restate the types.
+- No emoji, banner comments or leftover `console.*` calls.
+
+### 5.6 Errors
+
+- Don't swallow errors: no empty `catch`, no catch-log-and-continue, no
+  fallback value that hides a failure.
+- Misuse by the consuming app (a missing provider, an invalid input combination)
+  fails loudly with a message that names the component and the fix.
+- Expected runtime failures are handled where they happen, and the handling is
+  intentional: `localStorage` unavailable or full, a browser API missing during
+  SSR (§7). That is where defensive code belongs.
+- Don't check for states that types, `input.required()` or the template
+  already rule out.
 
 ---
 
@@ -464,6 +524,14 @@ OpenDyslexic), accent, direction, locale. Stories are the source of truth for vi
 - `e2e/a11y`: `@axe-core/playwright` on every story in the same modes; zero
   violations.
 
+**Rules:**
+- When a test fails, fix the code, not the test. Don't weaken assertions,
+  delete tests or special-case inputs. If you think a test is wrong, say so and ask.
+- Update a visual baseline only when the visual change is intended, and say
+  which change in the commit message. Never update one to make a failure go away.
+- No skipped tests (`it.skip`, `test.fixme`) without a reason and a
+  `docs/status.md` entry.
+
 **Visual fidelity** comes from the hand port of libadwaita's stylesheet (§6,
 with traceability comments), the libadwaita demo and GTK widget factory
 sources (`.ui`, `.c`) for how widgets are used, and the visual baselines above.
@@ -487,6 +555,8 @@ There are no GTK reference screenshots (removed by decision 0045).
   - [ ] checked against libadwaita's stylesheet and the demo / widget factory sources
   - [ ] strings localised; public API exported and documented in the story
   - [ ] built on the lowest layer that fits; exceptions explained
+  - [ ] build, lint and all test suites pass; no new warnings, suppressions
+        (`eslint-disable`, `@ts-expect-error`, `stylelint-disable`), unused code or TODOs
 - When something in this file is unclear or wrong, stop and ask the maintainer
   instead of guessing. Record answers in `docs/decisions/`.
 
@@ -515,6 +585,16 @@ WebAssembly modules are restricted to two approved paths:
 
 - **C (Porting Only):** Permitted strictly when porting existing C GTK/Adw code. These modules must **not** introduce GLib or GObject dependencies, as TypeScript and Angular handle application architecture and state management, making GLib/GObject overhead redundant.
 - **Rust (All Other Modules):** All other custom or non-ported Wasm modules must be built in Rust.
+
+Rules for Rust modules:
+- Each module has a decision record with the benchmark that justified it.
+- Nothing may panic across the Wasm boundary: no `unwrap()`, `expect()` or
+  indexing that can panic in exported paths. Return `Result` and map it to a
+  JS error.
+- Clippy with `-D warnings`. Suppress lints with
+  `#[expect(clippy::name, reason = "…")]`, never a bare `#[allow]`.
+- Every `unsafe` block has a `// SAFETY:` comment.
+- Don't `.clone()` to satisfy the borrow checker before trying to fix ownership.
 
 ## 14. Open items (maintainer)
 
