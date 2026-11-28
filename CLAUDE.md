@@ -158,7 +158,7 @@ Adwaita Clinical Web/                   # repository root
 │   │   ├── _utilities.scss             # typography classes, .visually-hidden, .card …
 │   │   └── tokens/*.generated.scss     # from tools/extract-adw-tokens.mjs – never edit
 │   ├── icon/                           # AdwIcon + generated font, codepoints, IconName type
-│   ├── fonts/                          # generated WOFF2 (Adwaita Sans/Mono, OpenDyslexic) (§8a)
+│   ├── fonts/                          # generated WOFF2 (local, gitignored) + generated Sass metadata (§8a)
 │   ├── button/                         # one secondary entry point per inventory row group
 │   │   ├── index.ts  public-api.ts  ng-package.json
 │   │   ├── button.ts  button.scss  button.spec.ts  button.stories.ts
@@ -429,8 +429,10 @@ Two font families ship with the library. Nothing is loaded from a CDN.
 **Build**
 - `tools/build-fonts.mjs` converts all of them to WOFF2 in
   `projects/adwaita-clinical/fonts/` and writes `fonts/_fonts.generated.scss`
-  (the `$font-faces` list: family, file, weight, style). The fonts are bundled
-  into the application; no license file is copied alongside them.
+  (the `$font-faces` list: family, file, weight, style). The generated WOFF2
+  files are gitignored; generate them locally before building a package. The
+  fonts are bundled into the application; no license file is copied alongside
+  them.
 - The conversion must keep each font's `name` table intact, in particular the
   copyright (ID 0), license description (ID 13) and license URL (ID 14) records,
   which carry the license notice inside the font. The script checks that these

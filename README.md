@@ -66,6 +66,15 @@ Global stylesheet:
 @include adw.core;
 ```
 
+The generated font binaries are not committed. Before building the library,
+generate them locally:
+
+```bash
+npm run fonts  # requires the font sources under AC_REFERENCE_DIR (or reference/)
+npm run icons  # builds from icons/
+npm run build
+```
+
 Fonts (Adwaita Sans, Adwaita Mono, OpenDyslexic) and the icon font
 (`AdwaitaClinicalIcons.woff2`, used by `<adw-icon>`) ship as WOFF2 in the
 package's `fonts/` folder. Copy them into the app with an `assets` entry in

@@ -1,0 +1,17 @@
+[package]
+name = "tauri-plugin-ac-tauri-bridge"
+version = "0.1.0"
+authors = [ "You" ]
+description = ""
+edition = "2024"
+rust-version = "1.90"
+exclude = ["/examples", "/dist-js", "/guest-js", "/node_modules"]
+links = "tauri-plugin-ac-tauri-bridge"
+
+[dependencies]
+tauri = { version = "2.12.7" }
+serde = "1.0"
+thiserror = "2"
+
+[build-dependencies]
+tauri-plugin = { version = "2.7.4", features = ["build"] }

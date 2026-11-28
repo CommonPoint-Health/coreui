@@ -11806,11 +11806,38 @@
     }
    ]
   },
+  "window-maximize-symbolic": {
+   "source": "window-maximize-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58754,
+     "part": "foreground"
+    }
+   ]
+  },
+  "window-minimize-symbolic": {
+   "source": "window-minimize-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58755,
+     "part": "foreground"
+    }
+   ]
+  },
   "window-new-symbolic": {
    "source": "window-new-symbolic.svg",
    "layers": [
     {
      "cp": 58701,
+     "part": "foreground"
+    }
+   ]
+  },
+  "window-restore-symbolic": {
+   "source": "window-restore-symbolic.svg",
+   "layers": [
+    {
+     "cp": 58756,
      "part": "foreground"
     }
    ]

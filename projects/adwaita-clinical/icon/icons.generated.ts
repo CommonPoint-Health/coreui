@@ -1252,7 +1252,10 @@ export type IconName =
   | 'wind-symbolic'
   | 'window-block-symbolic'
   | 'window-close-symbolic'
+  | 'window-maximize-symbolic'
+  | 'window-minimize-symbolic'
   | 'window-new-symbolic'
+  | 'window-restore-symbolic'
   | 'windows-symbolic'
   | 'wine-glasses-symbolic'
   | 'wireless-speaker-symbolic'
@@ -2517,7 +2520,10 @@ export const ICON_GLYPHS: Readonly<Record<IconName, string>> = {
   'wind-symbolic': 'e54b',
   'window-block-symbolic': 'e54c',
   'window-close-symbolic': 'e159',
+  'window-maximize-symbolic': 'e582',
+  'window-minimize-symbolic': 'e583',
   'window-new-symbolic': 'e54d',
+  'window-restore-symbolic': 'e584',
   'windows-symbolic': 'e54e',
   'wine-glasses-symbolic': 'e54f',
   'wireless-speaker-symbolic': 'e550',
