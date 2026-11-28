@@ -136,7 +136,7 @@ export class DropdownController<T = unknown> implements AdwOptionParent {
   private readonly popoverSig = signal<AdwPopover | null>(null);
   private popoverRef: ComponentRef<AdwPopover> | null = null;
   /** Whether the popup is open. */
-  readonly isOpen = computed(() => this.popoverSig()?.open() ?? false);
+  readonly isOpen = computed(() => this.popoverSig()?.openState() ?? false);
   /** The id of the active option while open (aria-activedescendant). */
   readonly activeId = signal<string | null>(null);
   /** Autocomplete mode: the text in the field. */

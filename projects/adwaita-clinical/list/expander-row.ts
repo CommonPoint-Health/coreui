@@ -10,9 +10,9 @@ import {
   contentChildren,
   forwardRef,
   input,
-  model,
   signal,
   viewChild,
+  output,
 } from '@angular/core';
 import { AdwIcon } from 'adwaita-clinical/icon';
 import { AdwSwitch } from 'adwaita-clinical/switch';
@@ -26,7 +26,7 @@ import {
   moveBetweenRows,
   type RowSearchText,
 } from './list-base';
-import { __uniqueId as uniqueId, __loadStyles } from 'adwaita-clinical';
+import { __uniqueId as uniqueId, __loadStyles, __twoWay } from 'adwaita-clinical';
 import { __AdwActionRowStyles } from './action-row-styles';
 import { __AdwListStyles } from './list-styles';
 import { __AdwRowsStyles } from './rows-styles';
@@ -56,7 +56,7 @@ import { __AdwRowsStyles } from './rows-styles';
     <div class="adw-row header" [class.activatable]="headerActivatable()">
       <button #activator type="button" class="adw-row-activator"
               [disabled]="!headerActivatable()"
-              [attr.aria-expanded]="expanded() ? 'true' : 'false'"
+              [attr.aria-expanded]="expandedState() ? 'true' : 'false'"
               [attr.aria-controls]="nestedId"
               [attr.aria-labelledby]="labelId()"
               [attr.aria-describedby]="descriptionId()"
@@ -67,7 +67,7 @@ import { __AdwRowsStyles } from './rows-styles';
           <div class="suffixes">
             <ng-content select="[adwRowSuffix]" />
             @if (showEnableSwitch()) {
-              <button adw-switch [active]="enableExpansion()" (activeChange)="setEnableExpansion($event)"
+              <button adw-switch [active]="enableExpansionState()" (activeChange)="setEnableExpansion($event)"
                       [disabled]="isDisabled()"
                       [attr.aria-labelledby]="labelId()" [attr.aria-describedby]="descriptionId()"></button>
             }
@@ -76,11 +76,11 @@ import { __AdwRowsStyles } from './rows-styles';
         </div>
       </div>
     </div>
-    <div class="revealer" [class.revealed]="expanded()">
+    <div class="revealer" [class.revealed]="expandedState()">
       <div class="revealer-child">
         <div class="adw-list nested" role="list" [id]="nestedId"
-             [attr.hidden]="expanded() ? null : 'until-found'"
-             (beforematch)="expanded.set(true)"
+             [attr.hidden]="expandedState() ? null : 'until-found'"
+             (beforematch)="expandedState.set(true)"
              (keydown)="onNestedKeydown($event)">
           <ng-content />
         </div>
@@ -95,7 +95,7 @@ import { __AdwRowsStyles } from './rows-styles';
   ],
   host: {
     class: 'adw-expander-row expander',
-    '[class.expanded]': 'expanded()',
+    '[class.expanded]': 'expandedState()',
     '[class.empty]': 'nestedRows().length === 0',
   },
 })
@@ -106,16 +106,22 @@ export class AdwExpanderRow extends AdwActionRowBase implements AdwListHost {
   private readonly headerActivator = viewChild.required<ElementRef<HTMLButtonElement>>('activator');
 
   /** Whether the nested rows are shown (AdwExpanderRow:expanded). */
-  readonly expanded = model(false);
+  readonly expanded = input(false, { transform: booleanAttribute });
+  readonly expandedChange = output<boolean>();
+  /** Current `expanded`: follows the input; `set()` changes it from code and emits `expandedChange`. */
+  readonly expandedState = __twoWay(this.expanded, this.expandedChange);
   /** Whether the row can be expanded (AdwExpanderRow:enable-expansion). */
-  readonly enableExpansion = model(true);
+  readonly enableExpansion = input(true, { transform: booleanAttribute });
+  readonly enableExpansionChange = output<boolean>();
+  /** Current `enableExpansion`: follows the input; `set()` changes it from code and emits `enableExpansionChange`. */
+  readonly enableExpansionState = __twoWay(this.enableExpansion, this.enableExpansionChange);
   /** Show a switch that sets `enableExpansion` (AdwExpanderRow:show-enable-switch). */
   readonly showEnableSwitch = input(false, { transform: booleanAttribute });
 
   private readonly allRows = contentChildren(ADW_LIST_ROW, { descendants: true });
   /** The nested rows (not those of further nested expander rows). */
   protected readonly nestedRows = computed(() => this.allRows().filter((r) => r.list === this));
-  protected readonly headerActivatable = computed(() => this.enableExpansion() && !this.isDisabled());
+  protected readonly headerActivatable = computed(() => this.enableExpansionState() && !this.isDisabled());
 
   // AdwListHost for the nested rows: a plain list, never selectable.
   readonly selectionMode = signal<ListSelectionMode>('none').asReadonly();
@@ -130,7 +136,7 @@ export class AdwExpanderRow extends AdwActionRowBase implements AdwListHost {
   /** Expands or collapses the row, as a click on its header does. */
   toggle(): void {
     if (!this.headerActivatable()) return;
-    this.expanded.update((e) => !e);
+    this.expandedState.update((e) => !e);
   }
 
   /** @internal An expander row is no action row: its subtitle is not searched (adw-preferences-dialog.c). */
@@ -144,8 +150,8 @@ export class AdwExpanderRow extends AdwActionRowBase implements AdwListHost {
 
   protected setEnableExpansion(enable: boolean): void {
     // adw_expander_row_set_enable_expansion: expanding follows the switch.
-    this.enableExpansion.set(enable);
-    this.expanded.set(enable);
+    this.enableExpansionState.set(enable);
+    this.expandedState.set(enable);
   }
 
   protected onNestedKeydown(event: KeyboardEvent): void {

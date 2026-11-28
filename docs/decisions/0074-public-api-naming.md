@@ -27,7 +27,7 @@ breaking change: no aliases or deprecated names are kept (§5.4).
 | P11 | Numeric inputs use `numberAttribute` (or the optional-number transform when null is allowed) | DateRangeEntry `months`, Scale `fillLevel`, TimeEntry `min` / `max` |
 | P12 | Classes are PascalCase, HTML names kebab-case or camelCase. Attributes we add are `data-ac-*` (§6.1). A class name matches its selector and host class | 13 bare `data-*` attributes; `adw-entry` → `adw-entry-wrapper`, `adw-scale` → `adw-scale-wrapper`, `[adwBanner]` → `[adwPageBanner]`. camelCase attribute selectors (`th[adwColumnHeader]`, `tr[adwRow]`) stay |
 | P13 | Kept: `AdwEntry.invalid` and `value` stay public writable signals | — |
-| P14 | A boolean that can be bound two ways is an `input` with `booleanAttribute` plus an `xChange` output, so the bare attribute works (`<adw-expander expanded>`); `model()` takes no transform (Angular 22.2) | the 23 boolean `model()`s |
+| P14 | A boolean that can be bound two ways is an `input` with `booleanAttribute` plus an `xChange` output, so the bare attribute works (`<adw-expander expanded>`); `model()` takes no transform (Angular 22.2). The live value is the public writable signal `xState` (internal helper `__twoWay`): it follows the input, and `set()` from code emits `xChange`, so `#d` … `d.openState.set(true)` replaces `d.open.set(true)` | the 23 boolean `model()`s |
 
 ## Consequences
 

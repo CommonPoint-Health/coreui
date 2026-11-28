@@ -16,7 +16,6 @@ import {
   effect,
   inject,
   input,
-  model,
   output,
   signal,
   untracked,
@@ -28,7 +27,7 @@ import { Directionality } from '@angular/cdk/bidi';
 import { ConnectedPosition, ConnectionPositionPair, Overlay, OverlayRef } from '@angular/cdk/overlay';
 import { TemplatePortal } from '@angular/cdk/portal';
 import { Subscription } from 'rxjs';
-import { __uniqueId as uniqueId, __observeResize, __tabbables } from 'adwaita-clinical';
+import { __uniqueId as uniqueId, __observeResize, __tabbables, __twoWay } from 'adwaita-clinical';
 import { hasModifierKey } from '@angular/cdk/keycodes';
 
 /** Where the popover opens relative to its anchor; `start` / `end` follow the text direction. */
@@ -179,7 +178,10 @@ export class AdwPopover {
   readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
   readonly ariaLabelledby = input<string | null>(null, { alias: 'aria-labelledby' });
   /** Whether it is open. Opening needs an anchor: open it from a trigger or with `show(anchor)`. */
-  readonly open = model(false);
+  readonly open = input(false, { transform: booleanAttribute });
+  readonly openChange = output<boolean>();
+  /** Current `open`: follows the input; `set()` changes it from code and emits `openChange`. */
+  readonly openState = __twoWay(this.open, this.openChange);
   /** Emitted after it closes. */
   readonly closed = output<void>();
 
@@ -211,11 +213,11 @@ export class AdwPopover {
     });
     // Keep the overlay in step with `open` set from outside (e.g. `[(open)]`).
     effect(() => {
-      const open = this.open();
+      const open = this.openState();
       untracked(() => {
         if (open && !this.overlayRef?.hasAttached()) {
           if (this.anchor) this.attach();
-          else this.open.set(false);
+          else this.openState.set(false);
         } else if (!open && this.overlayRef?.hasAttached()) {
           this.detach(true);
         }
@@ -252,14 +254,14 @@ export class AdwPopover {
       return;
     }
     this.attach();
-    this.open.set(true);
+    this.openState.set(true);
   }
 
   /** Closes the popover. `restoreFocus` (default) moves focus back to the anchor if it was inside. */
   hide(restoreFocus = true): void {
     if (!this.overlayRef?.hasAttached()) return;
     this.detach(restoreFocus);
-    this.open.set(false);
+    this.openState.set(false);
   }
 
   /** Opens or closes the popover. */
@@ -480,9 +482,9 @@ export class AdwPopover {
   host: {
     class: 'adw-popover-trigger',
     '[attr.aria-haspopup]': 'popover().role() === "dialog" ? "dialog" : popover().role()',
-    '[attr.aria-expanded]': 'popover().open()',
-    '[attr.aria-controls]': 'popover().open() ? popover().id : null',
-    '[class.has-open-popup]': 'popover().open()',
+    '[attr.aria-expanded]': 'popover().openState()',
+    '[attr.aria-controls]': 'popover().openState() ? popover().id : null',
+    '[class.has-open-popup]': 'popover().openState()',
     '(click)': 'popover().toggle(el)',
   },
 })

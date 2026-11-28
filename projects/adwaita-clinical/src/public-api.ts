@@ -26,7 +26,13 @@ export {
   LocalPreferenceStorage,
   type PreferenceStorage,
 } from './lib/preference-storage';
-export { ADW_BREAKPOINT_HOST, AdwBreakpoint, BreakpointService, __SizeBreakpointHost, type AdwBreakpointHost } from './lib/breakpoint';
+export {
+  ADW_BREAKPOINT_HOST,
+  AdwBreakpoint,
+  BreakpointService,
+  __SizeBreakpointHost,
+  type AdwBreakpointHost,
+} from './lib/breakpoint';
 export {
   ADW_BREAKPOINTS,
   BreakpointConditionError,
@@ -41,9 +47,15 @@ export {
 } from './lib/breakpoint-condition';
 export { __uniqueId } from './lib/unique-id';
 export { __optionalNumber } from './lib/optional-number';
+export { __twoWay } from './lib/two-way';
 export { __trackInvalid } from './lib/track-invalid';
 export { __rootFontSize } from './lib/root-attribute';
-export { __isApplePlatform, __isEditable, __isPrimaryModifier, __isTypeToSearchKey } from './lib/keyboard';
+export {
+  __isApplePlatform,
+  __isEditable,
+  __isPrimaryModifier,
+  __isTypeToSearchKey,
+} from './lib/keyboard';
 export { __tabbables } from './lib/tabbable';
 export { __AdwValidatingValueAccessor, __AdwValueAccessor } from './lib/value-accessor';
 export { __isRendered, __observeResize, type __ObserveResizeOptions } from './lib/resize-observer';
@@ -62,5 +74,10 @@ export {
   __statusLabel,
   type StatusVariant,
 } from './lib/status';
-export { ADW_OVERRIDABLE, __ADW_OVERRIDE_PRESENTER, __overrideDescription, type AdwOverridable } from './lib/override';
+export {
+  ADW_OVERRIDABLE,
+  __ADW_OVERRIDE_PRESENTER,
+  __overrideDescription,
+  type AdwOverridable,
+} from './lib/override';
 export { __loadStyles } from './lib/load-styles';

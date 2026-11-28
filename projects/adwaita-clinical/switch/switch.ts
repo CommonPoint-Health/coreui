@@ -12,13 +12,12 @@ import {
   forwardRef,
   inject,
   input,
-  model,
   output,
   signal,
 } from '@angular/core';
 import { NG_VALUE_ACCESSOR } from '@angular/forms';
 import { AdwIcon } from 'adwaita-clinical/icon';
-import { __trackInvalid, __AdwValueAccessor } from 'adwaita-clinical';
+import { __trackInvalid, __AdwValueAccessor, __twoWay } from 'adwaita-clinical';
 
 /**
  * An on/off switch (GtkSwitch) on a native `<button>` with `role="switch"`
@@ -64,7 +63,7 @@ import { __trackInvalid, __AdwValueAccessor } from 'adwaita-clinical';
     class: 'adw-switch',
     role: 'switch',
     type: 'button',
-    '[attr.aria-checked]': 'active() ? "true" : "false"',
+    '[attr.aria-checked]': 'activeState() ? "true" : "false"',
     '[attr.data-ac-state]': 'shownState() ? "on" : "off"',
     '[attr.disabled]': 'isDisabled() ? "" : null',
     '[attr.aria-invalid]': 'isInvalid() ? "true" : null',
@@ -77,7 +76,10 @@ export class AdwSwitch extends __AdwValueAccessor<boolean> implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   /** Whether the switch is on (GtkSwitch:active). */
-  readonly active = model(false);
+  readonly active = input(false, { transform: booleanAttribute });
+  readonly activeChange = output<boolean>();
+  /** Current `active`: follows the input; `set()` changes it from code and emits `activeChange`. */
+  readonly activeState = __twoWay(this.active, this.activeChange);
   /**
    * The state that has taken effect (GtkSwitch:state), shown by the trough
    * colour. Leave it unset to follow `active`, as GTK's default ::state-set
@@ -92,7 +94,7 @@ export class AdwSwitch extends __AdwValueAccessor<boolean> implements OnInit {
    * code or forms: they already know the value.
    */
   readonly stateSet = output<boolean>();
-  protected readonly shownState = computed(() => this.state() ?? this.active());
+  protected readonly shownState = computed(() => this.state() ?? this.activeState());
 
   /** Disables the switch. */
   readonly disabled = input(false, { transform: booleanAttribute });
@@ -116,13 +118,13 @@ export class AdwSwitch extends __AdwValueAccessor<boolean> implements OnInit {
   /** Flips the state, as a click does. */
   toggle(): void {
     if (this.isDisabled()) return;
-    const next = !this.active();
-    this.active.set(next);
+    const next = !this.activeState();
+    this.activeState.set(next);
     this.onChange(next);
     this.stateSet.emit(next);
   }
 
   writeValue(value: boolean | null): void {
-    this.active.set(!!value);
+    this.activeState.set(!!value);
   }
 }

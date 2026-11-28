@@ -17,7 +17,6 @@ import {
   effect,
   inject,
   input,
-  model,
   numberAttribute,
   output,
   signal,
@@ -25,7 +24,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { ADW_HEADER_BAR_CONTEXT, type AdwHeaderBarContext } from 'adwaita-clinical/header-bar';
-import { __uniqueId as uniqueId, __observeResize } from 'adwaita-clinical';
+import { __uniqueId as uniqueId, __observeResize, __twoWay } from 'adwaita-clinical';
 import { attachSheetSwipe } from './sheet-swipe';
 
 const SHEET_LABEL = $localize`:@@adw.bottom-sheet.label:Bottom Sheet`;
@@ -87,16 +86,16 @@ export class AdwBottomSheetBar {}
     <div class="content" [attr.inert]="blocking() ? '' : null"><ng-content /></div>
     <div class="dimming" aria-hidden="true" [class.visible]="blocking()" (click)="onDimmingClick()"></div>
     <div class="sheet background" #sheet tabindex="-1" [id]="sheetId"
-         [class.open]="open()" [class.full-width]="fullWidth()" [class.has-drag-handle]="showDragHandle()"
-         [class.bottom-bar]="showingBar()" [class.hidden]="!open() && !showingBar()"
+         [class.open]="openState()" [class.full-width]="fullWidth()" [class.has-drag-handle]="showDragHandle()"
+         [class.bottom-bar]="showingBar()" [class.hidden]="!openState() && !showingBar()"
          [class.flush-start]="flushStart()" [class.flush-end]="flushEnd()" [class.dragging]="dragOffset() !== null"
          [style.--ac-bottom-sheet-align]="fullWidth() ? 0 : align()"
          [style.--ac-bottom-sheet-bar-height.px]="showingBar() ? bottomBarHeight() : 0"
          [style.--ac-bottom-sheet-drag.px]="dragOffset()"
-         [attr.role]="open() ? 'dialog' : null" [attr.aria-modal]="open() && modal() ? 'true' : null"
-         [attr.aria-label]="open() ? ariaLabel() || sheetLabel : null"
+         [attr.role]="openState() ? 'dialog' : null" [attr.aria-modal]="openState() && modal() ? 'true' : null"
+         [attr.aria-label]="openState() ? ariaLabel() || sheetLabel : null"
          (keydown.escape)="onEscape($event)">
-      <div class="sheet-page" #page [attr.inert]="open() ? null : ''" [attr.aria-hidden]="open() ? null : 'true'">
+      <div class="sheet-page" #page [attr.inert]="openState() ? null : ''" [attr.aria-hidden]="openState() ? null : 'true'">
         <ng-content select="[adwBottomSheetSheet]" />
         @if (showDragHandle()) {
           <div class="drag-handle-area" aria-hidden="true">
@@ -105,11 +104,11 @@ export class AdwBottomSheetBar {}
         }
       </div>
       @if (bar()) {
-        <div class="bottom-bar-page" #barPage [attr.inert]="showingBar() && !open() ? null : ''"
-             [attr.aria-hidden]="showingBar() && !open() ? null : 'true'">
+        <div class="bottom-bar-page" #barPage [attr.inert]="showingBar() && !openState() ? null : ''"
+             [attr.aria-hidden]="showingBar() && !openState() ? null : 'true'">
           @if (canOpen()) {
             <button type="button" class="bottom-bar-button" [attr.aria-labelledby]="barId" aria-expanded="false"
-                    [attr.aria-controls]="sheetId" (click)="open.set(true)"></button>
+                    [attr.aria-controls]="sheetId" (click)="openState.set(true)"></button>
           }
           <div class="bottom-bar-content" [id]="barId"><ng-content select="[adwBottomSheetBar]" /></div>
         </div>
@@ -132,7 +131,10 @@ export class AdwBottomSheet {
   protected readonly sheetLabel = SHEET_LABEL;
 
   /** Whether the sheet is open (AdwBottomSheet:open). */
-  readonly open = model(false);
+  readonly open = input(false, { transform: booleanAttribute });
+  readonly openChange = output<boolean>();
+  /** Current `open`: follows the input; `set()` changes it from code and emits `openChange`. */
+  readonly openState = __twoWay(this.open, this.openChange);
   /** Where the sheet sits along the bottom when not full width: 0 start … 1 end (AdwBottomSheet:align). */
   readonly align = input(0.5, { transform: numberAttribute });
   /** The sheet takes the whole width (AdwBottomSheet:full-width). */
@@ -160,7 +162,7 @@ export class AdwBottomSheet {
 
   protected readonly bar = contentChild(AdwBottomSheetBar);
   protected readonly showingBar = computed(() => !!this.bar() && this.revealBottomBars());
-  protected readonly blocking = computed(() => this.open() && this.modal());
+  protected readonly blocking = computed(() => this.openState() && this.modal());
   protected readonly dragOffset = signal<number | null>(null);
 
   protected readonly flushStart = computed(() => this.fullWidth() || this.align() <= 0);
@@ -197,10 +199,10 @@ export class AdwBottomSheet {
     // Focus: into the sheet when it opens, back where it was when it closes. The
     // element to go back to is chosen before the render, focused after it
     // (when the bottom bar is no longer inert).
-    let wasOpen = this.open();
+    let wasOpen = this.openState();
     let pendingRestore: HTMLElement | null = null;
     effect(() => {
-      const open = this.open();
+      const open = this.openState();
       untracked(() => {
         if (open === wasOpen) return;
         wasOpen = open;
@@ -218,7 +220,7 @@ export class AdwBottomSheet {
     });
     let firstRender = true;
     afterRenderEffect(() => {
-      const open = this.open();
+      const open = this.openState();
       if (firstRender) {
         firstRender = false;
         return;
@@ -254,7 +256,7 @@ export class AdwBottomSheet {
 
   /** Close as the user asked, or report the attempt (maybe_close_cb). */
   private userClose(): void {
-    if (this.canClose()) this.open.set(false);
+    if (this.canClose()) this.openState.set(false);
     else this.closeAttempt.emit();
   }
 
@@ -263,7 +265,7 @@ export class AdwBottomSheet {
   }
 
   protected onEscape(event: Event): void {
-    if (!this.open()) return;
+    if (!this.openState()) return;
     event.preventDefault();
     event.stopPropagation();
     this.userClose();
@@ -280,7 +282,7 @@ export class AdwBottomSheet {
       {
         height: () => this.sheetHeight() || this.page().nativeElement.offsetHeight,
         canStart: (target, start) =>
-          this.open() && this.canClose() && (start.pointer === 'touch' || !!target?.closest('.drag-handle-area')),
+          this.openState() && this.canClose() && (start.pointer === 'touch' || !!target?.closest('.drag-handle-area')),
         drag: (offset) => this.dragOffset.set(offset),
         end: (closes) => {
           this.dragOffset.set(null);

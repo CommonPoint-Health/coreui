@@ -18,7 +18,6 @@ import {
   effect,
   inject,
   input,
-  model,
   output,
   signal,
   untracked,
@@ -35,6 +34,7 @@ import {
   __SizeBreakpointHost as SizeBreakpointHost,
   __uniqueId as uniqueId,
   __optionalNumber,
+  __twoWay,
 } from 'adwaita-clinical';
 import { Observable, Subject } from 'rxjs';
 import { AdwDialogContainer, type AdwDialogConfig, type DialogPresentation } from './dialog-container';
@@ -315,7 +315,10 @@ export class AdwDialog {
   private readonly service = inject(AdwDialogService);
   private readonly injector = inject(Injector);
 
-  readonly open = model(false);
+  readonly open = input(false, { transform: booleanAttribute });
+  readonly openChange = output<boolean>();
+  /** Current `open`: follows the input; `set()` changes it from code and emits `openChange`. */
+  readonly openState = __twoWay(this.open, this.openChange);
   readonly title = input<string | undefined>(undefined);
   readonly ariaLabelledby = input<string | undefined>(undefined, { alias: 'aria-labelledby' });
   readonly ariaDescribedby = input<string | undefined>(undefined, { alias: 'aria-describedby' });
@@ -370,7 +373,7 @@ export class AdwDialog {
 
   constructor() {
     effect(() => {
-      const open = this.open();
+      const open = this.openState();
       untracked(() => (open ? this.show() : this.ref?.close()));
     });
     effect(() => {
@@ -409,7 +412,7 @@ export class AdwDialog {
       this.openRef.set(null);
       // Closed because this component was destroyed: its outputs (and `open`) can no longer emit (NG0953).
       if (this.destroyed) return;
-      this.open.set(false);
+      this.openState.set(false);
       this.closed.emit(result);
     });
   }

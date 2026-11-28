@@ -11,11 +11,15 @@ import {
   computed,
   inject,
   input,
-  model,
   output,
   viewChild,
 } from '@angular/core';
-import { __statusClass, __uniqueId as uniqueId, type StatusVariant } from 'adwaita-clinical';
+import {
+  __statusClass,
+  __uniqueId as uniqueId,
+  type StatusVariant,
+  __twoWay,
+} from 'adwaita-clinical';
 import { AdwIcon, type IconName } from 'adwaita-clinical/icon';
 
 /**
@@ -121,7 +125,10 @@ export class AdwChip {
   /** Adds a remove button (`adw-chip` only). */
   readonly removable = input(false, { transform: booleanAttribute });
   /** Whether a toggle chip is on. In a chip set, the set's value decides. */
-  readonly selected = model(false);
+  readonly selected = input(false, { transform: booleanAttribute });
+  readonly selectedChange = output<boolean>();
+  /** Current `selected`: follows the input; `set()` changes it from code and emits `selectedChange`. */
+  readonly selectedState = __twoWay(this.selected, this.selectedChange);
   /** Shows the error colours, for a value that failed validation. Wins over `variant`. */
   readonly invalid = input(false, { transform: booleanAttribute });
   /**
@@ -152,7 +159,7 @@ export class AdwChip {
     if (!this.isButton) return false;
     const host = this.host;
     // `booleanAttribute` lets the bare `selected` attribute switch a chip on.
-    return host && host.selectionMode() !== 'none' ? host.isSelected(this) : booleanAttribute(this.selected());
+    return host && host.selectionMode() !== 'none' ? host.isSelected(this) : booleanAttribute(this.selectedState());
   });
 
   protected readonly leadingIcon = computed<IconName | null>(() =>
@@ -206,7 +213,7 @@ export class AdwChip {
     if (this.host && this.host.selectionMode() !== 'none') {
       this.host.toggle(this);
     } else {
-      this.selected.set(!booleanAttribute(this.selected()));
+      this.selectedState.set(!booleanAttribute(this.selectedState()));
     }
   }
 

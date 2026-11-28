@@ -12,15 +12,15 @@ import {
   forwardRef,
   inject,
   input,
-  model,
   signal,
   DestroyRef,
   Injector,
   type OnInit,
+  output,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { AdwIcon } from 'adwaita-clinical/icon';
-import { __AdwDisabledLink, __loadStyles, __trackInvalid } from 'adwaita-clinical';
+import { __AdwDisabledLink, __loadStyles, __trackInvalid, __twoWay } from 'adwaita-clinical';
 import { AdwButtonContent } from './button-content';
 import { __AdwButtonStyles } from './button-styles';
 
@@ -142,7 +142,7 @@ export class AdwButton extends AdwButtonBase {
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => AdwToggleButton), multi: true }],
   host: {
     class: 'toggle',
-    '[attr.aria-pressed]': 'active() ? "true" : "false"',
+    '[attr.aria-pressed]': 'activeState() ? "true" : "false"',
     '[attr.aria-invalid]': 'invalid() ? "true" : null',
     '(click)': 'toggle()',
     '(blur)': 'onTouched()',
@@ -152,7 +152,10 @@ export class AdwToggleButton extends AdwButtonBase implements ControlValueAccess
   /** Shared stylesheets, added to the page once (decision 0071). */
   protected readonly __styles = __loadStyles(__AdwButtonStyles);
   /** Whether the button is pressed (GtkToggleButton:active). */
-  readonly active = model(false);
+  readonly active = input(false, { transform: booleanAttribute });
+  readonly activeChange = output<boolean>();
+  /** Current `active`: follows the input; `set()` changes it from code and emits `activeChange`. */
+  readonly activeState = __twoWay(this.active, this.activeChange);
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
   /** The bound form control is invalid and has been touched or changed. */
@@ -168,13 +171,13 @@ export class AdwToggleButton extends AdwButtonBase implements ControlValueAccess
   /** Flips the state, as a click does. */
   toggle(): void {
     if (this.isDisabled()) return;
-    const next = !this.active();
-    this.active.set(next);
+    const next = !this.activeState();
+    this.activeState.set(next);
     this.onChange(next);
   }
 
   writeValue(value: boolean | null): void {
-    this.active.set(!!value);
+    this.activeState.set(!!value);
   }
 
   registerOnChange(fn: (value: boolean) => void): void {

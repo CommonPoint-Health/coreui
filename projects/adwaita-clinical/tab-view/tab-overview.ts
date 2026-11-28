@@ -18,13 +18,12 @@ import {
   effect,
   inject,
   input,
-  model,
   output,
   signal,
   untracked,
   viewChild,
 } from '@angular/core';
-import { __observeResize, __loadStyles } from 'adwaita-clinical';
+import { __observeResize, __loadStyles, __twoWay } from 'adwaita-clinical';
 import { AdwButton, AdwButtonContent, AdwToggleButton, __AdwButtonBase } from 'adwaita-clinical/button';
 import { AdwEntry, AdwSearchEntry } from 'adwaita-clinical/entry';
 import { AdwHeaderBar, AdwHeaderBarEnd, AdwHeaderBarStart } from 'adwaita-clinical/header-bar';
@@ -131,14 +130,14 @@ class TabSnapshotOutlet {
     AdwTopBar,
   ],
   template: `
-    <div class="child" [attr.inert]="open() ? '' : null"><ng-content /></div>
-    @if (open()) {
+    <div class="child" [attr.inert]="openState() ? '' : null"><ng-content /></div>
+    @if (openState()) {
       <div class="overview" #overview role="dialog" aria-modal="true" [attr.aria-label]="title() || labels.overview"
            (keydown)="onKeydown($event)">
         <adw-toolbar-view>
           <adw-header-bar adwTopBar [title]="title()" [showTitle]="!!title()">
             @if (searchEnabled()) {
-              <button adw-toggle-button adwHeaderBarStart [(active)]="searching"
+              <button adw-toggle-button adwHeaderBarStart [(active)]="searchingState"
                       [attr.aria-label]="labels.search" [attr.title]="labels.search">
                 <adw-icon name="edit-find-symbolic" />
               </button>
@@ -149,7 +148,7 @@ class TabSnapshotOutlet {
             }
           </adw-header-bar>
           @if (searchEnabled()) {
-            <adw-search-bar adwTopBar [(searchModeEnabled)]="searching" [keyCaptureWidget]="overviewEl()">
+            <adw-search-bar adwTopBar [(searchModeEnabled)]="searchingState" [keyCaptureWidget]="overviewEl()">
               <adw-search-entry>
                 <input adw-entry type="search" [attr.aria-label]="labels.search" [placeholder]="labels.placeholder"
                        (input)="query.set($any($event.target).value)" />
@@ -227,7 +226,7 @@ class TabSnapshotOutlet {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'adw-tab-overview',
-    '[class.open]': 'open()',
+    '[class.open]': 'openState()',
     '[class.inverted]': 'inverted()',
   },
 })
@@ -256,7 +255,10 @@ export class AdwTabOverview {
   /** The tab view it shows (AdwTabOverview:view); place the view inside the overview. */
   readonly view = input.required<AdwTabView>();
   /** Whether the overview is open (AdwTabOverview:open). */
-  readonly open = model(false);
+  readonly open = input(false, { transform: booleanAttribute });
+  readonly openChange = output<boolean>();
+  /** Current `open`: follows the input; `set()` changes it from code and emits `openChange`. */
+  readonly openState = __twoWay(this.open, this.openChange);
   /** The header bar title; the overview is named "Open Tabs" without one. */
   readonly title = input<string>('');
   /** Search tabs by title, tooltip and keyword (AdwTabOverview:enable-search). */
@@ -272,7 +274,10 @@ export class AdwTabOverview {
   readonly createTab = output<void>();
 
   /** Whether the search is shown (AdwTabOverview:search-active). */
-  readonly searching = model(false);
+  readonly searching = input(false, { transform: booleanAttribute });
+  readonly searchingChange = output<boolean>();
+  /** Current `searching`: follows the input; `set()` changes it from code and emits `searchingChange`. */
+  readonly searchingState = __twoWay(this.searching, this.searchingChange);
   protected readonly query = signal('');
   protected readonly snapshots = signal(new Map<AdwTabPage, HTMLElement>());
   protected readonly scale = signal(0.25);
@@ -282,7 +287,7 @@ export class AdwTabOverview {
 
   /** Pages the search leaves, in tab order. */
   protected readonly shownPages = computed(() => {
-    const q = this.searching() ? this.query() : '';
+    const q = this.searchingState() ? this.query() : '';
     return this.view()
       .orderedPages()
       .filter((p) => tabPageMatches(p, q));
@@ -297,11 +302,11 @@ export class AdwTabOverview {
 
   constructor() {
     effect(() => {
-      const open = this.open();
+      const open = this.openState();
       untracked(() => (open ? this.onOpen() : this.onClose()));
     });
     effect(() => {
-      if (!this.searching()) this.query.set('');
+      if (!this.searchingState()) this.query.set('');
     });
     // Keep the roving tab stop on a shown page.
     effect(() => {
@@ -323,12 +328,12 @@ export class AdwTabOverview {
 
   show(page: AdwTabPage): void {
     this.view().select(page);
-    this.open.set(false);
+    this.openState.set(false);
   }
 
   protected newTab(): void {
     this.createTab.emit();
-    this.open.set(false);
+    this.openState.set(false);
   }
 
   private onOpen(): void {
@@ -354,7 +359,7 @@ export class AdwTabOverview {
    */
   private async takeSnapshots(): Promise<void> {
     const view = this.view();
-    if (!this.open() || !this.overviewEl()) return;
+    if (!this.openState() || !this.overviewEl()) return;
     const viewEl = view.__element;
     const hidden = view.pages().filter((p) => p.__element.hidden);
     if (hidden.length) {
@@ -384,7 +389,7 @@ export class AdwTabOverview {
       page.__element.hidden = !page.selected();
     }
     viewEl.classList.remove('ac-measuring');
-    if (!this.open()) return;
+    if (!this.openState()) return;
     this.ratio.set(`${width} / ${height}`);
     this.snapshots.set(snapshots);
 
@@ -409,7 +414,7 @@ export class AdwTabOverview {
     this.resize?.disconnect();
     this.resize = null;
     if (this.snapshots().size) this.snapshots.set(new Map());
-    this.searching.set(false);
+    this.searchingState.set(false);
     const target = this.returnFocus;
     this.returnFocus = null;
     if (target?.isConnected) afterNextRender(() => target.focus(), { injector: this.injectorRef });
@@ -427,13 +432,13 @@ export class AdwTabOverview {
     if (mod && !event.altKey && event.key.toLowerCase() === 'f' && this.searchEnabled()) {
       // adw-tab-overview.c: Ctrl / ⌘+F toggles the search.
       event.preventDefault();
-      this.searching.update((s) => !s);
+      this.searchingState.update((s) => !s);
       return;
     }
     if (event.key === 'Escape' && !event.defaultPrevented) {
       event.preventDefault();
-      if (this.searching()) this.searching.set(false);
-      else this.open.set(false);
+      if (this.searchingState()) this.searchingState.set(false);
+      else this.openState.set(false);
       return;
     }
     const target = event.target;
@@ -530,8 +535,8 @@ function verticalNeighbour(cards: readonly HTMLElement[], index: number, step: 1
     '[attr.aria-label]': 'name()',
     '[attr.aria-description]': 'needsAttention() ? attention : null',
     '[attr.title]': 'tooltip',
-    '[attr.aria-expanded]': 'overview() ? overview()!.open() : null',
-    '(click)': 'overview()?.open.set(true)',
+    '[attr.aria-expanded]': 'overview() ? overview()!.openState() : null',
+    '(click)': 'overview()?.openState.set(true)',
   },
 })
 export class AdwTabButton extends __AdwButtonBase {

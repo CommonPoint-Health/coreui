@@ -17,9 +17,10 @@ import {
   signal,
   untracked,
   type Signal,
+  output,
 } from '@angular/core';
 import { Directionality } from '@angular/cdk/bidi';
-import { BreakpointService, __loadStyles } from 'adwaita-clinical';
+import { BreakpointService, __loadStyles, __twoWay } from 'adwaita-clinical';
 import { ADW_NAVIGATION_HOST, AdwNavigationPage, type AdwNavigationHost, type NavigationPageState } from './navigation-page';
 import { NavigationTransitions } from './navigation-view';
 import {
@@ -99,7 +100,10 @@ export class AdwNavigationSplitView implements AdwNavigationHost, AdwSplitViewHo
   /** Collapse while this libadwaita breakpoint condition matches, e.g. `max-width: 400sp`. */
   readonly collapseAt = input<string | null>(null);
   /** Collapsed: whether the content is shown instead of the sidebar (AdwNavigationSplitView:show-content). */
-  readonly showContent = model(false);
+  readonly showContent = input(false, { transform: booleanAttribute });
+  readonly showContentChange = output<boolean>();
+  /** Current `showContent`: follows the input; `set()` changes it from code and emits `showContentChange`. */
+  readonly showContentState = __twoWay(this.showContent, this.showContentChange);
   /** The sidebar's side (AdwNavigationSplitView:sidebar-position). */
   readonly sidebarPosition = input<SidebarPosition>('start');
   /** Minimum sidebar width in sp (AdwNavigationSplitView:min-sidebar-width). */
@@ -138,7 +142,7 @@ export class AdwNavigationSplitView implements AdwNavigationHost, AdwSplitViewHo
   /** @internal */
   readonly overlay = false;
   /** @internal The sidebar is shown: always side by side, else while the content is not. */
-  readonly sidebarShown = computed(() => !this.isCollapsed() || !this.showContent());
+  readonly sidebarShown = computed(() => !this.isCollapsed() || !this.showContentState());
 
   protected readonly width = computed(() =>
     sidebarWidth(
@@ -164,12 +168,12 @@ export class AdwNavigationSplitView implements AdwNavigationHost, AdwSplitViewHo
         const sidebar = this.sidebarPage();
         return content && sidebar && this.canGoBack(content) && content.canPop() ? { moving: content, below: sidebar } : null;
       },
-      () => this.showContent.set(false),
+      () => this.showContentState.set(false),
     );
 
     // Collapsed: showing / hiding the content is a push / pop.
     effect(() => {
-      const show = this.showContent();
+      const show = this.showContentState();
       const collapsed = this.isCollapsed();
       const sidebar = this.sidebarPage();
       const content = this.contentPage();
@@ -187,11 +191,11 @@ export class AdwNavigationSplitView implements AdwNavigationHost, AdwSplitViewHo
   // AdwNavigationHost
 
   canGoBack(page: AdwNavigationPage): boolean {
-    return this.isCollapsed() && this.showContent() && page === this.contentPage();
+    return this.isCollapsed() && this.showContentState() && page === this.contentPage();
   }
 
   goBack(page: AdwNavigationPage): void {
-    if (this.canGoBack(page)) this.showContent.set(false);
+    if (this.canGoBack(page)) this.showContentState.set(false);
   }
 
   backTitle(page: AdwNavigationPage): string {
@@ -200,7 +204,7 @@ export class AdwNavigationSplitView implements AdwNavigationHost, AdwSplitViewHo
 
   pageState(page: AdwNavigationPage): NavigationPageState {
     if (!this.isCollapsed()) return 'shown';
-    const visible = this.showContent() ? this.contentPage() : this.sidebarPage();
+    const visible = this.showContentState() ? this.contentPage() : this.sidebarPage();
     return this.transitions.stateOf(page, visible === page);
   }
 
@@ -216,7 +220,7 @@ export class AdwNavigationSplitView implements AdwNavigationHost, AdwSplitViewHo
     ) {
       event.preventDefault();
       event.stopPropagation();
-      this.showContent.set(false);
+      this.showContentState.set(false);
     }
   }
 }

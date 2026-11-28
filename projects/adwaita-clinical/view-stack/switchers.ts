@@ -335,7 +335,7 @@ interface SwitcherSection {
  * `startsSection` (titled by `sectionTitle`).
  *
  * ```html
- * <adw-view-switcher-sidebar [stack]="stack" aria-label="Chart" (activated)="split.showContent.set(true)" />
+ * <adw-view-switcher-sidebar [stack]="stack" aria-label="Chart" (activated)="split.showContentState.set(true)" />
  * ```
  */
 @Component({

@@ -19,6 +19,7 @@ import {
   untracked,
   DestroyRef,
   type OnInit,
+  output,
 } from '@angular/core';
 import { NG_VALUE_ACCESSOR } from '@angular/forms';
 import { Directionality } from '@angular/cdk/bidi';
@@ -38,7 +39,15 @@ import {
   rgbToHsv,
   toHex,
 } from './color';
-import { type AdwDropEvent, AdwDropTarget, __uniqueId as uniqueId, __loadStyles, __trackInvalid, __AdwValueAccessor } from 'adwaita-clinical';
+import {
+  type AdwDropEvent,
+  AdwDropTarget,
+  __uniqueId as uniqueId,
+  __loadStyles,
+  __trackInvalid,
+  __AdwValueAccessor,
+  __twoWay,
+} from 'adwaita-clinical';
 import { __AdwColorChooserStyles } from './color-chooser-styles';
 import { hasModifierKey } from '@angular/cdk/keycodes';
 
@@ -114,7 +123,7 @@ const swatch = (hex: string, label: string): Swatch => {
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => AdwColorChooser), multi: true }],
   host: { class: 'adw-color-chooser', '(keydown.escape)': 'onEscape($event)' },
   template: `
-    @if (!editing()) {
+    @if (!editingState()) {
       <div class="palette" role="radiogroup" [attr.aria-label]="paletteLabel" [attr.aria-invalid]="invalid() ? 'true' : null">
         @for (s of palette; track s.hex; let i = $index) {
           <button
@@ -257,7 +266,10 @@ export class AdwColorChooser extends __AdwValueAccessor<string | null> implement
   /** Offer and keep transparency (GtkColorChooser:use-alpha). */
   readonly useAlpha = input(true, { transform: booleanAttribute });
   /** Showing the editor (GtkColorChooserWidget:show-editor). */
-  readonly editing = model(false);
+  readonly editing = input(false, { transform: booleanAttribute });
+  readonly editingChange = output<boolean>();
+  /** Current `editing`: follows the input; `set()` changes it from code and emits `editingChange`. */
+  readonly editingState = __twoWay(this.editing, this.editingChange);
   readonly disabled = input(false, { transform: booleanAttribute });
 
   protected readonly rows = ROWS;
@@ -379,7 +391,7 @@ export class AdwColorChooser extends __AdwValueAccessor<string | null> implement
     this.editIndex.set(index);
     this.set(parseHex(hex)!);
     this.syncHsv();
-    this.editing.set(true);
+    this.editingState.set(true);
     afterNextRender(() => this.el.querySelector<HTMLElement>('.plane')?.focus(), { injector: this.injector });
   }
 
@@ -417,10 +429,10 @@ export class AdwColorChooser extends __AdwValueAccessor<string | null> implement
   }
 
   protected onEscape(event: Event): void {
-    if (!this.editing()) return;
+    if (!this.editingState()) return;
     event.stopPropagation();
     event.preventDefault();
-    this.editing.set(false);
+    this.editingState.set(false);
     this.editIndex.set(null);
   }
 
@@ -543,7 +555,7 @@ export class AdwColorChooser extends __AdwValueAccessor<string | null> implement
   private updateCustom(): void {
     const hex = this.selectedHex();
     const index = this.editIndex() ?? 0;
-    if (!this.editing() || !hex) return;
+    if (!this.editingState() || !hex) return;
     this.customColors.update((list) =>
       list.length > index ? list.map((h, i) => (i === index ? hex : h)) : [hex, ...list].slice(0, MAX_CUSTOM),
     );

@@ -20,7 +20,13 @@ import {
   signal,
 } from '@angular/core';
 import { NG_VALUE_ACCESSOR } from '@angular/forms';
-import { __statusClass, type StatusVariant, __trackInvalid, __AdwValueAccessor } from 'adwaita-clinical';
+import {
+  __statusClass,
+  type StatusVariant,
+  __trackInvalid,
+  __AdwValueAccessor,
+  __twoWay,
+} from 'adwaita-clinical';
 import { hasModifierKey } from '@angular/cdk/keycodes';
 
 const HINT = $localize`:@@adw.editable-label.hint:Press Enter to edit`;
@@ -49,12 +55,12 @@ const HINT = $localize`:@@adw.editable-label.hint:Press Enter to edit`;
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => AdwEditableLabel), multi: true }],
   host: {
     class: 'adw-editable-label',
-    '[class.editing]': 'editing()',
+    '[class.editing]': 'editingState()',
     '[class]': 'statusClass()',
-    '[attr.role]': 'editing() ? null : "button"',
-    '[attr.tabindex]': 'editing() ? null : isDisabled() ? -1 : 0',
-    '[attr.aria-label]': 'editing() ? null : accessibleName()',
-    '[attr.aria-description]': 'editing() || isDisabled() ? null : hint',
+    '[attr.role]': 'editingState() ? null : "button"',
+    '[attr.tabindex]': 'editingState() ? null : isDisabled() ? -1 : 0',
+    '[attr.aria-label]': 'editingState() ? null : accessibleName()',
+    '[attr.aria-description]': 'editingState() || isDisabled() ? null : hint',
     '[attr.aria-disabled]': 'isDisabled() ? "true" : null',
     '[attr.aria-invalid]': 'invalid() ? "true" : null',
     '(click)': 'onClick($event)',
@@ -62,7 +68,7 @@ const HINT = $localize`:@@adw.editable-label.hint:Press Enter to edit`;
     '(focusout)': 'onFocusOut()',
   },
   template: `
-    @if (editing()) {
+    @if (editingState()) {
       <input class="text" type="text" [value]="draft()" [attr.aria-label]="label() || null"
              [attr.aria-invalid]="invalid() ? 'true' : null"
              (input)="onInput($event)" (keydown)="onFieldKeydown($event)" />
@@ -80,7 +86,10 @@ export class AdwEditableLabel extends __AdwValueAccessor<string> implements OnIn
   /** The text (GtkEditable:text). Two-way bindable; also the form control's value. */
   readonly text = model('');
   /** Whether the text field is shown (GtkEditableLabel:editing). Setting it to false discards the edit. */
-  readonly editing = model(false);
+  readonly editing = input(false, { transform: booleanAttribute });
+  readonly editingChange = output<boolean>();
+  /** Current `editing`: follows the input; `set()` changes it from code and emits `editingChange`. */
+  readonly editingState = __twoWay(this.editing, this.editingChange);
   /** What the text is, for assistive technology (e.g. "Room"). */
   readonly label = input('');
   /** Not editable (GtkEditable:editable = FALSE); also set by a disabled form control. */
@@ -96,7 +105,7 @@ export class AdwEditableLabel extends __AdwValueAccessor<string> implements OnIn
   readonly changed = output<string>();
 
   /** The text being edited; starts from `text` each time editing starts. */
-  protected readonly draft = linkedSignal({ source: () => [this.editing(), this.text()] as const, computation: ([, t]) => t });
+  protected readonly draft = linkedSignal({ source: () => [this.editingState(), this.text()] as const, computation: ([, t]) => t });
   protected readonly isDisabled = computed(() => this.disabled() || this.formDisabled());
   protected readonly invalid = signal(false);
   protected readonly statusClass = computed(() => __statusClass(this.invalid(), this.variant()));
@@ -114,7 +123,7 @@ export class AdwEditableLabel extends __AdwValueAccessor<string> implements OnIn
     super();
     let wasEditing = false;
     afterRenderEffect(() => {
-      const editing = this.editing();
+      const editing = this.editingState();
       if (editing && !wasEditing) {
         // start_editing grabs focus on the text, which selects it all.
         const field = this.host.querySelector<HTMLInputElement>('input.text');
@@ -127,7 +136,7 @@ export class AdwEditableLabel extends __AdwValueAccessor<string> implements OnIn
     });
     afterRenderEffect(() => {
       // Becoming uneditable stops editing, discarding the edit (GtkEditable:editable notify).
-      if (this.isDisabled() && this.editing()) this.stopEditing(false);
+      if (this.isDisabled() && this.editingState()) this.stopEditing(false);
     });
     this.destroyRef.onDestroy(() => this.clearStopSoon());
   }
@@ -138,14 +147,14 @@ export class AdwEditableLabel extends __AdwValueAccessor<string> implements OnIn
 
   /** Shows the text field (gtk_editable_label_start_editing). */
   startEditing(): void {
-    if (this.isDisabled() || this.editing()) return;
-    this.editing.set(true);
+    if (this.isDisabled() || this.editingState()) return;
+    this.editingState.set(true);
   }
 
   /** Hides the text field, keeping the edited text if `commit` (gtk_editable_label_stop_editing). */
   stopEditing(commit: boolean): void {
     this.clearStopSoon();
-    if (!this.editing()) return;
+    if (!this.editingState()) return;
     const active = this.host.ownerDocument.activeElement;
     this.returnFocus = !active || active === this.host.ownerDocument.body || this.host.contains(active);
     if (commit && this.draft() !== this.text()) {
@@ -154,17 +163,17 @@ export class AdwEditableLabel extends __AdwValueAccessor<string> implements OnIn
       this.onChange(value);
       this.changed.emit(value);
     }
-    this.editing.set(false);
+    this.editingState.set(false);
     this.onTouched();
   }
 
   protected onClick(event: MouseEvent): void {
-    if (!this.editing() && event.button === 0) this.startEditing();
+    if (!this.editingState() && event.button === 0) this.startEditing();
   }
 
   protected onHostKeydown(event: KeyboardEvent): void {
     // Keys from the text field bubble here too, after Enter has already ended editing.
-    if (event.target !== this.host || this.editing() || hasModifierKey(event, 'altKey', 'ctrlKey', 'metaKey')) return;
+    if (event.target !== this.host || this.editingState() || hasModifierKey(event, 'altKey', 'ctrlKey', 'metaKey')) return;
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
       this.startEditing();
@@ -189,7 +198,7 @@ export class AdwEditableLabel extends __AdwValueAccessor<string> implements OnIn
 
   /** stop_editing_soon: keep the edit once focus has really left (not just moved inside). */
   protected onFocusOut(): void {
-    if (!this.editing()) {
+    if (!this.editingState()) {
       this.onTouched();
       return;
     }

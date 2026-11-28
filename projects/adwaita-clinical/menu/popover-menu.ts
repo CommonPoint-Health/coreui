@@ -17,7 +17,6 @@ import {
   forwardRef,
   inject,
   input,
-  model,
   output,
   signal,
   viewChild,
@@ -25,7 +24,7 @@ import {
 import { FocusKeyManager, FocusableOption } from '@angular/cdk/a11y';
 import { Directionality } from '@angular/cdk/bidi';
 import { AdwIcon, type IconName } from 'adwaita-clinical/icon';
-import { __uniqueId as uniqueId } from 'adwaita-clinical';
+import { __uniqueId as uniqueId, __twoWay } from 'adwaita-clinical';
 import { AdwPopover, type PopoverAlign, type PopoverPosition } from 'adwaita-clinical/popover';
 import { ContentObserver } from '@angular/cdk/observers';
 import { hasModifierKey } from '@angular/cdk/keycodes';
@@ -48,7 +47,7 @@ abstract class RadioScope {
   abstract readonly radios: () => readonly AdwMenuItem[];
   /** Unchecks the other radios of the scope. */
   select(item: AdwMenuItem): void {
-    for (const radio of this.radios()) if (radio !== item && radio.ownScope() === this) radio.checked.set(false);
+    for (const radio of this.radios()) if (radio !== item && radio.ownScope() === this) radio.checkedState.set(false);
   }
 }
 
@@ -90,7 +89,7 @@ abstract class RadioScope {
     '[attr.role]': 'role',
     '[attr.type]': 'isButton ? "button" : null',
     tabindex: '-1',
-    '[attr.aria-checked]': 'kind === "normal" ? null : checked()',
+    '[attr.aria-checked]': 'kind === "normal" ? null : checkedState()',
     '[attr.aria-disabled]': 'disabled() ? "true" : null',
     // A static `disabled` attribute would make the native button unfocusable.
     '[attr.disabled]': 'null',
@@ -130,7 +129,10 @@ export class AdwMenuItem {
   protected readonly role = { normal: 'menuitem', check: 'menuitemcheckbox', radio: 'menuitemradio' }[this.kind];
 
   /** Check and radio items: whether the item is on. */
-  readonly checked = model(false);
+  readonly checked = input(false, { transform: booleanAttribute });
+  readonly checkedChange = output<boolean>();
+  /** Current `checked`: follows the input; `set()` changes it from code and emits `checkedChange`. */
+  readonly checkedState = __twoWay(this.checked, this.checkedChange);
   /** Disabled items stay focusable (APG Menu) but do nothing. */
   readonly disabled = input(false, { transform: booleanAttribute });
   /** Shortcut text shown at the end, dimmed (GtkModelButton:accel), e.g. `Ctrl+N`. */
@@ -199,9 +201,9 @@ export class AdwMenuItem {
       this.menu.__openSubmenu(submenu, this, origin);
       return;
     }
-    if (this.kind === 'check') this.checked.set(!this.checked());
+    if (this.kind === 'check') this.checkedState.set(!this.checkedState());
     if (this.kind === 'radio') {
-      this.checked.set(true);
+      this.checkedState.set(true);
       this.ownScope().select(this);
     }
     this.activated.emit();
@@ -406,7 +408,7 @@ export class AdwPopoverMenu extends RadioScope {
     .skipPredicate(() => false);
 
   /** Whether the menu's popover is open. */
-  readonly isOpen = computed(() => this.popoverSig()?.open() ?? false);
+  readonly isOpen = computed(() => this.popoverSig()?.openState() ?? false);
   /** The element the open menu points at. */
   readonly anchor = computed(() => (this.isOpen() ? (this.popoverSig()?.anchorElement() ?? null) : null));
 

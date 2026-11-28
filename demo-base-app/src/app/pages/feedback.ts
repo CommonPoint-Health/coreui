@@ -182,7 +182,7 @@ export class AllergyDialog {
           <div class="demo-pop">
             <span class="heading">Penicillin</span>
             <span>Rash, 2019. Confirmed by allergist.</span>
-            <button adw-button (click)="info.open.set(false)">Close</button>
+            <button adw-button (click)="info.openState.set(false)">Close</button>
           </div>
         </adw-popover>
         <adw-popover #above aria-label="Above" position="above">

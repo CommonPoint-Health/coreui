@@ -9,9 +9,11 @@ import {
   ViewEncapsulation,
   forwardRef,
   inject,
-  model,
   signal,
   viewChild,
+  booleanAttribute,
+  input,
+  output,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { AdwIcon } from 'adwaita-clinical/icon';
@@ -20,7 +22,7 @@ import { AdwActionRowBase, ROW_TITLE } from './action-row';
 import { ADW_LIST_ROW, AdwActivatableWidget, ROW_ACTIVATOR } from './list-base';
 import { __AdwActionRowStyles } from './action-row-styles';
 import { __AdwListStyles } from './list-styles';
-import { __loadStyles, __trackInvalid } from 'adwaita-clinical';
+import { __loadStyles, __trackInvalid, __twoWay } from 'adwaita-clinical';
 
 /**
  * An action row with a switch (AdwSwitchRow). A click anywhere on the row
@@ -44,7 +46,7 @@ import { __loadStyles, __trackInvalid } from 'adwaita-clinical';
         <div class="suffixes">
           <ng-content select="[adwRowSuffix]" />
           <button adw-switch adwActivatableWidget
-                  [active]="active()" (activeChange)="setActive($event)"
+                  [active]="activeState()" (activeChange)="setActive($event)"
                   [disabled]="isDisabled()" [invalid]="invalid()"></button>
         </div>
       </div>
@@ -69,7 +71,10 @@ export class AdwSwitchRow extends AdwActionRowBase implements ControlValueAccess
   protected override readonly ownWidget = viewChild(AdwActivatableWidget);
 
   /** Whether the switch is on (AdwSwitchRow:active). */
-  readonly active = model(false);
+  readonly active = input(false, { transform: booleanAttribute });
+  readonly activeChange = output<boolean>();
+  /** Current `active`: follows the input; `set()` changes it from code and emits `activeChange`. */
+  readonly activeState = __twoWay(this.active, this.activeChange);
   /** The bound form control is invalid and has been touched or changed. */
   protected readonly invalid = signal(false);
 
@@ -81,12 +86,12 @@ export class AdwSwitchRow extends AdwActionRowBase implements ControlValueAccess
   }
 
   protected setActive(value: boolean): void {
-    this.active.set(value);
+    this.activeState.set(value);
     this.onChange(value);
   }
 
   writeValue(value: boolean | null): void {
-    this.active.set(!!value);
+    this.activeState.set(!!value);
   }
 
   registerOnChange(fn: (value: boolean) => void): void {

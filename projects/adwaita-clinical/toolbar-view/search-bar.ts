@@ -12,14 +12,14 @@ import {
   effect,
   inject,
   input,
-  model,
   untracked,
   viewChild,
+  output,
 } from '@angular/core';
 import { AdwButton } from 'adwaita-clinical/button';
 import { AdwIcon } from 'adwaita-clinical/icon';
 import { __AdwToolbarViewStyles } from './toolbar-view-styles';
-import { __loadStyles, __isEditable, __isTypeToSearchKey } from 'adwaita-clinical';
+import { __loadStyles, __isEditable, __isTypeToSearchKey, __twoWay } from 'adwaita-clinical';
 import { __AdwToolbarsStyles } from 'adwaita-clinical/header-bar';
 
 const CLOSE = $localize`:@@adw.search-bar.close:Close Search`;
@@ -47,13 +47,13 @@ const CLOSE = $localize`:@@adw.search-bar.close:Close Search`;
   exportAs: 'adwSearchBar',
   imports: [AdwButton, AdwIcon],
   template: `
-    <div class="revealer" #revealer [class.revealed]="searchModeEnabled()" [attr.inert]="searchModeEnabled() ? null : ''">
+    <div class="revealer" #revealer [class.revealed]="searchModeEnabledState()" [attr.inert]="searchModeEnabledState() ? null : ''">
       <div class="revealer-child">
         <div class="box" data-ac-toolbar>
           <div class="center"><ng-content /></div>
           @if (showCloseButton()) {
             <button adw-button flat class="close" [attr.aria-label]="closeLabel" [attr.title]="closeLabel"
-                    (click)="searchModeEnabled.set(false)">
+                    (click)="searchModeEnabledState.set(false)">
               <adw-icon name="window-close-symbolic" />
             </button>
           }
@@ -66,7 +66,7 @@ const CLOSE = $localize`:@@adw.search-bar.close:Close Search`;
   host: {
     class: 'adw-search-bar',
     role: 'search',
-    '[attr.aria-hidden]': 'searchModeEnabled() ? null : "true"',
+    '[attr.aria-hidden]': 'searchModeEnabledState() ? null : "true"',
     '(keydown.escape)': 'onEscape($event)',
   },
 })
@@ -78,7 +78,10 @@ export class AdwSearchBar {
   protected readonly closeLabel = CLOSE;
 
   /** Whether the bar is shown (GtkSearchBar:search-mode-enabled). */
-  readonly searchModeEnabled = model(false);
+  readonly searchModeEnabled = input(false, { transform: booleanAttribute });
+  readonly searchModeEnabledChange = output<boolean>();
+  /** Current `searchModeEnabled`: follows the input; `set()` changes it from code and emits `searchModeEnabledChange`. */
+  readonly searchModeEnabledState = __twoWay(this.searchModeEnabled, this.searchModeEnabledChange);
   /** Show a close button at the end (GtkSearchBar:show-close-button). */
   readonly showCloseButton = input(false, { transform: booleanAttribute });
   /** Typing a character in this element opens the search (GtkSearchBar:key-capture-widget). */
@@ -94,7 +97,7 @@ export class AdwSearchBar {
     // Remember the focus before opening; on close, clear the field and give focus back.
     let wasOpen = false;
     effect(() => {
-      const open = this.searchModeEnabled();
+      const open = this.searchModeEnabledState();
       untracked(() => {
         if (open && !wasOpen) {
           const active = this.document.activeElement as HTMLElement | null;
@@ -113,7 +116,7 @@ export class AdwSearchBar {
     // Not on the first render: a bar that starts open does not take the page's focus.
     let firstRender = true;
     afterRenderEffect(() => {
-      const open = this.searchModeEnabled();
+      const open = this.searchModeEnabledState();
       if (firstRender) {
         firstRender = false;
         return;
@@ -138,9 +141,9 @@ export class AdwSearchBar {
   }
 
   protected onEscape(event: Event): void {
-    if (!this.searchModeEnabled()) return;
+    if (!this.searchModeEnabledState()) return;
     event.preventDefault();
-    this.searchModeEnabled.set(false);
+    this.searchModeEnabledState.set(false);
   }
 
   /** A printable key outside a text field opens the search; the character goes into the field. */
@@ -151,10 +154,10 @@ export class AdwSearchBar {
     if (target && (this.host.contains(target) || __isEditable(target))) return;
     const entry = this.entry();
     if (!entry) return;
-    if (!this.searchModeEnabled()) {
+    if (!this.searchModeEnabledState()) {
       const active = this.document.activeElement as HTMLElement | null;
       this.returnFocus = active && !this.host.contains(active) ? active : null;
-      this.searchModeEnabled.set(true);
+      this.searchModeEnabledState.set(true);
       // Not inert any more before the field takes focus (Angular removes it on the next render too).
       this.revealer().nativeElement.removeAttribute('inert');
     }

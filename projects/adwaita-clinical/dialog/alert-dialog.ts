@@ -16,7 +16,6 @@ import {
   effect,
   inject,
   input,
-  model,
   output,
   signal,
   untracked,
@@ -26,7 +25,7 @@ import {
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { AdwButton } from 'adwaita-clinical/button';
-import { __uniqueId as uniqueId } from 'adwaita-clinical';
+import { __uniqueId as uniqueId, __twoWay } from 'adwaita-clinical';
 import { __observeResize, __rootFontSize } from 'adwaita-clinical';
 import { ADW_DIALOG_DATA, AdwDialogRef, AdwDialogService } from './dialog';
 
@@ -313,7 +312,10 @@ export class AdwAlertDialog {
   private readonly service = inject(AdwAlertDialogService);
   private readonly injector = inject(Injector);
 
-  readonly open = model(false);
+  readonly open = input(false, { transform: booleanAttribute });
+  readonly openChange = output<boolean>();
+  /** Current `open`: follows the input; `set()` changes it from code and emits `openChange`. */
+  readonly openState = __twoWay(this.open, this.openChange);
   readonly heading = input<string | undefined>(undefined);
   readonly body = input<string | undefined>(undefined);
   /** The responses; changes (labels, `enabled`) apply while it is open. */
@@ -336,7 +338,7 @@ export class AdwAlertDialog {
 
   constructor() {
     effect(() => {
-      const open = this.open();
+      const open = this.openState();
       untracked(() => (open ? this.show() : this.ref?.close(this.closeResponse())));
     });
     effect(() => {
@@ -368,7 +370,7 @@ export class AdwAlertDialog {
       this.ref = null;
       // Closed because this component was destroyed: its outputs (and `open`) can no longer emit (NG0953).
       if (this.destroyed) return;
-      this.open.set(false);
+      this.openState.set(false);
       this.response.emit(r ?? this.closeResponse());
     });
   }
