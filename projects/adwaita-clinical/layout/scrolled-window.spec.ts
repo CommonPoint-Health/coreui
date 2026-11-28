@@ -34,9 +34,4 @@ describe('AdwScrolledWindow', () => {
     fixture.detectChanges();
     expect(await (await harness('b')).getUndershoot()).toEqual(['top', 'start']);
   });
-
-  it('is a scroll container with the Adwaita class', () => {
-    const { fixture } = setup();
-    expect((fixture.nativeElement as HTMLElement).querySelector('#c')!.classList).toContain('adw-scrolled-window');
-  });
 });

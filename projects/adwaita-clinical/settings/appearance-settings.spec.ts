@@ -50,7 +50,8 @@ describe('AdwAppearanceSettings', () => {
     expect(await settings.getRows()).toEqual(['color-scheme', 'contrast', 'accent', 'density', 'font']);
     const group = (fixture.nativeElement as HTMLElement).querySelector('.adw-preferences-group')!;
     expect(group.getAttribute('role')).toBe('group');
-    expect(group.getAttribute('aria-labelledby')).toBeTruthy();
+    const title = (fixture.nativeElement as HTMLElement).querySelector(`#${group.getAttribute('aria-labelledby')}`);
+    expect(title?.textContent?.trim()).toBe('Appearance');
   });
 
   it('shows the chosen rows in the given order', async () => {

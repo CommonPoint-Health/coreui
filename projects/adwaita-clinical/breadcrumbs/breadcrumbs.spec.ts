@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, signal, viewChild } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
@@ -18,7 +18,6 @@ const PATH: AdwBreadcrumb[] = [
   template: `<nav adw-breadcrumbs [items]="items()"></nav>`,
 })
 class Host {
-  readonly crumbs = viewChild.required(AdwBreadcrumbs);
   readonly items = signal<readonly AdwBreadcrumb[]>(PATH);
 }
 
@@ -26,6 +25,25 @@ class Host {
 class Empty {}
 
 describe('AdwBreadcrumbs', () => {
+  const original = globalThis.ResizeObserver;
+  let resized: ResizeObserverCallback[] = [];
+
+  beforeEach(() => {
+    resized = [];
+    globalThis.ResizeObserver = class {
+      constructor(callback: ResizeObserverCallback) {
+        resized.push(callback);
+      }
+      observe(): void {}
+      unobserve(): void {}
+      disconnect(): void {}
+    } as unknown as typeof ResizeObserver;
+  });
+
+  afterEach(() => {
+    globalThis.ResizeObserver = original;
+  });
+
   function setup() {
     TestBed.configureTestingModule({ providers: [provideRouter([{ path: '**', component: Empty }])] });
     const fixture = TestBed.createComponent(Host);
@@ -36,15 +54,16 @@ describe('AdwBreadcrumbs', () => {
   }
 
   /** Lays the path out in a bar of `available` px, each location 100 px wide (jsdom has no layout). */
-  function layOut(fixture: { detectChanges(): void; componentInstance: Host }, el: HTMLElement, available: number): void {
+  function layOut(fixture: { detectChanges(): void }, el: HTMLElement, available: number): void {
     Object.defineProperty(el, 'clientWidth', { configurable: true, value: available });
+    Object.defineProperty(el, 'getClientRects', { configurable: true, value: () => ({ length: 1 }) });
     const rows = el.querySelectorAll<HTMLElement>('.adw-breadcrumbs-measure > li');
     rows.forEach((row, i) => {
       // Locations 100 px; the icon-only first one and the overflow button 30 px.
       row.getBoundingClientRect = () => ({ width: i < rows.length - 2 ? 100 : 30 }) as DOMRect;
     });
-    // fit() runs from a ResizeObserver, which jsdom lacks.
-    (fixture.componentInstance.crumbs() as unknown as { fit(): void }).fit();
+    const entries = [{ target: el } as unknown as ResizeObserverEntry];
+    for (const callback of resized) callback(entries, {} as ResizeObserver);
     fixture.detectChanges();
   }
 

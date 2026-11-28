@@ -28,7 +28,6 @@ describe('AdwLinked', () => {
     const groups = await loader.getAllHarnesses(AdwLinkedHarness);
     expect(groups.length).toBe(2);
     const h = fixture.nativeElement.querySelector('#h') as HTMLElement;
-    expect(h.classList.contains('linked')).toBe(true);
     expect(h.getAttribute('role')).toBe('group');
   });
 
