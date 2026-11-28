@@ -38,6 +38,8 @@ export function resolveBreakpointCondition(condition: string): string {
 
 /** The size of 1sp in em at the default text scale (GTK: 1sp = 1px at 96 dpi, scaled with text). */
 const SP_PER_EM = 16;
+// adw-length-unit.c: a point is dpi / 72 px and the dpi follows the text scale, so 12 pt = 1 em.
+const PT_PER_EM = 12;
 
 export class BreakpointConditionError extends Error {}
 
@@ -127,7 +129,8 @@ function breakpointConditionMediaQuery(condition: BreakpointCondition): string {
   switch (condition.kind) {
     case 'length': {
       const { value, unit } = condition;
-      const css = unit === 'sp' ? `${+(value / SP_PER_EM).toFixed(4)}em` : `${value}${unit}`;
+      const perEm = { px: 0, pt: PT_PER_EM, sp: SP_PER_EM }[unit];
+      const css = perEm ? `${+(value / perEm).toFixed(4)}em` : `${value}px`;
       return `(${condition.feature}: ${css})`;
     }
     case 'ratio':
@@ -142,13 +145,16 @@ export function breakpointConditionToMediaQuery(condition: string): string {
   return breakpointConditionMediaQuery(parseBreakpointCondition(condition));
 }
 
-/** A length in CSS px: pt at 96 dpi, sp in step with the root font size (as the media query's em). */
+/**
+ * A length in CSS px (adw_length_unit_to_px): pt and sp follow the root font size, as the text scale
+ * changes libadwaita's dpi; at 16px, pt is 96 / 72 px and sp is 1 px.
+ */
 export function breakpointLengthToPx(value: number, unit: BreakpointUnit, rootFontSize = SP_PER_EM): number {
   switch (unit) {
     case 'px':
       return value;
     case 'pt':
-      return (value * 96) / 72;
+      return (value / PT_PER_EM) * rootFontSize;
     case 'sp':
       return (value / SP_PER_EM) * rootFontSize;
   }

@@ -2,7 +2,8 @@
 import { Component, signal } from '@angular/core';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
-import { AdwClamp, clampChildSize, clampUnitToPx } from './clamp';
+import { breakpointLengthToPx } from 'adwaita-clinical';
+import { AdwClamp, clampChildSize } from './clamp';
 import { AdwClampHarness } from './testing/clamp-harness';
 
 @Component({
@@ -43,11 +44,11 @@ describe('AdwClamp', () => {
   });
 
   it('converts units as adw-length-unit.c (sp and pt follow the text size)', () => {
-    expect(clampUnitToPx('px', 20)).toBe(1);
-    expect(clampUnitToPx('sp', 16)).toBe(1);
-    expect(clampUnitToPx('sp', 20)).toBe(1.25);
-    expect(clampUnitToPx('pt', 16)).toBeCloseTo(1.3333, 3);
-    expect(clampUnitToPx('pt', 20)).toBeCloseTo(1.6667, 3);
+    expect(breakpointLengthToPx(1, 'px', 20)).toBe(1);
+    expect(breakpointLengthToPx(1, 'sp', 16)).toBe(1);
+    expect(breakpointLengthToPx(1, 'sp', 20)).toBe(1.25);
+    expect(breakpointLengthToPx(1, 'pt', 16)).toBeCloseTo(1.3333, 3);
+    expect(breakpointLengthToPx(1, 'pt', 20)).toBeCloseTo(1.6667, 3);
   });
 
   it('caps the children at the maximum in the given unit before measuring', async () => {
