@@ -18,7 +18,7 @@ import { AdwSidebarHarness } from './testing/sidebar-harness';
       </adw-sidebar-section>
       <adw-sidebar-section title="Orders">
         <adw-sidebar-item title="Medications" />
-        <adw-sidebar-item title="Imaging" [enabled]="false" />
+        <adw-sidebar-item title="Imaging" disabled />
         <adw-sidebar-item title="Labs" />
         <adw-sidebar-item title="Hidden" [visible]="false" />
       </adw-sidebar-section>

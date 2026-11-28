@@ -24,7 +24,7 @@ const items = `
   </adw-sidebar-section>
   <adw-sidebar-section title="Orders">
     <adw-sidebar-item title="Medications" iconName="pill-symbolic" subtitle="2 pending signature" />
-    <adw-sidebar-item title="Imaging" iconName="folder-symbolic" tooltip="No imaging orders" [enabled]="false" />
+    <adw-sidebar-item title="Imaging" iconName="folder-symbolic" tooltip="No imaging orders" disabled />
     <adw-sidebar-item title="Consults" iconName="stethoscope-symbolic" />
   </adw-sidebar-section>
   <adw-sidebar-section>
@@ -60,7 +60,7 @@ const meta: Meta<AdwSidebar> = {
       description: {
         component:
           'Import from `adwaita-clinical/sidebar`. `adw-sidebar` holds `adw-sidebar-section`s (`title`) of ' +
-          '`adw-sidebar-item`s (`title`, `subtitle`, `iconName`, `tooltip`, `enabled`, `visible`, `titleLines`, ' +
+          '`adw-sidebar-item`s (`title`, `subtitle`, `iconName`, `tooltip`, `disabled`, `visible`, `titleLines`, ' +
           '`subtitleLines`; `ng-template adwSidebarItemPrefix` / `adwSidebarItemSuffix` for extra content). Items are ' +
           'data: the sidebar builds the rows. `[(selected)]` is the index among all items (-1 = none); `activated` ' +
           'emits the index on click / Enter / Space. `mode`: `sidebar` (a listbox named by `aria-label`: one tab stop, ' +

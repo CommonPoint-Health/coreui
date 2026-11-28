@@ -69,8 +69,8 @@ export class AdwSidebarItem {
   readonly iconName = input<IconName | null>(null);
   /** Tooltip (shown as the native `title`). */
   readonly tooltip = input<string>('');
-  /** Whether the item can be selected and activated (AdwSidebarItem:enabled). */
-  readonly enabled = input(true, { transform: booleanAttribute });
+  /** The item cannot be selected or activated (the inverse of AdwSidebarItem:enabled). */
+  readonly disabled = input(false, { transform: booleanAttribute });
   /** Whether the item is shown (AdwSidebarItem:visible). */
   readonly visible = input(true, { transform: booleanAttribute });
   /** Lines after which the title is cut off; 0 = no limit (AdwSidebarItem:title-lines). */
@@ -188,12 +188,12 @@ class SidebarKeyOption {
               }
               @for (item of view.items; track item) {
                 <div class="row" role="option" [id]="item.id"
-                     [class.activatable]="item.enabled()" [class.disabled]="!item.enabled()"
+                     [class.activatable]="!item.disabled()" [class.disabled]="item.disabled()"
                      [attr.aria-selected]="isSelected(item) ? 'true' : 'false'"
-                     [attr.aria-disabled]="item.enabled() ? null : 'true'"
+                     [attr.aria-disabled]="item.disabled() ? 'true' : null"
                      [attr.tabindex]="tabStop() === item ? 0 : -1"
                      [attr.title]="item.tooltip() || null"
-                     [adwDropTarget]="dropTypes()" [dropEffect]="dropEffect()" [dropDisabled]="!item.enabled()"
+                     [adwDropTarget]="dropTypes()" [dropEffect]="dropEffect()" [dropDisabled]="item.disabled()"
                      [activateDelay]="item.dragMotionActivate() ? activateDelay : 0"
                      (hoverActivate)="onDragMotion(item)" (dropped)="onDrop(item, $event)"
                      [adwContextMenu]="menuFor(view.section)" [adwContextMenuContext]="item"
@@ -227,10 +227,10 @@ class SidebarKeyOption {
             <adw-preferences-group [title]="view.section.title()">
               @for (item of view.items; track item) {
                 <adw-action-row activatable [title]="item.title()" [subtitle]="item.subtitle()"
-                                [iconName]="item.iconName()" [disabled]="!item.enabled()"
+                                [iconName]="item.iconName()" [disabled]="item.disabled()"
                                 [titleLines]="item.titleLines()" [subtitleLines]="item.subtitleLines()"
                                 [attr.title]="item.tooltip() || null"
-                                [adwDropTarget]="dropTypes()" [dropEffect]="dropEffect()" [dropDisabled]="!item.enabled()"
+                                [adwDropTarget]="dropTypes()" [dropEffect]="dropEffect()" [dropDisabled]="item.disabled()"
                                 [activateDelay]="item.dragMotionActivate() ? activateDelay : 0"
                                 (hoverActivate)="onDragMotion(item)" (dropped)="onDrop(item, $event)"
                                 [adwContextMenu]="menuFor(view.section)" [adwContextMenuContext]="item" #menu="adwContextMenu"
@@ -331,7 +331,7 @@ export class AdwSidebar {
   /** No item is shown: the placeholder takes over (`.empty`). */
   readonly empty = computed(() => this.shown().size === 0);
 
-  private readonly navigable = computed(() => this.sectionViews().flatMap((v) => v.items).filter((i) => i.enabled()));
+  private readonly navigable = computed(() => this.sectionViews().flatMap((v) => v.items).filter((i) => !i.disabled()));
   private readonly keyOptions = computed(() =>
     this.navigable().map((item) => new SidebarKeyOption(item, this.host)),
   );
@@ -377,7 +377,7 @@ export class AdwSidebar {
 
   /** Selects and activates `item` (a click, Enter or Space on its row). */
   activate(item: AdwSidebarItem): void {
-    if (!item.enabled()) return;
+    if (item.disabled()) return;
     const index = this.items().indexOf(item);
     if (index < 0) return;
     this.selected.set(index);
