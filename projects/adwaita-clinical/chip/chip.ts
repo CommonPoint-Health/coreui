@@ -26,7 +26,7 @@ export interface AdwChipHost {
   /** The tab index of the chip's focus target. */
   tabIndexOf(chip: AdwChip): number;
   /** The role the chip takes ('radio' in a single-selection set), else null. */
-  readonly selection: () => 'none' | 'single' | 'multiple';
+  readonly selectionMode: () => 'none' | 'single' | 'multiple';
   /** Whether the host disables all its chips. */
   readonly isDisabled: () => boolean;
   /** Whether the chip is selected in the host. */
@@ -98,7 +98,7 @@ export const ADW_CHIP_HOST = new InjectionToken<AdwChipHost>('ADW_CHIP_HOST');
     '[class]': 'statusClass()',
     '[class.disabled]': 'isDisabled()',
     '[attr.type]': 'isButton ? "button" : null',
-    '[attr.role]': 'isButton && host?.selection() === "single" ? "radio" : null',
+    '[attr.role]': 'isButton && host?.selectionMode() === "single" ? "radio" : null',
     '[attr.aria-pressed]': 'pressedAttr()',
     '[attr.aria-checked]': 'checkedAttr()',
     '[attr.tabindex]': 'isButton ? tabIndex() : null',
@@ -152,7 +152,7 @@ export class AdwChip {
     if (!this.isButton) return false;
     const host = this.host;
     // `booleanAttribute` lets the bare `selected` attribute switch a chip on.
-    return host && host.selection() !== 'none' ? host.isSelected(this) : booleanAttribute(this.selected());
+    return host && host.selectionMode() !== 'none' ? host.isSelected(this) : booleanAttribute(this.selected());
   });
 
   protected readonly leadingIcon = computed<IconName | null>(() =>
@@ -161,10 +161,10 @@ export class AdwChip {
   protected readonly statusClass = computed(() => __statusClass(this.invalid(), this.variant()));
   protected readonly tabIndex = computed(() => (this.host ? this.host.tabIndexOf(this) : 0));
   protected readonly pressedAttr = computed(() =>
-    this.isButton && this.host?.selection() !== 'single' ? String(this.isSelected()) : null,
+    this.isButton && this.host?.selectionMode() !== 'single' ? String(this.isSelected()) : null,
   );
   protected readonly checkedAttr = computed(() =>
-    this.isButton && this.host?.selection() === 'single' ? String(this.isSelected()) : null,
+    this.isButton && this.host?.selectionMode() === 'single' ? String(this.isSelected()) : null,
   );
 
   /** @internal The chip's value in a set: `value`, else its label. */
@@ -203,7 +203,7 @@ export class AdwChip {
 
   protected onClick(): void {
     if (!this.isButton || this.isDisabled()) return;
-    if (this.host && this.host.selection() !== 'none') {
+    if (this.host && this.host.selectionMode() !== 'none') {
       this.host.toggle(this);
     } else {
       this.selected.set(!booleanAttribute(this.selected()));

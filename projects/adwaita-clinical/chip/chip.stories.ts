@@ -46,7 +46,7 @@ const meta: Meta<AdwChip> = {
           'Import from `adwaita-clinical/chip`. `adw-chip` is a static pill; `removable` adds a 24 px remove ' +
           'button ("Remove …"), also reached with Delete / Backspace, and emits `(removed)`. `button[adw-chip]` is ' +
           'a toggle with `[(selected)]`. `invalid`, `disabled`, `iconName`; a projected `adw-avatar` (size 20) ' +
-          'sits before the label. `adw-chip-set` gives the chips one tab stop and arrow keys; `selection` ' +
+          'sits before the label. `adw-chip-set` gives the chips one tab stop and arrow keys; `selectionMode` ' +
           '`multiple` (toolbar of toggles, value array), `single` (radio group) or `none`; `[(value)]` or forms. ' +
           '`adw-tag-entry` is an entry that turns text into chips (Enter or comma), value `string[]`. ' +
           'Harnesses: `adwaita-clinical/chip/testing`.',
@@ -95,7 +95,7 @@ export const ChipSets: Story = {
       <div class="background" style="padding: 16px; max-inline-size: 48rem">
         <div ${heading} id="filters-label">Multi-select filters</div>
         <div class="card" style="padding: 16px">
-          <adw-chip-set selection="multiple" [(value)]="filters" aria-labelledby="filters-label">
+          <adw-chip-set selectionMode="multiple" [(value)]="filters" aria-labelledby="filters-label">
             <button adw-chip value="today">Today</button>
             <button adw-chip value="unsigned">Unsigned</button>
             <button adw-chip value="mine">My patients</button>
@@ -105,7 +105,7 @@ export const ChipSets: Story = {
         </div>
         <div ${heading} id="range-label">Single-select</div>
         <div class="card" style="padding: 16px">
-          <adw-chip-set selection="single" [(value)]="range" aria-labelledby="range-label">
+          <adw-chip-set selectionMode="single" [(value)]="range" aria-labelledby="range-label">
             <button adw-chip value="24h">24 h</button>
             <button adw-chip value="7d">7 days</button>
             <button adw-chip value="30d">30 days</button>

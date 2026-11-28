@@ -6,7 +6,7 @@ import { TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { type StatusVariant } from 'adwaita-clinical';
 import { AdwChip } from './chip';
-import { AdwChipSet, type ChipSetSelection } from './chip-set';
+import { AdwChipSet, type ChipSetSelectionMode } from './chip-set';
 import { AdwTagEntry } from './tag-entry';
 import { AdwChipHarness, AdwChipSetHarness, AdwTagEntryHarness } from './testing/chip-harness';
 
@@ -42,7 +42,7 @@ class Removable {
 @Component({
   imports: [AdwChip, AdwChipSet],
   template: `
-    <adw-chip-set aria-label="Filters" [selection]="selection()" [(value)]="value">
+    <adw-chip-set aria-label="Filters" [selectionMode]="selectionMode()" [(value)]="value">
       <button adw-chip value="today">Today</button>
       <button adw-chip value="unsigned">Unsigned</button>
       <button adw-chip value="mine" disabled>My patients</button>
@@ -51,7 +51,7 @@ class Removable {
   `,
 })
 class Selectable {
-  readonly selection = signal<ChipSetSelection>('multiple');
+  readonly selectionMode = signal<ChipSetSelectionMode>('multiple');
   readonly value = signal<unknown>([]);
 }
 
@@ -128,7 +128,7 @@ describe('AdwChipSet', () => {
 
   it('is a radio group when single; arrows select and skip disabled chips', async () => {
     const { loader, host, fixture } = load(Selectable);
-    host.selection.set('single');
+    host.selectionMode.set('single');
     host.value.set('unsigned');
     fixture.detectChanges();
     const set = await loader.getHarness(AdwChipSetHarness);

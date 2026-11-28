@@ -195,7 +195,7 @@ after hours: {{ afterHours() ?? '–' }} · overridden: {{ afterHoursOverride()?
           </div>
           <div class="demo-field">
             <span id="fm-filters">Filters (multiple selection)</span>
-            <adw-chip-set selection="multiple" aria-labelledby="fm-filters" [(value)]="filters">
+            <adw-chip-set selectionMode="multiple" aria-labelledby="fm-filters" [(value)]="filters">
               <button adw-chip value="today">Today</button>
               <button adw-chip value="unsigned">Unsigned</button>
               <button adw-chip value="mine">My patients</button>
@@ -205,7 +205,7 @@ after hours: {{ afterHours() ?? '–' }} · overridden: {{ afterHoursOverride()?
           </div>
           <div class="demo-field">
             <span id="fm-range">Time range (single selection)</span>
-            <adw-chip-set selection="single" aria-labelledby="fm-range" [(value)]="period">
+            <adw-chip-set selectionMode="single" aria-labelledby="fm-range" [(value)]="period">
               <button adw-chip value="24h">24 h</button>
               <button adw-chip value="7d">7 days</button>
               <button adw-chip value="30d">30 days</button>
@@ -285,7 +285,7 @@ after hours: {{ afterHours() ?? '–' }} · overridden: {{ afterHoursOverride()?
           <adw-form-field label="Tags"><adw-tag-entry formControlName="tags" /></adw-form-field>
           <div class="demo-field">
             <span id="fm-f-chips">Chip set</span>
-            <adw-chip-set selection="multiple" aria-labelledby="fm-f-chips" formControlName="chips">
+            <adw-chip-set selectionMode="multiple" aria-labelledby="fm-f-chips" formControlName="chips">
               <button adw-chip value="a">Alpha</button>
               <button adw-chip value="b">Beta</button>
               <button adw-chip value="c">Gamma</button>

@@ -25,7 +25,7 @@ import { ADW_CHIP_HOST, AdwChip, type AdwChipHost } from './chip';
 import { __trackInvalid, __AdwValueAccessor } from 'adwaita-clinical';
 
 /** How the chips of a set are chosen. */
-export type ChipSetSelection = 'none' | 'single' | 'multiple';
+export type ChipSetSelectionMode = 'none' | 'single' | 'multiple';
 
 class ChipKeyOption implements FocusableOption {
   constructor(readonly chip: AdwChip) {}
@@ -44,17 +44,17 @@ class ChipKeyOption implements FocusableOption {
  * A wrapping group of chips with a single tab stop (AdwChipSet).
  *
  * ```html
- * <adw-chip-set selection="multiple" [(value)]="filters" aria-label="Filters">
+ * <adw-chip-set selectionMode="multiple" [(value)]="filters" aria-label="Filters">
  *   <button adw-chip value="today">Today</button>
  *   <button adw-chip value="unsigned">Unsigned</button>
  * </adw-chip-set>
  * ```
  *
- * - `selection="multiple"`: a toolbar of toggle chips (`aria-pressed`). The
+ * - `selectionMode="multiple"`: a toolbar of toggle chips (`aria-pressed`). The
  *   value is an array of the chosen chips' values; Space toggles.
- * - `selection="single"`: a radio group (APG Radio Group). The value is the
+ * - `selectionMode="single"`: a radio group (APG Radio Group). The value is the
  *   chosen chip's value or null; the arrow keys move and select.
- * - `selection="none"` (default): a group of static or removable chips. Tab
+ * - `selectionMode="none"` (default): a group of static or removable chips. Tab
  *   reaches the remove buttons once; after a removal, focus moves to the next
  *   chip (or the previous one at the end).
  *
@@ -90,7 +90,7 @@ export class AdwChipSet extends __AdwValueAccessor<unknown> implements AdwChipHo
   private readonly hostEl = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
   /** How chips are chosen (default 'none'). */
-  readonly selection = input<ChipSetSelection>('none');
+  readonly selectionMode = input<ChipSetSelectionMode>('none');
   /** The chosen value: an array for 'multiple', one value or null for 'single'. */
   readonly value = model<unknown>(null);
   /** Disables every chip. */
@@ -105,7 +105,7 @@ export class AdwChipSet extends __AdwValueAccessor<unknown> implements AdwChipHo
   private readonly active = signal<AdwChip | null>(null);
 
   protected readonly role = computed(() => {
-    switch (this.selection()) {
+    switch (this.selectionMode()) {
       case 'single':
         return 'radiogroup';
       case 'multiple':
@@ -117,7 +117,7 @@ export class AdwChipSet extends __AdwValueAccessor<unknown> implements AdwChipHo
 
   private readonly tabStop = computed<AdwChip | undefined>(() => {
     const focusable = this.chips().filter((chip) => chip.focusable());
-    if (this.selection() === 'single') {
+    if (this.selectionMode() === 'single') {
       const chosen = focusable.find((chip) => chip.isSelected());
       if (chosen) return chosen;
     }
@@ -139,7 +139,7 @@ export class AdwChipSet extends __AdwValueAccessor<unknown> implements AdwChipHo
   isSelected(chip: AdwChip): boolean {
     const value = this.value();
     const key = chip.key();
-    if (this.selection() === 'multiple') return Array.isArray(value) && value.includes(key);
+    if (this.selectionMode() === 'multiple') return Array.isArray(value) && value.includes(key);
     return value === key && value !== null;
   }
 
@@ -148,7 +148,7 @@ export class AdwChipSet extends __AdwValueAccessor<unknown> implements AdwChipHo
     if (chip.isDisabled()) return;
     const key = chip.key();
     let next: unknown;
-    if (this.selection() === 'multiple') {
+    if (this.selectionMode() === 'multiple') {
       const current = Array.isArray(this.value()) ? (this.value() as unknown[]) : [];
       next = current.includes(key) ? current.filter((v) => v !== key) : [...current, key];
     } else {
@@ -199,7 +199,7 @@ export class AdwChipSet extends __AdwValueAccessor<unknown> implements AdwChipHo
     const next = manager.activeItem?.chip;
     if (!next || next === current) return;
     this.active.set(next);
-    if (this.selection() === 'single') this.toggle(next);
+    if (this.selectionMode() === 'single') this.toggle(next);
   }
 
   protected onFocusout(event: FocusEvent): void {
@@ -207,6 +207,6 @@ export class AdwChipSet extends __AdwValueAccessor<unknown> implements AdwChipHo
   }
 
   writeValue(value: unknown): void {
-    this.value.set(value ?? (this.selection() === 'multiple' ? [] : null));
+    this.value.set(value ?? (this.selectionMode() === 'multiple' ? [] : null));
   }
 }

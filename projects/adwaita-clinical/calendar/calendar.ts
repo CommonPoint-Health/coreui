@@ -47,7 +47,7 @@ import { __uniqueId as uniqueId, __trackInvalid, __AdwValueAccessor } from 'adwa
 import { __DateRangeSet, dayKey, normalizeRange, type AdwDateRange } from './date-range';
 
 /** What clicking days chooses: one day, or a range of days (decision 0063). */
-export type CalendarSelection = 'single' | 'range';
+export type CalendarSelectionMode = 'single' | 'range';
 
 type Weekday = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 
@@ -120,7 +120,7 @@ const MAX_MONTHS = 3;
  * `unavailable` days (ranges, decision 0051) are drawn disabled and struck
  * through; arrows still reach them, but they can't be chosen, unless
  * `allowUnavailable` is set (an override, decision 0070): then they can be
- * chosen and their name says they are unavailable. `selection="range"`
+ * chosen and their name says they are unavailable. `selectionMode="range"`
  * chooses `[(range)]` with two clicks (start, then end; a day before the start
  * starts again); the ends are filled and the days between take the selected-row
  * tint. `months="2"` shows months side by side, each with its own heading.
@@ -138,7 +138,7 @@ const MAX_MONTHS = 3;
     role: 'group',
     '[attr.aria-labelledby]': 'labelledby()',
     '[attr.aria-invalid]': 'invalid() ? "true" : null',
-    '[class.range]': "selection() === 'range'",
+    '[class.range]': "selectionMode() === 'range'",
     '[class.multi-month]': 'monthCount() > 1',
     '[class.disabled]': 'isDisabled()',
   },
@@ -196,7 +196,7 @@ const MAX_MONTHS = 3;
         class="grid"
         role="grid"
         [attr.aria-labelledby]="m.headingId"
-        [attr.aria-multiselectable]="selection() === 'range' ? 'true' : null"
+        [attr.aria-multiselectable]="selectionMode() === 'range' ? 'true' : null"
       >
         <!-- show-day-names hides the names from sight only: the grid's column headers stay. -->
         <thead [class.visually-hidden]="!showDayNames()">
@@ -264,7 +264,7 @@ export class AdwCalendar extends __AdwValueAccessor<Date | AdwDateRange | null> 
   /** The chosen days, both ends inclusive, or null. Range selection. */
   readonly range = model<AdwDateRange | null>(null);
   /** What clicking days chooses: `single` (`value`, default) or `range` (`range`). */
-  readonly selection = input<CalendarSelection>('single');
+  readonly selectionMode = input<CalendarSelectionMode>('single');
   readonly min = input<Date | null>(null);
   readonly max = input<Date | null>(null);
   /** Days that can't be chosen: ranges of whole days, both ends inclusive (decision 0051). */
@@ -299,7 +299,7 @@ export class AdwCalendar extends __AdwValueAccessor<Date | AdwDateRange | null> 
   private readonly pendingStart = signal<Date | null>(null);
   /** The day the selection shows from: the value, or the range's start. */
   private readonly anchor = computed(() =>
-    this.selection() === 'range' ? (this.pendingStart() ?? this.range()?.start ?? null) : this.value(),
+    this.selectionMode() === 'range' ? (this.pendingStart() ?? this.range()?.start ?? null) : this.value(),
   );
   protected readonly monthCount = computed(() => Math.min(MAX_MONTHS, Math.max(1, Math.trunc(this.months()) || 1)));
   /** The first month shown; follows the value (GtkCalendar:month / :year). */
@@ -407,7 +407,7 @@ export class AdwCalendar extends __AdwValueAccessor<Date | AdwDateRange | null> 
 
   /** The range shown: the chosen one, or its start alone while the end is being chosen. */
   private readonly shownRange = computed<{ start: number; end: number } | null>(() => {
-    if (this.selection() !== 'range') return null;
+    if (this.selectionMode() !== 'range') return null;
     const pending = this.pendingStart();
     if (pending) return { start: dayKey(pending), end: dayKey(pending) };
     const range = this.range();
@@ -420,7 +420,7 @@ export class AdwCalendar extends __AdwValueAccessor<Date | AdwDateRange | null> 
       const k = dayKey(day);
       return k >= range.start && k <= range.end;
     }
-    if (this.selection() === 'range') return false;
+    if (this.selectionMode() === 'range') return false;
     const v = this.value();
     return !!v && isSameDay(v, day);
   }
@@ -478,7 +478,7 @@ export class AdwCalendar extends __AdwValueAccessor<Date | AdwDateRange | null> 
     // gtkcalendar.c: choosing a neighbouring month's day shows that month.
     if (day.otherMonth) this.month.set(startOfMonth(day.date));
     this.focusDay.set(day.date);
-    if (this.selection() === 'range') {
+    if (this.selectionMode() === 'range') {
       this.chooseRangeDay(day.date);
     } else if (!this.isSelected(day.date)) {
       this.value.set(day.date);
@@ -556,7 +556,7 @@ export class AdwCalendar extends __AdwValueAccessor<Date | AdwDateRange | null> 
   }
 
   writeValue(value: Date | AdwDateRange | null): void {
-    if (this.selection() === 'range') {
+    if (this.selectionMode() === 'range') {
       this.pendingStart.set(null);
       this.range.set(value && !(value instanceof Date) ? normalizeRange(value) : null);
     } else {

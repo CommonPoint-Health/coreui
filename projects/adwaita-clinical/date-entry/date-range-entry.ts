@@ -147,7 +147,7 @@ const END_DATE = $localize`:@@adw.date-range-entry.end:End date`;
     }
     <adw-popover #popover [aria-label]="chooseLabel" [hasArrow]="false" (closed)="onCalendarClosed()">
       <adw-calendar
-        selection="range"
+        selectionMode="range"
         [months]="months()"
         [range]="calendarRange()"
         [min]="min()"

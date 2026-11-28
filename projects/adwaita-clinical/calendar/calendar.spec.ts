@@ -99,7 +99,7 @@ describe('AdwCalendar', () => {
 
 @Component({
   imports: [AdwCalendar],
-  template: `<adw-calendar selection="range" months="2" [weekStart]="1" [(range)]="range" [unavailable]="closed" (rangeStart)="started = $event" />`,
+  template: `<adw-calendar selectionMode="range" months="2" [weekStart]="1" [(range)]="range" [unavailable]="closed" (rangeStart)="started = $event" />`,
 })
 class RangeHost {
   started: Date | null = null;

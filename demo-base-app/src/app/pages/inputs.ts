@@ -200,7 +200,7 @@ import { AdwToggle, AdwToggleGroup } from 'adwaita-clinical/toggle-group';
           </div>
           <div class="demo-field demo-wide">
             <span>Range calendar (two months, weekends unavailable)</span>
-            <adw-calendar selection="range" [months]="2" [unavailable]="weekends" [(range)]="stay" />
+            <adw-calendar selectionMode="range" [months]="2" [unavailable]="weekends" [(range)]="stay" />
             <span class="caption dimmed">Range: {{ stay() ? stay()!.start.toLocaleDateString() + ' – ' + stay()!.end.toLocaleDateString() : '–' }}</span>
           </div>
           <div class="demo-field">

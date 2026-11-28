@@ -33,7 +33,7 @@ const meta: Meta<AdwCalendar> = {
           'Import from `adwaita-clinical/calendar`. `<adw-calendar [(value)]>` (a `Date`, local day): month and year ' +
           'steppers, Intl weekday and month names, the locale\'s first day of the week (`weekStart` to override), ' +
           '`min` / `max`, `unavailable` (ranges of whole days: drawn disabled and struck through, reachable by arrows, ' +
-          'not choosable), `selection="range"` with `[(range)]` (two clicks; `rangeStart` emits the first), `months` ' +
+          'not choosable), `selectionMode="range"` with `[(range)]` (two clicks; `rangeStart` emits the first), `months` ' +
           '(side by side), `markedDays` (dates or a function), `showWeekNumbers` (ISO), `showHeading` / `showDayNames` ' +
           '(on by default; off, they are hidden from sight but still name the grid for screen readers), `today` (pass the facility\'s ' +
           'today when its time zone is not the browser\'s). Keys as the APG date picker grid. Angular forms. ' +
@@ -78,7 +78,7 @@ export const NoHeadingOrDayNames: Story = {
 export const Range: Story = {
   render: () => ({
     props,
-    template: `<div class="background" style="padding: 24px"><adw-calendar selection="range" months="2" [range]="range" [today]="rangeToday" [unavailable]="closed" [weekStart]="0" /></div>`,
+    template: `<div class="background" style="padding: 24px"><adw-calendar selectionMode="range" months="2" [range]="range" [today]="rangeToday" [unavailable]="closed" [weekStart]="0" /></div>`,
   }),
 };
 

@@ -315,7 +315,7 @@ export class AdwMultiCombo<T = unknown> extends __AdwValueAccessor<T[]> implemen
   }
 
   /** @internal */
-  readonly selection = () => 'none' as const;
+  readonly selectionMode = () => 'none' as const;
 
   /** @internal */
   isSelected(): boolean {

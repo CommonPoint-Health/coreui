@@ -115,7 +115,7 @@ export class AdwTagEntry extends __AdwValueAccessor<string[]> implements AdwChip
   readonly disabled = input(false, { transform: booleanAttribute });
 
   /** @internal */
-  readonly selection = () => 'none' as const;
+  readonly selectionMode = () => 'none' as const;
 
   /** @internal */
   readonly isDisabled = computed(() => this.disabled() || this.formDisabled());
