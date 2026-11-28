@@ -32,7 +32,7 @@ import { SelectionModel } from '@angular/cdk/collections';
 import { Directionality } from '@angular/cdk/bidi';
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { AdwSkeleton } from 'adwaita-clinical/skeleton';
-import { type DragRef, type DropListRef, createDropListRef } from '@angular/cdk/drag-drop';
+import { type DropListRef, createDropListRef } from '@angular/cdk/drag-drop';
 import type { AdwColumnHeader } from './column-header';
 import type { AdwColumnViewRow } from './row';
 

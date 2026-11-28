@@ -396,8 +396,10 @@ export class AdwTabView {
       if (event.key === 'PageUp') handled = this.selectRelative(-1);
       else if (event.key === 'PageDown') handled = this.selectRelative(1);
       else if (event.key === 'Tab') handled = this.selectRelative(1);
-      else if (event.key === 'Home') (this.select(pages[0]!), (handled = true));
-      else if (event.key === 'End') (this.select(pages.at(-1)!), (handled = true));
+      else if (event.key === 'Home' || event.key === 'End') {
+        this.select(event.key === 'Home' ? pages[0]! : pages.at(-1)!);
+        handled = true;
+      }
     } else if (event.ctrlKey && event.shiftKey && !event.altKey && event.key === 'Tab') {
       handled = this.selectRelative(-1);
     } else if (event.ctrlKey && event.shiftKey && !event.altKey && this.selectedPage()) {
@@ -417,7 +419,10 @@ export class AdwTabView {
     } else if (event.altKey && !event.ctrlKey && !event.shiftKey && /^Digit[0-9]$/.test(event.code)) {
       const n = Number(event.code.slice(5));
       const page = n === 0 ? pages.at(-1) : pages[n - 1];
-      if (page) (this.select(page), (handled = true));
+      if (page) {
+        this.select(page);
+        handled = true;
+      }
     }
     if (handled) event.preventDefault();
   }
@@ -451,8 +456,7 @@ export class AdwTabBarEnd {}
            [class.single-tab]="pages().length === 1" [class.expand]="expandTabs()"
            cdkDropList cdkDropListOrientation="horizontal" [cdkDropListData]="view()"
            [cdkDropListConnectedTo]="otherLists()" [cdkDropListEnterPredicate]="canEnter"
-           [cdkDropListSortPredicate]="canSort" (cdkDropListDropped)="onDrop($event)"
-           (keydown)="onKeydown($event)">
+           [cdkDropListSortPredicate]="canSort" (cdkDropListDropped)="onDrop($event)">
         @for (page of pages(); track page) {
           <div class="tab" role="tab" [id]="tabId(page)"
                cdkDrag [cdkDragData]="page" cdkDragPreviewContainer="parent" [cdkDragStartDelay]="dragDelay"
@@ -469,6 +473,7 @@ export class AdwTabBarEnd {}
                [attr.title]="page.tooltip() || (page.pinned() ? page.title() : null) || null"
                [attr.tabindex]="tabStop() === page ? 0 : -1"
                (contextmenu)="onContextMenu($event, page)"
+               (keydown)="onKeydown($event)"
                (click)="view().select(page)"
                (auxclick)="onAuxclick($event, page)"
                (mousedown)="onMousedown($event)">

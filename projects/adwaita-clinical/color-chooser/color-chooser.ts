@@ -113,7 +113,7 @@ const swatch = (hex: string, label: string): Swatch => {
   host: { class: 'adw-color-chooser', '(keydown.escape)': 'onEscape($event)' },
   template: `
     @if (!editing()) {
-      <div class="palette" role="radiogroup" [attr.aria-label]="paletteLabel" (keydown)="onPaletteKey($event)">
+      <div class="palette" role="radiogroup" [attr.aria-label]="paletteLabel">
         @for (s of palette; track s.hex; let i = $index) {
           <button
             type="button"
@@ -131,7 +131,7 @@ const swatch = (hex: string, label: string): Swatch => {
             [attr.draggable]="isDisabled() ? null : 'true'"
             [adwContextMenu]="isDisabled() ? null : swatchMenu"
             (menuOpened)="menuTarget = { hex: s.hex, index: null }"
-            (keydown)="onSwatchKey($event, s.hex, null)"
+            (keydown)="onSwatchKey($event, s.hex, null); onPaletteKey($event)"
             (dragstart)="onDragStart($event, s.hex)"
             (click)="choose(s.hex)"
           >
@@ -146,7 +146,7 @@ const swatch = (hex: string, label: string): Swatch => {
         <button type="button" class="adw-color-swatch add" [attr.aria-label]="addLabel" [disabled]="isDisabled()" (click)="addCustom()">
           <adw-icon name="list-add-symbolic" />
         </button>
-        <div class="custom-swatches" role="radiogroup" [attr.aria-labelledby]="customId" (keydown)="onCustomKey($event)">
+        <div class="custom-swatches" role="radiogroup" [attr.aria-labelledby]="customId">
           @for (s of custom(); track $index; let i = $index) {
             <button
               type="button"
@@ -168,7 +168,7 @@ const swatch = (hex: string, label: string): Swatch => {
               dropEffect="copy"
               [dropDisabled]="isDisabled()"
               (dropped)="onDrop(i, $event)"
-              (keydown)="onSwatchKey($event, s.hex, i)"
+              (keydown)="onSwatchKey($event, s.hex, i); onCustomKey($event)"
               (dragstart)="onDragStart($event, s.hex)"
               (click)="choose(s.hex)"
             >
@@ -423,7 +423,7 @@ export class AdwColorChooser implements ControlValueAccessor {
     const i = this.paletteStop();
     const col = Math.floor(i / ROWS);
     const row = i % ROWS;
-    let next: number | null = null;
+    let next: number | null;
     switch (event.key) {
       case 'ArrowUp': next = row > 0 ? i - 1 : null; break;
       case 'ArrowDown': next = row < ROWS - 1 ? i + 1 : null; break;

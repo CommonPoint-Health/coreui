@@ -7,6 +7,7 @@ import {
   ViewEncapsulation,
   afterNextRender,
   inject,
+  input,
   signal,
 } from '@angular/core';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
@@ -70,17 +71,16 @@ class FileDropDemo {
   imports,
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<ng-content />`,
-  inputs: ['types'],
 })
 class FileDragState {
-  types: string[] = [];
+  readonly types = input<string[]>([]);
 
   constructor() {
     const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     afterNextRender(() => {
       const zone = host.querySelector('.zone');
       const event = new Event('dragenter', { bubbles: true, cancelable: true });
-      const items = this.types.map((type) => ({ kind: 'file', type }));
+      const items = this.types().map((type) => ({ kind: 'file', type }));
       Object.defineProperty(event, 'dataTransfer', { value: { types: ['Files'], items, files: [], dropEffect: 'none' } });
       zone?.dispatchEvent(event);
     });

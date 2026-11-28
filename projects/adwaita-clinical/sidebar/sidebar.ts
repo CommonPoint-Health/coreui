@@ -176,7 +176,7 @@ class SidebarKeyOption {
       <div class="prefix"><ng-content select="[adwSidebarPrefix]" /></div>
       @if (mode() === 'sidebar') {
         <div class="navigation-sidebar" role="listbox" [attr.aria-label]="label() || null"
-             [hidden]="empty()" (keydown)="onKeydown($event)">
+             [hidden]="empty()">
           @for (view of sectionViews(); track view.section) {
             <div class="section" role="group" [attr.aria-labelledby]="view.section.title() ? view.section.headerId : null">
               @if (view.section.title()) {
@@ -199,6 +199,7 @@ class SidebarKeyOption {
                      [adwContextMenu]="menuFor(view.section)" [adwContextMenuContext]="item"
                      [class.has-open-popup]="menuItem() === item"
                      (menuOpened)="onMenuOpened(item)" (menuClosed)="onMenuClosed()"
+                     (keydown)="onKeydown($event)"
                      (click)="activate(item)">
                   <div class="box">
                     @if (item.prefix(); as prefix) { <span class="prefixes"><ng-container [ngTemplateOutlet]="prefix" /></span> }

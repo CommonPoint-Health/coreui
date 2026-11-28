@@ -47,7 +47,7 @@ export class AdwGridViewItem<T> {
   /** Types the template's context from the grid view's items. */
   readonly items = input<readonly T[] | null | undefined>(undefined, { alias: 'adwGridViewItemOf' });
 
-  static ngTemplateContextGuard<T>(_dir: AdwGridViewItem<T>, ctx: unknown): ctx is GridViewItemContext<T> {
+  static ngTemplateContextGuard<T>(_dir: AdwGridViewItem<T>, _ctx: unknown): _ctx is GridViewItemContext<T> {
     return true;
   }
 }
@@ -431,7 +431,7 @@ export class AdwGridView<T> {
     const rtl = this.dir?.value === 'rtl';
     const rowStart = index - (index % n);
     const page = Math.max(1, Math.floor(this.viewport().getViewportSize() / (this.rowHeight() + this.rowSpacing()))) * n;
-    let next: number | null = null;
+    let next: number | null;
     switch (event.key) {
       case 'ArrowRight':
         next = rtl ? index - 1 : index + 1;

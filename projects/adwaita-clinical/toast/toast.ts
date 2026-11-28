@@ -91,11 +91,6 @@ export interface ToastOptions {
   variant?: ToastVariant;
 }
 
-// adw-toast-overlay.c
-const SHOW_DURATION = 300;
-const HIDE_DURATION = 300;
-const REPLACE_DURATION = 500;
-
 const CLOSE = $localize`:@@adw.toast.dismiss:Dismiss`;
 const statusTitle = (status: string, title: string) => $localize`:@@adw.toast.status-title:${status}:status:: ${title}:title:`;
 const appeared = (title: string, button: string | undefined) =>

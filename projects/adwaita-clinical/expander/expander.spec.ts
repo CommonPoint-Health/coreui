@@ -13,7 +13,7 @@ import { AdwExpanderHarness } from './testing/expander-harness';
   `,
 })
 class Host {
-  open = signal(false);
+  readonly open = signal(false);
 }
 
 describe('AdwExpander', () => {

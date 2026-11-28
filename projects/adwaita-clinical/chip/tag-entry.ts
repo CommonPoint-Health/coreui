@@ -54,9 +54,9 @@ import { ADW_CHIP_HOST, AdwChip, type AdwChipHost } from './chip';
   exportAs: 'adwTagEntry',
   imports: [AdwChip],
   template: `
-    <div class="box" [class]="statusClass()" (click)="onBoxClick($event)" (keydown)="onChipKeydown($event)">
+    <div class="box" role="presentation" [class]="statusClass()" (click)="onBoxClick($event)">
       @for (tag of value(); track $index) {
-        <adw-chip removable (removed)="removeAt($index)">{{ tag }}</adw-chip>
+        <adw-chip removable (removed)="removeAt($index)" (keydown)="onChipKeydown($event)">{{ tag }}</adw-chip>
       }
       <input
         #input

@@ -441,7 +441,7 @@ export class AdwTabOverview {
     const cards = Array.from(this.overviewEl()?.querySelectorAll<HTMLElement>('button.thumbnail-card') ?? []);
     const index = cards.indexOf(target);
     const pages = this.shownPages();
-    let next: number | null = null;
+    let next: number | null;
     const rtl = (this.dir?.value ?? 'ltr') === 'rtl';
     switch (event.key) {
       case 'ArrowLeft':

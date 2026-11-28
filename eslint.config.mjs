@@ -33,14 +33,15 @@ export default tseslint.config(
       ],
       // Baseline findings (docs/cleanup/baseline-2026-11-27.md); each becomes 'error' in the
       // cleanup PR that fixes it.
-      '@typescript-eslint/no-unused-vars': ['warn', { argsIgnorePattern: '^_' }],
-      'no-useless-assignment': 'warn',
-      'no-irregular-whitespace': 'warn',
-      '@typescript-eslint/no-unused-expressions': 'warn',
+      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
+      'no-useless-assignment': 'error',
+      'no-irregular-whitespace': 'error',
+      '@typescript-eslint/no-unused-expressions': 'error',
       '@typescript-eslint/no-this-alias': 'error',
-      '@angular-eslint/no-inputs-metadata-property': 'warn',
+      '@angular-eslint/no-inputs-metadata-property': 'error',
       '@angular-eslint/prefer-on-push-component-change-detection': 'error',
-      '@angular-eslint/prefer-signals': 'warn',
+      '@angular-eslint/prefer-signals': 'error',
+      '@angular-eslint/use-lifecycle-interface': 'error',
       '@typescript-eslint/no-explicit-any': 'error',
       '@typescript-eslint/ban-ts-comment': [
         'error',
@@ -64,7 +65,7 @@ export default tseslint.config(
     extends: [...angular.configs.templateRecommended, ...angular.configs.templateAccessibility],
     rules: {
       // Baseline findings, reviewed item by item in docs/cleanup/report-2026-11-27.md.
-      '@angular-eslint/template/interactive-supports-focus': 'warn',
+      '@angular-eslint/template/interactive-supports-focus': 'error',
       '@angular-eslint/template/click-events-have-key-events': 'warn',
       '@angular-eslint/template/elements-content': 'warn',
     },

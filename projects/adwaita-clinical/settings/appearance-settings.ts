@@ -155,8 +155,7 @@ class AccentKeyOption {
           }
           @case ('accent') {
             <adw-action-row class="adw-appearance-accent" [title]="labels.accent">
-              <div adwRowBody class="accent-swatches" role="radiogroup" [attr.aria-label]="labels.accent"
-                   (keydown)="onAccentKey($event)">
+              <div adwRowBody class="accent-swatches" role="radiogroup" [attr.aria-label]="labels.accent">
                 @for (s of swatches(); track s.name) {
                   <button type="button" role="radio" class="adw-accent-swatch"
                           [style.background-color]="s.bg" [style.color]="s.fg"
@@ -164,6 +163,7 @@ class AccentKeyOption {
                           [attr.aria-checked]="selectedAccent() === s.name"
                           [attr.tabindex]="accentStop() === s.name ? 0 : -1"
                           [attr.data-accent]="s.name"
+                          (keydown)="onAccentKey($event)"
                           (click)="setAccent(s.name)">
                     @if (selectedAccent() === s.name) {
                       <adw-icon name="object-select-symbolic" />

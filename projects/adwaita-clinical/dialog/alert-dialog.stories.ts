@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, type OnInit, computed, input, signal } from '@angular/core';
 import { expect, waitFor } from 'storybook/test';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { moduleMetadata } from '@storybook/angular-vite';
@@ -38,7 +38,7 @@ const LONG: AlertResponse[] = [
     <p class="dimmed">Last response: {{ last() }}</p>
   `,
 })
-class AlertDemo {
+class AlertDemo implements OnInit {
   readonly heading = input('Discard changes?');
   readonly body = input('The unsaved changes to this order will be lost.');
   readonly responses = input<AlertResponse[]>(DISCARD);

@@ -85,7 +85,7 @@ export class AdwBottomSheetBar {}
   exportAs: 'adwBottomSheet',
   template: `
     <div class="content" [attr.inert]="blocking() ? '' : null"><ng-content /></div>
-    <div class="dimming" [class.visible]="blocking()" (click)="onDimmingClick()"></div>
+    <div class="dimming" aria-hidden="true" [class.visible]="blocking()" (click)="onDimmingClick()"></div>
     <div class="sheet background" #sheet tabindex="-1" [id]="sheetId"
          [class.open]="open()" [class.full-width]="fullWidth()" [class.has-drag-handle]="showDragHandle()"
          [class.bottom-bar]="showingBar()" [class.hidden]="!open() && !showingBar()"

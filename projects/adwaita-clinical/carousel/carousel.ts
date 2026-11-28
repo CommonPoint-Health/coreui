@@ -276,7 +276,7 @@ export class AdwCarousel {
     if (!this.interactive() || this.nPages() === 0 || hasModifierKey(event, 'altKey', 'ctrlKey', 'metaKey')) return;
     if (__isEditable(event.target)) return;
     const current = this.targetPage ?? this.currentPage();
-    let target: number | null = null;
+    let target: number | null;
     switch (event.key) {
       case 'ArrowLeft':
       case 'ArrowRight':

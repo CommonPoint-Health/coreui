@@ -86,7 +86,7 @@ export const SEARCH_PLACEHOLDER = $localize`:@@adw.dropdown.search:Search…`;
   },
   template: `
     @if (autocomplete()) {
-      <span #field class="adw-entry-wrapper combo-entry" [class]="statusClass()" (click)="onFieldClick($event)">
+      <span #field class="adw-entry-wrapper combo-entry" role="presentation" [class]="statusClass()" (click)="onFieldClick($event)">
         <input
           #input
           class="adw-entry"

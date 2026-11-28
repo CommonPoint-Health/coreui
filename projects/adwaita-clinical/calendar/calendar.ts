@@ -194,7 +194,6 @@ const MAX_MONTHS = 3;
         role="grid"
         [attr.aria-labelledby]="m.headingId"
         [attr.aria-multiselectable]="selection() === 'range' ? 'true' : null"
-        (keydown)="onKeydown($event)"
       >
         <!-- show-day-names hides the names from sight only: the grid's column headers stay. -->
         <thead [class.visually-hidden]="!showDayNames()">
@@ -234,6 +233,7 @@ const MAX_MONTHS = 3;
                     [attr.tabindex]="isFocusDay(day.date) && !isDisabled() ? 0 : -1"
                     [attr.data-date]="day.date.getTime()"
                     (click)="choose(day)"
+                    (keydown)="onKeydown($event)"
                     (focus)="onTouched()"
                   >
                     {{ day.label }}
@@ -498,7 +498,7 @@ export class AdwCalendar implements ControlValueAccessor {
     const rtl = this.dir?.value === 'rtl';
     const current = this.focusDay();
     const weekStartsOn = this.start();
-    let next: Date | null = null;
+    let next: Date | null;
     switch (event.key) {
       case 'ArrowLeft': next = addDays(current, rtl ? 1 : -1); break;
       case 'ArrowRight': next = addDays(current, rtl ? -1 : 1); break;

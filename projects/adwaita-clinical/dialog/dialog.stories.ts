@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, type OnInit, input, signal } from '@angular/core';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { moduleMetadata } from '@storybook/angular-vite';
 import { expect, waitFor } from 'storybook/test';
@@ -58,7 +58,7 @@ import type { DialogPresentation } from './dialog-container';
     </adw-dialog>
   `,
 })
-class DialogDemo {
+class DialogDemo implements OnInit {
   readonly presentation = input<DialogPresentation>('auto');
   readonly sheetClass = input<string | undefined>(undefined);
   readonly startOpen = input(true);

@@ -38,8 +38,6 @@ export type PopoverPosition = 'below' | 'above' | 'start' | 'end';
 export type PopoverFocus = 'first' | 'last' | 'none';
 
 // gtkpopover.c
-/** TAIL_HEIGHT: how far the arrow sticks out. */
-const TAIL_HEIGHT = 12;
 /** TAIL_GAP_WIDTH: the arrow's base. */
 const TAIL_GAP_WIDTH = 24;
 /** $popover_radius (adw: _common.scss): the arrow stays clear of the corners. */

@@ -71,6 +71,7 @@ import { __AdwEntryWrapperStyles } from 'adwaita-clinical/entry';
     <div
       #field
       class="adw-entry-wrapper multi-combo-field"
+      role="presentation"
       [class]="statusClass()"
       [class.collapsed]="collapsed()"
       [class.idle]="!focusWithin() && values().length > 0"

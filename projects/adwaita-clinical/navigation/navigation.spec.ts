@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, inject, signal } from '@angular/core';
+import { Component, type OnDestroy, inject, signal } from '@angular/core';
 import { TestKey } from '@angular/cdk/testing';
 import { Dir } from '@angular/cdk/bidi';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
@@ -41,7 +41,7 @@ class TestHeader {
 let created = 0;
 let destroyed = 0;
 @Component({ selector: 'test-lazy', template: 'Lazy details' })
-class Lazy {
+class Lazy implements OnDestroy {
   constructor() {
     created++;
     inject(AdwNavigationPage); // created inside its page

@@ -230,6 +230,7 @@ const TIMES = $localize`:@@adw.time-entry.times:Times`;
             [class.unavailable]="option.unavailable"
             [attr.aria-selected]="option.minutes === value()"
             [attr.aria-disabled]="option.unavailable && !allowOverride() ? 'true' : null"
+            tabindex="-1"
             (mousedown)="$event.preventDefault()"
             (click)="pick(option.minutes)"
           >
@@ -731,7 +732,7 @@ export class AdwTimeEntry implements ControlValueAccessor, Validator, AdwOverrid
   protected onListKeydown(event: KeyboardEvent): void {
     const options = this.options();
     const i = options.findIndex((o) => o.minutes === this.active());
-    let next = i;
+    let next: number;
     switch (event.key) {
       case 'ArrowDown': next = Math.min(options.length - 1, i + 1); break;
       case 'ArrowUp': next = Math.max(0, i - 1); break;

@@ -16,7 +16,7 @@ import {
 import { Directionality } from '@angular/cdk/bidi';
 import { AdwIndicatorBin, __indicatorDescription as indicatorDescription, __indicatorLabel as indicatorLabel } from 'adwaita-clinical/badge';
 import { AdwButton } from 'adwaita-clinical/button';
-import { AdwIcon, type IconName } from 'adwaita-clinical/icon';
+import { AdwIcon } from 'adwaita-clinical/icon';
 import {
   AdwSidebar,
   AdwSidebarItem,

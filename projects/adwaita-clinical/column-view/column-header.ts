@@ -136,7 +136,7 @@ export class AdwColumnHeader implements OnDestroy {
     if (event.target === this.handle) return;
     if (!this.table.reorderableColumns() || !event.ctrlKey || !event.shiftKey || event.altKey || event.metaKey) return;
     const rtl = this.dir?.value === 'rtl';
-    let step = 0;
+    let step: number;
     if (event.key === 'ArrowLeft') step = rtl ? 1 : -1;
     else if (event.key === 'ArrowRight') step = rtl ? -1 : 1;
     else return;
