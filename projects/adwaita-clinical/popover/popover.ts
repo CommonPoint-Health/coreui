@@ -28,7 +28,7 @@ import { Directionality } from '@angular/cdk/bidi';
 import { ConnectedPosition, ConnectionPositionPair, Overlay, OverlayRef } from '@angular/cdk/overlay';
 import { TemplatePortal } from '@angular/cdk/portal';
 import { Subscription } from 'rxjs';
-import { __uniqueId as uniqueId, __observeResize } from 'adwaita-clinical';
+import { __uniqueId as uniqueId, __observeResize, __tabbables } from 'adwaita-clinical';
 import { hasModifierKey } from '@angular/cdk/keycodes';
 
 /** Where the popover opens relative to its anchor; `start` / `end` follow the text direction. */
@@ -149,7 +149,7 @@ export class AdwPopover {
   private readonly vcr = inject(ViewContainerRef);
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly dir = inject(Directionality, { optional: true });
+  private readonly dir = inject(Directionality);
   private readonly checker = inject(InteractivityChecker);
   private readonly modality = inject(InputModalityDetector);
   private readonly document = inject(DOCUMENT);
@@ -293,7 +293,7 @@ export class AdwPopover {
         .withViewportMargin(6)
         .withPush(true),
       scrollStrategy: this.overlay.scrollStrategies.reposition({ scrollThrottle: 20 }),
-      direction: this.dir ?? undefined,
+      direction: this.dir,
       panelClass: 'adw-popover-pane',
     });
     const ref = this.overlayRef;
@@ -402,7 +402,7 @@ export class AdwPopover {
     const onKeydown = (event: KeyboardEvent) => {
       if (event.key !== 'Tab' || event.defaultPrevented || hasModifierKey(event, 'altKey', 'ctrlKey', 'metaKey')) return;
       event.preventDefault();
-      const tabbable = [...box.querySelectorAll<HTMLElement>('*')].filter((el) => this.checker.isTabbable(el));
+      const tabbable = __tabbables(box, this.checker);
       const n = tabbable.length;
       if (!n) return;
       // From a non-tabbable element (the box, a roving item): step from where it sits in the order.
@@ -422,7 +422,7 @@ export class AdwPopover {
   private focusInitial(): void {
     const box = this.element;
     if (!box || !this.autohide() || this.initialFocus === 'none') return;
-    const focusable = [...box.querySelectorAll<HTMLElement>('*')].filter((el) => this.checker.isTabbable(el));
+    const focusable = __tabbables(box, this.checker);
     const target = (this.initialFocus === 'last' ? focusable.at(-1) : focusable[0]) ?? box;
     target.focus();
   }
@@ -439,7 +439,7 @@ export class AdwPopover {
     let size: number;
     if (side === 'below' || side === 'above') {
       const tip = a.left + a.width / 2;
-      const rtl = getComputedStyle(box).direction === 'rtl';
+      const rtl = this.dir.value === 'rtl';
       offset = rtl ? b.right - tip : tip - b.left;
       size = b.width;
     } else {

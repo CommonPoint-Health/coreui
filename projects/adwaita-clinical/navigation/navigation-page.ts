@@ -27,7 +27,7 @@ import { AdwButton } from 'adwaita-clinical/button';
 import { ADW_HEADER_BAR_CONTEXT, type AdwHeaderBarContext } from 'adwaita-clinical/header-bar';
 import { AdwIcon } from 'adwaita-clinical/icon';
 import { AdwTooltip } from 'adwaita-clinical/tooltip';
-import { __uniqueId as uniqueId } from 'adwaita-clinical';
+import { __uniqueId as uniqueId, __tabbables } from 'adwaita-clinical';
 
 /** Router commands or a URL, as `routerLink` takes them. */
 export type NavigationPageLink = string | readonly unknown[];
@@ -191,12 +191,5 @@ export class AdwNavigationPage {
 
 /** The first element in `root` that takes keyboard focus, else `root` itself. Internal. */
 export function firstFocusable(root: HTMLElement, checker: InteractivityChecker): HTMLElement {
-  // The CDK decides focusability and visibility; without layout (`checkVisibility` missing,
-  // as in a DOM-only test environment) visibility can't be measured and is not required.
-  const ignoreVisibility = typeof root.checkVisibility !== 'function';
-  for (const el of root.querySelectorAll<HTMLElement>('*')) {
-    if (el.closest('[hidden], [inert]')) continue;
-    if (checker.isFocusable(el, { ignoreVisibility }) && checker.isTabbable(el)) return el;
-  }
-  return root;
+  return __tabbables(root, checker)[0] ?? root;
 }
