@@ -22,12 +22,8 @@ import {
   viewChild,
 } from '@angular/core';
 import {
-  AbstractControl,
-  ControlValueAccessor,
   NG_VALIDATORS,
   NG_VALUE_ACCESSOR,
-  ValidationErrors,
-  Validator,
 } from '@angular/forms';
 import { AdwEntry, AdwSearchEntry } from 'adwaita-clinical/entry';
 import { AdwIcon } from 'adwaita-clinical/icon';
@@ -41,7 +37,7 @@ import {
   type DropdownSearchMatchMode,
 } from './dropdown-base';
 import { ADW_OPTION_PARENT, AdwOption, type AdwOptionParent } from './option';
-import { __uniqueId as uniqueId, __loadStyles, __statusClass, type StatusVariant, __trackInvalid } from 'adwaita-clinical';
+import { __uniqueId as uniqueId, __loadStyles, __statusClass, type StatusVariant, __trackInvalid, __AdwValidatingValueAccessor } from 'adwaita-clinical';
 import { __AdwDropdownStyles } from './dropdown-styles';
 import { __AdwButtonStyles } from 'adwaita-clinical/button';
 import { __AdwEntryWrapperStyles } from 'adwaita-clinical/entry';
@@ -179,9 +175,7 @@ export const SEARCH_PLACEHOLDER = $localize`:@@adw.dropdown.search:Search…`;
     </div>
   `,
 })
-export class AdwDropdown<T = unknown>
-  implements ControlValueAccessor, Validator, AdwOptionParent, DropdownHost<T>
-{
+export class AdwDropdown<T = unknown> extends __AdwValidatingValueAccessor<T | null> implements AdwOptionParent, DropdownHost<T> {
   protected readonly injector = inject(Injector);
 
   /** The selected option's value (GtkDropDown:selected). */
@@ -215,7 +209,6 @@ export class AdwDropdown<T = unknown>
 
   readonly options = contentChildren(AdwOption, { descendants: true });
 
-  protected readonly formDisabled = signal(false);
   readonly controlDisabled = computed(() => this.disabled() || this.formDisabled());
   private readonly controlInvalid = signal(false);
   protected readonly isInvalid = computed(
@@ -234,11 +227,13 @@ export class AdwDropdown<T = unknown>
   );
   protected readonly searchingText = SEARCHING;
 
-  private onChange: (value: T | null) => void = () => {};
-  private onValidatorChange: () => void = () => {};
-  protected onTouched: () => void = () => {};
+
+  protected readonly errors = computed(() =>
+    this.dropdown.unmatched() ? { adwUnmatched: { text: this.dropdown.text().trim() } } : null,
+  );
 
   constructor() {
+    super();
     afterNextRender(() => __trackInvalid(this.injector, this.injector.get(DestroyRef), this.controlInvalid));
     effect(() => {
       this.dropdown.unmatched();
@@ -248,14 +243,6 @@ export class AdwDropdown<T = unknown>
 
   searchChanged(text: string): void {
     this.searchChange.emit(text);
-  }
-
-  validate(_control: AbstractControl): ValidationErrors | null {
-    return this.dropdown.unmatched() ? { adwUnmatched: { text: this.dropdown.text().trim() } } : null;
-  }
-
-  registerOnValidatorChange(fn: () => void): void {
-    this.onValidatorChange = fn;
   }
 
   /** Opens the list. */
@@ -286,18 +273,6 @@ export class AdwDropdown<T = unknown>
 
   writeValue(value: T | null): void {
     this.value.set(value);
-  }
-
-  registerOnChange(fn: (value: T | null) => void): void {
-    this.onChange = fn;
-  }
-
-  registerOnTouched(fn: () => void): void {
-    this.onTouched = fn;
-  }
-
-  setDisabledState(disabled: boolean): void {
-    this.formDisabled.set(disabled);
   }
 
   /** Shared stylesheets, added to the page once (decision 0071). */

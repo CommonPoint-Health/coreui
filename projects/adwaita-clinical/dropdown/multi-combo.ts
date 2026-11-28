@@ -24,8 +24,8 @@ import {
   viewChildren,
 } from '@angular/core';
 import { Directionality } from '@angular/cdk/bidi';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { __observeResize, __uniqueId as uniqueId, __statusClass, type StatusVariant, __loadStyles, __trackInvalid } from 'adwaita-clinical';
+import { NG_VALUE_ACCESSOR } from '@angular/forms';
+import { __observeResize, __uniqueId as uniqueId, __statusClass, type StatusVariant, __loadStyles, __trackInvalid, __AdwValueAccessor } from 'adwaita-clinical';
 import { AdwChip, __ADW_CHIP_HOST, type __AdwChipHost } from 'adwaita-clinical/chip';
 import { AdwIcon, type IconName } from 'adwaita-clinical/icon';
 import { AdwSpinner } from 'adwaita-clinical/spinner';
@@ -146,9 +146,7 @@ import { __AdwEntryWrapperStyles } from 'adwaita-clinical/entry';
   ],
   host: { class: 'adw-multi-combo' },
 })
-export class AdwMultiCombo<T = unknown>
-  implements ControlValueAccessor, OnInit, AdwOptionParent, __AdwChipHost
-{
+export class AdwMultiCombo<T = unknown> extends __AdwValueAccessor<T[]> implements OnInit, AdwOptionParent, __AdwChipHost {
   /** Shared stylesheets, added to the page once (decision 0071). */
   protected readonly __styles = __loadStyles(__AdwEntryWrapperStyles, __AdwDropdownStyles);
   private readonly injector = inject(Injector);
@@ -188,7 +186,6 @@ export class AdwMultiCombo<T = unknown>
   readonly multiple = signal(true).asReadonly();
   readonly enableSearch = signal(false).asReadonly();
 
-  private readonly formDisabled = signal(false);
   readonly controlDisabled = computed(() => this.disabled() || this.formDisabled());
   /** @internal (chip host) */
   readonly isDisabled = this.controlDisabled;
@@ -219,10 +216,9 @@ export class AdwMultiCombo<T = unknown>
   private readonly labels = new Map<unknown, string>();
   private readonly icons = new Map<unknown, IconName | null>();
 
-  private onChange: (value: T[]) => void = () => {};
-  private onTouched: () => void = () => {};
 
   constructor() {
+    super();
     // Fold chips past the second line into "+n" while the control lacks focus.
     afterRenderEffect(() => {
       const chips = this.chips();
@@ -433,17 +429,5 @@ export class AdwMultiCombo<T = unknown>
 
   writeValue(value: T[] | null): void {
     this.value.set(value ?? []);
-  }
-
-  registerOnChange(fn: (value: T[]) => void): void {
-    this.onChange = fn;
-  }
-
-  registerOnTouched(fn: () => void): void {
-    this.onTouched = fn;
-  }
-
-  setDisabledState(disabled: boolean): void {
-    this.formDisabled.set(disabled);
   }
 }

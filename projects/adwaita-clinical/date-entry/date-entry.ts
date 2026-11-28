@@ -24,15 +24,11 @@ import {
   viewChild,
 } from '@angular/core';
 import {
-  AbstractControl,
-  ControlValueAccessor,
   NG_VALIDATORS,
   NG_VALUE_ACCESSOR,
-  ValidationErrors,
-  Validator,
 } from '@angular/forms';
 import { startOfDay } from 'date-fns';
-import { ADW_OVERRIDABLE, __ADW_OVERRIDE_PRESENTER, __overrideDescription, __statusClass, __uniqueId as uniqueId, type AdwOverridable, type StatusVariant, __loadStyles } from 'adwaita-clinical';
+import { ADW_OVERRIDABLE, __ADW_OVERRIDE_PRESENTER, __overrideDescription, __statusClass, __uniqueId as uniqueId, type AdwOverridable, type StatusVariant, __loadStyles, __AdwValidatingValueAccessor } from 'adwaita-clinical';
 import { AdwCalendar, __DateRangeSet, type AdwDateRange } from 'adwaita-clinical/calendar';
 import { AdwIcon } from 'adwaita-clinical/icon';
 import { AdwPopover } from 'adwaita-clinical/popover';
@@ -160,7 +156,7 @@ export function __placeUnder(popover: AdwPopover, field: HTMLElement): void {
     '[class.overridden]': 'overridden()',
   },
 })
-export class AdwDateEntry implements ControlValueAccessor, Validator, AdwOverridable {
+export class AdwDateEntry extends __AdwValidatingValueAccessor<Date | null> implements AdwOverridable {
   /** Shared stylesheets, added to the page once (decision 0071). */
   protected readonly __styles = __loadStyles(__AdwEntryStyles, __AdwEntryWrapperStyles, __AdwDateEntryStyles);
   private readonly locale = inject(LOCALE_ID);
@@ -267,15 +263,12 @@ export class AdwDateEntry implements ControlValueAccessor, Validator, AdwOverrid
     this.onValidatorChange();
   }
 
-  private readonly formDisabled = signal(false);
   protected readonly isDisabled = computed(() => this.disabled() || this.formDisabled());
   protected readonly calendarOpen = signal(false);
 
-  private onChange: (value: Date | null) => void = () => {};
-  protected onTouched: () => void = () => {};
-  private onValidatorChange: () => void = () => {};
 
   constructor() {
+    super();
     effect(() => {
       this.min();
       this.max();
@@ -381,25 +374,5 @@ export class AdwDateEntry implements ControlValueAccessor, Validator, AdwOverrid
   writeValue(value: Date | null): void {
     this.unparsed.set(null);
     this.value.set(value ? startOfDay(value) : null);
-  }
-
-  registerOnChange(fn: (value: Date | null) => void): void {
-    this.onChange = fn;
-  }
-
-  registerOnTouched(fn: () => void): void {
-    this.onTouched = fn;
-  }
-
-  setDisabledState(disabled: boolean): void {
-    this.formDisabled.set(disabled);
-  }
-
-  validate(_control: AbstractControl): ValidationErrors | null {
-    return this.errors() as ValidationErrors | null;
-  }
-
-  registerOnValidatorChange(fn: () => void): void {
-    this.onValidatorChange = fn;
   }
 }

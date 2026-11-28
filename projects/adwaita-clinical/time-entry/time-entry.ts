@@ -26,15 +26,11 @@ import {
   viewChildren,
 } from '@angular/core';
 import {
-  AbstractControl,
-  ControlValueAccessor,
   NG_VALIDATORS,
   NG_VALUE_ACCESSOR,
-  ValidationErrors,
-  Validator,
 } from '@angular/forms';
 import { Directionality } from '@angular/cdk/bidi';
-import { __uniqueId as uniqueId, __statusClass, type StatusVariant, __overrideDescription, ADW_OVERRIDABLE, __ADW_OVERRIDE_PRESENTER, type AdwOverridable, __loadStyles, __optionalNumber } from 'adwaita-clinical';
+import { __uniqueId as uniqueId, __statusClass, type StatusVariant, __overrideDescription, ADW_OVERRIDABLE, __ADW_OVERRIDE_PRESENTER, type AdwOverridable, __loadStyles, __optionalNumber, __AdwValidatingValueAccessor } from 'adwaita-clinical';
 import { AdwIcon } from 'adwaita-clinical/icon';
 import { AdwPopover } from 'adwaita-clinical/popover';
 import {
@@ -261,7 +257,7 @@ const TIMES = $localize`:@@adw.time-entry.times:Times`;
     '[class.overridden]': 'overridden()',
   },
 })
-export class AdwTimeEntry implements ControlValueAccessor, Validator, AdwOverridable {
+export class AdwTimeEntry extends __AdwValidatingValueAccessor<number | null> implements AdwOverridable {
   /** Shared stylesheets, added to the page once (decision 0071). */
   protected readonly __styles = __loadStyles(__AdwEntryWrapperStyles, __AdwTimeEntryStyles);
   private readonly locale = inject(LOCALE_ID);
@@ -425,15 +421,11 @@ export class AdwTimeEntry implements ControlValueAccessor, Validator, AdwOverrid
   }
   protected readonly isEmpty = computed(() => this.hour() === null && this.minute() === null);
 
-  private readonly formDisabled = signal(false);
   protected readonly isDisabled = computed(() => this.disabled() || this.formDisabled());
 
   /** Digits typed so far, and the segment they were typed into. */
   private buffer = '';
   private bufferSegment: TimeSegment | null = null;
-  private onChange: (value: number | null) => void = () => {};
-  private onTouched: () => void = () => {};
-  private onValidatorChange: () => void = () => {};
 
   // list
 
@@ -457,6 +449,7 @@ export class AdwTimeEntry implements ControlValueAccessor, Validator, AdwOverrid
   });
 
   constructor() {
+    super();
     // Forms re-run the validator when the rules change.
     effect(() => {
       this.min();
@@ -776,25 +769,5 @@ export class AdwTimeEntry implements ControlValueAccessor, Validator, AdwOverrid
 
   writeValue(value: number | null): void {
     this.value.set(value === null || value === undefined ? null : wrapMinutes(value));
-  }
-
-  registerOnChange(fn: (value: number | null) => void): void {
-    this.onChange = fn;
-  }
-
-  registerOnTouched(fn: () => void): void {
-    this.onTouched = fn;
-  }
-
-  setDisabledState(disabled: boolean): void {
-    this.formDisabled.set(disabled);
-  }
-
-  validate(_control: AbstractControl): ValidationErrors | null {
-    return this.errors() as ValidationErrors | null;
-  }
-
-  registerOnValidatorChange(fn: () => void): void {
-    this.onValidatorChange = fn;
   }
 }

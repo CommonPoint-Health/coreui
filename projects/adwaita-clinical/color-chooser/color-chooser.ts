@@ -20,7 +20,7 @@ import {
   DestroyRef,
   type OnInit,
 } from '@angular/core';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { NG_VALUE_ACCESSOR } from '@angular/forms';
 import { Directionality } from '@angular/cdk/bidi';
 import { FocusKeyManager } from '@angular/cdk/a11y';
 import { AdwEntry } from 'adwaita-clinical/entry';
@@ -38,7 +38,7 @@ import {
   rgbToHsv,
   toHex,
 } from './color';
-import { type AdwDropEvent, AdwDropTarget, __uniqueId as uniqueId, __loadStyles, __trackInvalid } from 'adwaita-clinical';
+import { type AdwDropEvent, AdwDropTarget, __uniqueId as uniqueId, __loadStyles, __trackInvalid, __AdwValueAccessor } from 'adwaita-clinical';
 import { __AdwColorChooserStyles } from './color-chooser-styles';
 import { hasModifierKey } from '@angular/cdk/keycodes';
 
@@ -240,7 +240,7 @@ const swatch = (hex: string, label: string): Swatch => {
     }
   `,
 })
-export class AdwColorChooser implements ControlValueAccessor, OnInit {
+export class AdwColorChooser extends __AdwValueAccessor<string | null> implements OnInit {
   /** Shared stylesheets, added to the page once (decision 0071). */
   protected readonly __styles = __loadStyles(__AdwColorChooserStyles);
   private readonly dir = inject(Directionality);
@@ -319,6 +319,7 @@ export class AdwColorChooser implements ControlValueAccessor, OnInit {
   );
 
   constructor() {
+    super();
     // A value set from outside moves the editor too; the editor's own changes keep its hue.
     effect(() => {
       const hex = this.selectedHex();
@@ -332,10 +333,7 @@ export class AdwColorChooser implements ControlValueAccessor, OnInit {
     __trackInvalid(this.injector, this.destroyRef, this.invalid);
   }
 
-  private readonly formDisabled = signal(false);
   protected readonly isDisabled = computed(() => this.disabled() || this.formDisabled());
-  private onChange: (value: string | null) => void = () => {};
-  private onTouched: () => void = () => {};
 
   protected pct(n: number): number {
     return Math.round(n * 100);
@@ -567,17 +565,5 @@ export class AdwColorChooser implements ControlValueAccessor, OnInit {
   writeValue(value: string | null): void {
     this.value.set(value ? toHex(parseHex(value) ?? { r: 1, g: 1, b: 1, a: 1 }) : null);
     this.syncHsv();
-  }
-
-  registerOnChange(fn: (value: string | null) => void): void {
-    this.onChange = fn;
-  }
-
-  registerOnTouched(fn: () => void): void {
-    this.onTouched = fn;
-  }
-
-  setDisabledState(disabled: boolean): void {
-    this.formDisabled.set(disabled);
   }
 }

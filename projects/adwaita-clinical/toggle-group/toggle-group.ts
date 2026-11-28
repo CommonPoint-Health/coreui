@@ -19,10 +19,10 @@ import {
 } from '@angular/core';
 import { Directionality } from '@angular/cdk/bidi';
 import { FocusKeyManager } from '@angular/cdk/a11y';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { NG_VALUE_ACCESSOR } from '@angular/forms';
 import { AdwButtonContent } from 'adwaita-clinical/button';
 import { AdwIcon } from 'adwaita-clinical/icon';
-import { __trackInvalid } from 'adwaita-clinical';
+import { __trackInvalid, __AdwValueAccessor } from 'adwaita-clinical';
 
 /**
  * One option of an `adw-toggle-group` (AdwToggle): a native `<button>` with
@@ -141,7 +141,7 @@ class ToggleKeyOption {
     '(focusout)': 'onFocusout($event)',
   },
 })
-export class AdwToggleGroup implements ControlValueAccessor, OnInit {
+export class AdwToggleGroup extends __AdwValueAccessor<string | null> implements OnInit {
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
   private readonly dir = inject(Directionality);
@@ -162,7 +162,6 @@ export class AdwToggleGroup implements ControlValueAccessor, OnInit {
   /** Disables every toggle. */
   readonly disabled = input(false, { transform: booleanAttribute });
 
-  private readonly formDisabled = signal(false);
   /** @internal */
   readonly isDisabled = computed(() => this.disabled() || this.formDisabled());
   protected readonly invalid = signal(false);
@@ -177,8 +176,6 @@ export class AdwToggleGroup implements ControlValueAccessor, OnInit {
     return enabled.find((t) => t.checked()) ?? enabled[0];
   });
 
-  private onChange: (value: string | null) => void = () => {};
-  private onTouched: () => void = () => {};
 
   ngOnInit(): void {
     this.keyOptions = [...this.toggles()].map((toggle) => new ToggleKeyOption(toggle));
@@ -225,17 +222,5 @@ export class AdwToggleGroup implements ControlValueAccessor, OnInit {
 
   writeValue(value: string | null): void {
     this.active.set(value ?? null);
-  }
-
-  registerOnChange(fn: (value: string | null) => void): void {
-    this.onChange = fn;
-  }
-
-  registerOnTouched(fn: () => void): void {
-    this.onTouched = fn;
-  }
-
-  setDisabledState(disabled: boolean): void {
-    this.formDisabled.set(disabled);
   }
 }

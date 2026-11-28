@@ -21,16 +21,12 @@ import {
   viewChild,
 } from '@angular/core';
 import {
-  AbstractControl,
-  ControlValueAccessor,
   NG_VALIDATORS,
   NG_VALUE_ACCESSOR,
-  ValidationErrors,
-  Validator,
 } from '@angular/forms';
 import { TZDate } from '@date-fns/tz';
 import { startOfDay } from 'date-fns';
-import { ADW_OVERRIDABLE, __uniqueId as uniqueId, type AdwOverridable, type StatusVariant, __loadStyles } from 'adwaita-clinical';
+import { ADW_OVERRIDABLE, __uniqueId as uniqueId, type AdwOverridable, type StatusVariant, __loadStyles, __AdwValidatingValueAccessor } from 'adwaita-clinical';
 import { AdwBadge } from 'adwaita-clinical/badge';
 import { __dayKey as dayKey, type AdwDateRange } from 'adwaita-clinical/calendar';
 import { AdwTimeEntry, type AdwTimeOverride, type AdwTimeRange, type TimeHourCycle } from 'adwaita-clinical/time-entry';
@@ -208,7 +204,7 @@ const TIME = $localize`:@@adw.date-time-entry.time:Time`;
     '[class.overridden]': 'overridden()',
   },
 })
-export class AdwDateTimeEntry implements ControlValueAccessor, Validator, AdwOverridable {
+export class AdwDateTimeEntry extends __AdwValidatingValueAccessor<Date | null> implements AdwOverridable {
   /** Shared stylesheets, added to the page once (decision 0071). */
   protected readonly __styles = __loadStyles(__AdwDateEntryStyles);
   private readonly locale = inject(LOCALE_ID);
@@ -455,14 +451,11 @@ export class AdwDateTimeEntry implements ControlValueAccessor, Validator, AdwOve
     return this.invalid() || (!!e && !this.dateInvalid());
   });
 
-  private readonly formDisabled = signal(false);
   protected readonly isDisabled = computed(() => this.disabled() || this.formDisabled());
 
-  private onChange: (value: Date | null) => void = () => {};
-  private onTouched: () => void = () => {};
-  private onValidatorChange: () => void = () => {};
 
   constructor() {
+    super();
     // The children's own checks, read after they update.
     effect(() => {
       const dateErrors = this.dateEntry().errors();
@@ -525,25 +518,5 @@ export class AdwDateTimeEntry implements ControlValueAccessor, Validator, AdwOve
 
   writeValue(value: Date | null): void {
     this.value.set(value ?? null);
-  }
-
-  registerOnChange(fn: (value: Date | null) => void): void {
-    this.onChange = fn;
-  }
-
-  registerOnTouched(fn: () => void): void {
-    this.onTouched = fn;
-  }
-
-  setDisabledState(disabled: boolean): void {
-    this.formDisabled.set(disabled);
-  }
-
-  validate(_control: AbstractControl): ValidationErrors | null {
-    return this.errors() as ValidationErrors | null;
-  }
-
-  registerOnValidatorChange(fn: () => void): void {
-    this.onValidatorChange = fn;
   }
 }

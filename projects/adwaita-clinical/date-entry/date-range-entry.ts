@@ -23,12 +23,8 @@ import {
   viewChild,
 } from '@angular/core';
 import {
-  AbstractControl,
-  ControlValueAccessor,
   NG_VALIDATORS,
   NG_VALUE_ACCESSOR,
-  ValidationErrors,
-  Validator,
 } from '@angular/forms';
 import { startOfDay } from 'date-fns';
 import { AdwCalendar, __DateRangeSet, __dayKey as dayKey, type AdwDateRange } from 'adwaita-clinical/calendar';
@@ -36,7 +32,7 @@ import { AdwIcon } from 'adwaita-clinical/icon';
 import { AdwPopover } from 'adwaita-clinical/popover';
 import { __placeUnder } from './date-entry';
 import { datePlaceholder, formatDate, parseDate, parseError, validateDate, type AdwDateErrors, type AdwDateOverride } from './date-format';
-import { ADW_OVERRIDABLE, __ADW_OVERRIDE_PRESENTER, __overrideDescription, __statusClass, __uniqueId as uniqueId, type AdwOverridable, type StatusVariant, __loadStyles } from 'adwaita-clinical';
+import { ADW_OVERRIDABLE, __ADW_OVERRIDE_PRESENTER, __overrideDescription, __statusClass, __uniqueId as uniqueId, type AdwOverridable, type StatusVariant, __loadStyles, __AdwValidatingValueAccessor } from 'adwaita-clinical';
 import { __AdwDateEntryStyles } from './date-entry-styles';
 import { __AdwEntryStyles, __AdwEntryWrapperStyles } from 'adwaita-clinical/entry';
 
@@ -178,7 +174,7 @@ const END_DATE = $localize`:@@adw.date-range-entry.end:End date`;
     '[class.overridden]': 'overridden()',
   },
 })
-export class AdwDateRangeEntry implements ControlValueAccessor, Validator, AdwOverridable {
+export class AdwDateRangeEntry extends __AdwValidatingValueAccessor<AdwDateRange | null> implements AdwOverridable {
   /** Shared stylesheets, added to the page once (decision 0071). */
   protected readonly __styles = __loadStyles(__AdwEntryStyles, __AdwEntryWrapperStyles, __AdwDateEntryStyles);
   private readonly locale = inject(LOCALE_ID);
@@ -348,15 +344,12 @@ export class AdwDateRangeEntry implements ControlValueAccessor, Validator, AdwOv
     return this.endErrors()[end] !== null;
   }
 
-  private readonly formDisabled = signal(false);
   protected readonly isDisabled = computed(() => this.disabled() || this.formDisabled());
   protected readonly calendarOpen = signal(false);
 
-  private onChange: (value: AdwDateRange | null) => void = () => {};
-  protected onTouched: () => void = () => {};
-  private onValidatorChange: () => void = () => {};
 
   constructor() {
+    super();
     effect(() => {
       this.min();
       this.max();
@@ -483,25 +476,5 @@ export class AdwDateRangeEntry implements ControlValueAccessor, Validator, AdwOv
   writeValue(value: AdwDateRange | null): void {
     this.typed.set(null);
     this.value.set(value ? { start: startOfDay(value.start), end: startOfDay(value.end) } : null);
-  }
-
-  registerOnChange(fn: (value: AdwDateRange | null) => void): void {
-    this.onChange = fn;
-  }
-
-  registerOnTouched(fn: () => void): void {
-    this.onTouched = fn;
-  }
-
-  setDisabledState(disabled: boolean): void {
-    this.formDisabled.set(disabled);
-  }
-
-  validate(_control: AbstractControl): ValidationErrors | null {
-    return this.errors() as ValidationErrors | null;
-  }
-
-  registerOnValidatorChange(fn: () => void): void {
-    this.onValidatorChange = fn;
   }
 }

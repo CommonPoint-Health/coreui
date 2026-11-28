@@ -22,8 +22,8 @@ import {
 } from '@angular/core';
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { Directionality } from '@angular/cdk/bidi';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { __uniqueId as uniqueId, __statusClass, type StatusVariant, __trackInvalid } from 'adwaita-clinical';
+import { NG_VALUE_ACCESSOR } from '@angular/forms';
+import { __uniqueId as uniqueId, __statusClass, type StatusVariant, __trackInvalid, __AdwValueAccessor } from 'adwaita-clinical';
 import { ADW_CHIP_HOST, AdwChip, type AdwChipHost } from './chip';
 
 /**
@@ -91,7 +91,7 @@ import { ADW_CHIP_HOST, AdwChip, type AdwChipHost } from './chip';
     '[class.disabled]': 'isDisabled()',
   },
 })
-export class AdwTagEntry implements AdwChipHost, ControlValueAccessor, OnInit {
+export class AdwTagEntry extends __AdwValueAccessor<string[]> implements AdwChipHost, OnInit {
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
   private readonly announcer = inject(LiveAnnouncer);
@@ -117,7 +117,6 @@ export class AdwTagEntry implements AdwChipHost, ControlValueAccessor, OnInit {
   /** @internal */
   readonly selection = () => 'none' as const;
 
-  private readonly formDisabled = signal(false);
   /** @internal */
   readonly isDisabled = computed(() => this.disabled() || this.formDisabled());
   private readonly controlInvalid = signal(false);
@@ -139,8 +138,6 @@ export class AdwTagEntry implements AdwChipHost, ControlValueAccessor, OnInit {
   private readonly input = viewChild.required<ElementRef<HTMLInputElement>>('input');
   private readonly chips = viewChildren(AdwChip);
 
-  private onChange: (value: string[]) => void = () => {};
-  protected onTouched: () => void = () => {};
 
   ngOnInit(): void {
     __trackInvalid(this.injector, this.destroyRef, this.controlInvalid);
@@ -262,17 +259,5 @@ export class AdwTagEntry implements AdwChipHost, ControlValueAccessor, OnInit {
 
   writeValue(value: string[] | null): void {
     this.value.set(value ?? []);
-  }
-
-  registerOnChange(fn: (value: string[]) => void): void {
-    this.onChange = fn;
-  }
-
-  registerOnTouched(fn: () => void): void {
-    this.onTouched = fn;
-  }
-
-  setDisabledState(disabled: boolean): void {
-    this.formDisabled.set(disabled);
   }
 }

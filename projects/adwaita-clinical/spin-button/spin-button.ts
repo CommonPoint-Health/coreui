@@ -22,10 +22,10 @@ import {
   viewChild,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { NG_VALUE_ACCESSOR } from '@angular/forms';
 import { AdwIcon } from 'adwaita-clinical/icon';
 import { NumberText } from './number-format';
-import { __statusClass, type StatusVariant, __trackInvalid } from 'adwaita-clinical';
+import { __statusClass, type StatusVariant, __trackInvalid, __AdwValueAccessor } from 'adwaita-clinical';
 
 // gtkspinbutton.c TIMEOUT_INITIAL, TIMEOUT_REPEAT
 const TIMEOUT_INITIAL = 500;
@@ -155,7 +155,7 @@ const optionalNumber = (v: unknown): number | null =>
     '(pointerleave)': 'release()',
   },
 })
-export class AdwSpinButton implements ControlValueAccessor, OnInit {
+export class AdwSpinButton extends __AdwValueAccessor<number | null> implements OnInit {
   private readonly locale = inject(LOCALE_ID);
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
@@ -202,7 +202,6 @@ export class AdwSpinButton implements ControlValueAccessor, OnInit {
   protected readonly decreaseLabel = DECREASE;
   protected readonly increaseLabel = INCREASE;
 
-  private readonly formDisabled = signal(false);
   protected readonly isDisabled = computed(() => this.disabled() || this.formDisabled());
   private readonly controlInvalid = signal(false);
   /**
@@ -248,8 +247,6 @@ export class AdwSpinButton implements ControlValueAccessor, OnInit {
     return this.wrap() || min === null || v === null || v - min > EPSILON;
   });
 
-  private onChange: (value: number | null) => void = () => {};
-  protected onTouched: () => void = () => {};
   private timer: ReturnType<typeof setTimeout> | undefined;
 
   ngOnInit(): void {
@@ -390,17 +387,5 @@ export class AdwSpinButton implements ControlValueAccessor, OnInit {
 
   writeValue(value: number | null): void {
     this.value.set(value ?? null);
-  }
-
-  registerOnChange(fn: (value: number | null) => void): void {
-    this.onChange = fn;
-  }
-
-  registerOnTouched(fn: () => void): void {
-    this.onTouched = fn;
-  }
-
-  setDisabledState(disabled: boolean): void {
-    this.formDisabled.set(disabled);
   }
 }

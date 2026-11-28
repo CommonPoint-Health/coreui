@@ -19,8 +19,8 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { NG_VALUE_ACCESSOR, type ControlValueAccessor } from '@angular/forms';
-import { __statusClass, type StatusVariant, __trackInvalid } from 'adwaita-clinical';
+import { NG_VALUE_ACCESSOR } from '@angular/forms';
+import { __statusClass, type StatusVariant, __trackInvalid, __AdwValueAccessor } from 'adwaita-clinical';
 import { hasModifierKey } from '@angular/cdk/keycodes';
 
 const HINT = $localize`:@@adw.editable-label.hint:Press Enter to edit`;
@@ -71,7 +71,7 @@ const HINT = $localize`:@@adw.editable-label.hint:Press Enter to edit`;
     }
   `,
 })
-export class AdwEditableLabel implements ControlValueAccessor, OnInit {
+export class AdwEditableLabel extends __AdwValueAccessor<string> implements OnInit {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
@@ -97,7 +97,6 @@ export class AdwEditableLabel implements ControlValueAccessor, OnInit {
 
   /** The text being edited; starts from `text` each time editing starts. */
   protected readonly draft = linkedSignal({ source: () => [this.editing(), this.text()] as const, computation: ([, t]) => t });
-  private readonly formDisabled = signal(false);
   protected readonly isDisabled = computed(() => this.disabled() || this.formDisabled());
   protected readonly invalid = signal(false);
   protected readonly statusClass = computed(() => __statusClass(this.invalid(), this.variant()));
@@ -107,13 +106,12 @@ export class AdwEditableLabel implements ControlValueAccessor, OnInit {
     return label ? (text ? $localize`:@@adw.editable-label.name:${label}:label:: ${text}:text:` : label) : null;
   });
 
-  private onChange: (value: string) => void = () => {};
-  private onTouched: () => void = () => {};
   /** Whether focus was inside when editing ended, so it goes back to the label. */
   private returnFocus = false;
   private stopSoon: ReturnType<typeof setTimeout> | null = null;
 
   constructor() {
+    super();
     let wasEditing = false;
     afterRenderEffect(() => {
       const editing = this.editing();
@@ -209,17 +207,5 @@ export class AdwEditableLabel implements ControlValueAccessor, OnInit {
 
   writeValue(value: string | null): void {
     this.text.set(value ?? '');
-  }
-
-  registerOnChange(fn: (value: string) => void): void {
-    this.onChange = fn;
-  }
-
-  registerOnTouched(fn: () => void): void {
-    this.onTouched = fn;
-  }
-
-  setDisabledState(disabled: boolean): void {
-    this.formDisabled.set(disabled);
   }
 }

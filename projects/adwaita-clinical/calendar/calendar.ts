@@ -24,7 +24,7 @@ import {
   type OnInit,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { NG_VALUE_ACCESSOR } from '@angular/forms';
 import { Directionality } from '@angular/cdk/bidi';
 import {
   addDays,
@@ -43,7 +43,7 @@ import {
   startOfWeek,
 } from 'date-fns';
 import { AdwIcon } from 'adwaita-clinical/icon';
-import { __uniqueId as uniqueId, __trackInvalid } from 'adwaita-clinical';
+import { __uniqueId as uniqueId, __trackInvalid, __AdwValueAccessor } from 'adwaita-clinical';
 import { __DateRangeSet, dayKey, normalizeRange, type AdwDateRange } from './date-range';
 
 /** What clicking days chooses: one day, or a range of days (decision 0063). */
@@ -250,7 +250,7 @@ const MAX_MONTHS = 3;
     </ng-template>
   `,
 })
-export class AdwCalendar implements ControlValueAccessor, OnInit {
+export class AdwCalendar extends __AdwValueAccessor<Date | AdwDateRange | null> implements OnInit {
   private readonly locale = inject(LOCALE_ID);
   private readonly dir = inject(Directionality);
   private readonly el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
@@ -387,12 +387,10 @@ export class AdwCalendar implements ControlValueAccessor, OnInit {
 
   protected readonly labelledby = computed(() => this.shown().map((m) => m.headingId).join(' '));
 
-  private readonly formDisabled = signal(false);
   protected readonly isDisabled = computed(() => this.disabled() || this.formDisabled());
-  private onChange: (value: Date | AdwDateRange | null) => void = () => {};
-  protected onTouched: () => void = () => {};
 
   constructor() {
+    super();
     // Keep the tab stop inside min / max.
     effect(() => {
       const day = this.focusDay();
@@ -564,17 +562,5 @@ export class AdwCalendar implements ControlValueAccessor, OnInit {
     } else {
       this.value.set(value instanceof Date ? startOfDay(value) : null);
     }
-  }
-
-  registerOnChange(fn: (value: Date | AdwDateRange | null) => void): void {
-    this.onChange = fn;
-  }
-
-  registerOnTouched(fn: () => void): void {
-    this.onTouched = fn;
-  }
-
-  setDisabledState(disabled: boolean): void {
-    this.formDisabled.set(disabled);
   }
 }

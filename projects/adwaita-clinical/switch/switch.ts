@@ -16,9 +16,9 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { NG_VALUE_ACCESSOR } from '@angular/forms';
 import { AdwIcon } from 'adwaita-clinical/icon';
-import { __trackInvalid } from 'adwaita-clinical';
+import { __trackInvalid, __AdwValueAccessor } from 'adwaita-clinical';
 
 /**
  * An on/off switch (GtkSwitch) on a native `<button>` with `role="switch"`
@@ -72,7 +72,7 @@ import { __trackInvalid } from 'adwaita-clinical';
     '(blur)': 'onTouched()',
   },
 })
-export class AdwSwitch implements ControlValueAccessor, OnInit {
+export class AdwSwitch extends __AdwValueAccessor<boolean> implements OnInit {
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -97,7 +97,6 @@ export class AdwSwitch implements ControlValueAccessor, OnInit {
   /** Disables the switch. */
   readonly disabled = input(false, { transform: booleanAttribute });
 
-  private readonly formDisabled = signal(false);
   protected readonly isDisabled = computed(() => this.disabled() || this.formDisabled());
 
   /** The bound form control is invalid and has been touched or changed. */
@@ -109,8 +108,6 @@ export class AdwSwitch implements ControlValueAccessor, OnInit {
   readonly invalid = input(false, { transform: booleanAttribute });
   protected readonly isInvalid = computed(() => this.invalid() || this.controlInvalid());
 
-  private onChange: (value: boolean) => void = () => {};
-  protected onTouched: () => void = () => {};
 
   ngOnInit(): void {
     __trackInvalid(this.injector, this.destroyRef, this.controlInvalid);
@@ -127,17 +124,5 @@ export class AdwSwitch implements ControlValueAccessor, OnInit {
 
   writeValue(value: boolean | null): void {
     this.active.set(!!value);
-  }
-
-  registerOnChange(fn: (value: boolean) => void): void {
-    this.onChange = fn;
-  }
-
-  registerOnTouched(fn: () => void): void {
-    this.onTouched = fn;
-  }
-
-  setDisabledState(disabled: boolean): void {
-    this.formDisabled.set(disabled);
   }
 }

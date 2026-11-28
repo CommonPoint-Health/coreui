@@ -20,9 +20,9 @@ import {
 } from '@angular/core';
 import { Directionality } from '@angular/cdk/bidi';
 import { FocusKeyManager, type FocusableOption } from '@angular/cdk/a11y';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { NG_VALUE_ACCESSOR } from '@angular/forms';
 import { ADW_CHIP_HOST, AdwChip, type AdwChipHost } from './chip';
-import { __trackInvalid } from 'adwaita-clinical';
+import { __trackInvalid, __AdwValueAccessor } from 'adwaita-clinical';
 
 /** How the chips of a set are chosen. */
 export type ChipSetSelection = 'none' | 'single' | 'multiple';
@@ -83,7 +83,7 @@ class ChipKeyOption implements FocusableOption {
     '(focusout)': 'onFocusout($event)',
   },
 })
-export class AdwChipSet implements AdwChipHost, ControlValueAccessor, OnInit {
+export class AdwChipSet extends __AdwValueAccessor<unknown> implements AdwChipHost, OnInit {
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
   private readonly dir = inject(Directionality);
@@ -96,7 +96,6 @@ export class AdwChipSet implements AdwChipHost, ControlValueAccessor, OnInit {
   /** Disables every chip. */
   readonly disabled = input(false, { transform: booleanAttribute });
 
-  private readonly formDisabled = signal(false);
   /** @internal */
   readonly isDisabled = computed(() => this.disabled() || this.formDisabled());
   protected readonly invalid = signal(false);
@@ -126,8 +125,6 @@ export class AdwChipSet implements AdwChipHost, ControlValueAccessor, OnInit {
     return (active && focusable.includes(active) ? active : undefined) ?? focusable[0];
   });
 
-  private onChange: (value: unknown) => void = () => {};
-  private onTouched: () => void = () => {};
 
   ngOnInit(): void {
     __trackInvalid(this.injector, this.destroyRef, this.invalid);
@@ -211,17 +208,5 @@ export class AdwChipSet implements AdwChipHost, ControlValueAccessor, OnInit {
 
   writeValue(value: unknown): void {
     this.value.set(value ?? (this.selection() === 'multiple' ? [] : null));
-  }
-
-  registerOnChange(fn: (value: unknown) => void): void {
-    this.onChange = fn;
-  }
-
-  registerOnTouched(fn: () => void): void {
-    this.onTouched = fn;
-  }
-
-  setDisabledState(disabled: boolean): void {
-    this.formDisabled.set(disabled);
   }
 }

@@ -22,8 +22,8 @@ import {
   type OnInit,
 } from '@angular/core';
 import { LiveAnnouncer } from '@angular/cdk/a11y';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { AdwDropTarget, __uniqueId as uniqueId, type AdwDropEvent, __trackInvalid } from 'adwaita-clinical';
+import { NG_VALUE_ACCESSOR } from '@angular/forms';
+import { AdwDropTarget, __uniqueId as uniqueId, type AdwDropEvent, __trackInvalid, __AdwValueAccessor } from 'adwaita-clinical';
 import { AdwButton } from 'adwaita-clinical/button';
 import { AdwIcon, type IconName } from 'adwaita-clinical/icon';
 
@@ -177,7 +177,7 @@ export function formatFileSize(bytes: number, locale: string): string {
     '[class.disabled]': 'isDisabled()',
   },
 })
-export class AdwFileDropZone implements ControlValueAccessor, OnInit {
+export class AdwFileDropZone extends __AdwValueAccessor<File[]> implements OnInit {
   private readonly announcer = inject(LiveAnnouncer);
   private readonly locale = inject(LOCALE_ID);
   private readonly injector = inject(Injector);
@@ -215,7 +215,6 @@ export class AdwFileDropZone implements ControlValueAccessor, OnInit {
 
   protected readonly titleId = uniqueId('adw-file-drop-title-');
   protected readonly descriptionId = uniqueId('adw-file-drop-description-');
-  private readonly formDisabled = signal(false);
   protected readonly isDisabled = computed(() => this.disabled() || this.formDisabled());
   private readonly input = viewChild.required<ElementRef<HTMLInputElement>>('input');
 
@@ -235,8 +234,6 @@ export class AdwFileDropZone implements ControlValueAccessor, OnInit {
     return this.countText(drag.count);
   });
 
-  private onChange: (value: File[]) => void = () => {};
-  private onTouched: () => void = () => {};
 
   /** Opens the native file chooser. */
   choose(): void {
@@ -334,17 +331,5 @@ export class AdwFileDropZone implements ControlValueAccessor, OnInit {
 
   writeValue(value: File[] | null): void {
     this.value.set(value ?? []);
-  }
-
-  registerOnChange(fn: (value: File[]) => void): void {
-    this.onChange = fn;
-  }
-
-  registerOnTouched(fn: () => void): void {
-    this.onTouched = fn;
-  }
-
-  setDisabledState(disabled: boolean): void {
-    this.formDisabled.set(disabled);
   }
 }
