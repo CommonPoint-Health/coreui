@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, ElementRef, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AdwDialogService } from 'adwaita-clinical/dialog';
 import { matchAccelerator } from './shortcut-match';
@@ -49,6 +49,7 @@ describe('matchAccelerator', () => {
 });
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<div #outer><div #inner><button>b</button></div><input #field /></div><button #elsewhere>e</button>`,
 })
 class Host {
@@ -119,6 +120,10 @@ describe('AdwShortcutRegistry binding', () => {
     e.preventDefault();
     host.elsewhere().nativeElement.dispatchEvent(e);
     expect(fn).not.toHaveBeenCalled();
+  });
+
+  it('refuses to bind an accelerator with no single combination', () => {
+    expect(() => registry.bind('<Alt>1...9', vi.fn())).toThrowError(/AdwShortcutRegistry: "<Alt>1...9" has no single key combination/);
   });
 
   it('binds the actions of registered items and unbinds them with the section', () => {

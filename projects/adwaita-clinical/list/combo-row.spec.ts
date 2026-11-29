@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TestKey } from '@angular/cdk/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
@@ -11,6 +11,7 @@ import { AdwSwitchRow } from './switch-row';
 import { AdwComboRowHarness } from './testing/combo-row-harness';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwComboRow, AdwOption, AdwOptionSection, AdwBoxedList, AdwSwitchRow, ReactiveFormsModule],
   template: `
     <adw-boxed-list>
@@ -23,6 +24,10 @@ import { AdwComboRowHarness } from './testing/combo-row-harness';
       <adw-combo-row id="unit" title="Unit" useSubtitle [formControl]="unit">
         <adw-option value="mg">mg</adw-option>
         <adw-option value="ml">mL</adw-option>
+      </adw-combo-row>
+      <adw-combo-row id="locked" title="Form" readonly [(value)]="form">
+        <adw-option value="tab">Tablet</adw-option>
+        <adw-option value="cap">Capsule</adw-option>
       </adw-combo-row>
       <adw-combo-row id="single" title="Ward">
         <adw-option value="1">Cardiology</adw-option>
@@ -37,6 +42,7 @@ import { AdwComboRowHarness } from './testing/combo-row-harness';
 class Host {
   readonly route = signal<string | null>('po');
   readonly unit = new FormControl<string | null>(null, Validators.required);
+  readonly form = signal<string | null>('tab');
 }
 
 describe('AdwComboRow', () => {
@@ -59,6 +65,21 @@ describe('AdwComboRow', () => {
     expect(document.getElementById(trigger.getAttribute('aria-describedby')!)!.textContent).toBe('How it is given');
     expect(trigger.textContent!.trim()).toBe('Oral');
     expect(await route.getValueText()).toBe('Oral');
+  });
+
+  it('readonly: shows the value, can be focused, and the list stays closed', async () => {
+    const { host, row } = setup();
+    const locked = await row('locked');
+    expect(await locked.isReadonly()).toBe(true);
+    expect(await locked.getValueText()).toBe('Tablet');
+    await locked.open();
+    expect(await locked.isOpen()).toBe(false);
+    await locked.focus();
+    await locked.pressKey(TestKey.DOWN_ARROW, { alt: true });
+    await locked.pressKey(TestKey.ENTER);
+    expect(await locked.isOpen()).toBe(false);
+    expect(host.form()).toBe('tab');
+    expect(await (await row('route')).isReadonly()).toBe(false);
   });
 
   it('opens a list pointing at the arrow and chooses with a click', async () => {
@@ -104,6 +125,15 @@ describe('AdwComboRow', () => {
     expect(await unit.getSubtitle()).toBe('mL');
     expect(await unit.getValueText()).toBe('');
     expect(await unit.isInvalid()).toBe(false);
+  });
+
+  it('follows control.disable(): disabled and does not open', async () => {
+    const { host, row } = setup();
+    const unit = await row('unit');
+    host.unit.disable();
+    expect(await unit.isDisabled()).toBe(true);
+    await unit.open();
+    expect(await unit.isOpen()).toBe(false);
   });
 
   it('does not open with a single option and hides the arrow', async () => {

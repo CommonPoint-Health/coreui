@@ -15,7 +15,7 @@ const meta: Meta<AdwLevelBar> = {
       description: {
         component:
           'Import from `adwaita-clinical/level-bar`. `adw-level-bar` (role `meter`): `value`, `min` (0), `max` (1), ' +
-          '`mode` (`continuous` / `discrete`: one block per unit), `inverted`, `vertical`, `offsets` (default ' +
+          '`mode` (`continuous` / `discrete`: one block per unit), `inverted`, `orientation`, `offsets` (default ' +
           '`{ low: 0.25, high: 0.75, full: 1 }`). The fill takes the first offset at or above the value: `low` ' +
           'is drawn in the warning colour, `high` in the accent colour, `full` in the success colour. Label it. ' +
           'Harness: `adwaita-clinical/level-bar/testing`.',
@@ -59,9 +59,9 @@ export const Vertical: Story = {
   render: () => ({
     template: `
       <div class="background" style="padding: 16px; display: flex; gap: 24px; block-size: 10rem">
-        <adw-level-bar vertical aria-label="Level, from the top" [value]="0.6" />
-        <adw-level-bar vertical inverted aria-label="Level, from the bottom" [value]="0.6" />
-        <adw-level-bar vertical inverted mode="discrete" aria-label="Signal" [min]="0" [max]="4" [value]="3" [offsets]="{ low: 1, high: 3, full: 4 }" />
+        <adw-level-bar orientation="vertical" aria-label="Level, from the top" [value]="0.6" />
+        <adw-level-bar orientation="vertical" inverted aria-label="Level, from the bottom" [value]="0.6" />
+        <adw-level-bar orientation="vertical" inverted mode="discrete" aria-label="Signal" [min]="0" [max]="4" [value]="3" [offsets]="{ low: 1, high: 3, full: 4 }" />
       </div>`,
   }),
 };

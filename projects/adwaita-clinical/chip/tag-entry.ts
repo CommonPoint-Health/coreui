@@ -9,7 +9,6 @@ import {
   Injector,
   OnInit,
   ViewEncapsulation,
-  afterNextRender,
   booleanAttribute,
   computed,
   forwardRef,
@@ -22,9 +21,9 @@ import {
 } from '@angular/core';
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { Directionality } from '@angular/cdk/bidi';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR, NgControl } from '@angular/forms';
-import { __uniqueId as uniqueId, __statusClass, type StatusVariant } from 'adwaita-clinical';
-import { ADW_CHIP_HOST, AdwChip, type AdwChipHost } from './chip';
+import { NG_VALUE_ACCESSOR } from '@angular/forms';
+import { __uniqueId as uniqueId, __statusClass, type StatusVariant, __trackInvalid, __AdwValueAccessor } from 'adwaita-clinical';
+import { ADW_CHIP_HOST, AdwChip, __AdwFieldChipHost } from './chip';
 
 /**
  * A text entry that turns what is typed into removable chips (AdwTagEntry).
@@ -54,9 +53,9 @@ import { ADW_CHIP_HOST, AdwChip, type AdwChipHost } from './chip';
   exportAs: 'adwTagEntry',
   imports: [AdwChip],
   template: `
-    <div class="box" [class]="statusClass()" (click)="onBoxClick($event)" (keydown)="onChipKeydown($event)">
+    <div class="box" role="presentation" [class]="statusClass()" (click)="onBoxClick($event)">
       @for (tag of value(); track $index) {
-        <adw-chip removable (removed)="removeAt($index)">{{ tag }}</adw-chip>
+        <adw-chip [removable]="!readonly()" (removed)="removeAt($index)" (keydown)="onChipKeydown($event)">{{ tag }}</adw-chip>
       }
       <input
         #input
@@ -66,6 +65,7 @@ import { ADW_CHIP_HOST, AdwChip, type AdwChipHost } from './chip';
         [id]="inputId()"
         [placeholder]="placeholder()"
         [disabled]="isDisabled()"
+        [readOnly]="readonly()"
         [attr.aria-label]="ariaLabel()"
         [attr.aria-labelledby]="ariaLabelledby()"
         [attr.aria-describedby]="describedBy()"
@@ -84,25 +84,25 @@ import { ADW_CHIP_HOST, AdwChip, type AdwChipHost } from './chip';
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => AdwTagEntry), multi: true },
-    { provide: ADW_CHIP_HOST, useExisting: forwardRef(() => AdwTagEntry) },
+    { provide: ADW_CHIP_HOST, useFactory: () => inject(AdwTagEntry).__chipHost },
   ],
   host: {
     class: 'adw-tag-entry',
     '[class.disabled]': 'isDisabled()',
   },
 })
-export class AdwTagEntry implements AdwChipHost, ControlValueAccessor, OnInit {
+export class AdwTagEntry extends __AdwValueAccessor<string[]> implements OnInit {
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
   private readonly announcer = inject(LiveAnnouncer);
-  private readonly dir = inject(Directionality, { optional: true });
+  private readonly dir = inject(Directionality);
 
   /** The tags. */
   readonly value = model<string[]>([]);
   /** Placeholder of the text field. */
   readonly placeholder = input('');
   /** Id of the text field, for a `<label for>`. */
-  readonly inputId = input<string>(uniqueId('adw-tag-entry-'));
+  readonly inputId = input<string>(uniqueId('adw-tag-entry'));
   /** Accessible name of the text field. */
   readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
   /** Ids of the elements that name the text field. */
@@ -113,13 +113,10 @@ export class AdwTagEntry implements AdwChipHost, ControlValueAccessor, OnInit {
   readonly normalize = input<(text: string) => string>((text) => text.trim());
   /** Disables the entry. */
   readonly disabled = input(false, { transform: booleanAttribute });
+  /** The tags show and can be focused, but none can be added or removed. */
+  readonly readonly = input(false, { transform: booleanAttribute });
 
-  /** @internal */
-  readonly selection = () => 'none' as const;
-
-  private readonly formDisabled = signal(false);
-  /** @internal */
-  readonly isDisabled = computed(() => this.disabled() || this.formDisabled());
+  protected readonly isDisabled = computed(() => this.disabled() || this.formDisabled());
   private readonly controlInvalid = signal(false);
   /** The message for a refused tag, cleared on the next edit. */
   protected readonly error = signal<string | null>(null);
@@ -131,25 +128,19 @@ export class AdwTagEntry implements AdwChipHost, ControlValueAccessor, OnInit {
   readonly variant = input<StatusVariant | null>(null);
   protected readonly showInvalid = computed(() => this.error() !== null || this.controlInvalid());
   protected readonly statusClass = computed(() => __statusClass(this.showInvalid(), this.variant()));
-  protected readonly errorId = uniqueId('adw-tag-entry-error-');
+  protected readonly errorId = uniqueId('adw-tag-entry-error');
   protected readonly describedBy = computed(
     () => [this.ariaDescribedby(), this.error() ? this.errorId : null].filter(Boolean).join(' ') || null,
   );
 
   private readonly input = viewChild.required<ElementRef<HTMLInputElement>>('input');
   private readonly chips = viewChildren(AdwChip);
+  /** @internal */
+  readonly __chipHost = new __AdwFieldChipHost(() => this.isDisabled(), () => this.chips(), () => this.focus(), this.injector);
 
-  private onChange: (value: string[]) => void = () => {};
-  protected onTouched: () => void = () => {};
 
   ngOnInit(): void {
-    // Looked up here, not injected: NgControl depends on this accessor.
-    const control = this.injector.get(NgControl, null, { self: true, optional: true })?.control;
-    if (!control) return;
-    const update = () => this.controlInvalid.set(control.invalid && (control.touched || control.dirty));
-    update();
-    const sub = control.events.subscribe(update);
-    this.destroyRef.onDestroy(() => sub.unsubscribe());
+    __trackInvalid(this.injector, this.destroyRef, this.controlInvalid);
   }
 
   /** Adds a tag, unless it is empty or already there. Returns whether it was added. */
@@ -179,35 +170,6 @@ export class AdwTagEntry implements AdwChipHost, ControlValueAccessor, OnInit {
     this.input().nativeElement.focus();
   }
 
-  /** @internal */
-  tabIndexOf(): number {
-    return -1;
-  }
-
-  /** @internal */
-  isSelected(): boolean {
-    return false;
-  }
-
-  /** @internal */
-  toggle(): void {}
-
-  /** @internal */
-  focused(): void {}
-
-  /** @internal Focus goes to the next chip, or to the field after the last one. */
-  willRemove(chip: AdwChip): void {
-    const index = this.chips().indexOf(chip);
-    afterNextRender(
-      () => {
-        const next = this.chips()[index];
-        if (next) next.focus();
-        else this.focus();
-      },
-      { injector: this.injector },
-    );
-  }
-
   protected onInput(): void {
     this.error.set(null);
     const field = this.input().nativeElement;
@@ -222,12 +184,12 @@ export class AdwTagEntry implements AdwChipHost, ControlValueAccessor, OnInit {
   protected onInputKeydown(event: KeyboardEvent): void {
     const field = this.input().nativeElement;
     const atStart = field.selectionStart === 0 && field.selectionEnd === 0;
-    const back = this.dir?.value === 'rtl' ? 'ArrowRight' : 'ArrowLeft';
+    const back = this.dir.value === 'rtl' ? 'ArrowRight' : 'ArrowLeft';
     if (event.key === 'Enter') {
       if (!field.value.trim()) return;
       event.preventDefault();
       if (this.add(field.value)) field.value = '';
-    } else if (event.key === 'Backspace' && field.value === '' && this.value().length) {
+    } else if (event.key === 'Backspace' && field.value === '' && this.value().length && !this.readonly()) {
       event.preventDefault();
       this.removeAt(this.value().length - 1);
     } else if (event.key === back && atStart && this.chips().length) {
@@ -240,7 +202,7 @@ export class AdwTagEntry implements AdwChipHost, ControlValueAccessor, OnInit {
     const chips = this.chips();
     const index = chips.findIndex((chip) => chip.focusTarget() === event.target);
     if (index < 0) return;
-    const rtl = this.dir?.value === 'rtl';
+    const rtl = this.dir.value === 'rtl';
     const step = { ArrowLeft: rtl ? 1 : -1, ArrowRight: rtl ? -1 : 1 }[event.key as 'ArrowLeft'];
     if (event.key === 'Home') {
       event.preventDefault();
@@ -268,17 +230,5 @@ export class AdwTagEntry implements AdwChipHost, ControlValueAccessor, OnInit {
 
   writeValue(value: string[] | null): void {
     this.value.set(value ?? []);
-  }
-
-  registerOnChange(fn: (value: string[]) => void): void {
-    this.onChange = fn;
-  }
-
-  registerOnTouched(fn: () => void): void {
-    this.onTouched = fn;
-  }
-
-  setDisabledState(disabled: boolean): void {
-    this.formDisabled.set(disabled);
   }
 }

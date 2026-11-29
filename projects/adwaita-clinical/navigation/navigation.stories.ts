@@ -182,7 +182,7 @@ const split = (attrs: string) => `
     <adw-navigation-split-view ${attrs} style="flex: 1 1 auto">
       <adw-navigation-page #side adwSplitSidebar title="Chart">
         ${bars}
-        <adw-sidebar label="Chart" [mode]="splitView.isCollapsed() ? 'page' : 'sidebar'" [(selected)]="selected"
+        <adw-sidebar aria-label="Chart" [mode]="splitView.isCollapsed() ? 'page' : 'sidebar'" [(selected)]="selected"
                      (activated)="showContent = true" style="flex: 1 1 auto">${splitItems}</adw-sidebar>
       </adw-toolbar-view></adw-navigation-page>
       <adw-navigation-page #content adwSplitContent [title]="titles[selected] ?? 'Summary'">
@@ -236,7 +236,7 @@ const overlay = (attrs: string, width = '') => `
   <div class="background" style="${frame}; ${width}">
     <adw-overlay-split-view #ov="adwOverlaySplitView" ${attrs} style="flex: 1 1 auto">
       <nav adwSplitSidebar aria-label="Outline" style="display: flex; flex-direction: column">
-        <adw-sidebar label="Outline" [selected]="0" (activated)="showSidebar = ov.isCollapsed() ? false : showSidebar">
+        <adw-sidebar aria-label="Outline" [selected]="0" (activated)="showSidebar = ov.isCollapsed() ? false : showSidebar">
           <adw-sidebar-section>
             <adw-sidebar-item title="History" />
             <adw-sidebar-item title="Examination" />

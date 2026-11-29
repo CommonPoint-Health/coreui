@@ -31,6 +31,7 @@ import { AdwSpinner } from 'adwaita-clinical/spinner';
 import { AdwFadingLabel } from 'adwaita-clinical/layout';
 import { AdwDropTarget, DROP_ACTIVATE_DELAY, __uniqueId as uniqueId, type AdwDropEvent, __loadStyles } from 'adwaita-clinical';
 import { __AdwTabViewStyles } from './tab-view-styles';
+import { hasModifierKey } from '@angular/cdk/keycodes';
 
 /**
  * A reorder asked for by `reorderPage()` and friends (AdwTabView::page-reordered).
@@ -177,7 +178,7 @@ export class AdwTabPage {
  * `adw-tab-overview` and an `adw-tab-button` (decision 0037). No drag and drop.
  *
  * ```html
- * <adw-tab-bar [view]="view" label="Open charts" />
+ * <adw-tab-bar [view]="view" aria-label="Open charts" />
  * <adw-tab-view #view [(selected)]="current" (closePage)="close($event.name())">
  *   @for (chart of charts(); track chart.id) {
  *     <adw-tab-page [name]="chart.id" [title]="chart.patient" iconName="person-symbolic">…</adw-tab-page>
@@ -192,7 +193,7 @@ export class AdwTabPage {
  * (`reorderPage()`, `reorderForward()` …) emits `pageReordered` with the new
  * order; apply it to your pages (decision 0025).
  *
- * Context menu: give `menuModel` an `adw-popover-menu`; right-clicking a tab,
+ * Context menu: give `menu` an `adw-popover-menu`; right-clicking a tab,
  * Shift+F10 or the Menu key opens it under the tab. `setupMenu` emits the page
  * first (and `menuPage` holds it) and null once the menu closed, so the items
  * can act on that page (`closeOtherPages(view.menuPage()!)` …).
@@ -227,7 +228,7 @@ export class AdwTabView {
   /** A page was dragged onto this view from another (decision 0040); move it in your lists. */
   readonly pageTransferred = output<TabPageTransfer>();
   /** The tabs' context menu (AdwTabView:menu-model). */
-  readonly menuModel = input<AdwPopoverMenu | null>(null);
+  readonly menu = input<AdwPopoverMenu | null>(null);
   /** The page a context menu opens for, then null once it closed (AdwTabView::setup-menu). */
   readonly setupMenu = output<AdwTabPage | null>();
   /** A page's activatable indicator was clicked (AdwTabView::indicator-activated). */
@@ -358,10 +359,10 @@ export class AdwTabView {
 
   /**
    * @internal Opens the context menu for `page` under `anchor` (adw-tab-box.c do_popup):
-   * no arrow, start-aligned. False without a `menuModel`.
+   * no arrow, start-aligned. False without a `menu`.
    */
   openMenu(page: AdwTabPage, anchor: HTMLElement, origin: 'keyboard' | 'mouse'): boolean {
-    const menu = this.menuModel();
+    const menu = this.menu();
     if (!menu) return false;
     if (menu.isOpen()) return true;
     this.menuPageSig.set(page);
@@ -395,8 +396,10 @@ export class AdwTabView {
       if (event.key === 'PageUp') handled = this.selectRelative(-1);
       else if (event.key === 'PageDown') handled = this.selectRelative(1);
       else if (event.key === 'Tab') handled = this.selectRelative(1);
-      else if (event.key === 'Home') (this.select(pages[0]!), (handled = true));
-      else if (event.key === 'End') (this.select(pages.at(-1)!), (handled = true));
+      else if (event.key === 'Home' || event.key === 'End') {
+        this.select(event.key === 'Home' ? pages[0]! : pages.at(-1)!);
+        handled = true;
+      }
     } else if (event.ctrlKey && event.shiftKey && !event.altKey && event.key === 'Tab') {
       handled = this.selectRelative(-1);
     } else if (event.ctrlKey && event.shiftKey && !event.altKey && this.selectedPage()) {
@@ -416,7 +419,10 @@ export class AdwTabView {
     } else if (event.altKey && !event.ctrlKey && !event.shiftKey && /^Digit[0-9]$/.test(event.code)) {
       const n = Number(event.code.slice(5));
       const page = n === 0 ? pages.at(-1) : pages[n - 1];
-      if (page) (this.select(page), (handled = true));
+      if (page) {
+        this.select(page);
+        handled = true;
+      }
     }
     if (handled) event.preventDefault();
   }
@@ -436,7 +442,7 @@ export class AdwTabBarEnd {}
  * focus, Enter / Space select, Delete / Backspace close. A middle click also
  * closes. The close button shows on the selected and hovered tabs; it is not
  * a tab stop (GTK's can-focus false), so the keys close instead. With the
- * view's `menuModel`, a right click, Shift+F10 or the Menu key opens the tab's
+ * view's `menu`, a right click, Shift+F10 or the Menu key opens the tab's
  * context menu.
  */
 @Component({
@@ -446,12 +452,11 @@ export class AdwTabBarEnd {}
   template: `
     <div class="box">
       <div class="start-action"><ng-content select="[adwTabBarStart]" /></div>
-      <div class="tabbox" role="tablist" [attr.aria-label]="label() || null"
+      <div class="tabbox" role="tablist" [attr.aria-label]="ariaLabel() || null"
            [class.single-tab]="pages().length === 1" [class.expand]="expandTabs()"
            cdkDropList cdkDropListOrientation="horizontal" [cdkDropListData]="view()"
            [cdkDropListConnectedTo]="otherLists()" [cdkDropListEnterPredicate]="canEnter"
-           [cdkDropListSortPredicate]="canSort" (cdkDropListDropped)="onDrop($event)"
-           (keydown)="onKeydown($event)">
+           [cdkDropListSortPredicate]="canSort" (cdkDropListDropped)="onDrop($event)">
         @for (page of pages(); track page) {
           <div class="tab" role="tab" [id]="tabId(page)"
                cdkDrag [cdkDragData]="page" cdkDragPreviewContainer="parent" [cdkDragStartDelay]="dragDelay"
@@ -468,6 +473,7 @@ export class AdwTabBarEnd {}
                [attr.title]="page.tooltip() || (page.pinned() ? page.title() : null) || null"
                [attr.tabindex]="tabStop() === page ? 0 : -1"
                (contextmenu)="onContextMenu($event, page)"
+               (keydown)="onKeydown($event)"
                (click)="view().select(page)"
                (auxclick)="onAuxclick($event, page)"
                (mousedown)="onMousedown($event)">
@@ -521,7 +527,7 @@ export class AdwTabBarEnd {}
 export class AdwTabBar implements OnInit {
   /** Shared stylesheets, added to the page once (decision 0071). */
   protected readonly __styles = __loadStyles(__AdwTabViewStyles);
-  private readonly dir = inject(Directionality, { optional: true });
+  private readonly dir = inject(Directionality);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly baseId = uniqueId('adw-tab-bar');
   protected readonly hintId = `${this.baseId}-hint`;
@@ -531,7 +537,7 @@ export class AdwTabBar implements OnInit {
   /** The tab view (AdwTabBar:view). */
   readonly view = input.required<AdwTabView>();
   /** Accessible name of the tab list. */
-  readonly label = input<string>('');
+  readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
   /** Hide the bar while it has one unpinned tab or none (AdwTabBar:autohide). */
   readonly autohide = input(false, { transform: booleanAttribute });
   /** Tabs share the bar's width; otherwise at most 220px each (AdwTabBar:expand-tabs). */
@@ -623,7 +629,7 @@ export class AdwTabBar implements OnInit {
       (page) => new TabKeyOption(page, this.host, (item) => this.tabId(item)),
     );
     this.keyManager = new FocusKeyManager<TabKeyOption>(this.keyOptions)
-      .withHorizontalOrientation(this.dir?.value === 'rtl' ? 'rtl' : 'ltr')
+      .withHorizontalOrientation(this.dir.value)
       .withWrap()
       .withHomeAndEnd()
       .withTypeAhead()
@@ -659,7 +665,7 @@ export class AdwTabBar implements OnInit {
     }
     // adw-tab-box.c add_reorder_bindings: Shift moves the tab (decision 0040).
     if (event.shiftKey && !event.altKey && !event.ctrlKey && !event.metaKey) {
-      const rtl = this.dir?.value === 'rtl';
+      const rtl = this.dir.value === 'rtl';
       const view = this.view();
       const reorder: Record<string, () => boolean> = {
         ArrowLeft: () => (rtl ? view.reorderForward(page) : view.reorderBackward(page)),
@@ -676,7 +682,7 @@ export class AdwTabBar implements OnInit {
       if (action()) this.refocusAfterMove(page);
       return;
     }
-    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (hasModifierKey(event)) return;
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
       this.view().select(page);
@@ -692,7 +698,7 @@ export class AdwTabBar implements OnInit {
     const option = this.keyOptions.find((key) => key.page === page);
     if (!option || !this.keyManager) return;
     this.keyManager
-      .withHorizontalOrientation(this.dir?.value === 'rtl' ? 'rtl' : 'ltr')
+      .withHorizontalOrientation(this.dir.value)
       .setActiveItem(option);
     this.keyManager.onKeydown(event);
     const target = this.keyManager.activeItem?.page;

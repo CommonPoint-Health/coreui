@@ -6,11 +6,7 @@
 // allocate_content); here flex-wrap does it: the title centred, the button
 // beside it, or centred below it when there is no room.
 
-@use '../styles/easing' as e;
 @use '../styles/mixins' as *;
-
-// GtkRevealer: 250ms ease-out-cubic (gtkrevealer.c).
-$ease-out-cubic: e.easing('ease-out-cubic');
 
 @layer adw.components {
   .adw-banner {
@@ -20,31 +16,7 @@ $ease-out-cubic: e.easing('ease-out-cubic');
     display: block;
 
     > .revealer {
-      display: grid;
-      grid-template-rows: 0fr;
-      visibility: hidden;
-
-      @include motion {
-        transition:
-          grid-template-rows 250ms $ease-out-cubic,
-          visibility 0s 250ms;
-      }
-
-      &.revealed {
-        grid-template-rows: 1fr;
-        visibility: visible;
-
-        @include motion {
-          transition:
-            grid-template-rows 250ms $ease-out-cubic,
-            visibility 0s;
-        }
-      }
-
-      > .revealer-child {
-        min-block-size: 0;
-        overflow: hidden;
-      }
+      @include revealer;
     }
 
     .content {
@@ -55,7 +27,7 @@ $ease-out-cubic: e.easing('ease-out-cubic');
       flex-wrap: wrap;
       align-items: center;
       justify-content: center;
-      column-gap: 6px; // HORZ_SPACING
+      column-gap: var(--ac-spacing); // HORZ_SPACING
       row-gap: 9px; // VERT_SPACING
 
       > .title {

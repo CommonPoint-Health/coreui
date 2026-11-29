@@ -105,6 +105,11 @@ export class AdwToggleButtonHarness extends AdwButtonHarnessBase {
   async toggle(): Promise<void> {
     return this.click();
   }
+
+  /** Whether the bound form control shows as invalid (`aria-invalid`). */
+  async isInvalid(): Promise<boolean> {
+    return (await (await this.host()).getAttribute('aria-invalid')) === 'true';
+  }
 }
 
 /** Harness for `<adw-button-content>`. */
@@ -126,7 +131,7 @@ export class AdwButtonContentHarness extends ComponentHarness {
 
   /** The icon name, or null without an icon. */
   async getIconName(): Promise<string | null> {
-    return (await this.iconEl())?.getAttribute('data-icon') ?? null;
+    return (await this.iconEl())?.getAttribute('data-ac-icon') ?? null;
   }
 
   async canShrink(): Promise<boolean> {

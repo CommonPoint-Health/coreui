@@ -4,7 +4,7 @@ import { DOCUMENT, Injectable, computed, effect, inject, signal } from '@angular
 import { toSignal } from '@angular/core/rxjs-interop';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { map } from 'rxjs';
-import { THEME_STORAGE } from './preference-storage';
+import { THEME_STORAGE, isOneOf } from './preference-storage';
 import { setRootAttribute } from './root-attribute';
 
 /**
@@ -126,7 +126,7 @@ export class ThemeService {
   /** Loads the saved colour scheme and contrast, if any (called by provideAdwaitaClinical at startup). */
   async restore(): Promise<void> {
     const [scheme, contrast] = await Promise.all([this.storage.get('color-scheme'), this.storage.get('contrast')]);
-    if (scheme && (COLOR_SCHEMES as readonly string[]).includes(scheme)) this.colorScheme.set(scheme as ColorScheme);
-    if (contrast && (CONTRASTS as readonly string[]).includes(contrast)) this.contrast.set(contrast as Contrast);
+    if (isOneOf(COLOR_SCHEMES, scheme)) this.colorScheme.set(scheme);
+    if (isOneOf(CONTRASTS, contrast)) this.contrast.set(contrast);
   }
 }

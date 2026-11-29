@@ -2,6 +2,7 @@
 import { ChangeDetectionStrategy, Component, afterNextRender, viewChild } from '@angular/core';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { moduleMetadata } from '@storybook/angular-vite';
+import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AdwButton } from 'adwaita-clinical/button';
 import { AdwCheck } from 'adwaita-clinical/check';
 import { AdwIcon } from 'adwaita-clinical/icon';
@@ -29,7 +30,7 @@ import { AdwListHeader } from './list-header';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <adw-boxed-list>
-      <adw-combo-row title="Route" value="iv" enableSearch>
+      <adw-combo-row title="Route" value="iv" searchEnabled>
         <adw-option value="po">Oral</adw-option>
         <adw-option value="iv">Intravenous</adw-option>
         <adw-option value="sc">Subcutaneous</adw-option>
@@ -54,6 +55,7 @@ const meta: Meta<AdwBoxedList> = {
   decorators: [
     moduleMetadata({
       imports: [
+        ReactiveFormsModule,
         AdwBoxedList,
         AdwListBox,
         AdwListBoxRow,
@@ -95,8 +97,9 @@ const meta: Meta<AdwBoxedList> = {
           'Angular forms; options hold no controls; a click selects and activates (`activateOnSingleClick`, on; off, a double click activates). Specialised rows: `adw-button-row`, `adw-switch-row` ' +
           '(`[(active)]`), `adw-entry-row` / `adw-password-entry-row` (`[(text)]`, floating title, apply button), ' +
           '`adw-spin-row` (`[(value)]`) and `adw-expander-row` (`[(expanded)]`, nested rows); the value rows ' +
-          'work with Angular forms. `adw-link-row` (`uri`, `[(visited)]`, `activateLink`) opens a link, in a new tab ' +
-          'unless it is `mailto:`. `adw-list-header` (`level`) heads a section of an `adw-list-box`. Rows built on ' +
+          'work with Angular forms. Entry, password entry, spin and combo rows take `readonly`: the value shows ' +
+          'and can be focused, but not changed (a combo row\'s list stays closed). `adw-link-row` (`uri`, `[(visited)]`, `activateLink`) opens a link, in a new tab ' +
+          'unless it is `mailto:`. `adw-list-header` (`headingLevel`) heads a section of an `adw-list-box`. Rows built on ' +
           'the action row take `titleSelectable` / `subtitleSelectable`; spin rows take `parse` / `format`. ' +
           'Harnesses: `adwaita-clinical/list/testing`.',
       },
@@ -270,6 +273,56 @@ export const ValueRows: Story = {
   }),
 };
 
+/** Touched controls that fail validation, so the rows show as invalid on render. */
+function touched<T>(control: FormControl<T>): FormControl<T> {
+  control.markAsTouched();
+  return control;
+}
+
+export const InvalidRows: Story = {
+  render: () => ({
+    props: {
+      consent: touched(new FormControl(false, { nonNullable: true, validators: Validators.requiredTrue })),
+      name: touched(new FormControl('', { nonNullable: true, validators: Validators.required })),
+      password: touched(new FormControl('', { nonNullable: true, validators: Validators.required })),
+      dose: touched(new FormControl<number | null>(1200, Validators.max(1000))),
+      route: touched(new FormControl<string | null>(null, Validators.required)),
+    },
+    template: `
+      <div class="background" style="${page}">
+        <adw-boxed-list>
+          <adw-switch-row title="Consent recorded" [formControl]="consent" />
+          <adw-entry-row title="Preferred name" [formControl]="name" />
+          <adw-password-entry-row title="Password" [formControl]="password" />
+          <adw-spin-row title="Dose" subtitle="mg, at most 1000" [min]="0" [max]="2000" [step]="50" [formControl]="dose" />
+          <adw-combo-row title="Route" [formControl]="route">
+            <adw-option value="po">Oral</adw-option>
+            <adw-option value="iv">Intravenous</adw-option>
+          </adw-combo-row>
+        </adw-boxed-list>
+      </div>`,
+  }),
+};
+
+/** Read-only rows: the value shows and can be focused and copied, but not changed. */
+export const ReadonlyRows: Story = {
+  render: () => ({
+    props: { room: '4B', password: 'hunter2', dose: 250, route: 'iv' },
+    template: `
+      <div class="background" style="${page}">
+        <adw-boxed-list>
+          <adw-entry-row title="Room" readonly [(text)]="room" />
+          <adw-password-entry-row title="Password" readonly [(text)]="password" />
+          <adw-spin-row title="Dose" subtitle="mg" [min]="0" [max]="1000" [step]="50" readonly [(value)]="dose" />
+          <adw-combo-row title="Route" readonly [(value)]="route">
+            <adw-option value="po">Oral</adw-option>
+            <adw-option value="iv">Intravenous</adw-option>
+          </adw-combo-row>
+        </adw-boxed-list>
+      </div>`,
+  }),
+};
+
 export const ExpanderRows: Story = {
   render: () => ({
     template: `
@@ -356,10 +409,10 @@ export const SectionHeaders: Story = {
     template: `
       <div class="background" style="${page}">
         <adw-list-box separators>
-          <adw-list-header level="3">Morning</adw-list-header>
+          <adw-list-header headingLevel="3">Morning</adw-list-header>
           <adw-action-row title="Paracetamol" subtitle="1 g, 08:00" />
           <adw-action-row title="Omeprazole" subtitle="20 mg, 08:00" />
-          <adw-list-header level="3">Evening</adw-list-header>
+          <adw-list-header headingLevel="3">Evening</adw-list-header>
           <adw-action-row title="Enoxaparin" subtitle="40 mg, 20:00" />
         </adw-list-box>
         <adw-list-box richList selectionMode="single" [(value)]="ward" aria-label="Ward">
@@ -406,7 +459,7 @@ export const SelectableTitlesAndCustomText: Story = {
 
 /**
  * Rows as drop targets (decision 0040): `[adwDropTarget]` on any row takes content dragged with HTML drag and
- * drop (files, text) and marks the row with `data-drop-active`. Moving rows within a list is not upstream.
+ * drop (files, text) and marks the row with `data-ac-drop-active`. Moving rows within a list is not upstream.
  */
 export const DropOnRows: Story = {
   render: () => ({
@@ -435,9 +488,9 @@ export const DropOnRows: Story = {
     dataTransfer.setData('text/plain', 'Discharge note');
     row.dispatchEvent(new DragEvent('dragenter', { bubbles: true, cancelable: true, dataTransfer }));
     row.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer }));
-    await waitFor(() => expect(row.hasAttribute('data-drop-active')).toBe(true));
+    await waitFor(() => expect(row.hasAttribute('data-ac-drop-active')).toBe(true));
     row.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer }));
     await waitFor(() => expect(canvasElement.querySelector('[role="status"]')!.textContent).toContain('Sent: Discharge note'));
-    expect(row.hasAttribute('data-drop-active')).toBe(false);
+    expect(row.hasAttribute('data-ac-drop-active')).toBe(false);
   },
 };

@@ -32,6 +32,11 @@ export class AdwEditableLabelHarness extends ComponentHarness {
     return (await (await this.host()).getAttribute('aria-disabled')) === 'true';
   }
 
+  /** Whether the text cannot be edited (`aria-readonly`). */
+  async isReadonly(): Promise<boolean> {
+    return (await (await this.host()).getAttribute('aria-readonly')) === 'true';
+  }
+
   /** The accessible name of the label (`label: text`). */
   async getAccessibleName(): Promise<string | null> {
     return (await this.host()).getAttribute('aria-label');

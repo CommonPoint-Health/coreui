@@ -50,7 +50,7 @@ $gnome-accents: (
   'slate': #6f8396,
 );
 
-// ---------------------------------------------------------------- configuration
+// configuration
 $accent-presets: () !default;       // org additions or overrides, merged over GNOME's
 $include-gnome-accents: true !default;
 $accent: 'blue' !default;           // a preset name or a colour
@@ -65,7 +65,7 @@ $_white: cm.$white;
 $_dark-text: cm.$dark-text;
 $_aa: cm.$aa;
 
-// ---------------------------------------------------------------- colour maths
+// colour maths
 
 @function contrast($fg, $bg) { @return cm.contrast($fg, $bg); }
 
@@ -109,7 +109,7 @@ $_aa: cm.$aa;
 
 @function _round($n) { @return math.div(math.round($n * 100), 100); }
 
-// ---------------------------------------------------------------- resolution
+// resolution
 
 // Order: GNOME's, then the brand colours (_brand.scss), then $accent-presets.
 $all-accents: map.merge(brand.$brand-colors, $accent-presets);
@@ -125,7 +125,7 @@ $_source: map.get($all-accents, $accent);
 $accent-bg-color: fill-for($_source);
 $accent-fg-color: fg-for($accent-bg-color);
 
-// ---------------------------------------------------------------- contrast check
+// contrast check
 
 @function check-accent($source) {
   $problems: ();

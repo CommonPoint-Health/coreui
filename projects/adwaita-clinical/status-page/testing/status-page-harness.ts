@@ -31,7 +31,7 @@ export class AdwStatusPageHarness extends ComponentHarness {
 
   /** The icon's name, or null. */
   async getIconName(): Promise<string | null> {
-    return (await (await this.iconEl())?.getAttribute('data-icon')) ?? null;
+    return (await (await this.iconEl())?.getAttribute('data-ac-icon')) ?? null;
   }
 
   /** Whether an `adwStatusPageImage` element is shown in place of the icon. */

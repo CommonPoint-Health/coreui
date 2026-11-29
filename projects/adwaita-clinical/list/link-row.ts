@@ -8,14 +8,14 @@ import {
   forwardRef,
   inject,
   input,
-  model,
   output,
+  booleanAttribute,
 } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
 import { AdwIcon, type IconName } from 'adwaita-clinical/icon';
 import { AdwActionRowBase, ROW_TITLE } from './action-row';
 import { ADW_LIST_ROW } from './list-base';
-import { __uniqueId as uniqueId, __loadStyles } from 'adwaita-clinical';
+import { __uniqueId as uniqueId, __loadStyles, __twoWay } from 'adwaita-clinical';
 import { __AdwActionRowStyles } from './action-row-styles';
 import { __AdwListStyles } from './list-styles';
 
@@ -88,7 +88,7 @@ function unescape(uri: string): string {
   providers: [{ provide: ADW_LIST_ROW, useExisting: forwardRef(() => AdwLinkRow) }],
   host: {
     class: 'adw-link-row link',
-    '[class.visited]': 'visited()',
+    '[class.visited]': 'visitedState()',
     '[attr.title]': 'tooltip()',
   },
 })
@@ -105,7 +105,10 @@ export class AdwLinkRow extends AdwActionRowBase {
   /** Where the link opens; default `_blank` (a new tab), or the same tab for `mailto:` links. */
   readonly target = input<string | null>(null);
   /** The link has been opened (AdwLinkRow:visited); set when the row opens it. */
-  readonly visited = model(false);
+  readonly visited = input(false, { transform: booleanAttribute });
+  readonly visitedChange = output<boolean>();
+  /** Current `visited`: follows the input; `set()` changes it from code and emits `visitedChange`. */
+  readonly visitedState = __twoWay(this.visited, this.visitedChange);
   /**
    * The link is about to be opened (AdwLinkRow::activate-link). Call
    * `preventDefault()` on the event to handle it instead of the browser.
@@ -131,7 +134,7 @@ export class AdwLinkRow extends AdwActionRowBase {
     }
     this.activated.emit();
     this.activateLink.emit(event);
-    if (!event.defaultPrevented) this.visited.set(true);
+    if (!event.defaultPrevented) this.visitedState.set(true);
   }
 
   /**
@@ -150,6 +153,6 @@ export class AdwLinkRow extends AdwActionRowBase {
     this.activateLink.emit(event);
     if (event.defaultPrevented || !this.uri()) return;
     this.document.defaultView?.open(this.uri(), this.linkTarget() ?? '_self', 'noopener');
-    this.visited.set(true);
+    this.visitedState.set(true);
   }
 }

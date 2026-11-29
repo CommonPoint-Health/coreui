@@ -76,10 +76,10 @@ export const VirtualScrolling: Story = {
     await document.fonts.ready;
     const timeout = 3000;
     await userEvent.keyboard('{Control>}{End}{/Control}');
-    await waitFor(() => expect(document.activeElement?.getAttribute('data-index')).toBe('999'), { timeout });
+    await waitFor(() => expect(document.activeElement?.getAttribute('data-ac-index')).toBe('999'), { timeout });
     expect(viewport.scrollTop).toBeGreaterThan(0);
     await userEvent.keyboard('{Control>}{Home}{/Control}');
-    await waitFor(() => expect(document.activeElement?.getAttribute('data-index')).toBe('0'), { timeout });
+    await waitFor(() => expect(document.activeElement?.getAttribute('data-ac-index')).toBe('0'), { timeout });
     await waitFor(() => expect(viewport.scrollTop).toBe(0), { timeout });
   },
 };

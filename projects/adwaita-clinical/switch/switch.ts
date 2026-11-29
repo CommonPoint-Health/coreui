@@ -12,12 +12,12 @@ import {
   forwardRef,
   inject,
   input,
-  model,
   output,
   signal,
 } from '@angular/core';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR, NgControl } from '@angular/forms';
+import { NG_VALUE_ACCESSOR } from '@angular/forms';
 import { AdwIcon } from 'adwaita-clinical/icon';
+import { __trackInvalid, __AdwValueAccessor, __twoWay } from 'adwaita-clinical';
 
 /**
  * An on/off switch (GtkSwitch) on a native `<button>` with `role="switch"`
@@ -51,8 +51,8 @@ import { AdwIcon } from 'adwaita-clinical/icon';
   exportAs: 'adwSwitch',
   imports: [AdwIcon],
   template: `
-    <span class="adw-switch-image" data-state="on"><adw-icon name="switch-on-symbolic" /></span>
-    <span class="adw-switch-image" data-state="off"><adw-icon name="switch-off-symbolic" /></span>
+    <span class="adw-switch-image" data-ac-state="on"><adw-icon name="switch-on-symbolic" /></span>
+    <span class="adw-switch-image" data-ac-state="off"><adw-icon name="switch-off-symbolic" /></span>
     <span class="adw-switch-slider"></span>
   `,
   styleUrl: './switch.scss',
@@ -63,7 +63,7 @@ import { AdwIcon } from 'adwaita-clinical/icon';
     class: 'adw-switch',
     role: 'switch',
     type: 'button',
-    '[attr.aria-checked]': 'active() ? "true" : "false"',
+    '[attr.aria-checked]': 'activeState() ? "true" : "false"',
     '[attr.data-ac-state]': 'shownState() ? "on" : "off"',
     '[attr.disabled]': 'isDisabled() ? "" : null',
     '[attr.aria-invalid]': 'isInvalid() ? "true" : null',
@@ -71,12 +71,15 @@ import { AdwIcon } from 'adwaita-clinical/icon';
     '(blur)': 'onTouched()',
   },
 })
-export class AdwSwitch implements ControlValueAccessor, OnInit {
+export class AdwSwitch extends __AdwValueAccessor<boolean> implements OnInit {
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
 
   /** Whether the switch is on (GtkSwitch:active). */
-  readonly active = model(false);
+  readonly active = input(false, { transform: booleanAttribute });
+  readonly activeChange = output<boolean>();
+  /** Current `active`: follows the input; `set()` changes it from code and emits `activeChange`. */
+  readonly activeState = __twoWay(this.active, this.activeChange);
   /**
    * The state that has taken effect (GtkSwitch:state), shown by the trough
    * colour. Leave it unset to follow `active`, as GTK's default ::state-set
@@ -91,12 +94,11 @@ export class AdwSwitch implements ControlValueAccessor, OnInit {
    * code or forms: they already know the value.
    */
   readonly stateSet = output<boolean>();
-  protected readonly shownState = computed(() => this.state() ?? this.active());
+  protected readonly shownState = computed(() => this.state() ?? this.activeState());
 
   /** Disables the switch. */
   readonly disabled = input(false, { transform: booleanAttribute });
 
-  private readonly formDisabled = signal(false);
   protected readonly isDisabled = computed(() => this.disabled() || this.formDisabled());
 
   /** The bound form control is invalid and has been touched or changed. */
@@ -108,41 +110,21 @@ export class AdwSwitch implements ControlValueAccessor, OnInit {
   readonly invalid = input(false, { transform: booleanAttribute });
   protected readonly isInvalid = computed(() => this.invalid() || this.controlInvalid());
 
-  private onChange: (value: boolean) => void = () => {};
-  protected onTouched: () => void = () => {};
 
   ngOnInit(): void {
-    // Looked up here, not injected: NgControl depends on this accessor.
-    const control = this.injector.get(NgControl, null, { self: true, optional: true })?.control;
-    if (!control) return;
-    const update = () => this.controlInvalid.set(control.invalid && (control.touched || control.dirty));
-    update();
-    const sub = control.events.subscribe(update);
-    this.destroyRef.onDestroy(() => sub.unsubscribe());
+    __trackInvalid(this.injector, this.destroyRef, this.controlInvalid);
   }
 
   /** Flips the state, as a click does. */
   toggle(): void {
     if (this.isDisabled()) return;
-    const next = !this.active();
-    this.active.set(next);
+    const next = !this.activeState();
+    this.activeState.set(next);
     this.onChange(next);
     this.stateSet.emit(next);
   }
 
   writeValue(value: boolean | null): void {
-    this.active.set(!!value);
-  }
-
-  registerOnChange(fn: (value: boolean) => void): void {
-    this.onChange = fn;
-  }
-
-  registerOnTouched(fn: () => void): void {
-    this.onTouched = fn;
-  }
-
-  setDisabledState(disabled: boolean): void {
-    this.formDisabled.set(disabled);
+    this.activeState.set(!!value);
   }
 }

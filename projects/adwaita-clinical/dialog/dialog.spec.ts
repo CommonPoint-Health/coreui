@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, inject, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal, viewChild } from '@angular/core';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
 import { ADW_DIALOG_DATA, AdwDialog, AdwDialogClose, AdwDialogDefault, AdwDialogRef, AdwDialogService } from './dialog';
@@ -9,6 +9,7 @@ import { AdwHeaderBarHarness } from 'adwaita-clinical/header-bar/testing';
 import { AdwDialogHarness } from './testing/dialog-harness';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwDialogClose],
   template: `
     <p>Patient: {{ data.name }}</p>
@@ -22,6 +23,7 @@ class Content {
 }
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwDialog, AdwDialogClose, AdwDialogDefault, AdwHeaderBar],
   template: `
     <button id="opener" (click)="open.set(true)">Open</button>
@@ -306,6 +308,7 @@ describe('AdwDialog as a bottom sheet: swipe down to close', () => {
 });
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwBreakpoint],
   template: `
     <p *adwBreakpoint="'max-width: 10000px'; else wide" id="narrow">narrow</p>
@@ -317,6 +320,7 @@ class BreakpointContent {
 }
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwDialog, AdwBreakpoint],
   template: `
     <p *adwBreakpoint="'max-width: 10000px'" id="viewport-bp">viewport</p>

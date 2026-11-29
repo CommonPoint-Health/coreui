@@ -20,7 +20,7 @@ const meta: Meta<AdwProgressBar> = {
           '`indeterminate` (GTK activity mode; still under reduced motion; sets `aria-busy`), `pulse()` with ' +
           '`pulseStep` (stepped activity mode: one step per call, bouncing at the ends; left when `fraction` ' +
           'changes), `showText` with the ' +
-          'percentage or `text`, `inverted`, `vertical`, `osd` (thin, no trough). Label it. ' +
+          'percentage or `text`, `inverted`, `orientation`, `osd` (thin, no trough). Label it. ' +
           'Harness: `adwaita-clinical/progress-bar/testing`.',
       },
     },
@@ -50,10 +50,10 @@ export const Vertical: Story = {
   render: () => ({
     template: `
       <div class="background" style="padding: 16px; display: flex; gap: 24px">
-        <adw-progress-bar vertical aria-label="Fill" [fraction]="0.6" />
-        <adw-progress-bar vertical inverted aria-label="Fill from the bottom" [fraction]="0.6" />
-        <adw-progress-bar vertical showText aria-label="With text" [fraction]="0.25" />
-        <adw-progress-bar vertical indeterminate aria-label="Working" />
+        <adw-progress-bar orientation="vertical" aria-label="Fill" [fraction]="0.6" />
+        <adw-progress-bar orientation="vertical" inverted aria-label="Fill from the bottom" [fraction]="0.6" />
+        <adw-progress-bar orientation="vertical" showText aria-label="With text" [fraction]="0.25" />
+        <adw-progress-bar orientation="vertical" indeterminate aria-label="Working" />
       </div>`,
   }),
 };

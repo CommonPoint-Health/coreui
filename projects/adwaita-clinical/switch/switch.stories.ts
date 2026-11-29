@@ -81,6 +81,7 @@ export const States: Story = {
           <button adw-switch [active]="true" aria-label="On"></button>
           <button adw-switch disabled aria-label="Off, disabled"></button>
           <button adw-switch [active]="true" disabled aria-label="On, disabled"></button>
+          <button adw-switch invalid aria-label="Off, invalid"></button>
         </div>
         <div style="${row}">
           <button adw-switch [active]="true" [state]="false" aria-label="Turning on"></button>

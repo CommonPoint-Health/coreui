@@ -58,6 +58,12 @@ export class AdwDropdownHarness extends ComponentHarness {
     return (await (await this.button()).getProperty<boolean>('disabled')) ?? false;
   }
 
+  /** Whether the value cannot be changed (`aria-readonly` on the button, `readonly` on the autocomplete field). */
+  async isReadonly(): Promise<boolean> {
+    const trigger = await this.button();
+    return (await trigger.getAttribute('aria-readonly')) === 'true' || (await trigger.getProperty<boolean>('readOnly')) === true;
+  }
+
   async isInvalid(): Promise<boolean> {
     return (await (await this.button()).getAttribute('aria-invalid')) === 'true';
   }
@@ -82,7 +88,7 @@ export class AdwDropdownHarness extends ComponentHarness {
     return (await this.button()).sendKeys(key);
   }
 
-  /** Types into the search entry (the list must be open with `enableSearch`). */
+  /** Types into the search entry (the list must be open with `searchEnabled`). */
   async search(text: string): Promise<void> {
     const search = await this.searchInput();
     if (!search) throw new Error('The dropdown has no open search entry.');

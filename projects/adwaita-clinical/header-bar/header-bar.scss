@@ -11,7 +11,7 @@
 @use '../styles/tokens/colors.generated' as c;
 
 // The bar's own padding (adw: > windowhandle > box, L20–21: 6px 7px 7px 7px). The block
-// padding follows the density (6px regular, 4px compact; the bottom one 1px more).
+// padding follows the density (6px regular, 4px dense; the bottom one 1px more).
 $pad-block-start: var(--ac-spacing);
 $pad-block-end: calc(var(--ac-spacing) + 1px);
 
@@ -100,7 +100,7 @@ $pad-block-end: calc(var(--ac-spacing) + 1px);
   .adw-header-bar > .box > .center > .title,
   .adw-window-title > .box > .title {
     padding-inline: 12px;
-    font-weight: bold;
+    font-weight: 700;
   }
 
   // adw: headerbar .subtitle, windowtitle .subtitle (L221–226)

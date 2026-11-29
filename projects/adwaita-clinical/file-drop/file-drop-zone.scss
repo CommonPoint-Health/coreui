@@ -39,7 +39,7 @@
 
       > .zone-description {
         margin: 0;
-        font-size: 87%;
+        font-size: 82%; // libadwaita .caption size
         opacity: var(--dim-opacity);
         overflow-wrap: anywhere;
       }
@@ -49,12 +49,12 @@
       }
 
       // A drag over the zone: only the border and a soft glow change.
-      &[data-drop-active] {
+      &[data-ac-drop-active] {
         border-color: var(--accent-bg-color);
         box-shadow: 0 0 10px 1px color-mix(in srgb, var(--accent-bg-color) 22%, transparent);
       }
 
-      &[data-drop-reject] {
+      &[data-ac-drop-reject] {
         border-color: var(--error-bg-color);
         box-shadow: 0 0 10px 1px color-mix(in srgb, var(--error-bg-color) 22%, transparent);
 
@@ -72,11 +72,11 @@
         border-color: CanvasText;
         box-shadow: none;
 
-        &[data-drop-active] {
+        &[data-ac-drop-active] {
           border-color: Highlight;
         }
 
-        &[data-drop-reject] {
+        &[data-ac-drop-reject] {
           border-color: Mark;
           border-style: solid;
         }
@@ -99,7 +99,7 @@
         padding-inline: 12px;
         border-width: 1.5px;
         border-radius: s.$button_radius;
-        font-size: 87%;
+        font-size: 82%; // libadwaita .caption size
 
         @include focus-ring($focus-state: ':has(> .choose:focus-visible)');
 

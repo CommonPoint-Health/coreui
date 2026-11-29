@@ -12,8 +12,9 @@
 @use '../styles/tokens/shape.generated' as s;
 @use '../styles/utilities' as u;
 @use '../styles/easing' as e;
+@use '../styles/states' as st;
 
-$selected: '[aria-selected="true"]';
+$selected: st.$selected;
 
 @layer adw.components {
   .adw-tab-view {
@@ -26,6 +27,7 @@ $selected: '[aria-selected="true"]';
       min-block-size: 0;
 
       &[hidden] {
+        // !important: hidden must hold against unlayered app styles, which beat layered rules.
         display: none !important;
       }
     }
@@ -49,6 +51,7 @@ $selected: '[aria-selected="true"]';
     display: block;
 
     &[hidden] {
+      // !important: hidden must hold against unlayered app styles, which beat layered rules.
       display: none !important;
     }
 
@@ -74,7 +77,7 @@ $selected: '[aria-selected="true"]';
       > .end-action {
         display: flex;
         align-items: center;
-        gap: 6px;
+        gap: var(--ac-spacing);
         padding-block: 6px;
         padding-inline: 5px;
 
@@ -100,7 +103,7 @@ $selected: '[aria-selected="true"]';
       align-items: stretch;
       gap: 5px;
       min-inline-size: 0;
-      min-block-size: 34px;
+      min-block-size: var(--ac-control-min-height);
       box-sizing: border-box;
       padding-block: 6px;
       padding-inline: 3px;
@@ -117,7 +120,7 @@ $selected: '[aria-selected="true"]';
       align-items: center;
       flex: 0 1 220px; // MAX_TAB_WIDTH_NON_EXPAND
       min-inline-size: 118px; // adw-tab.c BASE_WIDTH
-      min-block-size: 26px;
+      min-block-size: max(24px, var(--ac-small-control-min-height));
       padding: 4px;
       border-radius: s.$button_radius;
       cursor: default;
@@ -349,7 +352,7 @@ $selected: '[aria-selected="true"]';
     }
 
     // adw: tabview:drop(active), tabbox:drop(active) (L300–302): no ring on the bar itself.
-    .tabbox[data-drop-active] {
+    .tabbox[data-ac-drop-active] {
       box-shadow: none;
     }
 
@@ -393,6 +396,7 @@ $selected: '[aria-selected="true"]';
       .tab {
         forced-color-adjust: none;
         color: ButtonText;
+        // !important: system colours in forced colors win over every state and variant rule.
         background: ButtonFace !important;
         border: 1px solid ButtonText;
 

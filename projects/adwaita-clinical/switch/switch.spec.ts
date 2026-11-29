@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
@@ -7,6 +7,7 @@ import { AdwSwitch } from './switch';
 import { AdwSwitchHarness } from './testing/switch-harness';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwSwitch, ReactiveFormsModule],
   template: `
     <label for="wifi">Wi-Fi</label>

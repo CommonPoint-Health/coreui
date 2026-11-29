@@ -14,7 +14,7 @@ const ROUTES = ['Oral', 'Intravenous', 'Intramuscular', 'Subcutaneous', 'Topical
   imports: [AdwDropdown, AdwOption, AdwOptionSection],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <adw-dropdown aria-label="Route" [value]="'Intravenous'" [enableSearch]="search()" [flat]="flat()">
+    <adw-dropdown aria-label="Route" [value]="'Intravenous'" [searchEnabled]="search()" [flat]="flat()">
       @if (sections()) {
         <adw-option-section title="Enteral">
           @for (r of enteral; track r) {
@@ -113,7 +113,7 @@ class AutocompleteShown {
   template: `
     <label for="ac-patient" class="heading">Patient</label>
     <adw-dropdown buttonId="ac-patient" autocomplete searchMatchMode="none" [loading]="loading()"
-                  (searchChange)="find($event)" [(value)]="value" style="inline-size: 20rem">
+                  (searchChanged)="find($event)" [(value)]="value" style="inline-size: 20rem">
       @for (p of results(); track p) {
         <adw-option [value]="p">{{ p }}</adw-option>
       }
@@ -152,12 +152,12 @@ const meta: Meta<AdwDropdown> = {
           'Import from `adwaita-clinical/dropdown`. `<adw-dropdown [(value)]>` with `<adw-option [value]>` children ' +
           '(GtkDropDown; APG Select-only Combobox). The button keeps focus; arrows, Home / End, Page Up / Down and ' +
           'typing move, Enter / Space / Tab choose, Escape closes. The popup lines up with the button and is at ' +
-          'least as wide. `enableSearch` (+ `searchMatchMode`: prefix, substring, exact), `flat`, `placeholder` ' +
+          'least as wide. `searchEnabled` (+ `searchMatchMode`: prefix, substring, exact), `flat`, `placeholder` ' +
           '("(None)"), `compareWith`, `disabled`, `invalid`; `buttonId` for `<label for>`, or `aria-label` / ' +
           '`aria-labelledby`. `adw-option-section [title]` groups options under a header (GtkDropDown:header-factory; ' +
           'role group), in `adw-combo-row` too; a search hides sections it empties. Angular forms. ' +
           '`autocomplete` makes it a text field that filters as you type (APG Combobox, list autocomplete; ' +
-          'decision 0053): `loading`, `noMatchesText`, `searchChange`, `searchMatchMode="none"` for app-side ' +
+          'decision 0053): `loading`, `noMatchesText`, `searchChanged`, `searchMatchMode="none"` for app-side ' +
           'filtering; unmatched text fails validation with `adwUnmatched`. ' +
           'Harness: `adwaita-clinical/dropdown/testing`.',
       },
@@ -207,6 +207,10 @@ export const States: Story = {
         <adw-dropdown buttonId="dd-disabled" disabled value="mg">
           <adw-option value="mg">mg</adw-option><adw-option value="ml">mL</adw-option>
         </adw-dropdown>
+        <label for="dd-readonly">Read-only</label>
+        <adw-dropdown buttonId="dd-readonly" readonly value="ml">
+          <adw-option value="mg">mg</adw-option><adw-option value="ml">mL</adw-option>
+        </adw-dropdown>
         <label for="dd-invalid">Invalid</label>
         <adw-dropdown buttonId="dd-invalid" invalid placeholder="Choose a unit">
           <adw-option value="mg">mg</adw-option><adw-option value="ml">mL</adw-option>
@@ -233,7 +237,7 @@ export const Interactive: Story = {
             <adw-option [value]="r">{{ r }}</adw-option>
           }
         </adw-dropdown>
-        <adw-dropdown aria-label="Ward" enableSearch searchMatchMode="substring">
+        <adw-dropdown aria-label="Ward" searchEnabled searchMatchMode="substring">
           <adw-option value="1">Cardiology</adw-option>
           <adw-option value="2">Neurology</adw-option>
           <adw-option value="3">Oncology</adw-option>
@@ -247,7 +251,7 @@ export const Interactive: Story = {
  * `autocomplete` turns the button into a text field (APG Combobox, list autocomplete): typing filters
  * the options and marks the match in bold, focus stays in the field (`aria-activedescendant`), Enter
  * picks, Escape closes and then clears. Text that names no option fails validation (`adwUnmatched`).
- * `loading` shows "Searching…"; `searchChange` and `searchMatchMode="none"` let an app load options.
+ * `loading` shows "Searching…"; `searchChanged` and `searchMatchMode="none"` let an app load options.
  */
 export const Autocomplete: Story = {
   render: () => ({

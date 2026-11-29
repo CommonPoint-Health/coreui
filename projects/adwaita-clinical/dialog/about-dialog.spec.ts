@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { Clipboard } from '@angular/cdk/clipboard';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
@@ -8,6 +8,7 @@ import { ADW_LIBRARY_CREDITS } from './library-credits';
 import { AdwAboutDialogHarness } from './testing/about-dialog-harness';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwAboutDialog],
   template: `
     <button id="opener" (click)="open.set(true)">About</button>

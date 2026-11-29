@@ -28,7 +28,7 @@ export class NumberText {
     const normalised = t
       .split(this.minus).join('-')
       .replace(/[−‒–]/g, '-') // other minus signs people type
-      .replace(/[\s  ']/g, '') // grouping spaces / apostrophes
+      .replace(/[\s']/g, '') // grouping spaces (\s includes no-break and narrow no-break) / apostrophes
       .split(this.decimal).join('.');
     // Anything else (letters, a second separator) is not a number.
     return /^[-+]?(\d+\.?\d*|\.\d+)$/.test(normalised) ? Number(normalised) : NaN;

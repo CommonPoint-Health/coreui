@@ -25,7 +25,8 @@ import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { Observable, Subject } from 'rxjs';
 import { AdwButton } from 'adwaita-clinical/button';
-import { AdwIcon, type IconName } from 'adwaita-clinical/icon';
+import { AdwIcon } from 'adwaita-clinical/icon';
+import { __STATUS_ICONS, __statusLabel } from 'adwaita-clinical';
 
 /** AdwToastPriority: high toasts show at once, putting the current one back in the queue. */
 export type ToastPriority = 'normal' | 'high';
@@ -37,30 +38,6 @@ export type ToastPriority = 'normal' | 'high';
  */
 export type ToastVariant = 'default' | 'success' | 'warning' | 'error' | 'urgent' | 'critical';
 
-/** The icon of each status (AdwBanner has the same). Internal. */
-export const __STATUS_ICONS = {
-  success: 'circle-check-symbolic',
-  warning: 'dialog-warning-symbolic',
-  error: 'dialog-error-symbolic',
-  urgent: 'alarm-clock-symbolic',
-  critical: 'dialog-error-symbolic',
-} as const satisfies Record<Exclude<ToastVariant, 'default'>, IconName>;
-
-/** The spoken name of a status, read before the message. Internal. */
-export function __statusLabel(variant: Exclude<ToastVariant, 'default'>): string {
-  switch (variant) {
-    case 'success':
-      return $localize`:@@adw.status.success:Success`;
-    case 'warning':
-      return $localize`:@@adw.status.warning:Warning`;
-    case 'error':
-      return $localize`:@@adw.status.error:Error`;
-    case 'urgent':
-      return $localize`:@@adw.status.urgent:Urgent`;
-    case 'critical':
-      return $localize`:@@adw.status.critical:Critical`;
-  }
-}
 
 /** What a custom title template gets: the toast as `$implicit`. */
 export interface ToastTitleContext {
@@ -90,11 +67,6 @@ export interface ToastOptions {
    */
   variant?: ToastVariant;
 }
-
-// adw-toast-overlay.c
-const SHOW_DURATION = 300;
-const HIDE_DURATION = 300;
-const REPLACE_DURATION = 500;
 
 const CLOSE = $localize`:@@adw.toast.dismiss:Dismiss`;
 const statusTitle = (status: string, title: string) => $localize`:@@adw.toast.status-title:${status}:status:: ${title}:title:`;
@@ -207,7 +179,7 @@ export class AdwToastWidget {
   });
   private readonly inhibitors = new Set<string>();
   /** Whether hover, focus or a press holds the timeout (inhibit_hide / uninhibit_hide). */
-  readonly inhibitChange = output<boolean>();
+  readonly inhibitChanged = output<boolean>();
 
   /** Internal: the title's text as shown, custom titles included. */
   __titleText(): string {
@@ -221,7 +193,7 @@ export class AdwToastWidget {
   protected inhibit(reason: string, on: boolean): void {
     if (on) this.inhibitors.add(reason);
     else this.inhibitors.delete(reason);
-    this.inhibitChange.emit(this.inhibitors.size > 0);
+    this.inhibitChanged.emit(this.inhibitors.size > 0);
   }
 }
 
@@ -262,7 +234,7 @@ let nextKey = 0;
     <ng-content />
     <div class="toasts">
       @for (s of shown(); track s.key) {
-        <adw-toast-widget [toast]="s.toast" [state]="s.state" (inhibitChange)="onInhibit(s, $event)"
+        <adw-toast-widget [toast]="s.toast" [state]="s.state" (inhibitChanged)="onInhibit(s, $event)"
                           (animationend)="onAnimationEnd(s, $event)" />
       }
     </div>

@@ -24,15 +24,11 @@ import {
   viewChild,
 } from '@angular/core';
 import {
-  AbstractControl,
-  ControlValueAccessor,
   NG_VALIDATORS,
   NG_VALUE_ACCESSOR,
-  ValidationErrors,
-  Validator,
 } from '@angular/forms';
 import { startOfDay } from 'date-fns';
-import { ADW_OVERRIDABLE, __ADW_OVERRIDE_PRESENTER, __overrideDescription, __statusClass, __uniqueId as uniqueId, type AdwOverridable, type StatusVariant, __loadStyles } from 'adwaita-clinical';
+import { ADW_OVERRIDABLE, __ADW_OVERRIDE_PRESENTER, __overrideDescription, __statusClass, __uniqueId as uniqueId, type AdwOverridable, type StatusVariant, __loadStyles, __AdwValidatingValueAccessor } from 'adwaita-clinical';
 import { AdwCalendar, __DateRangeSet, type AdwDateRange } from 'adwaita-clinical/calendar';
 import { AdwIcon } from 'adwaita-clinical/icon';
 import { AdwPopover } from 'adwaita-clinical/popover';
@@ -55,6 +51,35 @@ export function __placeUnder(popover: AdwPopover, field: HTMLElement): void {
   popover.__gap.set(6);
   popover.__position.set('below');
   popover.__owner.set(field);
+}
+
+/** In a date field, Enter reads the typed text and Alt+Down opens the calendar (APG Date Picker Dialog). Internal. */
+export function __dateFieldKeydown(event: KeyboardEvent, commit: () => void, openCalendar: () => void): void {
+  if (event.key === 'Enter') {
+    commit();
+  } else if (event.key === 'ArrowDown' && event.altKey) {
+    event.preventDefault();
+    openCalendar();
+  }
+}
+
+/** Shows the calendar popover under the field and, once rendered, moves the calendar to `day()` and focuses it. Internal. */
+export function __showCalendar(
+  popover: AdwPopover,
+  field: HTMLElement,
+  calendar: () => AdwCalendar,
+  day: () => Date,
+  injector: Injector,
+): void {
+  popover.show(field, 'none');
+  afterNextRender(
+    () => {
+      const c = calendar();
+      c.showDay(day());
+      c.focus();
+    },
+    { injector },
+  );
 }
 
 /**
@@ -80,14 +105,14 @@ export function __placeUnder(popover: AdwPopover, field: HTMLElement): void {
  * `adw-form-field` the message offers an "Override" link (outside one, call
  * `confirmOverride()`). Once confirmed, the error goes, the entry turns
  * `warning` (yellow) and the field says it is being overridden;
- * `override()` / `(overrideChange)` give the day, its range and reason, so the
+ * `override()` / `(overrideChanged)` give the day, its range and reason, so the
  * app can send the override along with the value. Choosing another day needs a
  * new confirmation. `min` and `max` stay hard limits.
  *
  * ```html
  * <adw-form-field label="Appointment">
  *   <adw-date-entry allowOverride [unavailable]="closedDays" [formControl]="date"
- *                   (overrideChange)="dateOverride.set($event)" />
+ *                   (overrideChanged)="dateOverride.set($event)" />
  * </adw-form-field>
  * ```
  */
@@ -160,7 +185,7 @@ export function __placeUnder(popover: AdwPopover, field: HTMLElement): void {
     '[class.overridden]': 'overridden()',
   },
 })
-export class AdwDateEntry implements ControlValueAccessor, Validator, AdwOverridable {
+export class AdwDateEntry extends __AdwValidatingValueAccessor<Date | null> implements AdwOverridable {
   /** Shared stylesheets, added to the page once (decision 0071). */
   protected readonly __styles = __loadStyles(__AdwEntryStyles, __AdwEntryWrapperStyles, __AdwDateEntryStyles);
   private readonly locale = inject(LOCALE_ID);
@@ -199,7 +224,7 @@ export class AdwDateEntry implements ControlValueAccessor, Validator, AdwOverrid
   readonly ariaLabelledby = input<string | null>(null, { alias: 'aria-labelledby' });
   readonly ariaDescribedby = input<string | null>(null, { alias: 'aria-describedby' });
   /** Emitted when the value starts or stops overriding an unavailable day (null when it stops). */
-  readonly overrideChange = output<AdwDateOverride | null>();
+  readonly overrideChanged = output<AdwDateOverride | null>();
 
   protected readonly chooseLabel = CHOOSE_DATE;
   protected readonly defaultPlaceholder = computed(() => datePlaceholder(this.locale));
@@ -267,15 +292,12 @@ export class AdwDateEntry implements ControlValueAccessor, Validator, AdwOverrid
     this.onValidatorChange();
   }
 
-  private readonly formDisabled = signal(false);
   protected readonly isDisabled = computed(() => this.disabled() || this.formDisabled());
   protected readonly calendarOpen = signal(false);
 
-  private onChange: (value: Date | null) => void = () => {};
-  protected onTouched: () => void = () => {};
-  private onValidatorChange: () => void = () => {};
 
   constructor() {
+    super();
     effect(() => {
       this.min();
       this.max();
@@ -289,7 +311,7 @@ export class AdwDateEntry implements ControlValueAccessor, Validator, AdwOverrid
       const o = this.override();
       if (o?.date.getTime() === last?.date.getTime() && o?.range === last?.range) return;
       last = o;
-      untracked(() => this.overrideChange.emit(o));
+      untracked(() => this.overrideChanged.emit(o));
     });
     afterNextRender(() => __placeUnder(this.popover(), this.field().nativeElement));
   }
@@ -330,12 +352,7 @@ export class AdwDateEntry implements ControlValueAccessor, Validator, AdwOverrid
   }
 
   protected onKeydown(event: KeyboardEvent): void {
-    if (event.key === 'Enter') {
-      this.commit();
-    } else if (event.key === 'ArrowDown' && event.altKey) {
-      event.preventDefault();
-      this.openCalendar();
-    }
+    __dateFieldKeydown(event, () => this.commit(), () => this.openCalendar());
   }
 
   protected toggleCalendar(): void {
@@ -347,16 +364,9 @@ export class AdwDateEntry implements ControlValueAccessor, Validator, AdwOverrid
   openCalendar(): void {
     if (this.isDisabled() || this.readonly()) return;
     this.commit();
-    this.popover().show(this.field().nativeElement, 'none');
+    const day = () => this.value() ?? this.today() ?? new Date();
+    __showCalendar(this.popover(), this.field().nativeElement, () => this.calendar(), day, this.injector);
     this.calendarOpen.set(true);
-    afterNextRender(
-      () => {
-        const calendar = this.calendar();
-        calendar.showDay(this.value() ?? this.today() ?? new Date());
-        calendar.focus();
-      },
-      { injector: this.injector },
-    );
   }
 
   protected pick(date: Date | null): void {
@@ -381,25 +391,5 @@ export class AdwDateEntry implements ControlValueAccessor, Validator, AdwOverrid
   writeValue(value: Date | null): void {
     this.unparsed.set(null);
     this.value.set(value ? startOfDay(value) : null);
-  }
-
-  registerOnChange(fn: (value: Date | null) => void): void {
-    this.onChange = fn;
-  }
-
-  registerOnTouched(fn: () => void): void {
-    this.onTouched = fn;
-  }
-
-  setDisabledState(disabled: boolean): void {
-    this.formDisabled.set(disabled);
-  }
-
-  validate(_control: AbstractControl): ValidationErrors | null {
-    return this.errors() as ValidationErrors | null;
-  }
-
-  registerOnValidatorChange(fn: () => void): void {
-    this.onValidatorChange = fn;
   }
 }

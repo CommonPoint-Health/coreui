@@ -87,7 +87,7 @@ const meta: Meta<AdwTabOverview> = {
         component:
           'Import from `adwaita-clinical/tab-view`. `adw-tab-overview` (AdwTabOverview) wraps the part of the app ' +
           'with an `adw-tab-view` and covers it, when `[(open)]`, with a grid of thumbnails of the pages, for small ' +
-          'screens without a tab bar: `view`, `title`, `enableSearch` (title, tooltip and the page\'s `keyword`), ' +
+          'screens without a tab bar: `view`, `title`, `searchEnabled` (title, tooltip and the page\'s `keyword`), ' +
           '`enableNewTab` with `(createTab)`, `secondaryMenu`, `inverted`. Thumbnails are static copies of the pages ' +
           'taken when it opens (decision 0037). Keys: arrows (mirrored in RTL), Home / End, Enter shows the page, ' +
           'Delete or Backspace closes it, Ctrl / ⌘+F or typing searches, Escape closes the search, then the overview. ' +

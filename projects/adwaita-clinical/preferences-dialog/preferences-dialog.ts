@@ -17,7 +17,6 @@ import {
   computed,
   contentChildren,
   effect,
-  forwardRef,
   inject,
   input,
   model,
@@ -42,7 +41,15 @@ import { AdwBottomBar, AdwToolbarView, AdwTopBar } from 'adwaita-clinical/toolba
 import { AdwTooltip } from 'adwaita-clinical/tooltip';
 import { AdwViewStack, AdwViewStackPage, AdwViewSwitcher, AdwViewSwitcherBar } from 'adwaita-clinical/view-stack';
 import { AdwPreferencesGroup, AdwPreferencesPage } from 'adwaita-clinical/preferences';
-import { __observeResize } from 'adwaita-clinical';
+import {
+  __observeResize,
+  __optionalNumber,
+  __isApplePlatform,
+  __isEditable,
+  __isPrimaryModifier,
+  __isTypeToSearchKey,
+  __twoWay,
+} from 'adwaita-clinical';
 
 
 const TITLE = $localize`:@@adw.preferences-dialog.title:Preferences`;
@@ -202,7 +209,7 @@ export class AdwHoldsPage {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'adw-preferences-dialog-declaration', style: 'display: none' },
   template: `
-    <adw-dialog [(open)]="open" [title]="title()" [contentWidth]="contentWidth()" [contentHeight]="contentHeight()"
+    <adw-dialog [(open)]="openState" [title]="title()" [contentWidth]="contentWidth()" [contentHeight]="contentHeight()"
                 [canClose]="canClose()" [presentation]="presentation()" sheetClass="preferences"
                 (closeAttempt)="closeAttempt.emit()" (closed)="onClosed()">
       <ng-template adwDialogContent>
@@ -237,7 +244,7 @@ export class AdwHoldsPage {
                                            [iconName]="page.iconName()" />
                     }
                   </adw-view-stack>
-                  <adw-view-switcher-bar adwBottomBar [stack]="stack" [reveal]="narrow()" [attr.aria-label]="title()" />
+                  <adw-view-switcher-bar adwBottomBar [stack]="stack" [revealed]="narrow()" [attr.aria-label]="title()" />
                 </adw-toolbar-view>
                 @if (searchActive()) {
                   @if (results().length) {
@@ -280,7 +287,10 @@ export class AdwPreferencesDialog {
   protected readonly emptyDescription = EMPTY_DESCRIPTION;
 
   /** Whether the dialog is shown. */
-  readonly open = model(false);
+  readonly open = input(false, { transform: booleanAttribute });
+  readonly openChange = output<boolean>();
+  /** Current `open`: follows the input; `set()` changes it from code and emits `openChange`. */
+  readonly openState = __twoWay(this.open, this.openChange);
   /** The dialog's title (AdwDialog:title), shown when there is no view switcher. Default "Preferences". */
   readonly title = input<string>(TITLE);
   /** Show the search button and let typing or Ctrl+F search (AdwPreferencesDialog:search-enabled). */
@@ -291,7 +301,7 @@ export class AdwPreferencesDialog {
   readonly contentWidth = input(640, { transform: numberAttribute });
   /** Height the dialog asks for (AdwDialog:content-height); its content's height when unset. */
   readonly contentHeight = input<number | undefined, unknown>(undefined, {
-    transform: (v: unknown) => (v === undefined || v === null || v === '' ? undefined : numberAttribute(v)),
+    transform: (v: unknown) => __optionalNumber(v) ?? undefined,
   });
   /** Escape, the dimming and the close button close it (AdwDialog:can-close). */
   readonly canClose = input(true, { transform: booleanAttribute });
@@ -362,7 +372,7 @@ export class AdwPreferencesDialog {
       if (el === observed) return;
       observer?.disconnect();
       observed = el;
-      if (!el || typeof ResizeObserver === 'undefined') return;
+      if (!el) return;
       observer ??= __observeResize(el, (entries) => {
         const entry = entries.at(-1);
         if (entry) this.width.set(entry.contentRect.width);
@@ -422,8 +432,8 @@ export class AdwPreferencesDialog {
   /** Ctrl+F opens the search (search_open_cb); with search enabled, typing a character starts it (key capture). */
   protected onRootKeydown(event: KeyboardEvent): void {
     if (!this.searchEnabled() || event.defaultPrevented || event.isComposing) return;
-    const primary = isApple(this.document) ? event.metaKey && !event.ctrlKey : event.ctrlKey && !event.metaKey;
-    if (primary && !event.altKey && !event.shiftKey && event.key.toLowerCase() === 'f') {
+    const apple = __isApplePlatform(this.document.defaultView?.navigator);
+    if (__isPrimaryModifier(event, apple) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === 'f') {
       if (this.searchActive()) {
         // Already open: Ctrl+F returns to the field.
         event.preventDefault();
@@ -434,9 +444,9 @@ export class AdwPreferencesDialog {
       this.searchActive.set(true);
       return;
     }
-    if (event.ctrlKey || event.metaKey || event.altKey || event.key.length !== 1 || event.key === ' ') return;
+    if (!__isTypeToSearchKey(event)) return;
     const target = event.target as HTMLElement | null;
-    if (target && isEditable(target)) return;
+    if (__isEditable(target)) return;
     // GtkSearchEntry:key-capture-widget: the character goes into the field.
     event.preventDefault();
     const field = this.field();
@@ -512,17 +522,8 @@ function isShown(row: HTMLElement, page: HTMLElement): boolean {
   return true;
 }
 
-function isEditable(el: HTMLElement): boolean {
-  return el.isContentEditable || el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement;
-}
-
 function insertText(field: HTMLInputElement, text: string): void {
   const end = field.selectionEnd ?? field.value.length;
   field.setRangeText(text, field.selectionStart ?? end, end, 'end');
   field.dispatchEvent(new Event('input', { bubbles: true }));
-}
-
-/** As AdwShortcutLabel: Ctrl is ⌘ on Apple systems. */
-function isApple(document: Document): boolean {
-  return /Mac|iPhone|iPad/.test(document.defaultView?.navigator?.platform ?? '');
 }

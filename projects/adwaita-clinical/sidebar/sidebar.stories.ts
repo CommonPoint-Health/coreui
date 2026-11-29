@@ -24,7 +24,7 @@ const items = `
   </adw-sidebar-section>
   <adw-sidebar-section title="Orders">
     <adw-sidebar-item title="Medications" iconName="pill-symbolic" subtitle="2 pending signature" />
-    <adw-sidebar-item title="Imaging" iconName="folder-symbolic" tooltip="No imaging orders" [enabled]="false" />
+    <adw-sidebar-item title="Imaging" iconName="folder-symbolic" tooltip="No imaging orders" disabled />
     <adw-sidebar-item title="Consults" iconName="stethoscope-symbolic" />
   </adw-sidebar-section>
   <adw-sidebar-section>
@@ -60,18 +60,18 @@ const meta: Meta<AdwSidebar> = {
       description: {
         component:
           'Import from `adwaita-clinical/sidebar`. `adw-sidebar` holds `adw-sidebar-section`s (`title`) of ' +
-          '`adw-sidebar-item`s (`title`, `subtitle`, `iconName`, `tooltip`, `enabled`, `visible`, `titleLines`, ' +
+          '`adw-sidebar-item`s (`title`, `subtitle`, `iconName`, `tooltip`, `disabled`, `visible`, `titleLines`, ' +
           '`subtitleLines`; `ng-template adwSidebarItemPrefix` / `adwSidebarItemSuffix` for extra content). Items are ' +
           'data: the sidebar builds the rows. `[(selected)]` is the index among all items (-1 = none); `activated` ' +
-          'emits the index on click / Enter / Space. `mode`: `sidebar` (a listbox named by `label`: one tab stop, ' +
+          'emits the index on click / Enter / Space. `mode`: `sidebar` (a listbox named by `aria-label`: one tab stop, ' +
           'arrows / Home / End move and select) or `page` (boxed lists of activatable rows, for a collapsed split ' +
           'view). `filter` (item → boolean) with an `[adwSidebarPlaceholder]` shown when nothing is left; ' +
           '`[adwSidebarPrefix]` / `[adwSidebarSuffix]` content. Put it in a `.sidebar-pane` for the sidebar colours. ' +
           'The `.navigation-sidebar` class is the styling hook. Drag and drop (decision 0040): `dropTypes` ' +
           '(`DataTransfer` types such as `text/uri-list` or `Files`) and `dropEffect` make every item a drop target; ' +
           '`dropped` emits `{ index, dataTransfer, types, effect }`. Any drag resting on an item for 500 ms selects and ' +
-          'activates it, unless the item sets `[dragMotionActivate]="false"`. Context menu: `menuModel` (or a section\'s ' +
-          '`menuModel`, which wins) takes an `adw-popover-menu`; a right click, long press, Shift+F10 or the Menu key ' +
+          'activates it, unless the item sets `[dragMotionActivate]="false"`. Context menu: `menu` (or a section\'s ' +
+          '`menu`, which wins) takes an `adw-popover-menu`; a right click, long press, Shift+F10 or the Menu key ' +
           'opens it under the item; `setupMenu` emits the item, then null when it closes, and `menuItem` holds it. ' +
           'Harnesses: `adwaita-clinical/sidebar/testing`.',
       },
@@ -88,7 +88,7 @@ export const Sidebar: Story = {
     template: `
       <div class="background" style="display: flex; gap: 16px; padding: 16px; align-items: start">
         <div class="sidebar-pane" style="${pane}">
-          <adw-sidebar label="Chart" [(selected)]="selected" (activated)="activated = $event">${items}</adw-sidebar>
+          <adw-sidebar aria-label="Chart" [(selected)]="selected" (activated)="activated = $event">${items}</adw-sidebar>
         </div>
         <span class="dimmed">Selected: {{ selected }} · activated: {{ activated }}</span>
       </div>`,
@@ -114,7 +114,7 @@ export const Search: Story = {
     template: `
       <div class="background" style="display: flex; gap: 16px; padding: 16px">
         <div class="sidebar-pane" style="${pane}">
-          <adw-sidebar label="Chart" [selected]="3" [filter]="filterFor(query)">
+          <adw-sidebar aria-label="Chart" [selected]="3" [filter]="filterFor(query)">
             <adw-search-entry adwSidebarPrefix>
               <input adw-entry type="search" aria-label="Search sections" [value]="query" (input)="query = $any($event.target).value" />
             </adw-search-entry>
@@ -123,7 +123,7 @@ export const Search: Story = {
           </adw-sidebar>
         </div>
         <div class="sidebar-pane" style="${pane}">
-          <adw-sidebar label="Empty" [filter]="filterFor('zzz')">
+          <adw-sidebar aria-label="Empty" [filter]="filterFor('zzz')">
             ${items}
             <adw-status-page adwSidebarPlaceholder compact iconName="edit-find-symbolic" title="No Results" />
           </adw-sidebar>
@@ -138,11 +138,11 @@ export const Panes: Story = {
     template: `
       <div class="background" style="display: flex; block-size: 360px">
         <div class="sidebar-pane" style="${pane}; block-size: auto">
-          <adw-sidebar label="Chart" [selected]="0">${items}</adw-sidebar>
+          <adw-sidebar aria-label="Chart" [selected]="0">${items}</adw-sidebar>
         </div>
         <div class="content-pane" style="display: flex; flex: 1 1 auto">
           <div class="sidebar-pane" style="${pane}; block-size: auto; inline-size: 220px">
-            <adw-sidebar label="Results" [selected]="1">
+            <adw-sidebar aria-label="Results" [selected]="1">
               <adw-sidebar-section>
                 <adw-sidebar-item title="Chemistry" />
                 <adw-sidebar-item title="Haematology" />
@@ -162,7 +162,7 @@ export const DropTargets: Story = {
     template: `
       <div class="background" style="display: flex; gap: 16px; padding: 16px; align-items: start">
         <div class="sidebar-pane" style="${pane}">
-          <adw-sidebar label="Folders" [dropTypes]="['text/plain']" dropEffect="move" [(selected)]="selected"
+          <adw-sidebar aria-label="Folders" [dropTypes]="['text/plain']" dropEffect="move" [(selected)]="selected"
                        (dropped)="last = 'Moved “' + $event.dataTransfer.getData('text/plain') + '” to item ' + $event.index">
             <adw-sidebar-section>
               <adw-sidebar-item title="Inbox" iconName="mail-unread-symbolic" />
@@ -184,7 +184,7 @@ export const DropTargets: Story = {
     const results = rows()[1]!;
     results.dispatchEvent(new DragEvent('dragenter', { bubbles: true, cancelable: true, dataTransfer }));
     results.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer }));
-    await waitFor(() => expect(results.hasAttribute('data-drop-active')).toBe(true));
+    await waitFor(() => expect(results.hasAttribute('data-ac-drop-active')).toBe(true));
     // Resting on the item selects it (drag-motion-activate).
     await waitFor(() => expect(rows()[1]!.getAttribute('aria-selected')).toBe('true'), { timeout: 2000 });
     results.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer }));
@@ -199,7 +199,7 @@ export const ContextMenu: Story = {
     template: `
       <div class="background" style="display: flex; gap: 16px; padding: 16px; align-items: start">
         <div class="sidebar-pane" style="${pane}">
-          <adw-sidebar #sidebar label="Chart" [(selected)]="selected" [menuModel]="itemMenu">${items}</adw-sidebar>
+          <adw-sidebar #sidebar aria-label="Chart" [(selected)]="selected" [menu]="itemMenu">${items}</adw-sidebar>
         </div>
         <span class="dimmed">Right-click an item, or press Shift+F10. Last: {{ last || '–' }}</span>
         <adw-popover-menu #itemMenu aria-label="Item">

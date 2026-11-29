@@ -23,7 +23,7 @@ const meta: Meta<AdwSpinButton> = {
         component:
           'Import from `adwaita-clinical/spin-button`. `adw-spin-button` (APG Spinbutton): value `number | null` ' +
           'via `[(value)]` or Angular forms; `min`, `max`, `step`, `page` (default 10 steps), `digits`, `wrap` ' +
-          '(emits `wrapped`), `snapToTicks`, `vertical`, `disabled`. ↑/↓ step, Page Up/Down page, Ctrl+Home/End ' +
+          '(emits `wrapped`), `snapToTicks`, `orientation`, `disabled`. ↑/↓ step, Page Up/Down page, Ctrl+Home/End ' +
           'go to the limits; typed text applies on Enter or blur. Numbers follow the app `LOCALE_ID`. Label it ' +
           'with `<label for>` + `inputId`, `aria-label` or `aria-labelledby`. Invalid controls show the red ' +
           '`.error` style. `parse` / `format` replace the number text (GtkSpinButton input / output), e.g. times; ' +
@@ -51,6 +51,8 @@ export const States: Story = {
         <adw-spin-button inputId="sb4" [min]="0" [max]="10" [formControl]="invalid" />
         <label for="sb5">Disabled</label>
         <adw-spin-button inputId="sb5" [min]="0" [max]="10" [value]="4" disabled />
+        <label for="sb6">Read-only</label>
+        <adw-spin-button inputId="sb6" [min]="0" [max]="10" [value]="4" readonly />
       </div>`,
   }),
 };
@@ -59,9 +61,9 @@ export const Vertical: Story = {
   render: () => ({
     template: `
       <div class="background" style="padding: 16px; display: flex; gap: 8px; align-items: center">
-        <adw-spin-button vertical aria-label="Hours" [min]="0" [max]="23" wrap [value]="9" />
+        <adw-spin-button orientation="vertical" aria-label="Hours" [min]="0" [max]="23" wrap [value]="9" />
         <span class="title-2" aria-hidden="true">:</span>
-        <adw-spin-button vertical aria-label="Minutes" [min]="0" [max]="59" wrap [value]="30" />
+        <adw-spin-button orientation="vertical" aria-label="Minutes" [min]="0" [max]="59" wrap [value]="30" />
       </div>`,
   }),
 };

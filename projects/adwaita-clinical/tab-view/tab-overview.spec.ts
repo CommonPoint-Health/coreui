@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestKey } from '@angular/cdk/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
@@ -16,6 +16,7 @@ interface Chart {
 }
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwTabView, AdwTabPage, AdwTabOverview, AdwTabButton],
   template: `
     <adw-tab-overview #overview [view]="view" [(open)]="open" enableNewTab (createTab)="add()">

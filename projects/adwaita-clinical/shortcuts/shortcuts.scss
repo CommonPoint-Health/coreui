@@ -18,7 +18,7 @@
       display: inline-flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 6px;
+      gap: var(--ac-spacing);
     }
 
     .keycap {
@@ -29,7 +29,6 @@
       background: color-mix(in srgb, currentColor 10%, transparent);
       box-shadow: inset 0 -2px var(--card-shade-color);
       text-align: center;
-      line-height: 1.2;
 
       @include high-contrast {
         box-shadow: inset 0 -2px var(--card-shade-color), 0 0 0 1px var(--border-color);
@@ -84,7 +83,7 @@
     .navigation-box {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: var(--ac-spacing);
       justify-content: center;
       margin-block-start: -12px;
 

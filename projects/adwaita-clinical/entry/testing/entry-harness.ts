@@ -80,6 +80,37 @@ export class AdwEntryHarness extends ComponentHarness {
   }
 }
 
+/** Harness for `adw-entry-wrapper` (an entry with icons or a progress bar). */
+export class AdwEntryWrapperHarness extends ComponentHarness {
+  static hostSelector = 'adw-entry-wrapper';
+
+  private readonly progressBar = this.locatorForOptional('.adw-entry-progress');
+
+  static with(options: BaseHarnessFilters = {}): HarnessPredicate<AdwEntryWrapperHarness> {
+    return new HarnessPredicate(AdwEntryWrapperHarness, options);
+  }
+
+  async getEntry(): Promise<AdwEntryHarness> {
+    return this.locatorFor(AdwEntryHarness)();
+  }
+
+  /** The progress in percent, or null while no bar shows. */
+  async getProgress(): Promise<number | null> {
+    const bar = await this.progressBar();
+    return bar ? Number(await bar.getAttribute('aria-valuenow')) : null;
+  }
+
+  /** The progress bar's accessible name, or null while no bar shows. */
+  async getProgressLabel(): Promise<string | null> {
+    return (await (await this.progressBar())?.getAttribute('aria-label')) ?? null;
+  }
+
+  /** Clicks the box outside the text, which focuses the text. */
+  async clickBox(): Promise<void> {
+    return (await this.host()).click(0, 0);
+  }
+}
+
 /** Harness for `adw-password-entry`. */
 export class AdwPasswordEntryHarness extends ComponentHarness {
   static hostSelector = '.adw-entry-wrapper.password';

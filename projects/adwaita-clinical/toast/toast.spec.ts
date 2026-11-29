@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, TemplateRef, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, TemplateRef, viewChild } from '@angular/core';
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
 import { AdwToast, AdwToastOverlay, AdwToastService, type ToastTitleContext } from './toast';
 import { AdwToastHarness } from './testing/toast-harness';
+import { AdwToastOverlayHarness } from './testing/toast-overlay-harness';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwToastOverlay],
   template: `
     <adw-toast-overlay><p>Page</p></adw-toast-overlay>
@@ -87,10 +89,12 @@ describe('AdwToast', () => {
   });
 
   it('dismisses the shown toast on Escape', async () => {
-    const { service, visible } = setup();
+    const { service, visible, loader } = setup();
     service.add({ title: 'Saved', timeout: 0 });
     await visible();
-    document.querySelector('.adw-toast button')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    const overlay = await loader.getHarness(AdwToastOverlayHarness);
+    expect(await Promise.all((await overlay.getToasts()).map((t) => t.getTitle()))).toEqual(['Saved']);
+    await overlay.pressEscape();
     expect(await visible()).toEqual([]);
   });
 

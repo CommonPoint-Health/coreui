@@ -17,8 +17,11 @@ import {
   model,
   signal,
   untracked,
+  DestroyRef,
+  type OnInit,
+  output,
 } from '@angular/core';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { NG_VALUE_ACCESSOR } from '@angular/forms';
 import { Directionality } from '@angular/cdk/bidi';
 import { FocusKeyManager } from '@angular/cdk/a11y';
 import { AdwEntry } from 'adwaita-clinical/entry';
@@ -36,8 +39,17 @@ import {
   rgbToHsv,
   toHex,
 } from './color';
-import { type AdwDropEvent, AdwDropTarget, __uniqueId as uniqueId, __loadStyles } from 'adwaita-clinical';
+import {
+  type AdwDropEvent,
+  AdwDropTarget,
+  __uniqueId as uniqueId,
+  __loadStyles,
+  __trackInvalid,
+  __AdwValueAccessor,
+  __twoWay,
+} from 'adwaita-clinical';
 import { __AdwColorChooserStyles } from './color-chooser-styles';
+import { hasModifierKey } from '@angular/cdk/keycodes';
 
 const COLUMNS = 9;
 const ROWS = 5;
@@ -111,8 +123,8 @@ const swatch = (hex: string, label: string): Swatch => {
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => AdwColorChooser), multi: true }],
   host: { class: 'adw-color-chooser', '(keydown.escape)': 'onEscape($event)' },
   template: `
-    @if (!editing()) {
-      <div class="palette" role="radiogroup" [attr.aria-label]="paletteLabel" (keydown)="onPaletteKey($event)">
+    @if (!editingState()) {
+      <div class="palette" role="radiogroup" [attr.aria-label]="paletteLabel" [attr.aria-invalid]="invalid() ? 'true' : null">
         @for (s of palette; track s.hex; let i = $index) {
           <button
             type="button"
@@ -130,7 +142,7 @@ const swatch = (hex: string, label: string): Swatch => {
             [attr.draggable]="isDisabled() ? null : 'true'"
             [adwContextMenu]="isDisabled() ? null : swatchMenu"
             (menuOpened)="menuTarget = { hex: s.hex, index: null }"
-            (keydown)="onSwatchKey($event, s.hex, null)"
+            (keydown)="onSwatchKey($event, s.hex, null); onPaletteKey($event)"
             (dragstart)="onDragStart($event, s.hex)"
             (click)="choose(s.hex)"
           >
@@ -145,7 +157,7 @@ const swatch = (hex: string, label: string): Swatch => {
         <button type="button" class="adw-color-swatch add" [attr.aria-label]="addLabel" [disabled]="isDisabled()" (click)="addCustom()">
           <adw-icon name="list-add-symbolic" />
         </button>
-        <div class="custom-swatches" role="radiogroup" [attr.aria-labelledby]="customId" (keydown)="onCustomKey($event)">
+        <div class="custom-swatches" role="radiogroup" [attr.aria-labelledby]="customId" [attr.aria-invalid]="invalid() ? 'true' : null">
           @for (s of custom(); track $index; let i = $index) {
             <button
               type="button"
@@ -167,7 +179,7 @@ const swatch = (hex: string, label: string): Swatch => {
               dropEffect="copy"
               [dropDisabled]="isDisabled()"
               (dropped)="onDrop(i, $event)"
-              (keydown)="onSwatchKey($event, s.hex, i)"
+              (keydown)="onSwatchKey($event, s.hex, i); onCustomKey($event)"
               (dragstart)="onDragStart($event, s.hex)"
               (click)="choose(s.hex)"
             >
@@ -237,12 +249,15 @@ const swatch = (hex: string, label: string): Swatch => {
     }
   `,
 })
-export class AdwColorChooser implements ControlValueAccessor {
+export class AdwColorChooser extends __AdwValueAccessor<string | null> implements OnInit {
   /** Shared stylesheets, added to the page once (decision 0071). */
   protected readonly __styles = __loadStyles(__AdwColorChooserStyles);
-  private readonly dir = inject(Directionality, { optional: true });
+  private readonly dir = inject(Directionality);
   private readonly el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly injector = inject(Injector);
+  private readonly destroyRef = inject(DestroyRef);
+  /** The bound form control is invalid and has been touched or changed. */
+  protected readonly invalid = signal(false);
 
   /** The colour, as hex (GtkColorChooser:rgba). */
   readonly value = model<string | null>(null);
@@ -251,7 +266,10 @@ export class AdwColorChooser implements ControlValueAccessor {
   /** Offer and keep transparency (GtkColorChooser:use-alpha). */
   readonly useAlpha = input(true, { transform: booleanAttribute });
   /** Showing the editor (GtkColorChooserWidget:show-editor). */
-  readonly editing = model(false);
+  readonly editing = input(false, { transform: booleanAttribute });
+  readonly editingChange = output<boolean>();
+  /** Current `editing`: follows the input; `set()` changes it from code and emits `editingChange`. */
+  readonly editingState = __twoWay(this.editing, this.editingChange);
   readonly disabled = input(false, { transform: booleanAttribute });
 
   protected readonly rows = ROWS;
@@ -295,11 +313,11 @@ export class AdwColorChooser implements ControlValueAccessor {
   protected readonly planeBackground = computed(() => {
     const hue = `hsl(${Math.round(this.hsv().h * 360)} 100% 50%)`;
     // gtkcolorplane.c: white → hue across, black upwards from the bottom.
-    const across = this.dir?.value === 'rtl' ? 'to left' : 'to right';
+    const across = this.dir.value === 'rtl' ? 'to left' : 'to right';
     return `linear-gradient(to top, rgb(0 0 0), transparent), linear-gradient(${across}, rgb(255 255 255), ${hue})`;
   });
   /** The sliders run from the inline start, so the gradients do too (a native range is mirrored in RTL). */
-  private readonly along = computed(() => (this.dir?.value === 'rtl' ? 'to left' : 'to right'));
+  private readonly along = computed(() => (this.dir.value === 'rtl' ? 'to left' : 'to right'));
   protected readonly hueGradient = computed(
     () => `linear-gradient(${this.along()}, ${[0, 60, 120, 180, 240, 300, 360].map((h) => `hsl(${h} 100% 50%)`).join(', ')})`,
   );
@@ -313,6 +331,7 @@ export class AdwColorChooser implements ControlValueAccessor {
   );
 
   constructor() {
+    super();
     // A value set from outside moves the editor too; the editor's own changes keep its hue.
     effect(() => {
       const hex = this.selectedHex();
@@ -322,10 +341,11 @@ export class AdwColorChooser implements ControlValueAccessor {
     });
   }
 
-  private readonly formDisabled = signal(false);
+  ngOnInit(): void {
+    __trackInvalid(this.injector, this.destroyRef, this.invalid);
+  }
+
   protected readonly isDisabled = computed(() => this.disabled() || this.formDisabled());
-  private onChange: (value: string | null) => void = () => {};
-  private onTouched: () => void = () => {};
 
   protected pct(n: number): number {
     return Math.round(n * 100);
@@ -371,7 +391,7 @@ export class AdwColorChooser implements ControlValueAccessor {
     this.editIndex.set(index);
     this.set(parseHex(hex)!);
     this.syncHsv();
-    this.editing.set(true);
+    this.editingState.set(true);
     afterNextRender(() => this.el.querySelector<HTMLElement>('.plane')?.focus(), { injector: this.injector });
   }
 
@@ -383,7 +403,7 @@ export class AdwColorChooser implements ControlValueAccessor {
   /** gtkcolorswatch.c key_controller_key_pressed: Enter / Space on the selected swatch customizes it. */
   protected onSwatchKey(event: KeyboardEvent, hex: string, customIndex: number | null): void {
     if (event.key !== 'Enter' && event.key !== ' ') return;
-    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (hasModifierKey(event)) return;
     if (this.selectedHex() !== hex) return;
     event.preventDefault();
     event.stopPropagation();
@@ -409,20 +429,20 @@ export class AdwColorChooser implements ControlValueAccessor {
   }
 
   protected onEscape(event: Event): void {
-    if (!this.editing()) return;
+    if (!this.editingState()) return;
     event.stopPropagation();
     event.preventDefault();
-    this.editing.set(false);
+    this.editingState.set(false);
     this.editIndex.set(null);
   }
 
-  // ---- palette keys: 2-D radio group (columns are hues, rows shades)
+  // palette keys: 2-D radio group (columns are hues, rows shades)
   protected onPaletteKey(event: KeyboardEvent): void {
-    const rtl = this.dir?.value === 'rtl';
+    const rtl = this.dir.value === 'rtl';
     const i = this.paletteStop();
     const col = Math.floor(i / ROWS);
     const row = i % ROWS;
-    let next: number | null = null;
+    let next: number | null;
     switch (event.key) {
       case 'ArrowUp': next = row > 0 ? i - 1 : null; break;
       case 'ArrowDown': next = row < ROWS - 1 ? i + 1 : null; break;
@@ -444,7 +464,7 @@ export class AdwColorChooser implements ControlValueAccessor {
     const options = list.map((swatch, index) => new CustomColorKeyOption(swatch, index, this.el));
     if (options.length === 0) return;
     const manager = new FocusKeyManager<CustomColorKeyOption>(options)
-      .withHorizontalOrientation(this.dir?.value === 'rtl' ? 'rtl' : 'ltr')
+      .withHorizontalOrientation(this.dir.value)
       .withVerticalOrientation(true)
       .withWrap()
       .withHomeAndEnd()
@@ -464,7 +484,7 @@ export class AdwColorChooser implements ControlValueAccessor {
     });
   }
 
-  // ---- editor
+  // editor
   protected onPlanePointer(event: PointerEvent): void {
     if (event.button !== 0) return;
     const plane = event.currentTarget as HTMLElement;
@@ -481,14 +501,14 @@ export class AdwColorChooser implements ControlValueAccessor {
   private planeAt(plane: HTMLElement, event: PointerEvent): void {
     const r = plane.getBoundingClientRect();
     let x = (event.clientX - r.left) / r.width;
-    if (this.dir?.value === 'rtl') x = 1 - x;
+    if (this.dir.value === 'rtl') x = 1 - x;
     const y = 1 - (event.clientY - r.top) / r.height;
     this.setHsv({ ...this.hsv(), s: Math.min(1, Math.max(0, x)), v: Math.min(1, Math.max(0, y)) });
   }
 
   /** gtkcolorplane.c key_controller_key_pressed: arrows move by 1 %, Shift by 10 %. */
   protected onPlaneKey(event: KeyboardEvent): void {
-    const rtl = this.dir?.value === 'rtl';
+    const rtl = this.dir.value === 'rtl';
     const step = event.shiftKey ? 0.1 : 0.01;
     const { s, v } = this.hsv();
     let ns = s;
@@ -535,7 +555,7 @@ export class AdwColorChooser implements ControlValueAccessor {
   private updateCustom(): void {
     const hex = this.selectedHex();
     const index = this.editIndex() ?? 0;
-    if (!this.editing() || !hex) return;
+    if (!this.editingState() || !hex) return;
     this.customColors.update((list) =>
       list.length > index ? list.map((h, i) => (i === index ? hex : h)) : [hex, ...list].slice(0, MAX_CUSTOM),
     );
@@ -557,17 +577,5 @@ export class AdwColorChooser implements ControlValueAccessor {
   writeValue(value: string | null): void {
     this.value.set(value ? toHex(parseHex(value) ?? { r: 1, g: 1, b: 1, a: 1 }) : null);
     this.syncHsv();
-  }
-
-  registerOnChange(fn: (value: string | null) => void): void {
-    this.onChange = fn;
-  }
-
-  registerOnTouched(fn: () => void): void {
-    this.onTouched = fn;
-  }
-
-  setDisabledState(disabled: boolean): void {
-    this.formDisabled.set(disabled);
   }
 }

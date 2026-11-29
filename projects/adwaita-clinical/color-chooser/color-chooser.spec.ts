@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, signal } from '@angular/core';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TestKey } from '@angular/cdk/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
@@ -8,6 +8,7 @@ import { hsvToRgb, parseHex, rgbToHsv, toHex } from './color';
 import { AdwColorButton } from './color-button';
 import { AdwColorChooser } from './color-chooser';
 import { AdwColorChooserHarness } from './testing/color-chooser-harness';
+import { AdwColorButtonHarness } from './testing/color-button-harness';
 
 describe('colour maths', () => {
   it('parses and formats hex, round-trips HSV', () => {
@@ -21,6 +22,7 @@ describe('colour maths', () => {
 });
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwColorChooser, AdwColorButton, ReactiveFormsModule],
   template: `
     <adw-color-chooser id="chooser" [(value)]="color" [(customColors)]="custom" />
@@ -139,12 +141,12 @@ describe('AdwColorChooser', () => {
     };
     fire('dragenter');
     fixture.detectChanges();
-    expect(target.hasAttribute('data-drop-active')).toBe(true);
+    expect(target.hasAttribute('data-ac-drop-active')).toBe(true);
     fire('drop');
     fixture.detectChanges();
     expect(host.custom()).toEqual(['#2190a4', '#9141ac']);
     // Palette swatches are drag sources only.
-    expect(purple.hasAttribute('data-drop-active')).toBe(false);
+    expect(purple.hasAttribute('data-ac-drop-active')).toBe(false);
   });
 });
 
@@ -170,5 +172,46 @@ describe('AdwColorButton', () => {
     [...host.querySelectorAll<HTMLButtonElement>('.buttons > button')].find((b) => b.textContent!.includes('Select'))!.click();
     await new Promise((r) => setTimeout(r, 30));
     expect(fixture.componentInstance.tag.value).toBe('#9141ac');
+  });
+});
+
+@Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [AdwColorChooser, AdwColorButton, ReactiveFormsModule],
+  template: `
+    <adw-color-chooser [formControl]="chosen" />
+    <button adw-color-button aria-label="Tag colour" [formControl]="tag"></button>
+  `,
+})
+class InvalidHost {
+  readonly chosen = new FormControl<string | null>(null, Validators.required);
+  readonly tag = new FormControl<string | null>(null, Validators.required);
+}
+
+describe('AdwColorChooser and AdwColorButton validity', () => {
+  it('set aria-invalid once the invalid control is touched', async () => {
+    const fixture = TestBed.createComponent(InvalidHost);
+    fixture.detectChanges();
+    const chooser = await TestbedHarnessEnvironment.loader(fixture).getHarness(AdwColorChooserHarness);
+    const button = await TestbedHarnessEnvironment.loader(fixture).getHarness(AdwColorButtonHarness);
+    expect(await chooser.isInvalid()).toBe(false);
+    expect(await button.isInvalid()).toBe(false);
+    fixture.componentInstance.chosen.markAsTouched();
+    fixture.componentInstance.tag.markAsTouched();
+    expect(await chooser.isInvalid()).toBe(true);
+    expect(await button.isInvalid()).toBe(true);
+    expect(await button.getColorDescription()).toBeNull();
+    fixture.componentInstance.tag.disable();
+    expect(await button.isDisabled()).toBe(true);
+  });
+
+  it('follows control.disable(): every swatch is disabled and a click chooses nothing', async () => {
+    const fixture = TestBed.createComponent(InvalidHost);
+    fixture.detectChanges();
+    const chooser = await TestbedHarnessEnvironment.loader(fixture).getHarness(AdwColorChooserHarness);
+    fixture.componentInstance.chosen.disable();
+    expect(await chooser.isDisabled()).toBe(true);
+    await chooser.selectSwatch((await chooser.getPaletteLabels())[0]!);
+    expect(fixture.componentInstance.chosen.value).toBeNull();
   });
 });

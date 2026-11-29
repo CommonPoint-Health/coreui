@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 // Derived from libadwaita src/adw-spinner.c and adw-spinner-paintable.c (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
-import { ChangeDetectionStrategy, Component, ViewEncapsulation, booleanAttribute, computed, input, numberAttribute } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ViewEncapsulation, booleanAttribute, computed, input } from '@angular/core';
+import { __optionalNumber } from 'adwaita-clinical';
 
 const LOADING = $localize`:@@adw.spinner.label:Loading`;
 
@@ -10,7 +11,7 @@ const LOADING = $localize`:@@adw.spinner.label:Loading`;
  *
  * ```html
  * <adw-spinner />                          <!-- 16px, "Loading" -->
- * <adw-spinner [size]="48" label="Loading results" />
+ * <adw-spinner [size]="48" aria-label="Loading results" />
  * <button adw-button disabled><adw-spinner decorative /> Saving</button>
  * ```
  *
@@ -37,7 +38,7 @@ const LOADING = $localize`:@@adw.spinner.label:Loading`;
   host: {
     class: 'adw-spinner',
     '[attr.role]': 'decorative() ? null : "progressbar"',
-    '[attr.aria-label]': 'decorative() ? null : label()',
+    '[attr.aria-label]': 'decorative() ? null : ariaLabel()',
     '[attr.aria-busy]': 'decorative() ? null : "true"',
     '[attr.aria-hidden]': 'decorative() ? "true" : null',
     '[style.--ac-spinner-size.px]': 'clampedSize()',
@@ -46,10 +47,10 @@ const LOADING = $localize`:@@adw.spinner.label:Loading`;
 export class AdwSpinner {
   /** Size in px, 16–64; null uses `--ac-spinner-size` (16px). */
   readonly size = input<number | null, unknown>(null, {
-    transform: (v: unknown) => (v === null || v === undefined || v === '' ? null : numberAttribute(v)),
+    transform: __optionalNumber,
   });
   /** Accessible name. */
-  readonly label = input(LOADING);
+  readonly ariaLabel = input<string>(LOADING, { alias: 'aria-label' });
   /** Hide it from assistive technology. */
   readonly decorative = input(false, { transform: booleanAttribute });
 

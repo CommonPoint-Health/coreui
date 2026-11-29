@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
@@ -7,6 +7,7 @@ import { AdwCheck } from './check';
 import { AdwCheckHarness } from './testing/check-harness';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwCheck, ReactiveFormsModule],
   template: `
     <label><input type="checkbox" adw-check id="consent" [formControl]="consent" /> Consent given</label>

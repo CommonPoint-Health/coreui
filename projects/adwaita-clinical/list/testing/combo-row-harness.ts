@@ -29,6 +29,11 @@ export class AdwComboRowHarness extends AdwActionRowHarness {
     return (await (await this.trigger()).getAttribute('aria-invalid')) === 'true';
   }
 
+  /** Whether the value cannot be changed (`aria-readonly`): the list stays closed. */
+  async isReadonly(): Promise<boolean> {
+    return (await (await this.trigger()).getAttribute('aria-readonly')) === 'true';
+  }
+
   /** Opens the list with a click on the row (does nothing if open). */
   async open(): Promise<void> {
     if (!(await this.isOpen())) await (await this.trigger()).click();

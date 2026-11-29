@@ -3,8 +3,9 @@
 // layout (decision 0055).
 
 @use '../styles/mixins' as *;
+@use '../styles/states' as st;
 
-$disabled: '[aria-disabled="true"]';
+$disabled: st.$disabled-aria;
 
 @layer adw.components {
   .adw-icon-link {

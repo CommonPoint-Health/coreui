@@ -62,8 +62,8 @@ import { AdwTooltip } from 'adwaita-clinical/tooltip';
           <button adw-button aria-label="Add" adwTooltip="Add"><adw-icon name="list-add-symbolic" /></button>
           <button adw-button circular aria-label="Edit" adwTooltip="Edit"><adw-icon name="document-edit-symbolic" /></button>
           <button adw-button flat aria-label="Delete" adwTooltip="Delete"><adw-icon name="user-trash-symbolic" /></button>
-          <button adw-button><adw-button-content icon="printer-symbolic" label="Print" /></button>
-          <button adw-button variant="suggested"><adw-button-content icon="list-add-symbolic" label="New Order" /></button>
+          <button adw-button><adw-button-content iconName="printer-symbolic" label="Print" /></button>
+          <button adw-button variant="suggested"><adw-button-content iconName="list-add-symbolic" label="New Order" /></button>
           <a adw-button href="#/overview">Link as button</a>
         </div>
         <div class="demo-row osd-row">
@@ -163,14 +163,14 @@ import { AdwTooltip } from 'adwaita-clinical/tooltip';
         </div>
         <span class="heading">Icon links</span>
         <div class="demo-row demo-wrap">
-          <a adw-icon-link icon="document-open-symbolic" href="#/lists">Discharge summary</a>
-          <a adw-icon-link icon="calendar-symbolic" iconPosition="end" href="#/forms">Next appointment</a>
+          <a adw-icon-link iconName="document-open-symbolic" href="#/lists">Discharge summary</a>
+          <a adw-icon-link iconName="calendar-symbolic" iconPosition="end" href="#/forms">Next appointment</a>
           <a adw-icon-link external href="https://gitlab.gnome.org/GNOME/libadwaita" target="_blank" rel="noopener">libadwaita</a>
-          <a adw-icon-link icon="people-symbolic" href="#/data" visited>Care team (visited)</a>
-          <a adw-icon-link icon="document-open-symbolic" href="#/data" disabled>Disabled</a>
+          <a adw-icon-link iconName="people-symbolic" href="#/data" visited>Care team (visited)</a>
+          <a adw-icon-link iconName="document-open-symbolic" href="#/data" disabled>Disabled</a>
         </div>
         <p>
-          In running text: review the <a adw-icon-link icon="document-open-symbolic" href="#/lists">prior authorization letter</a>
+          In running text: review the <a adw-icon-link iconName="document-open-symbolic" href="#/lists">prior authorization letter</a>
           before scheduling.
         </p>
       </section>

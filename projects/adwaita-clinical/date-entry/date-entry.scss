@@ -52,7 +52,7 @@
   .adw-date-time-entry {
     flex-direction: column;
     align-items: flex-start;
-    gap: 6px;
+    gap: var(--ac-spacing);
 
     > .date-time-group {
       display: flex;
@@ -64,7 +64,7 @@
 
     > .facility-time {
       margin: 0;
-      font-size: 87%;
+      font-size: 82%; // libadwaita .caption size
       opacity: var(--dim-opacity);
     }
   }

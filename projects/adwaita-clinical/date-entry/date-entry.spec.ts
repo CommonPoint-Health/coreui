@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, LOCALE_ID, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, LOCALE_ID, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { TestKey } from '@angular/cdk/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
@@ -20,6 +20,7 @@ const HOLIDAYS: AdwDateRange[] = [
 ];
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwDateEntry, ReactiveFormsModule],
   template: `<adw-date-entry aria-label="Appointment date" [min]="min" [unavailable]="holidays" [today]="today" [formControl]="date" />`,
 })
@@ -31,23 +32,27 @@ class DateHost {
 }
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwDateRangeEntry],
-  template: `<adw-date-range-entry aria-label="Leave" [unavailable]="holidays" [today]="today" [(value)]="range" />`,
+  template: `<adw-date-range-entry aria-label="Leave" [unavailable]="holidays" [today]="today" [(value)]="range" [invalid]="invalid()" />`,
 })
 class RangeHost {
+  readonly invalid = signal(false);
   readonly today = new Date(2026, 11, 1);
   readonly holidays = HOLIDAYS;
   readonly range = signal<AdwDateRange | null>({ start: new Date(2026, 11, 8), end: new Date(2026, 11, 18) });
 }
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwDateTimeEntry, ReactiveFormsModule],
   template: `
     <adw-date-time-entry aria-label="Procedure start" [timeZone]="zone()" facilityTimeZone="America/Los_Angeles"
-                         [unavailable]="surgery" [unavailableDates]="holidays" [formControl]="start" />
+                         [unavailable]="surgery" [unavailableDates]="holidays" [formControl]="start" [invalid]="invalid()" />
   `,
 })
 class DateTimeHost {
+  readonly invalid = signal(false);
   readonly zone = signal('America/Los_Angeles');
   readonly holidays = HOLIDAYS;
   // 9 December 2026, 13:00–15:00 in Los Angeles (UTC−8).
@@ -164,6 +169,15 @@ describe('AdwDateRangeEntry', () => {
     expect(host.range()?.end).toEqual(new Date(2026, 11, 18));
   });
 
+  it('marks both ends with invalid', async () => {
+    const { host, fixture, loader } = setup(RangeHost);
+    const range = await loader.getHarness(AdwDateRangeEntryHarness);
+    expect(await range.getInvalidEnds()).toEqual({ start: false, end: false });
+    host.invalid.set(true);
+    fixture.detectChanges();
+    expect(await range.getInvalidEnds()).toEqual({ start: true, end: true });
+  });
+
   it('chooses a range in the two-month calendar', async () => {
     const { host, loader } = setup(RangeHost);
     const entry = await loader.getHarness(AdwDateRangeEntryHarness);
@@ -222,6 +236,15 @@ describe('AdwDateTimeEntry', () => {
     expect(await (await entry.getTimeEntry()).getSegmentTexts()).toEqual(['01', '00', 'PM']);
   });
 
+  it('marks the time with invalid', async () => {
+    const { host, fixture, loader } = setup(DateTimeHost);
+    const time = await (await loader.getHarness(AdwDateTimeEntryHarness)).getTimeEntry();
+    expect(await time.isInvalid()).toBe(false);
+    host.invalid.set(true);
+    fixture.detectChanges();
+    expect(await time.isInvalid()).toBe(true);
+  });
+
   it('is incomplete with a date and no time', async () => {
     const { host, loader } = setup(DateTimeHost);
     const entry = await loader.getHarness(AdwDateTimeEntryHarness);
@@ -235,7 +258,7 @@ describe('overrides (decision 0070)', () => {
   @Component({
     imports: [AdwDateEntry, ReactiveFormsModule],
     template: `<adw-date-entry aria-label="Appointment date" allowOverride [min]="min" [unavailable]="holidays" [today]="today"
-                               [formControl]="date" (overrideChange)="overrides.push($event)" />`,
+                               [formControl]="date" (overrideChanged)="overrides.push($event)" />`,
   })
   class OverrideHost {
     readonly min = new Date(2026, 10, 24);
@@ -353,7 +376,7 @@ describe('overrides (decision 0070)', () => {
     @Component({
       imports: [AdwDateTimeEntry, ReactiveFormsModule],
       template: `<adw-date-time-entry aria-label="Procedure start" timeZone="America/Los_Angeles" allowOverride
-                                      [unavailable]="surgery" [formControl]="start" (overrideChange)="last = $event" />`,
+                                      [unavailable]="surgery" [formControl]="start" (overrideChanged)="last = $event" />`,
     })
     class DateTimeOverrideHost {
       readonly surgery = new DateTimeHost().surgery;

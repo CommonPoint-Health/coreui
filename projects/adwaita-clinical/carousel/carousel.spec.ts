@@ -1,17 +1,19 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 import { Directionality } from '@angular/cdk/bidi';
-import { Component, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
 import { TestKey } from '@angular/cdk/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
 import { AdwCarousel } from './carousel';
 import { AdwCarouselIndicatorDots, AdwCarouselIndicatorLines, carouselDots } from './carousel-indicators';
 import { AdwCarouselHarness } from './testing/carousel-harness';
+import { AdwCarouselIndicatorDotsHarness, AdwCarouselIndicatorLinesHarness } from './testing/carousel-indicators-harness';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwCarousel, AdwCarouselIndicatorDots, AdwCarouselIndicatorLines],
   template: `
-    <adw-carousel #c label="Summary" [orientation]="orientation()" [interactive]="interactive()">
+    <adw-carousel #c aria-label="Summary" [orientation]="orientation()" [interactive]="interactive()">
       <div>Allergies</div>
       <div aria-labelledby="meds">Medications <input /></div>
       <div role="tabpanel">Problems</div>
@@ -107,12 +109,16 @@ describe('AdwCarousel', () => {
   });
 
   it('draws one decorative dot and line per page', async () => {
-    const { el } = await setup();
-    const dots = el.querySelector('adw-carousel-indicator-dots')!;
-    expect(dots.getAttribute('aria-hidden')).toBe('true');
-    expect(dots.querySelectorAll('.dot').length).toBe(3);
-    expect(dots.querySelector('.dot.current')).toBe(dots.querySelector('.dot'));
-    expect(el.querySelectorAll('adw-carousel-indicator-lines .line:not(.active)').length).toBe(3);
+    const { el, fixture } = await setup();
+    const loader = TestbedHarnessEnvironment.loader(fixture);
+    const dots = await loader.getHarness(AdwCarouselIndicatorDotsHarness);
+    const lines = await loader.getHarness(AdwCarouselIndicatorLinesHarness);
+    expect(el.querySelector('adw-carousel-indicator-dots')!.getAttribute('aria-hidden')).toBe('true');
+    expect(await dots.getCount()).toBe(3);
+    expect(await dots.getCurrentIndex()).toBe(0);
+    expect(await dots.isEmpty()).toBe(false);
+    expect(await lines.getCount()).toBe(3);
+    expect(await lines.getOrientation()).toBe('horizontal');
   });
 
   it('sizes the dots as snapshot_dots does', () => {

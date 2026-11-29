@@ -24,12 +24,19 @@ import {
   viewChildren,
 } from '@angular/core';
 import { Directionality } from '@angular/cdk/bidi';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR, NgControl } from '@angular/forms';
-import { __observeResize, __uniqueId as uniqueId, __statusClass, type StatusVariant, __loadStyles } from 'adwaita-clinical';
-import { AdwChip, __ADW_CHIP_HOST, type __AdwChipHost } from 'adwaita-clinical/chip';
+import { NG_VALUE_ACCESSOR } from '@angular/forms';
+import { __observeResize, __uniqueId as uniqueId, __statusClass, type StatusVariant, __loadStyles, __trackInvalid, __AdwValueAccessor } from 'adwaita-clinical';
+import { AdwChip, __ADW_CHIP_HOST, __AdwFieldChipHost } from 'adwaita-clinical/chip';
 import { AdwIcon, type IconName } from 'adwaita-clinical/icon';
 import { AdwSpinner } from 'adwaita-clinical/spinner';
-import { DropdownController, type DropdownHost, type DropdownPopupConfig, type DropdownSearchMatchMode } from './dropdown-base';
+import {
+  DropdownController,
+  SEARCHING,
+  noMatchesLabel,
+  type MultipleDropdownHost,
+  type DropdownPopupConfig,
+  type DropdownSearchMatchMode,
+} from './dropdown-base';
 import { ADW_OPTION_PARENT, AdwOption, type AdwOptionParent } from './option';
 import { __AdwDropdownStyles } from './dropdown-styles';
 import { __AdwEntryWrapperStyles } from 'adwaita-clinical/entry';
@@ -64,6 +71,7 @@ import { __AdwEntryWrapperStyles } from 'adwaita-clinical/entry';
     <div
       #field
       class="adw-entry-wrapper multi-combo-field"
+      role="presentation"
       [class]="statusClass()"
       [class.collapsed]="collapsed()"
       [class.idle]="!focusWithin() && values().length > 0"
@@ -73,7 +81,7 @@ import { __AdwEntryWrapperStyles } from 'adwaita-clinical/entry';
       (focusout)="onFocusout($event)"
     >
       @for (v of values(); track $index) {
-        <adw-chip removable [iconName]="iconOf(v)" (removed)="dropdown.deselect(v)">{{ labelOf(v) }}</adw-chip>
+        <adw-chip [removable]="!readonly()" [iconName]="iconOf(v)" (removed)="dropdown.deselect(v)">{{ labelOf(v) }}</adw-chip>
       }
       <span #more class="adw-chip more" hidden></span>
       <input
@@ -86,6 +94,7 @@ import { __AdwEntryWrapperStyles } from 'adwaita-clinical/entry';
         [id]="inputId()"
         [placeholder]="values().length ? '' : placeholder()"
         [disabled]="controlDisabled()"
+        [readOnly]="readonly()"
         [attr.aria-label]="ariaLabel()"
         [attr.aria-labelledby]="ariaLabelledby()"
         [attr.aria-describedby]="ariaDescribedby()"
@@ -103,7 +112,7 @@ import { __AdwEntryWrapperStyles } from 'adwaita-clinical/entry';
         class="adw-entry-icon"
         tabindex="-1"
         aria-hidden="true"
-        [disabled]="controlDisabled()"
+        [disabled]="controlDisabled() || readonly()"
         (mousedown)="$event.preventDefault()"
         (click)="onArrowClick()"
       >
@@ -134,31 +143,31 @@ import { __AdwEntryWrapperStyles } from 'adwaita-clinical/entry';
   providers: [
     { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => AdwMultiCombo), multi: true },
     { provide: ADW_OPTION_PARENT, useExisting: forwardRef(() => AdwMultiCombo) },
-    { provide: __ADW_CHIP_HOST, useExisting: forwardRef(() => AdwMultiCombo) },
+    { provide: __ADW_CHIP_HOST, useFactory: () => inject(AdwMultiCombo).__chipHost },
   ],
   host: { class: 'adw-multi-combo' },
 })
-export class AdwMultiCombo<T = unknown>
-  implements ControlValueAccessor, OnInit, AdwOptionParent, __AdwChipHost
-{
+export class AdwMultiCombo<T = unknown> extends __AdwValueAccessor<T[]> implements OnInit, AdwOptionParent, MultipleDropdownHost<T> {
   /** Shared stylesheets, added to the page once (decision 0071). */
   protected readonly __styles = __loadStyles(__AdwEntryWrapperStyles, __AdwDropdownStyles);
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly dir = inject(Directionality, { optional: true });
+  private readonly dir = inject(Directionality);
 
   /** The chosen values. */
   readonly value = model<T[]>([]);
   /** Compares option values with the chosen ones (for objects). */
   readonly compareWith = input<(a: T | null, b: T | null) => boolean>((a, b) => a === b);
-  readonly searchMatchMode = input<DropdownSearchMatchMode>('substring');
+  readonly searchMatchMode = input<DropdownSearchMatchMode>('prefix');
   readonly placeholder = input('');
   /** Id of the text field, for `<label for>`. */
-  readonly inputId = input(uniqueId('adw-multi-combo-'));
+  readonly inputId = input(uniqueId('adw-multi-combo'));
   readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
   readonly ariaLabelledby = input<string | null>(null, { alias: 'aria-labelledby' });
   readonly ariaDescribedby = input<string | null>(null, { alias: 'aria-describedby' });
   readonly disabled = input(false, { transform: booleanAttribute });
+  /** The value shows and can be focused, but the user cannot change it: the list stays closed and chips cannot be removed. */
+  readonly readonly = input(false, { transform: booleanAttribute });
   /** Shows the control as invalid regardless of its form control. */
   readonly invalid = input(false, { transform: booleanAttribute });
   /**
@@ -172,31 +181,25 @@ export class AdwMultiCombo<T = unknown>
   /** Text of the row shown when no option matches. Default: `No results for "…"`. */
   readonly noMatchesText = input<string | null>(null);
   /** Emitted as the user types, for apps that load options themselves. */
-  readonly searchChange = output<string>();
+  readonly searchChanged = output<string>();
 
   readonly options = contentChildren(AdwOption, { descendants: true });
   readonly popupConfig: DropdownPopupConfig = { align: 'start', hasArrow: false, gap: 6 };
   readonly autocomplete = signal(true).asReadonly();
-  readonly multiple = signal(true).asReadonly();
-  readonly enableSearch = signal(false).asReadonly();
+  readonly multiple = true;
+  readonly searchEnabled = signal(false).asReadonly();
 
-  private readonly formDisabled = signal(false);
   readonly controlDisabled = computed(() => this.disabled() || this.formDisabled());
-  /** @internal (chip host) */
-  readonly isDisabled = this.controlDisabled;
   private readonly controlInvalid = signal(false);
   protected readonly isInvalid = computed(() => this.invalid() || this.controlInvalid());
   protected readonly statusClass = computed(() => __statusClass(this.isInvalid(), this.variant()));
 
-  // The controller types its value as T; with `multiple` it holds T[].
-  protected readonly dropdown = new DropdownController<T>(this as unknown as DropdownHost<T>);
+  protected readonly dropdown = new DropdownController<T>(this);
   readonly isOpen = this.dropdown.isOpen;
   protected readonly values = computed(() => this.value());
 
-  protected readonly searchingText = $localize`:@@adw.dropdown.searching:Searching…`;
-  protected readonly noMatches = computed(
-    () => this.noMatchesText() ?? $localize`:@@adw.dropdown.no-matches:No results for "${this.dropdown.search().trim()}:TEXT:"`,
-  );
+  protected readonly searchingText = SEARCHING;
+  protected readonly noMatches = computed(() => this.noMatchesText() ?? noMatchesLabel(this.dropdown.search()));
 
   /** Whether focus is inside the control (chips never collapse then). */
   protected readonly focusWithin = signal(false);
@@ -209,14 +212,15 @@ export class AdwMultiCombo<T = unknown>
   private readonly moreEl = viewChild.required<ElementRef<HTMLElement>>('more');
   private readonly popupEl = viewChild.required<ElementRef<HTMLElement>>('popup');
   private readonly chips = viewChildren(AdwChip);
+  /** @internal */
+  readonly __chipHost = new __AdwFieldChipHost(() => this.controlDisabled(), () => this.chips(), () => this.focus(), this.injector);
   /** Labels of chosen values whose options have gone (async sources). */
   private readonly labels = new Map<unknown, string>();
   private readonly icons = new Map<unknown, IconName | null>();
 
-  private onChange: (value: T[]) => void = () => {};
-  private onTouched: () => void = () => {};
 
   constructor() {
+    super();
     // Fold chips past the second line into "+n" while the control lacks focus.
     afterRenderEffect(() => {
       const chips = this.chips();
@@ -236,13 +240,7 @@ export class AdwMultiCombo<T = unknown>
   }
 
   ngOnInit(): void {
-    // Looked up here, not injected: NgControl depends on this accessor.
-    const control = this.injector.get(NgControl, null, { self: true, optional: true })?.control;
-    if (!control) return;
-    const update = () => this.controlInvalid.set(control.invalid && (control.touched || control.dirty));
-    update();
-    const sub = control.events.subscribe(update);
-    this.destroyRef.onDestroy(() => sub.unsubscribe());
+    __trackInvalid(this.injector, this.destroyRef, this.controlInvalid);
   }
 
   /** The label of a chosen value: its option's, else the last one seen. */
@@ -296,14 +294,14 @@ export class AdwMultiCombo<T = unknown>
     return this.popupEl().nativeElement;
   }
 
-  changed(value: T | null): void {
-    this.onChange((value ?? []) as unknown as T[]);
+  changed(value: T[]): void {
+    this.onChange(value);
   }
 
   touched(): void {}
 
-  searchChanged(text: string): void {
-    this.searchChange.emit(text);
+  searchTextChanged(text: string): void {
+    this.searchChanged.emit(text);
   }
 
   __optionClicked(option: AdwOption): void {
@@ -312,38 +310,6 @@ export class AdwMultiCombo<T = unknown>
 
   __optionHovered(option: AdwOption): void {
     this.dropdown.__optionHovered(option);
-  }
-
-  /** @internal (chip host) The remove buttons stay out of the tab order. */
-  tabIndexOf(): number {
-    return -1;
-  }
-
-  /** @internal */
-  readonly selection = () => 'none' as const;
-
-  /** @internal */
-  isSelected(): boolean {
-    return false;
-  }
-
-  /** @internal */
-  toggle(): void {}
-
-  /** @internal */
-  focused(): void {}
-
-  /** @internal Focus goes to the next chip, or to the field after the last one. */
-  willRemove(chip: AdwChip): void {
-    const index = this.chips().indexOf(chip);
-    afterNextRender(
-      () => {
-        const next = this.chips()[index];
-        if (next) next.focus();
-        else this.focus();
-      },
-      { injector: this.injector },
-    );
   }
 
   protected onFieldClick(event: MouseEvent): void {
@@ -357,7 +323,7 @@ export class AdwMultiCombo<T = unknown>
 
   protected onInputKeydown(event: KeyboardEvent): void {
     const field = this.inputEl().nativeElement;
-    const back = this.dir?.value === 'rtl' ? 'ArrowRight' : 'ArrowLeft';
+    const back = this.dir.value === 'rtl' ? 'ArrowRight' : 'ArrowLeft';
     if (event.key === back && field.selectionStart === 0 && field.selectionEnd === 0 && this.chips().length) {
       event.preventDefault();
       this.dropdown.close(false);
@@ -371,7 +337,7 @@ export class AdwMultiCombo<T = unknown>
     const chips = this.chips();
     const index = chips.findIndex((chip) => chip.focusTarget() === event.target);
     if (index < 0) return;
-    const rtl = this.dir?.value === 'rtl';
+    const rtl = this.dir.value === 'rtl';
     const step = { ArrowLeft: rtl ? 1 : -1, ArrowRight: rtl ? -1 : 1 }[event.key as 'ArrowLeft'];
     if (!step) return;
     event.preventDefault();
@@ -433,17 +399,5 @@ export class AdwMultiCombo<T = unknown>
 
   writeValue(value: T[] | null): void {
     this.value.set(value ?? []);
-  }
-
-  registerOnChange(fn: (value: T[]) => void): void {
-    this.onChange = fn;
-  }
-
-  registerOnTouched(fn: () => void): void {
-    this.onTouched = fn;
-  }
-
-  setDisabledState(disabled: boolean): void {
-    this.formDisabled.set(disabled);
   }
 }

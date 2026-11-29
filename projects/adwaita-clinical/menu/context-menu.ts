@@ -3,10 +3,11 @@
 // click, long press, Shift+F10, Menu) (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
 import { Directive, ElementRef, inject, input, output } from '@angular/core';
 import type { AdwPopoverMenu } from './popover-menu';
+import { hasModifierKey } from '@angular/cdk/keycodes';
 
 /** Shift+F10 or the Menu key: GTK's "menu.popup" keys. */
 export function isContextMenuKey(event: KeyboardEvent): boolean {
-  if (event.altKey || event.ctrlKey || event.metaKey) return false;
+  if (hasModifierKey(event, 'altKey', 'ctrlKey', 'metaKey')) return false;
   return (event.key === 'F10' && event.shiftKey) || (event.key === 'ContextMenu' && !event.shiftKey);
 }
 

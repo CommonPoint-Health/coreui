@@ -4,32 +4,25 @@
 import {
   ComponentRef,
   DestroyRef,
-  Directive,
   Injector,
   Signal,
   ViewContainerRef,
   WritableSignal,
   afterNextRender,
-  booleanAttribute,
   computed,
-  contentChildren,
   effect,
   inject,
-  input,
-  model,
-  output,
   signal,
   untracked,
 } from '@angular/core';
 import { ActiveDescendantKeyManager, Highlightable } from '@angular/cdk/a11y';
-import { AbstractControl, ControlValueAccessor, NgControl, ValidationErrors, Validator } from '@angular/forms';
 import { AdwPopover, type PopoverAlign, type PopoverPosition } from 'adwaita-clinical/popover';
 import { AdwOption, type AdwOptionParent } from './option';
-import { __uniqueId as uniqueId, __statusClass, type StatusVariant } from 'adwaita-clinical';
+import { __uniqueId as uniqueId } from 'adwaita-clinical';
 
 /**
  * How search matches option labels (GtkStringFilterMatchMode; GtkDropDown's default is prefix).
- * 'none' leaves the options as they are, for apps that filter them themselves (`searchChange`).
+ * 'none' leaves the options as they are, for apps that filter them themselves (`searchChanged`).
  */
 export type DropdownSearchMatchMode = 'prefix' | 'substring' | 'exact' | 'none';
 
@@ -41,13 +34,22 @@ export interface DropdownPopupConfig {
 }
 
 const PAGE = 10;
-/** What a DropdownController works for: AdwDropdown or AdwComboRow. Internal. */
-export interface DropdownHost<T> {
-  readonly value: WritableSignal<T | null>;
+
+/** The status row while options load (dropdown and multi combo). */
+export const SEARCHING = $localize`:@@adw.dropdown.searching:Searching…`;
+
+/** The status row when no option matches the typed text (dropdown and multi combo). */
+export function noMatchesLabel(search: string): string {
+  return $localize`:@@adw.dropdown.no-matches:No results for "${search.trim()}:TEXT:"`;
+}
+/** What every DropdownController host has. Internal. */
+interface DropdownHostBase<T> {
   readonly compareWith: Signal<(a: T | null, b: T | null) => boolean>;
-  readonly enableSearch: Signal<boolean>;
+  readonly searchEnabled: Signal<boolean>;
   readonly searchMatchMode: Signal<DropdownSearchMatchMode>;
   readonly controlDisabled: Signal<boolean>;
+  /** The value shows but the user cannot change it: the popup stays closed. */
+  readonly readonly: Signal<boolean>;
   readonly options: Signal<readonly AdwOption[]>;
   readonly popupConfig: DropdownPopupConfig;
   /** The element with role combobox (focus stays on it, or on the search entry). */
@@ -56,16 +58,48 @@ export interface DropdownHost<T> {
   anchor(): HTMLElement | undefined;
   /** The element with the search entry and listbox, which the popover shows while open. */
   popup(): HTMLElement | undefined;
-  /** The user chose a new value. */
-  changed(value: T | null): void;
   /** The popup closed (the control was touched). */
   touched(): void;
   /** Autocomplete mode: the trigger is a text field that filters the options (decision 0053). */
   readonly autocomplete?: Signal<boolean>;
   /** Autocomplete mode: the user typed `text`. */
-  searchChanged?(text: string): void;
-  /** Multiple selection (AdwMultiCombo): the value is an array and picking toggles. */
-  readonly multiple?: Signal<boolean>;
+  searchTextChanged?(text: string): void;
+}
+
+/** A host with one value: AdwDropdown, AdwComboRow. Internal. */
+export interface SingleDropdownHost<T> extends DropdownHostBase<T> {
+  readonly multiple?: false;
+  readonly value: WritableSignal<T | null>;
+  /** The user chose a new value. */
+  changed(value: T | null): void;
+}
+
+/** Multiple selection (AdwMultiCombo): the value is an array and picking toggles. Internal. */
+export interface MultipleDropdownHost<T> extends DropdownHostBase<T> {
+  readonly multiple: true;
+  readonly value: WritableSignal<T[]>;
+  /** The user changed the chosen values. */
+  changed(value: T[]): void;
+}
+
+/** What a DropdownController works for. Internal. */
+export type DropdownHost<T> = SingleDropdownHost<T> | MultipleDropdownHost<T>;
+
+/**
+ * The key manager's view of an option. AdwOption's `disabled` is a signal input, which
+ * Highlightable's boolean `disabled` does not accept; the skip predicate reads it instead.
+ */
+class OptionKey implements Highlightable {
+  constructor(readonly option: AdwOption) {}
+  setActiveStyles(): void {
+    this.option.setActiveStyles();
+  }
+  setInactiveStyles(): void {
+    this.option.setInactiveStyles();
+  }
+  getLabel(): string {
+    return this.option.getLabel();
+  }
 }
 
 /** Where `text` matches `label` under `mode`, as [start, end), or null. */
@@ -102,7 +136,7 @@ export class DropdownController<T = unknown> implements AdwOptionParent {
   private readonly popoverSig = signal<AdwPopover | null>(null);
   private popoverRef: ComponentRef<AdwPopover> | null = null;
   /** Whether the popup is open. */
-  readonly isOpen = computed(() => this.popoverSig()?.open() ?? false);
+  readonly isOpen = computed(() => this.popoverSig()?.openState() ?? false);
   /** The id of the active option while open (aria-activedescendant). */
   readonly activeId = signal<string | null>(null);
   /** Autocomplete mode: the text in the field. */
@@ -112,10 +146,12 @@ export class DropdownController<T = unknown> implements AdwOptionParent {
   /** How many options the search leaves. */
   readonly visibleCount: Signal<number>;
 
-  private readonly keys: ActiveDescendantKeyManager<Highlightable>;
+  private readonly keys: ActiveDescendantKeyManager<OptionKey>;
+  private readonly optionKeys = new WeakMap<AdwOption, OptionKey>();
 
   constructor(private readonly host: DropdownHost<T>) {
     this.selectedOption = computed(() => {
+      if (host.multiple) return null;
       const value = host.value();
       const compare = host.compareWith();
       return host.options().find((o) => compare(o.value() as T, value)) ?? null;
@@ -123,20 +159,17 @@ export class DropdownController<T = unknown> implements AdwOptionParent {
 
     // Disabled and filtered-out options are skipped. The options' `disabled`
     // is a signal input, so the manager gets its own predicate.
-    this.keys = new ActiveDescendantKeyManager<Highlightable>(
-      computed(() => [...host.options()] as unknown as Highlightable[]),
+    this.keys = new ActiveDescendantKeyManager<OptionKey>(
+      computed(() => host.options().map((o) => this.keyOf(o))),
       this.injector,
     )
       .withTypeAhead()
       .withHomeAndEnd()
       .withPageUpDown(true, PAGE)
-      .skipPredicate((o) => {
-        const option = o as unknown as AdwOption;
-        return option.disabled() || option.filteredOut();
-      });
+      .skipPredicate(({ option }) => option.disabled() || option.filteredOut());
     this.visibleCount = computed(() => host.options().filter((o) => !o.filteredOut()).length);
     this.keys.change.subscribe(() => {
-      const active = this.keys.activeItem as unknown as AdwOption | null;
+      const active = this.active();
       this.activeId.set(active?.id ?? null);
       active?.scrollIntoView();
     });
@@ -167,7 +200,7 @@ export class DropdownController<T = unknown> implements AdwOptionParent {
         option.match.set(mark ? range : null);
       }
       untracked(() => {
-        const active = this.keys.activeItem as unknown as AdwOption | null;
+        const active = this.active();
         if (this.isOpen() && (!active || active.filteredOut())) this.keys.setFirstItemActive();
       });
     });
@@ -187,6 +220,17 @@ export class DropdownController<T = unknown> implements AdwOptionParent {
     });
   }
 
+  private keyOf(option: AdwOption): OptionKey {
+    let key = this.optionKeys.get(option);
+    if (!key) this.optionKeys.set(option, (key = new OptionKey(option)));
+    return key;
+  }
+
+  /** The active option while open. */
+  private active(): AdwOption | null {
+    return this.keys.activeItem?.option ?? null;
+  }
+
   /** Whether the trigger is an autocomplete text field. */
   isAutocomplete(): boolean {
     return this.host.autocomplete?.() ?? false;
@@ -194,26 +238,27 @@ export class DropdownController<T = unknown> implements AdwOptionParent {
 
   /** Whether the value is an array of chosen values (AdwMultiCombo). */
   isMultiple(): boolean {
-    return this.host.multiple?.() ?? false;
+    return this.host.multiple === true;
   }
 
   /** The chosen values with multiple selection. */
   values(): T[] {
-    const value = this.host.value() as unknown;
-    return Array.isArray(value) ? (value as T[]) : [];
+    return this.host.multiple ? this.host.value() : [];
   }
 
   /** Multiple selection: removes `value` from the chosen values. */
   deselect(value: T): void {
-    const compare = this.host.compareWith();
-    const next = this.values().filter((v) => !compare(v, value));
-    this.host.value.set(next as unknown as T);
-    this.host.changed(next as unknown as T);
+    const host = this.host;
+    if (!host.multiple) return;
+    const compare = host.compareWith();
+    const next = host.value().filter((v) => !compare(v, value));
+    host.value.set(next);
+    host.changed(next);
   }
 
   /** Opens the popup with `focus` as the active option. */
   open(focus: 'selected' | 'first' | 'last' = 'selected'): void {
-    if (this.host.controlDisabled() || this.isOpen()) return;
+    if (this.host.controlDisabled() || this.host.readonly() || this.isOpen()) return;
     const anchor = this.host.anchor();
     const popup = this.host.popup();
     if (!anchor || !popup) return;
@@ -221,14 +266,14 @@ export class DropdownController<T = unknown> implements AdwOptionParent {
     // GtkDropDown makes the popup at least as wide as the button.
     popup.style.minInlineSize = this.host.popupConfig.align === 'start' ? `${anchor.offsetWidth}px` : '';
     popover.__setElement(popup);
-    popover.show(anchor, this.host.enableSearch() && !this.isAutocomplete() ? 'first' : 'none');
+    popover.show(anchor, this.host.searchEnabled() && !this.isAutocomplete() ? 'first' : 'none');
     afterNextRender(
       () => {
         const selected = this.selectedOption();
         if (this.isAutocomplete() && this.search()) {
           this.keys.setFirstItemActive();
         } else if (focus === 'selected' && selected && !selected.filteredOut()) {
-          this.keys.setActiveItem(selected as unknown as Highlightable);
+          this.keys.setActiveItem(this.keyOf(selected));
         } else if (focus === 'last') {
           this.keys.setLastItemActive();
         } else {
@@ -258,7 +303,8 @@ export class DropdownController<T = unknown> implements AdwOptionParent {
   select(option: AdwOption): void {
     if (option.disabled()) return;
     const value = option.value() as T;
-    if (this.isMultiple()) {
+    const host = this.host;
+    if (host.multiple) {
       // Picking toggles and keeps the list open (APG multi-select listbox).
       const compare = this.host.compareWith();
       const values = this.values();
@@ -266,13 +312,13 @@ export class DropdownController<T = unknown> implements AdwOptionParent {
         this.deselect(value);
       } else {
         const next = [...values, value];
-        this.host.value.set(next as unknown as T);
-        this.host.changed(next as unknown as T);
+        host.value.set(next);
+        host.changed(next);
         // The query did its job: clear it so the next one starts fresh and the whole list shows again.
         if (this.isAutocomplete() && this.text()) {
           this.text.set('');
           this.search.set('');
-          this.host.searchChanged?.('');
+          this.host.searchTextChanged?.('');
         }
       }
       return;
@@ -282,9 +328,9 @@ export class DropdownController<T = unknown> implements AdwOptionParent {
       this.search.set('');
       this.unmatched.set(false);
     }
-    if (!this.host.compareWith()(value, this.host.value())) {
-      this.host.value.set(value);
-      this.host.changed(value);
+    if (!host.compareWith()(value, host.value())) {
+      host.value.set(value);
+      host.changed(value);
     }
     this.close();
   }
@@ -294,19 +340,19 @@ export class DropdownController<T = unknown> implements AdwOptionParent {
   }
 
   __optionHovered(option: AdwOption): void {
-    this.keys.setActiveItem(option as unknown as Highlightable);
+    this.keys.setActiveItem(this.keyOf(option));
   }
 
   /** Keys on the trigger or the search entry (APG Select-only Combobox). */
   onKeydown(event: KeyboardEvent): void {
-    if (this.host.controlDisabled()) return;
+    if (this.host.controlDisabled() || this.host.readonly()) return;
     if (this.isAutocomplete()) {
       this.onAutocompleteKeydown(event);
       return;
     }
-    const inSearch = this.host.enableSearch() && event.target !== this.host.trigger();
+    const inSearch = this.host.searchEnabled() && event.target !== this.host.trigger();
     const open = this.isOpen();
-    const active = this.keys.activeItem as unknown as AdwOption | null;
+    const active = this.active();
 
     if (!open) {
       switch (event.key) {
@@ -324,7 +370,7 @@ export class DropdownController<T = unknown> implements AdwOptionParent {
           return;
       }
       // Typing opens the list on the first match (APG).
-      if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey && !this.host.enableSearch()) {
+      if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey && !this.host.searchEnabled()) {
         this.open('first');
         afterNextRender(() => this.keys.onKeydown(event), { injector: this.injector });
       }
@@ -378,7 +424,7 @@ export class DropdownController<T = unknown> implements AdwOptionParent {
     this.text.set(text);
     this.search.set(text);
     this.unmatched.set(false);
-    this.host.searchChanged?.(text);
+    this.host.searchTextChanged?.(text);
     if (text.trim()) {
       if (this.isOpen()) afterNextRender(() => this.keys.setFirstItemActive(), { injector: this.injector });
       else this.open('first');
@@ -421,14 +467,15 @@ export class DropdownController<T = unknown> implements AdwOptionParent {
   }
 
   private setValue(value: T | null): void {
-    if (this.host.compareWith()(value, this.host.value())) return;
-    this.host.value.set(value);
-    this.host.changed(value);
+    const host = this.host;
+    if (host.multiple || host.compareWith()(value, host.value())) return;
+    host.value.set(value);
+    host.changed(value);
   }
 
   private onAutocompleteKeydown(event: KeyboardEvent): void {
     const open = this.isOpen();
-    const active = this.keys.activeItem as unknown as AdwOption | null;
+    const active = this.active();
     switch (event.key) {
       case 'ArrowDown':
       case 'ArrowUp':
@@ -465,7 +512,7 @@ export class DropdownController<T = unknown> implements AdwOptionParent {
           this.text.set('');
           this.search.set('');
           (event.target as HTMLInputElement).value = '';
-          this.host.searchChanged?.('');
+          this.host.searchTextChanged?.('');
         }
         return;
       case 'Tab':
@@ -516,142 +563,5 @@ export class DropdownController<T = unknown> implements AdwOptionParent {
       this.popoverSig.set(popover);
     }
     return this.popoverRef.instance;
-  }
-}
-
-/** Inputs, forms support and option handling of AdwDropdown. Internal. */
-@Directive({})
-export abstract class AdwDropdownBase<T = unknown>
-  implements ControlValueAccessor, Validator, AdwOptionParent, DropdownHost<T>
-{
-  protected readonly injector = inject(Injector);
-
-  /** The selected option's value (GtkDropDown:selected). */
-  readonly value = model<T | null>(null);
-  /** Compares option values with the value (for objects). */
-  readonly compareWith = input<(a: T | null, b: T | null) => boolean>((a, b) => a === b);
-  readonly disabled = input(false, { transform: booleanAttribute });
-  /** Shows a search entry above the options (GtkDropDown:enable-search). */
-  readonly enableSearch = input(false, { transform: booleanAttribute });
-  readonly searchMatchMode = input<DropdownSearchMatchMode>('prefix');
-  /** Shows the control as invalid regardless of its form control. */
-  readonly invalid = input(false, { transform: booleanAttribute });
-  /**
-   * A status colour (decision 0068), e.g. `warning` for a value outside the
-   * reference range. A failed validation shows `error` instead. Say what the
-   * status means in the field's hint; colour alone does not (WCAG 1.4.1).
-   */
-  readonly variant = input<StatusVariant | null>(null);
-  /**
-   * Makes the control a text field that filters the options as you type (APG
-   * Combobox with list autocomplete; decision 0053). Text that names no option
-   * leaves the value null and fails validation with `adwUnmatched`.
-   */
-  readonly autocomplete = input(false, { transform: booleanAttribute });
-  /** Autocomplete: shows a "Searching…" row, while an app loads options for the text. */
-  readonly loading = input(false, { transform: booleanAttribute });
-  /** Text of the row shown when no option matches. Default: `No results for "…"`. */
-  readonly noMatchesText = input<string | null>(null);
-  /** Autocomplete: emitted as the user types, for apps that load options themselves. */
-  readonly searchChange = output<string>();
-
-  readonly options = contentChildren(AdwOption, { descendants: true });
-
-  protected readonly formDisabled = signal(false);
-  readonly controlDisabled = computed(() => this.disabled() || this.formDisabled());
-  private readonly controlInvalid = signal(false);
-  protected readonly isInvalid = computed(
-    () => this.invalid() || this.controlInvalid() || this.dropdown.unmatched(),
-  );
-  protected readonly statusClass = computed(() => __statusClass(this.isInvalid(), this.variant()));
-
-  abstract readonly popupConfig: DropdownPopupConfig;
-  abstract trigger(): HTMLElement | undefined;
-  abstract anchor(): HTMLElement | undefined;
-  abstract popup(): HTMLElement | undefined;
-
-  protected readonly dropdown = new DropdownController<T>(this);
-  /** The option holding the value. */
-  readonly selectedOption = this.dropdown.selectedOption;
-  /** Whether the popup is open. */
-  readonly isOpen = this.dropdown.isOpen;
-  /** The row text when nothing matches. */
-  protected readonly noMatches = computed(
-    () => this.noMatchesText() ?? $localize`:@@adw.dropdown.no-matches:No results for "${this.dropdown.search().trim()}:TEXT:"`,
-  );
-  protected readonly searchingText = $localize`:@@adw.dropdown.searching:Searching…`;
-
-  private onChange: (value: T | null) => void = () => {};
-  private onValidatorChange: () => void = () => {};
-  protected onTouched: () => void = () => {};
-
-  constructor() {
-    afterNextRender(() => {
-      // Looked up here, not injected: NgControl depends on this accessor.
-      const control = this.injector.get(NgControl, null, { self: true, optional: true })?.control;
-      if (!control) return;
-      const update = () => this.controlInvalid.set(control.invalid && (control.touched || control.dirty));
-      update();
-      const sub = control.events.subscribe(update);
-      this.injector.get(DestroyRef).onDestroy(() => sub.unsubscribe());
-    });
-    effect(() => {
-      this.dropdown.unmatched();
-      untracked(() => this.onValidatorChange());
-    });
-  }
-
-  searchChanged(text: string): void {
-    this.searchChange.emit(text);
-  }
-
-  validate(_control: AbstractControl): ValidationErrors | null {
-    return this.dropdown.unmatched() ? { adwUnmatched: { text: this.dropdown.text().trim() } } : null;
-  }
-
-  registerOnValidatorChange(fn: () => void): void {
-    this.onValidatorChange = fn;
-  }
-
-  /** Opens the list. */
-  open(focus: 'selected' | 'first' | 'last' = 'selected'): void {
-    this.dropdown.open(focus);
-  }
-
-  /** Closes the list. */
-  close(): void {
-    this.dropdown.close();
-  }
-
-  changed(value: T | null): void {
-    this.onChange(value);
-  }
-
-  touched(): void {
-    this.onTouched();
-  }
-
-  __optionClicked(option: AdwOption): void {
-    this.dropdown.__optionClicked(option);
-  }
-
-  __optionHovered(option: AdwOption): void {
-    this.dropdown.__optionHovered(option);
-  }
-
-  writeValue(value: T | null): void {
-    this.value.set(value);
-  }
-
-  registerOnChange(fn: (value: T | null) => void): void {
-    this.onChange = fn;
-  }
-
-  registerOnTouched(fn: () => void): void {
-    this.onTouched = fn;
-  }
-
-  setDisabledState(disabled: boolean): void {
-    this.formDisabled.set(disabled);
   }
 }

@@ -139,7 +139,7 @@ $max-wide-width: 37.5rem; // 600sp
         }
 
         &.has-heading.has-body {
-          gap: 6px;
+          gap: var(--ac-spacing);
         }
       }
 

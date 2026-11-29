@@ -35,7 +35,7 @@
       > .header {
         display: flex;
         align-items: center;
-        gap: 6px;
+        gap: var(--ac-spacing);
         min-block-size: var(--ac-row-min-height);
         // GtkBox children vexpand: the header fills the row's height.
         flex: 1 1 auto;
@@ -82,7 +82,7 @@
         > .suffixes {
           display: flex;
           align-items: center;
-          gap: 6px;
+          gap: var(--ac-spacing);
           flex: none;
 
           &:empty {

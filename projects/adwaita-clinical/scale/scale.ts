@@ -18,9 +18,10 @@ import {
   numberAttribute,
   signal,
 } from '@angular/core';
+import { Directionality } from '@angular/cdk/bidi';
 import { NgControl } from '@angular/forms';
 import { __AdwScaleStyles } from './scale-styles';
-import { __loadStyles } from 'adwaita-clinical';
+import { __loadStyles, __optionalNumber } from 'adwaita-clinical';
 
 /** A mark on a scale (gtk_scale_add_mark). */
 export interface ScaleMark {
@@ -34,7 +35,7 @@ export interface ScaleMark {
 /**
  * A slider (GtkScale) on a native `<input type="range">`: role, keyboard
  * (arrows, Page Up/Down, Home/End) and Angular forms are the browser's and
- * Angular's own (decision 0008). Put it in `adw-scale` for marks or a value
+ * Angular's own (decision 0008). Put it in `adw-scale-wrapper` for marks or a value
  * label.
  *
  * ```html
@@ -81,19 +82,21 @@ export class AdwScale implements OnInit {
   readonly el = inject<ElementRef<HTMLInputElement>>(ElementRef).nativeElement;
   private readonly ngControl = inject(NgControl, { self: true, optional: true });
   private readonly destroyRef = inject(DestroyRef);
+  private readonly dir = inject(Directionality);
 
   readonly min = input(0, { transform: numberAttribute });
   readonly max = input(100, { transform: numberAttribute });
   /** Step; `any` for continuous values. */
   readonly step = input<number | 'any'>(1);
-  /** Vertical slider, minimum at the bottom (GtkOrientable). */
-  readonly vertical = input(false, { transform: booleanAttribute });
+  /** GtkOrientable: `vertical` puts the minimum at the bottom. */
+  readonly orientation = input<'horizontal' | 'vertical'>('horizontal');
+  protected readonly vertical = computed(() => this.orientation() === 'vertical');
   /** The value, when bound with `[(value)]` rather than forms. */
   readonly value = model<number | null>(null);
   /** Highlight the trough from the minimum to the value (GtkScale:has-origin). */
   readonly hasOrigin = input(true, { transform: booleanAttribute });
   /** The fill level, or null for none (GtkRange:fill-level). */
-  readonly fillLevel = input<number | null>(null);
+  readonly fillLevel = input<number | null, unknown>(null, { transform: __optionalNumber });
   /** Draw the fill level on the trough (GtkRange:show-fill-level). */
   readonly showFillLevel = input(false, { transform: booleanAttribute });
   /** The value cannot pass the fill level (GtkRange:restrict-to-fill-level). */
@@ -210,7 +213,7 @@ export class AdwScale implements OnInit {
   /** Position along the scale's travel, growing towards the maximum (mirrored in RTL; up when vertical). */
   private coordinate(event: PointerEvent): number {
     if (this.vertical()) return -event.clientY;
-    return getComputedStyle(this.el).direction === 'rtl' ? -event.clientX : event.clientX;
+    return this.dir.value === 'rtl' ? -event.clientX : event.clientX;
   }
 
   protected onInput(): void {
@@ -232,16 +235,16 @@ interface PlacedMark {
  *
  * ```html
  * <label for="vol">Volume</label>
- * <adw-scale drawValue [digits]="0" [marks]="[{ value: 0, label: 'Off' }, { value: 50 }, { value: 100, label: 'Max' }]">
+ * <adw-scale-wrapper drawValue [digits]="0" [marks]="[{ value: 0, label: 'Off' }, { value: 50 }, { value: 100, label: 'Max' }]">
  *   <input type="range" adw-scale id="vol" [(value)]="volume" />
- * </adw-scale>
+ * </adw-scale-wrapper>
  * ```
  *
  * The value label and marks are visual only (`aria-hidden`); the input carries
  * the value. Numbers use the app's `LOCALE_ID` and `digits` (GtkScale:digits).
  */
 @Component({
-  selector: 'adw-scale',
+  selector: 'adw-scale-wrapper',
   exportAs: 'adwScaleWrapper',
   template: `
     @if (drawValue() && (valuePosition() === 'top' || valuePosition() === 'start')) {
@@ -284,7 +287,7 @@ interface PlacedMark {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'adw-scale-wrapper',
-    '[class.vertical]': 'scale()?.vertical()',
+    '[class.vertical]': 'scale()?.orientation() === "vertical"',
     '[class.marks-before]': 'before().length > 0',
     '[class.marks-after]': 'after().length > 0',
     '[class.value-inline]': 'drawValue() && (valuePosition() === "start" || valuePosition() === "end")',

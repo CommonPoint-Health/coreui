@@ -20,9 +20,11 @@ import {
   output,
   signal,
   untracked,
+  DestroyRef,
+  type OnInit,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { NG_VALUE_ACCESSOR } from '@angular/forms';
 import { Directionality } from '@angular/cdk/bidi';
 import {
   addDays,
@@ -41,11 +43,11 @@ import {
   startOfWeek,
 } from 'date-fns';
 import { AdwIcon } from 'adwaita-clinical/icon';
-import { __uniqueId as uniqueId } from 'adwaita-clinical';
+import { __uniqueId as uniqueId, __trackInvalid, __AdwValueAccessor } from 'adwaita-clinical';
 import { __DateRangeSet, dayKey, normalizeRange, type AdwDateRange } from './date-range';
 
 /** What clicking days chooses: one day, or a range of days (decision 0063). */
-export type CalendarSelection = 'single' | 'range';
+export type CalendarSelectionMode = 'single' | 'range';
 
 type Weekday = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 
@@ -118,7 +120,7 @@ const MAX_MONTHS = 3;
  * `unavailable` days (ranges, decision 0051) are drawn disabled and struck
  * through; arrows still reach them, but they can't be chosen, unless
  * `allowUnavailable` is set (an override, decision 0070): then they can be
- * chosen and their name says they are unavailable. `selection="range"`
+ * chosen and their name says they are unavailable. `selectionMode="range"`
  * chooses `[(range)]` with two clicks (start, then end; a day before the start
  * starts again); the ends are filled and the days between take the selected-row
  * tint. `months="2"` shows months side by side, each with its own heading.
@@ -135,7 +137,8 @@ const MAX_MONTHS = 3;
     class: 'adw-calendar view',
     role: 'group',
     '[attr.aria-labelledby]': 'labelledby()',
-    '[class.range]': "selection() === 'range'",
+    '[attr.aria-invalid]': 'invalid() ? "true" : null',
+    '[class.range]': "selectionMode() === 'range'",
     '[class.multi-month]': 'monthCount() > 1',
     '[class.disabled]': 'isDisabled()',
   },
@@ -193,8 +196,7 @@ const MAX_MONTHS = 3;
         class="grid"
         role="grid"
         [attr.aria-labelledby]="m.headingId"
-        [attr.aria-multiselectable]="selection() === 'range' ? 'true' : null"
-        (keydown)="onKeydown($event)"
+        [attr.aria-multiselectable]="selectionMode() === 'range' ? 'true' : null"
       >
         <!-- show-day-names hides the names from sight only: the grid's column headers stay. -->
         <thead [class.visually-hidden]="!showDayNames()">
@@ -232,8 +234,9 @@ const MAX_MONTHS = 3;
                     [attr.aria-disabled]="day.disabled || (day.unavailable && !allowUnavailable()) || isDisabled() ? 'true' : null"
                     [attr.aria-label]="day.name"
                     [attr.tabindex]="isFocusDay(day.date) && !isDisabled() ? 0 : -1"
-                    [attr.data-date]="day.date.getTime()"
+                    [attr.data-ac-date]="day.date.getTime()"
                     (click)="choose(day)"
+                    (keydown)="onKeydown($event)"
                     (focus)="onTouched()"
                   >
                     {{ day.label }}
@@ -247,18 +250,21 @@ const MAX_MONTHS = 3;
     </ng-template>
   `,
 })
-export class AdwCalendar implements ControlValueAccessor {
+export class AdwCalendar extends __AdwValueAccessor<Date | AdwDateRange | null> implements OnInit {
   private readonly locale = inject(LOCALE_ID);
-  private readonly dir = inject(Directionality, { optional: true });
+  private readonly dir = inject(Directionality);
   private readonly el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly injector = inject(Injector);
+  private readonly destroyRef = inject(DestroyRef);
+  /** The bound form control is invalid and has been touched or changed. */
+  protected readonly invalid = signal(false);
 
   /** The chosen day (GtkCalendar:date), or null. Single selection. */
   readonly value = model<Date | null>(null);
   /** The chosen days, both ends inclusive, or null. Range selection. */
   readonly range = model<AdwDateRange | null>(null);
   /** What clicking days chooses: `single` (`value`, default) or `range` (`range`). */
-  readonly selection = input<CalendarSelection>('single');
+  readonly selectionMode = input<CalendarSelectionMode>('single');
   readonly min = input<Date | null>(null);
   readonly max = input<Date | null>(null);
   /** Days that can't be chosen: ranges of whole days, both ends inclusive (decision 0051). */
@@ -293,7 +299,7 @@ export class AdwCalendar implements ControlValueAccessor {
   private readonly pendingStart = signal<Date | null>(null);
   /** The day the selection shows from: the value, or the range's start. */
   private readonly anchor = computed(() =>
-    this.selection() === 'range' ? (this.pendingStart() ?? this.range()?.start ?? null) : this.value(),
+    this.selectionMode() === 'range' ? (this.pendingStart() ?? this.range()?.start ?? null) : this.value(),
   );
   protected readonly monthCount = computed(() => Math.min(MAX_MONTHS, Math.max(1, Math.trunc(this.months()) || 1)));
   /** The first month shown; follows the value (GtkCalendar:month / :year). */
@@ -381,12 +387,10 @@ export class AdwCalendar implements ControlValueAccessor {
 
   protected readonly labelledby = computed(() => this.shown().map((m) => m.headingId).join(' '));
 
-  private readonly formDisabled = signal(false);
   protected readonly isDisabled = computed(() => this.disabled() || this.formDisabled());
-  private onChange: (value: Date | AdwDateRange | null) => void = () => {};
-  protected onTouched: () => void = () => {};
 
   constructor() {
+    super();
     // Keep the tab stop inside min / max.
     effect(() => {
       const day = this.focusDay();
@@ -397,9 +401,13 @@ export class AdwCalendar implements ControlValueAccessor {
     });
   }
 
+  ngOnInit(): void {
+    __trackInvalid(this.injector, this.destroyRef, this.invalid);
+  }
+
   /** The range shown: the chosen one, or its start alone while the end is being chosen. */
   private readonly shownRange = computed<{ start: number; end: number } | null>(() => {
-    if (this.selection() !== 'range') return null;
+    if (this.selectionMode() !== 'range') return null;
     const pending = this.pendingStart();
     if (pending) return { start: dayKey(pending), end: dayKey(pending) };
     const range = this.range();
@@ -412,7 +420,7 @@ export class AdwCalendar implements ControlValueAccessor {
       const k = dayKey(day);
       return k >= range.start && k <= range.end;
     }
-    if (this.selection() === 'range') return false;
+    if (this.selectionMode() === 'range') return false;
     const v = this.value();
     return !!v && isSameDay(v, day);
   }
@@ -470,7 +478,7 @@ export class AdwCalendar implements ControlValueAccessor {
     // gtkcalendar.c: choosing a neighbouring month's day shows that month.
     if (day.otherMonth) this.month.set(startOfMonth(day.date));
     this.focusDay.set(day.date);
-    if (this.selection() === 'range') {
+    if (this.selectionMode() === 'range') {
       this.chooseRangeDay(day.date);
     } else if (!this.isSelected(day.date)) {
       this.value.set(day.date);
@@ -495,10 +503,10 @@ export class AdwCalendar implements ControlValueAccessor {
 
   protected onKeydown(event: KeyboardEvent): void {
     if (this.isDisabled()) return;
-    const rtl = this.dir?.value === 'rtl';
+    const rtl = this.dir.value === 'rtl';
     const current = this.focusDay();
     const weekStartsOn = this.start();
-    let next: Date | null = null;
+    let next: Date | null;
     switch (event.key) {
       case 'ArrowLeft': next = addDays(current, rtl ? 1 : -1); break;
       case 'ArrowRight': next = addDays(current, rtl ? -1 : 1); break;
@@ -542,29 +550,17 @@ export class AdwCalendar implements ControlValueAccessor {
 
   private focusCell(): void {
     afterNextRender(
-      () => this.el.querySelector<HTMLElement>(`td[data-date="${this.focusDay().getTime()}"]`)?.focus(),
+      () => this.el.querySelector<HTMLElement>(`td[data-ac-date="${this.focusDay().getTime()}"]`)?.focus(),
       { injector: this.injector },
     );
   }
 
   writeValue(value: Date | AdwDateRange | null): void {
-    if (this.selection() === 'range') {
+    if (this.selectionMode() === 'range') {
       this.pendingStart.set(null);
       this.range.set(value && !(value instanceof Date) ? normalizeRange(value) : null);
     } else {
       this.value.set(value instanceof Date ? startOfDay(value) : null);
     }
-  }
-
-  registerOnChange(fn: (value: Date | AdwDateRange | null) => void): void {
-    this.onChange = fn;
-  }
-
-  registerOnTouched(fn: () => void): void {
-    this.onTouched = fn;
-  }
-
-  setDisabledState(disabled: boolean): void {
-    this.formDisabled.set(disabled);
   }
 }

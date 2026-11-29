@@ -297,6 +297,7 @@ function previousPoint(points: readonly number[], pos: number): number {
  */
 export function scrollsAlong(target: Element | null, root: Element, axis: 'x' | 'y', toward: number): boolean {
   for (let el = target; el && el !== root.parentElement; el = el.parentElement) {
+    // The element's own computed direction, not Directionality: it decides which way its scrollLeft runs.
     const rtl = axis === 'x' && getComputedStyle(el).direction === 'rtl';
     // Finger moving right / down scrolls toward the start (left in RTL: toward the start there too).
     const towardStart = rtl ? toward < 0 : toward > 0;
@@ -335,8 +336,9 @@ export function attachSwipeTracker(element: HTMLElement, swipeable: Swipeable): 
     touch = { id: t.identifier, x: t.clientX, y: t.clientY, pointer: 'touch' };
   };
   const onTouchMove = (event: TouchEvent) => {
-    const t = touch && Array.from(event.changedTouches).find((c) => c.identifier === touch!.id);
-    if (!touch || !t) return;
+    const start = touch;
+    const t = start && Array.from(event.changedTouches).find((c) => c.identifier === start.id);
+    if (!start || !t) return;
     const target = event.target instanceof Element ? event.target : null;
     // A swipeable inside this one took the touch first.
     if (event.defaultPrevented && !tracker.tracking) {
@@ -344,7 +346,7 @@ export function attachSwipeTracker(element: HTMLElement, swipeable: Swipeable): 
       touch = null;
       return;
     }
-    if (tracker.move(t.clientX - touch.x, t.clientY - touch.y, event.timeStamp, target, touch)) {
+    if (tracker.move(t.clientX - start.x, t.clientY - start.y, event.timeStamp, target, start)) {
       if (event.cancelable) event.preventDefault();
     } else if (!tracker.tracking) {
       tracker.cancel(event.timeStamp); // not a swipe: ready for the next touch
@@ -352,7 +354,8 @@ export function attachSwipeTracker(element: HTMLElement, swipeable: Swipeable): 
     }
   };
   const onTouchEnd = (event: TouchEvent) => {
-    if (!touch || !Array.from(event.changedTouches).some((c) => c.identifier === touch!.id)) return;
+    const start = touch;
+    if (!start || !Array.from(event.changedTouches).some((c) => c.identifier === start.id)) return;
     touch = null;
     if (event.type === 'touchcancel') tracker.cancel(event.timeStamp);
     else tracker.release(event.timeStamp);

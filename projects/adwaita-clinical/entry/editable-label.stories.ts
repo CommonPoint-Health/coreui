@@ -17,7 +17,7 @@ const meta: Meta<AdwEditableLabel> = {
           'Import from `adwaita-clinical/entry`. `<adw-editable-label label="Room" [(text)]="room">` shows text ' +
           'that turns into a text field (GtkEditableLabel): click it or press Enter / Space to edit, Enter keeps ' +
           'the text, Escape restores it, leaving the field keeps it. `[(editing)]`, `startEditing()`, ' +
-          '`stopEditing(commit)`, `(changed)`; `disabled`; a form control (value = text, written when editing ends, ' +
+          '`stopEditing(commit)`, `(changed)`; `disabled`; `readonly` (a focusable read-only text box named by `label`); a form control (value = text, written when editing ends, ' +
           '`aria-invalid` from the control). Not editing, it is a button named "label: text"; editing, the field ' +
           'is named by `label`. Harness: `AdwEditableLabelHarness` from `adwaita-clinical/entry/testing`.',
       },
@@ -45,6 +45,15 @@ export const States: Story = {
       <span>Disabled</span><adw-editable-label label="Ward" text="Cardiology" disabled />
       <span>Invalid</span><adw-editable-label label="Short name" [formControl]="invalidControl" />
       <span>Long</span><adw-editable-label label="Note" text="Patient prefers to be addressed by their middle name during rounds" />
+    `),
+  }),
+};
+
+export const Readonly: Story = {
+  render: () => ({
+    template: frame(`
+      <span>Read-only</span><adw-editable-label label="Room" text="4B" readonly />
+      <span>Long</span><adw-editable-label label="Note" readonly text="Patient prefers to be addressed by their middle name during rounds" />
     `),
   }),
 };

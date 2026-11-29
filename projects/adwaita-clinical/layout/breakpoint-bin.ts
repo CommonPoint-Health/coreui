@@ -72,7 +72,7 @@ export class AdwBreakpointBin implements AdwBreakpointHost {
 
   constructor() {
     // Observed from the start (in the browser only): the first measurement decides what is created.
-    if (isPlatformBrowser(inject(PLATFORM_ID)) && typeof ResizeObserver !== 'undefined') {
+    if (isPlatformBrowser(inject(PLATFORM_ID))) {
       const destroyRef = inject(DestroyRef);
       __observeResize(this.host, (records) => {
         const record = records.at(-1);

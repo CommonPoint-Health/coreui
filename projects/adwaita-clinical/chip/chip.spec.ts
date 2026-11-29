@@ -1,16 +1,17 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { type StatusVariant } from 'adwaita-clinical';
 import { AdwChip } from './chip';
-import { AdwChipSet, type ChipSetSelection } from './chip-set';
+import { AdwChipSet, type ChipSetSelectionMode } from './chip-set';
 import { AdwTagEntry } from './tag-entry';
 import { AdwChipHarness, AdwChipSetHarness, AdwTagEntryHarness } from './testing/chip-harness';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwChip],
   template: `
     <adw-chip>Hypertension</adw-chip>
@@ -23,6 +24,7 @@ class Standalone {
 }
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwChip, AdwChipSet],
   template: `
     <adw-chip-set aria-label="Allergies">
@@ -40,9 +42,10 @@ class Removable {
 }
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwChip, AdwChipSet],
   template: `
-    <adw-chip-set aria-label="Filters" [selection]="selection()" [(value)]="value">
+    <adw-chip-set aria-label="Filters" [selectionMode]="selectionMode()" [(value)]="value">
       <button adw-chip value="today">Today</button>
       <button adw-chip value="unsigned">Unsigned</button>
       <button adw-chip value="mine" disabled>My patients</button>
@@ -51,16 +54,32 @@ class Removable {
   `,
 })
 class Selectable {
-  readonly selection = signal<ChipSetSelection>('multiple');
+  readonly selectionMode = signal<ChipSetSelectionMode>('multiple');
   readonly value = signal<unknown>([]);
 }
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwTagEntry, ReactiveFormsModule],
-  template: `<adw-tag-entry aria-label="Encounter tags" [formControl]="tags" />`,
+  template: `<adw-tag-entry aria-label="Encounter tags" [formControl]="tags" [readonly]="readonly()" />`,
 })
 class Tags {
   readonly tags = new FormControl<string[]>(['hypertension'], { nonNullable: true });
+  readonly readonly = signal(false);
+}
+
+@Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [AdwChip, AdwChipSet, ReactiveFormsModule],
+  template: `
+    <adw-chip-set aria-label="Results" selectionMode="multiple" [formControl]="results">
+      <button adw-chip value="final">Final</button>
+      <button adw-chip value="pending">Pending</button>
+    </adw-chip-set>
+  `,
+})
+class ChipSetForm {
+  readonly results = new FormControl<string[]>([], { nonNullable: true, validators: Validators.required });
 }
 
 function load<T>(type: new () => T) {
@@ -128,7 +147,7 @@ describe('AdwChipSet', () => {
 
   it('is a radio group when single; arrows select and skip disabled chips', async () => {
     const { loader, host, fixture } = load(Selectable);
-    host.selection.set('single');
+    host.selectionMode.set('single');
     host.value.set('unsigned');
     fixture.detectChanges();
     const set = await loader.getHarness(AdwChipSetHarness);
@@ -143,7 +162,33 @@ describe('AdwChipSet', () => {
   });
 });
 
+describe('AdwChipSet with forms', () => {
+  it('is invalid once the touched control fails validation, and follows control.disable()', async () => {
+    const { host, loader } = load(ChipSetForm);
+    const set = await loader.getHarness(AdwChipSetHarness);
+    expect(await set.isInvalid()).toBe(false);
+    host.results.markAsTouched();
+    expect(await set.isInvalid()).toBe(true);
+    await (await set.getChips())[0]!.click();
+    expect(host.results.value).toEqual(['final']);
+    expect(await set.isInvalid()).toBe(false);
+    host.results.disable();
+    expect(await set.isDisabled()).toBe(true);
+  });
+});
+
 describe('AdwTagEntry', () => {
+  it('readonly: shows the tags; Backspace and the chips remove none', async () => {
+    const { fixture, loader, host } = load(Tags);
+    host.readonly.set(true);
+    fixture.detectChanges();
+    const entry = await loader.getHarness(AdwTagEntryHarness);
+    expect(await entry.isReadonly()).toBe(true);
+    expect(await (await entry.getChips())[0].isRemovable()).toBe(false);
+    await entry.pressInInput('backspace');
+    expect(host.tags.value).toEqual(['hypertension']);
+  });
+
   it('adds tags with Enter and comma and announces them', async () => {
     const { loader, host } = load(Tags);
     const announce = vi.spyOn(TestBed.inject(LiveAnnouncer), 'announce').mockResolvedValue();
@@ -198,6 +243,7 @@ describe('AdwTagEntry', () => {
 });
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwChip],
   template: `
     <adw-chip [variant]="variant()" [invalid]="invalid()">Potassium 6.8</adw-chip>

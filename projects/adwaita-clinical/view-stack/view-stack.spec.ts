@@ -1,16 +1,21 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { Dir } from '@angular/cdk/bidi';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
 import { Router, RouterLink, RouterOutlet, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { AdwSidebarHarness } from 'adwaita-clinical/sidebar/testing';
 import { AdwInlineViewSwitcher, AdwStackSwitcher, AdwViewSwitcher, AdwViewSwitcherBar, AdwViewSwitcherSidebar, badgeLabel } from './switchers';
 import { AdwViewStack, AdwViewStackPage, AdwViewStackPageContent } from './view-stack';
-import { AdwViewStackHarness, AdwViewSwitcherHarness } from './testing/view-stack-harness';
+import {
+  AdwViewStackHarness,
+  AdwViewSwitcherBarHarness,
+  AdwViewSwitcherHarness,
+  AdwViewSwitcherSidebarHarness,
+} from './testing/view-stack-harness';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     AdwViewStack,
     AdwViewStackPage,
@@ -33,9 +38,9 @@ import { AdwViewStackHarness, AdwViewSwitcherHarness } from './testing/view-stac
         <adw-view-stack-page name="messages" title="Messages" iconName="mail-unread-symbolic" needsAttention
                              startsSection sectionTitle="Inbox">Messages page</adw-view-stack-page>
       </adw-view-stack>
-      <adw-view-switcher-bar [stack]="stack" [reveal]="reveal()" aria-label="Bar" />
+      <adw-view-switcher-bar [stack]="stack" [revealed]="reveal()" aria-label="Bar" />
       <adw-inline-view-switcher [stack]="stack" [displayMode]="mode()" aria-label="Inline" />
-      <adw-view-switcher-sidebar [stack]="stack" label="Sidebar" />
+      <adw-view-switcher-sidebar [stack]="stack" aria-label="Sidebar" />
     </div>
   `,
 })
@@ -59,7 +64,7 @@ describe('AdwViewStack and switchers', () => {
       host: fixture.componentInstance,
       stack: () => loader.getHarness(AdwViewStackHarness),
       switcher: (label: string) => loader.getHarness(AdwViewSwitcherHarness.with({ label })),
-      sidebar: () => loader.getHarness(AdwSidebarHarness),
+      sidebar: async () => (await loader.getHarness(AdwViewSwitcherSidebarHarness)).getSidebar(),
     };
   }
 
@@ -146,14 +151,15 @@ describe('AdwViewStack and switchers', () => {
   });
 
   it('reveals the bar only when asked and with two or more pages', async () => {
-    const { fixture, el, host } = setup();
-    const bar = el.querySelector<HTMLElement>('.adw-view-switcher-bar')!;
-    expect(bar.hidden).toBe(true);
+    const { fixture, host } = setup();
+    const bar = await TestbedHarnessEnvironment.loader(fixture).getHarness(AdwViewSwitcherBarHarness);
+    expect(await bar.isRevealed()).toBe(false);
     host.reveal.set(true);
     fixture.detectChanges();
-    expect(bar.hidden).toBe(false);
-    expect(bar.querySelector('.adw-view-switcher')!.classList).toContain('narrow');
-    expect(bar.querySelector('.adw-view-switcher')!.getAttribute('aria-label')).toBe('Bar');
+    expect(await bar.isRevealed()).toBe(true);
+    const switcher = await bar.getSwitcher();
+    expect(await switcher.getPolicy()).toBe('narrow');
+    expect(await (await switcher.host()).getAttribute('aria-label')).toBe('Bar');
   });
 
   it('names icon-only inline toggles by their title', async () => {
@@ -179,6 +185,7 @@ describe('AdwViewStack and switchers', () => {
 });
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwViewStack, AdwViewStackPage, AdwViewSwitcher],
   template: `
     <adw-view-switcher [stack]="stack" aria-label="Routed" />
@@ -194,6 +201,7 @@ class Routed {}
 class Empty {}
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwViewStack, AdwViewStackPage],
   template: `
     <adw-view-stack [hhomogeneous]="h()" [vhomogeneous]="v()">
@@ -251,6 +259,7 @@ class ResultsRoute {}
 
 /** Decision 0016: pages compose with the app's own routerLink and router-outlet. */
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwViewStack, AdwViewStackPage, RouterLink, RouterOutlet],
   template: `
     <a id="to-results" routerLink="/results">Results</a>
@@ -300,6 +309,7 @@ describe('AdwViewStack with routerLink and router-outlet', () => {
 });
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwViewStack, AdwViewStackPage, AdwViewSwitcher],
   template: `
     <adw-view-switcher [stack]="stack" aria-label="Local" />
@@ -312,6 +322,7 @@ describe('AdwViewStack with routerLink and router-outlet', () => {
 class Routed0 {}
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwViewStack, AdwViewStackPage, AdwStackSwitcher],
   template: `
     <adw-stack-switcher [stack]="stack" aria-label="Sections" />

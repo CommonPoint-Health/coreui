@@ -1,0 +1,25 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "workspaces": {
+    ".": {
+      "entry": [
+        "projects/adwaita-clinical/**/public-api.ts",
+        "projects/adwaita-clinical/**/index.ts",
+        "projects/adwaita-clinical/**/*.spec.ts",
+        "projects/adwaita-clinical/**/*.stories.ts",
+        "projects/ac-tauri-bridge/**/public-api.ts",
+        ".storybook/*.ts",
+        "e2e/**/*.ts",
+        "tools/*.mjs",
+        "projects/adwaita-clinical/styles/*.test.mjs"
+      ],
+      "project": [
+        "projects/**/*.ts",
+        ".storybook/**/*.ts",
+        "demo-base-app/**/*.ts",
+        "e2e/**/*.ts",
+        "tools/**/*.mjs"
+      ]
+    }
+  }
+}

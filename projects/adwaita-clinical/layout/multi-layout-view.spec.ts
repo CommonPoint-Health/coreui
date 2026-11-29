@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
 import { AdwLayout, AdwLayoutChild, AdwLayoutSlot, AdwMultiLayoutView } from './multi-layout-view';
@@ -15,6 +15,7 @@ class Counter {
 }
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwMultiLayoutView, AdwLayout, AdwLayoutSlot, AdwLayoutChild, Counter],
   template: `
     <adw-multi-layout-view [(layoutName)]="name">

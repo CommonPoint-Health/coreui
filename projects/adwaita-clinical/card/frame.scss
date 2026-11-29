@@ -24,11 +24,11 @@
       align-self: flex-start;
     }
 
-    &[data-label-align='center'] > .adw-frame-label {
+    &[data-ac-label-align='center'] > .adw-frame-label {
       align-self: center;
     }
 
-    &[data-label-align='end'] > .adw-frame-label {
+    &[data-ac-label-align='end'] > .adw-frame-label {
       align-self: flex-end;
     }
 

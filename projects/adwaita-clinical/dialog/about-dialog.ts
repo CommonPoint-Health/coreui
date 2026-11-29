@@ -9,11 +9,11 @@ import {
   computed,
   inject,
   input,
-  model,
   output,
   signal,
   viewChild,
 } from '@angular/core';
+import { __twoWay } from 'adwaita-clinical';
 import { Clipboard } from '@angular/cdk/clipboard';
 import { AdwButton } from 'adwaita-clinical/button';
 import { AdwHeaderBar } from 'adwaita-clinical/header-bar';
@@ -248,7 +248,7 @@ function legalBlock(title: string, copyright: string | undefined, type: AdwLicen
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'adw-about-dialog-declaration', style: 'display: none' },
   template: `
-    <adw-dialog [(open)]="open" [title]="title()" [contentWidth]="360" [presentation]="presentation()"
+    <adw-dialog [(open)]="openState" [title]="title()" [contentWidth]="360" [presentation]="presentation()"
                 [canClose]="canClose()"
                 sheetClass="about" (closed)="onClosed()">
       <ng-template adwDialogContent>
@@ -395,7 +395,10 @@ export class AdwAboutDialog {
   protected readonly acknowledgementsLabel = ACKNOWLEDGEMENTS;
 
   /** Whether the dialog is shown. */
-  readonly open = model(false);
+  readonly open = input(false, { transform: booleanAttribute });
+  readonly openChange = output<boolean>();
+  /** Current `open`: follows the input; `set()` changes it from code and emits `openChange`. */
+  readonly openState = __twoWay(this.open, this.openChange);
   /** The dialog's name (AdwDialog:title). Default "About". */
   readonly title = input<string>(ABOUT);
   /** `auto` (a bottom sheet when the window is narrow), `floating` or `bottom-sheet`. */

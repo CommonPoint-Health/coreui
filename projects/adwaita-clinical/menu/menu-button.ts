@@ -9,8 +9,8 @@ import {
   contentChildren,
   effect,
   input,
-  model,
   untracked,
+  output,
 } from '@angular/core';
 import { AdwButtonContent, __AdwButtonBase } from 'adwaita-clinical/button';
 import { AdwIcon, type IconName } from 'adwaita-clinical/icon';
@@ -18,7 +18,7 @@ import type { PopoverPosition } from 'adwaita-clinical/popover';
 import { AdwPopover } from 'adwaita-clinical/popover';
 import { AdwPopoverMenu, type MenuFocus } from './popover-menu';
 import { __AdwMenuButtonStyles } from './menu-button-styles';
-import { __loadStyles } from 'adwaita-clinical';
+import { __loadStyles, __twoWay } from 'adwaita-clinical';
 import { __AdwButtonStyles } from 'adwaita-clinical/button';
 
 /** GtkMenuButton:direction (GtkArrowType): where the popup opens, and the arrow drawn. */
@@ -109,7 +109,10 @@ export class AdwMenuButton extends __AdwButtonBase {
   /** The app's main menu: F10 opens it (GtkMenuButton:primary). */
   readonly primary = input(false, { transform: booleanAttribute });
   /** Whether the popup is open; set it to open or close the popup from code (GtkMenuButton:active). */
-  readonly active = model(false);
+  readonly active = input(false, { transform: booleanAttribute });
+  readonly activeChange = output<boolean>();
+  /** Current `active`: follows the input; `set()` changes it from code and emits `activeChange`. */
+  readonly activeState = __twoWay(this.active, this.activeChange);
 
   private readonly childIcons = contentChildren(AdwIcon);
   private readonly childContents = contentChildren(AdwButtonContent);
@@ -139,7 +142,7 @@ export class AdwMenuButton extends __AdwButtonBase {
     const menu = this.menu();
     if (menu) return menu.isOpen() && menu.anchor() === this.el;
     const popover = this.popover();
-    return !!popover && popover.open() && popover.anchorElement() === this.el;
+    return !!popover && popover.openState() && popover.anchorElement() === this.el;
   });
 
   protected readonly controls = computed(() => this.menu()?.id() ?? this.popover()?.id ?? null);
@@ -148,19 +151,19 @@ export class AdwMenuButton extends __AdwButtonBase {
   private readonly reportOpen = effect(() => {
     const open = this.isOpen();
     untracked(() => {
-      if (this.active() !== open) this.active.set(open);
+      if (this.activeState() !== open) this.activeState.set(open);
     });
   });
 
   // …and setting it from code opens or closes the popup (gtk_menu_button_set_active).
   // A disabled button, or one with nothing to open, stays closed and reports so.
   private readonly applyActive = effect(() => {
-    const want = this.active();
+    const want = this.activeState();
     untracked(() => {
       if (want === this.isOpen()) return;
       if (want) this.open('first');
       else this.close();
-      if (want && !this.isOpen()) this.active.set(false);
+      if (want && !this.isOpen()) this.activeState.set(false);
     });
   });
 

@@ -27,7 +27,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { Directionality } from '@angular/cdk/bidi';
 import { SelectionModel } from '@angular/cdk/collections';
 import { CdkFixedSizeVirtualScroll, CdkVirtualForOf, CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
-import { __observeResize } from 'adwaita-clinical';
+import { __observeResize, __optionalNumber } from 'adwaita-clinical';
 import { AdwSkeleton } from 'adwaita-clinical/skeleton';
 
 /** GtkSelectionModel for the grid view. */
@@ -47,7 +47,7 @@ export class AdwGridViewItem<T> {
   /** Types the template's context from the grid view's items. */
   readonly items = input<readonly T[] | null | undefined>(undefined, { alias: 'adwGridViewItemOf' });
 
-  static ngTemplateContextGuard<T>(_dir: AdwGridViewItem<T>, ctx: unknown): ctx is GridViewItemContext<T> {
+  static ngTemplateContextGuard<T>(_dir: AdwGridViewItem<T>, _ctx: unknown): _ctx is GridViewItemContext<T> {
     return true;
   }
 }
@@ -112,7 +112,7 @@ interface GridRow<T> {
         @for (cell of row.items; track cell.index) {
           <div class="adw-grid-view-child" role="gridcell"
                [class.activatable]="activatable()"
-               [attr.data-index]="cell.index"
+               [attr.data-ac-index]="cell.index"
                [attr.aria-colindex]="(cell.index % columns()) + 1"
                [attr.aria-selected]="selectionMode() !== 'none' ? (isSelected(cell.item) ? 'true' : 'false') : null"
                [attr.tabindex]="tabStop() === cell.index ? 0 : -1"
@@ -140,7 +140,7 @@ interface GridRow<T> {
 })
 export class AdwGridView<T> {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-  private readonly dir = inject(Directionality, { optional: true });
+  private readonly dir = inject(Directionality);
   private readonly injector = inject(Injector);
 
   /** The items (GtkGridView:model). */
@@ -153,7 +153,7 @@ export class AdwGridView<T> {
   readonly maxColumns = input(7, { transform: numberAttribute });
   /** A fixed item height in px; by default the tallest rendered item's. */
   readonly itemHeight = input<number | null, unknown>(null, {
-    transform: (v: unknown) => (v === null || v === undefined || v === '' ? null : numberAttribute(v)),
+    transform: __optionalNumber,
   });
   /** Space between columns, px. */
   readonly columnSpacing = input(0, { transform: numberAttribute });
@@ -370,7 +370,7 @@ export class AdwGridView<T> {
   // height meanwhile (a font loading), moving the item: scroll again with the current height.
   private focusWhenRendered(index: number, frames: number): void {
     if (this.focusedIndex() !== index) return;
-    const cell = this.host.querySelector<HTMLElement>(`.adw-grid-view-child[data-index="${index}"]`);
+    const cell = this.host.querySelector<HTMLElement>(`.adw-grid-view-child[data-ac-index="${index}"]`);
     if (cell) {
       cell.focus({ preventScroll: true });
       return;
@@ -382,7 +382,7 @@ export class AdwGridView<T> {
 
   protected onFocusin(event: FocusEvent): void {
     const cell = (event.target as HTMLElement).closest<HTMLElement>('.adw-grid-view-child');
-    if (cell?.dataset['index']) this.focusedIndex.set(Number(cell.dataset['index']));
+    if (cell?.dataset['acIndex']) this.focusedIndex.set(Number(cell.dataset['acIndex']));
   }
 
   protected onClick(index: number, event: MouseEvent): void {
@@ -428,10 +428,10 @@ export class AdwGridView<T> {
     const n = this.columns();
     const mode = this.selectionMode();
     const ctrl = event.ctrlKey || event.metaKey;
-    const rtl = this.dir?.value === 'rtl';
+    const rtl = this.dir.value === 'rtl';
     const rowStart = index - (index % n);
     const page = Math.max(1, Math.floor(this.viewport().getViewportSize() / (this.rowHeight() + this.rowSpacing()))) * n;
-    let next: number | null = null;
+    let next: number | null;
     switch (event.key) {
       case 'ArrowRight':
         next = rtl ? index - 1 : index + 1;

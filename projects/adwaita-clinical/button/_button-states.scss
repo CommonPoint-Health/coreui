@@ -8,13 +8,22 @@
 @use '../styles/mixins' as *;
 @use '../styles/tokens/colors.generated' as c;
 @use '../styles/tokens/shape.generated' as s;
+@use '../styles/states' as st;
+
+// adw: _buttons.scss (L1–15)
+$button-color: color-mix(in srgb, currentColor 10%, transparent);
+$button-hover-color: color-mix(in srgb, currentColor 15%, transparent);
+$button-active-color: color-mix(in srgb, currentColor 30%, transparent);
+$button-checked-color: color-mix(in srgb, currentColor 30%, transparent);
+$button-checked-hover-color: color-mix(in srgb, currentColor 35%, transparent);
+$button-checked-active-color: color-mix(in srgb, currentColor 40%, transparent);
 
 // GTK widgets get no hover or active state while insensitive. :where() keeps
 // the guard out of the specificity, so the rule order still decides.
-$enabled: ':where(:not(:disabled, [aria-disabled="true"]))';
+$enabled: st.$enabled;
 // A selected tab (the stack switcher's buttons) is checked too; :where() keeps the specificity at one attribute.
 $checked: ':is([aria-pressed="true"], [data-ac-open], :where([role="tab"])[aria-selected="true"])';
-$disabled: ':is(:disabled, [aria-disabled="true"])';
+$disabled: st.$disabled;
 
 // adw: %button_basic_raised states (L35–55), also used by .flat etc. with other values.
 @mixin states($hover, $active, $checked-bg, $checked-hover, $checked-active, $prop: background-color) {

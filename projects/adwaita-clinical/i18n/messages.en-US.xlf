@@ -1585,24 +1585,6 @@
         <target>Time</target>
       </segment>
     </unit>
-    <unit id="adw.date-time-entry.unavailable">
-      <notes>
-        <note category="location">date-entry/date-time-entry.ts</note>
-      </notes>
-      <segment state="final">
-        <source><ph id="0" equiv="RANGE"/> is unavailable</source>
-        <target><ph id="0" equiv="RANGE"/> is unavailable</target>
-      </segment>
-    </unit>
-    <unit id="adw.date-time-entry.unavailable-reason">
-      <notes>
-        <note category="location">date-entry/date-time-entry.ts</note>
-      </notes>
-      <segment state="final">
-        <source><ph id="0" equiv="RANGE"/> is unavailable; <ph id="1" equiv="REASON"/></source>
-        <target><ph id="0" equiv="RANGE"/> is unavailable; <ph id="1" equiv="REASON"/></target>
-      </segment>
-    </unit>
     <unit id="adw.dialog.close">
       <notes>
         <note category="location">dialog/dialog-container.ts</note>
@@ -1617,7 +1599,6 @@
     <unit id="adw.dropdown.no-matches">
       <notes>
         <note category="location">dropdown/dropdown-base.ts</note>
-        <note category="location">dropdown/multi-combo.ts</note>
       </notes>
       <segment state="final">
         <source>No results for "<ph id="0" equiv="TEXT"/>"</source>
@@ -1647,7 +1628,6 @@
     <unit id="adw.dropdown.searching">
       <notes>
         <note category="location">dropdown/dropdown-base.ts</note>
-        <note category="location">dropdown/multi-combo.ts</note>
       </notes>
       <segment state="final">
         <source>Searching…</source>
@@ -1887,15 +1867,6 @@
       <segment state="final">
         <source>. Using it needs an override.</source>
         <target>. Using it needs an override.</target>
-      </segment>
-    </unit>
-    <unit id="adw.form-field.overriding">
-      <notes>
-        <note category="location">form-field/form-field.ts</note>
-      </notes>
-      <segment state="final">
-        <source>Overriding: <ph id="0" equiv="MESSAGE"/></source>
-        <target>Overriding: <ph id="0" equiv="MESSAGE"/></target>
       </segment>
     </unit>
     <unit id="adw.form-field.required">
@@ -2262,6 +2233,8 @@
     <unit id="adw.preferences-dialog.empty-description">
       <notes>
         <note category="location">preferences-dialog/preferences-dialog.ts</note>
+        <note category="location">shortcuts/shortcuts-dialog.ts</note>
+        <note category="location">tab-view/tab-overview.ts</note>
         <note category="gnome">libadwaita Try a different search</note>
       </notes>
       <segment state="final">
@@ -2272,6 +2245,7 @@
     <unit id="adw.preferences-dialog.empty-title">
       <notes>
         <note category="location">preferences-dialog/preferences-dialog.ts</note>
+        <note category="location">shortcuts/shortcuts-dialog.ts</note>
         <note category="gnome">libadwaita No Results Found</note>
       </notes>
       <segment state="final">
@@ -2359,26 +2333,6 @@
         <target>Disabled</target>
       </segment>
     </unit>
-    <unit id="adw.shortcuts-dialog.empty-description">
-      <notes>
-        <note category="location">shortcuts/shortcuts-dialog.ts</note>
-        <note category="gnome">libadwaita Try a different search</note>
-      </notes>
-      <segment state="final">
-        <source>Try a different search</source>
-        <target>Try a different search</target>
-      </segment>
-    </unit>
-    <unit id="adw.shortcuts-dialog.empty-title">
-      <notes>
-        <note category="location">shortcuts/shortcuts-dialog.ts</note>
-        <note category="gnome">libadwaita No Results Found</note>
-      </notes>
-      <segment state="final">
-        <source>No Results Found</source>
-        <target>No Results Found</target>
-      </segment>
-    </unit>
     <unit id="adw.shortcuts-dialog.search">
       <notes>
         <note category="location">shortcuts/shortcuts-dialog.ts</note>
@@ -2448,8 +2402,7 @@
     </unit>
     <unit id="adw.status.critical">
       <notes>
-        <note category="location">banner/banner.ts</note>
-        <note category="location">toast/toast.ts</note>
+        <note category="location">src/lib/status.ts</note>
       </notes>
       <segment state="final">
         <source>Critical</source>
@@ -2458,8 +2411,7 @@
     </unit>
     <unit id="adw.status.error">
       <notes>
-        <note category="location">banner/banner.ts</note>
-        <note category="location">toast/toast.ts</note>
+        <note category="location">src/lib/status.ts</note>
       </notes>
       <segment state="final">
         <source>Error</source>
@@ -2468,8 +2420,7 @@
     </unit>
     <unit id="adw.status.success">
       <notes>
-        <note category="location">banner/banner.ts</note>
-        <note category="location">toast/toast.ts</note>
+        <note category="location">src/lib/status.ts</note>
       </notes>
       <segment state="final">
         <source>Success</source>
@@ -2478,8 +2429,7 @@
     </unit>
     <unit id="adw.status.urgent">
       <notes>
-        <note category="location">banner/banner.ts</note>
-        <note category="location">toast/toast.ts</note>
+        <note category="location">src/lib/status.ts</note>
       </notes>
       <segment state="final">
         <source>Urgent</source>
@@ -2488,8 +2438,7 @@
     </unit>
     <unit id="adw.status.warning">
       <notes>
-        <note category="location">banner/banner.ts</note>
-        <note category="location">toast/toast.ts</note>
+        <note category="location">src/lib/status.ts</note>
       </notes>
       <segment state="final">
         <source>Warning</source>
@@ -2570,16 +2519,6 @@
       <segment state="final">
         <source>No Tabs Found</source>
         <target>No Tabs Found</target>
-      </segment>
-    </unit>
-    <unit id="adw.tab-overview.no-results-hint">
-      <notes>
-        <note category="location">tab-view/tab-overview.ts</note>
-        <note category="gnome">libadwaita Try a different search</note>
-      </notes>
-      <segment state="final">
-        <source>Try a different search</source>
-        <target>Try a different search</target>
       </segment>
     </unit>
     <unit id="adw.tab-overview.pinned">
@@ -2742,6 +2681,7 @@
     </unit>
     <unit id="adw.time-entry.unavailable">
       <notes>
+        <note category="location">date-entry/date-time-entry.ts</note>
         <note category="location">time-entry/time-entry.ts</note>
       </notes>
       <segment state="final">
@@ -2760,6 +2700,7 @@
     </unit>
     <unit id="adw.time-entry.unavailable-reason">
       <notes>
+        <note category="location">date-entry/date-time-entry.ts</note>
         <note category="location">time-entry/time-entry.ts</note>
       </notes>
       <segment state="final">

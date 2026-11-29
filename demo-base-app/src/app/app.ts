@@ -122,7 +122,7 @@ function readWidth(doc: Document): number | null {
           </adw-header-bar>
           <adw-sidebar
             class="demo-fill"
-            label="Demo pages"
+            aria-label="Demo pages"
             [mode]="split.isCollapsed() ? 'page' : 'sidebar'"
             [selected]="selectedIndex()"
             (selectedChange)="open($event)"
@@ -172,7 +172,7 @@ function readWidth(doc: Document): number | null {
         <adw-appearance-settings description="Saved in this browser (localStorage) and restored on reload" />
       </adw-preferences-page>
       <adw-preferences-page name="window" title="Window" iconName="sidebar-left-symbolic">
-        <adw-banner adwBanner title="The sidebar can also be resized by dragging its edge" [revealed]="true" />
+        <adw-banner adwPageBanner title="The sidebar can also be resized by dragging its edge" [revealed]="true" />
         <adw-preferences-group title="Sidebar">
           <adw-action-row title="Sidebar width" [subtitle]="sidebarWidth() === null ? 'Default' : sidebarWidth() + ' sp'"
                           activatable (activated)="prefs.pushSubpage('sidebar')">

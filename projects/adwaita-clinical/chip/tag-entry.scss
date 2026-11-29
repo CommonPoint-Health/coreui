@@ -9,7 +9,7 @@
   .adw-tag-entry {
     display: inline-flex;
     flex-direction: column;
-    gap: 6px;
+    gap: var(--ac-spacing);
     min-inline-size: 0;
     vertical-align: middle;
 
@@ -17,7 +17,7 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 6px;
+      gap: var(--ac-spacing);
       padding-block: 3px;
       cursor: text;
       @include entry-box(':focus-within');
@@ -25,7 +25,7 @@
       // Chips inside the frame sit on its fill.
       // 26px at regular density, so the frame keeps the entry's height.
       > .adw-chip {
-        min-block-size: max(24px, calc(var(--ac-control-min-height) - 8px));
+        min-block-size: max(24px, var(--ac-small-control-min-height));
         cursor: default;
       }
 

@@ -19,9 +19,10 @@ import {
 } from '@angular/core';
 import { Directionality } from '@angular/cdk/bidi';
 import { FocusKeyManager } from '@angular/cdk/a11y';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR, NgControl } from '@angular/forms';
+import { NG_VALUE_ACCESSOR } from '@angular/forms';
 import { AdwButtonContent } from 'adwaita-clinical/button';
 import { AdwIcon } from 'adwaita-clinical/icon';
+import { __trackInvalid, __AdwValueAccessor } from 'adwaita-clinical';
 
 /**
  * One option of an `adw-toggle-group` (AdwToggle): a native `<button>` with
@@ -140,16 +141,17 @@ class ToggleKeyOption {
     '(focusout)': 'onFocusout($event)',
   },
 })
-export class AdwToggleGroup implements ControlValueAccessor, OnInit {
+export class AdwToggleGroup extends __AdwValueAccessor<string | null> implements OnInit {
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly dir = inject(Directionality, { optional: true });
+  private readonly dir = inject(Directionality);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
   /** Name of the active toggle, or null (AdwToggleGroup:active-name). */
   readonly active = model<string | null>(null);
-  /** Lay the toggles out vertically (GtkOrientable). */
-  readonly vertical = input(false, { transform: booleanAttribute });
+  /** How the toggles are laid out (GtkOrientable). */
+  readonly orientation = input<'horizontal' | 'vertical'>('horizontal');
+  protected readonly vertical = computed(() => this.orientation() === 'vertical');
   /** Give every toggle the same size (AdwToggleGroup:homogeneous). */
   readonly homogeneous = input(false, { transform: booleanAttribute });
   /** No background; the active toggle uses the selection colour (`.flat`). */
@@ -161,7 +163,6 @@ export class AdwToggleGroup implements ControlValueAccessor, OnInit {
   /** Disables every toggle. */
   readonly disabled = input(false, { transform: booleanAttribute });
 
-  private readonly formDisabled = signal(false);
   /** @internal */
   readonly isDisabled = computed(() => this.disabled() || this.formDisabled());
   protected readonly invalid = signal(false);
@@ -176,8 +177,6 @@ export class AdwToggleGroup implements ControlValueAccessor, OnInit {
     return enabled.find((t) => t.checked()) ?? enabled[0];
   });
 
-  private onChange: (value: string | null) => void = () => {};
-  private onTouched: () => void = () => {};
 
   ngOnInit(): void {
     this.keyOptions = [...this.toggles()].map((toggle) => new ToggleKeyOption(toggle));
@@ -186,13 +185,7 @@ export class AdwToggleGroup implements ControlValueAccessor, OnInit {
       .withHomeAndEnd()
       .withTypeAhead()
       .skipPredicate((option) => option.disabled);
-    // Looked up here, not injected: NgControl depends on this accessor.
-    const control = this.injector.get(NgControl, null, { self: true, optional: true })?.control;
-    if (!control) return;
-    const update = () => this.invalid.set(control.invalid && (control.touched || control.dirty));
-    update();
-    const sub = control.events.subscribe(update);
-    this.destroyRef.onDestroy(() => sub.unsubscribe());
+    __trackInvalid(this.injector, this.destroyRef, this.invalid);
   }
 
   /** @internal Makes `toggle` active, as a click does. */
@@ -205,7 +198,7 @@ export class AdwToggleGroup implements ControlValueAccessor, OnInit {
   protected onKeydown(event: KeyboardEvent): void {
     const manager = this.keyManager;
     if (!manager) return;
-    const rtl = this.dir?.value === 'rtl';
+    const rtl = this.dir.value === 'rtl';
     manager
       .withVerticalOrientation(true)
       .withHorizontalOrientation(rtl ? 'rtl' : 'ltr');
@@ -230,17 +223,5 @@ export class AdwToggleGroup implements ControlValueAccessor, OnInit {
 
   writeValue(value: string | null): void {
     this.active.set(value ?? null);
-  }
-
-  registerOnChange(fn: (value: string | null) => void): void {
-    this.onChange = fn;
-  }
-
-  registerOnTouched(fn: () => void): void {
-    this.onTouched = fn;
-  }
-
-  setDisabledState(disabled: boolean): void {
-    this.formDisabled.set(disabled);
   }
 }

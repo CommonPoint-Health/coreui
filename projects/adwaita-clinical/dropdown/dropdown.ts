@@ -3,21 +3,41 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   ElementRef,
+  Injector,
   ViewEncapsulation,
+  afterNextRender,
   booleanAttribute,
   computed,
+  contentChildren,
+  effect,
   forwardRef,
+  inject,
   input,
+  model,
+  output,
+  signal,
+  untracked,
   viewChild,
 } from '@angular/core';
-import { NG_VALIDATORS, NG_VALUE_ACCESSOR } from '@angular/forms';
+import {
+  NG_VALIDATORS,
+  NG_VALUE_ACCESSOR,
+} from '@angular/forms';
 import { AdwEntry, AdwSearchEntry } from 'adwaita-clinical/entry';
 import { AdwIcon } from 'adwaita-clinical/icon';
 import { AdwSpinner } from 'adwaita-clinical/spinner';
-import { AdwDropdownBase, type DropdownPopupConfig } from './dropdown-base';
-import { ADW_OPTION_PARENT } from './option';
-import { __uniqueId as uniqueId, __loadStyles } from 'adwaita-clinical';
+import {
+  DropdownController,
+  SEARCHING,
+  noMatchesLabel,
+  type SingleDropdownHost,
+  type DropdownPopupConfig,
+  type DropdownSearchMatchMode,
+} from './dropdown-base';
+import { ADW_OPTION_PARENT, AdwOption, type AdwOptionParent } from './option';
+import { __uniqueId as uniqueId, __loadStyles, __statusClass, type StatusVariant, __trackInvalid, __AdwValidatingValueAccessor } from 'adwaita-clinical';
 import { __AdwDropdownStyles } from './dropdown-styles';
 import { __AdwButtonStyles } from 'adwaita-clinical/button';
 import { __AdwEntryWrapperStyles } from 'adwaita-clinical/entry';
@@ -41,7 +61,7 @@ export const SEARCH_PLACEHOLDER = $localize`:@@adw.dropdown.search:Search…`;
  * The button keeps focus (role combobox, `aria-activedescendant`): Down / Up /
  * Home / End / Page Up / Page Down and typing move through the options, Enter,
  * Space or Tab choose, Escape closes. The popup lines up with the button's
- * start and is at least as wide (GTK). `enableSearch` adds a search entry,
+ * start and is at least as wide (GTK). `searchEnabled` adds a search entry,
  * which then takes focus. Angular forms: `formControl` / `ngModel`.
  */
 @Component({
@@ -61,7 +81,7 @@ export const SEARCH_PLACEHOLDER = $localize`:@@adw.dropdown.search:Search…`;
   },
   template: `
     @if (autocomplete()) {
-      <span #field class="adw-entry-wrapper combo-entry" [class]="statusClass()" (click)="onFieldClick($event)">
+      <span #field class="adw-entry-wrapper combo-entry" role="presentation" [class]="statusClass()" (click)="onFieldClick($event)">
         <input
           #input
           class="adw-entry"
@@ -78,6 +98,7 @@ export const SEARCH_PLACEHOLDER = $localize`:@@adw.dropdown.search:Search…`;
           [attr.aria-activedescendant]="isOpen() ? dropdown.activeId() : null"
           [attr.aria-invalid]="isInvalid() ? 'true' : null"
           [disabled]="controlDisabled()"
+          [readOnly]="readonly()"
           [placeholder]="fieldPlaceholder()"
           [value]="dropdown.text()"
           (input)="dropdown.onAutocompleteInput($event)"
@@ -89,7 +110,7 @@ export const SEARCH_PLACEHOLDER = $localize`:@@adw.dropdown.search:Search…`;
           class="adw-entry-icon"
           tabindex="-1"
           aria-hidden="true"
-          [disabled]="controlDisabled()"
+          [disabled]="controlDisabled() || readonly()"
           (mousedown)="$event.preventDefault()"
           (click)="onArrowClick()"
         >
@@ -111,9 +132,10 @@ export const SEARCH_PLACEHOLDER = $localize`:@@adw.dropdown.search:Search…`;
       [attr.aria-describedby]="ariaDescribedby()"
       [attr.aria-expanded]="isOpen()"
       [attr.aria-controls]="dropdown.listId"
-      [attr.aria-activedescendant]="isOpen() && !enableSearch() ? dropdown.activeId() : null"
+      [attr.aria-activedescendant]="isOpen() && !searchEnabled() ? dropdown.activeId() : null"
       [attr.aria-invalid]="isInvalid() ? 'true' : null"
       [attr.data-ac-open]="isOpen() ? '' : null"
+      [attr.aria-readonly]="readonly() ? 'true' : null"
       [disabled]="controlDisabled()"
       (click)="onClick($event)"
       (keydown)="dropdown.onKeydown($event)"
@@ -125,7 +147,7 @@ export const SEARCH_PLACEHOLDER = $localize`:@@adw.dropdown.search:Search…`;
     }
 
     <div #popup class="adw-dropdown-popup" (mousedown)="onPopupMousedown($event)">
-      @if (enableSearch()) {
+      @if (searchEnabled()) {
         <div class="dropdown-searchbar">
           <adw-search-entry (stopSearch)="dropdown.close()">
             <input
@@ -155,7 +177,108 @@ export const SEARCH_PLACEHOLDER = $localize`:@@adw.dropdown.search:Search…`;
     </div>
   `,
 })
-export class AdwDropdown<T = unknown> extends AdwDropdownBase<T> {
+export class AdwDropdown<T = unknown> extends __AdwValidatingValueAccessor<T | null> implements AdwOptionParent, SingleDropdownHost<T> {
+  protected readonly injector = inject(Injector);
+
+  /** The selected option's value (GtkDropDown:selected). */
+  readonly value = model<T | null>(null);
+  /** Compares option values with the value (for objects). */
+  readonly compareWith = input<(a: T | null, b: T | null) => boolean>((a, b) => a === b);
+  readonly disabled = input(false, { transform: booleanAttribute });
+  /** The value shows and can be focused, but the user cannot change it: the list stays closed. */
+  readonly readonly = input(false, { transform: booleanAttribute });
+  /** Shows a search entry above the options (GtkDropDown:enable-search). */
+  readonly searchEnabled = input(false, { transform: booleanAttribute });
+  readonly searchMatchMode = input<DropdownSearchMatchMode>('prefix');
+  /** Shows the control as invalid regardless of its form control. */
+  readonly invalid = input(false, { transform: booleanAttribute });
+  /**
+   * A status colour (decision 0068), e.g. `warning` for a value outside the
+   * reference range. A failed validation shows `error` instead. Say what the
+   * status means in the field's hint; colour alone does not (WCAG 1.4.1).
+   */
+  readonly variant = input<StatusVariant | null>(null);
+  /**
+   * Makes the control a text field that filters the options as you type (APG
+   * Combobox with list autocomplete; decision 0053). Text that names no option
+   * leaves the value null and fails validation with `adwUnmatched`.
+   */
+  readonly autocomplete = input(false, { transform: booleanAttribute });
+  /** Autocomplete: shows a "Searching…" row, while an app loads options for the text. */
+  readonly loading = input(false, { transform: booleanAttribute });
+  /** Text of the row shown when no option matches. Default: `No results for "…"`. */
+  readonly noMatchesText = input<string | null>(null);
+  /** Autocomplete: emitted as the user types, for apps that load options themselves. */
+  readonly searchChanged = output<string>();
+
+  readonly options = contentChildren(AdwOption, { descendants: true });
+
+  readonly controlDisabled = computed(() => this.disabled() || this.formDisabled());
+  private readonly controlInvalid = signal(false);
+  protected readonly isInvalid = computed(
+    () => this.invalid() || this.controlInvalid() || this.dropdown.unmatched(),
+  );
+  protected readonly statusClass = computed(() => __statusClass(this.isInvalid(), this.variant()));
+
+  protected readonly dropdown = new DropdownController<T>(this);
+  /** The option holding the value. */
+  readonly selectedOption = this.dropdown.selectedOption;
+  /** Whether the popup is open. */
+  readonly isOpen = this.dropdown.isOpen;
+  /** The row text when nothing matches. */
+  protected readonly noMatches = computed(
+    () => this.noMatchesText() ?? noMatchesLabel(this.dropdown.search()),
+  );
+  protected readonly searchingText = SEARCHING;
+
+
+  protected readonly errors = computed(() =>
+    this.dropdown.unmatched() ? { adwUnmatched: { text: this.dropdown.text().trim() } } : null,
+  );
+
+  constructor() {
+    super();
+    afterNextRender(() => __trackInvalid(this.injector, this.injector.get(DestroyRef), this.controlInvalid));
+    effect(() => {
+      this.dropdown.unmatched();
+      untracked(() => this.onValidatorChange());
+    });
+  }
+
+  searchTextChanged(text: string): void {
+    this.searchChanged.emit(text);
+  }
+
+  /** Opens the list. */
+  open(focus: 'selected' | 'first' | 'last' = 'selected'): void {
+    this.dropdown.open(focus);
+  }
+
+  /** Closes the list. */
+  close(): void {
+    this.dropdown.close();
+  }
+
+  changed(value: T | null): void {
+    this.onChange(value);
+  }
+
+  touched(): void {
+    this.onTouched();
+  }
+
+  __optionClicked(option: AdwOption): void {
+    this.dropdown.__optionClicked(option);
+  }
+
+  __optionHovered(option: AdwOption): void {
+    this.dropdown.__optionHovered(option);
+  }
+
+  writeValue(value: T | null): void {
+    this.value.set(value);
+  }
+
   /** Shared stylesheets, added to the page once (decision 0071). */
   protected readonly __styles = __loadStyles(__AdwButtonStyles, __AdwEntryWrapperStyles, __AdwDropdownStyles);
   /** No button fill until hovered (GtkDropDown `.flat`). */

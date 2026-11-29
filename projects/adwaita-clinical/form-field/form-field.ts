@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 // Not in libadwaita (decision 0061): libadwaita rows carry their own titles; web forms need a
-// label, hint and error around any control.
+// label, description and error around any control.
 import {
   ChangeDetectionStrategy,
   Component,
@@ -20,7 +20,7 @@ import {
   signal,
 } from '@angular/core';
 import { ControlContainer, FormGroupDirective, NgControl, NgForm, Validators, type ValidationErrors } from '@angular/forms';
-import { ADW_OVERRIDABLE, __ADW_OVERRIDE_PRESENTER, __uniqueId as uniqueId, __loadStyles } from 'adwaita-clinical';
+import { ADW_OVERRIDABLE, __ADW_OVERRIDE_PRESENTER, __overrideDescription, __uniqueId as uniqueId, __loadStyles } from 'adwaita-clinical';
 import { AdwIcon } from 'adwaita-clinical/icon';
 import { __AdwFormFieldStyles } from './form-field-styles';
 
@@ -71,10 +71,10 @@ export class __AdwFormFieldRegistry {
 }
 
 /**
- * A label, hint and error message around a form control (AdwFormField).
+ * A label, description and error message around a form control (AdwFormField).
  *
  * ```html
- * <adw-form-field label="Phone number" hint="Mobile preferred, for appointment texts"
+ * <adw-form-field label="Phone number" description="Mobile preferred, for appointment texts"
  *                 [messages]="{ minlength: 'Enter all 10 digits' }">
  *   <input adw-entry inputmode="tel" formControlName="phone" />
  * </adw-form-field>
@@ -83,12 +83,12 @@ export class __AdwFormFieldRegistry {
  * Wraps any control (entry, text area, dropdown, multi combo, tag entry …)
  * that has an Angular form control. It links the label to the control (`for`,
  * or `aria-labelledby` for a control that is no labelable element), sets
- * `aria-describedby` to the hint or the error, `aria-required` when the
+ * `aria-describedby` to the description or the error, `aria-required` when the
  * control has `Validators.required` (or `required` is set), and
  * `aria-invalid` while an error shows. A required field shows `*`; with
  * `optional`, "(optional)" instead.
  *
- * The error replaces the hint after the control is left (touched) or its form
+ * The error replaces the description after the control is left (touched) or its form
  * is submitted, and goes as soon as the value is valid. Messages come from
  * `messages` (per error key), else defaults for the built-in validators;
  * `error` sets one directly. `counter` shows "n / max" for a control with a
@@ -141,8 +141,8 @@ export class __AdwFormFieldRegistry {
             </button>
           </span>
         </div>
-      } @else if (hint()) {
-        <div class="message hint" [id]="hintId">{{ hint() }}</div>
+      } @else if (description()) {
+        <div class="message description" [id]="descriptionId">{{ description() }}</div>
       }
     </div>
   `,
@@ -170,7 +170,7 @@ export class AdwFormField {
   /** The label text. */
   readonly label = input.required<string>();
   /** Help text below the control, replaced by the error while one shows. */
-  readonly hint = input('');
+  readonly description = input('');
   /** Marks the field required (also detected from `Validators.required`). */
   readonly required = input(false, { transform: booleanAttribute });
   /** Shows "(optional)" after the label. */
@@ -188,20 +188,20 @@ export class AdwFormField {
   /** Overrides the label width in the inline layout (default 10rem). */
   readonly labelWidth = input<number | null, unknown>(null, { transform: (v: unknown) => (v == null ? null : numberAttribute(v)) });
 
-  protected readonly labelId = uniqueId('adw-form-field-label-');
-  protected readonly hintId = uniqueId('adw-form-field-hint-');
-  protected readonly errorId = uniqueId('adw-form-field-error-');
-  protected readonly errorTextId = uniqueId('adw-form-field-error-text-');
-  protected readonly warningId = uniqueId('adw-form-field-warning-');
-  protected readonly warningTextId = uniqueId('adw-form-field-warning-text-');
+  protected readonly labelId = uniqueId('adw-form-field-label');
+  protected readonly descriptionId = uniqueId('adw-form-field-description');
+  protected readonly errorId = uniqueId('adw-form-field-error');
+  protected readonly errorTextId = uniqueId('adw-form-field-error-text');
+  protected readonly warningId = uniqueId('adw-form-field-warning');
+  protected readonly warningTextId = uniqueId('adw-form-field-warning-text');
   protected readonly overrideLabel = $localize`:@@adw.form-field.override:Override`;
   protected readonly undoLabel = $localize`:@@adw.form-field.undo-override:Undo`;
   protected readonly overrideNeededText = $localize`:@@adw.form-field.override-needed:. Using it needs an override.`;
   protected overridingText(message: string): string {
-    return $localize`:@@adw.form-field.overriding:Overriding: ${message}:MESSAGE:`;
+    return __overrideDescription(message);
   }
   /** Given to a control that has no id. */
-  private readonly controlId = uniqueId('adw-form-field-control-');
+  private readonly controlId = uniqueId('adw-form-field-control');
   protected readonly optionalText = $localize`:@@adw.form-field.optional:(optional)`;
 
   private readonly ngControl = contentChild(NgControl, { descendants: true });
@@ -373,10 +373,10 @@ export class AdwFormField {
       ? this.errorId
       : this.overrideMessage()
         ? this.warningTextId
-        : this.hint()
-          ? this.hintId
+        : this.description()
+          ? this.descriptionId
           : null;
-    for (const id of [this.errorId, this.warningTextId, this.hintId]) addToken(el, 'aria-describedby', id, id === describedBy);
+    for (const id of [this.errorId, this.warningTextId, this.descriptionId]) addToken(el, 'aria-describedby', id, id === describedBy);
     setAttr(el, 'aria-required', this.isRequired() ? 'true' : null);
     if (this.shownError()) setAttr(el, 'aria-invalid', 'true');
   }

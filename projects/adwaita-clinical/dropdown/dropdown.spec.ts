@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TestKey } from '@angular/cdk/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
@@ -8,8 +8,10 @@ import { type StatusVariant } from 'adwaita-clinical';
 import { AdwDropdown } from './dropdown';
 import { AdwOption, AdwOptionSection } from './option';
 import { AdwDropdownHarness } from './testing/dropdown-harness';
+import { AdwOptionSectionHarness } from './testing/option-section-harness';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwDropdown, AdwOption, ReactiveFormsModule],
   template: `
     <label for="route">Route</label>
@@ -26,14 +28,20 @@ import { AdwDropdownHarness } from './testing/dropdown-harness';
       <adw-option value="ml">mL</adw-option>
     </adw-dropdown>
 
-    <adw-dropdown id="c" aria-label="Ward" enableSearch searchMatchMode="substring" [(value)]="ward">
+    <adw-dropdown id="c" aria-label="Ward" searchEnabled searchMatchMode="substring" [(value)]="ward">
       <adw-option value="1">Cardiology</adw-option>
       <adw-option value="2">Neurology</adw-option>
       <adw-option value="3">Oncology</adw-option>
     </adw-dropdown>
+
+    <adw-dropdown id="d" aria-label="Site" readonly [(value)]="site">
+      <adw-option value="arm">Arm</adw-option>
+      <adw-option value="leg">Leg</adw-option>
+    </adw-dropdown>
   `,
 })
 class Host {
+  readonly site = signal<string | null>('arm');
   readonly route = signal<string | null>('iv');
   readonly ward = signal<string | null>(null);
   readonly unit = new FormControl<string | null>(null, Validators.required);
@@ -59,6 +67,19 @@ describe('AdwDropdown', () => {
     expect(button.getAttribute('aria-expanded')).toBe('false');
     expect(await a.getValueText()).toBe('Intravenous');
     expect(await (await dropdown('c')).getValueText()).toBe('(None)');
+  });
+
+  it('readonly: shows the value, stays closed and keys change nothing', async () => {
+    const { host, dropdown } = setup();
+    const d = await dropdown('d');
+    expect(await d.isReadonly()).toBe(true);
+    expect(await d.isDisabled()).toBe(false);
+    await d.open();
+    expect(await d.isOpen()).toBe(false);
+    await d.pressKey(TestKey.DOWN_ARROW);
+    await d.pressKey('l');
+    expect(await d.isOpen()).toBe(false);
+    expect(host.site()).toBe('arm');
   });
 
   it('opens a listbox with the selected option checked and active', async () => {
@@ -151,9 +172,10 @@ describe('AdwDropdown', () => {
 });
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwDropdown, AdwOption, AdwOptionSection],
   template: `
-    <adw-dropdown aria-label="Ward" enableSearch searchMatchMode="substring" [(value)]="ward">
+    <adw-dropdown aria-label="Ward" searchEnabled searchMatchMode="substring" [(value)]="ward">
       <adw-option-section title="Medicine">
         <adw-option value="card">Cardiology</adw-option>
         <adw-option value="neuro">Neurology</adw-option>
@@ -178,24 +200,29 @@ describe('AdwDropdown sections', () => {
     const d = await TestbedHarnessEnvironment.loader(fixture).getHarness(AdwDropdownHarness);
     await d.open();
     expect(await d.getSectionTitles()).toEqual(['Medicine', 'Surgery']);
-    const group = document.querySelector('.adw-popover .adw-option-section')!;
-    expect(group.getAttribute('role')).toBe('group');
-    expect(document.getElementById(group.getAttribute('aria-labelledby')!)?.textContent).toBe('Medicine');
+    const root = TestbedHarnessEnvironment.documentRootLoader(fixture);
+    const medicine = await root.getHarness(AdwOptionSectionHarness.with({ title: 'Medicine' }));
+    const group = await medicine.host();
+    expect(await group.getAttribute('role')).toBe('group');
+    expect(document.getElementById((await group.getAttribute('aria-labelledby'))!)?.textContent).toBe('Medicine');
+    expect((await medicine.getOptions()).length).toBe(2);
     // The keys go from Neurology to the next section's first option.
     await d.pressKey(TestKey.DOWN_ARROW);
     const options = await d.getOptions();
     expect(await d.getActiveDescendant()).toBe(await options[2]!.getId());
     await d.search('ortho');
     expect(await d.getSectionTitles()).toEqual(['Surgery']);
+    expect(await medicine.isHidden()).toBe(true);
     await d.pressKey(TestKey.ENTER);
     expect(fixture.componentInstance.ward()).toBe('ortho');
   });
 });
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwDropdown, AdwOption, AdwOptionSection, ReactiveFormsModule],
   template: `
-    <adw-dropdown id="med" aria-label="Medication" autocomplete [formControl]="med" (searchChange)="typed.set($event)">
+    <adw-dropdown id="med" aria-label="Medication" autocomplete [formControl]="med" (searchChanged)="typed.set($event)">
       <adw-option-section title="Recent">
         <adw-option value="amlo5">Amlodipine 5 mg tablet</adw-option>
       </adw-option-section>

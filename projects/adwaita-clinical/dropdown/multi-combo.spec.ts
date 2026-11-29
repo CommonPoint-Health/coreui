@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component } from '@angular/core';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TestKey } from '@angular/cdk/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
@@ -9,9 +9,10 @@ import { AdwOption } from './option';
 import { AdwMultiComboHarness } from './testing/multi-combo-harness';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwMultiCombo, AdwOption, ReactiveFormsModule],
   template: `
-    <adw-multi-combo aria-label="Care team" [formControl]="team">
+    <adw-multi-combo aria-label="Care team" [formControl]="team" [readonly]="readonly()">
       <adw-option value="kim">Dr. Kim</adw-option>
       <adw-option value="osei">Dr. Osei</adw-option>
       <adw-option value="patel">Dr. Patel</adw-option>
@@ -22,6 +23,7 @@ import { AdwMultiComboHarness } from './testing/multi-combo-harness';
 })
 class Host {
   readonly team = new FormControl<string[]>(['kim'], { nonNullable: true });
+  readonly readonly = signal(false);
 }
 
 describe('AdwMultiCombo', () => {
@@ -45,6 +47,20 @@ describe('AdwMultiCombo', () => {
     const options = await c.getOptions();
     expect(await options[0].isSelected()).toBe(true);
     expect(await options[1].isSelected()).toBe(false);
+  });
+
+  it('readonly: keeps the chips, stays closed and removes nothing', async () => {
+    const { fixture, host, combo } = setup();
+    host.readonly.set(true);
+    fixture.detectChanges();
+    const c = await combo();
+    expect(await c.isReadonly()).toBe(true);
+    expect(await (await c.getChips())[0].isRemovable()).toBe(false);
+    await c.focus();
+    await c.pressKey(TestKey.DOWN_ARROW);
+    await c.pressKey(TestKey.BACKSPACE);
+    expect(await c.isOpen()).toBe(false);
+    expect(host.team.value).toEqual(['kim']);
   });
 
   it('toggles the active option with Enter and keeps the list open', async () => {
@@ -103,11 +119,23 @@ describe('AdwMultiCombo', () => {
     expect(await (await combo()).isDisabled()).toBe(true);
   });
 
+  it('is invalid once the touched control fails validation', async () => {
+    const { host, combo } = setup();
+    host.team.addValidators(Validators.required);
+    host.team.setValue([]);
+    const c = await combo();
+    expect(await c.isInvalid()).toBe(false);
+    host.team.markAsTouched();
+    expect(await c.isInvalid()).toBe(true);
+    host.team.setValue(['osei']);
+    expect(await c.isInvalid()).toBe(false);
+  });
+
   it('clears the typed text after choosing an option, and keeps the list open', async () => {
     const { host, combo } = setup();
     const c = await combo();
     await c.focus();
-    await c.type('osei');
+    await c.type('dr. o');
     await c.pressKey(TestKey.ENTER);
     expect(host.team.value).toEqual(['kim', 'osei']);
     expect(await c.getText()).toBe('');

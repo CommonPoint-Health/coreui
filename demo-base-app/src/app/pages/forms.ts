@@ -87,28 +87,28 @@ const TEAM: readonly (readonly [string, string, string])[] = [
         <h2 class="title-4" id="fm-fields">Form fields</h2>
         <p class="dimmed">Label, hint, required/optional marker, error message and character counter around any control.</p>
         <div class="demo-columns">
-          <adw-form-field label="Given name" hint="As on the patient's ID"><input adw-entry [formControl]="plain" /></adw-form-field>
+          <adw-form-field label="Given name" description="As on the patient's ID"><input adw-entry [formControl]="plain" /></adw-form-field>
           <adw-form-field label="Phone number" required [messages]="{ minlength: 'Enter all 10 digits' }">
             <input adw-entry inputmode="tel" [formControl]="phone" />
           </adw-form-field>
           <adw-form-field label="Preferred name" optional><input adw-entry [formControl]="nickname" /></adw-form-field>
-          <adw-form-field label="MRN" readonly hint="Can't be changed here"><input adw-entry readonly [formControl]="mrn" /></adw-form-field>
-          <adw-form-field label="Visit" hint="Locked while the visit is open"><input adw-entry [formControl]="locked" /></adw-form-field>
-          <adw-form-field label="Note to front desk" counter hint="Visible to front desk staff only">
+          <adw-form-field label="MRN" readonly description="Can't be changed here"><input adw-entry readonly [formControl]="mrn" /></adw-form-field>
+          <adw-form-field label="Visit" description="Locked while the visit is open"><input adw-entry [formControl]="locked" /></adw-form-field>
+          <adw-form-field label="Note to front desk" counter description="Visible to front desk staff only">
             <input adw-entry maxlength="80" [formControl]="note" />
           </adw-form-field>
-          <adw-form-field label="Glucose" hint="High: above 7.8 mmol/L"><input adw-entry value="11.2" variant="warning" /></adw-form-field>
-          <adw-form-field label="Potassium" hint="Critical: above 6.0 mmol/L">
+          <adw-form-field label="Glucose" description="High: above 7.8 mmol/L"><input adw-entry value="11.2" variant="warning" /></adw-form-field>
+          <adw-form-field label="Potassium" description="Critical: above 6.0 mmol/L">
             <input adw-entry value="6.8" variant="critical" />
           </adw-form-field>
-          <adw-form-field label="Triage" hint="Urgent: seen within 30 minutes">
+          <adw-form-field label="Triage" description="Urgent: seen within 30 minutes">
             <adw-dropdown variant="urgent" [value]="'3'">
               <adw-option value="1">Resuscitation</adw-option>
               <adw-option value="2">Emergent</adw-option>
               <adw-option value="3">Urgent</adw-option>
             </adw-dropdown>
           </adw-form-field>
-          <adw-form-field class="demo-wide" label="Inline layout" layout="inline" hint="Label beside the control on wide screens">
+          <adw-form-field class="demo-wide" label="Inline layout" layout="inline" description="Label beside the control on wide screens">
             <input adw-entry [formControl]="inline" />
           </adw-form-field>
         </div>
@@ -145,27 +145,27 @@ const TEAM: readonly (readonly [string, string, string])[] = [
         <h2 class="title-4" id="fm-dates">Date and time entries</h2>
         <p class="dimmed">Type, use the arrow keys on a segment, or open the calendar / time list. Weekends are unavailable.</p>
         <div class="demo-columns">
-          <adw-form-field label="Appointment date" hint="Weekdays in the next six months">
+          <adw-form-field label="Appointment date" description="Weekdays in the next six months">
             <adw-date-entry [min]="today" [max]="maxDate" [unavailable]="closed" [(value)]="date" />
           </adw-form-field>
-          <adw-form-field label="Leave of absence" hint="Can't start or end on a weekend">
+          <adw-form-field label="Leave of absence" description="Can't start or end on a weekend">
             <adw-date-range-entry [months]="2" [unavailable]="closed" [(value)]="leave" />
           </adw-form-field>
-          <adw-form-field label="Procedure start" hint="Facility time (America/Los_Angeles)">
+          <adw-form-field label="Procedure start" description="Facility time (America/Los_Angeles)">
             <adw-date-time-entry timeZone="America/Los_Angeles" facilityTimeZone="America/Los_Angeles" [step]="15" [(value)]="procedure" />
           </adw-form-field>
-          <adw-form-field label="Same instant, patient's time" hint="America/New_York">
+          <adw-form-field label="Same instant, patient's time" description="America/New_York">
             <adw-date-time-entry timeZone="America/New_York" facilityTimeZone="America/Los_Angeles" [step]="15" [(value)]="procedure" />
           </adw-form-field>
-          <adw-form-field label="Clinic start time" hint="15-minute steps; closed 18:00–07:00">
+          <adw-form-field label="Clinic start time" description="15-minute steps; closed 18:00–07:00">
             <adw-time-entry [step]="15" [unavailable]="nights" [(value)]="start" />
           </adw-form-field>
           <adw-form-field label="24-hour clock"><adw-time-entry hourCycle="24" [(value)]="start" /></adw-form-field>
-          <adw-form-field label="Add-on appointment" hint="Override allowed: weekends can be booked, and are flagged">
-            <adw-date-entry allowOverride [min]="today" [unavailable]="closed" [(value)]="addOn" (overrideChange)="addOnOverride.set($event)" />
+          <adw-form-field label="Add-on appointment" description="Override allowed: weekends can be booked, and are flagged">
+            <adw-date-entry allowOverride [min]="today" [unavailable]="closed" [(value)]="addOn" (overrideChanged)="addOnOverride.set($event)" />
           </adw-form-field>
-          <adw-form-field label="After-hours start" hint="Override allowed: closed hours can be booked, and are flagged">
-            <adw-time-entry allowOverride [step]="15" [unavailable]="nights" [(value)]="afterHours" (overrideChange)="afterHoursOverride.set($event)" />
+          <adw-form-field label="After-hours start" description="Override allowed: closed hours can be booked, and are flagged">
+            <adw-time-entry allowOverride [step]="15" [unavailable]="nights" [(value)]="afterHours" (overrideChanged)="afterHoursOverride.set($event)" />
           </adw-form-field>
         </div>
         <pre class="demo-state" aria-label="Date and time values">date: {{ date()?.toDateString() ?? '–' }}
@@ -195,7 +195,7 @@ after hours: {{ afterHours() ?? '–' }} · overridden: {{ afterHoursOverride()?
           </div>
           <div class="demo-field">
             <span id="fm-filters">Filters (multiple selection)</span>
-            <adw-chip-set selection="multiple" aria-labelledby="fm-filters" [(value)]="filters">
+            <adw-chip-set selectionMode="multiple" aria-labelledby="fm-filters" [(value)]="filters">
               <button adw-chip value="today">Today</button>
               <button adw-chip value="unsigned">Unsigned</button>
               <button adw-chip value="mine">My patients</button>
@@ -205,14 +205,14 @@ after hours: {{ afterHours() ?? '–' }} · overridden: {{ afterHoursOverride()?
           </div>
           <div class="demo-field">
             <span id="fm-range">Time range (single selection)</span>
-            <adw-chip-set selection="single" aria-labelledby="fm-range" [(value)]="period">
+            <adw-chip-set selectionMode="single" aria-labelledby="fm-range" [(value)]="period">
               <button adw-chip value="24h">24 h</button>
               <button adw-chip value="7d">7 days</button>
               <button adw-chip value="30d">30 days</button>
             </adw-chip-set>
             <span class="caption dimmed">{{ period() }}</span>
           </div>
-          <adw-form-field label="Allergies" hint="Enter or comma adds a tag; Backspace removes the last">
+          <adw-form-field label="Allergies" description="Enter or comma adds a tag; Backspace removes the last">
             <adw-tag-entry placeholder="Add an allergy" [(value)]="allergies" />
           </adw-form-field>
         </div>
@@ -232,7 +232,7 @@ after hours: {{ afterHours() ?? '–' }} · overridden: {{ afterHoursOverride()?
               }
             </adw-multi-combo>
           </adw-form-field>
-          <adw-form-field label="Medication" hint="Type to filter">
+          <adw-form-field label="Medication" description="Type to filter">
             <adw-dropdown autocomplete [(value)]="drug">
               @for (d of drugs; track d) {
                 <adw-option [value]="d">{{ d }}</adw-option>
@@ -245,7 +245,7 @@ after hours: {{ afterHours() ?? '–' }} · overridden: {{ afterHoursOverride()?
 
       <section class="demo-section" aria-labelledby="fm-files">
         <h2 class="title-4" id="fm-files">File drop zone</h2>
-        <adw-file-drop-zone heading="Drop scanned documents here" description="PDF, JPEG or PNG, up to 5 MB each"
+        <adw-file-drop-zone title="Drop scanned documents here" description="PDF, JPEG or PNG, up to 5 MB each"
                             accept=".pdf,.jpg,.jpeg,.png" [maxSize]="5e6" [(value)]="files"
                             (rejected)="rejections.set($event)" />
         @if (files().length || rejections().length) {
@@ -264,7 +264,7 @@ after hours: {{ afterHours() ?? '–' }} · overridden: {{ afterHoursOverride()?
         }
         <adw-boxed-list>
           <adw-action-row title="Insurance card" subtitle="Compact drop zone in a row">
-            <adw-file-drop-zone adwRowSuffix compact heading="Insurance card" accept="image/*,.pdf" [multiple]="false" />
+            <adw-file-drop-zone adwRowSuffix compact title="Insurance card" accept="image/*,.pdf" [multiple]="false" />
           </adw-action-row>
         </adw-boxed-list>
       </section>
@@ -285,7 +285,7 @@ after hours: {{ afterHours() ?? '–' }} · overridden: {{ afterHoursOverride()?
           <adw-form-field label="Tags"><adw-tag-entry formControlName="tags" /></adw-form-field>
           <div class="demo-field">
             <span id="fm-f-chips">Chip set</span>
-            <adw-chip-set selection="multiple" aria-labelledby="fm-f-chips" formControlName="chips">
+            <adw-chip-set selectionMode="multiple" aria-labelledby="fm-f-chips" formControlName="chips">
               <button adw-chip value="a">Alpha</button>
               <button adw-chip value="b">Beta</button>
               <button adw-chip value="c">Gamma</button>

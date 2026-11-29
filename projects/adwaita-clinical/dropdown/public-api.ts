@@ -7,7 +7,7 @@ export { AdwOption, AdwOptionSection } from './option';
 // Internal: for other adwaita-clinical entry points (combo row). Not public API.
 export {
   DropdownController as __DropdownController,
-  type DropdownHost as __DropdownHost,
+  type SingleDropdownHost as __SingleDropdownHost,
   type DropdownPopupConfig as __DropdownPopupConfig,
 } from './dropdown-base';
 export { NONE_LABEL as __NONE_LABEL, SEARCH_PLACEHOLDER as __SEARCH_PLACEHOLDER } from './dropdown';

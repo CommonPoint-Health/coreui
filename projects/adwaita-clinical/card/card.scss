@@ -9,9 +9,10 @@
 @use '../styles/tokens/colors.generated' as c;
 @use '../styles/tokens/shape.generated' as s;
 @use './card-states' as cs;
+@use '../styles/states' as st;
 
-$enabled: ':where(:not(:disabled, [aria-disabled="true"]))';
-$disabled: ':is(:disabled, [aria-disabled="true"])';
+$enabled: st.$enabled;
+$disabled: st.$disabled;
 
 @layer adw.components {
   .adw-card {

@@ -8,14 +8,19 @@ import {
   ElementRef,
   InjectionToken,
   afterNextRender,
+  booleanAttribute,
   computed,
   inject,
+  input,
+  model,
+  numberAttribute,
   signal,
   type Signal,
   type WritableSignal,
 } from '@angular/core';
-import { __observeResize as observeResize, __uniqueId as uniqueId } from 'adwaita-clinical';
+import { __observeResize as observeResize, __rootFontSize, __uniqueId as uniqueId } from 'adwaita-clinical';
 import { __panedKeyTarget as panedKeyTarget } from 'adwaita-clinical/paned';
+import { hasModifierKey } from '@angular/cdk/keycodes';
 
 const RESIZE_LABEL = $localize`:@@adw.split-view.resize-sidebar:Resize Sidebar`;
 
@@ -42,14 +47,40 @@ export interface AdwSplitViewHost {
   readonly resizing: WritableSignal<boolean>;
 }
 
+/**
+ * The inputs both split views take for collapsing and sizing the sidebar
+ * (AdwNavigationSplitView and AdwOverlaySplitView have the same properties),
+ * plus the resizable sidebar. Internal.
+ */
+@Directive()
+export abstract class __AdwSplitViewSidebar {
+  /** Collapse while this libadwaita breakpoint condition matches, e.g. `max-width: 400sp`. */
+  readonly collapseAt = input<string | null>(null);
+  /** The sidebar's side (:sidebar-position). */
+  readonly sidebarPosition = input<SidebarPosition>('start');
+  /** Minimum sidebar width in sp (:min-sidebar-width). */
+  readonly minSidebarWidth = input(180, { transform: numberAttribute });
+  /** Maximum sidebar width in sp (:max-sidebar-width). */
+  readonly maxSidebarWidth = input(280, { transform: numberAttribute });
+  /** Preferred sidebar width as a fraction of the view (:sidebar-width-fraction). */
+  readonly sidebarWidthFraction = input(0.25, { transform: numberAttribute });
+  /**
+   * Side by side, the user can resize the sidebar by dragging its edge or with
+   * the keyboard (not in libadwaita; decision 0049). Off by default.
+   */
+  readonly resizable = input(false, { transform: booleanAttribute });
+  /**
+   * The sidebar width the user set, sp, kept between `minSidebarWidth` and
+   * `maxSidebarWidth`; null (default) follows `sidebarWidthFraction`. Only
+   * used while `resizable`; bind it to save the width.
+   */
+  readonly sidebarWidth = model<number | null>(null);
+}
+
 /** The split view around a pane. Internal. */
 export const ADW_SPLIT_VIEW = new InjectionToken<AdwSplitViewHost>('ADW_SPLIT_VIEW');
 
-/**
- * What a widget in a split view pane can read, e.g. a header bar: GTK's header
- * bar hides window buttons on the panes' inner side (there are none on the
- * web) and the overlay split view's sidebar toggle depends on these. Internal.
- */
+/** What a widget in a split view pane can read about the pane and its split view. Internal. */
 export interface AdwSplitViewPane {
   readonly pane: 'sidebar' | 'content';
   readonly collapsed: Signal<boolean>;
@@ -166,7 +197,7 @@ export class AdwSplitHandle {
   protected readonly view = inject(ADW_SPLIT_VIEW);
   private readonly el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly document = inject(DOCUMENT);
-  private readonly dir = inject(Directionality, { optional: true });
+  private readonly dir = inject(Directionality);
   protected readonly label = RESIZE_LABEL;
 
   /** The view's and the sidebar's widths, px, and px per sp (the root font size / 16). */
@@ -203,9 +234,7 @@ export class AdwSplitHandle {
       if (sidebar && !sidebar.id) sidebar.id = this.sidebarId;
       this.controls.set(sidebar?.id || null);
       const measure = () => {
-        const root = this.document.documentElement;
-        const fontSize = parseFloat(this.document.defaultView?.getComputedStyle(root).fontSize ?? '') || 16;
-        this.spPx.set(fontSize / 16);
+        this.spPx.set(__rootFontSize(this.document) / 16);
         this.total.set(this.view.el.clientWidth);
         this.width.set(sidebar?.getBoundingClientRect().width ?? 0);
       };
@@ -215,8 +244,7 @@ export class AdwSplitHandle {
   }
 
   private get rtl(): boolean {
-    if (this.dir) return this.dir.value === 'rtl';
-    return this.document.defaultView?.getComputedStyle(this.view.el).direction === 'rtl';
+    return this.dir.value === 'rtl';
   }
 
   private get atStart(): boolean {
@@ -231,7 +259,7 @@ export class AdwSplitHandle {
     this.width.set(clamped);
   }
 
-  // ------------------------------------------------------------ pointer
+  // pointer
 
   /** The divider's distance from the view's inline start edge, px. */
   private dividerPos(): number {
@@ -266,7 +294,7 @@ export class AdwSplitHandle {
     this.originalWidth = this.view.sidebarWidth();
   }
 
-  // ------------------------------------------------------------ keyboard
+  // keyboard
 
   protected onFocus(): void {
     this.originalWidth = this.view.sidebarWidth();
@@ -274,7 +302,7 @@ export class AdwSplitHandle {
 
   protected onKeydown(event: KeyboardEvent): void {
     this.pointerFocus.set(false);
-    if (event.altKey || event.metaKey) return;
+    if (hasModifierKey(event, 'altKey', 'metaKey')) return;
     switch (event.key) {
       // APG Window Splitter: Home / End give the sidebar (the primary pane) its limits.
       case 'Home':

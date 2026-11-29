@@ -17,7 +17,7 @@ const meta: Meta<AdwPaned> = {
         component:
           'Import from `adwaita-clinical/paned`. `adw-paned` (GtkPaned; APG Window Splitter): `adwPanedStart` / ' +
           '`adwPanedEnd` children and a divider (role separator, `aria-valuenow` = the start pane’s share in %, ' +
-          '`aria-controls` the start pane, named by `label` or "Resize Panes"). `[(position)]` (px, null: from the ' +
+          '`aria-controls` the start pane, named by `aria-label` or "Resize Panes"). `[(position)]` (px, null: from the ' +
           'children’s minimum sizes), `orientation`, `wideHandle`, `resizeStartChild` / `resizeEndChild`, ' +
           '`shrinkStartChild` / `shrinkEndChild`; `minPosition` / `maxPosition` signals. Drag the divider, or focus ' +
           'it: arrows 1px, Ctrl+arrows / Page Up / Down 75px (mirrored in RTL), Home / End, Escape restores; F8 in ' +
@@ -37,7 +37,7 @@ export const Horizontal: Story = {
     props: { patients },
     template: `
       <div class="background" style="padding: 16px">
-        <adw-paned [position]="240" [shrinkStartChild]="false" label="Resize patient list"
+        <adw-paned [position]="240" [shrinkStartChild]="false" aria-label="Resize patient list"
                    style="block-size: 320px; border: 1px solid var(--border-color)">
           <adw-list-box adwPanedStart selectionMode="single" aria-label="Patients" style="overflow: auto">
             @for (p of patients; track p) {

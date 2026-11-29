@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { ReactiveFormsModule, FormControl } from '@angular/forms';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
@@ -15,6 +15,7 @@ import { AdwListBoxHarness } from './testing/list-harness';
 import { AdwSpinRowHarness } from './testing/rows-harness';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwBoxedList, AdwListBox, AdwActionRow, AdwExpanderRow, AdwLinkRow, AdwListHeader, AdwSpinRow, ReactiveFormsModule],
   template: `
     <adw-boxed-list>
@@ -27,13 +28,13 @@ import { AdwSpinRowHarness } from './testing/rows-harness';
       <adw-spin-row title="Start" [min]="0" [max]="1439" [step]="30" [parse]="parse" [format]="format" [formControl]="start" />
     </adw-boxed-list>
     <adw-list-box id="plain">
-      <adw-list-header level="3">Morning</adw-list-header>
+      <adw-list-header headingLevel="3">Morning</adw-list-header>
       <adw-action-row title="Paracetamol" activatable />
       <adw-list-header>Evening</adw-list-header>
       <adw-action-row title="Enoxaparin" activatable />
     </adw-list-box>
     <adw-list-box id="select" selectionMode="single">
-      <adw-list-header level="3">Wards</adw-list-header>
+      <adw-list-header headingLevel="3">Wards</adw-list-header>
       <adw-action-row title="Ward 1" />
     </adw-list-box>
   `,

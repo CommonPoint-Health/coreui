@@ -1,14 +1,15 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
 import { AdwPaned, AdwPanedEnd, AdwPanedStart, panedComputePosition } from './paned';
 import { AdwPanedHarness } from './testing/paned-harness';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwPaned, AdwPanedStart, AdwPanedEnd],
   template: `
-    <adw-paned [orientation]="orientation()" [wideHandle]="wide()" [label]="label()">
+    <adw-paned [orientation]="orientation()" [wideHandle]="wide()" [aria-label]="label()">
       <nav adwPanedStart>List</nav>
       <section adwPanedEnd>Details</section>
     </adw-paned>

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, signal } from '@angular/core';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
 import { AdwIcon } from 'adwaita-clinical/icon';
@@ -9,6 +9,7 @@ import { AdwButtonContent } from './button-content';
 import { AdwButtonContentHarness, AdwButtonHarness, AdwToggleButtonHarness } from './testing/button-harness';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwButton, AdwButtonContent, AdwIcon],
   template: `
     <button adw-button id="text" [variant]="variant()" [disabled]="disabled()" (click)="clicks.set(clicks() + 1)">
@@ -16,7 +17,7 @@ import { AdwButtonContentHarness, AdwButtonHarness, AdwToggleButtonHarness } fro
     </button>
     <button adw-button id="icon" flat circular aria-label="Search"><adw-icon name="system-search-symbolic" /></button>
     <button adw-button id="content" pill type="submit">
-      <adw-button-content icon="document-open-symbolic" label="Open" canShrink />
+      <adw-button-content iconName="document-open-symbolic" label="Open" canShrink />
     </button>
     <a adw-button id="link" href="#x" [disabled]="disabled()" (click)="linkClicks.set(linkClicks() + 1)">Help</a>
   `,
@@ -29,6 +30,7 @@ class ButtonHost {
 }
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwToggleButton, ReactiveFormsModule],
   template: `
     <button adw-toggle-button id="model" [(active)]="bold">Bold</button>
@@ -161,5 +163,27 @@ describe('AdwToggleButton', () => {
     expect(await italic.isDisabled()).toBe(true);
     await italic.toggle();
     expect(host.control.value).toBe(true);
+  });
+});
+
+@Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [AdwToggleButton, ReactiveFormsModule],
+  template: `<button adw-toggle-button [formControl]="consent">I agree</button>`,
+})
+class InvalidToggleHost {
+  readonly consent = new FormControl(false, { nonNullable: true, validators: Validators.requiredTrue });
+}
+
+describe('AdwToggleButton validity', () => {
+  it('sets aria-invalid once the invalid control is touched', async () => {
+    const fixture = TestBed.createComponent(InvalidToggleHost);
+    fixture.detectChanges();
+    const toggle = await TestbedHarnessEnvironment.loader(fixture).getHarness(AdwToggleButtonHarness);
+    expect(await toggle.isInvalid()).toBe(false);
+    fixture.componentInstance.consent.markAsTouched();
+    expect(await toggle.isInvalid()).toBe(true);
+    await toggle.toggle();
+    expect(await toggle.isInvalid()).toBe(false);
   });
 });

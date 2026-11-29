@@ -8,7 +8,7 @@ import { AdwIcon, IconName } from 'adwaita-clinical/icon';
  * `adw-button` gets the `.image-text-button` class.
  *
  * ```html
- * <button adw-button><adw-button-content icon="document-open-symbolic" label="Open" /></button>
+ * <button adw-button><adw-button-content iconName="document-open-symbolic" label="Open" /></button>
  * ```
  *
  * The label is the button's accessible name. With `canShrink` it is cut with
@@ -20,7 +20,7 @@ import { AdwIcon, IconName } from 'adwaita-clinical/icon';
   exportAs: 'adwButtonContent',
   imports: [AdwIcon],
   template: `
-    @if (icon(); as icon) {
+    @if (iconName(); as icon) {
       <adw-icon [name]="icon" />
     }
     <span class="adw-button-content-label" [attr.title]="canShrink() ? label() : null">{{ label() }}</span>
@@ -35,7 +35,7 @@ import { AdwIcon, IconName } from 'adwaita-clinical/icon';
 })
 export class AdwButtonContent {
   /** Icon name (AdwButtonContent:icon-name). */
-  readonly icon = input<IconName>();
+  readonly iconName = input<IconName>();
   /** Label text (AdwButtonContent:label). */
   readonly label = input('');
   /** Let the label ellipsize when the button is narrow (AdwButtonContent:can-shrink). */

@@ -1,13 +1,15 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, LOCALE_ID, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, LOCALE_ID, signal } from '@angular/core';
 import { TestKey } from '@angular/cdk/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
+import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AdwCalendar, weekStartFor } from './calendar';
-import { __DateRangeSet, type AdwDateRange } from './date-range';
+import { __DateRangeSet, rangeContains, type AdwDateRange } from './date-range';
 import { AdwCalendarHarness } from './testing/calendar-harness';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwCalendar],
   template: `<adw-calendar [(value)]="date" [weekStart]="1" [min]="min" [markedDays]="marked" showWeekNumbers [showHeading]="heading()" [showDayNames]="dayNames()" />`,
 })
@@ -97,8 +99,9 @@ describe('AdwCalendar', () => {
 });
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwCalendar],
-  template: `<adw-calendar selection="range" months="2" [weekStart]="1" [(range)]="range" [unavailable]="closed" (rangeStart)="started = $event" />`,
+  template: `<adw-calendar selectionMode="range" months="2" [weekStart]="1" [(range)]="range" [unavailable]="closed" (rangeStart)="started = $event" />`,
 })
 class RangeHost {
   started: Date | null = null;
@@ -192,5 +195,54 @@ describe('__DateRangeSet', () => {
     expect(set.find(new Date(2026, 11, 25, 15))?.reason).toBe('holiday');
     expect(set.find(new Date(2026, 11, 26))?.reason).toBe('stocktake');
     expect(set.find(new Date(2026, 11, 27))).toBeNull();
+  });
+});
+
+describe('rangeContains', () => {
+  const range: AdwDateRange = { start: new Date(2026, 11, 24), end: new Date(2026, 11, 26) };
+
+  it('includes both end days, whatever the time of day', () => {
+    expect(rangeContains(range, new Date(2026, 11, 24, 0, 0))).toBe(true);
+    expect(rangeContains(range, new Date(2026, 11, 26, 23, 59))).toBe(true);
+    expect(rangeContains(range, new Date(2026, 11, 23, 23, 59))).toBe(false);
+    expect(rangeContains(range, new Date(2026, 11, 27))).toBe(false);
+  });
+
+  it('accepts the ends in either order', () => {
+    const reversed: AdwDateRange = { start: range.end, end: range.start };
+    expect(rangeContains(reversed, new Date(2026, 11, 25))).toBe(true);
+    expect(rangeContains(reversed, new Date(2026, 11, 27))).toBe(false);
+  });
+});
+
+@Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [AdwCalendar, ReactiveFormsModule],
+  template: `<adw-calendar [formControl]="date" />`,
+})
+class InvalidHost {
+  readonly date = new FormControl<Date | null>(null, Validators.required);
+}
+
+describe('AdwCalendar validity', () => {
+  it('sets aria-invalid once the invalid control is touched', async () => {
+    const fixture = TestBed.createComponent(InvalidHost);
+    fixture.detectChanges();
+    const cal = await TestbedHarnessEnvironment.loader(fixture).getHarness(AdwCalendarHarness);
+    expect(await cal.isInvalid()).toBe(false);
+    fixture.componentInstance.date.markAsTouched();
+    expect(await cal.isInvalid()).toBe(true);
+    fixture.componentInstance.date.setValue(new Date(2026, 10, 15));
+    expect(await cal.isInvalid()).toBe(false);
+  });
+
+  it('follows control.disable(): disabled, and a click selects nothing', async () => {
+    const fixture = TestBed.createComponent(InvalidHost);
+    fixture.detectChanges();
+    const cal = await TestbedHarnessEnvironment.loader(fixture).getHarness(AdwCalendarHarness);
+    fixture.componentInstance.date.disable();
+    expect(await cal.isDisabled()).toBe(true);
+    await cal.selectDay(10);
+    expect(fixture.componentInstance.date.value).toBeNull();
   });
 });

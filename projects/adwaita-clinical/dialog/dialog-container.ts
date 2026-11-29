@@ -127,7 +127,7 @@ export class AdwDialogContainer extends CdkDialogContainer<AdwDialogConfig> {
   });
   readonly closing = signal(false);
 
-  // ------------------------------------------------------------ size (adw-dialog.c set_content_size)
+  // size (adw-dialog.c set_content_size)
   // content-width / -height, else the content's natural size, measured once when the dialog opens.
   // With follows-content-size the dialog always takes its content's size.
   /** The width / height measured when it opened (followsContentSize false), in px. */
@@ -172,19 +172,16 @@ export class AdwDialogContainer extends CdkDialogContainer<AdwDialogConfig> {
   private observeBreakpoints(injector: Injector, destroyRef: DestroyRef): void {
     const breakpoints = this.options.breakpoints;
     const sheet = this.sheetEl().nativeElement;
-    if (typeof ResizeObserver !== 'undefined') {
-      observeResize(sheet, (records) => {
-        const rect = records.at(-1)?.contentRect;
-        if (rect && !this.closing()) breakpoints.resizeElement(sheet, rect.width, rect.height, injector);
-      }, destroyRef);
-    }
+    observeResize(sheet, (records) => {
+      const rect = records.at(-1)?.contentRect;
+      if (rect && !this.closing()) breakpoints.resizeElement(sheet, rect.width, rect.height, injector);
+    }, destroyRef);
     destroyRef.onDestroy(() => breakpoints.resize(null));
   }
 
   /** Records the floating sheet's current size as its natural size, once the fonts are in. */
   private measure(): void {
     const doc = this._elementRef.nativeElement.ownerDocument;
-    const fonts = (doc as Document & { fonts?: FontFaceSet }).fonts;
     const read = () => {
       if (this.options.followsContentSize() || this.bottomSheet() || this.closing() || this.measured()) return;
       const cs = doc.defaultView?.getComputedStyle(this.sheetEl().nativeElement);
@@ -193,14 +190,13 @@ export class AdwDialogContainer extends CdkDialogContainer<AdwDialogConfig> {
       if (!(width > 0) || !(height > 0)) return;
       this.measured.set({ width, height });
     };
-    if (fonts?.ready) fonts.ready.then(read, read);
-    else read();
+    doc.fonts.ready.then(read, read);
   }
   protected readonly sheetClasses = computed(() =>
     ['adw-dialog-sheet', ...this.options.sheetClass, this.bottomSheet() ? 'bottom-sheet' : 'floating'].join(' '),
   );
 
-  // ------------------------------------------------------------ swipe down to close (bottom sheet)
+  // swipe down to close (bottom sheet)
   // adw-dialog.c: the bottom sheet has no drag handle, so swipes are touch only (adw-bottom-sheet.c
   // allow-mouse-drag), anywhere on the sheet; none while the dialog cannot close (prepare_cb).
 
@@ -247,8 +243,7 @@ export class AdwDialogContainer extends CdkDialogContainer<AdwDialogConfig> {
   animateClose(): Promise<void> {
     this.closing.set(true);
     this._changeDetectorRef.detectChanges();
-    const sheet = this._elementRef.nativeElement.querySelector<HTMLElement>('.adw-dialog-sheet');
-    const animations = sheet?.getAnimations?.() ?? [];
+    const animations = this.sheetEl().nativeElement.getAnimations();
     if (!animations.length) return Promise.resolve();
     return Promise.all(animations.map((a) => a.finished.catch(() => undefined))).then(() => undefined);
   }

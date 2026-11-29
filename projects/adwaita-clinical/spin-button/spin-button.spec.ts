@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, LOCALE_ID, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, LOCALE_ID, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { registerLocaleData } from '@angular/common';
 import localeDe from '@angular/common/locales/de';
@@ -12,10 +12,11 @@ import { AdwSpinButtonHarness } from './testing/spin-button-harness';
 registerLocaleData(localeDe);
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwSpinButton, ReactiveFormsModule],
   template: `
     <label for="qty">Quantity</label>
-    <adw-spin-button inputId="qty" [min]="0" [max]="10" [(value)]="qty" [disabled]="disabled()" />
+    <adw-spin-button inputId="qty" [min]="0" [max]="10" [(value)]="qty" [disabled]="disabled()" [readonly]="readonly()" />
     <adw-spin-button aria-label="Dose" [min]="0" [max]="5" [step]="0.5" [digits]="1" [formControl]="dose" />
     <adw-spin-button aria-label="Hour" [min]="0" [max]="23" wrap [(value)]="hour" (wrapped)="wraps = wraps + 1" />
     <adw-spin-button aria-label="Snap" [min]="0" [max]="100" [step]="5" snapToTicks [(value)]="snap" />
@@ -26,6 +27,7 @@ class Host {
   readonly hour = signal<number | null>(23);
   readonly snap = signal<number | null>(10);
   readonly disabled = signal(false);
+  readonly readonly = signal(false);
   readonly dose = new FormControl<number | null>(null, Validators.required);
   wraps = 0;
 }
@@ -69,6 +71,19 @@ describe('AdwSpinButton', () => {
     expect(await qty.canDecrease()).toBe(false);
     await qty.press('ctrlEnd');
     expect(host.qty()).toBe(10);
+  });
+
+  it('readonly: shows the value but neither keys nor buttons change it', async () => {
+    const { fixture, host, loader } = setup();
+    host.readonly.set(true);
+    fixture.detectChanges();
+    const qty = await get(loader, 'adw-spin-button:first-of-type');
+    expect(await qty.isReadonly()).toBe(true);
+    expect(await qty.isDisabled()).toBe(false);
+    await qty.press('up');
+    expect(host.qty()).toBe(3);
+    expect(await qty.canIncrease()).toBe(false);
+    expect(await qty.canDecrease()).toBe(false);
   });
 
   it('steps with the buttons', async () => {
@@ -160,6 +175,7 @@ const timeFormat = (v: number): string =>
   `${String(Math.floor(v / 60)).padStart(2, '0')}:${String(v % 60).padStart(2, '0')}`;
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwSpinButton, ReactiveFormsModule],
   template: `
     <adw-spin-button aria-label="Time" [min]="0" [max]="1439" [step]="15" wrap

@@ -204,7 +204,7 @@ const NAMES = ['Carmen Ruiz', 'Dmitri Volkov', 'Emeka Obi', 'Fatima Khan', 'Grac
                 </ng-template>
               </adw-view-stack-page>
             </adw-view-stack>
-            <adw-view-switcher-bar adwBottomBar [stack]="stack1" reveal aria-label="Chart, bottom bar" />
+            <adw-view-switcher-bar adwBottomBar [stack]="stack1" revealed aria-label="Chart, bottom bar" />
           </adw-toolbar-view>
         </div>
       </section>
@@ -224,7 +224,7 @@ const NAMES = ['Carmen Ruiz', 'Dmitri Volkov', 'Emeka Obi', 'Fatima Khan', 'Grac
             <adw-navigation-page adwSplitSidebar title="Chart">
               <adw-toolbar-view class="demo-grow">
                 <adw-header-bar adwTopBar />
-                <adw-view-switcher-sidebar class="demo-grow" [stack]="stack2" label="Chart sections" />
+                <adw-view-switcher-sidebar class="demo-grow" [stack]="stack2" aria-label="Chart sections" />
               </adw-toolbar-view>
             </adw-navigation-page>
             <adw-navigation-page adwSplitContent [title]="sectionTitles[section() ?? ''] ?? 'Chart'">
@@ -261,13 +261,13 @@ const NAMES = ['Carmen Ruiz', 'Dmitri Volkov', 'Emeka Obi', 'Fatima Khan', 'Grac
           <adw-tab-overview #overview="adwTabOverview" class="demo-grow" [view]="tabs" title="Open Charts" enableNewTab
                             (createTab)="addChart()">
           <div class="demo-column demo-grow">
-          <adw-tab-bar [view]="tabs" label="Open charts">
+          <adw-tab-bar [view]="tabs" aria-label="Open charts">
             <button adw-tab-button flat adwTabBarStart [view]="tabs" [overview]="overview"></button>
             <button adw-button flat adwTabBarEnd aria-label="New Tab" adwTooltip="New Tab" (click)="addChart()">
               <adw-icon name="list-add-symbolic" />
             </button>
           </adw-tab-bar>
-          <adw-tab-view #tabs class="demo-grow" [(selected)]="selectedChart" [menuModel]="tabMenu"
+          <adw-tab-view #tabs class="demo-grow" [(selected)]="selectedChart" [menu]="tabMenu"
                         (closePage)="closeChart($event.name())" (pageReordered)="reorder($event)">
             @for (chart of charts(); track chart.id) {
               <adw-tab-page [name]="chart.id" [title]="chart.title" [pinned]="!!chart.pinned" [needsAttention]="!!chart.attention"
@@ -290,7 +290,7 @@ const NAMES = ['Carmen Ruiz', 'Dmitri Volkov', 'Emeka Obi', 'Fatima Khan', 'Grac
         <div class="demo-stage demo-tall">
           <adw-overlay-split-view #ov="adwOverlaySplitView" class="demo-grow" [(showSidebar)]="showOutline">
             <nav adwSplitSidebar aria-label="Outline" class="demo-column">
-              <adw-sidebar label="Outline" [(selected)]="outline" [filter]="outlineFilter()"
+              <adw-sidebar aria-label="Outline" [(selected)]="outline" [filter]="outlineFilter()"
                            (activated)="showOutline.set(ov.isCollapsed() ? false : showOutline())">
                 <adw-search-entry adwSidebarPrefix class="demo-sidebar-search">
                   <input adw-entry type="search" aria-label="Filter sections" placeholder="Filter sections"
@@ -324,7 +324,7 @@ const NAMES = ['Carmen Ruiz', 'Dmitri Volkov', 'Emeka Obi', 'Fatima Khan', 'Grac
                   <adw-icon name="edit-find-symbolic" />
                 </button>
               </adw-header-bar>
-              <adw-toolbar adwTopBar label="Editing">
+              <adw-toolbar adwTopBar aria-label="Editing">
                 <button adw-button aria-label="Cut" adwTooltip="Cut"><adw-icon name="edit-cut-symbolic" /></button>
                 <button adw-button aria-label="Copy" adwTooltip="Copy"><adw-icon name="edit-copy-symbolic" /></button>
                 <button adw-button aria-label="Paste" adwTooltip="Paste"><adw-icon name="edit-paste-symbolic" /></button>

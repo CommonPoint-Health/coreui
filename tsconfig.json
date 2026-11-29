@@ -42,12 +42,6 @@
       "path": "./demo-base-app/tsconfig.app.json"
     },
     {
-      "path": "./projects/ngx-ac-tauri-bridge/tsconfig.lib.json"
-    },
-    {
-      "path": "./projects/ngx-ac-tauri-bridge/tsconfig.spec.json"
-    },
-    {
       "path": "./projects/ac-tauri-bridge/tsconfig.lib.json"
     },
     {

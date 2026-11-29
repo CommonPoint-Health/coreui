@@ -9,21 +9,14 @@
 @use '../styles/mixins' as *;
 @use '../styles/tokens/colors.generated' as c;
 @use '../styles/tokens/shape.generated' as s;
+@use '../button/button-states' as b;
 @use 'list-mixins' as *;
 
-// adw: _lists.scss  row.button.suggested-action:active (L511): a dark shade over the accent.
-$button-row-active-shade: rgb(0 0 6 / 20%) !default;
-// adw: _buttons.scss  $button_color / hover / active (L1–5), for the spin row's round buttons.
-$button-color: color-mix(in srgb, currentColor 10%, transparent);
-$button-hover-color: color-mix(in srgb, currentColor 15%, transparent);
-$button-active-color: color-mix(in srgb, currentColor 30%, transparent);
 // adw: ADW_EASE (adw-easing.c), the entry row's empty-title animation (150ms).
 $ease: e.easing('ease');
-// GtkRevealer: 250ms ease-out-cubic (gtkrevealer.c).
-$ease-out-cubic: e.easing('ease-out-cubic');
 
 @layer adw.components {
-  // ------------------------------------------------------------ button row
+  // button row
 
   // adw: _lists.scss  row.button (L478–538)
   .adw-button-row {
@@ -31,7 +24,7 @@ $ease-out-cubic: e.easing('ease-out-cubic');
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: var(--ac-spacing);
       margin-inline: var(--ac-row-padding-inline);
       // GTK's 40px is 10px under the row height; it follows the density.
       min-block-size: calc(var(--ac-row-min-height) - 10px);
@@ -91,7 +84,7 @@ $ease-out-cubic: e.easing('ease-out-cubic');
     }
   }
 
-  // ------------------------------------------------------------ entry row
+  // entry row
 
   // adw: _lists.scss  row.entry (L194–251)
   .adw-entry-row {
@@ -106,7 +99,7 @@ $ease-out-cubic: e.easing('ease-out-cubic');
       > .suffixes {
         display: flex;
         align-items: center;
-        gap: 6px;
+        gap: var(--ac-spacing);
         flex: none;
 
         &:empty {
@@ -262,13 +255,13 @@ $ease-out-cubic: e.easing('ease-out-cubic');
     }
   }
 
-  // ------------------------------------------------------------ spin row
+  // spin row
 
   // adw: _lists.scss  row.spin (L260–293)
   .adw-spin-row .suffixes > .adw-spin-button {
     background: none;
     box-shadow: none;
-    gap: 6px;
+    gap: var(--ac-spacing);
 
     &,
     &:focus-within {
@@ -287,7 +280,7 @@ $ease-out-cubic: e.easing('ease-out-cubic');
       margin-block: 10px;
       margin-inline: 2px;
       border: none;
-      background: $button-color;
+      background: b.$button-color;
 
       // :last-child too: the standalone spin button rounds its last button's
       // outer corners (spin-button.scss), which would otherwise win here.
@@ -298,12 +291,12 @@ $ease-out-cubic: e.easing('ease-out-cubic');
 
       @media (hover: hover) {
         &:not(:disabled):hover {
-          background: $button-hover-color;
+          background: b.$button-hover-color;
         }
       }
 
       &:not(:disabled):active {
-        background: $button-active-color;
+        background: b.$button-active-color;
       }
 
       &:disabled {
@@ -338,7 +331,7 @@ $ease-out-cubic: e.easing('ease-out-cubic');
     }
   }
 
-  // ------------------------------------------------------------ expander row
+  // expander row
 
   // adw: _lists.scss  row.expander (L387–444), list > row.expander (L22–23)
   .adw-list > .adw-expander-row.expander {
@@ -358,31 +351,7 @@ $ease-out-cubic: e.easing('ease-out-cubic');
     }
 
     > .revealer {
-      display: grid;
-      grid-template-rows: 0fr;
-      visibility: hidden;
-
-      @include motion {
-        transition:
-          grid-template-rows 250ms $ease-out-cubic,
-          visibility 0s 250ms;
-      }
-
-      &.revealed {
-        grid-template-rows: 1fr;
-        visibility: visible;
-
-        @include motion {
-          transition:
-            grid-template-rows 250ms $ease-out-cubic,
-            visibility 0s;
-        }
-      }
-
-      > .revealer-child {
-        min-block-size: 0;
-        overflow: hidden;
-      }
+      @include revealer;
     }
 
     .nested {

@@ -48,7 +48,16 @@ const imports = [AdwDateEntry, AdwDateRangeEntry, AdwDateTimeEntry, AdwFormField
       </adw-form-field>
       <adw-form-field label="Before minimum"><adw-date-entry [min]="min" [formControl]="early" /></adw-form-field>
       <adw-form-field label="Disabled"><adw-date-entry [formControl]="locked" /></adw-form-field>
+      <adw-form-field label="Read-only"><adw-date-entry readonly [formControl]="signed" /></adw-form-field>
       <adw-form-field label="Range: end before start"><adw-date-range-entry [formControl]="backwards" /></adw-form-field>
+      <adw-form-field label="Range: disabled"><adw-date-range-entry [formControl]="lockedRange" /></adw-form-field>
+      <adw-form-field label="Range: read-only"><adw-date-range-entry readonly [formControl]="signedRange" /></adw-form-field>
+      <adw-form-field label="Date and time: disabled">
+        <adw-date-time-entry timeZone="America/Los_Angeles" [formControl]="lockedStart" />
+      </adw-form-field>
+      <adw-form-field label="Date and time: read-only">
+        <adw-date-time-entry timeZone="America/Los_Angeles" readonly [formControl]="signedStart" />
+      </adw-form-field>
     </div>
   `,
 })
@@ -60,6 +69,14 @@ class DateStates {
   protected readonly early = new FormControl<Date | null>(new Date(2026, 10, 2));
   protected readonly locked = new FormControl<Date | null>({ value: new Date(2026, 11, 9), disabled: true });
   protected readonly backwards = new FormControl<AdwDateRange | null>({ start: new Date(2026, 11, 18), end: new Date(2026, 11, 8) });
+  protected readonly signed = new FormControl<Date | null>(new Date(2026, 11, 9));
+  protected readonly lockedRange = new FormControl<AdwDateRange | null>({
+    value: { start: new Date(2026, 11, 8), end: new Date(2026, 11, 18) },
+    disabled: true,
+  });
+  protected readonly signedRange = new FormControl<AdwDateRange | null>({ start: new Date(2026, 11, 8), end: new Date(2026, 11, 18) });
+  protected readonly lockedStart = new FormControl<Date | null>({ value: new Date(Date.UTC(2026, 11, 9, 18)), disabled: true });
+  protected readonly signedStart = new FormControl<Date | null>(new Date(Date.UTC(2026, 11, 9, 18)));
 
   constructor() {
     afterNextRender(() => [this.holiday, this.early, this.backwards].forEach((c) => c.markAsTouched()));
@@ -129,7 +146,7 @@ export const Interactive: Story = {
     props: { closed: CLOSED, min: MIN, max: MAX, today: TODAY, date: new FormControl<Date | null>(new Date(2026, 11, 9)) },
     template: `
       <div class="background" style="padding: 24px 24px 360px; max-inline-size: 24rem">
-        <adw-form-field label="Appointment date" hint="Weekdays only">
+        <adw-form-field label="Appointment date" description="Weekdays only">
           <adw-date-entry [min]="min" [max]="max" [today]="today" [unavailable]="closed" [formControl]="date" />
         </adw-form-field>
       </div>`,
@@ -157,7 +174,7 @@ export const DateRange: Story = {
     },
     template: `
       <div class="background" style="padding: 24px 24px 360px; max-inline-size: 32rem">
-        <adw-form-field label="Leave of absence" hint="A range may span weekends and holidays, but can't start or end on one">
+        <adw-form-field label="Leave of absence" description="A range may span weekends and holidays, but can't start or end on one">
           <adw-date-range-entry [today]="today" [unavailable]="closed" [formControl]="leave" />
         </adw-form-field>
       </div>`,
@@ -184,7 +201,7 @@ export const DateTime: Story = {
     },
     template: `
       <div class="background" style="padding: 24px 24px 360px; display: grid; gap: 24px; max-inline-size: 36rem">
-        <adw-form-field label="Procedure start" hint="Facility time (America/Los_Angeles)">
+        <adw-form-field label="Procedure start" description="Facility time (America/Los_Angeles)">
           <adw-date-time-entry timeZone="America/Los_Angeles" facilityTimeZone="America/Los_Angeles" [step]="15"
                                [today]="today" [unavailableDates]="closed" [unavailableTimes]="nights" [unavailable]="surgery"
                                [formControl]="start" />
@@ -200,7 +217,7 @@ export const DateTime: Story = {
 /**
  * `allowOverride` (decision 0070): unavailable days, times and ranges can be chosen anyway. The
  * entry turns `warning` (yellow), describes the override to screen readers, and reports it through
- * `override()` and `(overrideChange)` so the app can send it with the value. `min` / `max` stay hard.
+ * `override()` and `(overrideChanged)` so the app can send it with the value. `min` / `max` stay hard.
  */
 export const Override: Story = {
   render: () => ({
@@ -215,14 +232,14 @@ export const Override: Story = {
     },
     template: `
       <div class="background" style="padding: 24px 24px 360px; display: grid; gap: 24px; max-inline-size: 36rem">
-        <adw-form-field label="Appointment date" hint="Unavailable days can be booked as an override">
+        <adw-form-field label="Appointment date" description="Unavailable days can be booked as an override">
           <adw-date-entry allowOverride [today]="today" [unavailable]="closed" [formControl]="date" #d="adwDateEntry" />
         </adw-form-field>
         <p>Overridden: {{ d.overridden() ? d.override()!.message : 'no' }}</p>
         <adw-form-field label="Leave of absence">
           <adw-date-range-entry allowOverride [today]="today" [unavailable]="closed" [formControl]="leave" />
         </adw-form-field>
-        <adw-form-field label="Procedure start" hint="Facility time (America/Los_Angeles)">
+        <adw-form-field label="Procedure start" description="Facility time (America/Los_Angeles)">
           <adw-date-time-entry allowOverride timeZone="America/Los_Angeles" facilityTimeZone="America/Los_Angeles" [step]="15"
                                [today]="today" [unavailableDates]="closed" [unavailableTimes]="nights" [unavailable]="surgery"
                                [formControl]="start" />

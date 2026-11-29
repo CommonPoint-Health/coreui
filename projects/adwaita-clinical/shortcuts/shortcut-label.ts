@@ -10,9 +10,8 @@ import {
 } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
 import { Directionality } from '@angular/cdk/bidi';
-import { isApplePlatform } from './shortcut-match';
 import { __AdwShortcutsStyles } from './shortcuts-styles';
-import { __loadStyles } from 'adwaita-clinical';
+import { __loadStyles, __isApplePlatform } from 'adwaita-clinical';
 
 /** A piece of a shortcut label: a keycap, or a dimmed separator. */
 export type ShortcutPart = { kind: 'key'; text: string } | { kind: 'dim'; text: string };
@@ -180,8 +179,8 @@ export function parseAccelerator(accelerator: string, options: { rtl?: boolean; 
 export class AdwShortcutLabel {
   /** Shared stylesheets, added to the page once (decision 0071). */
   protected readonly __styles = __loadStyles(__AdwShortcutsStyles);
-  private readonly dir = inject(Directionality, { optional: true });
-  private readonly apple = isApplePlatform(inject(DOCUMENT).defaultView?.navigator);
+  private readonly dir = inject(Directionality);
+  private readonly apple = __isApplePlatform(inject(DOCUMENT).defaultView?.navigator);
 
   /** The shortcut, in GTK's accelerator format (AdwShortcutLabel:accelerator). */
   readonly accelerator = input('');
@@ -189,6 +188,6 @@ export class AdwShortcutLabel {
   readonly disabledText = input($localize`:@@adw.shortcut-label.disabled:Disabled`);
 
   protected readonly parsed = computed(() =>
-    parseAccelerator(this.accelerator(), { rtl: this.dir?.value === 'rtl', apple: this.apple }),
+    parseAccelerator(this.accelerator(), { rtl: this.dir.value === 'rtl', apple: this.apple }),
   );
 }

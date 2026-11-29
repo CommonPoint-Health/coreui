@@ -13,7 +13,9 @@
 //   }
 
 @use 'sass:list';
+@use 'sass:map';
 @use 'sass:selector';
+@use 'easing' as e;
 @use 'tokens/colors.generated' as c;
 @use 'tokens/shape.generated' as s;
 
@@ -29,6 +31,25 @@ $osd-button-shade: black !default;
 $osd-button-opacity: 65% !default;
 $osd-button-hover-fg-color: white !default;
 $opaque-button-shade: rgb(0 0 6) !default;
+$opaque-button-default-bg: color-mix(in srgb, var(--window-bg-color) 85%, var(--window-fg-color));
+// adw: widgets/_toggle-group.scss  toggle:checked shadow, also on the view switcher's selected button.
+$toggle-active-shadow:
+  0 1px 3px 1px rgb(from $opaque-button-shade r g b / 7%),
+  0 2px 6px 2px rgb(from $opaque-button-shade r g b / 3%);
+// adw: _lists.scss  row.button.suggested-action:active (L511): a dark shade over the accent.
+$button-row-active-shade: rgb(0 0 6 / 20%) !default;
+// adw: floating-sheet > dimming, bottom-sheet > dimming (L69–71)
+$dimming-color: rgb(from var(--shade-color) r g b / calc(alpha * 2));
+// adw: _common.scss  .lowres-icon, .icon-dropshadow (L78–93). -gtk-icon-shadow
+// becomes a chain of drop-shadow() filters on the whole stacked icon.
+$lowres-icon-shadow:
+  drop-shadow(0 -1px 0 rgb(0 0 6 / 5%))
+  drop-shadow(1px 0 0 rgb(0 0 6 / 10%))
+  drop-shadow(0 1px 0 rgb(0 0 6 / 30%))
+  drop-shadow(-1px 0 0 rgb(0 0 6 / 10%)) !default;
+$icon-dropshadow:
+  drop-shadow(0 1px 12px rgb(0 0 6 / 5%))
+  #{$lowres-icon-shadow} !default;
 // adw: widgets/_switch.scss  .osd switch:checked (L57–61)
 $osd-switch-checked-color: rgb(255 255 255 / 60%) !default;
 // adw: widgets/_toggle-group.scss  .osd toggle-group (L102–135)
@@ -78,7 +99,7 @@ $banner-color: #7d7d83 !default;
 $focus-ring-color: c.$focus_border_color !default;
 $focus-ring-color-hc: c.$focus_border_color_hc !default;
 
-// ---------------------------------------------------------------- environment
+// environment
 
 // Requires a parent selector: these wrap the current rule in an ancestor
 // condition on <html>. selector.nest applies the condition to every selector
@@ -166,13 +187,35 @@ $focus-ring-color-hc: c.$focus_border_color_hc !default;
   }
 }
 
-// ---------------------------------------------------------------- focus ring
+// focus ring
 
 // adw: _drawing.scss  focus-ring (L12–28)
 // $target: apply the ring to a descendant instead of the element itself.
 // $outer: the ring extends outward (otherwise inward).
 // $focus-state: GTK's ':focus:focus-visible' becomes ':focus-visible'
 //   (use ':focus-within' for composite widgets).
+// adw: widgets/_labels.scss  General Typography (L35–88). The utility classes and the widgets
+// that copy a style both take it from here.
+$type-styles: (
+  'title-1': (font-weight: 800, font-size: 181%),
+  'title-2': (font-weight: 800, font-size: 136%),
+  'title-3': (font-weight: 700, font-size: 136%),
+  'title-4': (font-weight: 700, font-size: 118%),
+  'heading': (font-weight: 700),
+  'body': (font-weight: 400, line-height: 140%),
+  'caption-heading': (font-weight: 700, font-size: 82%),
+  'caption': (font-weight: 400, font-size: 82%, line-height: 140%),
+);
+
+@mixin type($name) {
+  @if not map.has-key($type-styles, $name) {
+    @error 'type(): unknown style "#{$name}"; use one of #{map.keys($type-styles)}.';
+  }
+  @each $property, $value in map.get($type-styles, $name) {
+    #{$property}: $value;
+  }
+}
+
 @mixin focus-ring(
   $target: null,
   $width: 2px,
@@ -219,7 +262,7 @@ $focus-ring-color-hc: c.$focus_border_color_hc !default;
   }
 }
 
-// ---------------------------------------------------------------- undershoot
+// undershoot
 
 // adw: _drawing.scss  undershoot (L30–71)
 // GTK draws undershoot as child nodes shown while content is scrolled past an
@@ -305,7 +348,7 @@ $focus-ring-color-hc: c.$focus_border_color_hc !default;
 
 }
 
-// ---------------------------------------------------------------- overshoot
+// overshoot
 
 // adw: _drawing.scss  overshoot (L73–111)
 // The glow GTK draws at an edge. $p: top, bottom, start or end.
@@ -340,7 +383,7 @@ $focus-ring-color-hc: c.$focus_border_color_hc !default;
   box-shadow: none;
 }
 
-// ---------------------------------------------------------------- background shadow
+// background shadow
 
 // adw: _drawing.scss  background-shadow (L113–123)
 // $direction: a gradient direction (to bottom, to top) or start / end (the
@@ -372,7 +415,7 @@ $focus-ring-color-hc: c.$focus_border_color_hc !default;
   }
 }
 
-// ---------------------------------------------------------------- Status
+// Status
 
 // The contextual status classes (decision 0068): libadwaita's semantic colours
 // and the clinical urgency levels, with the prefix of their custom properties.
@@ -393,7 +436,7 @@ $any-status: ':is(.success, .warning, .error, .urgent, .critical)';
   }
 }
 
-// ---------------------------------------------------------------- OSD
+// OSD
 
 // adw: _common.scss  %osd (L43–60)
 @mixin osd {
@@ -416,9 +459,50 @@ $any-status: ':is(.success, .warning, .error, .urgent, .critical)';
   background-clip: padding-box;
 }
 
-// ---------------------------------------------------------------- visually hidden
+// visually hidden
+
+// A GtkRevealer (gtkrevealer.c: 250ms ease-out-cubic): `> .revealer-child` grows from nothing
+// while the element has `.revealed`. $visibility: what a revealed child takes (`inherit` keeps
+// bars inside something hidden, such as a closed bottom sheet, hidden). $slide-down: the child's
+// bottom edge shows first (top bars); otherwise its top edge.
+@mixin revealer($visibility: visible, $slide-down: false) {
+  $ease-out-cubic: e.easing('ease-out-cubic');
+
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+
+  @include motion {
+    transition:
+      grid-template-rows 250ms $ease-out-cubic,
+      visibility 0s 250ms;
+  }
+
+  &.revealed {
+    grid-template-rows: 1fr;
+    visibility: $visibility;
+
+    @include motion {
+      transition:
+        grid-template-rows 250ms $ease-out-cubic,
+        visibility 0s;
+    }
+  }
+
+  > .revealer-child {
+    min-block-size: 0;
+    overflow: hidden;
+
+    @if $slide-down {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+  }
+}
 
 @mixin visually-hidden {
+  // !important: stays hidden wherever it is applied, whatever the element's own rules.
   position: absolute !important;
   inline-size: 1px !important;
   block-size: 1px !important;

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, LOCALE_ID, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, LOCALE_ID, signal, viewChild } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { TestKey } from '@angular/cdk/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
@@ -12,6 +12,7 @@ const LUNCH: AdwTimeRange = { start: 720, end: 780 };
 const CLOSED: AdwTimeRange = { start: 1080, end: 420, reason: 'the clinic is closed' };
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwTimeEntry],
   template: `<adw-time-entry aria-label="Start time" [step]="15" [listStep]="60" [unavailable]="ranges" [(value)]="time" />`,
 })
@@ -21,6 +22,7 @@ class Host {
 }
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwTimeEntry, ReactiveFormsModule],
   template: `<adw-time-entry aria-label="Start time" [unavailable]="ranges" [formControl]="control" />`,
 })
@@ -50,13 +52,13 @@ describe('AdwTimeEntry', () => {
     const group = el.querySelector('.time-field')!;
     expect(group.getAttribute('role')).toBe('group');
     expect(group.getAttribute('aria-label')).toBe('Start time');
-    const hour = el.querySelector('[data-segment="hour"]')!;
+    const hour = el.querySelector('[data-ac-segment="hour"]')!;
     expect(hour.getAttribute('role')).toBe('spinbutton');
     expect(hour.getAttribute('aria-label')).toBe('Hours');
     expect(hour.getAttribute('aria-valuemin')).toBe('1');
     expect(hour.getAttribute('aria-valuemax')).toBe('12');
     expect(hour.getAttribute('aria-valuenow')).toBe('9');
-    expect(el.querySelector('[data-segment="period"]')!.getAttribute('aria-valuetext')).toBe('AM');
+    expect(el.querySelector('[data-ac-segment="period"]')!.getAttribute('aria-valuetext')).toBe('AM');
   });
 
   it('steps segments with arrows, minutes by step and carrying into the hour', async () => {
@@ -178,7 +180,7 @@ describe('AdwTimeEntry overrides (decision 0070)', () => {
   @Component({
     imports: [AdwTimeEntry, ReactiveFormsModule],
     template: `<adw-time-entry #e="adwTimeEntry" aria-label="Start time" allowOverride [listStep]="60" [unavailable]="ranges"
-                               [formControl]="control" (overrideChange)="last = $event" />`,
+                               [formControl]="control" (overrideChanged)="last = $event" />`,
   })
   class OverrideHost {
     readonly e = viewChild.required<AdwTimeEntry>('e');

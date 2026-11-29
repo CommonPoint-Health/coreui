@@ -44,6 +44,11 @@ export class LocalPreferenceStorage implements PreferenceStorage {
   }
 }
 
+/** Whether a saved value is one of the allowed ones (a stored value may be stale or edited by hand). */
+export function isOneOf<T extends string>(allowed: readonly T[], saved: string | null): saved is T {
+  return saved !== null && (allowed as readonly string[]).includes(saved);
+}
+
 /** Storage for the density preference. Defaults to localStorage. */
 export const DENSITY_STORAGE = new InjectionToken<PreferenceStorage>('adw.density-storage', {
   providedIn: 'root',

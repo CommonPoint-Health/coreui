@@ -59,7 +59,7 @@ export const Interactive: Story = {
     props: { unavailable, start: new FormControl<number | null>(9 * 60 + 30) },
     template: `
       <div class="background" style="padding: 24px; max-inline-size: 24rem">
-        <adw-form-field label="Start time" hint="Weekday clinic hours">
+        <adw-form-field label="Start time" description="Weekday clinic hours">
           <adw-time-entry [step]="15" [unavailable]="unavailable" [formControl]="start" />
         </adw-form-field>
       </div>`,
@@ -74,6 +74,7 @@ export const States: Story = {
       afternoon: new FormControl<number | null>(14 * 60 + 30),
       empty: new FormControl<number | null>(null),
       locked: new FormControl<number | null>({ value: 9 * 60 + 30, disabled: true }),
+      signed: new FormControl<number | null>(8 * 60 + 45),
     },
     template: `
       <div class="background" style="padding: 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 24px; max-inline-size: 48rem">
@@ -81,6 +82,7 @@ export const States: Story = {
         <adw-form-field label="Unavailable"><adw-time-entry [unavailable]="unavailable" [formControl]="lunch" /></adw-form-field>
         <adw-form-field label="Empty"><adw-time-entry [formControl]="empty" /></adw-form-field>
         <adw-form-field label="Disabled"><adw-time-entry [formControl]="locked" /></adw-form-field>
+        <adw-form-field label="Read-only"><adw-time-entry readonly [formControl]="signed" /></adw-form-field>
       </div>`,
   }),
 };
@@ -93,14 +95,14 @@ export const ListOpen: Story = {
 
 /**
  * `allowOverride` (decision 0070): unavailable times can be typed or picked from the list anyway;
- * the entry turns `warning` and reports the override (`override()`, `(overrideChange)`).
+ * the entry turns `warning` and reports the override (`override()`, `(overrideChanged)`).
  */
 export const Override: Story = {
   render: () => ({
     props: { unavailable, lunch: new FormControl<number | null>(12 * 60 + 15) },
     template: `
       <div class="background" style="padding: 24px; max-inline-size: 24rem">
-        <adw-form-field label="Start time" hint="Unavailable times can be booked as an override">
+        <adw-form-field label="Start time" description="Unavailable times can be booked as an override">
           <adw-time-entry allowOverride [step]="15" [unavailable]="unavailable" [formControl]="lunch" />
         </adw-form-field>
       </div>`,

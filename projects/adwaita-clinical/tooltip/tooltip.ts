@@ -116,7 +116,7 @@ const POSITIONS: Record<TooltipPosition, ConnectedPosition[]> = {
 export class AdwTooltip {
   private readonly overlay = inject(Overlay);
   private readonly describer = inject(AriaDescriber);
-  private readonly dir = inject(Directionality, { optional: true });
+  private readonly dir = inject(Directionality);
   private readonly el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly destroyRef = inject(DestroyRef);
 
@@ -217,7 +217,7 @@ export class AdwTooltip {
         .withViewportMargin(8)
         .withPush(true),
       scrollStrategy: this.overlay.scrollStrategies.reposition({ scrollThrottle: 20 }),
-      direction: this.dir ?? undefined,
+      direction: this.dir,
       panelClass: 'adw-tooltip-pane',
     });
     const ref = this.overlayRef.attach(new ComponentPortal(AdwTooltipPanel));
@@ -228,10 +228,8 @@ export class AdwTooltip {
     this.overlayRef.updatePosition();
     // Centred placement depends on the box's size, which can change after it
     // opens (a web font finishing loading, a new message, user text spacing).
-    if (typeof ResizeObserver !== 'undefined') {
-      const overlayRef = this.overlayRef;
-      this.resize = __observeResize(ref.location.nativeElement as HTMLElement, () => overlayRef.updatePosition(), this.destroyRef);
-    }
+    const overlayRef = this.overlayRef;
+    this.resize = __observeResize(ref.location.nativeElement as HTMLElement, () => overlayRef.updatePosition(), this.destroyRef);
     this.visible.set(true);
     visibleCount++;
   }

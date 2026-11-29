@@ -27,9 +27,9 @@ import { AdwPreferencesGroup } from 'adwaita-clinical/preferences';
 import { AdwStatusPage } from 'adwaita-clinical/status-page';
 import { AdwToolbarView, AdwTopBar } from 'adwaita-clinical/toolbar-view';
 import { AdwShortcutLabel } from './shortcut-label';
-import { isApplePlatform, isBindableAccelerator, matchAccelerator } from './shortcut-match';
+import { isBindableAccelerator, matchAccelerator } from './shortcut-match';
 import { __AdwShortcutsStyles } from './shortcuts-styles';
-import { __loadStyles } from 'adwaita-clinical';
+import { __loadStyles, __isApplePlatform } from 'adwaita-clinical';
 
 /** A shortcut (AdwShortcutsItem). */
 export interface ShortcutsItem {
@@ -100,7 +100,7 @@ function isEditable(target: Element): boolean {
 export class AdwShortcutRegistry {
   private readonly doc = inject(DOCUMENT);
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
-  private readonly apple = isApplePlatform(this.doc.defaultView?.navigator);
+  private readonly apple = __isApplePlatform(this.doc.defaultView?.navigator);
   private readonly list = signal<ShortcutsSection[]>([]);
   private bindings: Binding[] = [];
   private count = 0;
@@ -119,7 +119,7 @@ export class AdwShortcutRegistry {
   /** Adds a section, binding its items' actions; returns a function that removes it again. */
   register(section: ShortcutsSection): () => void {
     this.list.update((l) => [...l, section]);
-    const unbind = section.items.filter((i) => i.action).map((i) => this.bind(i.accelerator, i.action!));
+    const unbind = section.items.flatMap((i) => (i.action ? [this.bind(i.accelerator, i.action)] : []));
     return () => {
       unbind.forEach((off) => off());
       this.list.update((l) => l.filter((s) => s !== section));
@@ -133,7 +133,10 @@ export class AdwShortcutRegistry {
    */
   bind(accelerator: string, handler: ShortcutHandler, options: ShortcutBindingOptions = {}): () => void {
     if (!isBindableAccelerator(accelerator)) {
-      console.warn(`AdwShortcutRegistry: "${accelerator}" has no single combination to bind; it is only listed.`);
+      throw new Error(
+        `AdwShortcutRegistry: "${accelerator}" has no single key combination to bind. Bind one combination, ` +
+          'or list the accelerator in a section item without an action.',
+      );
     }
     const scope = options.scope instanceof ElementRef ? options.scope.nativeElement : (options.scope ?? null);
     const binding: Binding = {
@@ -156,7 +159,7 @@ export class AdwShortcutRegistry {
   /** Runs the first matching binding for a keydown event. Called by the document listener. */
   dispatch(event: KeyboardEvent): boolean {
     if (event.defaultPrevented || event.isComposing) return false;
-    const path = event.composedPath?.() ?? [];
+    const path = event.composedPath();
     const first = path[0] ?? event.target;
     const target = first instanceof Element ? first : null;
     const editable = !!target && isEditable(target);
@@ -187,8 +190,9 @@ function depth(el: Element | null): number {
 
 const TITLE = $localize`:@@adw.shortcuts-dialog.title:Keyboard Shortcuts`;
 const SEARCH = $localize`:@@adw.shortcuts-dialog.search:Search shortcuts`;
-const EMPTY_TITLE = $localize`:@@adw.shortcuts-dialog.empty-title:No Results Found`;
-const EMPTY_DESCRIPTION = $localize`:@@adw.shortcuts-dialog.empty-description:Try a different search`;
+// Shared with AdwPreferencesDialog: the same strings, translated once.
+const EMPTY_TITLE = $localize`:@@adw.preferences-dialog.empty-title:No Results Found`;
+const EMPTY_DESCRIPTION = $localize`:@@adw.preferences-dialog.empty-description:Try a different search`;
 
 /** The shortcuts dialog's contents (AdwShortcutsDialog). Internal. */
 @Component({

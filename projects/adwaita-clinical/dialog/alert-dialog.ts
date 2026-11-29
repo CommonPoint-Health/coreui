@@ -16,7 +16,6 @@ import {
   effect,
   inject,
   input,
-  model,
   output,
   signal,
   untracked,
@@ -26,8 +25,8 @@ import {
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { AdwButton } from 'adwaita-clinical/button';
-import { __uniqueId as uniqueId } from 'adwaita-clinical';
-import { __observeResize } from 'adwaita-clinical';
+import { __uniqueId as uniqueId, __twoWay } from 'adwaita-clinical';
+import { __observeResize, __rootFontSize } from 'adwaita-clinical';
 import { ADW_DIALOG_DATA, AdwDialogRef, AdwDialogService } from './dialog';
 
 /** How a response button looks (AdwResponseAppearance). */
@@ -105,8 +104,7 @@ export class AdwAlertDialogRef extends AdwDialogRef<string> {
   private update(id: string, change: Partial<AlertResponse>): void {
     if (!this.hasResponse(id)) {
       // g_return_if_fail (adw_alert_dialog_has_response (self, response))
-      console.warn(`AdwAlertDialogRef: no response "${id}".`);
-      return;
+      throw new Error(`AdwAlertDialogRef: no response "${id}". Add it with setResponses() before changing it.`);
     }
     this.list.update((list) => list.map((r) => (r.id === id ? { ...r, ...change } : r)));
   }
@@ -164,7 +162,7 @@ const MAX_WIDE_WIDTH_REM = 37.5;
           adw-button
           [variant]="r.appearance ?? 'default'"
           [disabled]="r.enabled === false"
-          [attr.data-response]="r.id"
+          [attr.data-ac-response]="r.id"
           [class.default]="r.id === options.defaultResponse"
           (click)="respond(r.id)"
         >
@@ -199,9 +197,7 @@ export class AdwAlertDialogContent {
       const area = this.area().nativeElement;
       const update = () => this.vertical.set(this.needsVertical(area));
       update();
-      if (!observer && typeof ResizeObserver !== 'undefined') {
-        observer = __observeResize(this.el, update, this.destroyRef);
-      }
+      observer ??= __observeResize(this.el, update, this.destroyRef);
     });
   }
 
@@ -222,7 +218,7 @@ export class AdwAlertDialogContent {
     // DIALOG_MAX_WIDE_WIDTH to keep the responses side by side, if they fit.
     this.el.style.minInlineSize = '';
     if (this.options.preferWideLayout || this.short()) {
-      const rem = parseFloat(getComputedStyle(this.el.ownerDocument.documentElement).fontSize) || 16;
+      const rem = __rootFontSize(this.el.ownerDocument);
       // The room the dialog host leaves for the sheet (its content box).
       const host = this.el.closest<HTMLElement>('.adw-dialog-host');
       const cs = host ? getComputedStyle(host) : null;
@@ -267,7 +263,7 @@ export class AdwAlertDialogService {
     const bodyId = uniqueId('adw-alert-body', context);
     const data = { ...options, headingId, bodyId };
     const focus = options.defaultResponse
-      ? `button[data-response="${CSS.escape(options.defaultResponse)}"]:not(:disabled)`
+      ? `button[data-ac-response="${CSS.escape(options.defaultResponse)}"]:not(:disabled)`
       : undefined;
     return this.dialogs.__openWith<string, unknown, AdwAlertDialogContent, AdwAlertDialogRef>(new AdwAlertDialogRef(options.responses), AdwAlertDialogContent, {
       role: 'alertdialog',
@@ -316,7 +312,10 @@ export class AdwAlertDialog {
   private readonly service = inject(AdwAlertDialogService);
   private readonly injector = inject(Injector);
 
-  readonly open = model(false);
+  readonly open = input(false, { transform: booleanAttribute });
+  readonly openChange = output<boolean>();
+  /** Current `open`: follows the input; `set()` changes it from code and emits `openChange`. */
+  readonly openState = __twoWay(this.open, this.openChange);
   readonly heading = input<string | undefined>(undefined);
   readonly body = input<string | undefined>(undefined);
   /** The responses; changes (labels, `enabled`) apply while it is open. */
@@ -339,7 +338,7 @@ export class AdwAlertDialog {
 
   constructor() {
     effect(() => {
-      const open = this.open();
+      const open = this.openState();
       untracked(() => (open ? this.show() : this.ref?.close(this.closeResponse())));
     });
     effect(() => {
@@ -371,7 +370,7 @@ export class AdwAlertDialog {
       this.ref = null;
       // Closed because this component was destroyed: its outputs (and `open`) can no longer emit (NG0953).
       if (this.destroyed) return;
-      this.open.set(false);
+      this.openState.set(false);
       this.response.emit(r ?? this.closeResponse());
     });
   }

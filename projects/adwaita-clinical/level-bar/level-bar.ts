@@ -73,8 +73,9 @@ export class AdwLevelBar {
   readonly mode = input<'continuous' | 'discrete'>('continuous');
   /** Fill from the other end (GtkLevelBar:inverted). */
   readonly inverted = input(false, { transform: booleanAttribute });
-  /** Vertical bar, filled from the top (from the bottom with `inverted`). */
-  readonly vertical = input(false, { transform: booleanAttribute });
+  /** GtkOrientable: a `vertical` bar fills from the top (from the bottom with `inverted`). */
+  readonly orientation = input<'horizontal' | 'vertical'>('horizontal');
+  protected readonly vertical = computed(() => this.orientation() === 'vertical');
   /**
    * A status colour for the fill (decision 0068), e.g. `critical` for a
    * value in the critical range. Say what it means in the label or nearby

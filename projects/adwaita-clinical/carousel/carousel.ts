@@ -20,9 +20,10 @@ import {
   viewChild,
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { __observeResize, __loadStyles } from 'adwaita-clinical';
+import { __observeResize, __loadStyles, __isEditable } from 'adwaita-clinical';
 import { __SwipeTracker, type __Swipeable } from 'adwaita-clinical/swipe';
 import { __AdwCarouselStyles } from './carousel-styles';
+import { hasModifierKey } from '@angular/cdk/keycodes';
 
 /** adw-carousel.c SCROLL_TIMEOUT_DURATION: one wheel step per this many ms. */
 const SCROLL_TIMEOUT_DURATION = 150;
@@ -60,18 +61,11 @@ interface WheelGesture {
 const slideRole = () => $localize`:@@adw.carousel.slide-roledescription:slide`;
 const slideLabel = (n: number, count: number) => $localize`:@@adw.carousel.slide-label:${n}:n: of ${count}:count:`;
 
-function isEditable(el: EventTarget | null): boolean {
-  return (
-    el instanceof HTMLElement &&
-    (el.isContentEditable || el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement)
-  );
-}
-
 /**
  * A paginated scrolling widget (AdwCarousel): each child is a page.
  *
  * ```html
- * <adw-carousel #c label="Patient summary">
+ * <adw-carousel #c aria-label="Patient summary">
  *   <adw-status-page title="Allergies" /> <adw-status-page title="Medications" />
  * </adw-carousel>
  * <adw-carousel-indicator-dots [carousel]="c" />
@@ -104,7 +98,7 @@ function isEditable(el: EventTarget | null): boolean {
     class: 'adw-carousel',
     role: 'region',
     '[attr.aria-roledescription]': 'roleDescription',
-    '[attr.aria-label]': 'label() || null',
+    '[attr.aria-label]': 'ariaLabel() || null',
     '[class.vertical]': 'orientation() === "vertical"',
     '[class.interactive]': 'interactive()',
     '[class.dragging]': 'dragging()',
@@ -116,12 +110,12 @@ function isEditable(el: EventTarget | null): boolean {
 export class AdwCarousel {
   /** Shared stylesheets, added to the page once (decision 0071). */
   protected readonly __styles = __loadStyles(__AdwCarouselStyles);
-  private readonly dir = inject(Directionality, { optional: true });
+  private readonly dir = inject(Directionality);
   private readonly viewport = viewChild.required<ElementRef<HTMLElement>>('viewport');
   private readonly destroyRef = inject(DestroyRef);
 
   /** The carousel's accessible name (APG Carousel). */
-  readonly label = input<string>('');
+  readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
   /** `horizontal` (default) or `vertical` (give it a height). */
   readonly orientation = input<'horizontal' | 'vertical'>('horizontal');
   /** Spacing between pages in px (AdwCarousel:spacing). */
@@ -158,7 +152,7 @@ export class AdwCarousel {
   protected readonly swipeHeld = signal(false);
   private settleTimer: ReturnType<typeof setTimeout> | null = null;
   private snapTimer: ReturnType<typeof setTimeout> | null = null;
-  private readonly hasScrollEnd = isPlatformBrowser(inject(PLATFORM_ID)) && typeof window !== 'undefined' && 'onscrollend' in window;
+  private readonly hasScrollEnd = isPlatformBrowser(inject(PLATFORM_ID)) && 'onscrollend' in window;
 
   constructor() {
     const contentObserver = inject(ContentObserver);
@@ -220,7 +214,7 @@ export class AdwCarousel {
   }
 
   private get rtl(): boolean {
-    return !this.vertical && (this.dir?.value ?? 'ltr') === 'rtl';
+    return !this.vertical && this.dir.value === 'rtl';
   }
 
   /** One page plus the spacing, in px. */
@@ -279,10 +273,10 @@ export class AdwCarousel {
 
   /** adw-carousel.c keynav_cb / keynav_bounds_cb. */
   protected onKeydown(event: KeyboardEvent): void {
-    if (!this.interactive() || this.nPages() === 0 || event.altKey || event.ctrlKey || event.metaKey) return;
-    if (isEditable(event.target)) return;
+    if (!this.interactive() || this.nPages() === 0 || hasModifierKey(event, 'altKey', 'ctrlKey', 'metaKey')) return;
+    if (__isEditable(event.target)) return;
     const current = this.targetPage ?? this.currentPage();
-    let target: number | null = null;
+    let target: number | null;
     switch (event.key) {
       case 'ArrowLeft':
       case 'ArrowRight':
@@ -422,12 +416,11 @@ export class AdwCarousel {
 
   /** Mouse drags go through the swipe tracker; touch stays native scrolling. */
   private attachMouseDrag(viewport: HTMLElement): void {
-    // eslint-disable-next-line @typescript-eslint/no-this-alias
-    const carousel = this;
+    const orientation = this.orientation;
     const swipeable: __Swipeable = {
       // Read on every drag, so they follow the inputs.
       get orientation() {
-        return carousel.orientation();
+        return orientation();
       },
       // One page per swipe, always: AdwCarousel:allow-long-swipes is not offered (decision 0048).
       allowLongSwipes: false,
@@ -460,7 +453,7 @@ export class AdwCarousel {
     let start: { id: number; x: number; y: number } | null = null;
 
     const onDown = (event: PointerEvent) => {
-      if (event.pointerType !== 'mouse' || event.button !== 0 || isEditable(event.target)) return;
+      if (event.pointerType !== 'mouse' || event.button !== 0 || __isEditable(event.target)) return;
       start = { id: event.pointerId, x: event.clientX, y: event.clientY };
     };
     const onMove = (event: PointerEvent) => {

@@ -182,7 +182,7 @@ export class AllergyDialog {
           <div class="demo-pop">
             <span class="heading">Penicillin</span>
             <span>Rash, 2019. Confirmed by allergist.</span>
-            <button adw-button (click)="info.open.set(false)">Close</button>
+            <button adw-button (click)="info.openState.set(false)">Close</button>
           </div>
         </adw-popover>
         <adw-popover #above aria-label="Above" position="above">
@@ -216,7 +216,7 @@ export class AllergyDialog {
         <div class="demo-row">
           <adw-spinner [size]="16" />
           <adw-spinner [size]="32" />
-          <adw-spinner [size]="64" label="Loading results" />
+          <adw-spinner [size]="64" aria-label="Loading results" />
         </div>
       </section>
 
@@ -242,7 +242,7 @@ export class AllergyDialog {
         </adw-boxed-list>
         <div class="demo-row demo-wrap">
           <adw-indicator-bin [badgeNumber]="inbox()" [max]="99" [needsAttention]="inbox() > 0">
-            <button adw-button><adw-button-content icon="inbox-symbolic" label="In basket" /></button>
+            <button adw-button><adw-button-content iconName="inbox-symbolic" label="In basket" /></button>
           </adw-indicator-bin>
           <adw-indicator-bin needsAttention>
             <button adw-button aria-label="Messages"><adw-icon name="people-symbolic" /></button>
@@ -301,7 +301,7 @@ export class AllergyDialog {
 
       <section class="demo-section" aria-labelledby="fb-sheet">
         <h2 class="title-4" id="fb-sheet">Bottom sheet</h2>
-        <adw-bottom-sheet class="demo-stage demo-sheet" label="Now playing" showDragHandle [(open)]="sheetOpen">
+        <adw-bottom-sheet class="demo-stage demo-sheet" aria-label="Now playing" showDragHandle [(open)]="sheetOpen">
           <adw-status-page iconName="pill-symbolic" title="Medication round" description="Click the bar to open the sheet" compact />
           <div adwBottomSheetBar class="demo-pad">3 doses due</div>
           <div adwBottomSheetSheet class="demo-pad">

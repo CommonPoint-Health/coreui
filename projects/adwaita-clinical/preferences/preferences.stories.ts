@@ -43,7 +43,7 @@ const meta: Meta<AdwPreferencesPage> = {
         component:
           'Import from `adwaita-clinical/preferences`. `adw-preferences-page` scrolls and clamps its groups ' +
           'to 600px (`title` names it, `description` shows at the top, `descriptionCentered`, an ' +
-          '`[adwBanner]` above). `adw-preferences-group` (`title`, `description`, `[adwHeaderSuffix]`, ' +
+          '`[adwPageBanner]` above). `adw-preferences-group` (`title`, `description`, `[adwHeaderSuffix]`, ' +
           '`separateRows`) takes rows directly and shows them as a boxed list. ' +
           'Harnesses: `adwaita-clinical/preferences/testing`.',
       },

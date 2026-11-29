@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, LOCALE_ID, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, LOCALE_ID, signal, viewChild } from '@angular/core';
 import { registerLocaleData } from '@angular/common';
 import localeDe from '@angular/common/locales/de';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
@@ -11,6 +11,7 @@ import { AdwProgressBarHarness } from './testing/progress-bar-harness';
 registerLocaleData(localeDe);
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwProgressBar],
   template: `
     <adw-progress-bar aria-label="Upload" [fraction]="fraction()" showText [text]="text()" />

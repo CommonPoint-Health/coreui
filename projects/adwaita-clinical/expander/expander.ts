@@ -7,10 +7,10 @@ import {
   ViewEncapsulation,
   booleanAttribute,
   input,
-  model,
+  output,
 } from '@angular/core';
 import { AdwIcon } from 'adwaita-clinical/icon';
-import { __uniqueId as uniqueId } from 'adwaita-clinical';
+import { __uniqueId as uniqueId, __twoWay } from 'adwaita-clinical';
 
 /** Rich content for an expander's title instead of `label` (GtkExpander:label-widget). */
 @Directive({ selector: '[adwExpanderLabel]', host: { class: 'adw-expander-label' } })
@@ -33,11 +33,11 @@ export class AdwExpanderLabel {}
   imports: [AdwIcon],
   template: `
     <button type="button" class="title"
-            [attr.aria-expanded]="expanded() ? 'true' : 'false'"
+            [attr.aria-expanded]="expandedState() ? 'true' : 'false'"
             [attr.aria-controls]="childId"
             [disabled]="disabled()"
             (click)="toggle()">
-      <adw-icon class="expander" [name]="expanded() ? 'pan-down-symbolic' : 'pan-end-symbolic'" />
+      <adw-icon class="expander" [name]="expandedState() ? 'pan-down-symbolic' : 'pan-end-symbolic'" />
       <span class="label">
         @if (label()) {
           {{ label() }}
@@ -46,8 +46,8 @@ export class AdwExpanderLabel {}
       </span>
     </button>
     <div class="child" [id]="childId"
-         [attr.hidden]="expanded() ? null : 'until-found'"
-         (beforematch)="expanded.set(true)">
+         [attr.hidden]="expandedState() ? null : 'until-found'"
+         (beforematch)="expandedState.set(true)">
       <ng-content />
     </div>
   `,
@@ -56,7 +56,7 @@ export class AdwExpanderLabel {}
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'adw-expander',
-    '[class.expanded]': 'expanded()',
+    '[class.expanded]': 'expandedState()',
     '[class.disabled]': 'disabled()',
   },
 })
@@ -66,13 +66,16 @@ export class AdwExpander {
   /** The title text (GtkExpander:label). */
   readonly label = input<string>('');
   /** Whether the content is shown (GtkExpander:expanded). */
-  readonly expanded = model(false);
+  readonly expanded = input(false, { transform: booleanAttribute });
+  readonly expandedChange = output<boolean>();
+  /** Current `expanded`: follows the input; `set()` changes it from code and emits `expandedChange`. */
+  readonly expandedState = __twoWay(this.expanded, this.expandedChange);
   /** Disables the title button. */
   readonly disabled = input(false, { transform: booleanAttribute });
 
   /** Expands or collapses, as a click on the title does. */
   toggle(): void {
     if (this.disabled()) return;
-    this.expanded.update((e) => !e);
+    this.expandedState.update((e) => !e);
   }
 }

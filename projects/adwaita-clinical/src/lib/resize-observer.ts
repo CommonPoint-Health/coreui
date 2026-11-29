@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { DestroyRef, type DestroyRef as AngularDestroyRef } from '@angular/core';
+import { type DestroyRef } from '@angular/core';
 
 export interface __ObserveResizeOptions {
   /**
@@ -21,7 +21,7 @@ export function __isRendered(element: Element): boolean {
 export function __observeResize(
   elements: Element | readonly Element[],
   callback: ResizeObserverCallback,
-  destroyRef: AngularDestroyRef,
+  destroyRef: DestroyRef,
   options: __ObserveResizeOptions = {},
 ): ResizeObserver | null {
   if (typeof ResizeObserver === 'undefined') return null;

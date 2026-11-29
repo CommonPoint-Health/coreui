@@ -3,10 +3,8 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  DestroyRef,
   ElementRef,
   ViewEncapsulation,
-  afterNextRender,
   booleanAttribute,
   inject,
   input,

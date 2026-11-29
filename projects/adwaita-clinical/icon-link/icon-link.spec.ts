@@ -1,16 +1,17 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
 import { AdwIconLink } from './icon-link';
 import { AdwIconLinkHarness } from './testing/icon-link-harness';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwIconLink],
   template: `
-    <a adw-icon-link icon="document-open-symbolic" href="#summary" [disabled]="disabled()" (click)="clicks = clicks + 1">Discharge summary</a>
+    <a adw-icon-link iconName="document-open-symbolic" href="#summary" [disabled]="disabled()" (click)="clicks = clicks + 1">Discharge summary</a>
     <a adw-icon-link external href="https://portal.example.org">Lab portal</a>
-    <a adw-icon-link icon="go-next-symbolic" iconPosition="end" href="#next">Next</a>
+    <a adw-icon-link iconName="go-next-symbolic" iconPosition="end" href="#next">Next</a>
   `,
 })
 class Host {

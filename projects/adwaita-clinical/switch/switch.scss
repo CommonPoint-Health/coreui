@@ -10,13 +10,14 @@
 @use '../styles/mixins' as *;
 @use '../styles/tokens/colors.generated' as c;
 @use '../styles/tokens/shape.generated' as s;
+@use '../styles/states' as st;
 
 // GTK draws :checked from GtkSwitch:state (the trough and slider colour) and
 // places the slider from :active (gtkswitch.c handle_pos); they differ only
 // during a delayed state change.
 $on: '[data-ac-state="on"]';
-$checked: '[aria-checked="true"]';
-$enabled: ':where(:not(:disabled))';
+$checked: st.$checked-aria;
+$enabled: st.$enabled-native;
 $slider-size: 20px;
 $padding: 3px;
 // gtkswitch.c ANIMATION_DURATION, gtk_progress_tracker_get_ease_out_cubic.
@@ -83,11 +84,11 @@ $handle-transition: inset-inline-start 100ms e.easing('ease-out-cubic');
       place-items: center;
       grid-row: 1;
 
-      &[data-state='on'] {
+      &[data-ac-state='on'] {
         grid-column: 1;
       }
 
-      &[data-state='off'] {
+      &[data-ac-state='off'] {
         grid-column: 2;
       }
     }

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
@@ -13,11 +13,12 @@ import { AdwValidationSummary } from './validation-summary';
 import { AdwFieldsetHarness, AdwFormFieldHarness, AdwValidationSummaryHarness } from './testing/form-field-harness';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ReactiveFormsModule, AdwFormField, AdwFieldset, AdwValidationSummary, AdwEntry, AdwDropdown, AdwOption],
   template: `
     <form [formGroup]="form" (ngSubmit)="saved = true">
       <adw-validation-summary />
-      <adw-form-field label="Phone number" hint="Mobile preferred" [messages]="{ minlength: 'Enter all 10 digits' }">
+      <adw-form-field label="Phone number" description="Mobile preferred" [messages]="{ minlength: 'Enter all 10 digits' }">
         <input adw-entry formControlName="phone" />
       </adw-form-field>
       <adw-form-field label="Email" optional>
@@ -50,6 +51,7 @@ class Host {
 }
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwFormField, AdwTagEntry, AdwMultiCombo, AdwOption],
   template: `
     <adw-form-field label="Allergies"><adw-tag-entry [value]="['latex', 'penicillin']" /></adw-form-field>
@@ -72,16 +74,16 @@ describe('AdwFormField', () => {
     return { fixture, host: fixture.componentInstance, loader, el };
   }
 
-  it('labels the control and describes it with the hint', async () => {
+  it('labels the control and describes it with the description', async () => {
     const { loader, el } = setup();
     const phone = await loader.getHarness(AdwFormFieldHarness.with({ label: 'Phone number' }));
     const input = el.querySelector('input[formcontrolname="phone"]') as HTMLInputElement;
     expect(await phone.getLabelFor()).toBe(input.id);
     expect(await phone.isRequired()).toBe(true);
     expect(input.getAttribute('aria-required')).toBe('true');
-    expect(await phone.getHint()).toBe('Mobile preferred');
-    const hintId = el.querySelector('.message.hint')?.id;
-    expect(input.getAttribute('aria-describedby')).toContain(hintId);
+    expect(await phone.getDescription()).toBe('Mobile preferred');
+    const descriptionId = el.querySelector('.message.description')?.id;
+    expect(input.getAttribute('aria-describedby')).toContain(descriptionId);
     const email = await loader.getHarness(AdwFormFieldHarness.with({ label: 'Email' }));
     expect(await email.isOptional()).toBe(true);
   });
@@ -119,7 +121,7 @@ describe('AdwFormField', () => {
     host.form.controls.phone.markAsTouched();
     fixture.detectChanges();
     expect(await phone.getError()).toBe('Enter all 10 digits');
-    expect(await phone.getHint()).toBeNull();
+    expect(await phone.getDescription()).toBeNull();
     expect(input.getAttribute('aria-invalid')).toBe('true');
     expect(input.getAttribute('aria-describedby')).toContain(el.querySelector('.message.error')?.id);
     host.form.controls.phone.setValue('2065550123');

@@ -41,7 +41,7 @@ import { TEST_ENVIRONMENT } from '../shared/tokens';
         title="Locale and direction"
         description="Library strings are read when the app starts, so applying reloads the page. A URL such as ?locale=ar&dir=rtl overrides the saved choice for one load."
       >
-        <adw-combo-row title="Locale" subtitle="Terra's locales" enableSearch [(value)]="locale" (valueChange)="localeChanged($event)">
+        <adw-combo-row title="Locale" subtitle="Terra's locales" searchEnabled [(value)]="locale" (valueChange)="localeChanged($event)">
           @for (l of locales; track l) {
             <adw-option [value]="l">{{ l }} – {{ names.of(l) }}</adw-option>
           }

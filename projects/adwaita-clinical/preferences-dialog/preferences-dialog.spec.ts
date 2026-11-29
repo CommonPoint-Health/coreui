@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
 import { AdwHeaderBar } from 'adwaita-clinical/header-bar';
@@ -12,6 +12,7 @@ import { AdwPreferencesDialogHarness } from './testing/preferences-dialog-harnes
 
 /** Rows in a component's own view still belong to the page it is on. */
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'test-units',
   imports: [AdwPreferencesGroup, AdwSwitchRow],
   template: `<adw-preferences-group title="Units"><adw-switch-row title="Metric units" /></adw-preferences-group>`,
@@ -19,6 +20,7 @@ import { AdwPreferencesDialogHarness } from './testing/preferences-dialog-harnes
 class Units {}
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     AdwPreferencesDialog,
     AdwPreferencesSubpage,

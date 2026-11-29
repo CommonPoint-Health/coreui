@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, signal, viewChild } from '@angular/core';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
+import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
@@ -8,10 +8,11 @@ import { AdwFileDropZone, fileMatchesAccept, formatFileSize, type AdwFileRejecti
 import { AdwFileDropZoneHarness } from './testing/file-drop-zone-harness';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ReactiveFormsModule, AdwFileDropZone],
   template: `
     <adw-file-drop-zone
-      heading="Drop scanned documents here"
+      title="Drop scanned documents here"
       description="PDF, JPEG or PNG, up to 25 MB each"
       accept=".pdf,.jpg,.jpeg,.png"
       [maxSize]="25e6"
@@ -51,10 +52,10 @@ describe('AdwFileDropZone', () => {
     return { fixture, host: fixture.componentInstance, loader, el: fixture.nativeElement as HTMLElement };
   }
 
-  it('shows the heading, description and a chooser for the accepted types', async () => {
+  it('shows the title, description and a chooser for the accepted types', async () => {
     const { loader, el } = setup();
     const zone = await loader.getHarness(AdwFileDropZoneHarness);
-    expect(await zone.getHeading()).toBe('Drop scanned documents here');
+    expect(await zone.getTitle()).toBe('Drop scanned documents here');
     expect(await zone.getDescription()).toBe('PDF, JPEG or PNG, up to 25 MB each');
     expect(await zone.getChooseLabel()).toBe('Choose files…');
     expect(await zone.getAccept()).toBe('.pdf,.jpg,.jpeg,.png');
@@ -105,7 +106,7 @@ describe('AdwFileDropZone', () => {
     fixture.detectChanges();
     expect(await zone.isDragActive()).toBe(true);
     expect(await zone.isDragRejected()).toBe(false);
-    expect(await zone.getHeading()).toBe('Release to add');
+    expect(await zone.getTitle()).toBe('Release to add');
     expect(await zone.getDescription()).toBe('2 files');
     target.dispatchEvent(drag('dragleave', []));
     fixture.detectChanges();
@@ -113,7 +114,7 @@ describe('AdwFileDropZone', () => {
     target.dispatchEvent(drag('dragenter', [{ kind: 'file', type: 'application/msword' }]));
     fixture.detectChanges();
     expect(await zone.isDragRejected()).toBe(true);
-    expect(await zone.getHeading()).toBe('These files can’t be added');
+    expect(await zone.getTitle()).toBe('These files can’t be added');
     expect(await zone.getDescription()).toBe('PDF, JPEG or PNG, up to 25 MB each');
   });
 
@@ -142,18 +143,39 @@ describe('file helpers', () => {
 });
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwFileDropZone],
-  template: `<adw-file-drop-zone compact heading="Insurance card" />`,
+  template: `<adw-file-drop-zone compact title="Insurance card" />`,
 })
 class CompactHost {}
 
 describe('AdwFileDropZone compact', () => {
-  it('names the zone with its heading', async () => {
+  it('names the zone with its title', async () => {
     const fixture = TestBed.createComponent(CompactHost);
     fixture.detectChanges();
     const zone = await TestbedHarnessEnvironment.loader(fixture).getHarness(AdwFileDropZoneHarness);
     expect(await zone.isCompact()).toBe(true);
-    expect(await zone.getHeading()).toBe('Insurance card');
+    expect(await zone.getTitle()).toBe('Insurance card');
     expect(await zone.getChooseLabel()).toBe('Drop or choose');
+  });
+});
+
+@Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [ReactiveFormsModule, AdwFileDropZone],
+  template: `<adw-file-drop-zone title="Drop the referral here" [formControl]="files" />`,
+})
+class InvalidHost {
+  readonly files = new FormControl<File[]>([], { nonNullable: true, validators: Validators.required });
+}
+
+describe('AdwFileDropZone validity', () => {
+  it('sets aria-invalid once the invalid control is touched', async () => {
+    const fixture = TestBed.createComponent(InvalidHost);
+    fixture.detectChanges();
+    const zone = await TestbedHarnessEnvironment.loader(fixture).getHarness(AdwFileDropZoneHarness);
+    expect(await zone.isInvalid()).toBe(false);
+    fixture.componentInstance.files.markAsTouched();
+    expect(await zone.isInvalid()).toBe(true);
   });
 });

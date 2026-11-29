@@ -18,7 +18,7 @@ export class AdwIconHarness extends ComponentHarness {
 
   /** The icon name. */
   async getName(): Promise<string | null> {
-    return (await this.host()).getAttribute('data-icon');
+    return (await this.host()).getAttribute('data-ac-icon');
   }
 
   /** The accessible name, or null for a decorative icon. */
@@ -36,8 +36,8 @@ export class AdwIconHarness extends ComponentHarness {
     const layers = await this.locatorForAll('.adw-icon-layer')();
     const out: string[] = [];
     for (const layer of layers) {
-      const layerDir = await layer.getAttribute('data-dir');
-      if (layerDir === null || layerDir === dir) out.push((await layer.getAttribute('data-part')) ?? '');
+      const layerDir = await layer.getAttribute('data-ac-dir');
+      if (layerDir === null || layerDir === dir) out.push((await layer.getAttribute('data-ac-part')) ?? '');
     }
     return out;
   }

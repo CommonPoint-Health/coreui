@@ -11,8 +11,9 @@
 @use '../styles/tokens/shape.generated' as s;
 @use '../styles/utilities' as u;
 @use '../styles/easing' as e;
+@use '../styles/states' as st;
 
-$selected: '[aria-selected="true"]';
+$selected: st.$selected;
 
 // A row's state colour, also handed to its sticky cells (which paint it over the view background).
 @mixin row-color($color) {
@@ -41,11 +42,11 @@ $selected: '[aria-selected="true"]';
     border-spacing: 0;
 
     // adw: columnview:drop(active) (L8–10): no ring around the whole view.
-    &[data-drop-active] {
+    &[data-ac-drop-active] {
       box-shadow: none;
     }
 
-    // ---------------------------------------------------------- header
+    // header
 
     // adw: columnview > header > button (L12–58). Text at --dim-opacity, not
     // libadwaita's 40 % (below 4.5:1; decision 0011).
@@ -53,8 +54,7 @@ $selected: '[aria-selected="true"]';
       padding-block: 3px;
       padding-inline: 6px;
       border-inline-start: 1px solid transparent;
-      font-weight: 700;
-      font-size: 82%; // .caption-heading
+      @include type(caption-heading);
       line-height: 100%;
       text-align: start;
       vertical-align: middle;
@@ -74,7 +74,7 @@ $selected: '[aria-selected="true"]';
         appearance: none;
         display: flex;
         align-items: center;
-        gap: 6px;
+        gap: var(--ac-spacing);
         inline-size: 100%;
         margin: 0;
         padding-block: 3px;
@@ -110,7 +110,7 @@ $selected: '[aria-selected="true"]';
       }
     }
 
-    // ---------------------------------------------------------- header undershoot
+    // header undershoot
 
     // adw: columnview  @include undershoot(top, true) (L112). GTK's list scrolls under the
     // header; here the sticky header cells (CDK `cdk-table-sticky`) draw the 4px shade below
@@ -138,7 +138,7 @@ $selected: '[aria-selected="true"]';
       }
     }
 
-    // ---------------------------------------------------------- column headers (decision 0040)
+    // column headers (decision 0040)
 
     > thead > tr > th.adw-column-header {
       position: relative;
@@ -216,7 +216,7 @@ $selected: '[aria-selected="true"]';
       }
     }
 
-    // ---------------------------------------------------------- rows and cells
+    // rows and cells
 
     // adw: > listview > row > cell (L76–88): the padding is on the cells.
     > tbody > tr {
@@ -291,7 +291,7 @@ $selected: '[aria-selected="true"]';
       }
     }
 
-    // ---------------------------------------------------------- sticky columns (decision 0066)
+    // sticky columns (decision 0066)
 
     // Not in libadwaita's stylesheet: GtkColumnView has no sticky columns. CDK's `sticky` /
     // `stickyEnd` columns pin their cells; body cells paint the view background under the
@@ -316,7 +316,7 @@ $selected: '[aria-selected="true"]';
       }
     }
 
-    // ---------------------------------------------------------- loading (decision 0066)
+    // loading (decision 0066)
 
     // Placeholder rows stand in for the data rows (and the "no data" row) under the real headers.
     &.loading > tbody > tr:not(.adw-column-view-placeholder) {

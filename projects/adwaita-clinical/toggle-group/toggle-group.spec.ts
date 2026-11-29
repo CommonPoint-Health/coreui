@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Dir } from '@angular/cdk/bidi';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
@@ -10,13 +10,14 @@ import { AdwToggle, AdwToggleGroup } from './toggle-group';
 import { AdwToggleGroupHarness, AdwToggleHarness } from './testing/toggle-group-harness';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwToggle, AdwToggleGroup, AdwIcon, AdwButtonContent, ReactiveFormsModule, Dir],
   template: `
     <div [dir]="dir()">
       <adw-toggle-group aria-label="View" [(active)]="view" [disabled]="groupDisabled()">
         <button adw-toggle name="grid" aria-label="Grid"><adw-icon name="view-grid-symbolic" /></button>
         <button adw-toggle name="list" [disabled]="listDisabled()" aria-label="List"><adw-icon name="view-list-symbolic" /></button>
-        <button adw-toggle name="table"><adw-button-content icon="view-list-symbolic" label="Table" /></button>
+        <button adw-toggle name="table"><adw-button-content iconName="view-list-symbolic" label="Table" /></button>
         <button adw-toggle name="text">Text</button>
       </adw-toggle-group>
     </div>

@@ -23,7 +23,7 @@ import { __uniqueId as uniqueId, __loadStyles } from 'adwaita-clinical';
 import { __AdwPreferencesStyles } from './preferences-styles';
 
 /** A banner shown above a preferences page's scrolling content (AdwPreferencesPage:banner). */
-@Directive({ selector: '[adwBanner]', host: { class: 'adw-page-banner' } })
+@Directive({ selector: '[adwPageBanner]', host: { class: 'adw-page-banner' } })
 export class AdwPageBanner {}
 
 /**
@@ -47,7 +47,7 @@ export class AdwPageBanner {}
   exportAs: 'adwPreferencesPage',
   imports: [AdwClamp],
   template: `
-    <ng-content select="[adwBanner]" />
+    <ng-content select="[adwPageBanner]" />
     <div class="scrolled-window">
       <adw-clamp class="clamp">
         <div class="box">

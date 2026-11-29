@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
@@ -10,9 +10,15 @@ import { AdwEntry, AdwTextArea } from './entry';
 import { AdwEntryIcon, AdwEntryWrapper } from './entry-wrapper';
 import { AdwPasswordEntry } from './password-entry';
 import { AdwSearchEntry } from './search-entry';
-import { AdwEntryHarness, AdwPasswordEntryHarness, AdwSearchEntryHarness } from './testing/entry-harness';
+import {
+  AdwEntryHarness,
+  AdwEntryWrapperHarness,
+  AdwPasswordEntryHarness,
+  AdwSearchEntryHarness,
+} from './testing/entry-harness';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwEntry, AdwTextArea, AdwEntryWrapper, AdwEntryIcon, AdwPasswordEntry, AdwSearchEntry, AdwIcon, ReactiveFormsModule],
   template: `
     <label for="mrn">MRN</label>
@@ -20,11 +26,11 @@ import { AdwEntryHarness, AdwPasswordEntryHarness, AdwSearchEntryHarness } from 
     <textarea adw-text-area id="note" aria-label="Note" [formControl]="note"></textarea>
     <textarea adw-text-area id="preset" aria-label="Preset">Default text</textarea>
     <textarea adw-text-area id="inline" aria-label="Inline" inline></textarea>
-    <adw-entry id="wrapped" [progress]="progress()">
+    <adw-entry-wrapper id="wrapped" [progress]="progress()">
       <adw-icon adwEntryStart name="system-search-symbolic" />
       <input adw-entry aria-label="Wrapped" [formControl]="wrapped" />
       <button adwEntryIcon adwEntryEnd aria-label="Copy"><adw-icon name="edit-copy-symbolic" /></button>
-    </adw-entry>
+    </adw-entry-wrapper>
     <adw-password-entry>
       <input adw-entry type="password" aria-label="Password" [formControl]="password" />
     </adw-password-entry>
@@ -99,26 +105,26 @@ describe('entries', () => {
   describe('AdwEntryWrapper', () => {
     it('takes the error state of its entry and focuses it on a click on the box', async () => {
       const { fixture, loader } = setup();
-      const wrapper = fixture.nativeElement.querySelector('#wrapped') as HTMLElement;
-      const entry = await loader.getHarness(AdwEntryHarness.with({ ancestor: '#wrapped' }));
+      const wrapper = await loader.getHarness(AdwEntryWrapperHarness.with({ selector: '#wrapped' }));
+      const entry = await wrapper.getEntry();
       await entry.focus();
       await entry.blur();
-      expect(wrapper.classList.contains('error')).toBe(true);
-      wrapper.click();
+      expect((fixture.nativeElement.querySelector('#wrapped') as HTMLElement).classList.contains('error')).toBe(true);
+      await wrapper.clickBox();
       expect(await entry.isFocused()).toBe(true);
     });
 
     it('shows a progress bar for a fraction and hides it for null', async () => {
-      const { fixture, host } = setup();
-      const bar = () => fixture.nativeElement.querySelector('#wrapped [role=progressbar]') as HTMLElement | null;
-      expect(bar()).toBeNull();
+      const { fixture, host, loader } = setup();
+      const wrapper = await loader.getHarness(AdwEntryWrapperHarness.with({ selector: '#wrapped' }));
+      expect(await wrapper.getProgress()).toBeNull();
       host.progress.set(0.42);
       fixture.detectChanges();
-      expect(bar()?.getAttribute('aria-valuenow')).toBe('42');
-      expect(bar()?.getAttribute('aria-label')).toBe('Progress');
+      expect(await wrapper.getProgress()).toBe(42);
+      expect(await wrapper.getProgressLabel()).toBe('Progress');
       host.progress.set(3);
       fixture.detectChanges();
-      expect(bar()?.getAttribute('aria-valuenow')).toBe('100');
+      expect(await wrapper.getProgress()).toBe(100);
     });
   });
 
@@ -214,10 +220,11 @@ describe('entries', () => {
 });
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwEntry, AdwEntryWrapper, ReactiveFormsModule],
   template: `
     <input adw-entry id="k" aria-label="Potassium" [variant]="variant()" [formControl]="k" />
-    <adw-entry><input adw-entry id="na" aria-label="Sodium" variant="warning" /></adw-entry>
+    <adw-entry-wrapper><input adw-entry id="na" aria-label="Sodium" variant="warning" /></adw-entry-wrapper>
   `,
 })
 class StatusEntries {

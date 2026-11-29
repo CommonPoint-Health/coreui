@@ -7,8 +7,8 @@
 @use '../styles/mixins' as *;
 @use '../styles/tokens/colors.generated' as c;
 @use '../styles/tokens/shape.generated' as s;
+@use '../button/button-states' as b;
 
-$button-color: color-mix(in srgb, currentColor 10%, transparent); // adw: _buttons.scss $button_color
 
 // $focus-state: ':focus' on the text element itself (entries show the ring on
 // any focus, as GTK's :focus-within does), ':focus-within' on a wrapper.
@@ -24,7 +24,7 @@ $button-color: color-mix(in srgb, currentColor 10%, transparent); // adw: _butto
   min-block-size: var(--ac-control-min-height);
   padding-inline: calc(var(--ac-control-padding-inline) - 1px);
   border-radius: s.$button_radius;
-  background-color: $button-color;
+  background-color: b.$button-color;
   background-clip: padding-box;
   caret-color: currentColor;
   // Dimmed text inside (placeholder, unit suffix) sits on the fill above, not the surface

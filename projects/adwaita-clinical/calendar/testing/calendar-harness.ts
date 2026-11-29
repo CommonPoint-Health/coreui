@@ -13,6 +13,15 @@ export class AdwCalendarHarness extends ComponentHarness {
     return new HarnessPredicate(AdwCalendarHarness, options);
   }
 
+  /** Whether the bound form control shows as invalid (`aria-invalid`). */
+  async isInvalid(): Promise<boolean> {
+    return (await (await this.host()).getAttribute('aria-invalid')) === 'true';
+  }
+
+  async isDisabled(): Promise<boolean> {
+    return (await this.host()).hasClass('disabled');
+  }
+
   /** The shown month and year ("November 2026"). */
   async getHeading(): Promise<string> {
     return (await (await this.headingEl()).text()).trim();

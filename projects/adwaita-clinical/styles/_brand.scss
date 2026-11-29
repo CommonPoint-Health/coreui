@@ -45,14 +45,14 @@
 @use 'sass:meta';
 @use 'sass:string';
 
-// ---------------------------------------------------------------- configuration
+// configuration
 $brand-colors: () !default;          // name: colour
 $brand-font-family: null !default;   // family name (string), or null for Adwaita Sans
 $brand-font-faces: () !default;      // list of (file, weight, style) maps
 $brand-font-path: '/assets/brand/fonts' !default;
 $brand-contextual: () !default;      // success | warning | error | danger | destructive: colour
 
-// ---------------------------------------------------------------- validation
+// validation
 @if meta.type-of($brand-colors) != 'map' and not (meta.type-of($brand-colors) == 'list' and list.length($brand-colors) == 0) {
   @error '$brand-colors must be a map of name: colour, got #{meta.inspect($brand-colors)}';
 }
@@ -110,7 +110,7 @@ $brand-semantic: ();
   $brand-semantic: map.set($brand-semantic, semantic-target($name), $c);
 }
 
-// ---------------------------------------------------------------- helpers
+// helpers
 
 // CSS format() hint from the file extension.
 @function font-format($file) {

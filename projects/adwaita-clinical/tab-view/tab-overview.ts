@@ -18,13 +18,12 @@ import {
   effect,
   inject,
   input,
-  model,
   output,
   signal,
   untracked,
   viewChild,
 } from '@angular/core';
-import { __observeResize, __loadStyles } from 'adwaita-clinical';
+import { __observeResize, __loadStyles, __twoWay } from 'adwaita-clinical';
 import { AdwButton, AdwButtonContent, AdwToggleButton, __AdwButtonBase } from 'adwaita-clinical/button';
 import { AdwEntry, AdwSearchEntry } from 'adwaita-clinical/entry';
 import { AdwHeaderBar, AdwHeaderBarEnd, AdwHeaderBarStart } from 'adwaita-clinical/header-bar';
@@ -45,7 +44,8 @@ const SEARCH_PLACEHOLDER = $localize`:@@adw.tab-overview.search-placeholder:Sear
 const MORE = $localize`:@@adw.tab-overview.menu:Main Menu`;
 const NO_TABS = $localize`:@@adw.tab-overview.empty:No Open Tabs`;
 const NO_RESULTS = $localize`:@@adw.tab-overview.no-results:No Tabs Found`;
-const NO_RESULTS_HINT = $localize`:@@adw.tab-overview.no-results-hint:Try a different search`;
+// Shared with AdwPreferencesDialog: the same string, translated once.
+const NO_RESULTS_HINT = $localize`:@@adw.preferences-dialog.empty-description:Try a different search`;
 const NEW_TAB = $localize`:@@adw.tab-overview.new-tab:New Tab`;
 const CLOSE_TAB = $localize`:@@adw.tab.close:Close Tab`;
 const PINNED = $localize`:@@adw.tab-overview.pinned:Pinned`;
@@ -131,14 +131,14 @@ class TabSnapshotOutlet {
     AdwTopBar,
   ],
   template: `
-    <div class="child" [attr.inert]="open() ? '' : null"><ng-content /></div>
-    @if (open()) {
+    <div class="child" [attr.inert]="openState() ? '' : null"><ng-content /></div>
+    @if (openState()) {
       <div class="overview" #overview role="dialog" aria-modal="true" [attr.aria-label]="title() || labels.overview"
            (keydown)="onKeydown($event)">
         <adw-toolbar-view>
           <adw-header-bar adwTopBar [title]="title()" [showTitle]="!!title()">
-            @if (enableSearch()) {
-              <button adw-toggle-button adwHeaderBarStart [(active)]="searching"
+            @if (searchEnabled()) {
+              <button adw-toggle-button adwHeaderBarStart [(active)]="searchingState"
                       [attr.aria-label]="labels.search" [attr.title]="labels.search">
                 <adw-icon name="edit-find-symbolic" />
               </button>
@@ -148,8 +148,8 @@ class TabSnapshotOutlet {
                       [attr.aria-label]="labels.menu"></button>
             }
           </adw-header-bar>
-          @if (enableSearch()) {
-            <adw-search-bar adwTopBar [(searchModeEnabled)]="searching" [keyCaptureWidget]="overviewEl()">
+          @if (searchEnabled()) {
+            <adw-search-bar adwTopBar [(searchModeEnabled)]="searchingState" [keyCaptureWidget]="overviewEl()">
               <adw-search-entry>
                 <input adw-entry type="search" [attr.aria-label]="labels.search" [placeholder]="labels.placeholder"
                        (input)="query.set($any($event.target).value)" />
@@ -168,7 +168,7 @@ class TabSnapshotOutlet {
                     @for (page of group.pages; track page) {
                       <li class="tab-thumbnail" [class.pinned]="page.pinned()" [class.selected]="page.selected()">
                         <div class="thumbnail">
-                          <button class="thumbnail-card" type="button" [attr.data-page]="page.id"
+                          <button class="thumbnail-card" type="button" [attr.data-ac-page]="page.id"
                                   [attr.tabindex]="focusPage() === page ? 0 : -1"
                                   [attr.aria-current]="page.selected() ? 'page' : null"
                                   [attr.aria-label]="page.title()"
@@ -217,7 +217,7 @@ class TabSnapshotOutlet {
         </adw-toolbar-view>
         @if (enableNewTab()) {
           <button adw-button pill variant="suggested" class="new-tab-button" (click)="newTab()">
-            <adw-button-content icon="adw-tab-new-symbolic" [label]="labels.newTab" />
+            <adw-button-content iconName="adw-tab-new-symbolic" [label]="labels.newTab" />
           </button>
         }
       </div>
@@ -227,7 +227,7 @@ class TabSnapshotOutlet {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'adw-tab-overview',
-    '[class.open]': 'open()',
+    '[class.open]': 'openState()',
     '[class.inverted]': 'inverted()',
   },
 })
@@ -235,7 +235,7 @@ export class AdwTabOverview {
   /** Shared stylesheets, added to the page once (decision 0071). */
   protected readonly __styles = __loadStyles(__AdwTabOverviewStyles);
   private readonly document = inject(DOCUMENT);
-  private readonly dir = inject(Directionality, { optional: true });
+  private readonly dir = inject(Directionality);
   private readonly destroyRef = inject(DestroyRef);
   private readonly injectorRef = inject(Injector);
   private readonly overviewRef = viewChild<ElementRef<HTMLElement>>('overview');
@@ -256,11 +256,14 @@ export class AdwTabOverview {
   /** The tab view it shows (AdwTabOverview:view); place the view inside the overview. */
   readonly view = input.required<AdwTabView>();
   /** Whether the overview is open (AdwTabOverview:open). */
-  readonly open = model(false);
+  readonly open = input(false, { transform: booleanAttribute });
+  readonly openChange = output<boolean>();
+  /** Current `open`: follows the input; `set()` changes it from code and emits `openChange`. */
+  readonly openState = __twoWay(this.open, this.openChange);
   /** The header bar title; the overview is named "Open Tabs" without one. */
   readonly title = input<string>('');
   /** Search tabs by title, tooltip and keyword (AdwTabOverview:enable-search). */
-  readonly enableSearch = input(true, { transform: booleanAttribute });
+  readonly searchEnabled = input(true, { transform: booleanAttribute });
   /** Show the new tab button; handle `createTab` (AdwTabOverview:enable-new-tab). */
   readonly enableNewTab = input(false, { transform: booleanAttribute });
   /** A menu in the header bar, e.g. to reopen closed tabs (AdwTabOverview:secondary-menu). */
@@ -272,7 +275,10 @@ export class AdwTabOverview {
   readonly createTab = output<void>();
 
   /** Whether the search is shown (AdwTabOverview:search-active). */
-  readonly searching = model(false);
+  readonly searching = input(false, { transform: booleanAttribute });
+  readonly searchingChange = output<boolean>();
+  /** Current `searching`: follows the input; `set()` changes it from code and emits `searchingChange`. */
+  readonly searchingState = __twoWay(this.searching, this.searchingChange);
   protected readonly query = signal('');
   protected readonly snapshots = signal(new Map<AdwTabPage, HTMLElement>());
   protected readonly scale = signal(0.25);
@@ -282,7 +288,7 @@ export class AdwTabOverview {
 
   /** Pages the search leaves, in tab order. */
   protected readonly shownPages = computed(() => {
-    const q = this.searching() ? this.query() : '';
+    const q = this.searchingState() ? this.query() : '';
     return this.view()
       .orderedPages()
       .filter((p) => tabPageMatches(p, q));
@@ -297,11 +303,11 @@ export class AdwTabOverview {
 
   constructor() {
     effect(() => {
-      const open = this.open();
+      const open = this.openState();
       untracked(() => (open ? this.onOpen() : this.onClose()));
     });
     effect(() => {
-      if (!this.searching()) this.query.set('');
+      if (!this.searchingState()) this.query.set('');
     });
     // Keep the roving tab stop on a shown page.
     effect(() => {
@@ -323,12 +329,12 @@ export class AdwTabOverview {
 
   show(page: AdwTabPage): void {
     this.view().select(page);
-    this.open.set(false);
+    this.openState.set(false);
   }
 
   protected newTab(): void {
     this.createTab.emit();
-    this.open.set(false);
+    this.openState.set(false);
   }
 
   private onOpen(): void {
@@ -354,7 +360,7 @@ export class AdwTabOverview {
    */
   private async takeSnapshots(): Promise<void> {
     const view = this.view();
-    if (!this.open() || !this.overviewEl()) return;
+    if (!this.openState() || !this.overviewEl()) return;
     const viewEl = view.__element;
     const hidden = view.pages().filter((p) => p.__element.hidden);
     if (hidden.length) {
@@ -384,7 +390,7 @@ export class AdwTabOverview {
       page.__element.hidden = !page.selected();
     }
     viewEl.classList.remove('ac-measuring');
-    if (!this.open()) return;
+    if (!this.openState()) return;
     this.ratio.set(`${width} / ${height}`);
     this.snapshots.set(snapshots);
 
@@ -409,7 +415,7 @@ export class AdwTabOverview {
     this.resize?.disconnect();
     this.resize = null;
     if (this.snapshots().size) this.snapshots.set(new Map());
-    this.searching.set(false);
+    this.searchingState.set(false);
     const target = this.returnFocus;
     this.returnFocus = null;
     if (target?.isConnected) afterNextRender(() => target.focus(), { injector: this.injectorRef });
@@ -419,21 +425,21 @@ export class AdwTabOverview {
     const page = this.focusPage();
     const overview = this.overviewEl();
     if (!page || !overview) return;
-    overview.querySelector<HTMLElement>(`button.thumbnail-card[data-page="${page.id}"]`)?.focus();
+    overview.querySelector<HTMLElement>(`button.thumbnail-card[data-ac-page="${page.id}"]`)?.focus();
   }
 
   protected onKeydown(event: KeyboardEvent): void {
     const mod = event.ctrlKey || event.metaKey;
-    if (mod && !event.altKey && event.key.toLowerCase() === 'f' && this.enableSearch()) {
+    if (mod && !event.altKey && event.key.toLowerCase() === 'f' && this.searchEnabled()) {
       // adw-tab-overview.c: Ctrl / ⌘+F toggles the search.
       event.preventDefault();
-      this.searching.update((s) => !s);
+      this.searchingState.update((s) => !s);
       return;
     }
     if (event.key === 'Escape' && !event.defaultPrevented) {
       event.preventDefault();
-      if (this.searching()) this.searching.set(false);
-      else this.open.set(false);
+      if (this.searchingState()) this.searchingState.set(false);
+      else this.openState.set(false);
       return;
     }
     const target = event.target;
@@ -441,8 +447,8 @@ export class AdwTabOverview {
     const cards = Array.from(this.overviewEl()?.querySelectorAll<HTMLElement>('button.thumbnail-card') ?? []);
     const index = cards.indexOf(target);
     const pages = this.shownPages();
-    let next: number | null = null;
-    const rtl = (this.dir?.value ?? 'ltr') === 'rtl';
+    let next: number | null;
+    const rtl = this.dir.value === 'rtl';
     switch (event.key) {
       case 'ArrowLeft':
       case 'ArrowRight':
@@ -530,8 +536,8 @@ function verticalNeighbour(cards: readonly HTMLElement[], index: number, step: 1
     '[attr.aria-label]': 'name()',
     '[attr.aria-description]': 'needsAttention() ? attention : null',
     '[attr.title]': 'tooltip',
-    '[attr.aria-expanded]': 'overview() ? overview()!.open() : null',
-    '(click)': 'overview()?.open.set(true)',
+    '[attr.aria-expanded]': 'overview() ? overview()!.openState() : null',
+    '(click)': 'overview()?.openState.set(true)',
   },
 })
 export class AdwTabButton extends __AdwButtonBase {

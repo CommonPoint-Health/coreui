@@ -13,10 +13,11 @@ import {
   input,
   output,
 } from '@angular/core';
+import { FocusKeyManager } from '@angular/cdk/a11y';
 import { Directionality } from '@angular/cdk/bidi';
 import { AdwIndicatorBin, __indicatorDescription as indicatorDescription, __indicatorLabel as indicatorLabel } from 'adwaita-clinical/badge';
 import { AdwButton } from 'adwaita-clinical/button';
-import { AdwIcon, type IconName } from 'adwaita-clinical/icon';
+import { AdwIcon } from 'adwaita-clinical/icon';
 import {
   AdwSidebar,
   AdwSidebarItem,
@@ -48,7 +49,7 @@ export function badgeDescription(page: AdwViewStackPage): string {
  */
 @Directive()
 export abstract class AdwViewSwitcherBase {
-  private readonly dir = inject(Directionality, { optional: true });
+  private readonly dir = inject(Directionality);
   private readonly hostEl = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   protected readonly baseId = uniqueId('adw-view-switcher');
 
@@ -72,26 +73,22 @@ export abstract class AdwViewSwitcherBase {
   }
 
   protected onKeydown(event: KeyboardEvent): void {
-    if (event.altKey || event.ctrlKey || event.metaKey) return;
     const pages = this.pages();
     const current = pages.findIndex((p) => this.tabId(p) === (event.target as HTMLElement).id);
     if (current < 0) return;
-    const rtl = this.dir?.value === 'rtl';
-    const step: Record<string, number> = {
-      ArrowRight: rtl ? -1 : 1,
-      ArrowLeft: rtl ? 1 : -1,
-      ArrowDown: 1,
-      ArrowUp: -1,
-    };
-    let next: number;
-    if (event.key === 'Home') next = 0;
-    else if (event.key === 'End') next = pages.length - 1;
-    else if (step[event.key] !== undefined) next = (current + step[event.key]! + pages.length) % pages.length;
-    else return;
-    event.preventDefault();
-    const page = pages[next]!;
-    this.select(page);
-    this.hostEl.querySelector<HTMLElement>(`#${this.tabId(page)}`)?.focus();
+    const focusTab = (page: AdwViewStackPage) => ({
+      focus: () => this.hostEl.querySelector<HTMLElement>(`#${this.tabId(page)}`)?.focus(),
+    });
+    const manager = new FocusKeyManager(pages.map(focusTab))
+      .withWrap()
+      .withHomeAndEnd()
+      .withVerticalOrientation(true)
+      .withHorizontalOrientation(this.dir.value);
+    manager.updateActiveItem(current);
+    manager.onKeydown(event);
+    const next = manager.activeItemIndex;
+    manager.destroy();
+    if (next !== null && next !== current) this.select(pages[next]!);
   }
 }
 
@@ -210,7 +207,7 @@ export class AdwViewSwitcher extends AdwViewSwitcherBase {
  * header bar. It stays hidden with fewer than two pages.
  *
  * ```html
- * <adw-view-switcher-bar [stack]="stack" [reveal]="narrow()" aria-label="Chart" />
+ * <adw-view-switcher-bar [stack]="stack" [revealed]="narrow()" aria-label="Chart" />
  * ```
  */
 @Component({
@@ -219,14 +216,14 @@ export class AdwViewSwitcher extends AdwViewSwitcherBase {
   imports: [AdwViewSwitcher],
   template: `
     <div class="box">
-      <adw-view-switcher [stack]="stack()" policy="narrow" [attr.aria-label]="label() || null" />
+      <adw-view-switcher [stack]="stack()" policy="narrow" [attr.aria-label]="ariaLabel() || null" />
     </div>
   `,
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'adw-view-switcher-bar',
-    '[hidden]': '!revealed()',
+    '[hidden]': '!shown()',
   },
 })
 export class AdwViewSwitcherBar {
@@ -235,12 +232,12 @@ export class AdwViewSwitcherBar {
   /** The stack to switch (AdwViewSwitcherBar:stack). */
   readonly stack = input.required<AdwViewStack>();
   /** Whether the bar is shown (AdwViewSwitcherBar:reveal). */
-  readonly reveal = input(false, { transform: booleanAttribute });
+  readonly revealed = input(false, { transform: booleanAttribute });
   /** Accessible name of the tab list. */
-  readonly label = input<string>('', { alias: 'aria-label' });
+  readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
 
   /** Shown only when revealed and there is something to switch between (update_bar_revealed). */
-  readonly revealed = computed(() => this.reveal() && this.stack().visiblePages().length > 1);
+  protected readonly shown = computed(() => this.revealed() && this.stack().visiblePages().length > 1);
 }
 
 /** AdwInlineViewSwitcherDisplayMode. */
@@ -338,7 +335,7 @@ interface SwitcherSection {
  * `startsSection` (titled by `sectionTitle`).
  *
  * ```html
- * <adw-view-switcher-sidebar [stack]="stack" label="Chart" (activated)="split.showContent.set(true)" />
+ * <adw-view-switcher-sidebar [stack]="stack" aria-label="Chart" (activated)="split.showContentState.set(true)" />
  * ```
  */
 @Component({
@@ -354,7 +351,7 @@ interface SwitcherSection {
     AdwSidebarPlaceholder,
   ],
   template: `
-    <adw-sidebar [label]="label()" [mode]="mode()" [filter]="filter()"
+    <adw-sidebar [aria-label]="ariaLabel()" [mode]="mode()" [filter]="filter()"
                  [selected]="selectedIndex()" (selectedChange)="onSelected($event)" (activated)="activated.emit()">
       <div adwSidebarPrefix class="prefix-bin"><ng-content select="[adwSidebarPrefix]" /></div>
       @for (section of sections(); track $index) {
@@ -394,7 +391,7 @@ export class AdwViewSwitcherSidebar {
   /** Shows only the items this returns true for (AdwViewSwitcherSidebar:filter). */
   readonly filter = input<((item: AdwSidebarItem) => boolean) | null>(null);
   /** Accessible name of the item list. */
-  readonly label = input<string>('');
+  readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
   /** An item was activated (AdwViewSwitcherSidebar::activated), e.g. to show the content of a split view. */
   readonly activated = output<void>();
 

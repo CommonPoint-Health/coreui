@@ -26,15 +26,11 @@ import {
   viewChildren,
 } from '@angular/core';
 import {
-  AbstractControl,
-  ControlValueAccessor,
   NG_VALIDATORS,
   NG_VALUE_ACCESSOR,
-  ValidationErrors,
-  Validator,
 } from '@angular/forms';
 import { Directionality } from '@angular/cdk/bidi';
-import { __uniqueId as uniqueId, __statusClass, type StatusVariant, __overrideDescription, ADW_OVERRIDABLE, __ADW_OVERRIDE_PRESENTER, type AdwOverridable, __loadStyles } from 'adwaita-clinical';
+import { __uniqueId as uniqueId, __statusClass, type StatusVariant, __overrideDescription, ADW_OVERRIDABLE, __ADW_OVERRIDE_PRESENTER, type AdwOverridable, __loadStyles, __optionalNumber, __AdwValidatingValueAccessor } from 'adwaita-clinical';
 import { AdwIcon } from 'adwaita-clinical/icon';
 import { AdwPopover } from 'adwaita-clinical/popover';
 import {
@@ -48,6 +44,7 @@ import {
 } from './time-range';
 import { __AdwTimeEntryStyles } from './time-entry-styles';
 import { __AdwEntryWrapperStyles } from 'adwaita-clinical/entry';
+import { hasModifierKey } from '@angular/cdk/keycodes';
 
 /** A segment of the time: hours, minutes or the day period (AM / PM). */
 export type TimeSegment = 'hour' | 'minute' | 'period';
@@ -145,7 +142,7 @@ const TIMES = $localize`:@@adw.time-entry.times:Times`;
  * picked from the list anyway. It is an error first; in an `adw-form-field`
  * the message offers an "Override" link (outside one, call
  * `confirmOverride()`). Once confirmed, the error goes, the entry turns
- * `warning` (yellow), and `override()` / `(overrideChange)` give its range and
+ * `warning` (yellow), and `override()` / `(overrideChanged)` give its range and
  * reason, so the app can send the override along with the value. Another
  * time needs a new confirmation. `min` and `max` stay hard limits.
  */
@@ -158,6 +155,7 @@ const TIMES = $localize`:@@adw.time-entry.times:Times`;
       #field
       class="adw-entry-wrapper time-field"
       role="group"
+      [attr.id]="inputId()"
       data-ac-field-target
       [class]="statusClass()"
       [attr.aria-label]="ariaLabel()"
@@ -175,7 +173,7 @@ const TIMES = $localize`:@@adw.time-entry.times:Times`;
               #segment
               class="segment"
               role="spinbutton"
-              [attr.data-segment]="part.type"
+              [attr.data-ac-segment]="part.type"
               [attr.tabindex]="isDisabled() ? -1 : 0"
               [attr.aria-label]="segmentLabel(part.type)"
               [attr.aria-valuemin]="segmentMin(part.type)"
@@ -229,6 +227,7 @@ const TIMES = $localize`:@@adw.time-entry.times:Times`;
             [class.unavailable]="option.unavailable"
             [attr.aria-selected]="option.minutes === value()"
             [attr.aria-disabled]="option.unavailable && !allowOverride() ? 'true' : null"
+            tabindex="-1"
             (mousedown)="$event.preventDefault()"
             (click)="pick(option.minutes)"
           >
@@ -259,12 +258,12 @@ const TIMES = $localize`:@@adw.time-entry.times:Times`;
     '[class.overridden]': 'overridden()',
   },
 })
-export class AdwTimeEntry implements ControlValueAccessor, Validator, AdwOverridable {
+export class AdwTimeEntry extends __AdwValidatingValueAccessor<number | null> implements AdwOverridable {
   /** Shared stylesheets, added to the page once (decision 0071). */
   protected readonly __styles = __loadStyles(__AdwEntryWrapperStyles, __AdwTimeEntryStyles);
   private readonly locale = inject(LOCALE_ID);
   protected readonly presenter = inject(__ADW_OVERRIDE_PRESENTER, { optional: true });
-  private readonly dir = inject(Directionality, { optional: true });
+  private readonly dir = inject(Directionality);
   private readonly injector = inject(Injector);
 
   /** Minutes since midnight (0–1439), or null when empty. */
@@ -273,12 +272,12 @@ export class AdwTimeEntry implements ControlValueAccessor, Validator, AdwOverrid
   readonly step = input(1, { transform: numberAttribute });
   /** Minutes between the times in the list; by default `step`, at least 15. */
   readonly listStep = input<number | null, unknown>(null, {
-    transform: (v: unknown) => (v === null || v === undefined || v === '' ? null : numberAttribute(v)),
+    transform: __optionalNumber,
   });
   /** Earliest valid time, in minutes since midnight. */
-  readonly min = input<number | null>(null);
+  readonly min = input<number | null, unknown>(null, { transform: __optionalNumber });
   /** Latest valid time, in minutes since midnight. */
-  readonly max = input<number | null>(null);
+  readonly max = input<number | null, unknown>(null, { transform: __optionalNumber });
   /** Times that can't be chosen: end-exclusive ranges that may wrap past midnight (decision 0051). */
   readonly unavailable = input<readonly AdwTimeRange[]>([]);
   /**
@@ -300,11 +299,13 @@ export class AdwTimeEntry implements ControlValueAccessor, Validator, AdwOverrid
    * status means in the field's hint; colour alone does not (WCAG 1.4.1).
    */
   readonly variant = input<StatusVariant | null>(null);
+  /** The id of the segment group, which form fields and labels refer to. */
+  readonly inputId = input<string>(uniqueId('adw-time-entry'));
   readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
   readonly ariaLabelledby = input<string | null>(null, { alias: 'aria-labelledby' });
   readonly ariaDescribedby = input<string | null>(null, { alias: 'aria-describedby' });
   /** Emitted when the value starts or stops overriding an unavailable time (null when it stops). */
-  readonly overrideChange = output<AdwTimeOverride | null>();
+  readonly overrideChanged = output<AdwTimeOverride | null>();
 
   protected readonly chooseLabel = CHOOSE;
   protected readonly unavailableOption = $localize`:@@adw.time-entry.unavailable-option:, unavailable`;
@@ -423,17 +424,13 @@ export class AdwTimeEntry implements ControlValueAccessor, Validator, AdwOverrid
   }
   protected readonly isEmpty = computed(() => this.hour() === null && this.minute() === null);
 
-  private readonly formDisabled = signal(false);
   protected readonly isDisabled = computed(() => this.disabled() || this.formDisabled());
 
   /** Digits typed so far, and the segment they were typed into. */
   private buffer = '';
   private bufferSegment: TimeSegment | null = null;
-  private onChange: (value: number | null) => void = () => {};
-  private onTouched: () => void = () => {};
-  private onValidatorChange: () => void = () => {};
 
-  // ----------------------------------------------------------------- list
+  // list
 
   protected readonly listOpen = signal(false);
   /** The option with the list's focus (aria-activedescendant). */
@@ -455,6 +452,7 @@ export class AdwTimeEntry implements ControlValueAccessor, Validator, AdwOverrid
   });
 
   constructor() {
+    super();
     // Forms re-run the validator when the rules change.
     effect(() => {
       this.min();
@@ -469,7 +467,7 @@ export class AdwTimeEntry implements ControlValueAccessor, Validator, AdwOverrid
       const o = this.override();
       if (o?.range === last?.range && o?.message === last?.message) return;
       last = o;
-      untracked(() => this.overrideChange.emit(o));
+      untracked(() => this.overrideChanged.emit(o));
     });
     afterNextRender(() => {
       const popover = this.popover();
@@ -480,7 +478,7 @@ export class AdwTimeEntry implements ControlValueAccessor, Validator, AdwOverrid
     });
   }
 
-  // ------------------------------------------------------------- segments
+  // segments
 
   protected segmentLabel(type: TimeSegment): string {
     return type === 'hour' ? HOURS : type === 'minute' ? MINUTES : PERIOD;
@@ -522,7 +520,7 @@ export class AdwTimeEntry implements ControlValueAccessor, Validator, AdwOverrid
 
   protected onSegmentKeydown(event: KeyboardEvent, type: TimeSegment): void {
     if (this.isDisabled()) return;
-    const rtl = this.dir?.value === 'rtl';
+    const rtl = this.dir.value === 'rtl';
     switch (event.key) {
       case 'ArrowLeft':
       case 'ArrowRight': {
@@ -554,7 +552,7 @@ export class AdwTimeEntry implements ControlValueAccessor, Validator, AdwOverrid
         this.clearSegment(type);
         return;
     }
-    if (this.readonly() || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (this.readonly() || hasModifierKey(event, 'ctrlKey', 'metaKey', 'altKey')) return;
     const digit = digitOf(event.key);
     if (digit !== null && type !== 'period') {
       event.preventDefault();
@@ -679,7 +677,7 @@ export class AdwTimeEntry implements ControlValueAccessor, Validator, AdwOverrid
     const next = order[order.indexOf(from) + delta];
     if (!next) return;
     this.segments()
-      .find((s) => s.nativeElement.dataset['segment'] === next)
+      .find((s) => s.nativeElement.dataset['acSegment'] === next)
       ?.nativeElement.focus();
   }
 
@@ -695,7 +693,7 @@ export class AdwTimeEntry implements ControlValueAccessor, Validator, AdwOverrid
     this.focus();
   }
 
-  // ----------------------------------------------------------------- list
+  // list
 
   protected toggleList(): void {
     if (this.listOpen()) this.popover().hide();
@@ -730,7 +728,7 @@ export class AdwTimeEntry implements ControlValueAccessor, Validator, AdwOverrid
   protected onListKeydown(event: KeyboardEvent): void {
     const options = this.options();
     const i = options.findIndex((o) => o.minutes === this.active());
-    let next = i;
+    let next: number;
     switch (event.key) {
       case 'ArrowDown': next = Math.min(options.length - 1, i + 1); break;
       case 'ArrowUp': next = Math.max(0, i - 1); break;
@@ -770,29 +768,9 @@ export class AdwTimeEntry implements ControlValueAccessor, Validator, AdwOverrid
     );
   }
 
-  // ---------------------------------------------------------------- forms
+  // forms
 
   writeValue(value: number | null): void {
     this.value.set(value === null || value === undefined ? null : wrapMinutes(value));
-  }
-
-  registerOnChange(fn: (value: number | null) => void): void {
-    this.onChange = fn;
-  }
-
-  registerOnTouched(fn: () => void): void {
-    this.onTouched = fn;
-  }
-
-  setDisabledState(disabled: boolean): void {
-    this.formDisabled.set(disabled);
-  }
-
-  validate(_control: AbstractControl): ValidationErrors | null {
-    return this.errors() as ValidationErrors | null;
-  }
-
-  registerOnValidatorChange(fn: () => void): void {
-    this.onValidatorChange = fn;
   }
 }

@@ -22,11 +22,11 @@ import {
   output,
   signal,
   type Signal,
-  type WritableSignal,
 } from '@angular/core';
-import { ControlValueAccessor, NgControl } from '@angular/forms';
 import { FocusKeyManager } from '@angular/cdk/a11y';
 import { SelectionModel } from '@angular/cdk/collections';
+import { hasModifierKey } from '@angular/cdk/keycodes';
+import { __AdwValueAccessor, __trackInvalid } from 'adwaita-clinical';
 
 /**
  * GtkSelectionMode. `none`: a plain list (role `list`). The others make the
@@ -244,20 +244,6 @@ export abstract class AdwListRowBase {
   }
 }
 
-/**
- * Keeps `invalid` in step with the form control bound to the component
- * (invalid and touched or changed). Call from ngOnInit. Internal.
- */
-export function trackInvalid(injector: Injector, destroyRef: DestroyRef, invalid: WritableSignal<boolean>): void {
-  // Looked up, not injected: NgControl depends on the component's accessor.
-  const control = injector.get(NgControl, null, { self: true, optional: true })?.control;
-  if (!control) return;
-  const update = () => invalid.set(control.invalid && (control.touched || control.dirty));
-  update();
-  const sub = control.events.subscribe(update);
-  destroyRef.onDestroy(() => sub.unsubscribe());
-}
-
 /** Controls that use the arrow keys themselves (text fields, radios, spin buttons). Internal. */
 export function usesArrows(t: HTMLElement): boolean {
   if (t instanceof HTMLInputElement && t.type !== 'checkbox') return true;
@@ -271,7 +257,7 @@ export function usesArrows(t: HTMLElement): boolean {
  */
 export function moveBetweenRows(event: KeyboardEvent, rows: readonly AdwListRowBase[]): void {
   const keys = ['ArrowUp', 'ArrowDown', 'Home', 'End'];
-  if (!keys.includes(event.key) || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  if (!keys.includes(event.key) || hasModifierKey(event)) return;
   const targets = rows.map((r) => r.focusTarget()).filter((t): t is HTMLElement => !!t);
   const index = targets.indexOf(event.target as HTMLElement);
   if (index < 0 || usesArrows(event.target as HTMLElement)) return;
@@ -315,7 +301,7 @@ class ListKeyOption {
     '(focusout)': 'onFocusout($event)',
   },
 })
-export abstract class AdwListBase implements AdwListHost, ControlValueAccessor, OnInit {
+export abstract class AdwListBase extends __AdwValueAccessor<unknown> implements AdwListHost, OnInit {
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
@@ -339,7 +325,6 @@ export abstract class AdwListBase implements AdwListHost, ControlValueAccessor, 
   /** This list's rows, in order (not those of nested lists). */
   readonly rows: Signal<readonly AdwListRowBase[]> = computed(() => this.allRows().filter((r) => r.list === this));
 
-  private readonly formDisabled = signal(false);
   readonly isDisabled: Signal<boolean> = computed(() => this.disabled() || this.formDisabled());
   /** The bound form control is invalid and has been touched or changed. */
   protected readonly invalid = signal(false);
@@ -365,10 +350,8 @@ export abstract class AdwListBase implements AdwListHost, ControlValueAccessor, 
     return options.find((r) => r.selected()) ?? options[0] ?? null;
   });
 
-  private onChange: (value: unknown) => void = () => {};
-  private onTouched: () => void = () => {};
-
   constructor() {
+    super();
     effect(() => {
       const mode = this.selectionMode();
       const value = this.value();
@@ -383,10 +366,9 @@ export abstract class AdwListBase implements AdwListHost, ControlValueAccessor, 
       if (!isDevMode() || this.selectionMode() === 'none') return;
       for (const row of this.rows()) {
         if (row.element.querySelector(INTERACTIVE)) {
-          console.warn(
+          throw new Error(
             'adw-list: a row in a selectable list contains an interactive element. Listbox options ' +
               'cannot hold controls; use selectionMode="none" instead.',
-            row.element,
           );
         }
       }
@@ -394,13 +376,7 @@ export abstract class AdwListBase implements AdwListHost, ControlValueAccessor, 
   }
 
   ngOnInit(): void {
-    // Looked up here, not injected: NgControl depends on this accessor.
-    const control = this.injector.get(NgControl, null, { self: true, optional: true })?.control;
-    if (!control) return;
-    const update = () => this.invalid.set(control.invalid && (control.touched || control.dirty));
-    update();
-    const sub = control.events.subscribe(update);
-    this.destroyRef.onDestroy(() => sub.unsubscribe());
+    __trackInvalid(this.injector, this.destroyRef, this.invalid);
   }
 
   isSelected(row: AdwListRowBase): boolean {
@@ -479,7 +455,7 @@ export abstract class AdwListBase implements AdwListHost, ControlValueAccessor, 
 
   /** Plain list: navigation keys move between the rows' keyboard stops; controls keep keys they use. */
   private plainKeydown(event: KeyboardEvent): void {
-    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (hasModifierKey(event)) return;
     const targets = this.rows()
       .map((r) => r.focusTarget())
       .filter((t): t is HTMLElement => !!t);
@@ -605,18 +581,6 @@ export abstract class AdwListBase implements AdwListHost, ControlValueAccessor, 
 
   writeValue(value: unknown): void {
     this.value.set(value ?? (this.selectionMode() === 'multiple' ? [] : null));
-  }
-
-  registerOnChange(fn: (value: unknown) => void): void {
-    this.onChange = fn;
-  }
-
-  registerOnTouched(fn: () => void): void {
-    this.onTouched = fn;
-  }
-
-  setDisabledState(disabled: boolean): void {
-    this.formDisabled.set(disabled);
   }
 }
 

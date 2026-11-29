@@ -2,7 +2,7 @@
 import { BaseHarnessFilters, ComponentHarness, HarnessPredicate } from '@angular/cdk/testing';
 
 export interface LinkedHarnessFilters extends BaseHarnessFilters {
-  vertical?: boolean;
+  orientation?: 'horizontal' | 'vertical';
 }
 
 /** Harness for `[adwLinked]` groups. */
@@ -11,14 +11,14 @@ export class AdwLinkedHarness extends ComponentHarness {
 
   static with(options: LinkedHarnessFilters = {}): HarnessPredicate<AdwLinkedHarness> {
     return new HarnessPredicate(AdwLinkedHarness, options).addOption(
-      'vertical',
-      options.vertical,
-      async (harness, vertical) => (await harness.isVertical()) === vertical,
+      'orientation',
+      options.orientation,
+      async (harness, orientation) => (await harness.getOrientation()) === orientation,
     );
   }
 
-  async isVertical(): Promise<boolean> {
-    return (await this.host()).hasClass('vertical');
+  async getOrientation(): Promise<'horizontal' | 'vertical'> {
+    return (await (await this.host()).hasClass('vertical')) ? 'vertical' : 'horizontal';
   }
 
   /** Number of direct children in the group. */

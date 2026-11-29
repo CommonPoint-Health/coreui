@@ -18,8 +18,6 @@ import {
   effect,
   inject,
   input,
-  model,
-  numberAttribute,
   output,
   signal,
   untracked,
@@ -35,9 +33,12 @@ import {
   type AdwBreakpoint,
   __SizeBreakpointHost as SizeBreakpointHost,
   __uniqueId as uniqueId,
+  __optionalNumber,
+  __twoWay,
 } from 'adwaita-clinical';
 import { Observable, Subject } from 'rxjs';
 import { AdwDialogContainer, type AdwDialogConfig, type DialogPresentation } from './dialog-container';
+import { hasModifierKey } from '@angular/cdk/keycodes';
 
 /** Options for AdwDialogService.open (AdwDialog's properties). */
 export interface AdwDialogOpenOptions<D = unknown> {
@@ -130,7 +131,7 @@ export class AdwDialogRef<R = unknown> {
         this.activateDefault(event);
         return;
       }
-      if (event.key !== 'Escape' || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (event.key !== 'Escape' || event.defaultPrevented || hasModifierKey(event)) return;
       event.preventDefault();
       this.tryClose();
     });
@@ -314,7 +315,10 @@ export class AdwDialog {
   private readonly service = inject(AdwDialogService);
   private readonly injector = inject(Injector);
 
-  readonly open = model(false);
+  readonly open = input(false, { transform: booleanAttribute });
+  readonly openChange = output<boolean>();
+  /** Current `open`: follows the input; `set()` changes it from code and emits `openChange`. */
+  readonly openState = __twoWay(this.open, this.openChange);
   readonly title = input<string | undefined>(undefined);
   readonly ariaLabelledby = input<string | undefined>(undefined, { alias: 'aria-labelledby' });
   readonly ariaDescribedby = input<string | undefined>(undefined, { alias: 'aria-describedby' });
@@ -369,7 +373,7 @@ export class AdwDialog {
 
   constructor() {
     effect(() => {
-      const open = this.open();
+      const open = this.openState();
       untracked(() => (open ? this.show() : this.ref?.close()));
     });
     effect(() => {
@@ -408,14 +412,14 @@ export class AdwDialog {
       this.openRef.set(null);
       // Closed because this component was destroyed: its outputs (and `open`) can no longer emit (NG0953).
       if (this.destroyed) return;
-      this.open.set(false);
+      this.openState.set(false);
       this.closed.emit(result);
     });
   }
 }
 
 function optionalNumber(value: unknown): number | undefined {
-  return value === undefined || value === null || value === '' ? undefined : numberAttribute(value);
+  return __optionalNumber(value) ?? undefined;
 }
 
 /**

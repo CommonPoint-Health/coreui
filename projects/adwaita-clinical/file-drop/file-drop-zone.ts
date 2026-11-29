@@ -17,10 +17,13 @@ import {
   output,
   signal,
   viewChild,
+  DestroyRef,
+  Injector,
+  type OnInit,
 } from '@angular/core';
 import { LiveAnnouncer } from '@angular/cdk/a11y';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { AdwDropTarget, __uniqueId as uniqueId, type AdwDropEvent } from 'adwaita-clinical';
+import { NG_VALUE_ACCESSOR } from '@angular/forms';
+import { AdwDropTarget, __uniqueId as uniqueId, type AdwDropEvent, __trackInvalid, __AdwValueAccessor } from 'adwaita-clinical';
 import { AdwButton } from 'adwaita-clinical/button';
 import { AdwIcon, type IconName } from 'adwaita-clinical/icon';
 
@@ -109,7 +112,7 @@ export function formatFileSize(bytes: number, locale: string): string {
  * Angular forms. Nothing is uploaded: the app does that with the files.
  *
  * ```html
- * <adw-file-drop-zone heading="Drop scanned documents here" description="PDF, JPEG or PNG, up to 25 MB each"
+ * <adw-file-drop-zone title="Drop scanned documents here" description="PDF, JPEG or PNG, up to 25 MB each"
  *                     accept=".pdf,.jpg,.jpeg,.png" [maxSize]="25e6" [(value)]="files" (rejected)="show($event)" />
  * ```
  *
@@ -129,10 +132,11 @@ export function formatFileSize(bytes: number, locale: string): string {
     <div
       class="zone"
       role="group"
+      [attr.aria-invalid]="invalid() ? 'true' : null"
       [attr.aria-labelledby]="compact() ? null : titleId"
       [attr.aria-describedby]="description() && !compact() ? descriptionId : null"
-      [attr.aria-label]="compact() ? heading() : null"
-      [attr.data-drop-reject]="dragRejected() ? '' : null"
+      [attr.aria-label]="compact() ? title() : null"
+      [attr.data-ac-drop-reject]="dragRejected() ? '' : null"
       [adwDropTarget]="['Files']"
       [dropDisabled]="isDisabled()"
       (dropEnter)="onDragEnter($event)"
@@ -169,13 +173,19 @@ export function formatFileSize(bytes: number, locale: string): string {
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => AdwFileDropZone), multi: true }],
   host: {
     class: 'adw-file-drop-zone',
+    // The title input is shown in the zone; the static attribute must not also be a host tooltip.
+    '[attr.title]': 'null',
     '[class.compact]': 'compact()',
     '[class.disabled]': 'isDisabled()',
   },
 })
-export class AdwFileDropZone implements ControlValueAccessor {
+export class AdwFileDropZone extends __AdwValueAccessor<File[]> implements OnInit {
   private readonly announcer = inject(LiveAnnouncer);
   private readonly locale = inject(LOCALE_ID);
+  private readonly injector = inject(Injector);
+  private readonly destroyRef = inject(DestroyRef);
+  /** The bound form control is invalid and has been touched or changed. */
+  protected readonly invalid = signal(false);
   private readonly plural = new Intl.PluralRules(this.locale);
 
   /** The files added. */
@@ -186,9 +196,9 @@ export class AdwFileDropZone implements ControlValueAccessor {
   readonly multiple = input(true, { transform: booleanAttribute });
   /** Largest file size in bytes; 0: no limit. */
   readonly maxSize = input(0, { transform: numberAttribute });
-  /** The heading ("Drop files here"); not `title`, which would give the host a tooltip. */
-  readonly heading = input($localize`:@@adw.file-drop.title:Drop files here`);
-  /** The line under the heading, typically what is accepted. */
+  /** The title ("Drop files here"). */
+  readonly title = input($localize`:@@adw.file-drop.title:Drop files here`);
+  /** The line under the title, typically what is accepted. */
   readonly description = input('');
   /** The choose button's label. */
   readonly chooseLabel = input($localize`:@@adw.file-drop.choose:Choose files…`);
@@ -205,9 +215,8 @@ export class AdwFileDropZone implements ControlValueAccessor {
   /** Files that were not added, with the reasons. */
   readonly rejected = output<AdwFileRejection[]>();
 
-  protected readonly titleId = uniqueId('adw-file-drop-title-');
-  protected readonly descriptionId = uniqueId('adw-file-drop-description-');
-  private readonly formDisabled = signal(false);
+  protected readonly titleId = uniqueId('adw-file-drop-title');
+  protected readonly descriptionId = uniqueId('adw-file-drop-description');
   protected readonly isDisabled = computed(() => this.disabled() || this.formDisabled());
   private readonly input = viewChild.required<ElementRef<HTMLInputElement>>('input');
 
@@ -216,7 +225,7 @@ export class AdwFileDropZone implements ControlValueAccessor {
   protected readonly dragRejected = computed(() => this.drag()?.rejected ?? false);
   protected readonly shownTitle = computed(() => {
     const drag = this.drag();
-    if (!drag) return this.heading();
+    if (!drag) return this.title();
     return drag.rejected
       ? $localize`:@@adw.file-drop.reject:These files can’t be added`
       : $localize`:@@adw.file-drop.release:Release to add`;
@@ -227,8 +236,6 @@ export class AdwFileDropZone implements ControlValueAccessor {
     return this.countText(drag.count);
   });
 
-  private onChange: (value: File[]) => void = () => {};
-  private onTouched: () => void = () => {};
 
   /** Opens the native file chooser. */
   choose(): void {
@@ -320,19 +327,11 @@ export class AdwFileDropZone implements ControlValueAccessor {
     if (parts.length) this.announcer.announce(parts.join('. '));
   }
 
+  ngOnInit(): void {
+    __trackInvalid(this.injector, this.destroyRef, this.invalid);
+  }
+
   writeValue(value: File[] | null): void {
     this.value.set(value ?? []);
-  }
-
-  registerOnChange(fn: (value: File[]) => void): void {
-    this.onChange = fn;
-  }
-
-  registerOnTouched(fn: () => void): void {
-    this.onTouched = fn;
-  }
-
-  setDisabledState(disabled: boolean): void {
-    this.formDisabled.set(disabled);
   }
 }

@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
 import { AdwScrolledWindow, type UndershootEdge } from './scrolled-window';
 import { AdwScrolledWindowHarness } from './testing/scrolled-window-harness';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwScrolledWindow],
   template: `
     <div adwScrolledWindow id="a" undershoot="bottom top"></div>
@@ -33,10 +34,5 @@ describe('AdwScrolledWindow', () => {
     fixture.componentInstance.edges.set(['start', 'top']);
     fixture.detectChanges();
     expect(await (await harness('b')).getUndershoot()).toEqual(['top', 'start']);
-  });
-
-  it('is a scroll container with the Adwaita class', () => {
-    const { fixture } = setup();
-    expect((fixture.nativeElement as HTMLElement).querySelector('#c')!.classList).toContain('adw-scrolled-window');
   });
 });

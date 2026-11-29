@@ -13,14 +13,7 @@
 @use '../styles/tokens/shape.generated' as s;
 @use './button-states' as *;
 
-// adw: _buttons.scss (L1–15)
-$button-color: color-mix(in srgb, currentColor 10%, transparent);
-$button-hover-color: color-mix(in srgb, currentColor 15%, transparent);
-$button-active-color: color-mix(in srgb, currentColor 30%, transparent);
-$button-checked-color: color-mix(in srgb, currentColor 30%, transparent);
-$button-checked-hover-color: color-mix(in srgb, currentColor 35%, transparent);
-$button-checked-active-color: color-mix(in srgb, currentColor 40%, transparent);
-$opaque-button-default-bg: color-mix(in srgb, var(--window-bg-color) 85%, var(--window-fg-color));
+// adw: _buttons.scss (L1–15); the shared $button-*-color family is in _button-states.scss.
 $destructive-button-color: color-mix(in srgb, currentColor 15%, transparent);
 $destructive-button-hover-color: color-mix(in srgb, currentColor 20%, transparent);
 $destructive-button-active-color: color-mix(in srgb, currentColor 35%, transparent);
@@ -71,7 +64,7 @@ $destructive-button-checked-active-color: color-mix(in srgb, currentColor 45%, t
     padding-block: 5px;
     padding-inline: var(--ac-control-padding-inline);
     border-radius: s.$button_radius;
-    font-weight: bold;
+    font-weight: 700;
 
     @include focus-ring($transition: s.$button_transition);
 

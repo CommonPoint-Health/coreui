@@ -38,8 +38,8 @@ const meta: Meta<AdwBottomSheet> = {
           '(`adwBottomSheetSheet`) that slides up over it and an optional bottom bar (`adwBottomSheetBar`) that ' +
           'stands in for the closed sheet and opens it when clicked. `[(open)]`, `fullWidth`, `align` (0 start … ' +
           '1 end), `showDragHandle` (drag it down to close; header bars in the sheet hide their title), `modal` ' +
-          '(dims the content, makes it inert; the open sheet is a modal dialog named by `label`), `canOpen`, ' +
-          '`canClose` (`closeAttempt`), `revealBottomBar`; `sheetHeight` / `bottomBarHeight` signals. Escape and ' +
+          '(dims the content, makes it inert; the open sheet is a modal dialog named by `aria-label`), `canOpen`, ' +
+          '`canClose` (`closeAttempt`), `revealBottomBars`; `sheetHeight` / `bottomBarHeight` signals. Escape and ' +
           'the dimming close it; focus moves into the sheet and back. Give it a size. Harness: ' +
           '`adwaita-clinical/bottom-sheet/testing`.',
       },
@@ -112,7 +112,7 @@ export const Aligned: Story = {
       <div style="display: grid; gap: 12px">
         @for (a of aligns; track a) {
           <adw-bottom-sheet class="background" style="block-size: 190px" [fullWidth]="false" [align]="a"
-                            [modal]="false" [showDragHandle]="false" [open]="true" label="Vitals">
+                            [modal]="false" [showDragHandle]="false" [open]="true" aria-label="Vitals">
             <div><p class="body" style="margin: 12px 18px">align {{ a }}</p></div>
             <div adwBottomSheetSheet style="padding: 18px 24px">
               <span class="heading">Heart rate 72 bpm</span>

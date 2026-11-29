@@ -1,0 +1,19 @@
+{
+  "extends": ["stylelint-config-recommended-scss"],
+  "ignoreFiles": [
+    "**/*.generated.scss",
+    "dist/**",
+    "reference/**",
+    "worktrees/**",
+    "node_modules/**"
+  ],
+  "rules": {
+    "at-rule-disallowed-list": ["import"],
+    "selector-pseudo-element-disallowed-list": ["ng-deep"],
+    "scss/comment-no-empty": null,
+    "scss/at-if-no-null": null,
+    "scss/operator-no-newline-before": null,
+    "scss/operator-no-unspaced": null,
+    "declaration-block-no-duplicate-properties": true
+  }
+}

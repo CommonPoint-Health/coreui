@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { Dir } from '@angular/cdk/bidi';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
@@ -17,10 +17,11 @@ interface Chart {
 }
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwTabView, AdwTabPage, AdwTabBar, Dir],
   template: `
     <div [dir]="dir()">
-      <adw-tab-bar [view]="view" label="Charts" [autohide]="autohide()" />
+      <adw-tab-bar [view]="view" aria-label="Charts" [autohide]="autohide()" />
       <adw-tab-view #view [(selected)]="selected" (closePage)="close($event.name())">
         @for (chart of charts(); track chart.id) {
           <adw-tab-page [name]="chart.id" [title]="chart.title" [pinned]="!!chart.pinned" [loading]="!!chart.loading"
@@ -161,10 +162,11 @@ describe('AdwTabView / AdwTabBar', () => {
 });
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwTabView, AdwTabPage, AdwTabBar, AdwPopoverMenu, AdwMenuItem],
   template: `
-    <adw-tab-bar [view]="view" label="Charts" />
-    <adw-tab-view #view [(selected)]="selected" [menuModel]="withMenu() ? menu : null"
+    <adw-tab-bar [view]="view" aria-label="Charts" />
+    <adw-tab-view #view [(selected)]="selected" [menu]="withMenu() ? menu : null"
                   (closePage)="close($event.name())" (pageReordered)="reorder($event)"
                   (setupMenu)="setups.push($event?.name() ?? null)">
       @for (chart of charts(); track chart.id) {
@@ -284,10 +286,11 @@ describe('AdwTabView page management', () => {
 });
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwTabView, AdwTabPage, AdwTabBar],
   template: `
     @for (side of sides; track side) {
-      <adw-tab-bar [view]="view" [label]="side" [extraDropTypes]="['text/plain']" (extraDrop)="extra.push($event.page.name())" />
+      <adw-tab-bar [view]="view" [aria-label]="side" [extraDropTypes]="['text/plain']" (extraDrop)="extra.push($event.page.name())" />
       <adw-tab-view #view [attr.data-side]="side" (pageReordered)="reorder(side, $event)" (pageTransferred)="transfer($event)">
         @for (chart of lists()[side]; track chart.id) {
           <adw-tab-page [name]="chart.id" [title]="chart.title" [pinned]="!!chart.pinned" />
@@ -427,9 +430,10 @@ describe('AdwTabBar drag and drop (decision 0040)', () => {
 });
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwTabView, AdwTabPage, AdwTabBar],
   template: `
-    <adw-tab-bar [view]="view" label="Media" />
+    <adw-tab-bar [view]="view" aria-label="Media" />
     <adw-tab-view #view [(selected)]="selected" (indicatorActivated)="activated.push($event.name())">
       <adw-tab-page name="pin" title="Pinned" pinned iconName="person-symbolic"
                     indicatorIcon="bell-no-symbolic" indicatorTooltip="Alerts muted" indicatorActivatable />

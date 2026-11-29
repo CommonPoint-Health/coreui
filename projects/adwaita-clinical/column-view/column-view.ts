@@ -32,7 +32,7 @@ import { SelectionModel } from '@angular/cdk/collections';
 import { Directionality } from '@angular/cdk/bidi';
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { AdwSkeleton } from 'adwaita-clinical/skeleton';
-import { type DragRef, type DropListRef, createDropListRef } from '@angular/cdk/drag-drop';
+import { type DropListRef, createDropListRef } from '@angular/cdk/drag-drop';
 import type { AdwColumnHeader } from './column-header';
 import type { AdwColumnViewRow } from './row';
 
@@ -264,7 +264,7 @@ export class AdwColumnView<T> extends CdkTable<T> implements OnInit {
     super.ngOnInit();
   }
 
-  // ---------------------------------------------------------------- hidden columns
+  // hidden columns
 
   private readonly visibleCache = new WeakMap<readonly string[], { hidden: readonly string[]; result: readonly string[] }>();
 
@@ -294,7 +294,7 @@ export class AdwColumnView<T> extends CdkTable<T> implements OnInit {
     this.hiddenColumns.set(visible ? hidden.filter((c) => c !== column) : [...hidden, column]);
   }
 
-  // ---------------------------------------------------------------- virtual scrolling
+  // virtual scrolling
 
   /**
    * Inside a `cdk-virtual-scroll-viewport` only some rows exist: give assistive technology the
@@ -367,7 +367,7 @@ export class AdwColumnView<T> extends CdkTable<T> implements OnInit {
     });
   }
 
-  // ---------------------------------------------------------------- rows
+  // rows
 
   /** @internal */
   registerRow(row: AdwColumnViewRow): void {
@@ -422,12 +422,12 @@ export class AdwColumnView<T> extends CdkTable<T> implements OnInit {
     return this.selectionModel.isSelected(value);
   }
 
-  // ---------------------------------------------------------------- drag and drop (decision 0040)
+  // drag and drop (decision 0040)
   // CDK drag-drop through DragRef / DropListRef: rows and header cells are declared in the app's
   // templates, so the CdkDrag directives could not find drop lists inside this table's own template.
 
   private readonly injector = inject(Injector);
-  private readonly dir = inject(Directionality, { optional: true });
+  private readonly dir = inject(Directionality);
   private readonly headerDirectives = new Set<AdwColumnHeader>();
   private readonly dragRevision = signal(0);
   private rowDropList: DropListRef<AdwColumnView<T>> | null = null;
@@ -500,7 +500,7 @@ export class AdwColumnView<T> extends CdkTable<T> implements OnInit {
       list.withOrientation('horizontal');
       list.beforeStarted.subscribe(() => {
         row.classList.add(DRAGGING_CLASS);
-        list.withDirection(this.dir?.value === 'rtl' ? 'rtl' : 'ltr');
+        list.withDirection(this.dir.value);
         list.withItems(this.orderedHeaders().map((h) => h.createDrag()));
       });
       list.dropped.subscribe((event) => {
@@ -516,7 +516,7 @@ export class AdwColumnView<T> extends CdkTable<T> implements OnInit {
       });
       this.headerDropList = list;
     }
-    this.headerDropList.withDirection(this.dir?.value === 'rtl' ? 'rtl' : 'ltr');
+    this.headerDropList.withDirection(this.dir.value);
     this.headerDropList.withItems(headers.map((h) => h.createDrag()));
   }
 
@@ -601,7 +601,7 @@ export class AdwColumnView<T> extends CdkTable<T> implements OnInit {
     });
   }
 
-  // ---------------------------------------------------------------- selection
+  // selection
 
   /** Selects one row's value, replacing the selection. */
   select(value: unknown): void {
@@ -684,7 +684,7 @@ export class AdwColumnView<T> extends CdkTable<T> implements OnInit {
     this.rowActivated.emit(row.value());
   }
 
-  // ---------------------------------------------------------------- sorting
+  // sorting
 
   /** @internal A header was clicked: same column flips, a new one sorts ascending (GtkColumnViewSorter). */
   sortBy(column: string): void {
@@ -695,7 +695,7 @@ export class AdwColumnView<T> extends CdkTable<T> implements OnInit {
     this.sortChange.emit({ column, direction });
   }
 
-  // ---------------------------------------------------------------- keyboard
+  // keyboard
 
   protected onFocusin(event: FocusEvent): void {
     const row = this.rowFor(event.target as Element);
@@ -747,7 +747,7 @@ export class AdwColumnView<T> extends CdkTable<T> implements OnInit {
     const index = rows.indexOf(row);
     const page = this.pageSize(row);
     let next: AdwColumnViewRow | undefined;
-    const rtl = getComputedStyle(this._elementRef.nativeElement).direction === 'rtl';
+    const rtl = this.dir.value === 'rtl';
     const expandKey = rtl ? 'ArrowLeft' : 'ArrowRight';
     const collapseKey = rtl ? 'ArrowRight' : 'ArrowLeft';
 
@@ -853,9 +853,10 @@ export class AdwColumnView<T> extends CdkTable<T> implements OnInit {
 
   /** Rows per Page Up / Down: the visible height of the scroll container (or window) in rows. */
   private pageSize(row: AdwColumnViewRow): number {
-    let el: HTMLElement | null = this._elementRef.nativeElement.parentElement;
+    const host: HTMLElement = this._elementRef.nativeElement;
+    let el = host.parentElement;
     while (el && !/(auto|scroll)/.test(getComputedStyle(el).overflowY)) el = el.parentElement;
-    const visible = el ? el.clientHeight : window.innerHeight;
+    const visible = el ? el.clientHeight : (host.ownerDocument.defaultView?.innerHeight ?? 0);
     return Math.max(1, Math.floor(visible / Math.max(1, row.element.offsetHeight)) - 1);
   }
 }

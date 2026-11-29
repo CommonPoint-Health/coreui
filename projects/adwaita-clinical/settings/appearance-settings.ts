@@ -4,6 +4,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  ErrorHandler,
   ViewEncapsulation,
   booleanAttribute,
   computed,
@@ -29,6 +30,7 @@ import { AdwActionRow, AdwComboRow, AdwRowBody, AdwRowSuffix, AdwSwitchRow } fro
 import { AdwPreferencesGroup } from 'adwaita-clinical/preferences';
 import { AdwScale, AdwScaleWrapper, type ScaleMark } from 'adwaita-clinical/scale';
 import { AdwToggle, AdwToggleGroup } from 'adwaita-clinical/toggle-group';
+import { hasModifierKey } from '@angular/cdk/keycodes';
 
 /** A row of `adw-appearance-settings`. */
 export type AppearanceSetting = 'color-scheme' | 'contrast' | 'density' | 'font' | 'accent';
@@ -88,7 +90,7 @@ class AccentKeyOption {
     return this.swatch.label;
   }
   focus(): void {
-    this.host.querySelector<HTMLElement>(`.adw-accent-swatch[data-accent="${this.swatch.name}"]`)?.focus();
+    this.host.querySelector<HTMLElement>(`.adw-accent-swatch[data-ac-accent="${this.swatch.name}"]`)?.focus();
   }
 }
 
@@ -154,15 +156,15 @@ class AccentKeyOption {
           }
           @case ('accent') {
             <adw-action-row class="adw-appearance-accent" [title]="labels.accent">
-              <div adwRowBody class="accent-swatches" role="radiogroup" [attr.aria-label]="labels.accent"
-                   (keydown)="onAccentKey($event)">
+              <div adwRowBody class="accent-swatches" role="radiogroup" [attr.aria-label]="labels.accent">
                 @for (s of swatches(); track s.name) {
                   <button type="button" role="radio" class="adw-accent-swatch"
                           [style.background-color]="s.bg" [style.color]="s.fg"
                           [attr.aria-label]="s.label" [attr.title]="s.label"
                           [attr.aria-checked]="selectedAccent() === s.name"
                           [attr.tabindex]="accentStop() === s.name ? 0 : -1"
-                          [attr.data-accent]="s.name"
+                          [attr.data-ac-accent]="s.name"
+                          (keydown)="onAccentKey($event)"
                           (click)="setAccent(s.name)">
                     @if (selectedAccent() === s.name) {
                       <adw-icon name="object-select-symbolic" />
@@ -175,11 +177,11 @@ class AccentKeyOption {
           @case ('density') {
             <!-- A scale, not a combo row (decision 0069): the layout follows while dragging; saved on release. -->
             <adw-action-row class="adw-appearance-density" [title]="labels.density">
-              <adw-scale adwRowBody class="density-scale" [marks]="densityMarks">
+              <adw-scale-wrapper adwRowBody class="density-scale" [marks]="densityMarks">
                 <input type="range" adw-scale [min]="0" [max]="100" [step]="5" [attr.aria-label]="labels.density"
                        [attr.aria-valuetext]="densityText()" [value]="density.level()"
                        (valueChange)="previewDensity($event)" (change)="saveDensity()" />
-              </adw-scale>
+              </adw-scale-wrapper>
             </adw-action-row>
           }
           @case ('font') {
@@ -205,7 +207,8 @@ export class AdwAppearanceSettings {
   protected readonly density = inject(DensityService);
   protected readonly font = inject(FontService);
   private readonly accentConfig = inject(ACCENT_CONFIG);
-  private readonly dir = inject(Directionality, { optional: true });
+  private readonly dir = inject(Directionality);
+  private readonly errorHandler = inject(ErrorHandler);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
   /** The group's title. Default "Appearance"; empty for none. */
@@ -287,17 +290,17 @@ export class AdwAppearanceSettings {
   });
 
   protected setScheme(choice: string | null): void {
-    if (choice === 'system' || choice === 'light' || choice === 'dark') void this.theme.setColorScheme(choice);
+    if (choice === 'system' || choice === 'light' || choice === 'dark') this.save(this.theme.setColorScheme(choice));
   }
 
   /** Off follows the system again, unless the system asks for more contrast; then it pins normal. */
   protected setHighContrast(on: boolean): void {
-    void this.theme.setContrast(on ? 'more' : this.theme.systemHighContrast() ? 'normal' : 'system');
+    this.save(this.theme.setContrast(on ? 'more' : this.theme.systemHighContrast() ? 'normal' : 'system'));
   }
 
   protected setAccent(name: string): void {
     if (name === this.selectedAccent() && this.accent.accent() !== null) return;
-    void this.accent.setAccent(name);
+    this.save(this.accent.setAccent(name));
   }
 
   /** While dragging: apply the level without saving it. */
@@ -307,22 +310,27 @@ export class AdwAppearanceSettings {
 
   /** On release (or a key press): save it. */
   protected saveDensity(): void {
-    void this.density.setDensity(this.density.level());
+    this.save(this.density.setDensity(this.density.level()));
   }
 
   protected setFont(value: DocumentFont | null): void {
-    if (value) void this.font.setFont(value);
+    if (value) this.save(this.font.setFont(value));
+  }
+
+  /** The choice is applied already; a failed save in the app's storage goes to its ErrorHandler. */
+  private save(saving: Promise<void>): void {
+    saving.catch((error: unknown) => this.errorHandler.handleError(error));
   }
 
   protected onAccentKey(event: KeyboardEvent): void {
     const swatches = this.swatches();
-    if (swatches.length === 0 || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (swatches.length === 0 || hasModifierKey(event, 'altKey', 'ctrlKey', 'metaKey')) return;
     const options = swatches.map((swatch) => new AccentKeyOption(swatch, this.host));
-    const currentName = (event.target as HTMLElement).dataset['accent'];
+    const currentName = (event.target as HTMLElement).dataset['acAccent'];
     const current = options.find((option) => option.swatch.name === currentName);
     if (!current) return;
     const manager = new FocusKeyManager<AccentKeyOption>(options)
-      .withHorizontalOrientation(this.dir?.value === 'rtl' ? 'rtl' : 'ltr')
+      .withHorizontalOrientation(this.dir.value)
       .withWrap()
       .withHomeAndEnd()
       .withTypeAhead()

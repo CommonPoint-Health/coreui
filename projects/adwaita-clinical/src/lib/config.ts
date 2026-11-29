@@ -84,7 +84,7 @@ export function provideAdwaitaClinical(config: AdwaitaClinicalConfig = {}): Envi
       if (config.theme?.colorScheme) theme.colorScheme.set(config.theme.colorScheme);
       if (config.theme?.contrast) theme.contrast.set(config.theme.contrast);
       const [accentRestored] = await Promise.all([accent.restore(), theme.restore(), density.restore(), font.restore()]);
-      if (!accentRestored && config.accent?.initial) accent.setAccent(config.accent.initial, { persist: false });
+      if (!accentRestored && config.accent?.initial) void accent.setAccent(config.accent.initial, { persist: false });
     }),
   ]);
 }

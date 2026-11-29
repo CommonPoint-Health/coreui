@@ -36,6 +36,9 @@ $regular: (
   'table-row-min-height': 36px,
   'table-cell-padding-block': 8px, // column view cells (adw: _lists.scss columnview cell)
   'menu-item-min-height': 32px, // popover menu items (modelbutton) and dropdown rows
+  'small-control-min-height': 26px, // chips, tabs, breadcrumbs and the rows inside entries: control − 8px
+  'sidebar-row-min-height': 36px,
+  'list-row-padding-block': 9px, // dropdown, multi-combo and time-list rows
 ) !default;
 
 $dense: (
@@ -48,6 +51,9 @@ $dense: (
   'table-row-min-height': 28px,
   'table-cell-padding-block': 2px,
   'menu-item-min-height': 28px,
+  'small-control-min-height': 20px,
+  'sidebar-row-min-height': 28px,
+  'list-row-padding-block': 4px,
 ) !default;
 
 // How much of the level applies with OpenDyslexic (see above).

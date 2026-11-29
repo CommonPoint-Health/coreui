@@ -13,21 +13,20 @@
     box-sizing: border-box;
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--ac-spacing);
     max-inline-size: 100%;
     vertical-align: middle;
-    // 28px at regular density, never under the 24px target size (WCAG 2.5.8).
-    min-block-size: max(24px, calc(var(--ac-control-min-height) - 6px));
+    // 26px at regular density, never under the 24px target size (WCAG 2.5.8).
+    min-block-size: max(24px, var(--ac-small-control-min-height));
     margin: 0;
     padding-block: 0;
     padding-inline: 12px;
     border: none;
     border-radius: 9999px; // adw: _buttons.scss  .pill
-    background-color: color-mix(in srgb, currentColor 10%, transparent); // adw: $button_color
+    background-color: b.$button-color;
     color: inherit;
     font: inherit;
-    font-size: 93%;
-    line-height: 1.2;
+    font-size: 82%; // libadwaita .caption size
     text-align: start;
 
     @include high-contrast {
@@ -136,12 +135,12 @@
 
       @media (hover: hover) {
         &#{b.$enabled}:hover {
-          background-color: color-mix(in srgb, currentColor 15%, transparent);
+          background-color: b.$button-hover-color;
         }
       }
 
       &#{b.$enabled}:active {
-        background-color: color-mix(in srgb, currentColor 30%, transparent);
+        background-color: b.$button-active-color;
       }
 
       &:is([aria-pressed='true'], [aria-checked='true']) {

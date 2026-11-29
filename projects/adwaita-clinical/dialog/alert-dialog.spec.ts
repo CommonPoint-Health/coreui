@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
 import { AdwAlertDialog, AdwAlertDialogService, AdwAlertExtraChild, type AlertResponse } from './alert-dialog';
 import { AdwDialogHarness } from './testing/dialog-harness';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwAlertDialog, AdwAlertExtraChild],
   template: `
     <adw-alert-dialog heading="Discard changes?" body="The unsaved changes will be lost." [responses]="responses()"
@@ -52,7 +53,7 @@ describe('AdwAlertDialog', () => {
     host.open.set(true);
     fixture.detectChanges();
     await settle();
-    (document.querySelector('button[data-response="discard"]') as HTMLElement).click();
+    (document.querySelector('button[data-ac-response="discard"]') as HTMLElement).click();
     await settle();
     fixture.detectChanges();
     expect(host.chosen).toBe('discard');
@@ -89,12 +90,9 @@ describe('AdwAlertDialog', () => {
       { id: 'cancel', label: 'Cancel', enabled: true },
       { id: 'sign', label: 'Sign and Send', enabled: true },
     ]);
-    expect(document.querySelector('button[data-response="cancel"]')!.classList).toContain('destructive-action');
+    expect(document.querySelector('button[data-ac-response="cancel"]')!.classList).toContain('destructive-action');
     expect(ref.getResponseLabel('sign')).toBe('Sign and Send');
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    ref.setResponseEnabled('missing', false);
-    expect(warn).toHaveBeenCalled();
-    warn.mockRestore();
+    expect(() => ref.setResponseEnabled('missing', false)).toThrowError(/AdwAlertDialogRef: no response "missing"/);
     let result: string | undefined;
     ref.closed.subscribe((r) => (result = r));
     await dialog.chooseResponse('sign');
@@ -121,7 +119,7 @@ describe('AdwAlertDialog', () => {
     });
     fixture.detectChanges();
     await settle();
-    (document.querySelector('button[data-response="yes"]') as HTMLElement).click();
+    (document.querySelector('button[data-ac-response="yes"]') as HTMLElement).click();
     expect(await choice).toBe('yes');
   });
 });

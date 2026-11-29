@@ -81,7 +81,7 @@ export abstract class AdwTextFieldBase implements OnInit {
  *
  * While its form control is invalid and touched (or changed) it gets
  * `aria-invalid` and libadwaita's `.error` style. For icons, a progress bar,
- * a password or a search field, put it inside `adw-entry`,
+ * a password or a search field, put it inside `adw-entry-wrapper`,
  * `adw-password-entry` or `adw-search-entry`.
  */
 @Component({

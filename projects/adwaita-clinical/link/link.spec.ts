@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
 import { AdwLink } from './link';
 import { AdwLinkHarness } from './testing/link-harness';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwLink],
   template: `
     <p>See the <a adw-link id="inline" href="#r" [disabled]="disabled()" (click)="clicks.set(clicks() + 1)">results</a>.</p>

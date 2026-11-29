@@ -16,7 +16,7 @@ import {
   signal,
 } from '@angular/core';
 import { ContentObserver } from '@angular/cdk/observers';
-import { __isRendered, __observeResize } from 'adwaita-clinical';
+import { __isRendered, __observeResize, __rootFontSize, breakpointLengthToPx } from 'adwaita-clinical';
 
 /** AdwLengthUnit: `px` as is; `pt` and `sp` follow the text size (adw-length-unit.c). */
 export type ClampUnit = 'px' | 'pt' | 'sp';
@@ -27,26 +27,13 @@ export type ClampSizeClass = 'small' | 'medium' | 'large';
 /** adw-clamp-layout.c ADW_EASE_OUT_TAN_CUBIC: the slope of ease-out-cubic at 0. */
 const EASE_OUT_TAN_CUBIC = 3;
 
-/** One unit in px at the given root font size (16px = 100 % text scale; adw_length_unit_to_px). */
-export function clampUnitToPx(unit: ClampUnit, rootFontSize = 16): number {
-  const scale = rootFontSize / 16;
-  switch (unit) {
-    case 'px':
-      return 1;
-    case 'pt':
-      return (96 / 72) * scale;
-    case 'sp':
-      return scale;
-  }
-}
-
-/** A length in an AdwLengthUnit as CSS: `pt` as CSS points, `sp` relative to the root font size. */
+/** A length in an AdwLengthUnit as CSS: `pt` and `sp` follow the root font size (12 pt and 16 sp are 1 rem). */
 export function lengthUnitCss(value: number, unit: ClampUnit): string {
   switch (unit) {
     case 'px':
       return `${value}px`;
     case 'pt':
-      return `${value}pt`;
+      return `calc(${value} * 1rem / 12)`;
     case 'sp':
       return `calc(${value} * 1rem / 16)`;
   }
@@ -172,10 +159,7 @@ export class AdwClamp {
     const forSize = vertical
       ? this.host.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom)
       : this.host.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
-    const rootFontSize = parseFloat(
-      this.document.defaultView?.getComputedStyle(this.document.documentElement).fontSize ?? '16',
-    );
-    const px = clampUnitToPx(this.unit(), rootFontSize || 16);
+    const px = breakpointLengthToPx(1, this.unit(), __rootFontSize(this.document));
     const { size, sizeClass } = clampChildSize(
       Math.max(forSize, 0),
       this.maximumSize() * px,

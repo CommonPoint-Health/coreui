@@ -332,7 +332,7 @@ describe('breakpoint conditions', () => {
   const cases: [string, string][] = [
     ['min-width: 500px', '(min-width: 500px)'],
     ['max-height: 500', '(max-height: 500px)'],
-    ['min-height: 400pt', '(min-height: 400pt)'],
+    ['min-height: 400pt', '(min-height: 33.3333em)'],
     ['max-width: 400sp', '(max-width: 25em)'],
     ['min-aspect-ratio: 4/3', '(min-aspect-ratio: 4/3)'],
     ['max-aspect-ratio: 1', '(max-aspect-ratio: 1/1)'],
@@ -344,13 +344,15 @@ describe('breakpoint conditions', () => {
     it(`parses "${input}"`, () => expect(breakpointConditionToMediaQuery(input)).toBe(expected));
   }
 
-  it('checks conditions against a size, bounds inclusive, pt at 96 dpi, sp with the root font', () => {
+  it('checks conditions against a size, bounds inclusive, pt and sp with the root font', () => {
     const check = (c: string, width: number, height: number, rootFontSize?: number) =>
       evaluateBreakpointCondition(parseBreakpointCondition(c), { width, height, rootFontSize });
     expect(check('max-width: 400px', 400, 0)).toBe(true);
     expect(check('max-width: 400px', 401, 0)).toBe(false);
     expect(check('min-height: 300pt', 0, 400)).toBe(true);
     expect(check('min-height: 300pt', 0, 399)).toBe(false);
+    expect(check('min-height: 300pt', 0, 499, 20)).toBe(false);
+    expect(check('min-height: 300pt', 0, 500, 20)).toBe(true);
     expect(check('max-width: 400sp', 500, 0, 20)).toBe(true);
     expect(check('max-width: 400sp', 500, 0)).toBe(false);
     expect(check('min-aspect-ratio: 4/3', 400, 300)).toBe(true);

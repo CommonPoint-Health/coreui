@@ -12,8 +12,9 @@
 @use '../styles/tokens/colors.generated' as c;
 @use '../styles/tokens/shape.generated' as s;
 @use '../badge/indicator' as ind;
+@use '../styles/states' as st;
 
-$selected: '[aria-selected="true"]';
+$selected: st.$selected;
 
 // Badge colours (decision 0017), shared with the indicator bin.
 $indicator-fill: ind.$fill;
@@ -31,6 +32,7 @@ $indicator-label: ind.$label;
       min-block-size: 0;
 
       &[hidden] {
+        // !important: hidden must hold against unlayered app styles, which beat layered rules.
         display: none !important;
       }
     }
@@ -48,6 +50,7 @@ $indicator-label: ind.$label;
         grid-area: 1 / 1;
 
         &[hidden]:not([data-ac-visible='false']) {
+          // !important: beats the [hidden] rule above, which is !important too.
           display: block !important;
           visibility: hidden;
           overflow: clip;
@@ -108,7 +111,7 @@ $indicator-label: ind.$label;
       border-radius: s.$button_radius;
       color: inherit;
       font: inherit;
-      font-weight: bold;
+      font-weight: 700;
       background: transparent;
       -webkit-tap-highlight-color: transparent;
 
@@ -167,7 +170,7 @@ $indicator-label: ind.$label;
 
         // adw: > stack > box.wide (L27–30)
         &.wide {
-          gap: 6px;
+          gap: var(--ac-spacing);
           padding-block: 2px;
           padding-inline: 12px;
         }
@@ -196,6 +199,7 @@ $indicator-label: ind.$label;
     display: block;
 
     &[hidden] {
+      // !important: hidden must hold against unlayered app styles, which beat layered rules.
       display: none !important;
     }
 
@@ -256,7 +260,7 @@ $indicator-label: ind.$label;
       color: inherit;
       background: none;
       font: inherit;
-      font-weight: bold;
+      font-weight: 700;
       -webkit-tap-highlight-color: transparent;
       border-radius: calc(#{s.$button_radius} - var(---group-padding));
       min-block-size: calc(var(--ac-control-min-height) - var(---group-padding) * 2);
@@ -276,9 +280,7 @@ $indicator-label: ind.$label;
       &#{$selected} {
         background-color: var(--active-toggle-bg-color);
         color: var(--active-toggle-fg-color);
-        box-shadow:
-          0 1px 3px 1px rgb(from $opaque-button-shade r g b / 7%),
-          0 2px 6px 2px rgb(from $opaque-button-shade r g b / 3%);
+        box-shadow: $toggle-active-shadow;
 
         @include high-contrast {
           box-shadow: inset 0 0 0 1px c.$border_color;
@@ -321,7 +323,7 @@ $indicator-label: ind.$label;
 
     // adw: &.icons > toggle (L228–230)
     &.icons > .adw-inline-view-switcher-toggle {
-      min-inline-size: 34px;
+      min-inline-size: var(--ac-control-min-height);
     }
 
     // adw: &.labels > toggle (L232–247)
@@ -333,7 +335,8 @@ $indicator-label: ind.$label;
         display: inline-flex;
         align-items: center;
         min-inline-size: 0;
-        padding-inline: calc(11px - var(---group-padding));
+        // 11px - padding at regular density, as the toggle group's text toggles.
+        padding-inline: calc(var(--ac-control-padding-inline) + 1px - var(---group-padding));
 
         > .label {
           padding-inline: 6px;
@@ -356,7 +359,7 @@ $indicator-label: ind.$label;
       min-inline-size: calc(10px + var(---group-padding) * 2);
 
       > .box {
-        gap: 6px;
+        gap: var(--ac-spacing);
         padding-inline: calc(15px - var(---group-padding));
       }
     }
@@ -415,7 +418,8 @@ $indicator-label: ind.$label;
       flex: 1 1 auto;
     }
 
-    // Empty slot wrappers take no room.
+    // Empty slot wrappers take no room. !important: in page mode the sidebar's slot rules
+    // (`.adw-sidebar.page > .scrolled-window > .prefix:not(:empty)`) are more specific.
     .prefix:has(> .prefix-bin:empty),
     .suffix:has(> .suffix-bin:empty) {
       margin: 0 !important;
@@ -431,7 +435,7 @@ $indicator-label: ind.$label;
       min-block-size: 1.6em;
       border-radius: 999px;
       background: $indicator-fill;
-      font-weight: bold;
+      font-weight: 700;
       font-size: smaller;
 
       &.dot {
@@ -455,6 +459,7 @@ $indicator-label: ind.$label;
   }
 
   // Forced colors: the selected tab in Highlight, indicators in CanvasText.
+  // !important: system colours in forced colors win over every state and variant rule.
   @include forced-colors {
     .adw-view-switcher > .adw-view-switcher-button,
     .adw-inline-view-switcher > .adw-inline-view-switcher-toggle {

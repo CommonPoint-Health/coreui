@@ -80,11 +80,6 @@ const CHARACTERS: Record<string, string> = {
 
 const cache = new Map<string, readonly Combination[]>();
 
-/** Whether the platform's primary modifier is ⌘ (Apple systems), as AdwShortcutLabel decides it. */
-export function isApplePlatform(navigator: { platform?: string } | undefined): boolean {
-  return /Mac|iPhone|iPad/.test(navigator?.platform ?? '');
-}
-
 /** Parses an accelerator's alternatives into combinations that can be matched (none if display-only). */
 function combinations(accelerator: string, apple: boolean): readonly Combination[] {
   const id = `${apple ? 'a' : 'o'}:${accelerator}`;

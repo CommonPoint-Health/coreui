@@ -10,6 +10,7 @@
 @use '../styles/mixins' as *;
 @use '../styles/tokens/colors.generated' as c;
 @use '../styles/tokens/shape.generated' as s;
+@use '../styles/states' as st;
 
 // adw: _scale.scss sizing (L20–28)
 $marks-length: 4px;
@@ -20,7 +21,7 @@ $slider-height: 18px; // across it
 $trough-padding: ($slider-height - $trough-size) * 0.5;
 $fine-tune-increase: 3px; // adw: $_fine_tune_increase
 
-$enabled: ':where(:not(:disabled))';
+$enabled: st.$enabled-native;
 $fill: calc(var(--ac-scale-fill, 0) * 100%);
 $level: calc(var(--ac-scale-level, 0) * 100%);
 $highlight-hover: color-mix(in srgb, var(--accent-bg-color) 90%, var(--accent-fg-color)); // image(currentColor 10%) over the highlight
@@ -213,6 +214,7 @@ $highlight-hover: color-mix(in srgb, var(--accent-bg-color) 90%, var(--accent-fg
 
     @include forced-colors {
       forced-color-adjust: none;
+      // !important: system colours in forced colors win over every state and variant rule.
 
       @include _on-track {
         border: 1px solid ButtonText;
@@ -251,7 +253,7 @@ $highlight-hover: color-mix(in srgb, var(--accent-bg-color) 90%, var(--accent-fg
     }
   }
 
-  // adw-scale: value label and marks around the input.
+  // adw-scale-wrapper: value label and marks around the input.
   .adw-scale-wrapper {
     display: inline-flex;
     flex-direction: column;
@@ -310,7 +312,6 @@ $highlight-hover: color-mix(in srgb, var(--accent-bg-color) 90%, var(--accent-fg
 
     .adw-scale-marks {
       position: relative;
-      display: block;
       // The tallest mark: indicator + label.
       min-block-size: $marks-length;
       pointer-events: none;

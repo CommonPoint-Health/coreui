@@ -16,11 +16,10 @@ import {
   forwardRef,
   inject,
   input,
-  model,
-  numberAttribute,
   signal,
   untracked,
   type Signal,
+  output,
 } from '@angular/core';
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { Directionality } from '@angular/cdk/bidi';
@@ -30,15 +29,15 @@ import {
   __attachSwipeTracker as attachSwipeTracker,
   __scrollsAlong as scrollsAlong,
 } from 'adwaita-clinical/swipe';
-import { BreakpointService, __loadStyles } from 'adwaita-clinical';
+import { BreakpointService, __loadStyles, __twoWay } from 'adwaita-clinical';
 import { firstFocusable } from './navigation-page';
 import {
   ADW_SPLIT_VIEW,
+  __AdwSplitViewSidebar,
   AdwSplitHandle,
   AdwSplitSidebar,
   sidebarWidth,
   type AdwSplitViewHost,
-  type SidebarPosition,
 } from './split-view-base';
 import { __AdwNavigationStyles } from './navigation-styles';
 import { __AdwSidebarStyles } from 'adwaita-clinical/sidebar';
@@ -74,7 +73,7 @@ import { __AdwSidebarStyles } from 'adwaita-clinical/sidebar';
     @if (resizable() && !isCollapsed() && sidebarShown()) {
       <div adwSplitHandle><div class="handle-line"></div></div>
     }
-    <div class="shield" aria-hidden="true" (click)="showSidebar.set(false)"></div>
+    <div class="shield" aria-hidden="true" (click)="showSidebarState.set(false)"></div>
   `,
   imports: [AdwSplitHandle],
   encapsulation: ViewEncapsulation.None,
@@ -83,7 +82,7 @@ import { __AdwSidebarStyles } from 'adwaita-clinical/sidebar';
   host: {
     class: 'adw-overlay-split-view',
     '[class.collapsed]': 'isCollapsed()',
-    '[class.show-sidebar]': 'showSidebar()',
+    '[class.show-sidebar]': 'showSidebarState()',
     '[class.sidebar-end]': 'sidebarPosition() === "end"',
     '[style.--ac-sidebar-width]': 'width()',
     '[class.resizable]': 'resizable()',
@@ -93,7 +92,7 @@ import { __AdwSidebarStyles } from 'adwaita-clinical/sidebar';
     '(keydown)': 'onKeydown($event)',
   },
 })
-export class AdwOverlaySplitView implements AdwSplitViewHost {
+export class AdwOverlaySplitView extends __AdwSplitViewSidebar implements AdwSplitViewHost {
   /** Shared stylesheets, added to the page once (decision 0071). */
   protected readonly __styles = __loadStyles(__AdwSidebarStyles, __AdwNavigationStyles);
   private readonly interactivity = inject(InteractivityChecker);
@@ -103,31 +102,13 @@ export class AdwOverlaySplitView implements AdwSplitViewHost {
 
   /** The sidebar overlays the content (AdwOverlaySplitView:collapsed). */
   readonly collapsed = input(false, { transform: booleanAttribute });
-  /** Collapse while this libadwaita breakpoint condition matches, e.g. `max-width: 400sp`. */
-  readonly collapseAt = input<string | null>(null);
   /** Whether the sidebar is shown (AdwOverlaySplitView:show-sidebar). */
-  readonly showSidebar = model(true);
+  readonly showSidebar = input(true, { transform: booleanAttribute });
+  readonly showSidebarChange = output<boolean>();
+  /** Current `showSidebar`: follows the input; `set()` changes it from code and emits `showSidebarChange`. */
+  readonly showSidebarState = __twoWay(this.showSidebar, this.showSidebarChange);
   /** Keep `showSidebar` when collapsing or expanding (AdwOverlaySplitView:pin-sidebar). */
   readonly pinSidebar = input(false, { transform: booleanAttribute });
-  /** The sidebar's side (AdwOverlaySplitView:sidebar-position). */
-  readonly sidebarPosition = input<SidebarPosition>('start');
-  /** Minimum sidebar width in sp (AdwOverlaySplitView:min-sidebar-width). */
-  readonly minSidebarWidth = input(180, { transform: numberAttribute });
-  /** Maximum sidebar width in sp (AdwOverlaySplitView:max-sidebar-width). */
-  readonly maxSidebarWidth = input(280, { transform: numberAttribute });
-  /** Preferred sidebar width as a fraction of the view (AdwOverlaySplitView:sidebar-width-fraction). */
-  readonly sidebarWidthFraction = input(0.25, { transform: numberAttribute });
-  /**
-   * Side by side, the user can resize the sidebar by dragging its edge or with
-   * the keyboard (not in libadwaita; decision 0049). Off by default.
-   */
-  readonly resizable = input(false, { transform: booleanAttribute });
-  /**
-   * The sidebar width the user set, sp, kept between `minSidebarWidth` and
-   * `maxSidebarWidth`; null (default) follows `sidebarWidthFraction`. Only
-   * used while `resizable`; bind it to save the width.
-   */
-  readonly sidebarWidth = model<number | null>(null);
 
   /** Collapsed: an edge swipe on touch screens shows the sidebar (AdwOverlaySplitView:enable-show-gesture). */
   readonly enableShowGesture = input(true, { transform: booleanAttribute });
@@ -137,7 +118,7 @@ export class AdwOverlaySplitView implements AdwSplitViewHost {
   private readonly sidebar = contentChild(AdwSplitSidebar);
   /** @internal */
   readonly sidebarEl = computed(() => this.sidebar()?.el);
-  private readonly dir = inject(Directionality, { optional: true });
+  private readonly dir = inject(Directionality);
   /** How far the sidebar is shown while swiped, 0–1 (show_progress); null when not swiping. */
   protected readonly swipeProgress = signal<number | null>(null);
 
@@ -149,7 +130,7 @@ export class AdwOverlaySplitView implements AdwSplitViewHost {
   /** Whether the view is collapsed now: `collapsed`, or the `collapseAt` condition. */
   readonly isCollapsed = computed(() => this.collapsed() || (this.matchesCollapse()?.() ?? false));
   /** @internal */
-  readonly sidebarShown = computed(() => this.showSidebar());
+  readonly sidebarShown = computed(() => this.showSidebarState());
   /** @internal */
   readonly overlay = true;
 
@@ -171,6 +152,7 @@ export class AdwOverlaySplitView implements AdwSplitViewHost {
   private returnFocus: HTMLElement | null = null;
 
   constructor() {
+    super();
     if (isPlatformBrowser(inject(PLATFORM_ID))) {
       inject(DestroyRef).onDestroy(this.enableSwipes());
     }
@@ -180,7 +162,7 @@ export class AdwOverlaySplitView implements AdwSplitViewHost {
       const collapsed = this.isCollapsed();
       untracked(() => {
         if (this.wasCollapsed !== null && this.wasCollapsed !== collapsed && !this.pinSidebar()) {
-          this.showSidebar.set(!collapsed);
+          this.showSidebarState.set(!collapsed);
         }
         this.wasCollapsed = collapsed;
       });
@@ -188,7 +170,7 @@ export class AdwOverlaySplitView implements AdwSplitViewHost {
 
     // Collapsed: focus into the sidebar when it slides in, back when it leaves.
     effect(() => {
-      const shown = this.showSidebar();
+      const shown = this.showSidebarState();
       const collapsed = this.isCollapsed();
       untracked(() => {
         const previous = this.wasShown;
@@ -218,10 +200,10 @@ export class AdwOverlaySplitView implements AdwSplitViewHost {
    * normal show / hide transition continues from there.
    */
   private enableSwipes(): () => void {
-    const rtl = () => this.dir?.value === 'rtl';
+    const rtl = () => this.dir.value === 'rtl';
     const atStart = () => this.sidebarPosition() === 'start';
     const sidebarWidth = () => this.sidebar()?.el.offsetWidth ?? 0;
-    const progress = () => this.swipeProgress() ?? (this.showSidebar() ? 1 : 0);
+    const progress = () => this.swipeProgress() ?? (this.showSidebarState() ? 1 : 0);
     return attachSwipeTracker(this.el, {
       orientation: 'horizontal',
       // Opening moves toward the content: rightwards for a sidebar on the left.
@@ -232,7 +214,7 @@ export class AdwOverlaySplitView implements AdwSplitViewHost {
       cancelProgress: () => Math.round(progress()),
       canStart: (direction, target, start) => {
         if (!this.isCollapsed() || !this.sidebar()) return false;
-        const shown = this.showSidebar();
+        const shown = this.showSidebarState();
         if (shown ? !this.enableHideGesture() || direction !== -1 : !this.enableShowGesture() || direction !== 1) {
           return false;
         }
@@ -244,20 +226,20 @@ export class AdwOverlaySplitView implements AdwSplitViewHost {
         const fingerToward = (onLeft ? 1 : -1) * direction;
         return inArea && !scrollsAlong(target, this.el, 'x', fingerToward);
       },
-      begin: () => this.swipeProgress.set(this.showSidebar() ? 1 : 0),
+      begin: () => this.swipeProgress.set(this.showSidebarState() ? 1 : 0),
       update: (p) => this.swipeProgress.set(Math.min(1, Math.max(0, p))),
       end: (_velocity, to) => {
         this.swipeProgress.set(null);
-        this.showSidebar.set(to > 0.5);
+        this.showSidebarState.set(to > 0.5);
       },
     });
   }
 
   protected onKeydown(event: KeyboardEvent): void {
     // adw-overlay-split-view.c escape_shortcut_cb: only while the sidebar overlays the content.
-    if (event.key !== 'Escape' || event.defaultPrevented || !this.isCollapsed() || !this.showSidebar()) return;
+    if (event.key !== 'Escape' || event.defaultPrevented || !this.isCollapsed() || !this.showSidebarState()) return;
     event.preventDefault();
     event.stopPropagation();
-    this.showSidebar.set(false);
+    this.showSidebarState.set(false);
   }
 }

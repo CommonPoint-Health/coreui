@@ -38,6 +38,13 @@ export const Palette: Story = {
   }),
 };
 
+export const Disabled: Story = {
+  render: () => ({
+    props: { custom: ['#2190a4'] },
+    template: `<div class="background" style="padding: 24px"><adw-color-chooser value="#3584e4" [customColors]="custom" disabled /></div>`,
+  }),
+};
+
 export const Editor: Story = {
   render: () => ({
     template: `<div class="background" style="padding: 24px"><adw-color-chooser value="#c061cb" [editing]="true" /></div>`,
@@ -108,7 +115,7 @@ export const Drag: Story = {
     source.dispatchEvent(new DragEvent('dragstart', { bubbles: true, dataTransfer }));
     target().dispatchEvent(new DragEvent('dragenter', { bubbles: true, cancelable: true, dataTransfer }));
     target().dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer }));
-    await waitFor(() => expect(target().hasAttribute('data-drop-active')).toBe(true));
+    await waitFor(() => expect(target().hasAttribute('data-ac-drop-active')).toBe(true));
     target().dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer }));
     source.dispatchEvent(new DragEvent('dragend', { bubbles: true, dataTransfer }));
     await waitFor(() => expect(target().getAttribute('aria-label')).toContain('Custom color 2'));

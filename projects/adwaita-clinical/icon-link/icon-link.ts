@@ -15,7 +15,7 @@ const NEW_TAB = $localize`:@@adw.icon-link.new-tab:(opens in a new tab)`;
  * A link with an icon (GtkLinkButton plus an icon), on a native `<a>`.
  *
  * ```html
- * <a adw-icon-link icon="document-open-symbolic" routerLink="/summary">Discharge summary</a>
+ * <a adw-icon-link iconName="document-open-symbolic" routerLink="/summary">Discharge summary</a>
  * <a adw-icon-link external href="https://portal.example.org">Lab portal</a>
  * ```
  *
@@ -32,12 +32,12 @@ const NEW_TAB = $localize`:@@adw.icon-link.new-tab:(opens in a new tab)`;
   imports: [AdwIcon],
   hostDirectives: [__AdwDisabledLink],
   template: `
-    @if (icon() && iconPosition() === 'start') {
-      <adw-icon [name]="icon()!" />
+    @if (iconName() && iconPosition() === 'start') {
+      <adw-icon [name]="iconName()!" />
     }
     <span class="label"><ng-content /></span>
-    @if (icon() && iconPosition() === 'end') {
-      <adw-icon [name]="icon()!" />
+    @if (iconName() && iconPosition() === 'end') {
+      <adw-icon [name]="iconName()!" />
     }
     @if (external()) {
       <adw-icon class="external" name="external-link-symbolic" />
@@ -59,7 +59,7 @@ export class AdwIconLink {
   /** Shared stylesheets, added to the page once (decision 0071). */
   protected readonly __styles = __loadStyles(__AdwLinkStyles, __AdwIconLinkStyles);
   /** The icon (decorative). */
-  readonly icon = input<IconName | null>(null);
+  readonly iconName = input<IconName | null>(null);
   /** Before (`start`, default) or after (`end`) the label. */
   readonly iconPosition = input<IconLinkPosition>('start');
   /** A link out of the app: new tab, external-link icon, and an announcement. */

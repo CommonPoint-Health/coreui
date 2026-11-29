@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 // Derived from libadwaita src/stylesheet/widgets/_entries.scss (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
 //
-// adw-entry, adw-password-entry, adw-search-entry: the wrapper draws GTK's
+// adw-entry-wrapper, adw-password-entry, adw-search-entry: the wrapper draws GTK's
 // entry box; the projected input is GTK's `text` node and loses its own box.
 
 @use '../styles/mixins' as *;
@@ -13,7 +13,7 @@
     display: inline-flex;
     align-items: center;
     position: relative;
-    gap: 6px; // adw: border-spacing (L8)
+    gap: var(--ac-spacing); // adw: border-spacing (L8)
     vertical-align: middle;
     cursor: text;
     @include entry-box(':focus-within');
@@ -30,6 +30,7 @@
       background: none;
       box-shadow: none;
       color: inherit;
+      // !important: the wrapper draws the focus ring, so no focus rule may add one to the input.
       outline: none !important;
       filter: none;
     }
@@ -94,6 +95,7 @@
     @include forced-colors {
       > .adw-icon,
       > .adw-entry-icon {
+        // !important: full opacity in forced colors, whatever the state rules' specificity.
         opacity: 1 !important;
         color: FieldText;
       }
@@ -130,6 +132,7 @@
     @include focus-ring($width: 2px, $offset: -2px);
 
     &:disabled {
+      // !important: beats the wrapper's icon opacity rules, more specific in high contrast.
       opacity: c.$strong_disabled_opacity !important;
     }
   }

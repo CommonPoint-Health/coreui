@@ -16,7 +16,6 @@ import {
   effect,
   inject,
   input,
-  model,
   output,
   signal,
   untracked,
@@ -28,7 +27,8 @@ import { Directionality } from '@angular/cdk/bidi';
 import { ConnectedPosition, ConnectionPositionPair, Overlay, OverlayRef } from '@angular/cdk/overlay';
 import { TemplatePortal } from '@angular/cdk/portal';
 import { Subscription } from 'rxjs';
-import { __uniqueId as uniqueId, __observeResize } from 'adwaita-clinical';
+import { __uniqueId as uniqueId, __observeResize, __tabbables, __twoWay } from 'adwaita-clinical';
+import { hasModifierKey } from '@angular/cdk/keycodes';
 
 /** Where the popover opens relative to its anchor; `start` / `end` follow the text direction. */
 export type PopoverPosition = 'below' | 'above' | 'start' | 'end';
@@ -37,8 +37,6 @@ export type PopoverPosition = 'below' | 'above' | 'start' | 'end';
 export type PopoverFocus = 'first' | 'last' | 'none';
 
 // gtkpopover.c
-/** TAIL_HEIGHT: how far the arrow sticks out. */
-const TAIL_HEIGHT = 12;
 /** TAIL_GAP_WIDTH: the arrow's base. */
 const TAIL_GAP_WIDTH = 24;
 /** $popover_radius (adw: _common.scss): the arrow stays clear of the corners. */
@@ -150,7 +148,7 @@ export class AdwPopover {
   private readonly vcr = inject(ViewContainerRef);
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly dir = inject(Directionality, { optional: true });
+  private readonly dir = inject(Directionality);
   private readonly checker = inject(InteractivityChecker);
   private readonly modality = inject(InputModalityDetector);
   private readonly document = inject(DOCUMENT);
@@ -180,7 +178,10 @@ export class AdwPopover {
   readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
   readonly ariaLabelledby = input<string | null>(null, { alias: 'aria-labelledby' });
   /** Whether it is open. Opening needs an anchor: open it from a trigger or with `show(anchor)`. */
-  readonly open = model(false);
+  readonly open = input(false, { transform: booleanAttribute });
+  readonly openChange = output<boolean>();
+  /** Current `open`: follows the input; `set()` changes it from code and emits `openChange`. */
+  readonly openState = __twoWay(this.open, this.openChange);
   /** Emitted after it closes. */
   readonly closed = output<void>();
 
@@ -212,11 +213,11 @@ export class AdwPopover {
     });
     // Keep the overlay in step with `open` set from outside (e.g. `[(open)]`).
     effect(() => {
-      const open = this.open();
+      const open = this.openState();
       untracked(() => {
         if (open && !this.overlayRef?.hasAttached()) {
           if (this.anchor) this.attach();
-          else this.open.set(false);
+          else this.openState.set(false);
         } else if (!open && this.overlayRef?.hasAttached()) {
           this.detach(true);
         }
@@ -253,14 +254,14 @@ export class AdwPopover {
       return;
     }
     this.attach();
-    this.open.set(true);
+    this.openState.set(true);
   }
 
   /** Closes the popover. `restoreFocus` (default) moves focus back to the anchor if it was inside. */
   hide(restoreFocus = true): void {
     if (!this.overlayRef?.hasAttached()) return;
     this.detach(restoreFocus);
-    this.open.set(false);
+    this.openState.set(false);
   }
 
   /** Opens or closes the popover. */
@@ -294,7 +295,7 @@ export class AdwPopover {
         .withViewportMargin(6)
         .withPush(true),
       scrollStrategy: this.overlay.scrollStrategies.reposition({ scrollThrottle: 20 }),
-      direction: this.dir ?? undefined,
+      direction: this.dir,
       panelClass: 'adw-popover-pane',
     });
     const ref = this.overlayRef;
@@ -329,15 +330,13 @@ export class AdwPopover {
         this.hide();
       }),
     );
-    if (typeof ResizeObserver !== 'undefined') {
-      // The anchor too: a label that grows (a web font swapping in) moves its centre, and
-      // CDK only repositions on scroll and viewport resize.
-      const watched = this.anchor ? [ref.overlayElement, this.anchor] : ref.overlayElement;
-      this.resize = __observeResize(watched, () => {
-        ref.updatePosition();
-        this.placeArrow();
-      }, this.destroyRef);
-    }
+    // The anchor too: a label that grows (a web font swapping in) moves its centre, and
+    // CDK only repositions on scroll and viewport resize.
+    const watched = this.anchor ? [ref.overlayElement, this.anchor] : ref.overlayElement;
+    this.resize = __observeResize(watched, () => {
+      ref.updatePosition();
+      this.placeArrow();
+    }, this.destroyRef);
     afterNextRender(
       () => {
         ref.updatePosition();
@@ -403,9 +402,9 @@ export class AdwPopover {
     const box = this.element;
     if (!box || !this.autohide() || this.releaseTabTrap) return;
     const onKeydown = (event: KeyboardEvent) => {
-      if (event.key !== 'Tab' || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.key !== 'Tab' || event.defaultPrevented || hasModifierKey(event, 'altKey', 'ctrlKey', 'metaKey')) return;
       event.preventDefault();
-      const tabbable = [...box.querySelectorAll<HTMLElement>('*')].filter((el) => this.checker.isTabbable(el));
+      const tabbable = __tabbables(box, this.checker);
       const n = tabbable.length;
       if (!n) return;
       // From a non-tabbable element (the box, a roving item): step from where it sits in the order.
@@ -425,7 +424,7 @@ export class AdwPopover {
   private focusInitial(): void {
     const box = this.element;
     if (!box || !this.autohide() || this.initialFocus === 'none') return;
-    const focusable = [...box.querySelectorAll<HTMLElement>('*')].filter((el) => this.checker.isTabbable(el));
+    const focusable = __tabbables(box, this.checker);
     const target = (this.initialFocus === 'last' ? focusable.at(-1) : focusable[0]) ?? box;
     target.focus();
   }
@@ -442,7 +441,7 @@ export class AdwPopover {
     let size: number;
     if (side === 'below' || side === 'above') {
       const tip = a.left + a.width / 2;
-      const rtl = getComputedStyle(box).direction === 'rtl';
+      const rtl = this.dir.value === 'rtl';
       offset = rtl ? b.right - tip : tip - b.left;
       size = b.width;
     } else {
@@ -483,9 +482,9 @@ export class AdwPopover {
   host: {
     class: 'adw-popover-trigger',
     '[attr.aria-haspopup]': 'popover().role() === "dialog" ? "dialog" : popover().role()',
-    '[attr.aria-expanded]': 'popover().open()',
-    '[attr.aria-controls]': 'popover().open() ? popover().id : null',
-    '[class.has-open-popup]': 'popover().open()',
+    '[attr.aria-expanded]': 'popover().openState()',
+    '[attr.aria-controls]': 'popover().openState() ? popover().id : null',
+    '[class.has-open-popup]': 'popover().openState()',
     '(click)': 'popover().toggle(el)',
   },
 })

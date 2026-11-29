@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { Dir } from '@angular/cdk/bidi';
 import { TestKey } from '@angular/cdk/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
@@ -14,6 +14,7 @@ const frames = (n = 3) =>
   });
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwGridView, AdwGridViewItem, Dir],
   template: `
     <div [dir]="dir()">
@@ -88,7 +89,7 @@ describe('AdwGridView', () => {
     await first!.focus();
     await first!.press(TestKey.END, { control: true });
     // Item 1000 is not rendered yet; the next presses still reach the first cell.
-    const cell = fixture.nativeElement.querySelector('.adw-grid-view-child[data-index="0"]') as HTMLElement;
+    const cell = fixture.nativeElement.querySelector('.adw-grid-view-child[data-ac-index="0"]') as HTMLElement;
     for (let i = 0; i < 2; i++) {
       cell.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true }));
     }

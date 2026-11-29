@@ -27,6 +27,7 @@ import { AdwPreferencesGroup } from 'adwaita-clinical/preferences';
 import { __STATUS_PAGE_COMPACT } from 'adwaita-clinical/status-page';
 import { type AdwDropEvent, AdwDropTarget, DROP_ACTIVATE_DELAY, type DropEffect, __uniqueId as uniqueId, __loadStyles } from 'adwaita-clinical';
 import { __AdwSidebarStyles } from './sidebar-styles';
+import { hasModifierKey } from '@angular/cdk/keycodes';
 
 /** Content dropped on a sidebar item (AdwSidebar::drop). */
 export interface SidebarDropEvent extends AdwDropEvent {
@@ -68,8 +69,8 @@ export class AdwSidebarItem {
   readonly iconName = input<IconName | null>(null);
   /** Tooltip (shown as the native `title`). */
   readonly tooltip = input<string>('');
-  /** Whether the item can be selected and activated (AdwSidebarItem:enabled). */
-  readonly enabled = input(true, { transform: booleanAttribute });
+  /** The item cannot be selected or activated (the inverse of AdwSidebarItem:enabled). */
+  readonly disabled = input(false, { transform: booleanAttribute });
   /** Whether the item is shown (AdwSidebarItem:visible). */
   readonly visible = input(true, { transform: booleanAttribute });
   /** Lines after which the title is cut off; 0 = no limit (AdwSidebarItem:title-lines). */
@@ -99,7 +100,7 @@ export class AdwSidebarSection {
   /** The section's heading. Untitled sections are set apart by a separator. */
   readonly title = input<string>('');
   /** Context menu for this section's items, instead of the sidebar's (AdwSidebarSection:menu-model). */
-  readonly menuModel = input<AdwPopoverMenu | null>(null);
+  readonly menu = input<AdwPopoverMenu | null>(null);
 
   /** @internal */
   readonly items = contentChildren(AdwSidebarItem);
@@ -144,7 +145,7 @@ class SidebarKeyOption {
  * while a navigation split view is collapsed).
  *
  * ```html
- * <adw-sidebar label="Chart" [(selected)]="section" (activated)="showContent()">
+ * <adw-sidebar aria-label="Chart" [(selected)]="section" (activated)="showContent()">
  *   <adw-sidebar-section>
  *     <adw-sidebar-item title="Summary" iconName="view-list-symbolic" />
  *     <adw-sidebar-item title="Results" iconName="document-open-recent-symbolic">
@@ -161,7 +162,7 @@ class SidebarKeyOption {
  * activate (`activated`, also selecting). In page mode the items are activatable
  * rows; activating one selects it and emits `activated`.
  *
- * Context menu: give `menuModel` (or a section's `menuModel`) an
+ * Context menu: give `menu` (or a section's `menu`) an
  * `adw-popover-menu`; a right click, long press, Shift+F10 or the Menu key opens
  * it under the item. `setupMenu` emits the item first (`menuItem` holds it) and
  * null once the menu closed, so the menu's items can act on it.
@@ -174,8 +175,8 @@ class SidebarKeyOption {
     <div class="scrolled-window">
       <div class="prefix"><ng-content select="[adwSidebarPrefix]" /></div>
       @if (mode() === 'sidebar') {
-        <div class="navigation-sidebar" role="listbox" [attr.aria-label]="label() || null"
-             [hidden]="empty()" (keydown)="onKeydown($event)">
+        <div class="navigation-sidebar" role="listbox" [attr.aria-label]="ariaLabel() || null"
+             [hidden]="empty()">
           @for (view of sectionViews(); track view.section) {
             <div class="section" role="group" [attr.aria-labelledby]="view.section.title() ? view.section.headerId : null">
               @if (view.section.title()) {
@@ -187,17 +188,18 @@ class SidebarKeyOption {
               }
               @for (item of view.items; track item) {
                 <div class="row" role="option" [id]="item.id"
-                     [class.activatable]="item.enabled()" [class.disabled]="!item.enabled()"
+                     [class.activatable]="!item.disabled()" [class.disabled]="item.disabled()"
                      [attr.aria-selected]="isSelected(item) ? 'true' : 'false'"
-                     [attr.aria-disabled]="item.enabled() ? null : 'true'"
+                     [attr.aria-disabled]="item.disabled() ? 'true' : null"
                      [attr.tabindex]="tabStop() === item ? 0 : -1"
                      [attr.title]="item.tooltip() || null"
-                     [adwDropTarget]="dropTypes()" [dropEffect]="dropEffect()" [dropDisabled]="!item.enabled()"
+                     [adwDropTarget]="dropTypes()" [dropEffect]="dropEffect()" [dropDisabled]="item.disabled()"
                      [activateDelay]="item.dragMotionActivate() ? activateDelay : 0"
                      (hoverActivate)="onDragMotion(item)" (dropped)="onDrop(item, $event)"
                      [adwContextMenu]="menuFor(view.section)" [adwContextMenuContext]="item"
                      [class.has-open-popup]="menuItem() === item"
                      (menuOpened)="onMenuOpened(item)" (menuClosed)="onMenuClosed()"
+                     (keydown)="onKeydown($event)"
                      (click)="activate(item)">
                   <div class="box">
                     @if (item.prefix(); as prefix) { <span class="prefixes"><ng-container [ngTemplateOutlet]="prefix" /></span> }
@@ -225,10 +227,10 @@ class SidebarKeyOption {
             <adw-preferences-group [title]="view.section.title()">
               @for (item of view.items; track item) {
                 <adw-action-row activatable [title]="item.title()" [subtitle]="item.subtitle()"
-                                [iconName]="item.iconName()" [disabled]="!item.enabled()"
+                                [iconName]="item.iconName()" [disabled]="item.disabled()"
                                 [titleLines]="item.titleLines()" [subtitleLines]="item.subtitleLines()"
                                 [attr.title]="item.tooltip() || null"
-                                [adwDropTarget]="dropTypes()" [dropEffect]="dropEffect()" [dropDisabled]="!item.enabled()"
+                                [adwDropTarget]="dropTypes()" [dropEffect]="dropEffect()" [dropDisabled]="item.disabled()"
                                 [activateDelay]="item.dragMotionActivate() ? activateDelay : 0"
                                 (hoverActivate)="onDragMotion(item)" (dropped)="onDrop(item, $event)"
                                 [adwContextMenu]="menuFor(view.section)" [adwContextMenuContext]="item" #menu="adwContextMenu"
@@ -281,7 +283,7 @@ export class AdwSidebar {
   /** Shows only the items this returns true for (AdwSidebar:filter). */
   readonly filter = input<((item: AdwSidebarItem) => boolean) | null>(null);
   /** Accessible name of the item list (sidebar mode). */
-  readonly label = input<string>('');
+  readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
   /** An item was activated (click, Enter, Space); its index (AdwSidebar::activated). */
   readonly activated = output<number>();
   /**
@@ -294,7 +296,7 @@ export class AdwSidebar {
   /** Content was dropped on an item (AdwSidebar::drop); the app reads it from `dataTransfer`. */
   readonly dropped = output<SidebarDropEvent>();
   /** The items' context menu, unless their section has one (AdwSidebar:menu-model). */
-  readonly menuModel = input<AdwPopoverMenu | null>(null);
+  readonly menu = input<AdwPopoverMenu | null>(null);
   /** The item a context menu opens for, then null once it closed (AdwSidebar::setup-menu). */
   readonly setupMenu = output<AdwSidebarItem | null>();
 
@@ -329,7 +331,7 @@ export class AdwSidebar {
   /** No item is shown: the placeholder takes over (`.empty`). */
   readonly empty = computed(() => this.shown().size === 0);
 
-  private readonly navigable = computed(() => this.sectionViews().flatMap((v) => v.items).filter((i) => i.enabled()));
+  private readonly navigable = computed(() => this.sectionViews().flatMap((v) => v.items).filter((i) => !i.disabled()));
   private readonly keyOptions = computed(() =>
     this.navigable().map((item) => new SidebarKeyOption(item, this.host)),
   );
@@ -349,7 +351,7 @@ export class AdwSidebar {
 
   /** adw-sidebar.c get_menu_model: the section's menu, else the sidebar's. */
   protected menuFor(section: AdwSidebarSection): AdwPopoverMenu | null {
-    return section.menuModel() ?? this.menuModel();
+    return section.menu() ?? this.menu();
   }
 
   protected onMenuOpened(item: AdwSidebarItem): void {
@@ -375,7 +377,7 @@ export class AdwSidebar {
 
   /** Selects and activates `item` (a click, Enter or Space on its row). */
   activate(item: AdwSidebarItem): void {
-    if (!item.enabled()) return;
+    if (item.disabled()) return;
     const index = this.items().indexOf(item);
     if (index < 0) return;
     this.selected.set(index);
@@ -394,7 +396,7 @@ export class AdwSidebar {
   }
 
   protected onKeydown(event: KeyboardEvent): void {
-    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (hasModifierKey(event, 'altKey', 'ctrlKey', 'metaKey')) return;
     const option = this.keyOptions().find((key) => key.item.id === (event.target as HTMLElement).id);
     if (!option) return;
     if (event.key === 'Enter' || event.key === ' ') {

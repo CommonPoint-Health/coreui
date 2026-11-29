@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 import { BaseHarnessFilters, ComponentHarness, HarnessPredicate, TestKey } from '@angular/cdk/testing';
+import { AdwSidebarHarness } from 'adwaita-clinical/sidebar/testing';
 
 export interface ViewStackHarnessFilters extends BaseHarnessFilters {}
 
@@ -147,5 +148,38 @@ export class AdwViewSwitcherHarness extends ComponentHarness {
     if (await host.hasClass('wide')) return 'wide';
     if (await host.hasClass('narrow')) return 'narrow';
     return null;
+  }
+}
+
+/** Harness for `adw-view-switcher-bar` (a narrow view switcher at the bottom). */
+export class AdwViewSwitcherBarHarness extends ComponentHarness {
+  static hostSelector = '.adw-view-switcher-bar';
+
+  static with(options: BaseHarnessFilters = {}): HarnessPredicate<AdwViewSwitcherBarHarness> {
+    return new HarnessPredicate(AdwViewSwitcherBarHarness, options);
+  }
+
+  /** Whether the bar is shown (`revealed` and the stack has more than one visible page). */
+  async isRevealed(): Promise<boolean> {
+    return !(await (await this.host()).getProperty<boolean>('hidden'));
+  }
+
+  /** The switcher inside the bar. */
+  async getSwitcher(): Promise<AdwViewSwitcherHarness> {
+    return this.locatorFor(AdwViewSwitcherHarness)();
+  }
+}
+
+/** Harness for `adw-view-switcher-sidebar` (a view stack's pages as sidebar items). */
+export class AdwViewSwitcherSidebarHarness extends ComponentHarness {
+  static hostSelector = '.adw-view-switcher-sidebar';
+
+  static with(options: BaseHarnessFilters = {}): HarnessPredicate<AdwViewSwitcherSidebarHarness> {
+    return new HarnessPredicate(AdwViewSwitcherSidebarHarness, options);
+  }
+
+  /** The sidebar inside, with one row per visible page. */
+  async getSidebar(): Promise<AdwSidebarHarness> {
+    return this.locatorFor(AdwSidebarHarness)();
   }
 }

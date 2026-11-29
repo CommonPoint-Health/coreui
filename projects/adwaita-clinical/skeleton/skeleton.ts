@@ -12,6 +12,7 @@ import {
   numberAttribute,
   signal,
 } from '@angular/core';
+import { __optionalNumber } from 'adwaita-clinical';
 
 /** What the skeleton stands in for: lines of text, an avatar, or media and cards. */
 export type SkeletonShape = 'text' | 'circle' | 'rect';
@@ -70,7 +71,7 @@ export class AdwSkeleton {
   readonly lines = input(1, { transform: numberAttribute });
   /** Width of a single line, in % (several lines vary on their own). */
   readonly width = input<number | null, unknown>(null, {
-    transform: (v: unknown) => (v === null || v === undefined || v === '' ? null : numberAttribute(v)),
+    transform: __optionalNumber,
   });
   /** Milliseconds before the skeleton shows; its space is kept meanwhile. */
   readonly delay = input(300, { transform: numberAttribute });

@@ -105,7 +105,7 @@ export class AdwFlowBox extends AdwListBase {
   /** Shared stylesheets, added to the page once (decision 0071). */
   protected readonly __styles = __loadStyles(__AdwListStyles, __AdwFlowBoxStyles);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-  private readonly dir = inject(Directionality, { optional: true });
+  private readonly dir = inject(Directionality);
 
   /** All children as wide as the widest, in equal columns (GtkFlowBox:homogeneous). */
   readonly homogeneous = input(false, { transform: booleanAttribute });
@@ -184,7 +184,7 @@ export class AdwFlowBox extends AdwListBase {
     items: readonly HTMLElement[],
   ): HTMLElement | null | undefined {
     const index = items.indexOf(current);
-    const rtl = this.dir?.value === 'rtl';
+    const rtl = this.dir.value === 'rtl';
     switch (key) {
       case 'ArrowRight':
         return items[index + (rtl ? -1 : 1)] ?? null;

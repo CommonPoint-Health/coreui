@@ -21,16 +21,12 @@ import {
   viewChild,
 } from '@angular/core';
 import {
-  AbstractControl,
-  ControlValueAccessor,
   NG_VALIDATORS,
   NG_VALUE_ACCESSOR,
-  ValidationErrors,
-  Validator,
 } from '@angular/forms';
 import { TZDate } from '@date-fns/tz';
 import { startOfDay } from 'date-fns';
-import { ADW_OVERRIDABLE, __uniqueId as uniqueId, type AdwOverridable, type StatusVariant, __loadStyles } from 'adwaita-clinical';
+import { ADW_OVERRIDABLE, __uniqueId as uniqueId, type AdwOverridable, type StatusVariant, __loadStyles, __AdwValidatingValueAccessor } from 'adwaita-clinical';
 import { AdwBadge } from 'adwaita-clinical/badge';
 import { __dayKey as dayKey, type AdwDateRange } from 'adwaita-clinical/calendar';
 import { AdwTimeEntry, type AdwTimeOverride, type AdwTimeRange, type TimeHourCycle } from 'adwaita-clinical/time-entry';
@@ -144,7 +140,7 @@ const TIME = $localize`:@@adw.date-time-entry.time:Time`;
  * be chosen anyway. They are errors first; in an `adw-form-field` the message
  * offers an "Override" link (outside one, call `confirmOverride()`), which
  * confirms every part. Then the date or time entry turns `warning` (yellow),
- * and `override()` / `(overrideChange)` say what was overridden. A new value
+ * and `override()` / `(overrideChanged)` say what was overridden. A new value
  * needs a new confirmation. `min` and `max` stay hard limits.
  */
 @Component({
@@ -161,6 +157,7 @@ const TIME = $localize`:@@adw.date-time-entry.time:Time`;
       [attr.aria-describedby]="describedby()"
     >
       <adw-date-entry
+        [inputId]="inputId()"
         [aria-label]="dateLabel"
         [value]="date()"
         [min]="minDay()"
@@ -208,7 +205,7 @@ const TIME = $localize`:@@adw.date-time-entry.time:Time`;
     '[class.overridden]': 'overridden()',
   },
 })
-export class AdwDateTimeEntry implements ControlValueAccessor, Validator, AdwOverridable {
+export class AdwDateTimeEntry extends __AdwValidatingValueAccessor<Date | null> implements AdwOverridable {
   /** Shared stylesheets, added to the page once (decision 0071). */
   protected readonly __styles = __loadStyles(__AdwDateEntryStyles);
   private readonly locale = inject(LOCALE_ID);
@@ -245,11 +242,13 @@ export class AdwDateTimeEntry implements ControlValueAccessor, Validator, AdwOve
    * status means in the field's hint; colour alone does not (WCAG 1.4.1).
    */
   readonly variant = input<StatusVariant | null>(null);
+  /** The id of the date's text field, which form fields and labels refer to. */
+  readonly inputId = input<string>(uniqueId('adw-date-time-entry'));
   readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
   readonly ariaLabelledby = input<string | null>(null, { alias: 'aria-labelledby' });
   readonly ariaDescribedby = input<string | null>(null, { alias: 'aria-describedby' });
   /** Emitted when the value starts, changes or stops overriding (null when it stops). */
-  readonly overrideChange = output<AdwDateTimeOverride | null>();
+  readonly overrideChanged = output<AdwDateTimeOverride | null>();
 
   protected readonly dateLabel = DATE;
   protected readonly timeLabel = TIME;
@@ -353,9 +352,10 @@ export class AdwDateTimeEntry implements ControlValueAccessor, Validator, AdwOve
     });
     const text = fmt.formatRange(range.start, range.end);
     const reason = range.reason;
+    // Shared with AdwTimeEntry: the same strings, translated once.
     const message = reason
-      ? $localize`:@@adw.date-time-entry.unavailable-reason:${text}:RANGE: is unavailable; ${reason}:REASON:`
-      : $localize`:@@adw.date-time-entry.unavailable:${text}:RANGE: is unavailable`;
+      ? $localize`:@@adw.time-entry.unavailable-reason:${text}:RANGE: is unavailable; ${reason}:REASON:`
+      : $localize`:@@adw.time-entry.unavailable:${text}:RANGE: is unavailable`;
     return { range, message };
   });
 
@@ -455,14 +455,11 @@ export class AdwDateTimeEntry implements ControlValueAccessor, Validator, AdwOve
     return this.invalid() || (!!e && !this.dateInvalid());
   });
 
-  private readonly formDisabled = signal(false);
   protected readonly isDisabled = computed(() => this.disabled() || this.formDisabled());
 
-  private onChange: (value: Date | null) => void = () => {};
-  private onTouched: () => void = () => {};
-  private onValidatorChange: () => void = () => {};
 
   constructor() {
+    super();
     // The children's own checks, read after they update.
     effect(() => {
       const dateErrors = this.dateEntry().errors();
@@ -493,7 +490,7 @@ export class AdwDateTimeEntry implements ControlValueAccessor, Validator, AdwOve
       const key = o ? [o.date?.message, o.time?.message, o.range?.message].join('|') : '';
       if (key === last) return;
       last = key;
-      untracked(() => this.overrideChange.emit(o));
+      untracked(() => this.overrideChanged.emit(o));
     });
   }
 
@@ -525,25 +522,5 @@ export class AdwDateTimeEntry implements ControlValueAccessor, Validator, AdwOve
 
   writeValue(value: Date | null): void {
     this.value.set(value ?? null);
-  }
-
-  registerOnChange(fn: (value: Date | null) => void): void {
-    this.onChange = fn;
-  }
-
-  registerOnTouched(fn: () => void): void {
-    this.onTouched = fn;
-  }
-
-  setDisabledState(disabled: boolean): void {
-    this.formDisabled.set(disabled);
-  }
-
-  validate(_control: AbstractControl): ValidationErrors | null {
-    return this.errors() as ValidationErrors | null;
-  }
-
-  registerOnValidatorChange(fn: () => void): void {
-    this.onValidatorChange = fn;
   }
 }

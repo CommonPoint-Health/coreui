@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
@@ -15,6 +15,7 @@ import { AdwToolbar } from './toolbar';
 import { AdwBottomBar, AdwToolbarView, AdwTopBar, type ToolbarStyle } from './toolbar-view';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwToolbarView, AdwTopBar, AdwBottomBar, AdwToolbar, AdwActionBar, AdwActionBarStart, AdwActionBarEnd, AdwSearchBar, FormsModule],
   template: `
     <button id="outside">Outside</button>
@@ -33,7 +34,7 @@ import { AdwBottomBar, AdwToolbarView, AdwTopBar, type ToolbarStyle } from './to
         </adw-action-bar>
       </adw-toolbar-view>
     </div>
-    <adw-toolbar osd label="Image"><button>Zoom</button></adw-toolbar>
+    <adw-toolbar osd aria-label="Image"><button>Zoom</button></adw-toolbar>
   `,
 })
 class Host {

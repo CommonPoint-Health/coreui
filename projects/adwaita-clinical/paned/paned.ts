@@ -134,7 +134,7 @@ export function panedComputePosition(o: {
          [style.flex-basis]="startBasis()"><ng-content select="[adwPanedStart]" /></div>
     <div class="separator" #handle tabindex="0" role="separator" [class.wide]="wideHandle()"
          [attr.aria-orientation]="orientation() === 'horizontal' ? 'vertical' : 'horizontal'"
-         [attr.aria-label]="label() || handleLabel" [attr.aria-controls]="startId"
+         [attr.aria-label]="ariaLabel() || handleLabel" [attr.aria-controls]="startId"
          [attr.aria-valuenow]="valueNow()" aria-valuemin="0" aria-valuemax="100"
          [attr.aria-valuetext]="valueText()"
          (pointerdown)="onPointerDown($event)" (pointermove)="onPointerMove($event)"
@@ -156,7 +156,7 @@ export function panedComputePosition(o: {
 export class AdwPaned {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly document = inject(DOCUMENT);
-  private readonly dir = inject(Directionality, { optional: true });
+  private readonly dir = inject(Directionality);
   private readonly destroyRef = inject(DestroyRef);
   protected readonly startId = uniqueId('adw-paned-start');
   protected readonly handleLabel = HANDLE_LABEL;
@@ -176,7 +176,7 @@ export class AdwPaned {
   /** The end child may get smaller than its minimum size (GtkPaned:shrink-end-child). */
   readonly shrinkEndChild = input(true, { transform: booleanAttribute });
   /** The divider's accessible name (default "Resize Panes"); e.g. name it after the start pane. */
-  readonly label = input<string>('');
+  readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
 
   /** The smallest position the divider can take now, px (GtkPaned:min-position). */
   readonly minPosition = signal(0);
@@ -253,8 +253,7 @@ export class AdwPaned {
 
   private get rtl(): boolean {
     if (this.vertical) return false;
-    if (this.dir) return this.dir.value === 'rtl';
-    return this.document.defaultView?.getComputedStyle(this.host).direction === 'rtl';
+    return this.dir.value === 'rtl';
   }
 
   /** gtk_paned_size_allocate → gtk_paned_calc_position. */
@@ -310,7 +309,7 @@ export class AdwPaned {
     if (report || this.position() !== null) this.position.set(clamped);
   }
 
-  // ------------------------------------------------------------ pointer
+  // pointer
 
   protected onPointerDown(event: PointerEvent): void {
     if (event.button !== 0 || this.current() === null) return;
@@ -341,7 +340,7 @@ export class AdwPaned {
     return this.rtl ? rect.right - event.clientX : event.clientX - rect.left;
   }
 
-  // ------------------------------------------------------------ keyboard
+  // keyboard
 
   protected onHandleFocus(): void {
     this.originalPosition = this.current();

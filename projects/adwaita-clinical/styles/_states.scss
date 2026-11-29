@@ -1,0 +1,16 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+//
+// State selectors for GTK pseudo-classes (CLAUDE.md §6.2). Widgets alias the variant that matches
+// how they mark the state, so one widget's meaning never changes another's. :where() keeps the
+// enabled guards out of the specificity, so the rule order still decides.
+
+// Native controls and ARIA-disabled ones (buttons, links, cards).
+$enabled: ':where(:not(:disabled, [aria-disabled="true"]))';
+$disabled: ':is(:disabled, [aria-disabled="true"])';
+// Native controls only (inputs, switches, checks, scales).
+$enabled-native: ':where(:not(:disabled))';
+// ARIA-disabled items only (menu items).
+$enabled-aria: ':where(:not([aria-disabled="true"]))';
+$disabled-aria: '[aria-disabled="true"]';
+$checked-aria: '[aria-checked="true"]';
+$selected: '[aria-selected="true"]';

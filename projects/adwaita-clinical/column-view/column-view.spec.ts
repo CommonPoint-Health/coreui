@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-import { Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { CdkTableModule } from '@angular/cdk/table';
 import { TestKey } from '@angular/cdk/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
@@ -16,7 +16,14 @@ import {
 import { AdwColumnViewRow } from './row';
 import { AdwSortHeader } from './sort-header';
 import { AdwTreeExpander } from './tree-expander';
-import { AdwColumnViewColumnsHarness, AdwColumnViewHarness } from './testing/column-view-harness';
+import {
+  AdwColumnHeaderHarness,
+  AdwColumnViewColumnsHarness,
+  AdwColumnViewHarness,
+  AdwColumnViewScrollHarness,
+  AdwSortHeaderHarness,
+  AdwTreeExpanderHarness,
+} from './testing/column-view-harness';
 import { ScrollingModule } from '@angular/cdk/scrolling';
 import { AdwColumnViewColumns } from './column-view-columns';
 import { AdwColumnViewScroll } from './column-view-scroll';
@@ -33,6 +40,7 @@ const PATIENTS: Patient[] = [
 ];
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CdkTableModule, AdwColumnView, AdwColumnViewRow, AdwSortHeader],
   template: `
     <table adw-column-view [dataSource]="patients" [selectionMode]="mode" [(selection)]="selection" [singleClickActivate]="singleClick"
@@ -62,6 +70,7 @@ class SelectHost {
 }
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CdkTableModule, AdwColumnView],
   template: `
     <table adw-column-view [dataSource]="patients">
@@ -85,6 +94,7 @@ interface Node {
 }
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CdkTableModule, AdwColumnView, AdwColumnViewRow, AdwTreeExpander],
   template: `
     <table adw-column-view tree [dataSource]="visible()">
@@ -194,6 +204,10 @@ describe('AdwColumnView', () => {
     expect(await table.getSortStates()).toEqual(['ascending', null]);
     await table.clickHeader('Name');
     expect(await table.getSortStates()).toEqual(['descending', null]);
+    const sort = await loader.getHarness(AdwSortHeaderHarness.with({ text: 'Name' }));
+    expect(await sort.getSortDirection()).toBe('descending');
+    await sort.click();
+    expect(await sort.getSortDirection()).toBe('ascending');
   });
 
   it('tree rows: level, expanded state, Right / Left and the arrow', async () => {
@@ -218,10 +232,17 @@ describe('AdwColumnView', () => {
     rows = await table.getRows();
     await rows[0].toggleExpanded();
     expect(host.open()).toBe(true);
+    const [parent, child] = await loader.getAllHarnesses(AdwTreeExpanderHarness);
+    expect(await parent!.isExpandable()).toBe(true);
+    expect(await child!.isExpandable()).toBe(false);
+    expect(await child!.getIndentCount()).toBe((await parent!.getIndentCount()) + 2);
+    await parent!.toggle();
+    expect(host.open()).toBe(false);
   });
 });
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CdkTableModule, AdwColumnView, AdwColumnViewRow, AdwSortHeader, AdwColumnHeader, AdwEditableLabel],
   template: `
     <table adw-column-view [dataSource]="rows()" selectionMode="single" reorderableRows reorderableColumns
@@ -316,6 +337,8 @@ describe('AdwColumnView drag and drop, resizing and editing (decision 0040)', ()
     fixture.detectChanges();
     expect(host.nameWidth()).toBeNull();
     expect(await harness.getColumnWidths()).toEqual([null, null]);
+    const headers = await TestbedHarnessEnvironment.loader(fixture).getAllHarnesses(AdwColumnHeaderHarness);
+    expect(await Promise.all(headers.map((h) => h.isResizable()))).toEqual([true, false]);
   });
 
   it('edits a cell with F2 without selecting by click, and Escape returns to the row', async () => {
@@ -343,7 +366,7 @@ describe('AdwColumnView drag and drop, resizing and editing (decision 0040)', ()
   });
 });
 
-// ---------------------------------------------------------------- Phase 2a (decision 0066)
+// Phase 2a (decision 0066)
 
 interface Row {
   name: string;
@@ -357,6 +380,7 @@ const ROWS: Row[] = [
 ];
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CdkTableModule, AdwColumnView, AdwColumnViewColumns],
   template: `
     <adw-column-view-columns [for]="view" [columns]="options" />
@@ -393,6 +417,7 @@ class ColumnsHost {
 const MANY: Row[] = Array.from({ length: 1000 }, (_, i) => ({ name: `Patient ${i}`, mrn: String(100000 + i), ward: '4B' }));
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CdkTableModule, ScrollingModule, AdwColumnView, AdwColumnViewRow, AdwColumnViewScroll],
   template: `
     <cdk-virtual-scroll-viewport adwColumnViewScroll style="block-size: 320px">
@@ -485,10 +510,12 @@ describe('AdwColumnView – Phase 2a additions', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
-    const view = await loader.getHarness(AdwColumnViewHarness);
+    const scroll = await loader.getHarness(AdwColumnViewScrollHarness);
+    const view = await scroll.getColumnView();
     const rows = await view.getRows();
     expect(rows.length).toBeGreaterThan(0);
     expect(rows.length).toBeLessThan(MANY.length);
+    expect(await scroll.getRenderedRowCount()).toBe(rows.length);
     expect(await view.getAriaRowCount()).toBe(MANY.length + 1);
     const indexes = await view.getRowIndexes();
     expect(indexes[0]).toBe(2);

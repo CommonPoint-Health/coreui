@@ -7,8 +7,9 @@
 @use '../styles/mixins' as *;
 @use '../styles/tokens/colors.generated' as c;
 @use '../styles/tokens/shape.generated' as s;
+@use '../styles/states' as st;
 
-$enabled: ':where(:not(:disabled, [aria-disabled="true"]))';
+$enabled: st.$enabled;
 $checked: ':is([aria-pressed="true"], [data-ac-open])';
 
 @function _overlay($color) {

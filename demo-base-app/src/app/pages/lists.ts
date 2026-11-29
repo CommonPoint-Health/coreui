@@ -88,7 +88,7 @@ import { AdwSwitch } from 'adwaita-clinical/switch';
           <adw-option value="iv">Intravenous</adw-option>
           <adw-option value="sc">Subcutaneous</adw-option>
         </adw-combo-row>
-        <adw-combo-row title="Frequency" subtitle="With search" enableSearch [(value)]="frequency">
+        <adw-combo-row title="Frequency" subtitle="With search" searchEnabled [(value)]="frequency">
           @for (f of frequencies; track f) {
             <adw-option [value]="f">{{ f }}</adw-option>
           }

@@ -18,19 +18,15 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { NG_VALUE_ACCESSOR } from '@angular/forms';
 import { AdwIcon } from 'adwaita-clinical/icon';
 import { AdwSpinButton, type SpinButtonFormat, type SpinButtonParse } from 'adwaita-clinical/spin-button';
-import { AdwActionRowBase, ROW_TITLE } from './action-row';
-import { ADW_LIST_ROW, ROW_ACTIVATOR, trackInvalid } from './list-base';
-import { type StatusVariant, __loadStyles } from 'adwaita-clinical';
+import { __AdwValueActionRow, ROW_TITLE } from './action-row';
+import { ADW_LIST_ROW, ROW_ACTIVATOR } from './list-base';
+import { type StatusVariant, __loadStyles, __optionalNumber, __trackInvalid } from 'adwaita-clinical';
 import { __AdwActionRowStyles } from './action-row-styles';
 import { __AdwListStyles } from './list-styles';
 import { __AdwRowsStyles } from './rows-styles';
-
-function optionalNumber(value: unknown): number | null {
-  return value === null || value === undefined || value === '' ? null : numberAttribute(value);
-}
 
 /**
  * An action row with a spin button (AdwSpinRow): the number field is named by
@@ -60,7 +56,7 @@ function optionalNumber(value: unknown): number | null {
             [min]="min()" [max]="max()" [step]="step()" [page]="page()" [digits]="digits()"
             [wrap]="wrap()" [snapToTicks]="snapToTicks()"
             [parse]="parse()" [format]="format()" [inputMode]="inputMode()"
-            [disabled]="isDisabled()" [invalid]="invalid()" [variant]="variant()"
+            [disabled]="isDisabled()" [readonly]="readonly()" [invalid]="invalid()" [variant]="variant()"
             [aria-labelledby]="labelId()" [aria-describedby]="descriptionId()"
             (wrapped)="wrapped.emit()" />
         </div>
@@ -80,7 +76,7 @@ function optionalNumber(value: unknown): number | null {
     '(focusout)': 'editing.set(false); onTouched()',
   },
 })
-export class AdwSpinRow extends AdwActionRowBase implements ControlValueAccessor, OnInit {
+export class AdwSpinRow extends __AdwValueActionRow<number | null> implements OnInit {
   /** Shared stylesheets, added to the page once (decision 0071). */
   protected readonly __styles = __loadStyles(__AdwListStyles, __AdwActionRowStyles, __AdwRowsStyles);
   private readonly injector = inject(Injector);
@@ -90,19 +86,21 @@ export class AdwSpinRow extends AdwActionRowBase implements ControlValueAccessor
   /** The value (`null` when empty). */
   readonly value = model<number | null>(null);
   /** Lowest value. */
-  readonly min = input<number | null, unknown>(null, { transform: optionalNumber });
+  readonly min = input<number | null, unknown>(null, { transform: __optionalNumber });
   /** Highest value. */
-  readonly max = input<number | null, unknown>(null, { transform: optionalNumber });
+  readonly max = input<number | null, unknown>(null, { transform: __optionalNumber });
   /** Change per arrow key or button press. */
   readonly step = input(1, { transform: numberAttribute });
   /** Change per Page Up / Down (default 10 steps). */
-  readonly page = input<number | null, unknown>(null, { transform: optionalNumber });
+  readonly page = input<number | null, unknown>(null, { transform: __optionalNumber });
   /** Decimal places shown. */
   readonly digits = input(0, { transform: numberAttribute });
   /** Wrap around at the limits. */
   readonly wrap = input(false, { transform: booleanAttribute });
   /** Round typed values to the nearest step. */
   readonly snapToTicks = input(false, { transform: booleanAttribute });
+  /** The value shows and can be focused and copied, but not changed; see AdwSpinButton `readonly`. */
+  readonly readonly = input(false, { transform: booleanAttribute });
   /** Custom text → value conversion (AdwSpinRow::input); see AdwSpinButton `parse`. */
   readonly parse = input<SpinButtonParse | null>(null);
   /** Custom value → text conversion (AdwSpinRow::output); see AdwSpinButton `format`. */
@@ -118,15 +116,12 @@ export class AdwSpinRow extends AdwActionRowBase implements ControlValueAccessor
   protected readonly editing = signal(false);
   protected readonly invalid = signal(false);
 
-  private onChange: (value: number | null) => void = () => {};
-  protected onTouched: () => void = () => {};
-
   protected override ownControl(): HTMLElement | null {
     return this.spin()?.nativeElement.querySelector('.adw-spin-button-text') ?? null;
   }
 
   ngOnInit(): void {
-    trackInvalid(this.injector, this.destroyRef, this.invalid);
+    __trackInvalid(this.injector, this.destroyRef, this.invalid);
   }
 
   protected setValue(value: number | null): void {
@@ -136,17 +131,5 @@ export class AdwSpinRow extends AdwActionRowBase implements ControlValueAccessor
 
   writeValue(value: number | null): void {
     this.value.set(value ?? null);
-  }
-
-  registerOnChange(fn: (value: number | null) => void): void {
-    this.onChange = fn;
-  }
-
-  registerOnTouched(fn: () => void): void {
-    this.onTouched = fn;
-  }
-
-  setDisabledState(disabled: boolean): void {
-    this.formDisabled.set(disabled);
   }
 }

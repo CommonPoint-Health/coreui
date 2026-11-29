@@ -17,6 +17,7 @@ import { CdkColumnDef } from '@angular/cdk/table';
 import { Directionality } from '@angular/cdk/bidi';
 import { type DragRef, createDragRef } from '@angular/cdk/drag-drop';
 import { AdwColumnView } from './column-view';
+import { hasModifierKey } from '@angular/cdk/keycodes';
 
 // gtkcolumnview.c: a resize grip of DRAG_WIDTH (8px) at the header's end; the column's minimum width.
 const MIN_WIDTH = 40;
@@ -59,7 +60,7 @@ export class AdwColumnHeader implements OnDestroy {
   readonly element = inject<ElementRef<HTMLTableCellElement>>(ElementRef).nativeElement;
   protected readonly table = inject<AdwColumnView<unknown>>(AdwColumnView);
   private readonly columnDef = inject(CdkColumnDef);
-  private readonly dir = inject(Directionality, { optional: true });
+  private readonly dir = inject(Directionality);
   private readonly injector = inject(Injector);
 
   /** The column can be resized by the user (GtkColumnViewColumn:resizable). */
@@ -134,8 +135,8 @@ export class AdwColumnHeader implements OnDestroy {
   protected onKeydown(event: KeyboardEvent): void {
     if (event.target === this.handle) return;
     if (!this.table.reorderableColumns() || !event.ctrlKey || !event.shiftKey || event.altKey || event.metaKey) return;
-    const rtl = this.dir?.value === 'rtl';
-    let step = 0;
+    const rtl = this.dir.value === 'rtl';
+    let step: number;
     if (event.key === 'ArrowLeft') step = rtl ? 1 : -1;
     else if (event.key === 'ArrowRight') step = rtl ? -1 : 1;
     else return;
@@ -144,7 +145,7 @@ export class AdwColumnHeader implements OnDestroy {
     this.table.moveColumn(this.column, order.indexOf(this.column) + step);
   }
 
-  // ------------------------------------------------------------ resizing
+  // resizing
   // Own code, as the paned separator (decision 0015): CSS `resize` has no keyboard support and
   // does not apply to table cells.
 
@@ -154,7 +155,7 @@ export class AdwColumnHeader implements OnDestroy {
       this.handle = null;
       return;
     }
-    if (typeof document === 'undefined' || !this.element.isConnected) return;
+    if (!this.element.isConnected) return;
     if (!this.handle) {
       const handle = this.element.ownerDocument.createElement('span');
       handle.className = 'adw-column-resize-handle';
@@ -197,8 +198,8 @@ export class AdwColumnHeader implements OnDestroy {
   }
 
   private onHandleKeydown(event: KeyboardEvent): void {
-    if (event.altKey || event.ctrlKey || event.metaKey) return;
-    const rtl = this.dir?.value === 'rtl';
+    if (hasModifierKey(event, 'altKey', 'ctrlKey', 'metaKey')) return;
+    const rtl = this.dir.value === 'rtl';
     const step = event.shiftKey ? LARGE_STEP : STEP;
     const current = this.currentWidth();
     switch (event.key) {
@@ -230,7 +231,7 @@ export class AdwColumnHeader implements OnDestroy {
     handle.focus({ preventScroll: true });
     const start = this.currentWidth();
     const startX = event.clientX;
-    const rtl = this.dir?.value === 'rtl';
+    const rtl = this.dir.value === 'rtl';
     const move = (e: PointerEvent) => this.setWidth(start + (rtl ? startX - e.clientX : e.clientX - startX));
     const up = () => {
       handle.removeEventListener('pointermove', move);
