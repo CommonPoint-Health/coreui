@@ -9,7 +9,6 @@ import {
   Injector,
   OnInit,
   ViewEncapsulation,
-  afterNextRender,
   booleanAttribute,
   computed,
   forwardRef,
@@ -24,7 +23,7 @@ import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { Directionality } from '@angular/cdk/bidi';
 import { NG_VALUE_ACCESSOR } from '@angular/forms';
 import { __uniqueId as uniqueId, __statusClass, type StatusVariant, __trackInvalid, __AdwValueAccessor } from 'adwaita-clinical';
-import { ADW_CHIP_HOST, AdwChip, type AdwChipHost } from './chip';
+import { ADW_CHIP_HOST, AdwChip, __AdwFieldChipHost } from './chip';
 
 /**
  * A text entry that turns what is typed into removable chips (AdwTagEntry).
@@ -85,14 +84,14 @@ import { ADW_CHIP_HOST, AdwChip, type AdwChipHost } from './chip';
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => AdwTagEntry), multi: true },
-    { provide: ADW_CHIP_HOST, useExisting: forwardRef(() => AdwTagEntry) },
+    { provide: ADW_CHIP_HOST, useFactory: () => inject(AdwTagEntry).__chipHost },
   ],
   host: {
     class: 'adw-tag-entry',
     '[class.disabled]': 'isDisabled()',
   },
 })
-export class AdwTagEntry extends __AdwValueAccessor<string[]> implements AdwChipHost, OnInit {
+export class AdwTagEntry extends __AdwValueAccessor<string[]> implements OnInit {
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
   private readonly announcer = inject(LiveAnnouncer);
@@ -117,11 +116,7 @@ export class AdwTagEntry extends __AdwValueAccessor<string[]> implements AdwChip
   /** The tags show and can be focused, but none can be added or removed. */
   readonly readonly = input(false, { transform: booleanAttribute });
 
-  /** @internal */
-  readonly selectionMode = () => 'none' as const;
-
-  /** @internal */
-  readonly isDisabled = computed(() => this.disabled() || this.formDisabled());
+  protected readonly isDisabled = computed(() => this.disabled() || this.formDisabled());
   private readonly controlInvalid = signal(false);
   /** The message for a refused tag, cleared on the next edit. */
   protected readonly error = signal<string | null>(null);
@@ -140,6 +135,8 @@ export class AdwTagEntry extends __AdwValueAccessor<string[]> implements AdwChip
 
   private readonly input = viewChild.required<ElementRef<HTMLInputElement>>('input');
   private readonly chips = viewChildren(AdwChip);
+  /** @internal */
+  readonly __chipHost = new __AdwFieldChipHost(() => this.isDisabled(), () => this.chips(), () => this.focus(), this.injector);
 
 
   ngOnInit(): void {
@@ -171,35 +168,6 @@ export class AdwTagEntry extends __AdwValueAccessor<string[]> implements AdwChip
   /** Moves focus to the text field. */
   focus(): void {
     this.input().nativeElement.focus();
-  }
-
-  /** @internal */
-  tabIndexOf(): number {
-    return -1;
-  }
-
-  /** @internal */
-  isSelected(): boolean {
-    return false;
-  }
-
-  /** @internal */
-  toggle(): void {}
-
-  /** @internal */
-  focused(): void {}
-
-  /** @internal Focus goes to the next chip, or to the field after the last one. */
-  willRemove(chip: AdwChip): void {
-    const index = this.chips().indexOf(chip);
-    afterNextRender(
-      () => {
-        const next = this.chips()[index];
-        if (next) next.focus();
-        else this.focus();
-      },
-      { injector: this.injector },
-    );
   }
 
   protected onInput(): void {

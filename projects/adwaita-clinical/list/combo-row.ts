@@ -18,7 +18,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { NG_VALUE_ACCESSOR } from '@angular/forms';
 import {
   AdwOption,
   type DropdownSearchMatchMode,
@@ -30,7 +30,7 @@ import {
 } from 'adwaita-clinical/dropdown';
 import { AdwEntry, AdwSearchEntry } from 'adwaita-clinical/entry';
 import { AdwIcon } from 'adwaita-clinical/icon';
-import { AdwActionRowBase } from './action-row';
+import { __AdwValueActionRow } from './action-row';
 import { ADW_LIST_ROW } from './list-base';
 import { __statusClass, type StatusVariant, __loadStyles, __trackInvalid } from 'adwaita-clinical';
 import { __AdwActionRowStyles } from './action-row-styles';
@@ -71,6 +71,7 @@ import { __AdwDropdownStyles } from 'adwaita-clinical/dropdown';
       role="combobox"
       aria-haspopup="listbox"
       [disabled]="isDisabled()"
+      [attr.aria-readonly]="readonly() ? 'true' : null"
       [attr.aria-labelledby]="labelId()"
       [attr.aria-describedby]="descriptionId()"
       [attr.aria-expanded]="dropdown.isOpen()"
@@ -151,8 +152,8 @@ import { __AdwDropdownStyles } from 'adwaita-clinical/dropdown';
   },
 })
 export class AdwComboRow<T = unknown>
-  extends AdwActionRowBase
-  implements ControlValueAccessor, OnInit, __SingleDropdownHost<T>
+  extends __AdwValueActionRow<T | null>
+  implements OnInit, __SingleDropdownHost<T>
 {
   /** Shared stylesheets, added to the page once (decision 0071). */
   protected readonly __styles = __loadStyles(__AdwListStyles, __AdwActionRowStyles, __AdwDropdownStyles, __AdwComboRowStyles);
@@ -170,6 +171,8 @@ export class AdwComboRow<T = unknown>
   /** Shows a search entry above the options (AdwComboRow:enable-search). */
   readonly searchEnabled = input(false, { transform: booleanAttribute });
   readonly searchMatchMode = input<DropdownSearchMatchMode>('prefix');
+  /** The selected option shows and the row can be focused, but the list stays closed (as `adw-dropdown`). */
+  readonly readonly = input(false, { transform: booleanAttribute });
   /**
    * A status colour (decision 0068), e.g. `warning` for a value outside the
    * reference range. A failed validation shows `error` instead. Say what the
@@ -192,9 +195,6 @@ export class AdwComboRow<T = unknown>
   protected readonly invalid = signal(false);
   protected readonly isInvalid = this.invalid.asReadonly();
   protected readonly statusClass = computed(() => __statusClass(this.isInvalid(), this.variant()));
-
-  private onChange: (value: T | null) => void = () => {};
-  private onTouched: () => void = () => {};
 
   ngOnInit(): void {
     __trackInvalid(this.injector, this.destroyRef, this.invalid);
@@ -258,17 +258,5 @@ export class AdwComboRow<T = unknown>
 
   writeValue(value: T | null): void {
     this.value.set(value);
-  }
-
-  registerOnChange(fn: (value: T | null) => void): void {
-    this.onChange = fn;
-  }
-
-  registerOnTouched(fn: () => void): void {
-    this.onTouched = fn;
-  }
-
-  setDisabledState(disabled: boolean): void {
-    this.formDisabled.set(disabled);
   }
 }

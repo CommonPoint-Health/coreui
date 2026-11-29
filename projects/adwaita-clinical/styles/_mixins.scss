@@ -15,6 +15,7 @@
 @use 'sass:list';
 @use 'sass:map';
 @use 'sass:selector';
+@use 'easing' as e;
 @use 'tokens/colors.generated' as c;
 @use 'tokens/shape.generated' as s;
 
@@ -459,6 +460,46 @@ $any-status: ':is(.success, .warning, .error, .urgent, .critical)';
 }
 
 // visually hidden
+
+// A GtkRevealer (gtkrevealer.c: 250ms ease-out-cubic): `> .revealer-child` grows from nothing
+// while the element has `.revealed`. $visibility: what a revealed child takes (`inherit` keeps
+// bars inside something hidden, such as a closed bottom sheet, hidden). $slide-down: the child's
+// bottom edge shows first (top bars); otherwise its top edge.
+@mixin revealer($visibility: visible, $slide-down: false) {
+  $ease-out-cubic: e.easing('ease-out-cubic');
+
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+
+  @include motion {
+    transition:
+      grid-template-rows 250ms $ease-out-cubic,
+      visibility 0s 250ms;
+  }
+
+  &.revealed {
+    grid-template-rows: 1fr;
+    visibility: $visibility;
+
+    @include motion {
+      transition:
+        grid-template-rows 250ms $ease-out-cubic,
+        visibility 0s;
+    }
+  }
+
+  > .revealer-child {
+    min-block-size: 0;
+    overflow: hidden;
+
+    @if $slide-down {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+  }
+}
 
 @mixin visually-hidden {
   // !important: stays hidden wherever it is applied, whatever the element's own rules.

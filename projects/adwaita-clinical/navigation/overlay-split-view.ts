@@ -16,8 +16,6 @@ import {
   forwardRef,
   inject,
   input,
-  model,
-  numberAttribute,
   signal,
   untracked,
   type Signal,
@@ -35,11 +33,11 @@ import { BreakpointService, __loadStyles, __twoWay } from 'adwaita-clinical';
 import { firstFocusable } from './navigation-page';
 import {
   ADW_SPLIT_VIEW,
+  __AdwSplitViewSidebar,
   AdwSplitHandle,
   AdwSplitSidebar,
   sidebarWidth,
   type AdwSplitViewHost,
-  type SidebarPosition,
 } from './split-view-base';
 import { __AdwNavigationStyles } from './navigation-styles';
 import { __AdwSidebarStyles } from 'adwaita-clinical/sidebar';
@@ -94,7 +92,7 @@ import { __AdwSidebarStyles } from 'adwaita-clinical/sidebar';
     '(keydown)': 'onKeydown($event)',
   },
 })
-export class AdwOverlaySplitView implements AdwSplitViewHost {
+export class AdwOverlaySplitView extends __AdwSplitViewSidebar implements AdwSplitViewHost {
   /** Shared stylesheets, added to the page once (decision 0071). */
   protected readonly __styles = __loadStyles(__AdwSidebarStyles, __AdwNavigationStyles);
   private readonly interactivity = inject(InteractivityChecker);
@@ -104,8 +102,6 @@ export class AdwOverlaySplitView implements AdwSplitViewHost {
 
   /** The sidebar overlays the content (AdwOverlaySplitView:collapsed). */
   readonly collapsed = input(false, { transform: booleanAttribute });
-  /** Collapse while this libadwaita breakpoint condition matches, e.g. `max-width: 400sp`. */
-  readonly collapseAt = input<string | null>(null);
   /** Whether the sidebar is shown (AdwOverlaySplitView:show-sidebar). */
   readonly showSidebar = input(true, { transform: booleanAttribute });
   readonly showSidebarChange = output<boolean>();
@@ -113,25 +109,6 @@ export class AdwOverlaySplitView implements AdwSplitViewHost {
   readonly showSidebarState = __twoWay(this.showSidebar, this.showSidebarChange);
   /** Keep `showSidebar` when collapsing or expanding (AdwOverlaySplitView:pin-sidebar). */
   readonly pinSidebar = input(false, { transform: booleanAttribute });
-  /** The sidebar's side (AdwOverlaySplitView:sidebar-position). */
-  readonly sidebarPosition = input<SidebarPosition>('start');
-  /** Minimum sidebar width in sp (AdwOverlaySplitView:min-sidebar-width). */
-  readonly minSidebarWidth = input(180, { transform: numberAttribute });
-  /** Maximum sidebar width in sp (AdwOverlaySplitView:max-sidebar-width). */
-  readonly maxSidebarWidth = input(280, { transform: numberAttribute });
-  /** Preferred sidebar width as a fraction of the view (AdwOverlaySplitView:sidebar-width-fraction). */
-  readonly sidebarWidthFraction = input(0.25, { transform: numberAttribute });
-  /**
-   * Side by side, the user can resize the sidebar by dragging its edge or with
-   * the keyboard (not in libadwaita; decision 0049). Off by default.
-   */
-  readonly resizable = input(false, { transform: booleanAttribute });
-  /**
-   * The sidebar width the user set, sp, kept between `minSidebarWidth` and
-   * `maxSidebarWidth`; null (default) follows `sidebarWidthFraction`. Only
-   * used while `resizable`; bind it to save the width.
-   */
-  readonly sidebarWidth = model<number | null>(null);
 
   /** Collapsed: an edge swipe on touch screens shows the sidebar (AdwOverlaySplitView:enable-show-gesture). */
   readonly enableShowGesture = input(true, { transform: booleanAttribute });
@@ -175,6 +152,7 @@ export class AdwOverlaySplitView implements AdwSplitViewHost {
   private returnFocus: HTMLElement | null = null;
 
   constructor() {
+    super();
     if (isPlatformBrowser(inject(PLATFORM_ID))) {
       inject(DestroyRef).onDestroy(this.enableSwipes());
     }

@@ -8,8 +8,12 @@ import {
   ElementRef,
   InjectionToken,
   afterNextRender,
+  booleanAttribute,
   computed,
   inject,
+  input,
+  model,
+  numberAttribute,
   signal,
   type Signal,
   type WritableSignal,
@@ -41,6 +45,36 @@ export interface AdwSplitViewHost {
   readonly sidebarWidth: WritableSignal<number | null>;
   /** The resize handle is being dragged (the views drop their width transition). */
   readonly resizing: WritableSignal<boolean>;
+}
+
+/**
+ * The inputs both split views take for collapsing and sizing the sidebar
+ * (AdwNavigationSplitView and AdwOverlaySplitView have the same properties),
+ * plus the resizable sidebar. Internal.
+ */
+@Directive()
+export abstract class __AdwSplitViewSidebar {
+  /** Collapse while this libadwaita breakpoint condition matches, e.g. `max-width: 400sp`. */
+  readonly collapseAt = input<string | null>(null);
+  /** The sidebar's side (:sidebar-position). */
+  readonly sidebarPosition = input<SidebarPosition>('start');
+  /** Minimum sidebar width in sp (:min-sidebar-width). */
+  readonly minSidebarWidth = input(180, { transform: numberAttribute });
+  /** Maximum sidebar width in sp (:max-sidebar-width). */
+  readonly maxSidebarWidth = input(280, { transform: numberAttribute });
+  /** Preferred sidebar width as a fraction of the view (:sidebar-width-fraction). */
+  readonly sidebarWidthFraction = input(0.25, { transform: numberAttribute });
+  /**
+   * Side by side, the user can resize the sidebar by dragging its edge or with
+   * the keyboard (not in libadwaita; decision 0049). Off by default.
+   */
+  readonly resizable = input(false, { transform: booleanAttribute });
+  /**
+   * The sidebar width the user set, sp, kept between `minSidebarWidth` and
+   * `maxSidebarWidth`; null (default) follows `sidebarWidthFraction`. Only
+   * used while `resizable`; bind it to save the width.
+   */
+  readonly sidebarWidth = model<number | null>(null);
 }
 
 /** The split view around a pane. Internal. */

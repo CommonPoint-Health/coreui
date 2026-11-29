@@ -584,14 +584,6 @@
     "msgctxt": "Accelerator",
     "msgid": "Disabled"
   },
-  "adw.shortcuts-dialog.empty-description": {
-    "project": "libadwaita-main",
-    "msgid": "Try a different search"
-  },
-  "adw.shortcuts-dialog.empty-title": {
-    "project": "libadwaita-main",
-    "msgid": "No Results Found"
-  },
   "adw.shortcuts-dialog.search": {
     "project": "libadwaita-main",
     "msgid": "Search shortcuts"
@@ -619,10 +611,6 @@
   "adw.tab-overview.no-results": {
     "project": "libadwaita-main",
     "msgid": "No Tabs Found"
-  },
-  "adw.tab-overview.no-results-hint": {
-    "project": "libadwaita-main",
-    "msgid": "Try a different search"
   },
   "adw.tab-overview.search": {
     "project": "libadwaita-main",

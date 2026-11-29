@@ -186,17 +186,18 @@ Secondary entry point names are listed in the inventory's "Entry point" column.
 #### Commands
 Run the checks for every area you touched. Work is not done until they pass.
 
-<!-- TODO: confirm script names against package.json -->
-
 | Check | Command |
 |---|---|
 | Design values | `npm run tokens` (only after the upstream stylesheet changes) |
-| Build | `npx ng build adwaita-clinical` |
-| Lint (TS + templates) | `npx ng lint` |
-| Lint (SCSS) | `npx stylelint "projects/**/*.scss"` |
-| Unit tests | `npm test` |
+| Build | `npm run build` (library); `npm run build:demo` (demo app) |
+| Lint (TS + templates) | `npm run lint` |
+| Lint (SCSS) | `npm run lint:scss` |
+| Unit tests | `npm test`; `npm run test:tools` (build scripts and Sass tests) |
+| Story tests | `npm run test:stories` (render, play and console-error check for every story) |
+| Translations | `npm run i18n:check` (`npm run i18n` to extract) |
+| Unused code, duplication, size | `npm run knip`, `npm run dup`, `npm run loc`, `npm run sizes` |
 | Storybook | `npm run storybook` |
-| Playwright | `npx playwright test e2e/<visual\|text-spacing\|a11y>` |
+| Playwright | `npx playwright test --project=<visual\|a11y\|text-spacing>`; `npm run e2e:regressions` (all three engines) |
 | Rust/Wasm (§13, if present) | `cargo clippy --all-targets -- -D warnings` and `cargo test` |
 
 ### 5.2 Platform-First Hierarchy

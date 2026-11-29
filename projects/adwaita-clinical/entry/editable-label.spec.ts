@@ -9,11 +9,12 @@ import { AdwEditableLabelHarness } from './testing/editable-label-harness';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdwEditableLabel],
-  template: `<adw-editable-label label="Room" [(text)]="text" [disabled]="disabled()" (changed)="changes.push($event)" /><button>other</button>`,
+  template: `<adw-editable-label label="Room" [(text)]="text" [disabled]="disabled()" [readonly]="readonly()" (changed)="changes.push($event)" /><button>other</button>`,
 })
 class Host {
   readonly text = signal('4B');
   readonly disabled = signal(false);
+  readonly readonly = signal(false);
   readonly changes: string[] = [];
 }
 
@@ -44,6 +45,31 @@ describe('AdwEditableLabel', () => {
     expect(host.getAttribute('tabindex')).toBe('0');
     expect(await harness.getAccessibleName()).toBe('Room: 4B');
     expect(host.getAttribute('aria-description')).toBe('Press Enter to edit');
+  });
+
+  it('readonly: a read-only text box named by its label that never starts editing', async () => {
+    const { fixture, harness, host } = await setup(Host);
+    fixture.componentInstance.readonly.set(true);
+    fixture.detectChanges();
+    expect(await harness.isReadonly()).toBe(true);
+    expect(host.getAttribute('role')).toBe('textbox');
+    expect(host.getAttribute('tabindex')).toBe('0');
+    expect(await harness.getAccessibleName()).toBe('Room');
+    expect(host.getAttribute('aria-description')).toBeNull();
+    await harness.startEditing();
+    expect(await harness.isEditing()).toBe(false);
+    await harness.startEditingWithKeyboard();
+    expect(await harness.isEditing()).toBe(false);
+  });
+
+  it('becoming readonly while editing discards the edit', async () => {
+    const { fixture, harness } = await setup(Host);
+    await harness.setText('9Z');
+    fixture.componentInstance.readonly.set(true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(await harness.isEditing()).toBe(false);
+    expect(fixture.componentInstance.text()).toBe('4B');
   });
 
   it('edits on click, keeps the text on Enter and returns focus to the label', async () => {

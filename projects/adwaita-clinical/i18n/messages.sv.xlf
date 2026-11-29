@@ -1525,22 +1525,6 @@
         <source>Time</source>
       </segment>
     </unit>
-    <unit id="adw.date-time-entry.unavailable">
-      <notes>
-        <note category="location">date-entry/date-time-entry.ts</note>
-      </notes>
-      <segment state="initial">
-        <source><ph id="0" equiv="RANGE"/> is unavailable</source>
-      </segment>
-    </unit>
-    <unit id="adw.date-time-entry.unavailable-reason">
-      <notes>
-        <note category="location">date-entry/date-time-entry.ts</note>
-      </notes>
-      <segment state="initial">
-        <source><ph id="0" equiv="RANGE"/> is unavailable; <ph id="1" equiv="REASON"/></source>
-      </segment>
-    </unit>
     <unit id="adw.dialog.close">
       <notes>
         <note category="location">dialog/dialog-container.ts</note>
@@ -1796,14 +1780,6 @@
       </notes>
       <segment state="initial">
         <source>. Using it needs an override.</source>
-      </segment>
-    </unit>
-    <unit id="adw.form-field.overriding">
-      <notes>
-        <note category="location">form-field/form-field.ts</note>
-      </notes>
-      <segment state="initial">
-        <source>Overriding: <ph id="0" equiv="MESSAGE"/></source>
       </segment>
     </unit>
     <unit id="adw.form-field.required">
@@ -2148,6 +2124,8 @@
     <unit id="adw.preferences-dialog.empty-description">
       <notes>
         <note category="location">preferences-dialog/preferences-dialog.ts</note>
+        <note category="location">shortcuts/shortcuts-dialog.ts</note>
+        <note category="location">tab-view/tab-overview.ts</note>
         <note category="gnome">libadwaita Try a different search</note>
       </notes>
       <segment state="translated">
@@ -2158,6 +2136,7 @@
     <unit id="adw.preferences-dialog.empty-title">
       <notes>
         <note category="location">preferences-dialog/preferences-dialog.ts</note>
+        <note category="location">shortcuts/shortcuts-dialog.ts</note>
         <note category="gnome">libadwaita No Results Found</note>
       </notes>
       <segment state="translated">
@@ -2241,26 +2220,6 @@
       <segment state="translated">
         <source>Disabled</source>
         <target>Inaktiverad</target>
-      </segment>
-    </unit>
-    <unit id="adw.shortcuts-dialog.empty-description">
-      <notes>
-        <note category="location">shortcuts/shortcuts-dialog.ts</note>
-        <note category="gnome">libadwaita Try a different search</note>
-      </notes>
-      <segment state="translated">
-        <source>Try a different search</source>
-        <target>Försök med en annan sökning</target>
-      </segment>
-    </unit>
-    <unit id="adw.shortcuts-dialog.empty-title">
-      <notes>
-        <note category="location">shortcuts/shortcuts-dialog.ts</note>
-        <note category="gnome">libadwaita No Results Found</note>
-      </notes>
-      <segment state="translated">
-        <source>No Results Found</source>
-        <target>Inga resultat hittades</target>
       </segment>
     </unit>
     <unit id="adw.shortcuts-dialog.search">
@@ -2438,16 +2397,6 @@
         <target>Inga flikar hittades</target>
       </segment>
     </unit>
-    <unit id="adw.tab-overview.no-results-hint">
-      <notes>
-        <note category="location">tab-view/tab-overview.ts</note>
-        <note category="gnome">libadwaita Try a different search</note>
-      </notes>
-      <segment state="translated">
-        <source>Try a different search</source>
-        <target>Försök med en annan sökning</target>
-      </segment>
-    </unit>
     <unit id="adw.tab-overview.pinned">
       <notes>
         <note category="location">tab-view/tab-overview.ts</note>
@@ -2595,6 +2544,7 @@
     </unit>
     <unit id="adw.time-entry.unavailable">
       <notes>
+        <note category="location">date-entry/date-time-entry.ts</note>
         <note category="location">time-entry/time-entry.ts</note>
       </notes>
       <segment state="initial">
@@ -2611,6 +2561,7 @@
     </unit>
     <unit id="adw.time-entry.unavailable-reason">
       <notes>
+        <note category="location">date-entry/date-time-entry.ts</note>
         <note category="location">time-entry/time-entry.ts</note>
       </notes>
       <segment state="initial">

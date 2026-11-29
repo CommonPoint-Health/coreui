@@ -10,53 +10,13 @@
 // box). libadwaita sets .undershoot-top / -bottom and .collapse-spacing from
 // code; here :has() selectors do it. Not ported: :backdrop, window.devel.
 
-@use '../styles/easing' as e;
 @use '../styles/mixins' as *;
 @use '../styles/tokens/colors.generated' as c;
 @use '../styles/tokens/shape.generated' as s;
 
-// GtkRevealer: 250ms ease-out-cubic (gtkrevealer.c), as AdwBanner.
-$ease-out-cubic: e.easing('ease-out-cubic');
 // The page behind flat bars: the undershoot covers its scrolled edge with it.
 $content-bg: var(--ac-toolbar-view-bg, var(--window-bg-color));
 $raised-shadow-color: color-mix(in srgb, var(--headerbar-shade-color) 50%, transparent);
-
-// A GtkRevealer. $slide-down: the child's bottom edge shows first (the
-// default, top bars); otherwise its top edge (slide-up, bottom bars).
-@mixin _revealer($slide-down: false) {
-  display: grid;
-  grid-template-rows: 0fr;
-  visibility: hidden;
-
-  @include motion {
-    transition:
-      grid-template-rows 250ms $ease-out-cubic,
-      visibility 0s 250ms;
-  }
-
-  &.revealed {
-    grid-template-rows: 1fr;
-    // inherit, not visible: bars inside something hidden (a closed bottom sheet) stay hidden.
-    visibility: inherit;
-
-    @include motion {
-      transition:
-        grid-template-rows 250ms $ease-out-cubic,
-        visibility 0s;
-    }
-  }
-
-  > .revealer-child {
-    min-block-size: 0;
-    overflow: hidden;
-
-    @if $slide-down {
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
-    }
-  }
-}
 
 @layer adw.components {
   // AdwToolbarView
@@ -84,12 +44,12 @@ $raised-shadow-color: color-mix(in srgb, var(--headerbar-shade-color) 50%, trans
 
     > .top-bar {
       grid-row: 1;
-      @include _revealer($slide-down: true);
+      @include revealer(inherit, $slide-down: true);
     }
 
     > .bottom-bar {
       grid-row: 3;
-      @include _revealer;
+      @include revealer(inherit);
     }
 
     > .content {
@@ -327,7 +287,7 @@ $raised-shadow-color: color-mix(in srgb, var(--headerbar-shade-color) 50%, trans
     display: block;
 
     > .revealer {
-      @include _revealer;
+      @include revealer(inherit);
 
       // adw: actionbar > revealer > box (L199–224)
       > .revealer-child > .box {
@@ -378,7 +338,7 @@ $raised-shadow-color: color-mix(in srgb, var(--headerbar-shade-color) 50%, trans
     display: block;
 
     > .revealer {
-      @include _revealer($slide-down: true);
+      @include revealer(inherit, $slide-down: true);
 
       // adw: searchbar > revealer > box (L121–162)
       > .revealer-child > .box {

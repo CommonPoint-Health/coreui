@@ -853,9 +853,10 @@ export class AdwColumnView<T> extends CdkTable<T> implements OnInit {
 
   /** Rows per Page Up / Down: the visible height of the scroll container (or window) in rows. */
   private pageSize(row: AdwColumnViewRow): number {
-    let el: HTMLElement | null = this._elementRef.nativeElement.parentElement;
+    const host: HTMLElement = this._elementRef.nativeElement;
+    let el = host.parentElement;
     while (el && !/(auto|scroll)/.test(getComputedStyle(el).overflowY)) el = el.parentElement;
-    const visible = el ? el.clientHeight : window.innerHeight;
+    const visible = el ? el.clientHeight : (host.ownerDocument.defaultView?.innerHeight ?? 0);
     return Math.max(1, Math.floor(visible / Math.max(1, row.element.offsetHeight)) - 1);
   }
 }

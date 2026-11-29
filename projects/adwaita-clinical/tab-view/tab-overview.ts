@@ -44,7 +44,8 @@ const SEARCH_PLACEHOLDER = $localize`:@@adw.tab-overview.search-placeholder:Sear
 const MORE = $localize`:@@adw.tab-overview.menu:Main Menu`;
 const NO_TABS = $localize`:@@adw.tab-overview.empty:No Open Tabs`;
 const NO_RESULTS = $localize`:@@adw.tab-overview.no-results:No Tabs Found`;
-const NO_RESULTS_HINT = $localize`:@@adw.tab-overview.no-results-hint:Try a different search`;
+// Shared with AdwPreferencesDialog: the same string, translated once.
+const NO_RESULTS_HINT = $localize`:@@adw.preferences-dialog.empty-description:Try a different search`;
 const NEW_TAB = $localize`:@@adw.tab-overview.new-tab:New Tab`;
 const CLOSE_TAB = $localize`:@@adw.tab.close:Close Tab`;
 const PINNED = $localize`:@@adw.tab-overview.pinned:Pinned`;

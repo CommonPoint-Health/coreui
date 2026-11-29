@@ -18,10 +18,10 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { NG_VALUE_ACCESSOR } from '@angular/forms';
 import { AdwIcon } from 'adwaita-clinical/icon';
 import { AdwSpinButton, type SpinButtonFormat, type SpinButtonParse } from 'adwaita-clinical/spin-button';
-import { AdwActionRowBase, ROW_TITLE } from './action-row';
+import { __AdwValueActionRow, ROW_TITLE } from './action-row';
 import { ADW_LIST_ROW, ROW_ACTIVATOR } from './list-base';
 import { type StatusVariant, __loadStyles, __optionalNumber, __trackInvalid } from 'adwaita-clinical';
 import { __AdwActionRowStyles } from './action-row-styles';
@@ -56,7 +56,7 @@ import { __AdwRowsStyles } from './rows-styles';
             [min]="min()" [max]="max()" [step]="step()" [page]="page()" [digits]="digits()"
             [wrap]="wrap()" [snapToTicks]="snapToTicks()"
             [parse]="parse()" [format]="format()" [inputMode]="inputMode()"
-            [disabled]="isDisabled()" [invalid]="invalid()" [variant]="variant()"
+            [disabled]="isDisabled()" [readonly]="readonly()" [invalid]="invalid()" [variant]="variant()"
             [aria-labelledby]="labelId()" [aria-describedby]="descriptionId()"
             (wrapped)="wrapped.emit()" />
         </div>
@@ -76,7 +76,7 @@ import { __AdwRowsStyles } from './rows-styles';
     '(focusout)': 'editing.set(false); onTouched()',
   },
 })
-export class AdwSpinRow extends AdwActionRowBase implements ControlValueAccessor, OnInit {
+export class AdwSpinRow extends __AdwValueActionRow<number | null> implements OnInit {
   /** Shared stylesheets, added to the page once (decision 0071). */
   protected readonly __styles = __loadStyles(__AdwListStyles, __AdwActionRowStyles, __AdwRowsStyles);
   private readonly injector = inject(Injector);
@@ -99,6 +99,8 @@ export class AdwSpinRow extends AdwActionRowBase implements ControlValueAccessor
   readonly wrap = input(false, { transform: booleanAttribute });
   /** Round typed values to the nearest step. */
   readonly snapToTicks = input(false, { transform: booleanAttribute });
+  /** The value shows and can be focused and copied, but not changed; see AdwSpinButton `readonly`. */
+  readonly readonly = input(false, { transform: booleanAttribute });
   /** Custom text → value conversion (AdwSpinRow::input); see AdwSpinButton `parse`. */
   readonly parse = input<SpinButtonParse | null>(null);
   /** Custom value → text conversion (AdwSpinRow::output); see AdwSpinButton `format`. */
@@ -113,9 +115,6 @@ export class AdwSpinRow extends AdwActionRowBase implements ControlValueAccessor
   /** Focus is inside the spin button (GTK's `.focused`). */
   protected readonly editing = signal(false);
   protected readonly invalid = signal(false);
-
-  private onChange: (value: number | null) => void = () => {};
-  protected onTouched: () => void = () => {};
 
   protected override ownControl(): HTMLElement | null {
     return this.spin()?.nativeElement.querySelector('.adw-spin-button-text') ?? null;
@@ -132,17 +131,5 @@ export class AdwSpinRow extends AdwActionRowBase implements ControlValueAccessor
 
   writeValue(value: number | null): void {
     this.value.set(value ?? null);
-  }
-
-  registerOnChange(fn: (value: number | null) => void): void {
-    this.onChange = fn;
-  }
-
-  registerOnTouched(fn: () => void): void {
-    this.onTouched = fn;
-  }
-
-  setDisabledState(disabled: boolean): void {
-    this.formDisabled.set(disabled);
   }
 }

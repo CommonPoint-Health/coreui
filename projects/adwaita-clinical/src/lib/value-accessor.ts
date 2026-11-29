@@ -5,8 +5,9 @@ import { AbstractControl, ControlValueAccessor, ValidationErrors, Validator } fr
 /**
  * The ControlValueAccessor plumbing every form control repeats: the registered callbacks and the
  * disabled state that forms set. Our own code because Angular forms leave it to each control.
- * Controls that already extend a widget base (buttons, action rows, lists) keep their own copy.
- * Internal shared foundation.
+ * Controls that already extend a widget base use the same plumbing on that base:
+ * `__AdwValueActionRow` (list), `__AdwValueButton` (button) and `AdwEntryRowBase` (list); a
+ * generic mixin would need an `any[]` constructor type. Internal shared foundation.
  */
 export abstract class __AdwValueAccessor<T> implements ControlValueAccessor {
   /** Disabled through the forms API (`control.disable()`). */

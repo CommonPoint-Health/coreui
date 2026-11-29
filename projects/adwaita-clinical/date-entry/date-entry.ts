@@ -53,6 +53,35 @@ export function __placeUnder(popover: AdwPopover, field: HTMLElement): void {
   popover.__owner.set(field);
 }
 
+/** In a date field, Enter reads the typed text and Alt+Down opens the calendar (APG Date Picker Dialog). Internal. */
+export function __dateFieldKeydown(event: KeyboardEvent, commit: () => void, openCalendar: () => void): void {
+  if (event.key === 'Enter') {
+    commit();
+  } else if (event.key === 'ArrowDown' && event.altKey) {
+    event.preventDefault();
+    openCalendar();
+  }
+}
+
+/** Shows the calendar popover under the field and, once rendered, moves the calendar to `day()` and focuses it. Internal. */
+export function __showCalendar(
+  popover: AdwPopover,
+  field: HTMLElement,
+  calendar: () => AdwCalendar,
+  day: () => Date,
+  injector: Injector,
+): void {
+  popover.show(field, 'none');
+  afterNextRender(
+    () => {
+      const c = calendar();
+      c.showDay(day());
+      c.focus();
+    },
+    { injector },
+  );
+}
+
 /**
  * A date typed in the locale's numeric form or chosen from a calendar
  * popover (AdwDateEntry; APG Date Picker Dialog). Value: a `Date` at local
@@ -323,12 +352,7 @@ export class AdwDateEntry extends __AdwValidatingValueAccessor<Date | null> impl
   }
 
   protected onKeydown(event: KeyboardEvent): void {
-    if (event.key === 'Enter') {
-      this.commit();
-    } else if (event.key === 'ArrowDown' && event.altKey) {
-      event.preventDefault();
-      this.openCalendar();
-    }
+    __dateFieldKeydown(event, () => this.commit(), () => this.openCalendar());
   }
 
   protected toggleCalendar(): void {
@@ -340,16 +364,9 @@ export class AdwDateEntry extends __AdwValidatingValueAccessor<Date | null> impl
   openCalendar(): void {
     if (this.isDisabled() || this.readonly()) return;
     this.commit();
-    this.popover().show(this.field().nativeElement, 'none');
+    const day = () => this.value() ?? this.today() ?? new Date();
+    __showCalendar(this.popover(), this.field().nativeElement, () => this.calendar(), day, this.injector);
     this.calendarOpen.set(true);
-    afterNextRender(
-      () => {
-        const calendar = this.calendar();
-        calendar.showDay(this.value() ?? this.today() ?? new Date());
-        calendar.focus();
-      },
-      { injector: this.injector },
-    );
   }
 
   protected pick(date: Date | null): void {

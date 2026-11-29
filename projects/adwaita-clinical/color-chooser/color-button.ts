@@ -16,8 +16,8 @@ import {
   DestroyRef,
   type OnInit,
 } from '@angular/core';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { AdwButton, __AdwButtonBase } from 'adwaita-clinical/button';
+import { NG_VALUE_ACCESSOR } from '@angular/forms';
+import { AdwButton, __AdwValueButton } from 'adwaita-clinical/button';
 import { ADW_DIALOG_DATA, AdwDialogDefault, AdwDialogRef, AdwDialogService } from 'adwaita-clinical/dialog';
 import { AdwHeaderBar } from 'adwaita-clinical/header-bar';
 import { AdwToolbarView, AdwTopBar } from 'adwaita-clinical/toolbar-view';
@@ -119,7 +119,7 @@ export class AdwColorDialogContent {
     ></span>
   `,
 })
-export class AdwColorButton extends __AdwButtonBase implements ControlValueAccessor, OnInit {
+export class AdwColorButton extends __AdwValueButton<string | null> implements OnInit {
   /** Shared stylesheets, added to the page once (decision 0071). */
   protected readonly __styles = __loadStyles(__AdwButtonStyles, __AdwColorChooserStyles);
   private readonly dialogs = inject(AdwDialogService);
@@ -148,9 +148,6 @@ export class AdwColorButton extends __AdwButtonBase implements ControlValueAcces
   });
   protected override readonly kind = computed<'text' | 'image' | 'image-text'>(() => 'image');
 
-  private onChange: (value: string | null) => void = () => {};
-  protected onTouched: () => void = () => {};
-
   /** Opens the colour dialog (gtk_color_dialog_choose_rgba). */
   open(): void {
     if (this.isDisabled()) return;
@@ -176,17 +173,5 @@ export class AdwColorButton extends __AdwButtonBase implements ControlValueAcces
 
   writeValue(value: string | null): void {
     this.value.set(value);
-  }
-
-  registerOnChange(fn: (value: string | null) => void): void {
-    this.onChange = fn;
-  }
-
-  registerOnTouched(fn: () => void): void {
-    this.onTouched = fn;
-  }
-
-  setDisabledState(disabled: boolean): void {
-    this.formDisabled.set(disabled);
   }
 }

@@ -85,34 +85,15 @@
     @include focus-ring($focus-state: $row-focus);
 
     &.activatable {
-      @media (hover: hover) {
-        &:hover {
-          background-color: c.$view_hover_color;
-        }
-      }
+      @include activatable-row-states(
+        c.$view_hover_color,
+        c.$view_active_color,
+        c.$view_selected_hover_color,
+        c.$view_selected_active_color
+      );
 
-      &:active {
-        background-color: c.$view_active_color;
-      }
-
-      &.has-open-popup {
-        background-color: c.$view_hover_color;
-      }
-
-      &#{$selected} {
-        @media (hover: hover) {
-          &:hover {
-            background-color: c.$view_selected_hover_color;
-          }
-        }
-
-        &:active {
-          background-color: c.$view_selected_active_color;
-        }
-
-        &.has-open-popup {
-          background-color: c.$view_selected_hover_color;
-        }
+      &#{$selected}.has-open-popup {
+        background-color: c.$view_selected_hover_color;
       }
     }
 
@@ -122,34 +103,10 @@
 
     // adw: row (L50–71), rows on an OSD surface.
     .osd &.activatable {
-      @media (hover: hover) {
-        &:hover {
-          background-color: c.$hover_color;
-        }
-      }
+      @include activatable-row-states(c.$hover_color, c.$active_color, c.$selected_hover_color, c.$selected_active_color);
 
-      &:active {
-        background-color: c.$active_color;
-      }
-
-      &.has-open-popup {
-        background-color: c.$hover_color;
-      }
-
-      &#{$selected} {
-        @media (hover: hover) {
-          &:hover {
-            background-color: c.$selected_hover_color;
-          }
-        }
-
-        &:active {
-          background-color: c.$selected_active_color;
-        }
-
-        &.has-open-popup {
-          background-color: c.$selected_hover_color;
-        }
+      &#{$selected}.has-open-popup {
+        background-color: c.$selected_hover_color;
       }
     }
 

@@ -23,11 +23,10 @@ import {
   signal,
   type Signal,
 } from '@angular/core';
-import { ControlValueAccessor } from '@angular/forms';
 import { FocusKeyManager } from '@angular/cdk/a11y';
 import { SelectionModel } from '@angular/cdk/collections';
 import { hasModifierKey } from '@angular/cdk/keycodes';
-import { __trackInvalid } from 'adwaita-clinical';
+import { __AdwValueAccessor, __trackInvalid } from 'adwaita-clinical';
 
 /**
  * GtkSelectionMode. `none`: a plain list (role `list`). The others make the
@@ -302,7 +301,7 @@ class ListKeyOption {
     '(focusout)': 'onFocusout($event)',
   },
 })
-export abstract class AdwListBase implements AdwListHost, ControlValueAccessor, OnInit {
+export abstract class AdwListBase extends __AdwValueAccessor<unknown> implements AdwListHost, OnInit {
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
@@ -326,7 +325,6 @@ export abstract class AdwListBase implements AdwListHost, ControlValueAccessor, 
   /** This list's rows, in order (not those of nested lists). */
   readonly rows: Signal<readonly AdwListRowBase[]> = computed(() => this.allRows().filter((r) => r.list === this));
 
-  private readonly formDisabled = signal(false);
   readonly isDisabled: Signal<boolean> = computed(() => this.disabled() || this.formDisabled());
   /** The bound form control is invalid and has been touched or changed. */
   protected readonly invalid = signal(false);
@@ -352,10 +350,8 @@ export abstract class AdwListBase implements AdwListHost, ControlValueAccessor, 
     return options.find((r) => r.selected()) ?? options[0] ?? null;
   });
 
-  private onChange: (value: unknown) => void = () => {};
-  private onTouched: () => void = () => {};
-
   constructor() {
+    super();
     effect(() => {
       const mode = this.selectionMode();
       const value = this.value();
@@ -585,18 +581,6 @@ export abstract class AdwListBase implements AdwListHost, ControlValueAccessor, 
 
   writeValue(value: unknown): void {
     this.value.set(value ?? (this.selectionMode() === 'multiple' ? [] : null));
-  }
-
-  registerOnChange(fn: (value: unknown) => void): void {
-    this.onChange = fn;
-  }
-
-  registerOnTouched(fn: () => void): void {
-    this.onTouched = fn;
-  }
-
-  setDisabledState(disabled: boolean): void {
-    this.formDisabled.set(disabled);
   }
 }
 

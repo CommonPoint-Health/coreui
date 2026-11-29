@@ -1796,7 +1796,7 @@ Domain C – Quality of life and bug fixes
     path for long lists).
   - [x] `Reorder and resize columns` story: the play function moved the column with Right in RTL too
     (direction-aware now). The full visual run had passed it; run on its own, RTL failed.
-- [ ] C4 consistency (with C2; see `docs/cleanup/report-2026-11-27.md`, SC / SD / SR items)
+- [x] C4 consistency (with C2; see `docs/cleanup/report-2026-11-27.md` (git `febd40f^`) and `docs/cleanup/report-2026-11-29.md`)
   - [x] Shared SCSS values: button colour family, `styles/_states.scss`, shared shadows and fills in
     `_mixins.scss`, `type()` mixin, numeric weights, dimmer opacity, navigation motion, `.tab-thumbnail`
     scope, a reason on every `!important` group. Compiled CSS identical or equivalent (ed629af)
@@ -1804,7 +1804,14 @@ Domain C – Quality of life and bug fixes
     for fixed control sizes, `sidebar-row-min-height`, `small-control-min-height` and
     `list-row-padding-block` keys, 82 % caption size. Icon sizes (SR-3) and 8 / 10 px gaps (SR-4) kept
   - [x] Kept as they are (maintainer): flat-button states and the disabled `filter` (SC-6, SC-10)
-  - [ ] Remaining `!important` removals (SC-12): each needs the visual suite
+  - [x] Remaining `!important` (SC-12): all four candidates kept. The carousel dots override an inline
+    `[style.opacity]`; the entry and spin button icon rules lose to more specific state rules without it.
+    Reasons corrected in the comments; compiled CSS unchanged
+  - [x] Third round (2026-11-29): template lint covers the row components (`tools/eslint-template-fragments.mjs`);
+    `readonly` on entry, spin and combo rows and the editable label (decision 0074 P10); shared CVA bases for rows
+    and buttons, date entry keyboard and calendar helpers, a chip host shared by tag entry and multi-combo, split view
+    sidebar inputs in a base class, `revealer` and `activatable-row-states` mixins; duplicate i18n IDs merged;
+    no global `window` read left
 - [x] Resizable split view sidebar (`navigation`): opt-in `resizable` and `[(sidebarWidth)]` (sp) on
   `adw-navigation-split-view` and `adw-overlay-split-view`; a separator over the sidebar's inner edge built
   like the paned divider (shared key helper), within the min / max widths, side by side only. Not in

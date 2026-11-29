@@ -14,8 +14,6 @@
 
 // adw: ADW_EASE (adw-easing.c), the entry row's empty-title animation (150ms).
 $ease: e.easing('ease');
-// GtkRevealer: 250ms ease-out-cubic (gtkrevealer.c).
-$ease-out-cubic: e.easing('ease-out-cubic');
 
 @layer adw.components {
   // button row
@@ -353,31 +351,7 @@ $ease-out-cubic: e.easing('ease-out-cubic');
     }
 
     > .revealer {
-      display: grid;
-      grid-template-rows: 0fr;
-      visibility: hidden;
-
-      @include motion {
-        transition:
-          grid-template-rows 250ms $ease-out-cubic,
-          visibility 0s 250ms;
-      }
-
-      &.revealed {
-        grid-template-rows: 1fr;
-        visibility: visible;
-
-        @include motion {
-          transition:
-            grid-template-rows 250ms $ease-out-cubic,
-            visibility 0s;
-        }
-      }
-
-      > .revealer-child {
-        min-block-size: 0;
-        overflow: hidden;
-      }
+      @include revealer;
     }
 
     .nested {

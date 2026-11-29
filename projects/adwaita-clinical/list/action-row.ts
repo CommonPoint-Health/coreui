@@ -12,6 +12,7 @@ import {
   input,
   numberAttribute,
 } from '@angular/core';
+import type { ControlValueAccessor } from '@angular/forms';
 import { AdwIcon, type IconName } from 'adwaita-clinical/icon';
 import { ADW_LIST_ROW, AdwListRowBase, ROW_ACTIVATOR, type RowSearchText } from './list-base';
 import { __uniqueId as uniqueId, __loadStyles } from 'adwaita-clinical';
@@ -105,6 +106,30 @@ export abstract class AdwActionRowBase extends AdwListRowBase {
   /** @internal */
   override searchText(): RowSearchText {
     return { title: this.title(), subtitle: this.subtitle() };
+  }
+}
+
+/**
+ * The ControlValueAccessor plumbing of __AdwValueAccessor, for the action rows that are form
+ * controls (switch, spin and combo rows); they already extend AdwActionRowBase, so they cannot extend it. Internal.
+ */
+@Directive()
+export abstract class __AdwValueActionRow<T> extends AdwActionRowBase implements ControlValueAccessor {
+  protected onChange: (value: T) => void = () => {};
+  protected onTouched: () => void = () => {};
+
+  abstract writeValue(value: T | null): void;
+
+  registerOnChange(fn: (value: T) => void): void {
+    this.onChange = fn;
+  }
+
+  registerOnTouched(fn: () => void): void {
+    this.onTouched = fn;
+  }
+
+  setDisabledState(disabled: boolean): void {
+    this.formDisabled.set(disabled);
   }
 }
 

@@ -352,9 +352,10 @@ export class AdwDateTimeEntry extends __AdwValidatingValueAccessor<Date | null> 
     });
     const text = fmt.formatRange(range.start, range.end);
     const reason = range.reason;
+    // Shared with AdwTimeEntry: the same strings, translated once.
     const message = reason
-      ? $localize`:@@adw.date-time-entry.unavailable-reason:${text}:RANGE: is unavailable; ${reason}:REASON:`
-      : $localize`:@@adw.date-time-entry.unavailable:${text}:RANGE: is unavailable`;
+      ? $localize`:@@adw.time-entry.unavailable-reason:${text}:RANGE: is unavailable; ${reason}:REASON:`
+      : $localize`:@@adw.time-entry.unavailable:${text}:RANGE: is unavailable`;
     return { range, message };
   });
 

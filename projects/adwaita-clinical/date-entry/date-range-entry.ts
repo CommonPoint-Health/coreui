@@ -31,7 +31,7 @@ import { startOfDay } from 'date-fns';
 import { AdwCalendar, __DateRangeSet, __dayKey as dayKey, type AdwDateRange } from 'adwaita-clinical/calendar';
 import { AdwIcon } from 'adwaita-clinical/icon';
 import { AdwPopover } from 'adwaita-clinical/popover';
-import { __placeUnder } from './date-entry';
+import { __dateFieldKeydown, __placeUnder, __showCalendar } from './date-entry';
 import { datePlaceholder, formatDate, parseDate, parseError, validateDate, type AdwDateErrors, type AdwDateOverride } from './date-format';
 import { ADW_OVERRIDABLE, __ADW_OVERRIDE_PRESENTER, __overrideDescription, __statusClass, __uniqueId as uniqueId, type AdwOverridable, type StatusVariant, __loadStyles, __AdwValidatingValueAccessor } from 'adwaita-clinical';
 import { __AdwDateEntryStyles } from './date-entry-styles';
@@ -419,12 +419,7 @@ export class AdwDateRangeEntry extends __AdwValidatingValueAccessor<AdwDateRange
   }
 
   protected onKeydown(event: KeyboardEvent): void {
-    if (event.key === 'Enter') {
-      this.commit();
-    } else if (event.key === 'ArrowDown' && event.altKey) {
-      event.preventDefault();
-      this.openCalendar();
-    }
+    __dateFieldKeydown(event, () => this.commit(), () => this.openCalendar());
   }
 
   protected toggleCalendar(): void {
@@ -436,16 +431,9 @@ export class AdwDateRangeEntry extends __AdwValidatingValueAccessor<AdwDateRange
   openCalendar(): void {
     if (this.isDisabled() || this.readonly()) return;
     this.commit();
-    this.popover().show(this.field().nativeElement, 'none');
+    const day = () => this.calendarRange()?.start ?? this.today() ?? new Date();
+    __showCalendar(this.popover(), this.field().nativeElement, () => this.calendar(), day, this.injector);
     this.calendarOpen.set(true);
-    afterNextRender(
-      () => {
-        const calendar = this.calendar();
-        calendar.showDay(this.calendarRange()?.start ?? this.today() ?? new Date());
-        calendar.focus();
-      },
-      { injector: this.injector },
-    );
   }
 
   /** The calendar's first click: the start fills in and the end clears until it is chosen. */

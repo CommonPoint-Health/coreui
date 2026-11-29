@@ -97,7 +97,8 @@ const meta: Meta<AdwBoxedList> = {
           'Angular forms; options hold no controls; a click selects and activates (`activateOnSingleClick`, on; off, a double click activates). Specialised rows: `adw-button-row`, `adw-switch-row` ' +
           '(`[(active)]`), `adw-entry-row` / `adw-password-entry-row` (`[(text)]`, floating title, apply button), ' +
           '`adw-spin-row` (`[(value)]`) and `adw-expander-row` (`[(expanded)]`, nested rows); the value rows ' +
-          'work with Angular forms. `adw-link-row` (`uri`, `[(visited)]`, `activateLink`) opens a link, in a new tab ' +
+          'work with Angular forms. Entry, password entry, spin and combo rows take `readonly`: the value shows ' +
+          'and can be focused, but not changed (a combo row\'s list stays closed). `adw-link-row` (`uri`, `[(visited)]`, `activateLink`) opens a link, in a new tab ' +
           'unless it is `mailto:`. `adw-list-header` (`headingLevel`) heads a section of an `adw-list-box`. Rows built on ' +
           'the action row take `titleSelectable` / `subtitleSelectable`; spin rows take `parse` / `format`. ' +
           'Harnesses: `adwaita-clinical/list/testing`.',
@@ -295,6 +296,25 @@ export const InvalidRows: Story = {
           <adw-password-entry-row title="Password" [formControl]="password" />
           <adw-spin-row title="Dose" subtitle="mg, at most 1000" [min]="0" [max]="2000" [step]="50" [formControl]="dose" />
           <adw-combo-row title="Route" [formControl]="route">
+            <adw-option value="po">Oral</adw-option>
+            <adw-option value="iv">Intravenous</adw-option>
+          </adw-combo-row>
+        </adw-boxed-list>
+      </div>`,
+  }),
+};
+
+/** Read-only rows: the value shows and can be focused and copied, but not changed. */
+export const ReadonlyRows: Story = {
+  render: () => ({
+    props: { room: '4B', password: 'hunter2', dose: 250, route: 'iv' },
+    template: `
+      <div class="background" style="${page}">
+        <adw-boxed-list>
+          <adw-entry-row title="Room" readonly [(text)]="room" />
+          <adw-password-entry-row title="Password" readonly [(text)]="password" />
+          <adw-spin-row title="Dose" subtitle="mg" [min]="0" [max]="1000" [step]="50" readonly [(value)]="dose" />
+          <adw-combo-row title="Route" readonly [(value)]="route">
             <adw-option value="po">Oral</adw-option>
             <adw-option value="iv">Intravenous</adw-option>
           </adw-combo-row>

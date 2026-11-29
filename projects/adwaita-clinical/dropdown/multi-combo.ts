@@ -26,7 +26,7 @@ import {
 import { Directionality } from '@angular/cdk/bidi';
 import { NG_VALUE_ACCESSOR } from '@angular/forms';
 import { __observeResize, __uniqueId as uniqueId, __statusClass, type StatusVariant, __loadStyles, __trackInvalid, __AdwValueAccessor } from 'adwaita-clinical';
-import { AdwChip, __ADW_CHIP_HOST, type __AdwChipHost } from 'adwaita-clinical/chip';
+import { AdwChip, __ADW_CHIP_HOST, __AdwFieldChipHost } from 'adwaita-clinical/chip';
 import { AdwIcon, type IconName } from 'adwaita-clinical/icon';
 import { AdwSpinner } from 'adwaita-clinical/spinner';
 import {
@@ -143,11 +143,11 @@ import { __AdwEntryWrapperStyles } from 'adwaita-clinical/entry';
   providers: [
     { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => AdwMultiCombo), multi: true },
     { provide: ADW_OPTION_PARENT, useExisting: forwardRef(() => AdwMultiCombo) },
-    { provide: __ADW_CHIP_HOST, useExisting: forwardRef(() => AdwMultiCombo) },
+    { provide: __ADW_CHIP_HOST, useFactory: () => inject(AdwMultiCombo).__chipHost },
   ],
   host: { class: 'adw-multi-combo' },
 })
-export class AdwMultiCombo<T = unknown> extends __AdwValueAccessor<T[]> implements OnInit, AdwOptionParent, __AdwChipHost, MultipleDropdownHost<T> {
+export class AdwMultiCombo<T = unknown> extends __AdwValueAccessor<T[]> implements OnInit, AdwOptionParent, MultipleDropdownHost<T> {
   /** Shared stylesheets, added to the page once (decision 0071). */
   protected readonly __styles = __loadStyles(__AdwEntryWrapperStyles, __AdwDropdownStyles);
   private readonly injector = inject(Injector);
@@ -190,8 +190,6 @@ export class AdwMultiCombo<T = unknown> extends __AdwValueAccessor<T[]> implemen
   readonly searchEnabled = signal(false).asReadonly();
 
   readonly controlDisabled = computed(() => this.disabled() || this.formDisabled());
-  /** @internal (chip host) */
-  readonly isDisabled = this.controlDisabled;
   private readonly controlInvalid = signal(false);
   protected readonly isInvalid = computed(() => this.invalid() || this.controlInvalid());
   protected readonly statusClass = computed(() => __statusClass(this.isInvalid(), this.variant()));
@@ -214,6 +212,8 @@ export class AdwMultiCombo<T = unknown> extends __AdwValueAccessor<T[]> implemen
   private readonly moreEl = viewChild.required<ElementRef<HTMLElement>>('more');
   private readonly popupEl = viewChild.required<ElementRef<HTMLElement>>('popup');
   private readonly chips = viewChildren(AdwChip);
+  /** @internal */
+  readonly __chipHost = new __AdwFieldChipHost(() => this.controlDisabled(), () => this.chips(), () => this.focus(), this.injector);
   /** Labels of chosen values whose options have gone (async sources). */
   private readonly labels = new Map<unknown, string>();
   private readonly icons = new Map<unknown, IconName | null>();
@@ -310,38 +310,6 @@ export class AdwMultiCombo<T = unknown> extends __AdwValueAccessor<T[]> implemen
 
   __optionHovered(option: AdwOption): void {
     this.dropdown.__optionHovered(option);
-  }
-
-  /** @internal (chip host) The remove buttons stay out of the tab order. */
-  tabIndexOf(): number {
-    return -1;
-  }
-
-  /** @internal */
-  readonly selectionMode = () => 'none' as const;
-
-  /** @internal */
-  isSelected(): boolean {
-    return false;
-  }
-
-  /** @internal */
-  toggle(): void {}
-
-  /** @internal */
-  focused(): void {}
-
-  /** @internal Focus goes to the next chip, or to the field after the last one. */
-  willRemove(chip: AdwChip): void {
-    const index = this.chips().indexOf(chip);
-    afterNextRender(
-      () => {
-        const next = this.chips()[index];
-        if (next) next.focus();
-        else this.focus();
-      },
-      { injector: this.injector },
-    );
   }
 
   protected onFieldClick(event: MouseEvent): void {

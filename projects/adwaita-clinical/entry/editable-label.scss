@@ -23,6 +23,10 @@
       overflow-wrap: anywhere;
     }
 
+    &[aria-readonly='true'] {
+      cursor: auto;
+    }
+
     &[aria-disabled='true'] {
       cursor: default;
       filter: opacity(var(--disabled-opacity));

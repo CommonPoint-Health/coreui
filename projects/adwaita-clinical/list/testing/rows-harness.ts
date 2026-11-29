@@ -82,6 +82,11 @@ export class AdwSpinRowHarness extends AdwActionRowHarness {
     return (await this.spin()).getValue();
   }
 
+  /** Whether the value cannot be changed. */
+  async isReadonly(): Promise<boolean> {
+    return (await this.spin()).isReadonly();
+  }
+
   /** Whether the row draws its focus ring (`.focused`). */
   async isFocusedRow(): Promise<boolean> {
     return (await this.host()).hasClass('focused');
@@ -132,6 +137,11 @@ export class AdwEntryRowHarness extends AdwRowHarnessBase {
 
   async isInvalid(): Promise<boolean> {
     return (await (await this.field()).getAttribute('aria-invalid')) === 'true';
+  }
+
+  /** Whether the text cannot be changed (`readonly`, or `editable` off). */
+  async isReadonly(): Promise<boolean> {
+    return (await this.field()).getProperty<boolean>('readOnly');
   }
 
   async hasApplyButton(): Promise<boolean> {

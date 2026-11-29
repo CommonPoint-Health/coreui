@@ -190,8 +190,9 @@ function depth(el: Element | null): number {
 
 const TITLE = $localize`:@@adw.shortcuts-dialog.title:Keyboard Shortcuts`;
 const SEARCH = $localize`:@@adw.shortcuts-dialog.search:Search shortcuts`;
-const EMPTY_TITLE = $localize`:@@adw.shortcuts-dialog.empty-title:No Results Found`;
-const EMPTY_DESCRIPTION = $localize`:@@adw.shortcuts-dialog.empty-description:Try a different search`;
+// Shared with AdwPreferencesDialog: the same strings, translated once.
+const EMPTY_TITLE = $localize`:@@adw.preferences-dialog.empty-title:No Results Found`;
+const EMPTY_DESCRIPTION = $localize`:@@adw.preferences-dialog.empty-description:Try a different search`;
 
 /** The shortcuts dialog's contents (AdwShortcutsDialog). Internal. */
 @Component({

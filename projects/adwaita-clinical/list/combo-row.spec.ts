@@ -25,6 +25,10 @@ import { AdwComboRowHarness } from './testing/combo-row-harness';
         <adw-option value="mg">mg</adw-option>
         <adw-option value="ml">mL</adw-option>
       </adw-combo-row>
+      <adw-combo-row id="locked" title="Form" readonly [(value)]="form">
+        <adw-option value="tab">Tablet</adw-option>
+        <adw-option value="cap">Capsule</adw-option>
+      </adw-combo-row>
       <adw-combo-row id="single" title="Ward">
         <adw-option value="1">Cardiology</adw-option>
       </adw-combo-row>
@@ -38,6 +42,7 @@ import { AdwComboRowHarness } from './testing/combo-row-harness';
 class Host {
   readonly route = signal<string | null>('po');
   readonly unit = new FormControl<string | null>(null, Validators.required);
+  readonly form = signal<string | null>('tab');
 }
 
 describe('AdwComboRow', () => {
@@ -60,6 +65,21 @@ describe('AdwComboRow', () => {
     expect(document.getElementById(trigger.getAttribute('aria-describedby')!)!.textContent).toBe('How it is given');
     expect(trigger.textContent!.trim()).toBe('Oral');
     expect(await route.getValueText()).toBe('Oral');
+  });
+
+  it('readonly: shows the value, can be focused, and the list stays closed', async () => {
+    const { host, row } = setup();
+    const locked = await row('locked');
+    expect(await locked.isReadonly()).toBe(true);
+    expect(await locked.getValueText()).toBe('Tablet');
+    await locked.open();
+    expect(await locked.isOpen()).toBe(false);
+    await locked.focus();
+    await locked.pressKey(TestKey.DOWN_ARROW, { alt: true });
+    await locked.pressKey(TestKey.ENTER);
+    expect(await locked.isOpen()).toBe(false);
+    expect(host.form()).toBe('tab');
+    expect(await (await row('route')).isReadonly()).toBe(false);
   });
 
   it('opens a list pointing at the arrow and chooses with a click', async () => {

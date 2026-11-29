@@ -6,7 +6,9 @@ import {
   Component,
   ElementRef,
   InjectionToken,
+  Injector,
   ViewEncapsulation,
+  afterNextRender,
   booleanAttribute,
   computed,
   inject,
@@ -45,6 +47,46 @@ export interface AdwChipHost {
 
 /** @internal */
 export const ADW_CHIP_HOST = new InjectionToken<AdwChipHost>('ADW_CHIP_HOST');
+
+/**
+ * The chip host of a field that shows its values as removable chips before its text (tag entry,
+ * multi-combo): the remove buttons stay out of the tab order, and after a removal focus goes to
+ * the next chip, or to the field after the last one. Internal.
+ */
+export class __AdwFieldChipHost implements AdwChipHost {
+  readonly selectionMode = () => 'none' as const;
+
+  constructor(
+    readonly isDisabled: () => boolean,
+    private readonly chips: () => readonly AdwChip[],
+    private readonly focusField: () => void,
+    private readonly injector: Injector,
+  ) {}
+
+  tabIndexOf(): number {
+    return -1;
+  }
+
+  isSelected(): boolean {
+    return false;
+  }
+
+  toggle(): void {}
+
+  focused(): void {}
+
+  willRemove(chip: AdwChip): void {
+    const index = this.chips().indexOf(chip);
+    afterNextRender(
+      () => {
+        const next = this.chips()[index];
+        if (next) next.focus();
+        else this.focusField();
+      },
+      { injector: this.injector },
+    );
+  }
+}
 
 /**
  * A compact pill for a value, a tag or a filter (AdwChip).

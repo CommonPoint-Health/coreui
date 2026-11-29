@@ -19,6 +19,36 @@ $not-selected: ':not([aria-selected="true"])';
 // A row has focus itself (an option) or through its stretched activator.
 $row-focus: ':is(:focus-visible, :has(> .adw-row-activator:focus-visible))';
 
+// adw: _lists.scss  row.activatable (L50–71): hover, press and an open popup fill an
+// activatable row, with their own fills while it is selected.
+@mixin activatable-row-states($hover, $active, $selected-hover, $selected-active) {
+  @media (hover: hover) {
+    &:hover {
+      background-color: $hover;
+    }
+  }
+
+  &:active {
+    background-color: $active;
+  }
+
+  &.has-open-popup {
+    background-color: $hover;
+  }
+
+  &#{$selected} {
+    @media (hover: hover) {
+      &:hover {
+        background-color: $selected-hover;
+      }
+    }
+
+    &:active {
+      background-color: $selected-active;
+    }
+  }
+}
+
 @function overlay($color) {
   @return linear-gradient($color, $color);
 }

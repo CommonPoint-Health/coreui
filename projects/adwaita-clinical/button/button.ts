@@ -18,7 +18,7 @@ import {
   type OnInit,
   output,
 } from '@angular/core';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { type ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { AdwIcon } from 'adwaita-clinical/icon';
 import { __AdwDisabledLink, __loadStyles, __trackInvalid, __twoWay } from 'adwaita-clinical';
 import { AdwButtonContent } from './button-content';
@@ -96,6 +96,30 @@ export abstract class AdwButtonBase {
 }
 
 /**
+ * The ControlValueAccessor plumbing of __AdwValueAccessor, for the buttons that are form
+ * controls (toggle and colour buttons); they already extend AdwButtonBase, so they cannot extend it. Internal.
+ */
+@Directive()
+export abstract class __AdwValueButton<T> extends AdwButtonBase implements ControlValueAccessor {
+  protected onChange: (value: T) => void = () => {};
+  protected onTouched: () => void = () => {};
+
+  abstract writeValue(value: T | null): void;
+
+  registerOnChange(fn: (value: T) => void): void {
+    this.onChange = fn;
+  }
+
+  registerOnTouched(fn: () => void): void {
+    this.onTouched = fn;
+  }
+
+  setDisabledState(disabled: boolean): void {
+    this.formDisabled.set(disabled);
+  }
+}
+
+/**
  * A push button with libadwaita's look, on a native `<button>` or `<a>`.
  *
  * ```html
@@ -148,7 +172,7 @@ export class AdwButton extends AdwButtonBase {
     '(blur)': 'onTouched()',
   },
 })
-export class AdwToggleButton extends AdwButtonBase implements ControlValueAccessor, OnInit {
+export class AdwToggleButton extends __AdwValueButton<boolean> implements OnInit {
   /** Shared stylesheets, added to the page once (decision 0071). */
   protected readonly __styles = __loadStyles(__AdwButtonStyles);
   /** Whether the button is pressed (GtkToggleButton:active). */
@@ -160,9 +184,6 @@ export class AdwToggleButton extends AdwButtonBase implements ControlValueAccess
   private readonly destroyRef = inject(DestroyRef);
   /** The bound form control is invalid and has been touched or changed. */
   protected readonly invalid = signal(false);
-
-  private onChange: (value: boolean) => void = () => {};
-  protected onTouched: () => void = () => {};
 
   ngOnInit(): void {
     __trackInvalid(this.injector, this.destroyRef, this.invalid);
@@ -178,17 +199,5 @@ export class AdwToggleButton extends AdwButtonBase implements ControlValueAccess
 
   writeValue(value: boolean | null): void {
     this.activeState.set(!!value);
-  }
-
-  registerOnChange(fn: (value: boolean) => void): void {
-    this.onChange = fn;
-  }
-
-  registerOnTouched(fn: () => void): void {
-    this.onTouched = fn;
-  }
-
-  setDisabledState(disabled: boolean): void {
-    this.formDisabled.set(disabled);
   }
 }

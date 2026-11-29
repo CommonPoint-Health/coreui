@@ -12,8 +12,6 @@ import {
   forwardRef,
   inject,
   input,
-  model,
-  numberAttribute,
   signal,
   untracked,
   type Signal,
@@ -25,12 +23,12 @@ import { ADW_NAVIGATION_HOST, AdwNavigationPage, type AdwNavigationHost, type Na
 import { NavigationTransitions } from './navigation-view';
 import {
   ADW_SPLIT_VIEW,
+  __AdwSplitViewSidebar,
   AdwSplitHandle,
   AdwSplitContent,
   AdwSplitSidebar,
   sidebarWidth,
   type AdwSplitViewHost,
-  type SidebarPosition,
 } from './split-view-base';
 import { __AdwNavigationStyles } from './navigation-styles';
 import { __AdwSidebarStyles } from 'adwaita-clinical/sidebar';
@@ -88,7 +86,7 @@ import { __AdwSidebarStyles } from 'adwaita-clinical/sidebar';
     '(keydown)': 'onKeydown($event)',
   },
 })
-export class AdwNavigationSplitView implements AdwNavigationHost, AdwSplitViewHost {
+export class AdwNavigationSplitView extends __AdwSplitViewSidebar implements AdwNavigationHost, AdwSplitViewHost {
   /** Shared stylesheets, added to the page once (decision 0071). */
   protected readonly __styles = __loadStyles(__AdwSidebarStyles, __AdwNavigationStyles);
   private readonly breakpoints = inject(BreakpointService);
@@ -97,32 +95,11 @@ export class AdwNavigationSplitView implements AdwNavigationHost, AdwSplitViewHo
 
   /** Show one pane at a time (AdwNavigationSplitView:collapsed). */
   readonly collapsed = input(false, { transform: booleanAttribute });
-  /** Collapse while this libadwaita breakpoint condition matches, e.g. `max-width: 400sp`. */
-  readonly collapseAt = input<string | null>(null);
   /** Collapsed: whether the content is shown instead of the sidebar (AdwNavigationSplitView:show-content). */
   readonly showContent = input(false, { transform: booleanAttribute });
   readonly showContentChange = output<boolean>();
   /** Current `showContent`: follows the input; `set()` changes it from code and emits `showContentChange`. */
   readonly showContentState = __twoWay(this.showContent, this.showContentChange);
-  /** The sidebar's side (AdwNavigationSplitView:sidebar-position). */
-  readonly sidebarPosition = input<SidebarPosition>('start');
-  /** Minimum sidebar width in sp (AdwNavigationSplitView:min-sidebar-width). */
-  readonly minSidebarWidth = input(180, { transform: numberAttribute });
-  /** Maximum sidebar width in sp (AdwNavigationSplitView:max-sidebar-width). */
-  readonly maxSidebarWidth = input(280, { transform: numberAttribute });
-  /** Preferred sidebar width as a fraction of the view (AdwNavigationSplitView:sidebar-width-fraction). */
-  readonly sidebarWidthFraction = input(0.25, { transform: numberAttribute });
-  /**
-   * Side by side, the user can resize the sidebar by dragging its edge or with
-   * the keyboard (not in libadwaita; decision 0049). Off by default.
-   */
-  readonly resizable = input(false, { transform: booleanAttribute });
-  /**
-   * The sidebar width the user set, sp, kept between `minSidebarWidth` and
-   * `maxSidebarWidth`; null (default) follows `sidebarWidthFraction`. Only
-   * used while `resizable`; bind it to save the width.
-   */
-  readonly sidebarWidth = model<number | null>(null);
   /** Slide between the panes when collapsed. Off with reduced motion. */
   readonly animateTransitions = input(true, { transform: booleanAttribute });
 
@@ -160,6 +137,7 @@ export class AdwNavigationSplitView implements AdwNavigationHost, AdwSplitViewHo
   private wasShowing: boolean | null = null;
 
   constructor() {
+    super();
     // Collapsed: swipe back from the content to the sidebar, as in a navigation view.
     this.transitions.enableSwipeBack(
       this.el,

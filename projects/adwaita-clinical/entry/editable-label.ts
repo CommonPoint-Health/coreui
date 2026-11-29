@@ -57,11 +57,12 @@ const HINT = $localize`:@@adw.editable-label.hint:Press Enter to edit`;
     class: 'adw-editable-label',
     '[class.editing]': 'editingState()',
     '[class]': 'statusClass()',
-    '[attr.role]': 'editingState() ? null : "button"',
+    '[attr.role]': 'editingState() ? null : readonly() ? "textbox" : "button"',
     '[attr.tabindex]': 'editingState() ? null : isDisabled() ? -1 : 0',
-    '[attr.aria-label]': 'editingState() ? null : accessibleName()',
-    '[attr.aria-description]': 'editingState() || isDisabled() ? null : hint',
+    '[attr.aria-label]': 'editingState() ? null : readonly() ? label() || null : accessibleName()',
+    '[attr.aria-description]': 'editingState() || isDisabled() || readonly() ? null : hint',
     '[attr.aria-disabled]': 'isDisabled() ? "true" : null',
+    '[attr.aria-readonly]': 'readonly() && !editingState() ? "true" : null',
     '[attr.aria-invalid]': 'invalid() ? "true" : null',
     '(click)': 'onClick($event)',
     '(keydown)': 'onHostKeydown($event)',
@@ -94,6 +95,11 @@ export class AdwEditableLabel extends __AdwValueAccessor<string> implements OnIn
   readonly label = input('');
   /** Not editable (GtkEditable:editable = FALSE); also set by a disabled form control. */
   readonly disabled = input(false, { transform: booleanAttribute });
+  /**
+   * The text shows and can be focused and copied, but not edited: a read-only text box
+   * (`role="textbox"`, `aria-readonly`) named by `label`, instead of a button.
+   */
+  readonly readonly = input(false, { transform: booleanAttribute });
   /**
    * A status colour (decision 0068), e.g. `warning` for a value outside the
    * reference range. A failed validation shows `error` instead. Say what the
@@ -136,7 +142,7 @@ export class AdwEditableLabel extends __AdwValueAccessor<string> implements OnIn
     });
     afterRenderEffect(() => {
       // Becoming uneditable stops editing, discarding the edit (GtkEditable:editable notify).
-      if (this.isDisabled() && this.editingState()) this.stopEditing(false);
+      if ((this.isDisabled() || this.readonly()) && this.editingState()) this.stopEditing(false);
     });
     this.destroyRef.onDestroy(() => this.clearStopSoon());
   }
@@ -147,7 +153,7 @@ export class AdwEditableLabel extends __AdwValueAccessor<string> implements OnIn
 
   /** Shows the text field (gtk_editable_label_start_editing). */
   startEditing(): void {
-    if (this.isDisabled() || this.editingState()) return;
+    if (this.isDisabled() || this.readonly() || this.editingState()) return;
     this.editingState.set(true);
   }
 

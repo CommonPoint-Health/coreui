@@ -12,6 +12,7 @@
 @use '../styles/tokens/colors.generated' as c;
 @use '../styles/tokens/shape.generated' as s;
 @use '../styles/states' as st;
+@use '../list/list-mixins' as lm;
 
 $selected: st.$selected;
 $rows: ':is(.row, .adw-row)';
@@ -121,31 +122,7 @@ $rows: ':is(.row, .adw-row)';
       }
 
       &.activatable {
-        @media (hover: hover) {
-          &:hover {
-            background-color: c.$hover_color;
-          }
-        }
-
-        &:active {
-          background-color: c.$active_color;
-        }
-
-        &.has-open-popup {
-          background-color: c.$hover_color;
-        }
-
-        &#{$selected} {
-          @media (hover: hover) {
-            &:hover {
-              background-color: c.$selected_hover_color;
-            }
-          }
-
-          &:active {
-            background-color: c.$selected_active_color;
-          }
-        }
+        @include lm.activatable-row-states(c.$hover_color, c.$active_color, c.$selected_hover_color, c.$selected_active_color);
       }
 
       @include high-contrast {

@@ -52,7 +52,7 @@ function entryRowTemplate(suffix: string): string {
                [id]="inputId"
                [type]="textType()"
                [value]="text()"
-               [readOnly]="!editable()"
+               [readOnly]="!isEditable()"
                [disabled]="isDisabled()"
                [attr.autocomplete]="autocomplete()"
                [attr.inputmode]="inputMode()"
@@ -73,7 +73,7 @@ function entryRowTemplate(suffix: string): string {
           </button>
         }
         @if (showEditIcon()) {
-          <adw-icon class="edit-icon" name="adw-entry-edit-symbolic" [class.disabled]="!editable()" />
+          <adw-icon class="edit-icon" name="adw-entry-edit-symbolic" [class.disabled]="!isEditable()" />
         }
       </div>
       <div class="suffixes"><ng-content select="[adwRowSuffix]" />${suffix}</div>
@@ -108,6 +108,8 @@ export abstract class AdwEntryRowBase extends AdwListRowBase implements ControlV
   readonly text = model<string>('');
   /** Whether the text can be edited (GtkEditable:editable); read-only otherwise. */
   readonly editable = input(true, { transform: booleanAttribute });
+  /** The text shows and can be focused and copied, but not changed (the text field's `readonly`). */
+  readonly readonly = input(false, { transform: booleanAttribute });
   /** Show an apply button after the text changes; Enter applies too (AdwEntryRow:show-apply-button). */
   readonly showApplyButton = input(false, { transform: booleanAttribute });
   /** The text in the monospace font (`.monospace`). */
@@ -142,11 +144,13 @@ export abstract class AdwEntryRowBase extends AdwListRowBase implements ControlV
   /** The type of the text field. */
   protected abstract textType(): string;
 
+  protected readonly isEditable = computed(() => this.editable() && !this.readonly());
+
   /** Title large in the field while there is nothing to show (adw-entry-row.c update_empty). */
   protected readonly isEmpty = computed(
-    () => !this.text() && !(this.editing() && this.editable()) && !this.textChanged(),
+    () => !this.text() && !(this.editing() && this.isEditable()) && !this.textChanged(),
   );
-  protected readonly showEditIcon = computed(() => !this.textChanged() && (!this.editing() || !this.editable()));
+  protected readonly showEditIcon = computed(() => !this.textChanged() && (!this.editing() || !this.isEditable()));
   protected readonly showIndicatorNow = computed(() => this.editing() && this.showIndicator());
 
   private onChange: (value: string) => void = () => {};

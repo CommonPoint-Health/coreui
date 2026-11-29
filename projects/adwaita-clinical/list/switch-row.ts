@@ -15,10 +15,10 @@ import {
   input,
   output,
 } from '@angular/core';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { NG_VALUE_ACCESSOR } from '@angular/forms';
 import { AdwIcon } from 'adwaita-clinical/icon';
 import { AdwSwitch } from 'adwaita-clinical/switch';
-import { AdwActionRowBase, ROW_TITLE } from './action-row';
+import { __AdwValueActionRow, ROW_TITLE } from './action-row';
 import { ADW_LIST_ROW, AdwActivatableWidget, ROW_ACTIVATOR } from './list-base';
 import { __AdwActionRowStyles } from './action-row-styles';
 import { __AdwListStyles } from './list-styles';
@@ -63,7 +63,7 @@ import { __loadStyles, __trackInvalid, __twoWay } from 'adwaita-clinical';
     '(focusout)': 'onTouched()',
   },
 })
-export class AdwSwitchRow extends AdwActionRowBase implements ControlValueAccessor, OnInit {
+export class AdwSwitchRow extends __AdwValueActionRow<boolean> implements OnInit {
   /** Shared stylesheets, added to the page once (decision 0071). */
   protected readonly __styles = __loadStyles(__AdwListStyles, __AdwActionRowStyles);
   private readonly injector = inject(Injector);
@@ -78,9 +78,6 @@ export class AdwSwitchRow extends AdwActionRowBase implements ControlValueAccess
   /** The bound form control is invalid and has been touched or changed. */
   protected readonly invalid = signal(false);
 
-  private onChange: (value: boolean) => void = () => {};
-  protected onTouched: () => void = () => {};
-
   ngOnInit(): void {
     __trackInvalid(this.injector, this.destroyRef, this.invalid);
   }
@@ -92,17 +89,5 @@ export class AdwSwitchRow extends AdwActionRowBase implements ControlValueAccess
 
   writeValue(value: boolean | null): void {
     this.activeState.set(!!value);
-  }
-
-  registerOnChange(fn: (value: boolean) => void): void {
-    this.onChange = fn;
-  }
-
-  registerOnTouched(fn: () => void): void {
-    this.onTouched = fn;
-  }
-
-  setDisabledState(disabled: boolean): void {
-    this.formDisabled.set(disabled);
   }
 }

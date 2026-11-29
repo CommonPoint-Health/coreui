@@ -20,7 +20,7 @@ import {
   signal,
 } from '@angular/core';
 import { ControlContainer, FormGroupDirective, NgControl, NgForm, Validators, type ValidationErrors } from '@angular/forms';
-import { ADW_OVERRIDABLE, __ADW_OVERRIDE_PRESENTER, __uniqueId as uniqueId, __loadStyles } from 'adwaita-clinical';
+import { ADW_OVERRIDABLE, __ADW_OVERRIDE_PRESENTER, __overrideDescription, __uniqueId as uniqueId, __loadStyles } from 'adwaita-clinical';
 import { AdwIcon } from 'adwaita-clinical/icon';
 import { __AdwFormFieldStyles } from './form-field-styles';
 
@@ -198,7 +198,7 @@ export class AdwFormField {
   protected readonly undoLabel = $localize`:@@adw.form-field.undo-override:Undo`;
   protected readonly overrideNeededText = $localize`:@@adw.form-field.override-needed:. Using it needs an override.`;
   protected overridingText(message: string): string {
-    return $localize`:@@adw.form-field.overriding:Overriding: ${message}:MESSAGE:`;
+    return __overrideDescription(message);
   }
   /** Given to a control that has no id. */
   private readonly controlId = uniqueId('adw-form-field-control');

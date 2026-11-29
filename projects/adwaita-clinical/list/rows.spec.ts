@@ -49,6 +49,8 @@ import {
       <adw-expander-row title="Reminders" showEnableSwitch [(enableExpansion)]="reminders">
         <adw-action-row title="Daily" />
       </adw-expander-row>
+      <adw-entry-row title="MRN" readonly [(text)]="mrn" />
+      <adw-spin-row title="Weight" readonly [(value)]="weight" />
     </adw-boxed-list>
   `,
 })
@@ -62,6 +64,8 @@ class Host {
   readonly dose = new FormControl<number | null>(10);
   readonly open = signal(false);
   readonly reminders = signal(true);
+  readonly mrn = signal('100234');
+  readonly weight = signal<number | null>(70);
 }
 
 describe('list rows', () => {
@@ -162,6 +166,16 @@ describe('list rows', () => {
       expect(host.applied).toBe(2);
     });
 
+    it('readonly: the text field is read-only, with no edit affordance', async () => {
+      const { fixture, loader } = setup();
+      const row = await loader.getHarness(AdwEntryRowHarness.with({ title: 'MRN' }));
+      expect(await row.isReadonly()).toBe(true);
+      expect(await row.getText()).toBe('100234');
+      expect(fixture.nativeElement.querySelector('adw-entry-row:last-of-type .edit-icon.disabled')).not.toBeNull();
+      const editable = await loader.getHarness(AdwEntryRowHarness.with({ title: 'Preferred name' }));
+      expect(await editable.isReadonly()).toBe(false);
+    });
+
     it('password row: hidden text, peek toggle', async () => {
       const { fixture, loader } = setup();
       const row = await loader.getHarness(AdwEntryRowHarness.with({ title: 'Password' }));
@@ -191,6 +205,16 @@ describe('list rows', () => {
       expect(await row.isFocusedRow()).toBe(true);
       host.dose.disable();
       expect(await spin.isDisabled()).toBe(true);
+    });
+
+    it('readonly: keys and buttons leave the value', async () => {
+      const { host, loader } = setup();
+      const row = await loader.getHarness(AdwSpinRowHarness.with({ title: 'Weight' }));
+      expect(await row.isReadonly()).toBe(true);
+      const spin = await row.getSpinButton();
+      await spin.press('up');
+      expect(host.weight()).toBe(70);
+      expect(await spin.canIncrease()).toBe(false);
     });
 
     it('shows the touched control failing validation on its spin button', async () => {
