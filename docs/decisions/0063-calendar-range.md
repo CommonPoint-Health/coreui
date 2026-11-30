@@ -11,10 +11,10 @@ chosen, and shows two months for ranges (decision 0051; mockups `date-entry` and
 
 ## Decision
 
-- **`AdwDateRange`** (`{ start, end, reason? }`, whole days, both ends inclusive) lives in
+- **`CpuiDateRange`** (`{ start, end, reason? }`, whole days, both ends inclusive) lives in
   `calendar` and is shared by the date entries. Days are compared as calendar-day numbers
   (`Date.UTC(y, m, d)`), never as instants, so no time zone moves a range.
-- **`unavailable: readonly AdwDateRange[]`.** Sorted and merged once when the input changes
+- **`unavailable: readonly CpuiDateRange[]`.** Sorted and merged once when the input changes
   (overlapping or touching ranges become one block; the given ranges are kept for their
   `reason`), so a lookup is a binary search. Unavailable days get `aria-disabled="true"`, the
   disabled look (30 %) and a line-through, which tells them apart from days outside

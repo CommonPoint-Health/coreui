@@ -1,0 +1,82 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Derived from libadwaita src/stylesheet/widgets/_lists.scss (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
+//
+// Values and mixins shared by the list and row styles. Emits no CSS.
+
+@use '../styles/mixins' as *;
+@use '../styles/tokens/colors.generated' as c;
+@use '../styles/tokens/shape.generated' as s;
+@use '../styles/states' as st;
+
+// adw: _lists.scss  $row_transition (L1–3)
+$row-transition:
+  background-color 200ms s.$ease-out-quad,
+  background-image 200ms s.$ease-out-quad,
+  border-radius 200ms s.$ease-out-quad;
+
+$selected: st.$selected;
+$not-selected: ':not([aria-selected="true"])';
+// A row has focus itself (an option) or through its stretched activator.
+$row-focus: ':is(:focus-visible, :has(> .cpui-row-activator:focus-visible))';
+
+// adw: _lists.scss  row.activatable (L50–71): hover, press and an open popup fill an
+// activatable row, with their own fills while it is selected.
+@mixin activatable-row-states($hover, $active, $selected-hover, $selected-active) {
+  @media (hover: hover) {
+    &:hover {
+      background-color: $hover;
+    }
+  }
+
+  &:active {
+    background-color: $active;
+  }
+
+  &.has-open-popup {
+    background-color: $hover;
+  }
+
+  &#{$selected} {
+    @media (hover: hover) {
+      &:hover {
+        background-color: $selected-hover;
+      }
+    }
+
+    &:active {
+      background-color: $selected-active;
+    }
+  }
+}
+
+@function overlay($color) {
+  @return linear-gradient($color, $color);
+}
+
+// adw: _lists.scss  %boxed_list_row (L363–385). Entry and spin rows draw
+// their focus ring while their control has focus (`.focused`, L295–301).
+@mixin boxed-list-row {
+  @include focus-ring($offset: -1px, $transition: $row-transition, $focus-state: $row-focus);
+
+  border-block-end: 1px solid var(--card-shade-color);
+
+  @include high-contrast {
+    border-block-end-color: c.$border_color;
+  }
+
+  &#{$not-selected}.activatable {
+    @media (hover: hover) {
+      &:hover {
+        background-color: color-mix(in srgb, currentColor 3%, transparent);
+      }
+    }
+
+    &:active {
+      background-color: color-mix(in srgb, currentColor 8%, transparent);
+    }
+
+    &.has-open-popup {
+      background-color: color-mix(in srgb, currentColor 3%, transparent);
+    }
+  }
+}

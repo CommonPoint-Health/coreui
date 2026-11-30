@@ -1,6 +1,6 @@
 # Global menu
 
-Part of the [Tauri interop plan](README.md), milestone T4. Moves an app's `AdwMenuBar` into the
+Part of the [Tauri interop plan](README.md), milestone T4. Moves an app's `CpuiMenuBar` into the
 system menu bar where the desktop has one, keeps it in sync, and hides the in-window bar.
 
 ## Where a global menu exists
@@ -26,24 +26,24 @@ service or the registrar leaves the bus, `NameOwnerChanged`), the in-window bar 
 |---|---|
 | `gtk-main/gtk/gtkapplication-quartz-menu.c`, `gtkapplication-quartz.c` | how GTK maps a menu model onto `NSMenu`: app menu, standard items, accelerators, live updates |
 | `gtk-main/gtk/gtkmenutracker.c`, `gtkmenutrackeritem.c` | walking a menu model into sections / submenus and tracking changes |
-| `gtk-main/gtk/gtkpopovermenubar.c` | the in-window bar's model (already ported as `AdwMenuBar`) |
+| `gtk-main/gtk/gtkpopovermenubar.c` | the in-window bar's model (already ported as `CpuiMenuBar`) |
 
 ## Core hooks
 
-- `AdwMenuBar` exposes a read-only model: `items(): Signal<readonly AdwMenuBarItemModel[]>`, each
-  with its label and its `AdwPopoverMenu`. Menus, sections and items expose the inputs already
+- `CpuiMenuBar` exposes a read-only model: `items(): Signal<readonly CpuiMenuBarItemModel[]>`, each
+  with its label and its `CpuiPopoverMenu`. Menus, sections and items expose the inputs already
   there (`label`, `disabled`, `accel`, `iconName`, `submenu`, kind, `checked`, section `label` and
   `displayHint`).
-- `AdwMenuItem.activate()`: public; runs the same path as a click (toggle check / radio, emit
+- `CpuiMenuItem.activate()`: public; runs the same path as a click (toggle check / radio, emit
   `activated`). Native activations call it.
-- `ADW_MENU_BAR_PRESENTER`: `{ present(bar: AdwMenuBar): AdwMenuBarPresentation }`, where the
+- `CPUI_MENU_BAR_PRESENTER`: `{ present(bar: CpuiMenuBar): CpuiMenuBarPresentation }`, where the
   presentation says `inline` or `native` (a signal, since a host can come and go). When native,
-  `AdwMenuBar` keeps its content projected (queries and outputs keep working) but sets `hidden`
+  `CpuiMenuBar` keeps its content projected (queries and outputs keep working) but sets `hidden`
   and `inert` on its host so it takes no space and no focus. The default presenter is inline.
 
 ## Bridge: `NativeMenuPresenter`
 
-In `ac-tauri-bridge` (`src/lib/menu/`), provided as `ADW_MENU_BAR_PRESENTER` by
+In `cpui-tauri-bridge` (`src/lib/menu/`), provided as `CPUI_MENU_BAR_PRESENTER` by
 `provideTauriBridge()`.
 
 1. **Serialize.** Walk the model into a plain tree: stable ids (`menuIndex/sectionIndex/itemIndex`
@@ -59,9 +59,9 @@ In `ac-tauri-bridge` (`src/lib/menu/`), provided as `ADW_MENU_BAR_PRESENTER` by
 4. **Accelerators.** GTK format → Tauri format: `<Primary>` → `CmdOrCtrl`, `<Control>` → `Ctrl`
    (on macOS `Ctrl`, not Cmd), `<Shift>`, `<Alt>` → `Alt` / `Option`, key names (`Delete`,
    `Page_Up` → `PageUp` …). Unconvertible accelerators are shown as text only. Reuse the parser
-   from `adwaita-clinical/shortcuts` (decision 0030).
+   from `commonpoint-health-coreui/shortcuts` (decision 0030).
 5. **Shortcut de-duplication.** When an item's accelerator is native, the native menu fires the
-   action. The presenter tells `AdwShortcutRegistry` to skip bindings whose action is a native
+   action. The presenter tells `CpuiShortcutRegistry` to skip bindings whose action is a native
    menu item, so one key press runs one action. Review item 2 checks the event order per webview.
 
 ## macOS specifics
@@ -69,7 +69,7 @@ In `ac-tauri-bridge` (`src/lib/menu/`), provided as `ADW_MENU_BAR_PRESENTER` by
 - **App menu.** macOS puts the first submenu under the app name. The presenter prepends one with
   About, Settings… (`<Primary>comma`), Services, Hide, Hide Others, Show All, Quit
   (`PredefinedMenuItem`s), and moves matching app items into it by role.
-- **Roles.** A `data-ac-menu-role` attribute on `adw-menu-item`s
+- **Roles.** A `data-cpui-menu-role` attribute on `cpui-menu-item`s
   (`about | preferences | quit | close-window | minimize | zoom | fullscreen | undo | redo | cut |
   copy | paste | select-all | help`) places items in the standard menus and lets macOS-native
   predefined items replace them (keeping the app's action for `about`, `preferences`, `quit`).
@@ -115,7 +115,7 @@ Registration:
      window), which the module exports and hides from the window;
   3. activations come back through Tauri's menu events, into the same `activate()` path.
   If the module is loaded but no host is running, the module leaves the `GtkMenuBar` visible.
-  The plugin then removes the muda menu and the in-window `AdwMenuBar` comes back. Review item 5
+  The plugin then removes the muda menu and the in-window `CpuiMenuBar` comes back. Review item 5
   checks that muda's `GtkMenuBar` carries everything the serializer emits (check / radio,
   accelerators, sections); what it cannot carry is a known limitation of this path.
 

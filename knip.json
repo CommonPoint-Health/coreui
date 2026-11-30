@@ -3,15 +3,15 @@
   "workspaces": {
     ".": {
       "entry": [
-        "projects/adwaita-clinical/**/public-api.ts",
-        "projects/adwaita-clinical/**/index.ts",
-        "projects/adwaita-clinical/**/*.spec.ts",
-        "projects/adwaita-clinical/**/*.stories.ts",
-        "projects/ac-tauri-bridge/**/public-api.ts",
+        "projects/coreui/**/public-api.ts",
+        "projects/coreui/**/index.ts",
+        "projects/coreui/**/*.spec.ts",
+        "projects/coreui/**/*.stories.ts",
+        "projects/cpui-tauri-bridge/**/public-api.ts",
         ".storybook/*.ts",
         "e2e/**/*.ts",
         "tools/*.mjs",
-        "projects/adwaita-clinical/styles/*.test.mjs"
+        "projects/coreui/styles/*.test.mjs"
       ],
       "project": [
         "projects/**/*.ts",

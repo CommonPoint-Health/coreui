@@ -3,20 +3,20 @@
 // Global stylesheet for the library's own Storybook. Builds with
 // $accent-contrast-strict so any preset below WCAG AA fails the build
 // (CLAUDE.md §6.5).
-@use '../projects/adwaita-clinical/styles' as adw with (
+@use '../projects/coreui/styles' as cpui with (
   $accent-contrast-strict: true,
-  $font-path: '/assets/adwaita-clinical/fonts',
+  $font-path: '/assets/commonpoint-health-coreui/fonts',
   // Demo brand colours for the Foundations/Colors "Brand" story (decision 0052):
   // one darkened for white text, one kept with dark text, one lightened on dark.
   $brand-colors: ('demo-navy': #1f3a5f, 'demo-sun': #f2b705, 'demo-sky': #4a90d9)
 );
 
-@include adw.core;
+@include cpui.core;
 
 // adw: widgets/_inspector.scss  adaptive-preview .device-view (L22–89). The adaptive
 // preview decorator (.storybook/adaptive-preview.ts, decision 0038); Storybook only.
 // The device body is a fixed near-black in both schemes, as upstream's.
-.ac-adaptive-preview {
+.cpui-adaptive-preview {
   display: grid;
   place-items: center;
   padding: 24px;
@@ -27,27 +27,27 @@
     background: #101013;
     box-shadow: 0 0 0 2px rgb(255 255 255 / 15%);
     margin: 2px;
-    padding: var(--ac-preview-top-bezel) var(--ac-preview-side-bezel) var(--ac-preview-bottom-bezel);
-    border-radius: var(--ac-preview-top-device-corner) var(--ac-preview-top-device-corner)
-      var(--ac-preview-bottom-device-corner) var(--ac-preview-bottom-device-corner);
+    padding: var(--cpui-preview-top-bezel) var(--cpui-preview-side-bezel) var(--cpui-preview-bottom-bezel);
+    border-radius: var(--cpui-preview-top-device-corner) var(--cpui-preview-top-device-corner)
+      var(--cpui-preview-bottom-device-corner) var(--cpui-preview-bottom-device-corner);
 
     // A rotated phone: the bezels follow the rotation (top bezel at the inline start).
     &.landscape {
-      padding: var(--ac-preview-side-bezel) var(--ac-preview-bottom-bezel) var(--ac-preview-side-bezel)
-        var(--ac-preview-top-bezel);
-      border-radius: var(--ac-preview-top-device-corner) var(--ac-preview-bottom-device-corner)
-        var(--ac-preview-bottom-device-corner) var(--ac-preview-top-device-corner);
+      padding: var(--cpui-preview-side-bezel) var(--cpui-preview-bottom-bezel) var(--cpui-preview-side-bezel)
+        var(--cpui-preview-top-bezel);
+      border-radius: var(--cpui-preview-top-device-corner) var(--cpui-preview-bottom-device-corner)
+        var(--cpui-preview-bottom-device-corner) var(--cpui-preview-top-device-corner);
     }
   }
 
   .screen-view {
     display: grid;
-    grid-template-rows: var(--ac-preview-top-bar) minmax(0, 1fr) var(--ac-preview-bottom-bar);
-    inline-size: var(--ac-preview-screen-width);
-    block-size: var(--ac-preview-screen-height);
+    grid-template-rows: var(--cpui-preview-top-bar) minmax(0, 1fr) var(--cpui-preview-bottom-bar);
+    inline-size: var(--cpui-preview-screen-width);
+    block-size: var(--cpui-preview-screen-height);
     overflow: hidden;
-    border-radius: var(--ac-preview-top-screen-corner) var(--ac-preview-top-screen-corner)
-      var(--ac-preview-bottom-screen-corner) var(--ac-preview-bottom-screen-corner);
+    border-radius: var(--cpui-preview-top-screen-corner) var(--cpui-preview-top-screen-corner)
+      var(--cpui-preview-bottom-screen-corner) var(--cpui-preview-bottom-screen-corner);
     background: var(--window-bg-color);
     color: var(--window-fg-color);
   }
@@ -70,7 +70,7 @@
   grid-template-columns: 1fr 1fr;
   gap: 12px;
 
-  @include adw.breakpoint(small, $in: bin) {
+  @include cpui.breakpoint(small, $in: bin) {
     grid-template-columns: 1fr;
   }
 }
@@ -81,7 +81,7 @@
 // swatches, so forced colours leave them as drawn.
 .ac-story-scheme-light,
 .ac-story-scheme-dark {
-  @include adw.scheme-tokens;
+  @include cpui.scheme-tokens;
   background-color: var(--window-bg-color);
   forced-color-adjust: none;
 }

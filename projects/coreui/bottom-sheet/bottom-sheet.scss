@@ -1,0 +1,335 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Derived from libadwaita src/stylesheet/widgets/_bottom-sheet.scss (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
+// Layout from src/adw-bottom-sheet.c (adw_bottom_sheet_size_allocate).
+//
+// CpuiBottomSheet (`.cpui-bottom-sheet`): bottom-sheet > (content, dimming,
+// sheet > (stack > (widget > (sheet, drag-handle), button > bottom bar), outline))
+// is host > (.content, .dimming, .sheet > (.sheet-page, .bottom-bar-page, ::after)).
+// GTK's flush-left / flush-right are .flush-start / .flush-end here (logical).
+
+@use 'sass:map';
+@use '../styles/mixins' as *;
+@use '../styles/spring';
+@use '../styles/tokens/colors.generated' as c;
+@use '../styles/tokens/shape.generated' as s;
+
+// adw-bottom-sheet.c: SPRING_DAMPING 0.8, SPRING_STIFFNESS 400; the stack crossfades in 100ms.
+$sheet-spring: spring.spring(0.8, 400);
+// TOP_PADDING_*: 30px up to a 720px tall bottom sheet, then lerp towards 120px at 1440px (and on).
+$top-padding: max(30px, calc((100% - 720px) * 0.125 + 30px));
+$bar-height: var(--cpui-bottom-sheet-bar-height, 0px);
+$align: var(--cpui-bottom-sheet-align, 0.5);
+
+@layer cpui.components {
+  .cpui-bottom-sheet {
+    position: relative;
+    display: block;
+    min-block-size: 0;
+    // Clips the sheet where it slides below the edge (gtk_widget_set_overflow
+    // HIDDEN). Paint containment rather than overflow: nothing scrolls there.
+    contain: paint;
+
+    // The content takes the whole area, under the sheet.
+    > .content {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+
+      > * {
+        flex: 1 1 auto;
+        min-block-size: 0;
+      }
+    }
+
+    // adw: bottom-sheet > dimming (L2–4)
+    > .dimming {
+      position: absolute;
+      inset: 0;
+      background-color: $dimming-color;
+      opacity: 0;
+      pointer-events: none;
+
+      @include motion {
+        transition: opacity map.get($sheet-spring, duration) ease-out;
+      }
+
+      &.visible {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      @include forced-colors {
+        background-color: transparent;
+      }
+    }
+
+    // adw: bottom-sheet > sheet (L6–16)
+    > .sheet {
+      position: absolute;
+      inset-block-end: 0;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      box-sizing: border-box;
+      // The sheet's natural width, at most the whole width (sheet_width = MIN (nat, width)).
+      inline-size: max-content;
+      max-inline-size: 100%;
+      min-block-size: $bar-height;
+      max-block-size: calc(100% - #{$top-padding});
+      // sheet_x = (width - sheet_width) × align, mirrored in RTL.
+      inset-inline-start: calc(#{$align} * 100%);
+      translate: calc(#{$align} * -100%) calc(100% - #{$bar-height});
+      border-start-start-radius: s.$dialog_radius;
+      border-start-end-radius: s.$dialog_radius;
+      outline: none;
+      box-shadow: $sheet-shadow, 0 0 0 1px $sheet-outline-color;
+
+      @include rtl {
+        translate: calc(#{$align} * 100%) calc(100% - #{$bar-height});
+      }
+
+      @include high-contrast {
+        box-shadow: $sheet-shadow, 0 0 0 1px $sheet-outline-color-hc;
+      }
+
+      @include motion {
+        transition:
+          translate map.get($sheet-spring, duration) map.get($sheet-spring, easing),
+          border-radius 100ms ease-out,
+          box-shadow 250ms ease;
+      }
+
+      &.full-width {
+        inline-size: 100%;
+      }
+
+      &.open {
+        translate: calc(#{$align} * -100%) var(--cpui-bottom-sheet-drag, 0px);
+
+        @include rtl {
+          translate: calc(#{$align} * 100%) var(--cpui-bottom-sheet-drag, 0px);
+        }
+      }
+
+      // Following the pointer while the handle is dragged.
+      &.dragging {
+        transition: none;
+      }
+
+      // Closed without a bottom bar: off screen, then hidden (not focusable).
+      &.hidden {
+        visibility: hidden;
+        box-shadow: none;
+
+        @include motion {
+          transition:
+            translate map.get($sheet-spring, duration) map.get($sheet-spring, easing),
+            visibility 0s map.get($sheet-spring, duration);
+        }
+      }
+
+      // adw: > outline (L26–37, flush L75–103): a 1px light line inside the top and the sides
+      // that do not touch the edges. GTK draws inset box-shadows; borders take logical sides.
+      &::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        box-sizing: border-box;
+        border: 1px solid c.$window_outline_color;
+        border-block-end: none;
+        border-radius: inherit;
+        pointer-events: none;
+
+        @include high-contrast {
+          border-color: c.$window_outline_color_hc;
+        }
+      }
+
+      &.flush-start::after {
+        border-inline-start: none;
+      }
+
+      &.flush-end::after {
+        border-inline-end: none;
+      }
+
+      // adw: &.bottom-bar (L105–152): the closed sheet showing the bottom bar.
+      &.bottom-bar:not(.open) {
+        box-shadow:
+          0 0 0 1px color-mix(in srgb, var(--shade-color) 75%, transparent),
+          $bottom-bar-sheet-shadow;
+
+        @include high-contrast {
+          box-shadow:
+            0 0 0 1px $bottom-bar-sheet-outline-color-hc,
+            $bottom-bar-sheet-shadow;
+        }
+
+        &.flush-start {
+          border-start-start-radius: 0;
+        }
+
+        &.flush-end {
+          border-start-end-radius: 0;
+        }
+
+        // The outline only shows in high contrast.
+        &::after {
+          border-color: transparent;
+
+          @include high-contrast {
+            border-color: c.$window_outline_color_hc;
+          }
+        }
+      }
+
+      // Forced colors: shadows are gone; a CanvasText frame on the top and sides.
+      @include forced-colors {
+        border: 1px solid CanvasText;
+        border-block-end: none;
+
+        &::after {
+          display: none;
+        }
+      }
+
+      // The stack: the sheet and the bottom bar crossfade (100ms, adw-bottom-sheet.c; GtkStack's
+      // crossfade is linear); the one that faded out is then hidden.
+      > .sheet-page,
+      > .bottom-bar-page {
+        border-start-start-radius: inherit;
+        border-start-end-radius: inherit;
+        transition: visibility 0s;
+
+        @include motion {
+          transition:
+            opacity 100ms linear,
+            visibility 0s;
+        }
+      }
+
+      > .sheet-page {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+        min-block-size: 0;
+        overflow: hidden;
+
+        > .cpui-bottom-sheet-sheet {
+          flex: 1 1 auto;
+          min-block-size: 0;
+          overflow: auto;
+        }
+      }
+
+      &:not(.open) > .sheet-page,
+      &.open > .bottom-bar-page {
+        opacity: 0;
+        visibility: hidden;
+        transition: visibility 0s 100ms;
+
+        @include motion {
+          transition:
+            opacity 100ms linear,
+            visibility 0s 100ms;
+        }
+      }
+
+      > .bottom-bar-page {
+        position: absolute;
+        inset-block-start: 0;
+        inset-inline: 0;
+        overflow: hidden;
+      }
+
+
+      // adw: > stack > widget > drag-handle (L18–24). The pointer area around it is larger.
+      .drag-handle-area {
+        position: absolute;
+        inset-block-start: 0;
+        inset-inline: 0;
+        z-index: 2;
+        display: flex;
+        justify-content: center;
+        inline-size: 84px;
+        block-size: 36px;
+        margin-inline: auto;
+        cursor: grab;
+        touch-action: none;
+
+        > .drag-handle {
+          min-inline-size: 54px;
+          block-size: 6px;
+          margin-block-start: 15px;
+          border-radius: 99px;
+          background-color: color-mix(in srgb, currentColor 25%, transparent);
+
+          @include forced-colors {
+            background-color: CanvasText;
+          }
+        }
+      }
+
+      &.dragging .drag-handle-area {
+        cursor: grabbing;
+      }
+
+      // adw: > stack > button (L39–64): the bottom bar opens the sheet when clicked.
+      .bottom-bar-button {
+        appearance: none;
+        position: absolute;
+        inset: 0;
+        margin: 0;
+        padding: 0;
+        border: none;
+        border-radius: inherit;
+        background: none;
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+
+        @include focus-ring($outer: true, $offset: 0px, $transition: s.$button_transition);
+
+        @media (hover: hover) {
+          &:hover {
+            background: c.$view_hover_color;
+          }
+        }
+
+        &:active {
+          background: c.$view_active_color;
+        }
+
+        @include forced-colors {
+          @media (hover: hover) {
+            &:hover {
+              outline: 1px solid Highlight;
+              outline-offset: -1px;
+            }
+          }
+        }
+      }
+
+      // The bar's content lies over the button and lets clicks through, except on controls.
+      .bottom-bar-content {
+        position: relative;
+        pointer-events: none;
+
+        :is(a[href], button, input, select, textarea, label, summary, [tabindex]) {
+          pointer-events: auto;
+        }
+      }
+
+      // adw: &.has-drag-handle toolbarview .top-bar > windowhandle (L154–160): room for the handle.
+      &.has-drag-handle .cpui-toolbar-view > .top-bar > .revealer-child > .box {
+        min-block-size: 36px;
+      }
+
+      &.has-drag-handle .cpui-toolbar-view .cpui-toolbar-view > .top-bar > .revealer-child > .box {
+        min-block-size: 0;
+      }
+    }
+  }
+}

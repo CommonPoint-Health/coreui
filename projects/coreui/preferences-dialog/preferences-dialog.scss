@@ -1,0 +1,110 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Derived from libadwaita src/adw-preferences-dialog.ui (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
+//
+// CpuiPreferencesDialog (`.cpui-preferences-dialog`, inside the dialog sheet `.preferences`). libadwaita has
+// no stylesheet rules of its own for it: this is the layout its .ui gets from GTK's boxes, so the toast
+// overlay, navigation view and toolbar views fill the sheet and the pages scroll themselves.
+
+@use '../styles/mixins' as *;
+
+@layer cpui.components {
+  // The toast overlay is the dialog's child: as tall as the sheet, and the navigation view fills it.
+  .adw-toast-overlay.cpui-preferences-dialog {
+    block-size: 100%;
+    min-block-size: 0;
+
+    > .cpui-navigation-view {
+      block-size: 100%;
+      min-block-size: 0;
+    }
+
+    > .page-pool {
+      display: none;
+    }
+
+    // adw: CpuiBreakpointBin width-request 360, height-request 150
+    .cpui-navigation-page {
+      min-block-size: 0;
+    }
+
+    .cpui-toolbar-view.root {
+      block-size: 100%;
+      flex: 1 1 auto;
+      min-inline-size: min(360px, 100%);
+      min-block-size: 150px;
+    }
+
+    .cpui-toolbar-view.pages {
+      block-size: 100%;
+      min-block-size: 0;
+
+      &[hidden] {
+        display: none;
+      }
+    }
+
+    .cpui-view-stack,
+    .cpui-view-stack-page {
+      display: flex;
+      flex-direction: column;
+      min-block-size: 0;
+    }
+
+    .cpui-view-stack {
+      flex: 1 1 auto;
+    }
+
+    .cpui-view-stack-page {
+      flex: 1 1 auto;
+
+      &[hidden] {
+        display: none;
+      }
+
+      > .cpui-preferences-page {
+        flex: 1 1 auto;
+      }
+    }
+
+    .search-results,
+    .no-results {
+      flex: 1 1 auto;
+      min-block-size: 0;
+    }
+
+    // adw-preferences-dialog.ui content_stack and title_stack: GtkStack crossfades (200ms, its
+    // default; linear, gtk_stack_snapshot_crossfade) between the pages and the search results, and
+    // between the title and the search entry. The incoming child fades in; the outgoing one goes at once.
+    .search-results,
+    .no-results,
+    .pages,
+    .cpui-header-bar .cpui-clamp.search {
+      @include motion {
+        animation: ac-preferences-crossfade 200ms linear;
+      }
+    }
+
+    // adw: CpuiClamp tightening-threshold 300, maximum-size 400 around the search entry
+    // Basis 0: the clamp's width comes from the title area, not from the child it sizes.
+    // The title area takes all free room while it holds the search (GTK gives the title
+    // widget whatever the size-grouped sides leave); otherwise it is content-sized, and the
+    // clamp's width would depend on when it and the header bar measured.
+    .cpui-header-bar > .box > .center:has(> .cpui-clamp.search) {
+      flex: 1000 1 0;
+    }
+
+    // Centred as CpuiClamp centres its child; the entry wrapper sets its own margins.
+    .cpui-header-bar .cpui-clamp.search {
+      display: flex;
+      justify-content: center;
+      flex: 1 1 0;
+      min-inline-size: 0;
+    }
+  }
+}
+
+@keyframes ac-preferences-crossfade {
+  from {
+    opacity: 0;
+  }
+}

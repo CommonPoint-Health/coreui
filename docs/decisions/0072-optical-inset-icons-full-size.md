@@ -4,7 +4,7 @@ Date: 2026-11-27 · Status: accepted (maintainer)
 
 ## Context
 
-21 line-art specialty icons in the Adwaita Clinical icon set (`beaker`, `cardiology`, `neurology`,
+21 line-art specialty icons in the CommonPoint Health CoreUI icon set (`beaker`, `cardiology`, `neurology`,
 `oncology`, …) carry `data-optical-inset` (`crowded` or `standard`): their artwork sits in a
 top-level group with a centred `translate(t t) scale(s)` (s = 0.82 or 0.90). The scale also thins
 their 1.15 stroke to 0.94–1.03 px. Next to the set's usual 2 px outlines they look smaller and

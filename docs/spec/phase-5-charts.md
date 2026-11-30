@@ -6,8 +6,8 @@ Status: **draft**, review first.
 ## Goal
 
 Port Cerner's charting library (carbon-graphs, `carbon-graphs-main/`, the charts Terra apps
-use) to Adwaita Clinical, styled and behaving like GNOME's Graphs app (`Graphs-main/`, GNOME
-Circle). Entry point(s) under `adwaita-clinical/charts/…`.
+use) to CommonPoint Health CoreUI, styled and behaving like GNOME's Graphs app (`Graphs-main/`, GNOME
+Circle). Entry point(s) under `commonpoint-health-coreui/charts/…`.
 
 ## Sources and what each is for
 

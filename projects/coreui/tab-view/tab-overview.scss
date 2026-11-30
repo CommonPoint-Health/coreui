@@ -1,0 +1,361 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Derived from libadwaita src/stylesheet/widgets/_tab-view.scss and _buttons.scss
+// (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
+//
+// CpuiTabOverview (`.cpui-tab-overview`, GTK's `taboverview`), its grid
+// (`tabgrid`, `.tab-grid`) and thumbnails (`tabthumbnail`, `.tab-thumbnail`),
+// and CpuiTabButton (`.cpui-tab-button`, GTK's `tabbutton`). The grid's layout
+// is in C upstream (adw-tab-grid.c); it is a CSS grid here.
+
+@use '../styles/easing' as e;
+@use '../styles/mixins' as *;
+@use '../styles/utilities' as u;
+@use '../styles/tokens/colors.generated' as c;
+@use '../styles/tokens/shape.generated' as s;
+
+@layer cpui.components {
+  .cpui-tab-overview {
+    display: grid;
+    position: relative;
+    min-block-size: 0;
+    min-inline-size: 0;
+
+    > .child {
+      display: grid;
+      min-block-size: 0;
+      min-inline-size: 0;
+    }
+
+    // Covered while open: not drawn, but still laid out for the thumbnails (decision 0037).
+    &.open > .child {
+      visibility: hidden;
+    }
+
+    > .child,
+    > .overview {
+      grid-area: 1 / 1;
+    }
+
+    // adw: _tab-view.scss  taboverview > .overview (L298–306)
+    > .overview {
+      display: grid;
+      z-index: 1;
+      min-block-size: 0;
+      color: var(--overview-fg-color);
+      background-color: var(--overview-bg-color);
+
+      @include motion {
+        // adw-tab-overview.c TRANSITION_DURATION (400) with CPUI_EASE. libadwaita zooms the tab's
+        // thumbnail into the grid; this scale and fade stands in for it.
+        animation: cpui-tab-overview-open 400ms e.easing('ease');
+      }
+
+      > .cpui-toolbar-view {
+        grid-area: 1 / 1;
+        min-block-size: 0;
+      }
+
+      .new-tab-button {
+        grid-area: 1 / 1;
+        align-self: end;
+        justify-self: center;
+        margin: 18px;
+        z-index: 1;
+      }
+
+      .scroll {
+        overflow: auto;
+        min-block-size: 0;
+        // adw-tab-overview.c: room under the grid for the new tab button.
+        padding-block-end: 72px;
+      }
+
+      .cpui-status-page {
+        block-size: 100%;
+      }
+    }
+
+    // adw-tab-grid.c: columns between 100px and 360px wide, 5px apart; the
+    // pinned grid sits above the others.
+    .tab-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(clamp(100px, 22%, 360px), 1fr));
+      gap: 5px;
+      margin: 0;
+      padding: 6px;
+      list-style: none;
+
+      &.pinned {
+        padding-block-end: 0;
+      }
+    }
+  }
+
+  @keyframes cpui-tab-overview-open {
+    from {
+      opacity: 0;
+      transform: scale(1.04);
+    }
+  }
+
+  // :where() scopes the internal class without raising its specificity.
+  :where(.cpui-tab-overview) {
+    // adw: _tab-view.scss  tabthumbnail (L187–289)
+    .tab-thumbnail {
+      display: grid;
+      gap: var(--cpui-spacing);
+      padding: 6px;
+      min-inline-size: 0;
+      border-radius: s.$card_radius + 4px;
+
+      > .thumbnail {
+        display: grid;
+        position: relative;
+
+        > * {
+          grid-area: 1 / 1;
+        }
+      }
+
+      // adw: _tab-view.scss  tabgrid > tabgridchild focus-ring (L183–185)
+      .thumbnail-card {
+        display: block;
+        position: relative;
+        padding: 0;
+        border: 0;
+        border-radius: s.$card_radius;
+        background: none;
+        color: inherit;
+        font: inherit;
+        box-shadow: u.$card-shadow;
+        cursor: pointer;
+
+        @include focus-ring($offset: 0, $outer: true);
+
+        @include high-contrast {
+          box-shadow: u.$card-shadow-hc;
+        }
+
+      }
+
+      // The snapshot, scaled from the view's size to the thumbnail's. It lies over the
+      // (empty) card button and lets clicks through to it.
+      .picture {
+        display: block;
+        position: relative;
+        pointer-events: none;
+        aspect-ratio: var(--cpui-thumbnail-ratio, 4 / 3);
+        overflow: hidden;
+        border-radius: s.$card_radius;
+        background-color: var(--window-bg-color);
+        color: var(--window-fg-color);
+        text-align: start;
+
+        // GTK's `outline: 1px; outline-offset: -1px`, on a layer above the copy, which
+        // (positioned) would paint over the picture's own outline.
+        &::after {
+          content: '';
+          position: absolute;
+          inset: 0;
+          border-radius: inherit;
+          box-shadow: inset 0 0 0 1px c.$window_outline_color;
+
+          @include high-contrast {
+            box-shadow: inset 0 0 0 1px c.$window_outline_color_hc;
+          }
+
+          @include forced-colors {
+            border: 1px solid CanvasText;
+          }
+        }
+
+        > .cpui-tab-snapshot {
+          display: block;
+          position: absolute;
+          inset-block-start: 0;
+          inset-inline-start: 0;
+          overflow: hidden;
+          pointer-events: none;
+          transform: scale(var(--cpui-thumbnail-scale, 0.25));
+          transform-origin: top left;
+
+          &:dir(rtl) {
+            transform-origin: top right;
+          }
+        }
+      }
+
+      .thumbnail-card[aria-current='page'] + .picture::after {
+        @include forced-colors {
+          border: 3px solid Highlight;
+        }
+      }
+
+      &.pinned .thumbnail-card {
+        background-color: var(--thumbnail-bg-color);
+        color: var(--thumbnail-fg-color);
+        // The high-contrast ring (L232–235) is the picture's (above); an outline here would replace the focus ring.
+      }
+
+      .icon-title-box {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--cpui-spacing);
+        min-inline-size: 0;
+
+        > .tab-title {
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+
+        > .tab-icon {
+          flex: none;
+        }
+      }
+
+      .tab-unpin-icon,
+      .tab-close-button,
+      .tab-indicator {
+        align-self: start;
+        justify-self: end;
+        z-index: 1;
+      }
+
+      // adw-tab-thumbnail.ui indicator_btn: halign start, valign start.
+      .tab-indicator {
+        justify-self: start;
+        // Only an activatable indicator takes clicks (adw-tab-thumbnail.c update_indicator: can-target).
+        pointer-events: none;
+
+        &.activatable {
+          pointer-events: auto;
+        }
+      }
+
+      .tab-unpin-icon {
+        margin: 6px;
+        min-inline-size: 24px;
+        min-block-size: 24px;
+        display: grid;
+        place-items: center;
+      }
+
+      // adw: _tab-view.scss  tabthumbnail button (L247–279): the close button and the indicator.
+      .tab-close-button,
+      .tab-indicator {
+        display: grid;
+        place-items: center;
+        padding: 0;
+        border: 0;
+        border-radius: 99px;
+        background: none;
+        color: inherit;
+        cursor: pointer;
+
+        @include focus-ring;
+
+        > .cpui-icon {
+          margin: 6px;
+          min-inline-size: 24px;
+          min-block-size: 24px;
+          border-radius: 9999px;
+          background-color: color-mix(in srgb, var(--thumbnail-bg-color) 75%, transparent);
+          display: grid;
+          place-items: center;
+
+          @include motion {
+            transition: s.$button_transition;
+          }
+
+          @include high-contrast {
+            box-shadow: 0 0 0 1px currentColor;
+          }
+
+          @include forced-colors {
+            border: 1px solid ButtonText;
+          }
+        }
+
+        @media (hover: hover) {
+          &:hover > .cpui-icon {
+            background-color: color-mix(
+              in srgb,
+              var(--thumbnail-bg-color) calc(0.9 * 75%),
+              currentColor calc(0.1 * 75%)
+            );
+          }
+        }
+
+        &:active > .cpui-icon {
+          background-color: color-mix(in srgb, var(--thumbnail-bg-color) calc(0.8 * 75%), currentColor calc(0.2 * 75%));
+        }
+      }
+
+      @at-root .cpui-tab-overview.inverted .tab-thumbnail .tab-indicator {
+        justify-self: end;
+      }
+
+      @at-root .cpui-tab-overview.inverted .tab-thumbnail .tab-close-button {
+        justify-self: start;
+      }
+
+      // adw: _tab-view.scss  tabthumbnail .needs-attention (L201–214)
+      .needs-attention {
+        align-self: start;
+        justify-self: end;
+        inline-size: 12px;
+        block-size: 12px;
+        margin: 3px;
+        border-radius: 8px;
+        background: var(--accent-color);
+        box-shadow: 0 1px 2px color-mix(in srgb, var(--accent-color) 40%, transparent);
+        transform: translate(8px, -8px);
+        z-index: 2;
+
+        &:dir(rtl) {
+          transform: translate(-8px, -8px);
+        }
+
+        @include forced-colors {
+          background: Highlight;
+        }
+      }
+    }
+  }
+
+  // adw: _buttons.scss  tabbutton (L647–663)
+  .cpui-tab-button {
+    position: relative;
+
+    > .cpui-indicator-bin {
+      display: grid;
+      place-items: center;
+    }
+
+    > .label {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      // Pixels on purpose, as upstream: the label is part of the icon.
+      font-size: 10.5px;
+      line-height: 1;
+      pointer-events: none;
+
+      &.small {
+        font-size: 8px;
+      }
+    }
+
+    .cpui-indicator-bin > .indicator {
+      transform: translate(-1px, 1px);
+
+      &:dir(rtl) {
+        transform: translate(1px, 1px);
+      }
+    }
+  }
+}

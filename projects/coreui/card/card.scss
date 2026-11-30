@@ -1,0 +1,61 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Derived from libadwaita src/stylesheet/widgets/_misc.scss and widgets/_buttons.scss (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
+//
+// CpuiCard (`.cpui-card`): GTK's `button.card`. The static card look (fill,
+// radius, shadow, osd) is the global `.card` utility in styles/_utilities.scss;
+// this file adds the native-element reset and the activatable states.
+
+@use '../styles/mixins' as *;
+@use '../styles/tokens/colors.generated' as c;
+@use '../styles/tokens/shape.generated' as s;
+@use './card-states' as cs;
+@use '../styles/states' as st;
+
+$enabled: st.$enabled;
+$disabled: st.$disabled;
+
+@layer cpui.components {
+  .cpui-card {
+    // Native <button> / <a> reset.
+    appearance: none;
+    box-sizing: border-box;
+    display: block;
+    margin: 0;
+    border: none;
+    font: inherit;
+    text-align: start;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+    cursor: default;
+
+    // adw: _buttons.scss  button.card (L328–334)
+    background-clip: padding-box;
+    font-weight: inherit;
+    padding: 0;
+
+    @include focus-ring($offset: -1px, $transition: s.$button_transition);
+
+    @include cs.card-states;
+
+    // adw: _buttons.scss  %button_basic:disabled (L58–64)
+    &#{$disabled} {
+      filter: opacity(var(--disabled-opacity));
+    }
+
+    @include forced-colors {
+      border: 1px solid ButtonText;
+      color: ButtonText;
+
+      @media (hover: hover) {
+        &#{$enabled}:hover {
+          border-color: Highlight;
+        }
+      }
+
+      &#{$disabled} {
+        border-color: GrayText;
+        color: GrayText;
+      }
+    }
+  }
+}

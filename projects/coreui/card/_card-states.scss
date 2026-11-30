@@ -1,0 +1,67 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Derived from libadwaita src/stylesheet/widgets/_buttons.scss (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
+//
+// The activatable card's states, shared by `button[cpui-card]` and a menu
+// button with `.card` (GTK's `menubutton.card > button`).
+
+@use '../styles/mixins' as *;
+@use '../styles/tokens/colors.generated' as c;
+@use '../styles/tokens/shape.generated' as s;
+@use '../styles/states' as st;
+
+$enabled: st.$enabled;
+$checked: ':is([aria-pressed="true"], [data-cpui-open])';
+
+@function _overlay($color) {
+  @return linear-gradient($color, $color);
+}
+
+// adw: _buttons.scss  button.card (L328–359), menubutton.card > button
+@mixin card-states {
+  // adw: :hover / :active (L336–343); GTK's image() is a one-colour gradient
+  // layer over the card fill.
+  @media (hover: hover) {
+    &#{$enabled}:hover {
+      background-image: _overlay(c.$view_hover_color);
+    }
+  }
+
+  &#{$enabled}:active {
+    background-image: _overlay(c.$view_active_color);
+  }
+
+  // adw: :checked, .has-open-popup (L345–355). A toggle card is pressed; a
+  // menu button card is checked while its menu is open.
+  &#{$checked} {
+    background-color: var(--card-bg-color);
+    background-image: _overlay(c.$view_selected_color);
+
+    @media (hover: hover) {
+      &#{$enabled}:hover {
+        background-image: _overlay(c.$view_selected_hover_color);
+      }
+    }
+
+    &#{$enabled}:active {
+      background-image: _overlay(c.$view_selected_active_color);
+    }
+
+    &[data-cpui-open] {
+      background-image: _overlay(c.$view_selected_hover_color);
+    }
+
+    // adw: .osd & (L357–359)
+    &.osd,
+    .osd & {
+      background-color: color-mix(in srgb, currentColor 10%, transparent);
+    }
+  }
+
+  @include forced-colors {
+    &#{$checked} {
+      background-color: Highlight;
+      background-image: none;
+      color: HighlightText;
+    }
+  }
+}

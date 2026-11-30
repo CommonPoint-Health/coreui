@@ -17,7 +17,7 @@ the webview does not expose or reports wrongly, and how they feed the existing s
 | `gtk-main/gdk/wayland/gdksettings-wayland.c` | the full GSettings → GTK setting table with defaults (L270–315) |
 
 Ports of these files carry the derived-from line (CLAUDE.md §3) in Rust. The TypeScript side
-lives in `ac-tauri-bridge` (`src/lib/appearance/`).
+lives in `cpui-tauri-bridge` (`src/lib/appearance/`).
 
 ## What is read
 
@@ -29,12 +29,12 @@ decide".
 |---|---|---|---|---|
 | Colour scheme (`default` / `prefer-dark` / `prefer-light`) | portal `org.freedesktop.appearance color-scheme` → `org.gnome.desktop.interface color-scheme` | `AppleInterfaceStyle` | `UISettings` foreground colour (as libadwaita) | `ThemeService.systemColorScheme` |
 | High contrast | portal `contrast` → `org.gnome.desktop.a11y.interface high-contrast` | `accessibilityDisplayShouldIncreaseContrast` | `AccessibilitySettings.HighContrast` | `ThemeService.systemHighContrast` |
-| Reduced motion | portal `reduced-motion` → `org.gnome.desktop.interface enable-animations` | `accessibilityDisplayShouldReduceMotion` | `UISettings.AnimationsEnabled` | `data-ac-reduced-motion` |
+| Reduced motion | portal `reduced-motion` → `org.gnome.desktop.interface enable-animations` | `accessibilityDisplayShouldReduceMotion` | `UISettings.AnimationsEnabled` | `data-cpui-reduced-motion` |
 | Accent colour | portal `accent-color` (RGB) → `org.gnome.desktop.interface accent-color` (named, resolved to libadwaita's RGB); KDE `kdeglobals` `AccentColor` | `NSColor.controlAccentColor` | `UISettings` `UIColorType_Accent` | `AccentService` `'system'` (D9) |
-| Text scaling | portal / GSettings `org.gnome.desktop.interface text-scaling-factor`; KDE `kdeglobals` `[KScreen] ScaleFactor` is display scaling, not text, so not used | – (no system text-size setting for macOS apps) | `UISettings.TextScaleFactor` | `--ac-text-scale`, root `font-size` (D11) |
-| Button layout | `org.gnome.desktop.wm.preferences button-layout`; KDE `kwinrc` `ButtonsOnLeft` / `ButtonsOnRight` | fixed | fixed | `AdwWindowControls` |
-| Titlebar actions | `action-{double,middle,right}-click-titlebar`; KDE `kwinrc` | `AppleActionOnDoubleClick` | fixed | `AdwWindowHandle` |
-| Double-click time, drag threshold | `org.gnome.desktop.peripherals.mouse` | `NSEvent.doubleClickInterval` | `GetDoubleClickTime`, `SM_CXDRAG` | `AdwWindowHandle` |
+| Text scaling | portal / GSettings `org.gnome.desktop.interface text-scaling-factor`; KDE `kdeglobals` `[KScreen] ScaleFactor` is display scaling, not text, so not used | – (no system text-size setting for macOS apps) | `UISettings.TextScaleFactor` | `--cpui-text-scale`, root `font-size` (D11) |
+| Button layout | `org.gnome.desktop.wm.preferences button-layout`; KDE `kwinrc` `ButtonsOnLeft` / `ButtonsOnRight` | fixed | fixed | `CpuiWindowControls` |
+| Titlebar actions | `action-{double,middle,right}-click-titlebar`; KDE `kwinrc` | `AppleActionOnDoubleClick` | fixed | `CpuiWindowHandle` |
+| Double-click time, drag threshold | `org.gnome.desktop.peripherals.mouse` | `NSEvent.doubleClickInterval` | `GetDoubleClickTime`, `SM_CXDRAG` | `CpuiWindowHandle` |
 | Document / monospace font names | `document-font-name`, `monospace-font-name`; KDE `kdeglobals` `font`, `fixed` | `NSFont.systemFont` / `monospacedSystemFont` family | `SystemParametersInfo(SPI_GETNONCLIENTMETRICS)` message font | fallback only (D11) |
 
 Not read: GTK theme name, icon theme, cursor theme, sound settings — the library has its own
@@ -46,7 +46,7 @@ returning typed structs, not a generic "read any GSettings key" command.
 ## Text scaling and fonts (D11)
 
 - **Scaling is applied.** The library's text sizes are in `rem` (`$document-font-size` is
-  11/12 rem, `_typography.scss`), so `ThemeService` sets `font-size: calc(100% * var(--ac-text-scale))`
+  11/12 rem, `_typography.scss`), so `ThemeService` sets `font-size: calc(100% * var(--cpui-text-scale))`
   on `:root`. Starting from `100%` keeps the webview's own default and the user's browser
   zoom; the factor multiplies them. Everything sized in `rem` grows with the text, which is what
   GTK does when `text-scaling-factor` grows widget content. Pixel sizes CLAUDE.md §6.1 keeps in px
@@ -56,8 +56,8 @@ returning typed structs, not a generic "read any GSettings key" command.
 - Windows applies `TextScaleFactor` to WebView2 content on its own in some configurations
   (review item 3); the bridge then reports 1.0 so the scale is not applied twice.
 - **Fonts stay ours.** Adwaita Sans, Adwaita Mono and OpenDyslexic (the user's `FontService`
-  choice) stay first in the stacks. The system font names go into `--ac-system-document-font` /
-  `--ac-system-monospace-font`, which `_typography.scss` places after the bundled fonts and before
+  choice) stay first in the stacks. The system font names go into `--cpui-system-document-font` /
+  `--cpui-system-monospace-font`, which `_typography.scss` places after the bundled fonts and before
   the generic fallbacks, so they are used only for characters our fonts lack (Arabic, CJK …).
   The font size in a GNOME font name (`Adwaita Sans 11`) is ignored; size comes from scaling.
 
@@ -70,13 +70,13 @@ returning typed structs, not a generic "read any GSettings key" command.
   `AppleColorPreferencesChangedNotification`, `NSWorkspaceAccessibilityDisplayOptionsDidChangeNotification`.
 - Windows: `UISettings.ColorValuesChanged`, `WM_SETTINGCHANGE`.
 
-The plugin emits one `ac-tauri-bridge://appearance-changed` event with the full struct; the
+The plugin emits one `cpui-tauri-bridge://appearance-changed` event with the full struct; the
 bridge updates its signals.
 
-## Core hook: `ADW_SYSTEM_APPEARANCE`
+## Core hook: `CPUI_SYSTEM_APPEARANCE`
 
 ```ts
-export interface AdwSystemAppearance {
+export interface CpuiSystemAppearance {
   readonly colorScheme: Signal<SystemColorScheme | null>; // null = use the media query
   readonly highContrast: Signal<boolean | null>;
   readonly reducedMotion: Signal<boolean | null>;
@@ -88,10 +88,10 @@ export interface AdwSystemAppearance {
 ```
 
 - `ThemeService` prefers a non-null source value over `BreakpointObserver`. Because the generated
-  tokens switch on the media query unless `data-ac-color-scheme` / `data-ac-contrast` is set, the
+  tokens switch on the media query unless `data-cpui-color-scheme` / `data-cpui-contrast` is set, the
   service sets those attributes whenever a source supplies the value (not only when the app pins
   one). The user's saved choice still wins over the system (decision 0019).
-- `data-ac-reduced-motion="reduce|no-preference"`: the `motion` mixin learns the attribute, like
+- `data-cpui-reduced-motion="reduce|no-preference"`: the `motion` mixin learns the attribute, like
   `high-contrast` does for contrast (CLAUDE.md §6.3). Set only when a source supplies the value.
 - `AccentService`'s `'system'` accent reads `accentColor()` when a source exists, instead of the
   `AccentColor` probe, and re-applies on change instead of on window focus.
@@ -125,8 +125,8 @@ used as given.
 ## Start-up without a flash
 
 The window is created with `visible: false`. The plugin reads appearance in its `setup` hook and
-injects it as an initialization script (`window.__AC_APPEARANCE__`) so `ThemeService` applies the
-right scheme before first paint; `AdwWindow` calls `show()` after the first render.
+injects it as an initialization script (`window.__CPUI_APPEARANCE__`) so `ThemeService` applies the
+right scheme before first paint; `CpuiWindow` calls `show()` after the first render.
 
 ## Review questions (T0)
 

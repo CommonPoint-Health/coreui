@@ -1,47 +1,47 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { AccentService, DensityService, FontService, ThemeService } from 'adwaita-clinical';
-import { AdwCard } from 'adwaita-clinical/card';
-import { AdwIcon } from 'adwaita-clinical/icon';
-import { AdwActionRow, AdwBoxedList } from 'adwaita-clinical/list';
-import { AdwStatusPage } from 'adwaita-clinical/status-page';
+import { AccentService, DensityService, FontService, ThemeService } from 'commonpoint-health-coreui';
+import { CpuiCard } from 'commonpoint-health-coreui/card';
+import { CpuiIcon } from 'commonpoint-health-coreui/icon';
+import { CpuiActionRow, CpuiBoxedList } from 'commonpoint-health-coreui/list';
+import { CpuiStatusPage } from 'commonpoint-health-coreui/status-page';
 import { PAGES } from '../routes';
 import { TEST_ENVIRONMENT } from '../shared/tokens';
 
 @Component({
   selector: 'demo-overview-page',
-  imports: [AdwActionRow, AdwBoxedList, AdwCard, AdwIcon, AdwStatusPage, RouterLink],
+  imports: [CpuiActionRow, CpuiBoxedList, CpuiCard, CpuiIcon, CpuiStatusPage, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <adw-status-page
+    <cpui-status-page
       iconName="checklist-symbolic"
-      title="Adwaita Clinical Demo"
+      title="CommonPoint Health CoreUI Demo"
       description="A testing surface for every widget, wired together as a real app would wire them."
     />
     <div class="demo-page">
       <section class="demo-section" aria-labelledby="ov-env">
         <h2 class="title-4" id="ov-env">Current environment</h2>
-        <adw-boxed-list>
-          <adw-action-row title="Colour scheme" [subtitle]="scheme()" property />
-          <adw-action-row title="Contrast" [subtitle]="theme.highContrast() ? 'High' : 'Normal'" property />
-          <adw-action-row title="Accent" [subtitle]="accent.selected() ?? 'default'" property />
-          <adw-action-row title="Density" [subtitle]="density.density() + ' (' + density.level() + ')'" property />
-          <adw-action-row title="Font" [subtitle]="font.font() === 'opendyslexic' ? 'OpenDyslexic' : 'Adwaita Sans'" property />
-          <adw-action-row title="Locale and direction" [subtitle]="env.locale + ' · ' + env.direction.toUpperCase()" property />
-          <adw-action-row title="Change detection" subtitle="Zoneless" property />
-          <adw-action-row title="Test Controls" subtitle="Change any of the above" activatable href="#/test-controls">
-            <adw-icon adwRowSuffix name="go-next-symbolic" />
-          </adw-action-row>
-        </adw-boxed-list>
+        <cpui-boxed-list>
+          <cpui-action-row title="Colour scheme" [subtitle]="scheme()" property />
+          <cpui-action-row title="Contrast" [subtitle]="theme.highContrast() ? 'High' : 'Normal'" property />
+          <cpui-action-row title="Accent" [subtitle]="accent.selected() ?? 'default'" property />
+          <cpui-action-row title="Density" [subtitle]="density.density() + ' (' + density.level() + ')'" property />
+          <cpui-action-row title="Font" [subtitle]="font.font() === 'opendyslexic' ? 'OpenDyslexic' : 'Adwaita Sans'" property />
+          <cpui-action-row title="Locale and direction" [subtitle]="env.locale + ' · ' + env.direction.toUpperCase()" property />
+          <cpui-action-row title="Change detection" subtitle="Zoneless" property />
+          <cpui-action-row title="Test Controls" subtitle="Change any of the above" activatable href="#/test-controls">
+            <cpui-icon cpuiRowSuffix name="go-next-symbolic" />
+          </cpui-action-row>
+        </cpui-boxed-list>
       </section>
 
       <section class="demo-section" aria-labelledby="ov-pages">
         <h2 class="title-4" id="ov-pages">Pages</h2>
         <div class="demo-cards">
           @for (page of pages; track page.path) {
-            <a adw-card [routerLink]="['/', page.path]" class="demo-card">
-              <adw-icon [name]="page.icon" />
+            <a cpui-card [routerLink]="['/', page.path]" class="demo-card">
+              <cpui-icon [name]="page.icon" />
               <span class="heading">{{ page.title }}</span>
               <span class="caption dimmed">{{ page.subtitle }}</span>
             </a>
@@ -74,7 +74,7 @@ import { TEST_ENVIRONMENT } from '../shared/tokens';
       justify-items: start;
       padding: 18px;
       text-decoration: none;
-      --ac-icon-size: 24px;
+      --cpui-icon-size: 24px;
     }
   `,
 })

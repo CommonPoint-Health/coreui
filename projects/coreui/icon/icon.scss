@@ -1,0 +1,90 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+//
+// CpuiIcon: stacked glyph layers from the icon font. GTK draws symbolic icons
+// with the foreground colour and fills the success / warning / error /
+// accent parts from -gtk-icon-palette (adw: _common.scss L19–22); here each
+// part is its own glyph coloured from a custom property.
+
+@use '../styles/mixins' as *;
+
+@layer cpui.components {
+  .cpui-icon {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    inline-size: var(--cpui-icon-size, 16px);
+    block-size: var(--cpui-icon-size, 16px);
+    vertical-align: middle;
+    // The icon font is not text: none of the document's text settings apply.
+    font-family: var(--cpui-icon-font-family);
+    font-size: var(--cpui-icon-size, 16px);
+    font-style: normal;
+    font-weight: 400;
+    font-variant: normal;
+    line-height: 1;
+    letter-spacing: 0;
+    word-spacing: 0;
+    text-transform: none;
+    text-decoration: none;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+
+    > .cpui-icon-layer {
+      grid-area: 1 / 1;
+      line-height: 1;
+    }
+
+    > [data-cpui-part='success'] {
+      color: var(--cpui-icon-success-color, var(--success-color));
+    }
+
+    > [data-cpui-part='warning'] {
+      color: var(--cpui-icon-warning-color, var(--warning-color));
+    }
+
+    > [data-cpui-part='error'] {
+      color: var(--cpui-icon-error-color, var(--error-color));
+    }
+
+    > [data-cpui-part='accent'] {
+      color: var(--cpui-icon-accent-color, var(--accent-color));
+    }
+
+    // -rtl / -ltr variants (gtkicontheme.c choose_icon).
+    &:dir(ltr) > [data-cpui-dir='rtl'],
+    &:dir(rtl) > [data-cpui-dir='ltr'] {
+      display: none;
+    }
+
+    // Forced colors: every part follows the inherited system colour
+    // (CanvasText, ButtonText, HighlightText … whatever the context forces)
+    // and dimmed parts are drawn solid, so the whole icon stays legible
+    // (CLAUDE.md §8). forced-color-adjust: none stops the browser drawing a
+    // text backplate behind each stacked glyph, which would hide the layers
+    // beneath it.
+    @include forced-colors {
+      forced-color-adjust: none;
+
+      > .cpui-icon-layer {
+        color: inherit;
+        // !important: full opacity in forced colors, whatever the state rules' specificity.
+        opacity: 1 !important;
+      }
+    }
+  }
+
+  // Shadows are decoration; forced colours draw icons flat.
+  .cpui-icon.lowres-icon {
+    filter: $lowres-icon-shadow;
+  }
+
+  .cpui-icon.icon-dropshadow {
+    filter: $icon-dropshadow;
+  }
+
+  @include forced-colors {
+    .cpui-icon:is(.lowres-icon, .icon-dropshadow) {
+      filter: none;
+    }
+  }
+}

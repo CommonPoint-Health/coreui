@@ -1,42 +1,42 @@
 {
   "$comment": "Library message ID → the Terra string whose translations seed it (decision 0009). Only map a key when Terra uses the string for the same thing. `npm run i18n` lists candidates.",
-  "adw.appearance.title": {
+  "cpui.appearance.title": {
     "package": "terra-framework-main/packages/terra-application-layout",
     "key": "Terra.applicationLayout.utilityDefaults.appearance"
   },
-  "adw.calendar.next-month": {
+  "cpui.calendar.next-month": {
     "package": "terra-framework-main/packages/terra-date-picker",
     "key": "Terra.datePicker.nextMonth"
   },
-  "adw.calendar.previous-month": {
+  "cpui.calendar.previous-month": {
     "package": "terra-framework-main/packages/terra-date-picker",
     "key": "Terra.datePicker.previousMonth"
   },
-  "adw.dialog.close": {
+  "cpui.dialog.close": {
     "package": "terra-core-main/packages/terra-dialog",
     "key": "Terra.dialog.close"
   },
-  "adw.navigation.back": {
+  "cpui.navigation.back": {
     "package": "terra-core-main/packages/terra-action-header",
     "key": "Terra.actionHeader.back"
   },
-  "adw.preferences-dialog.search": {
+  "cpui.preferences-dialog.search": {
     "package": "terra-core-main/packages/terra-search-field",
     "key": "Terra.searchField.search"
   },
-  "adw.search-entry.clear": {
+  "cpui.search-entry.clear": {
     "package": "terra-core-main/packages/terra-search-field",
     "key": "Terra.searchField.clear"
   },
-  "adw.split-button.more-options": {
+  "cpui.split-button.more-options": {
     "package": "terra-core-main/packages/terra-dropdown-button",
     "key": "Terra.dropdownButton.moreOptions"
   },
-  "adw.tab.removable-hint": {
+  "cpui.tab.removable-hint": {
     "package": "terra-framework-main/packages/terra-tabs",
     "key": "Terra.tabs.hint.removable"
   },
-  "adw.toast.dismiss": {
+  "cpui.toast.dismiss": {
     "package": "terra-core-main/packages/terra-alert",
     "key": "Terra.alert.dismiss"
   }

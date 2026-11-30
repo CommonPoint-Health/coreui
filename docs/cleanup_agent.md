@@ -1,4 +1,4 @@
-# Cleanup Agent Instructions — Adwaita Clinical
+# Cleanup Agent Instructions — CommonPoint Health CoreUI
 
 Your job: make this library smaller, more consistent and easier to maintain
 **without changing its behaviour, visuals, accessibility or public API**.
@@ -29,7 +29,7 @@ duplicate its items; reference them by ID.
 
 ### Never touch
 
-- Anything under `AC_REFERENCE_DIR`.
+- Anything under `CPUI_REFERENCE_DIR`.
 - `*.generated.scss`, the icon font, the codepoint map, the `IconName` type, `fonts/`, the SVGs in `icons/`.
 - Visual baselines. A cleanup PR that needs a baseline update has changed visuals: stop and report it.
 
@@ -47,13 +47,13 @@ duplicate its items; reference them by ID.
 ## Phase 0: Baseline
 
 Record these in `docs/cleanup/baseline-<date>.md`. Re-measure after each PR.
-Run searches over `projects/adwaita-clinical/` and exclude `*.generated.scss`.
+Run searches over `projects/coreui/` and exclude `*.generated.scss`.
 
 | Metric | How |
 |---|---|
 | Lines by language | `tokei projects/` |
 | Lint problems | `npx ng lint`; `npx stylelint "projects/**/*.scss"` |
-| Duplication % | `npx jscpd projects/adwaita-clinical --ignore "**/*.generated.scss" --reporters console,json --output docs/cleanup/jscpd` |
+| Duplication % | `npx jscpd projects/coreui --ignore "**/*.generated.scss" --reporters console,json --output docs/cleanup/jscpd` |
 | Unused files, exports and deps | `npx knip` (configure every secondary entry point's `public-api.ts` as an entry) |
 | TS escape hatches | `rg -c 'as any\|: any\b\|as unknown as\|@ts-ignore\|@ts-expect-error\|eslint-disable'` |
 | Legacy Angular APIs | `rg -n '@Input\(\|@Output\(\|@HostBinding\|@HostListener\|NgModule\|constructor\(private'` |
@@ -86,7 +86,7 @@ Accessibility and licensing findings go at the top.
 
 - **TS:** unused files and exports that aren't in any `public-api.ts`; unused private members,
   inputs, outputs, signals and `computed()`; services nothing injects; commented-out code.
-- **SCSS:** mixins, functions, placeholders and `--ac-*` properties nothing uses; partials never
+- **SCSS:** mixins, functions, placeholders and `--cpui-*` properties nothing uses; partials never
   `@use`d. Internal selectors that match nothing. (Public hooks are exempt; see Never delete.)
 - **Stories and tests:** stories for components that no longer exist; helpers no spec uses.
 - **Dependencies:** anything in `package.json` the library and tools don't import. Also anything
@@ -105,7 +105,7 @@ Accessibility and licensing findings go at the top.
   - date formatting re-implemented instead of `Intl.DateTimeFormat`
   - near-identical components that differ by one input
 - **SCSS:** repeated declaration blocks that should be an existing mixin or utility; repeated
-  density sizes that should be `--ac-*` properties.
+  density sizes that should be `--cpui-*` properties.
 
 **Fix:** pick the canonical version (the most used, closest to CLAUDE.md, best tested), name it in
 the report, migrate callers, delete the rest.
@@ -129,12 +129,12 @@ not by file.
 - Fixed pixel heights around text (§8a).
 - `:hover` outside `@media (hover: hover)`.
 - Transitions outside the `motion` mixin or `prefers-reduced-motion`.
-- Rules not scoped under the host class, or CSS outside the `adw.*` cascade layers.
+- Rules not scoped under the host class, or CSS outside the `cpui.*` cascade layers.
 - `box-shadow` borders with no `forced-colors` fallback.
 - `dark` / `high-contrast` written as raw media queries instead of the mixins.
 
 **i18n (§9)**
-- User-visible strings without `$localize`, and IDs not in the `adw.<component>.<key>` pattern.
+- User-visible strings without `$localize`, and IDs not in the `cpui.<component>.<key>` pattern.
 - The same string under different IDs, or different strings under one ID.
 
 **SSR (§7)**
@@ -210,8 +210,8 @@ mode gaps; adding stories changes baselines, so the maintainer schedules it.
 
 ### 10. Naming
 
-- Anything not `Adw<Name>` / `adw-<name>`.
-- Variables or attributes we added without the `--ac-` / `data-ac-` prefix.
+- Anything not `Cpui<Name>` / `cpui-<name>`.
+- Variables or attributes we added without the `--cpui-` / `data-cpui-` prefix.
 - Renamed libadwaita CSS variables (they must match libadwaita exactly).
 - One concept under several names across components (for example *row* / *item* / *entry*).
 
@@ -236,12 +236,12 @@ mode gaps; adding stories changes baselines, so the maintainer schedules it.
 - **Public API.** Anything exported from any `public-api.ts`, including `testing` entry points, is
   used by CommonPoint apps outside this repo. Never delete or rename it in a cleanup PR; report it.
   If the maintainer points you at the consuming repos, search them and include the results.
-- **Selectors.** Search element selectors (`adw-row`) and attribute selectors (`[adw-button]`,
-  which appear as a bare `adw-button` attribute in templates). Search stories and harnesses too.
+- **Selectors.** Search element selectors (`cpui-row`) and attribute selectors (`[cpui-button]`,
+  which appear as a bare `cpui-button` attribute in templates). Search stories and harnesses too.
 - **Classes and attributes set from TS.** Check `host: { class: … }`, `[class.x]`, string-built
-  classes (`'adw-button--' + kind`) and `classList`.
-- **Selectors apps or the mixins rely on.** These include `data-ac-*` attribute selectors,
-  `--ac-*` properties apps may set, and properties set by `AccentService`, `DensityService` or
+  classes (`'cpui-button--' + kind`) and `classList`.
+- **Selectors apps or the mixins rely on.** These include `data-cpui-*` attribute selectors,
+  `--cpui-*` properties apps may set, and properties set by `AccentService`, `DensityService` or
   `FontService` at runtime.
 - **Things used only by Storybook, Playwright or `tools/`.** These are used.
 - **Icon names.** `aliases.json` entries and RTL variants can be reached only through generated
@@ -322,7 +322,7 @@ particular, `@angular-eslint/use-component-view-encapsulation` conflicts with §
 
 ## <Category>
 ### <ID>. <Short title>
-- **Where:** `projects/adwaita-clinical/button/button.ts:40-72`
+- **Where:** `projects/coreui/button/button.ts:40-72`
 - **Rule:** CLAUDE.md §… / decision NNNN
 - **What:** one or two sentences.
 - **Evidence:** searches run and their results.

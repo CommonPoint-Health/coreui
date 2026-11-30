@@ -1,7 +1,7 @@
 # 0004 – Icon font build
 
 Date: 2026-11-14 · Status: accepted; sources and rendering rules superseded by
-[0006](0006-adwaita-clinical-icon-set.md) (layers, outputs and codepoints still apply)
+[0006](0006-commonpoint-health-coreui-icon-set.md) (layers, outputs and codepoints still apply)
 
 `tools/build-icon-font.mjs` turns 792 symbolic SVGs into one icon font: the
 Adwaita icon theme (646), GTK's widget icons (127) and libadwaita's (19).
@@ -12,7 +12,7 @@ Adwaita icon theme (646), GTK's widget icons (127) and libadwaita's (19).
 
 - **Lookup order:** icon theme first, then GTK's and libadwaita's resource
   icons (`gtkicontheme.c`: themes before the hicolor/resource fallback).
-  libadwaita's icons are all named `adw-*`, so they never collide with GTK's.
+  libadwaita's icons are all named `cpui-*`, so they never collide with GTK's.
 - **Traditional symbolic icons** (no `gpa:version`) are painted from classes,
   as `gtksvgparser.c` does after styles: no class → foreground fill;
   `transparent-fill` → none; `success|warning|error(-fill)` → that colour;
@@ -48,14 +48,14 @@ the lower layers.
 
 ## Outputs and codepoints
 
-- `fonts/AdwaitaClinicalIcons.woff2`: next to the web fonts, so apps need a
+- `fonts/CommonPointHealthCoreUIIcons.woff2`: next to the web fonts, so apps need a
   single `assets` entry (CLAUDE.md §4 has the font in `icon/`; this location
   is chosen for that reason). It uses the null-transform WOFF2 encoder from
   decision 0003.
 - `icon/icons.generated.ts`: the `IconName` union, glyph data and the RTL map.
 - `icon/icons.manifest.json`: codepoints. They are Private Use Area (U+E000…)
   and reused across builds for the same icon and layer, so they stay stable.
-- RTL: `<name>-rtl` (and `-ltr`) as `choose_icon()` builds them. AdwIcon
+- RTL: `<name>-rtl` (and `-ltr`) as `choose_icon()` builds them. CpuiIcon
   renders both glyph sets and picks one with CSS `:dir()`, so any `dir`
   attribute works without JavaScript or CDK `Directionality`.
 

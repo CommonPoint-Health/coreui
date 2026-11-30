@@ -12,7 +12,7 @@ show unavailable times, and its picker can't be styled (§5.1 exception).
 
 ## Decision
 
-- **Entry point `time-entry`**, `AdwTimeEntry` (`adw-time-entry`). Value: minutes since
+- **Entry point `time-entry`**, `CpuiTimeEntry` (`cpui-time-entry`). Value: minutes since
   midnight (0–1439) or null; CVA and validator.
 - **Segments.** Hour, minute and (12-hour clock) day period, each an APG spin button and a tab
   stop, inside a `role="group"` drawn as a libadwaita entry. Up / Down step (minutes by `step`,
@@ -27,12 +27,12 @@ show unavailable times, and its picker can't be styled (§5.1 exception).
   (default `step`, at least 15), within `min` / `max`; focus goes to the list
   (`aria-activedescendant`), Enter picks and returns focus to the button.
 - **Availability** (decision 0051): `min`, `max` (minutes) and `unavailable:
-  readonly AdwTimeRange[]` (`{ start, end, reason? }`, minutes, end exclusive, wrapping past
+  readonly CpuiTimeRange[]` (`{ start, end, reason? }`, minutes, end exclusive, wrapping past
   midnight when the end is earlier). Ranges are split at midnight, sorted and merged once; a
   lookup is a binary search. A value outside them is kept and made invalid: errors
-  `adwTimeMin`, `adwTimeMax`, `adwTimeUnavailable`, each with a `message` ("12:00 – 1:00 PM is
+  `cpuiTimeMin`, `cpuiTimeMax`, `cpuiTimeUnavailable`, each with a `message` ("12:00 – 1:00 PM is
   unavailable", plus "; <reason>"), formatted with `Intl.DateTimeFormat.formatRange`.
   Unavailable times stay in the list, struck through and `aria-disabled`, reachable by
   arrows, not choosable.
-- **Form field.** `adw-form-field` labels the group (`data-ac-field-target`, decision 0061)
+- **Form field.** `cpui-form-field` labels the group (`data-cpui-field-target`, decision 0061)
   and shows an error's own `message` when it has no default for the key.

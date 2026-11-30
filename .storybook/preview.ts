@@ -3,12 +3,12 @@
 // Global toolbar (CLAUDE.md §10): colour scheme, contrast, density, font,
 // accent, direction, locale. Colour scheme, contrast, accent, density and font
 // go through the library's services (ThemeService, AccentService,
-// DensityService, FontService), exactly as an app or AdwAppearanceSettings
+// DensityService, FontService), exactly as an app or CpuiAppearanceSettings
 // sets them; the services keep the choices in memory here, not in
 // localStorage. Direction and locale are set on <html> directly.
 //
 // Locale also loads that locale's translations from the library catalogue
-// (projects/adwaita-clinical/i18n, decision 0009). The library reads some
+// (projects/coreui/i18n, decision 0009). The library reads some
 // strings once, when its modules load, so translations must be in place before
 // any story module is imported: they are loaded here, at the top of the
 // preview, for the locale named in the iframe URL's `globals`. Changing the
@@ -33,7 +33,7 @@ import {
   DensityService,
   FONT_STORAGE,
   FontService,
-  GNOME_ACCENTS,
+  CPUI_ACCENTS,
   THEME_STORAGE,
   ThemeService,
   type ColorScheme,
@@ -41,7 +41,7 @@ import {
   type Density,
   type DocumentFont,
   type PreferenceStorage,
-} from 'adwaita-clinical';
+} from 'commonpoint-health-coreui';
 
 // Terra's locales (CLAUDE.md §9).
 const LOCALES = [
@@ -52,7 +52,7 @@ const LOCALES = [
 const SOURCE_LOCALE = 'en-US';
 
 // Every catalogue, bundled as text (a few KB in all).
-const CATALOGUES = import.meta.glob<string>('../projects/adwaita-clinical/i18n/messages.*.xlf', {
+const CATALOGUES = import.meta.glob<string>('../projects/coreui/i18n/messages.*.xlf', {
   query: '?raw',
   import: 'default',
   eager: true,
@@ -84,7 +84,7 @@ function urlGlobals(url: URL): [string, string][] {
 }
 
 const loadedLocale = urlGlobals(new URL(location.href)).find(([k]) => k === 'locale')?.[1] ?? SOURCE_LOCALE;
-const catalogue = CATALOGUES[`../projects/adwaita-clinical/i18n/messages.${loadedLocale}.xlf`];
+const catalogue = CATALOGUES[`../projects/coreui/i18n/messages.${loadedLocale}.xlf`];
 clearTranslations();
 if (catalogue) loadTranslations(readCatalogue(catalogue));
 
@@ -207,7 +207,7 @@ const preview: Preview = {
     },
     accent: {
       description: 'Accent colour',
-      toolbar: { title: 'Accent', icon: 'paintbrush', items: [...GNOME_ACCENTS, 'system'], dynamicTitle: true },
+      toolbar: { title: 'Accent', icon: 'paintbrush', items: [...CPUI_ACCENTS, 'system'], dynamicTitle: true },
     },
     direction: {
       description: 'Text direction',

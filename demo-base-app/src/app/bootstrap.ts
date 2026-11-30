@@ -2,8 +2,8 @@
 import { LOCALE_ID, provideZonelessChangeDetection } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { provideRouter, withComponentInputBinding, withHashLocation } from '@angular/router';
-import { provideAdwaitaClinical } from 'adwaita-clinical';
-import { provideShortcutsDialog } from 'adwaita-clinical/shortcuts';
+import { provideCommonPointHealthCoreUI } from 'commonpoint-health-coreui';
+import { provideShortcutsDialog } from 'commonpoint-health-coreui/shortcuts';
 import { App } from './app';
 import { routes } from './routes';
 import { TEST_ENVIRONMENT } from './shared/tokens';
@@ -20,7 +20,7 @@ export function bootstrap(env: TestEnvironment) {
       { provide: LOCALE_ID, useValue: env.locale },
       { provide: TEST_ENVIRONMENT, useValue: env },
       // Saved appearance choices (localStorage) are restored before the first render.
-      provideAdwaitaClinical({ accent: { initial: 'blue' } }),
+      provideCommonPointHealthCoreUI({ accent: { initial: 'blue' } }),
       // Ctrl+? opens the keyboard shortcuts dialog.
       provideShortcutsDialog(),
     ],

@@ -1,0 +1,71 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Not in libadwaita (decision 0065). The fields are libadwaita entries (widgets/_entries.scss via
+// the entry wrapper); the calendar sits in a popover as GNOME Calendar's date selector
+// (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
+
+@use '../styles/mixins' as *;
+
+@layer cpui.components {
+  .cpui-date-entry,
+  .cpui-date-range-entry,
+  .cpui-date-time-entry {
+    display: inline-flex;
+    vertical-align: middle;
+    min-inline-size: 0;
+  }
+
+  .cpui-date-entry > .date-field,
+  .cpui-date-range-entry > .date-range-field {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+
+    > .cpui-entry {
+      // Room for the locale's longest numeric date ("12/09/2026") and the placeholder.
+      min-inline-size: 11ch;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  // Each date as wide as its text (or placeholder), the dash right after the start; the
+  // end entry takes the rest so a click there still lands in it.
+  .cpui-date-range-entry > .date-range-field > .cpui-entry {
+    flex: 0 0 auto;
+    field-sizing: content;
+  }
+
+  .cpui-date-range-entry > .date-range-field > .cpui-entry:last-of-type {
+    flex: 1 1 auto;
+  }
+
+  .cpui-date-range-entry > .date-range-field > .dash {
+    flex: none;
+    opacity: var(--dim-opacity);
+  }
+
+  // The calendar fills the popover; the popover draws the frame.
+  .cpui-popover > .contents > .cpui-calendar {
+    border: none;
+    border-radius: 0;
+    background: none;
+  }
+
+  .cpui-date-time-entry {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--cpui-spacing);
+
+    > .date-time-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      min-inline-size: 0;
+    }
+
+    > .facility-time {
+      margin: 0;
+      font-size: 82%; // libadwaita .caption size
+      opacity: var(--dim-opacity);
+    }
+  }
+}

@@ -1,0 +1,68 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Derived from libadwaita src/stylesheet/widgets/_avatar.scss (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
+
+@use 'sass:list';
+@use '../styles/mixins' as *;
+@use '../styles/avatar-colors' as *;
+
+@layer cpui.components {
+  // adw: avatar (L1–37)
+  .cpui-avatar {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    vertical-align: middle;
+    overflow: hidden;
+    inline-size: var(--cpui-avatar-size, 32px);
+    block-size: var(--cpui-avatar-size, 32px);
+    border-radius: 9999px;
+    font-weight: 700;
+    line-height: 1;
+    user-select: none;
+
+    @for $i from 1 through list.length($avatar-colors) {
+      $color: list.nth($avatar-colors, $i);
+
+      &.color#{$i} {
+        background-image: linear-gradient(list.nth($color, 2), list.nth($color, 3));
+        color: list.nth($color, 1);
+      }
+    }
+
+    &.contrasted {
+      color: $avatar-contrasted-color;
+    }
+
+    &.image {
+      background: none;
+    }
+
+    > .cpui-avatar-initials {
+      white-space: nowrap;
+      // Before measuring: a reasonable start (GTK's label at the default size).
+      font-size: calc(var(--cpui-avatar-size, 32px) * 0.4);
+    }
+
+    // adw-avatar.c: the icon is half the avatar size.
+    > .cpui-avatar-icon {
+      --cpui-icon-size: calc(var(--cpui-avatar-size, 32px) / 2);
+    }
+
+    > .cpui-avatar-image {
+      inline-size: 100%;
+      block-size: 100%;
+      object-fit: cover;
+    }
+
+    @include forced-colors {
+      forced-color-adjust: none;
+      color: CanvasText;
+      background: Canvas;
+      box-shadow: inset 0 0 0 1px CanvasText;
+
+      &.image {
+        box-shadow: none;
+      }
+    }
+  }
+}

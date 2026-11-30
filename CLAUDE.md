@@ -1,4 +1,4 @@
-# Adwaita Clinical
+# CommonPoint Health CoreUI
 
 Angular UI toolkit with GNOME Adwaita's look and behaviour, plus the clinical and
 data-heavy components of Cerner's Terra UI, for all CommonPoint web apps.
@@ -27,7 +27,7 @@ One library, built in these phases, in order (`docs/spec/roadmap.md`, decision 0
 4. **Phase 3 – Documentation.** Storybook as the user-facing documentation site.
    `docs/spec/phase-3-documentation.md`.
 5. **Phase 4 – Clinical UI** (formerly Phase 2, "Terra for Angular"). Clinical,
-   form and data components, **built only from Adwaita Clinical widgets, design
+   form and data components, **built only from CommonPoint Health CoreUI widgets, design
    values and mixins**. Adwaita widgets replace Terra components wherever they
    can; missing behaviour is folded into the Adwaita widget or added through a
    separate clinical widget, decided case by case; Terra is ported only where
@@ -44,7 +44,7 @@ accepts its findings.
 
 Full source trees of the upstream projects are not part of the repository.
 Keep them in a local folder (conventionally `reference/` at the repository
-root, which `.gitignore` lists) and point `AC_REFERENCE_DIR` at it; the tools
+root, which `.gitignore` lists) and point `CPUI_REFERENCE_DIR` at it; the tools
 find them only through that variable (`tools/reference-dir.mjs`). Paths below
 are relative to that folder. Committed code and docs never hard-code its
 location. **Never modify anything in it**.
@@ -52,8 +52,8 @@ location. **Never modify anything in it**.
 | Folder | What | Use it for |
 |---|---|---|
 | `libadwaita-main/src/stylesheet/` | libadwaita stylesheet (SCSS + GTK CSS) | all visuals |
-| `libadwaita-main/src/` (`adw-*.c`, `*.ui`) | libadwaita widgets | behaviour, states, keyboard, ARIA roles |
-| `libadwaita-main/src/icons/` | libadwaita's internal icons (`adw-*.svg`) | which icon a widget draws (the font itself comes from `icons/`, §8) |
+| `libadwaita-main/src/` (`cpui-*.c`, `*.ui`) | libadwaita widgets | behaviour, states, keyboard, ARIA roles |
+| `libadwaita-main/src/icons/` | libadwaita's internal icons (`cpui-*.svg`) | which icon a widget draws (the font itself comes from `icons/`, §8) |
 | `libadwaita-main/demo/` | Adwaita demo app | how widgets are meant to be used |
 | `gtk-main/gtk/` (`gtk*.c`, `ui/*.ui`) | GTK 4 widgets | behaviour of GTK widgets |
 | `gtk-main/gtk/icons/` | GTK's internal symbolic icons | which icon a widget draws (§8) |
@@ -81,11 +81,11 @@ Do not revisit these without the maintainer.
 
 | Topic | Decision |
 |---|---|
-| Name / repo | Adwaita Clinical, its own repository |
+| Name / repo | CommonPoint Health CoreUI, its own repository |
 | License | LGPL-3.0-or-later for the whole project, except the icon set and icon font: CC BY-SA 3.0 (see §3, decision 0006) |
 | Publishing | Do not publish to any registry. Consumed from the repo / local builds |
 | Angular | Latest stable at project setup; record the version in `docs/decisions/0001-angular-version.md` |
-| Workspace | Angular CLI workspace, **one** library package `adwaita-clinical` with secondary entry points |
+| Workspace | Angular CLI workspace, **one** library package `commonpoint-health-coreui` with secondary entry points |
 | Platform-First Order | HTML → CSS → Angular → Angular CDK (any module) → our own code. Use the lowest layer that fits; build on the layer below rather than replacing it. See decision 0041 |
 | Forms | Angular forms; every input component implements `ControlValueAccessor` |
 | i18n | `$localize`; Terra's locales |
@@ -97,10 +97,10 @@ Do not revisit these without the maintainer.
 | Accent | SCSS variables set the default; GNOME's 9 accents are presets; orgs can add/override presets; runtime override allowed; build-time WCAG check |
 | Density | A scale from Adwaita's regular (0, default) to dense (100, from Terra), with compact at 50; user-selectable; saved to localStorage; apps can sync it to a server (decision 0069) |
 | Fonts | Adwaita Sans and Adwaita Mono by default, bundled as WOFF2 (§8a). OpenDyslexic is bundled as a user-selectable alternative for readability. OS fonts only as fallback |
-| Icons | The Adwaita Clinical icon set in `icons/` (Adwaita-style symbolic icons plus Cerner/Terra icons redrawn in that style) as an icon font; upstream GTK/libadwaita names as aliases; recolourable, including multi-colour parts (decision 0006) |
+| Icons | The CommonPoint Health CoreUI icon set in `icons/` (Adwaita-style symbolic icons plus Cerner/Terra icons redrawn in that style) as an icon font; upstream GTK/libadwaita names as aliases; recolourable, including multi-colour parts (decision 0006) |
 | Buttons | Terra emphasis → `suggested`, ghost / de-emphasis → `flat`, neutral → default; `destructive` added; utility and action dropped |
 | API style | Adwaita's names and concepts, Angular-style API (signal inputs, outputs, CVA). Adwaita CSS class names are kept as a documented styling hook |
-| Names | Adwaita's names kept: selectors `adw-*`, classes `Adw*`, CSS variables exactly as libadwaita names them (`--accent-bg-color`) |
+| Names | Adwaita's names kept: selectors `cpui-*`, classes `Cpui*`, CSS variables exactly as libadwaita names them (`--accent-bg-color`) |
 | RTL | Required (Terra's locales include Arabic) |
 | SSR | Not planned, but components must be SSR-safe (§7) so it stays possible |
 | Charts | carbon-graphs, ported in Phase 5 (styled after GNOME Graphs) |
@@ -123,7 +123,7 @@ Do not revisit these without the maintainer.
 - Files derived from Terra keep Cerner's notice:
   `// Derived from Terra <package>/<file>. Copyright 2017 - 2024 Cerner Innovation, Inc. Apache-2.0.`
 - `NOTICE` lists: Terra (Apache-2.0, with Terra's NOTICE text), libadwaita and
-  GTK (LGPL-2.1-or-later), the Adwaita Clinical icon set (its provenance, and
+  GTK (LGPL-2.1-or-later), the CommonPoint Health CoreUI icon set (its provenance, and
   Terra as the design source of the redrawn Cerner icons, which share the
   set's CC-BY-SA-3.0 licence; decision 0006), and Adwaita
   Sans / Mono (`adwaita-fonts-main/LICENSE`) and OpenDyslexic (SIL Open
@@ -137,32 +137,32 @@ Do not revisit these without the maintainer.
 ## 4. Repository layout
 
 The workspace root is the repository. The upstream source trees from §1 live
-outside it, in the local folder `AC_REFERENCE_DIR` names (conventionally a
+outside it, in the local folder `CPUI_REFERENCE_DIR` names (conventionally a
 git-ignored `reference/` at the root).
 
 ```
-Adwaita Clinical Web/                   # repository root
+CommonPoint Health CoreUI Web/                   # repository root
 ├── CLAUDE.md  LICENSE  NOTICE  README.md  .gitignore
-├── reference/                          # local upstream sources (§1, AC_REFERENCE_DIR), read-only, git-ignored
+├── reference/                          # local upstream sources (§1, CPUI_REFERENCE_DIR), read-only, git-ignored
 │   ├── libadwaita-main/  gtk-main/
 │   ├── adwaita-fonts-main/  opendyslexic-0/
 │   └── terra-core-main/  terra-framework-main/  terra-clinical-main/  carbon-graphs-main/
 ├── angular.json  package.json  tsconfig.json
 ├── .storybook/
-├── projects/adwaita-clinical/          # the library (ng-packagr)
+├── projects/coreui/          # the library (ng-packagr)
 │   ├── package.json  ng-package.json
 │   ├── src/public-api.ts               # root entry: services (theme, accent, density, font, breakpoint), tokens
-│   ├── styles/                         # Sass entry `adwaita-clinical/styles`
+│   ├── styles/                         # Sass entry `commonpoint-health-coreui/styles`
 │   │   ├── _index.scss  _accent.scss  _typography.scss  _density.scss  _forced-colors.scss
 │   │   ├── _mixins.scss                # scheme/contrast/density/rtl/motion mixins (§6)
 │   │   ├── _utilities.scss             # typography classes, .visually-hidden, .card …
 │   │   └── tokens/*.generated.scss     # from tools/extract-adw-tokens.mjs – never edit
-│   ├── icon/                           # AdwIcon + generated font, codepoints, IconName type
+│   ├── icon/                           # CpuiIcon + generated font, codepoints, IconName type
 │   ├── fonts/                          # generated WOFF2 (local, gitignored) + generated Sass metadata (§8a)
 │   ├── button/                         # one secondary entry point per inventory row group
 │   │   ├── index.ts  public-api.ts  ng-package.json
 │   │   ├── button.ts  button.scss  button.spec.ts  button.stories.ts
-│   │   └── testing/button-harness.ts   # CDK component harness, exported as adwaita-clinical/button/testing
+│   │   └── testing/button-harness.ts   # CDK component harness, exported as commonpoint-health-coreui/button/testing
 │   ├── …
 │   ├── clinical/<name>/                # Phase 4 clinical entry points
 │   └── charts/<name>/                  # Phase 5 chart entry points
@@ -229,7 +229,7 @@ the exception is a reusable pattern.
 - Built-in control flow (`@if`, `@for`, `@switch`); `inject()` instead of constructor injection.
 - Host bindings in the `host` metadata object, not `@HostBinding`/`@HostListener`.
 - File names follow the current Angular style guide (`button.ts`, not `button.component.ts`).
-- Class names `Adw<Name>`; selectors `adw-<name>` (element) or `[adw-<name>]`
+- Class names `Cpui<Name>`; selectors `cpui-<name>` (element) or `[cpui-<name>]`
   (attribute on a native element). Use attribute selectors whenever a native
   element exists (`button`, `a`, `input`, `textarea`, `table`) so native
   semantics and form behaviour are kept.
@@ -240,13 +240,13 @@ the exception is a reusable pattern.
 - No `any`. Strict TypeScript and strict templates.
 - Public API is only what `public-api.ts` exports. Everything else is internal.
 - Services that apps configure use `InjectionToken`s with `provide…()` helper
-  functions (e.g. `provideAdwaitaClinical({ density: { storage } })`).
+  functions (e.g. `provideCommonPointHealthCoreUI({ density: { storage } })`).
 
 ### 5.4 Changes and scope
 
 - Make the smallest change that does the task. Don't refactor, rename or
   reformat code outside it; mention what you noticed in your summary instead.
-- Before writing a helper, mixin, utility class or `--ac-*` property, search
+- Before writing a helper, mixin, utility class or `--cpui-*` property, search
   for an existing one (`rg`), starting with `_mixins.scss`, `_utilities.scss`,
   the tokens and the other entry points. Extend what exists; don't add a
   parallel version.
@@ -298,25 +298,25 @@ Port it **by hand, one widget at a time**, following these rules.
 
 - Colours, palette, radii and motion come from `styles/tokens/*.generated.scss`,
   produced by `npm run tokens` (`tools/extract-adw-tokens.mjs`, reading
-  `libadwaita-main/src/stylesheet` under `AC_REFERENCE_DIR`). Re-run it when the
+  `libadwaita-main/src/stylesheet` under `CPUI_REFERENCE_DIR`). Re-run it when the
   upstream stylesheet changes; never edit the output.
 - Component styles use only CSS custom properties and the Sass variables from the
   generated files. **No literal colours in component styles.**
 - Values libadwaita fills in at runtime (`--accent-bg-color`, `--accent-fg-color`,
   `--document-font-*`, `--monospace-font-*`) are provided by `_accent.scss` and
   `_typography.scss`.
-- Variables we add that libadwaita does not have use the `--ac-` prefix
-  (`--ac-control-min-height`). Attributes we add use `data-ac-`
-  (`data-ac-color-scheme`, `data-ac-contrast`, `data-ac-density`, `data-ac-font`).
+- Variables we add that libadwaita does not have use the `--cpui-` prefix
+  (`--cpui-control-min-height`). Attributes we add use `data-cpui-`
+  (`data-cpui-color-scheme`, `data-cpui-contrast`, `data-cpui-density`, `data-cpui-font`).
 - Sizes that should change with density (`min-height`, row heights, control
-  padding, gaps) use the `--ac-*` density properties from `_density.scss`.
+  padding, gaps) use the `--cpui-*` density properties from `_density.scss`.
   Border widths, radii and icon sizes stay in px as libadwaita has them.
 
 ### 6.2 Translation table
 
 | GTK CSS | Web CSS |
 |---|---|
-| node names (`button`, `row`, `headerbar`, `list.boxed-list`) | the component's host plus Adwaita class names: `.adw-button`, `.boxed-list`. Keep libadwaita's style classes (`.suggested-action`, `.flat`, `.pill`, `.boxed-list`, `.navigation-sidebar`…) as public classes, set by inputs |
+| node names (`button`, `row`, `headerbar`, `list.boxed-list`) | the component's host plus Adwaita class names: `.cpui-button`, `.boxed-list`. Keep libadwaita's style classes (`.suggested-action`, `.flat`, `.pill`, `.boxed-list`, `.navigation-sidebar`…) as public classes, set by inputs |
 | `@extend %placeholder` | Sass `@mixin` (or `%placeholder` within one file) |
 | `:checked` | `[aria-checked='true']`, `[aria-pressed='true']` or `:checked` on native inputs |
 | `:selected` | `[aria-selected='true']` |
@@ -328,11 +328,11 @@ Port it **by hand, one widget at a time**, following these rules.
 | `:dir(ltr)` / `:dir(rtl)` | prefer logical properties; keep `:dir()` only where direction itself matters |
 | `margin-left/right`, `padding-left/right`, `left/right` | logical properties (`margin-inline-start` …). Physical left/right is not allowed |
 | `min-height` / `min-width` on widgets | `min-block-size` / `min-inline-size` from density properties |
-| `-gtk-icon-source`, `-gtk-icontheme(…)` | an `<adw-icon>` in the template, or a CSS mask using the generated icon assets |
+| `-gtk-icon-source`, `-gtk-icontheme(…)` | an `<cpui-icon>` in the template, or a CSS mask using the generated icon assets |
 | `-gtk-recolor(url(assets/x.svg))` | `mask-image` with the SVG inlined; colour from `background-color: currentColor` |
-| `-gtk-icon-size`, `-gtk-icon-weight` | `--ac-icon-size` and the icon font's size; ignore weight |
+| `-gtk-icon-size`, `-gtk-icon-weight` | `--cpui-icon-size` and the icon font's size; ignore weight |
 | `-gtk-icon-shadow`, `-gtk-icon-transform` | `filter: drop-shadow()`, `transform` |
-| `-gtk-icon-palette` | `--ac-icon-<part>-color` properties (§8) |
+| `-gtk-icon-palette` | `--cpui-icon-<part>-color` properties (§8) |
 | `@media (prefers-color-scheme: dark)` inside a widget | `@include dark { … }` from `_mixins.scss` (respects the app's pinned scheme) |
 | `@media (prefers-contrast: more)` | `@include high-contrast { … }` |
 | GTK `transition` | same, inside `@media (prefers-reduced-motion: no-preference)` or via the `motion` mixin |
@@ -342,14 +342,14 @@ Port it **by hand, one widget at a time**, following these rules.
 
 - Component styles live in the component's `.scss`, compiled with
   `ViewEncapsulation.None`, and every rule is scoped under the component's host
-  class (`.adw-button { … }`) so the Adwaita classes stay a usable hook.
-- All library CSS is in cascade layers, declared once in `adw.core`:
-  `@layer adw.tokens, adw.base, adw.components, adw.utilities;`
+  class (`.cpui-button { … }`) so the Adwaita classes stay a usable hook.
+- All library CSS is in cascade layers, declared once in `cpui.core`:
+  `@layer cpui.tokens, cpui.base, cpui.components, cpui.utilities;`
   App styles are unlayered and therefore always win.
 - `_mixins.scss` provides: `dark`, `high-contrast`, `forced-colors`,
   `dense`, `motion`, `focus-ring`, `undershoot`/`overshoot` (CSS-only). The
   `high-contrast` mixin must emit both the media query (guarded by
-  `:not([data-ac-color-scheme='light'])` / `:not([data-ac-contrast='normal'])`)
+  `:not([data-cpui-color-scheme='light'])` / `:not([data-cpui-contrast='normal'])`)
   and the pinned attribute selector, matching how `_colors.generated.scss` does it.
   The `dark` mixin may be replaced by `light-dark()` where pinned scheme state is
   resolved by `color-scheme` on `:root`.
@@ -363,8 +363,8 @@ a pattern, record it in `docs/decisions/`.
 
 ### 6.5 Accent and contrast
 
-- Apps configure: `@use 'adwaita-clinical/styles' as adw with ($accent: 'teal', $accent-presets: (…));`
-  then `@include adw.core;`.
+- Apps configure: `@use 'commonpoint-health-coreui/styles' as cpui with ($accent: 'teal', $accent-presets: (…));`
+  then `@include cpui.core;`.
 - `$accent-aa-policy: 'darken-fill'` (default) lowers a fill's OKLab lightness
   until white text reaches 4.5:1. The stock GNOME accents need this: with white
   text they reach only 3.0–4.4:1 (purple is the exception). Keep this
@@ -387,12 +387,12 @@ Even though apps don't use SSR yet:
 
 ## 8. Icons
 
-- Input: the Adwaita Clinical icon set in `icons/` (decision 0006), the only
+- Input: the CommonPoint Health CoreUI icon set in `icons/` (decision 0006), the only
   icon source. 16×16 icons sit at the top level and 32-px-only icons in
   `icons/32x32/`. Icon names are the file names without `.svg`. The SVGs are
   generated outside this repo; don't hand-edit them.
 - Widgets keep the icon names their upstream C/.ui sources use
-  (`window-close-symbolic`, `adw-expander-arrow-symbolic`). When the set lacks
+  (`window-close-symbolic`, `cpui-expander-arrow-symbolic`). When the set lacks
   one, add it to `icons/aliases.json`, mapped to the matching icon after
   comparing it with the upstream SVG in `libadwaita-main/src/icons/` or
   `gtk-main/gtk/icons/`. If nothing matches, ask the maintainer for a
@@ -403,15 +403,15 @@ Even though apps don't use SSR yet:
   (`success`, `warning`, `error`, `accent`, as `*-fill` / `*-stroke`). Paint is
   read the way a browser reads it, and authored stroke widths are kept
   (decision 0006). Split each such icon into layered glyphs: the base glyph
-  plus one glyph per coloured class. `AdwIcon` stacks the layers and colours them
-  with `currentColor` (base) and `--ac-icon-success-color`,
-  `--ac-icon-warning-color`, `--ac-icon-error-color`, `--ac-icon-accent-color`
+  plus one glyph per coloured class. `CpuiIcon` stacks the layers and colours them
+  with `currentColor` (base) and `--cpui-icon-success-color`,
+  `--cpui-icon-warning-color`, `--cpui-icon-error-color`, `--cpui-icon-accent-color`
   (defaults: `var(--success-color)` etc.). Everything stays recolourable from CSS.
-- `<adw-icon name="…">` is decorative (`aria-hidden="true"`) unless given a
+- `<cpui-icon name="…">` is decorative (`aria-hidden="true"`) unless given a
   `label`, which makes it `role="img"` with `aria-label`.
 - RTL: the set names variants `<base>-rtl-symbolic`; GTK appends `-rtl`
   (`gtkicontheme.c`). The build accepts both and records the mapping in the
-  generated data, so `AdwIcon` picks the RTL glyph automatically when the
+  generated data, so `CpuiIcon` picks the RTL glyph automatically when the
   document direction is RTL. Mirrored pairs the set lacks are aliases
   (`go-previous-rtl-symbolic` → `go-next-symbolic`).
 - `forced-colors`: icons follow `color`; set it explicitly in forced-colors rules.
@@ -429,7 +429,7 @@ Two font families ship with the library. Nothing is loaded from a CDN.
 
 **Build**
 - `tools/build-fonts.mjs` converts all of them to WOFF2 in
-  `projects/adwaita-clinical/fonts/` and writes `fonts/_fonts.generated.scss`
+  `projects/coreui/fonts/` and writes `fonts/_fonts.generated.scss`
   (the `$font-faces` list: family, file, weight, style). The generated WOFF2
   files are gitignored; generate them locally before building a package. The
   fonts are bundled into the application; no license file is copied alongside
@@ -453,11 +453,11 @@ Two font families ship with the library. Nothing is loaded from a CDN.
 
 **Choosing the font (OpenDyslexic)**
 - A `FontService` works like `DensityService`: the user picks `adwaita`
-  (default) or `opendyslexic`; the service sets `data-ac-font` on `<html>`,
+  (default) or `opendyslexic`; the service sets `data-cpui-font` on `<html>`,
   saves the choice to localStorage, and accepts the same kind of storage
   provider so apps can sync it to the user's server-side profile. Expose it in
   the same settings UI as density and colour scheme.
-- `[data-ac-font='opendyslexic']` swaps `--document-font-family` to
+- `[data-cpui-font='opendyslexic']` swaps `--document-font-family` to
   OpenDyslexic, keeping Adwaita Sans and the OS fonts as fallbacks.
   `--monospace-font-family` stays Adwaita Mono (OpenDyslexic has no monospace
   face here); code, IDs and tabular numbers keep their alignment.
@@ -481,7 +481,7 @@ Two font families ship with the library. Nothing is loaded from a CDN.
 **i18n**
 - All user-visible library strings use `$localize` with stable IDs:
   ```ts
-  $localize`:@@adw.dialog.close:Close`
+  $localize`:@@cpui.dialog.close:Close`
   ```
 - Locales (from Terra): `ar, de, en, en-AU, en-CA, en-GB, en-US, es, es-ES,
   es-US, fi-FI, fr, fr-FR, nl, nl-BE, pt, pt-BR, sv, sv-SE`. Seed translations
@@ -576,7 +576,7 @@ There are no GTK reference screenshots (removed by decision 0045).
   NgModules, `@Input()`/`@Output()`, or `any`.
 - Don't publish packages or push tags.
 - Don't fetch reference sources from the network or modify the upstream trees.
-- Don't hard-code the upstream folder's location in committed code or docs; use `AC_REFERENCE_DIR`.
+- Don't hard-code the upstream folder's location in committed code or docs; use `CPUI_REFERENCE_DIR`.
 
 ---
 
@@ -586,7 +586,7 @@ TypeScript and JavaScript are the preferred languages for application logic and 
 
 WebAssembly modules are restricted to two approved paths:
 
-- **C (Porting Only):** Permitted strictly when porting existing C GTK/Adw code. These modules must **not** introduce GLib or GObject dependencies, as TypeScript and Angular handle application architecture and state management, making GLib/GObject overhead redundant.
+- **C (Porting Only):** Permitted strictly when porting existing C GTK/Cpui code. These modules must **not** introduce GLib or GObject dependencies, as TypeScript and Angular handle application architecture and state management, making GLib/GObject overhead redundant.
 - **Rust (All Other Modules):** All other custom or non-ported Wasm modules must be built in Rust.
 
 Rules for Rust modules:
@@ -607,7 +607,7 @@ Rules for Rust modules:
       tracked (2026-11-15).
 - [x] Terra's themes (`orion-fusion`, `clinical-lowlight`) are dropped, not
       reviewed (2026-11-15).
-- [x] Decide which Cerner/Terra icons to redraw: done in the Adwaita Clinical
+- [x] Decide which Cerner/Terra icons to redraw: done in the CommonPoint Health CoreUI
       icon set (`icons/`, decision 0006, 2026-11-14).
 - [x] Confirm the licence and provenance of the Adwaita-style part of the icon
       set, for NOTICE: Adwaita and Terra icons, restyled, CC BY-SA 3.0

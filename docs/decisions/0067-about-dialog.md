@@ -12,10 +12,10 @@ NOTICE.
 
 ## Decision
 
-- **A component**, `AdwAboutDialog` (`adw-about-dialog`) in the `dialog` entry point, as the
-  mockup draws it: `AdwDialog` (360 px, sheet class `about`) holding a toast overlay and a
+- **A component**, `CpuiAboutDialog` (`cpui-about-dialog`) in the `dialog` entry point, as the
+  mockup draws it: `CpuiDialog` (360 px, sheet class `about`) holding a toast overlay and a
   navigation view with four pages, each a toolbar view with a header bar and an
-  `adw-preferences-page`. A recipe would make every app rebuild the pages and copy the library's
+  `cpui-preferences-page`. A recipe would make every app rebuild the pages and copy the library's
   credits.
 - **Kept from libadwaita:** application icon, name, developer, version (a button that copies it
   and shows "Copied to clipboard", through CDK `Clipboard`), website, extra links, support and
@@ -30,12 +30,12 @@ NOTICE.
   "Documenters" in the same form) rather than libadwaita's "Code by" / "Translated by"; app credit
   sections come before the translators. The app icon is 96 px (the mockup), not 128 px; an icon
   name draws the mockup's accent tile, `applicationIconSrc` an image.
-- **The library's credits are data:** `ADW_LIBRARY_CREDITS` (`dialog/library-credits.ts`): the
+- **The library's credits are data:** `CPUI_LIBRARY_CREDITS` (`dialog/library-credits.ts`): the
   library's name, licence and copyright, one `works` entry per NOTICE section (name and SPDX
   licence), the GNOME translation teams and the acknowledgements. The about dialog adds them to
   its pages by default (`libraryCredits`). `tools/notice.test.mjs` fails when NOTICE and the data
   disagree, so the mockup's placeholder licences never ship.
-- **Keys:** Escape on a page goes back (AdwNavigationView `pop-on-escape`) with focus on the row
+- **Keys:** Escape on a page goes back (CpuiNavigationView `pop-on-escape`) with focus on the row
   that opened it; Escape on the main page closes the dialog. Back buttons and the close button
   come from the navigation page and dialog header bar contexts.
 

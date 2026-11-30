@@ -5,7 +5,7 @@
 //   npm run build && npm run sizes [-- --json] [-- --dist <built library folder>]
 //
 // Each entry is bundled the way an app's production build would take it whole
-// (`export * from 'adwaita-clinical/<entry>'`): minified, tree-shaken, with the
+// (`export * from 'commonpoint-health-coreui/<entry>'`): minified, tree-shaken, with the
 // library's other entry points it imports included, and Angular, the CDK,
 // date-fns and rxjs left out (an app pays for those once). Sizes are minified
 // and gzip. "Largest style" is the biggest compiled component stylesheet in
@@ -17,7 +17,7 @@ import path from 'node:path';
 import { build } from 'esbuild';
 
 const distArg = process.argv.indexOf('--dist');
-const dist = distArg > 0 ? process.argv[distArg + 1] : 'dist/adwaita-clinical';
+const dist = distArg > 0 ? process.argv[distArg + 1] : 'dist/commonpoint-health-coreui';
 if (!existsSync(`${dist}/package.json`)) {
   console.error(`${dist} not found: run \`npm run build\` first.`);
   process.exit(1);
@@ -31,16 +31,16 @@ const entries = Object.keys(pkg.exports)
 const EXTERNAL = ['@angular/*', 'rxjs', 'rxjs/*', 'date-fns', 'date-fns/*', '@date-fns/*', 'tslib'];
 
 /**
- * Resolves `adwaita-clinical[/entry]` to the built FESM file, and drops the dev-only class
+ * Resolves `commonpoint-health-coreui[/entry]` to the built FESM file, and drops the dev-only class
  * metadata (a second copy of every template and stylesheet) as an app's production build does:
  * the Angular linker wraps it in `ngDevMode`, which production sets to false.
  */
 const resolveLibrary = {
-  name: 'adwaita-clinical',
+  name: 'commonpoint-health-coreui',
   setup(b) {
-    b.onResolve({ filter: /^adwaita-clinical(\/.*)?$/ }, (args) => {
-      const entry = args.path.slice('adwaita-clinical'.length + 1);
-      const file = `${dist}/fesm2022/adwaita-clinical${entry ? `-${entry.replaceAll('/', '-')}` : ''}.mjs`;
+    b.onResolve({ filter: /^commonpoint-health-coreui(\/.*)?$/ }, (args) => {
+      const entry = args.path.slice('commonpoint-health-coreui'.length + 1);
+      const file = `${dist}/fesm2022/commonpoint-health-coreui${entry ? `-${entry.replaceAll('/', '-')}` : ''}.mjs`;
       return { path: path.resolve(file) };
     });
     b.onLoad({ filter: /\.mjs$/ }, (args) => ({
@@ -52,7 +52,7 @@ const resolveLibrary = {
 
 /** The largest compiled component stylesheet in one FESM file (bytes). */
 function largestStyle(entry) {
-  const file = `${dist}/fesm2022/adwaita-clinical${entry ? `-${entry.replaceAll('/', '-')}` : ''}.mjs`;
+  const file = `${dist}/fesm2022/commonpoint-health-coreui${entry ? `-${entry.replaceAll('/', '-')}` : ''}.mjs`;
   let largest = 0;
   // A component with several stylesheets lists one string per sheet; each is its own budget item.
   const STRING = /"(?:[^"\\]|\\.)*"/g;
@@ -67,7 +67,7 @@ function largestStyle(entry) {
 const rows = [];
 for (const entry of entries) {
   const result = await build({
-    stdin: { contents: `export * from 'adwaita-clinical${entry ? `/${entry}` : ''}';`, resolveDir: process.cwd() },
+    stdin: { contents: `export * from 'commonpoint-health-coreui${entry ? `/${entry}` : ''}';`, resolveDir: process.cwd() },
     bundle: true,
     minify: true,
     treeShaking: true,

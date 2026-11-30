@@ -53,5 +53,5 @@ yarn-error.log*
 /worktrees/
 
 # Generated font binaries; keep their reproducible build scripts and metadata.
-/projects/adwaita-clinical/fonts/*.woff2
+/projects/coreui/fonts/*.woff2
 /docs/cleanup/jscpd/

@@ -4,21 +4,21 @@ Date: 2026-11-22 · Status: proposed (M6 Domain E); long swipes removed by 0048
 
 ## Context
 
-AdwCarousel (adw-carousel.c) lays pages side by side and moves between them with its swipe tracker
+CpuiCarousel (adw-carousel.c) lays pages side by side and moves between them with its swipe tracker
 (touch, touchpad, mouse drag), the scroll wheel and keys; `position` is fractional while moving and
-`page-changed` fires once a page settles. AdwCarouselIndicatorDots / Lines draw from `position`.
+`page-changed` fires once a page settles. CpuiCarouselIndicatorDots / Lines draw from `position`.
 Decision 0033 asked to reuse the shared swipe tracker. Per decision 0041, CSS scroll snapping already
 gives touch and touchpad swiping, momentum, overscroll, scrolling a focused page into view and
 platform-correct physics.
 
 ## Decision
 
-- **New `carousel` entry point**: `AdwCarousel`, `AdwCarouselIndicatorDots`, `AdwCarouselIndicatorLines`.
+- **New `carousel` entry point**: `CpuiCarousel`, `CpuiCarouselIndicatorDots`, `CpuiCarouselIndicatorLines`.
 - **Pages scroll natively.** The viewport is a scroll container with `scroll-snap-type: mandatory`,
   pages `scroll-snap-align: start` and `scroll-snap-stop: always` (`allowLongSwipes` removed by decision 0048). `interactive`
   off hides the overflow (no user scrolling; `scrollTo` still works). `position` is read from the
   scroll offset; `pageChanged` is emitted on `scrollend` (a short quiet timer where it is missing).
-- **Mouse drags use the swipe tracker** (`__SwipeTracker` from `adwaita-clinical/swipe`), because
+- **Mouse drags use the swipe tracker** (`__SwipeTracker` from `commonpoint-health-coreui/swipe`), because
   browsers do not drag-scroll with a mouse. Snapping is suspended while dragging; on release the
   tracker's end point (velocity projection, at most the next page per decision 0048) is scrolled to.
 - **Wheel:** a mouse wheel turns one page per step (150 ms apart, adw-carousel.c scroll_cb), vertical

@@ -2,7 +2,7 @@
 // Derived from libadwaita src/adw-adaptive-preview.c and adw-adaptive-preview-presets-private.h
 // (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
 //
-// AdwAdaptivePreview as a Storybook decorator (decision 0038): the toolbar's
+// CpuiAdaptivePreview as a Storybook decorator (decision 0038): the toolbar's
 // Device, Shell and Orientation items put the story on a device's screen, at
 // the device's size in CSS pixels, inside its bezels and between the shell's
 // bars. A dev tool, not a library export. Off by default, so stories, tests
@@ -83,17 +83,17 @@ export function deviceFrame(device: DevicePreset, shell: { top: number; bottom: 
   // A rotated device keeps its shape; the tablet is landscape already.
   if (landscape) [width, height] = [height, width];
   return {
-    '--ac-preview-screen-width': `${width}px`,
-    '--ac-preview-screen-height': `${height}px`,
-    '--ac-preview-top-bar': `${shell.top}px`,
-    '--ac-preview-bottom-bar': `${shell.bottom}px`,
-    '--ac-preview-top-bezel': `${px(device.topBezel)}px`,
-    '--ac-preview-side-bezel': `${px(device.sideBezel)}px`,
-    '--ac-preview-bottom-bezel': `${px(device.bottomBezel)}px`,
-    '--ac-preview-top-device-corner': `${px(device.topDeviceCorners)}px`,
-    '--ac-preview-bottom-device-corner': `${px(device.bottomDeviceCorners)}px`,
-    '--ac-preview-top-screen-corner': `${device.topScreenCorners / device.scale}px`,
-    '--ac-preview-bottom-screen-corner': `${device.bottomScreenCorners / device.scale}px`,
+    '--cpui-preview-screen-width': `${width}px`,
+    '--cpui-preview-screen-height': `${height}px`,
+    '--cpui-preview-top-bar': `${shell.top}px`,
+    '--cpui-preview-bottom-bar': `${shell.bottom}px`,
+    '--cpui-preview-top-bezel': `${px(device.topBezel)}px`,
+    '--cpui-preview-side-bezel': `${px(device.sideBezel)}px`,
+    '--cpui-preview-bottom-bezel': `${px(device.bottomBezel)}px`,
+    '--cpui-preview-top-device-corner': `${px(device.topDeviceCorners)}px`,
+    '--cpui-preview-bottom-device-corner': `${px(device.bottomDeviceCorners)}px`,
+    '--cpui-preview-top-screen-corner': `${device.topScreenCorners / device.scale}px`,
+    '--cpui-preview-bottom-screen-corner': `${device.bottomScreenCorners / device.scale}px`,
   };
 }
 
@@ -115,7 +115,7 @@ export const adaptivePreview: Decorator = (storyFn, context) => {
   return {
     ...story,
     template: `
-      <div class="ac-adaptive-preview" data-ac-device="${device.id}" style="${style}">
+      <div class="cpui-adaptive-preview" data-cpui-device="${device.id}" style="${style}">
         <div class="device-view" [class.landscape]="${landscape}">
           <div class="screen-view">
             <div class="shell-top-bar" aria-hidden="true"></div>

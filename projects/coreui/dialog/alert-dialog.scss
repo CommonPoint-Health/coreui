@@ -1,0 +1,157 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Derived from libadwaita src/stylesheet/widgets/_message-dialog.scss (dialog.alert) (LGPL-2.1-or-later),
+// used under LGPL-3.0-or-later. Sizes from src/adw-alert-dialog.c.
+
+@use '../styles/mixins' as *;
+
+// adw: _message-dialog.scss L1
+$alert-radius: 18px;
+// adw-alert-dialog.c DIALOG_MIN_WIDTH (px), DIALOG_MAX_WIDTH / DIALOG_MAX_WIDE_WIDTH (sp: they follow
+// the text size, so in rem).
+$min-width: 300px;
+$max-width: 23.25rem; // 372sp
+$max-wide-width: 37.5rem; // 600sp
+
+@layer cpui.components {
+  // adw: dialog-host > dialog.alert sheet (L3–17)
+  .cpui-dialog-sheet.alert {
+    background-color: var(--dialog-bg-color);
+    color: var(--dialog-fg-color);
+
+    .cpui-dialog-host.floating > & {
+      border-radius: $alert-radius;
+      // The width cap sits on the sheet: the alert's own percentage cap is
+      // ignored while the auto-sized sheet measures it, which sized the sheet
+      // to the body on one line and left trailing space.
+      max-inline-size: min($max-width, 100%);
+
+      &:has(.cpui-alert-dialog.wide) {
+        max-inline-size: min($max-wide-width, 100%);
+      }
+
+      @include high-contrast {
+        outline: none;
+      }
+    }
+
+    .cpui-dialog-host.bottom-sheet > & {
+      border-start-start-radius: $alert-radius;
+      border-start-end-radius: $alert-radius;
+    }
+
+    @include forced-colors {
+      background-color: Canvas;
+      color: CanvasText;
+    }
+  }
+
+  .cpui-alert-dialog {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    // Natural width between GTK's minimum and maximum (measure_child).
+    inline-size: max-content;
+    min-inline-size: min($min-width, 100%);
+    max-inline-size: min($max-width, 100%);
+    min-block-size: 0;
+
+    &.wide {
+      max-inline-size: min($max-wide-width, 100%);
+    }
+
+    // The bottom sheet gives the alert its own width.
+    .cpui-dialog-host.bottom-sheet & {
+      inline-size: auto;
+      max-inline-size: none;
+    }
+
+    // adw: .message-area (L45–62): scrolls when the window is too low (body-scrolled-window).
+    > .message-area {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      min-block-size: 0;
+      padding-block: 32px 9px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+
+      &.has-heading.has-body {
+        gap: 10px;
+
+        > .child {
+          margin-block-start: 8px;
+        }
+      }
+
+      > .heading,
+      > .body,
+      > .child {
+        margin: 0;
+        padding-inline: 24px;
+      }
+
+      > .heading,
+      > .body {
+        text-align: center;
+        text-wrap: balance;
+        overflow-wrap: anywhere;
+      }
+    }
+
+    // adw: .response-area (L64–75): buttons share the width equally (allocate_responses).
+    > .response-area {
+      display: flex;
+      flex: none;
+      gap: 12px;
+      padding: 12px 24px 24px;
+
+      > .cpui-button {
+        flex: 1 1 0;
+        min-inline-size: 60px;
+        min-block-size: 24px;
+        padding-block: 10px;
+        padding-inline: 20px;
+        border-radius: 12px;
+      }
+
+      // Stacked: the first response at the bottom (allocate_responses, vertical).
+      &.compact {
+        flex-direction: column-reverse;
+      }
+
+      // While measuring the buttons' natural widths.
+      &.measuring > .cpui-button {
+        flex: none;
+        inline-size: max-content;
+      }
+    }
+
+    // adw: dialog.alert.short (L77–105)
+    &.short {
+      > .message-area {
+        gap: 18px;
+        padding-block-start: 24px;
+
+        > .heading,
+        > .body,
+        > .child {
+          padding-inline: 18px;
+        }
+
+        &.has-heading.has-body {
+          gap: var(--cpui-spacing);
+        }
+      }
+
+      > .response-area {
+        padding: 9px 18px 18px;
+
+        > .cpui-button {
+          min-inline-size: 0;
+          padding-block: 8px;
+          padding-inline: 16px;
+        }
+      }
+    }
+  }
+}

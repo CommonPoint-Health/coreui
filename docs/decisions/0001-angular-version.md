@@ -20,11 +20,11 @@ CLI 22.2.7), TypeScript 6.0, zoneless. Recorded versions at setup:
 
 ## Workspace choices
 
-- One library project `adwaita-clinical`, built by `@angular/build:ng-packagr`.
+- One library project `commonpoint-health-coreui`, built by `@angular/build:ng-packagr`.
   The root entry is `src/public-api.ts`; secondary entry points are sibling
   folders (`button/`, `icon/` …) each with `ng-package.json` and
-  `public-api.ts`. `tsconfig.json` maps `adwaita-clinical` and
-  `adwaita-clinical/*` to the sources so Storybook and tests use source.
+  `public-api.ts`. `tsconfig.json` maps `commonpoint-health-coreui` and
+  `commonpoint-health-coreui/*` to the sources so Storybook and tests use source.
 - Strict TypeScript, `strictTemplates`, `strictStandalone`, extended
   diagnostics as errors. Component schematic defaults: OnPush,
   `ViewEncapsulation.None`, SCSS.

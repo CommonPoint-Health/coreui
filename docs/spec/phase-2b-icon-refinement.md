@@ -6,7 +6,7 @@ run beside Phase 2a. Status: **closed** 2026-11-23, no changes needed (see Findi
 ## Question
 
 Does the icon set need changes to render better? Compare our icons and how we draw them
-(`icons/`, `tools/build-icon-font.mjs`, `AdwIcon`, decisions 0004 and 0006) with how GNOME's
+(`icons/`, `tools/build-icon-font.mjs`, `CpuiIcon`, decisions 0004 and 0006) with how GNOME's
 Icon Library draws the same kind of icons (`icon-library-master/`, gtk-rs).
 
 ## What to read in the Icon Library
@@ -48,7 +48,7 @@ browser's text rasteriser. The review is about whatever that difference costs.
 ## Findings
 
 Reviewed 2026-11-23; accepted by the maintainer the same day. Outcome: no changes to the icon
-set, the font build or `AdwIcon`.
+set, the font build or `CpuiIcon`.
 
 - **The Icon Library has no rendering of its own.** The grid tile is a `GtkImage` at
   `pixel-size` 32; `gtk::IconTheme::lookup_icon` picks the icon for that size and the widget's
@@ -56,7 +56,7 @@ set, the font build or `AdwIcon`.
   with four colours: foreground, error, warning, success (`src/models/icon.rs`). All drawing is
   GTK's, so there is no technique in the app to port.
 - **Recolouring.** Those four roles are the ones our layered glyphs already cover
-  (`currentColor` plus `--ac-icon-{success,warning,error}-color`); we add accent.
+  (`currentColor` plus `--cpui-icon-{success,warning,error}-color`); we add accent.
 - **Font metrics.** `tools/build-icon-font.mjs` uses 1600 units per em (100 units per pixel of
   a 16 px icon) with the em equal to the icon box, so outlines land on whole pixels at 16, 24,
   32 and 48 px.

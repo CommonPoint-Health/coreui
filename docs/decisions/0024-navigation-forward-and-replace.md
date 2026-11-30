@@ -4,8 +4,8 @@ Date: 2026-11-15 · Status: accepted
 
 ## Context
 
-M6 (D2) adds libadwaita's `AdwNavigationView::replaced`, `::get-next-page` (forward navigation: Alt+Right,
-Alt+Left in RTL, the Forward key and mouse button), and `AdwNavigationPage::showing` / `::hiding`
+M6 (D2) adds libadwaita's `CpuiNavigationView::replaced`, `::get-next-page` (forward navigation: Alt+Right,
+Alt+Left in RTL, the Forward key and mouse button), and `CpuiNavigationPage::showing` / `::hiding`
 (adw-navigation-view.c L700–790, L1105–1230, L2069–2130). Three things have no direct web counterpart:
 
 - `get-next-page` is a signal with a return value; Angular outputs return nothing.

@@ -12,14 +12,14 @@ receiving the value often has to know, to audit it or route it for approval.
 
 ## Decision
 
-- **Opt-in per component.** `allowOverride` (boolean, default off) on `adw-date-entry`,
-  `adw-date-range-entry`, `adw-time-entry` and `adw-date-time-entry` (which passes it to its date
+- **Opt-in per component.** `allowOverride` (boolean, default off) on `cpui-date-entry`,
+  `cpui-date-range-entry`, `cpui-time-entry` and `cpui-date-time-entry` (which passes it to its date
   and time parts and also applies it to its own date-time ranges). Without it nothing changes.
 - **Only `unavailable` is overridable.** `min` and `max` stay hard limits: they mark what the
   system cannot accept, unavailability marks what is normally not booked.
 - **An override starts as an error and is confirmed by choice.** An unavailable value is kept
-  and is the usual `adwDateUnavailable` / `adwTimeUnavailable` / `adwDateTimeUnavailable` error
-  (red, form invalid). In an `adw-form-field` the error shows as soon as the value changes and
+  and is the usual `cpuiDateUnavailable` / `cpuiTimeUnavailable` / `cpuiDateTimeUnavailable` error
+  (red, form invalid). In an `cpui-form-field` the error shows as soon as the value changes and
   reads "<message> Using it needs an override." followed by an **Override** link in the warning
   colour (a `button`: it acts, it goes nowhere). Outside a form field the app calls
   `confirmOverride()`.
@@ -29,7 +29,7 @@ receiving the value often has to know, to audit it or route it for approval.
   control after either link, which then reads the new description. A confirmation holds for that
   value only: choosing another unavailable value is an error again. A failed validation still
   shows `error`, and an override wins over the app's own `variant`.
-- **The control and the form field talk through `ADW_OVERRIDABLE`** (root entry point):
+- **The control and the form field talk through `CPUI_OVERRIDABLE`** (root entry point):
   `overrideNeeded()`, `overrideMessage()`, `confirmOverride()`, `cancelOverride()`.
 - **It is not shown by colour alone.** The form field's "Overriding: …" message is the control's
   description; an entry outside a form field adds a visually hidden one. In the calendar and the
@@ -40,9 +40,9 @@ receiving the value often has to know, to audit it or route it for approval.
   confirmed, with
   the range and the message that would have been the error, or null), `overridden()` (a
   boolean) and `(overrideChange)` (emitted when the override starts, changes or stops, with null
-  when it stops). Types: `AdwDateOverride`, `AdwDateRangeOverride` (`start` / `end`),
-  `AdwTimeOverride`, `AdwDateTimeOverride` (`date` / `time` / `range`). The value itself keeps its
-  type (`Date`, minutes, `AdwDateRange`), so forms and existing code are unaffected; apps send the
+  when it stops). Types: `CpuiDateOverride`, `CpuiDateRangeOverride` (`start` / `end`),
+  `CpuiTimeOverride`, `CpuiDateTimeOverride` (`date` / `time` / `range`). The value itself keeps its
+  type (`Date`, minutes, `CpuiDateRange`), so forms and existing code are unaffected; apps send the
   override next to it, e.g. `(overrideChange)="form.patchValue({ dateOverride: $event?.message ?? null })"`.
 - The host gets the class `overridden`; entry harnesses have `isOverridden()` and
   `getOverrideDescription()`, the form field harness `canOverride()`, `override()`,
@@ -51,9 +51,9 @@ receiving the value often has to know, to audit it or route it for approval.
 
 ## Consequences
 
-- New strings `adw.override.description`, `adw.calendar.unavailable-day(-reason)`,
-  `adw.time-entry.unavailable-option`, `adw.form-field.override`, `.override-needed`,
+- New strings `cpui.override.description`, `cpui.calendar.unavailable-day(-reason)`,
+  `cpui.time-entry.unavailable-option`, `cpui.form-field.override`, `.override-needed`,
   `.overriding`, `.undo-override`.
-- `adw-calendar` gains `allowUnavailable`, which the entries set from `allowOverride`.
+- `cpui-calendar` gains `allowUnavailable`, which the entries set from `allowOverride`.
 - An override travels beside the value, not inside it. If the maintainer wants it in the form
   value (a `{ value, override }` object), that is a separate, opt-in value shape.

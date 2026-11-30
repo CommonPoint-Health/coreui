@@ -47,19 +47,19 @@ Dropped at review:
 - **Colour scheme from the system, current best practice:**
   - `ThemeService` 'system' follows `prefers-color-scheme` and `prefers-contrast` live.
     Listen through CDK `BreakpointObserver` / `matchMedia` change events; stay SSR-safe.
-  - Set `color-scheme: light dark` on `:root`, and pin it with `data-ac-color-scheme`, so native
+  - Set `color-scheme: light dark` on `:root`, and pin it with `data-cpui-color-scheme`, so native
     controls and scrollbars follow.
   - Support explicit prefer-light / prefer-dark the way StyleManager does: follow the system when it
     states a preference, otherwise use the app's default.
 - **Persist theme and accent:** add `THEME_STORAGE` / `ACCENT_STORAGE` (the same pattern as density
-  and font) and restore them in `provideAdwaitaClinical()`.
+  and font) and restore them in `provideCommonPointHealthCoreUI()`.
 - **System accent:** a 'system' accent option uses CSS `AccentColor` where it is supported (with a
   feature check) and falls back to the configured default. Keep the AA policy (darken-fill) for
   runtime colours.
 - **Settings component for apps:** a new `settings` entry point.
-  - `AdwAppearanceSettings` is a preferences group with rows for colour scheme, contrast, density,
+  - `CpuiAppearanceSettings` is a preferences group with rows for colour scheme, contrast, density,
     font and accent, built from the toggle group, combo row, switch row and colour swatches.
-  - It is wired to the services and works inside a preferences page, an `AdwPreferencesDialog`
+  - It is wired to the services and works inside a preferences page, an `CpuiPreferencesDialog`
     (Domain E) or a plain page.
   - Inputs choose which rows are shown. Ships with a harness, tests, stories and localised strings.
 - **Storybook:** route the toolbar (`.storybook/preview.ts:79–89`) through the services instead of
@@ -71,26 +71,26 @@ Dropped at review:
     `styles/_utilities.scss`. This fixes the calendar's background (`calendar/calendar.scss:9`).
   - Make split buttons in toolbars and header bars flat (`_toolbars.scss` L64–66, in
     `header-bar/_toolbar.scss`).
-- **Utilities:** `.icon-dropshadow` and `.lowres-icon` (`_common.scss` L79–93) on `adw-icon`
+- **Utilities:** `.icon-dropshadow` and `.lowres-icon` (`_common.scss` L79–93) on `cpui-icon`
   (`filter: drop-shadow`).
 - **Cards:** `button.card:checked` and its hover / active / open-popup / osd states
   (`_buttons.scss` L345–359), plus `menubutton.card > button`.
-- **Text area:** `textview.inline` (`_views.scss` L31–40) as an `inline` variant of `AdwTextArea`.
+- **Text area:** `textview.inline` (`_views.scss` L31–40) as an `inline` variant of `CpuiTextArea`.
 - **Lists:** section headers (`listview > header`, `.rich-list > header`; `_lists.scss` L40–45, L113–116).
 - **Scroll area:** a public hook for undershoot / overshoot (`_scrolling.scss` L129–166), e.g. an
-  `adwScrolledWindow` directive with undershoot classes built on the existing mixins.
+  `cpuiScrolledWindow` directive with undershoot classes built on the existing mixins.
 - **Smaller rules:**
-  - `adw-spinner` disabled opacity (`_spinner.scss` L1–11).
-  - A popover reset for `.adw-toolbar`.
+  - `cpui-spinner` disabled opacity (`_spinner.scss` L1–11).
+  - A popover reset for `.cpui-toolbar`.
   - `.navigation-sidebar` on flow-box children (`_sidebars.scss` L126–209).
   - The empty sidebar's status page uses `.compact` (`_sidebars.scss` L248–250).
 - **Formerly "skip" widgets.** Add each one unless it conflicts with existing navigation; record any skip.
   - `GtkStackSwitcher` (`stackswitcher`, plus the `%needs_attention` dot in `_common.scss` L95–114)
-    and `GtkStackSidebar` (`stacksidebar`) as alternative switchers for `AdwViewStack`.
-  - `AdwViewSwitcherTitle` (deprecated upstream; probably redundant with a view switcher in the
+    and `GtkStackSidebar` (`stacksidebar`) as alternative switchers for `CpuiViewStack`.
+  - `CpuiViewSwitcherTitle` (deprecated upstream; probably redundant with a view switcher in the
     header bar title, so the agent decides).
   - `button.font` (a font chooser button, perhaps limited to the bundled families).
-  - `AdwTabButton` (`tabbutton`), together with the tab overview (Domain E).
+  - `CpuiTabButton` (`tabbutton`), together with the tab overview (Domain E).
   - Scale `.fine-tune`: Shift-drag precision. The agent checks whether it is feasible on
     `input[type=range]`, perhaps with a custom pointer drag.
 
@@ -98,12 +98,12 @@ Dropped at review:
 - **D1: `dialog/`, `spin-button/`, `list/`, `status-page/`**
   - Alert dialog: change a response's `enabled` / label while the dialog is open (today
     `alert-dialog.ts:259–277` copies them once).
-  - `AdwDialogRef.canClose` as a signal; dialog `followsContentSize`.
+  - `CpuiDialogRef.canClose` as a signal; dialog `followsContentSize`.
   - Spin button / spin row: custom text parse and format (GTK `input` / `output` signals), e.g. times
     or durations.
   - Status page: an image / illustration slot (`paintable`).
   - Rows: `titleSelectable`.
-  - `AdwLinkRow` (Domain E) also lives in `list/`, so the same agent does it.
+  - `CpuiLinkRow` (Domain E) also lives in `list/`, so the same agent does it.
 - **D2: `view-stack/`, `navigation/`, `tab-view/`**
   - View stack: `hhomogeneous` / `vhomogeneous`.
   - Navigation view: a `replaced` output, page `showing` / `hiding`, and forward navigation
@@ -116,32 +116,32 @@ Dropped at review:
 - Toast custom title as a template slot (no markup), from the M3 deferred list.
 
 ## Domain E: New widgets from libadwaita (one agent each, after A; add inventory rows first)
-- **`AdwPreferencesDialog`:** preferences pages in a dialog, with search; the natural home for `AdwAppearanceSettings`.
-- **`AdwBreakpointBin`:** breakpoints based on the container's size (ResizeObserver or container
-  queries). Also apply / unapply outputs on `adwBreakpoint` (`src/lib/breakpoint.ts`).
-- **App-wide keyboard shortcuts:** turn `AdwShortcutRegistry` into a key-binding and dispatch service,
+- **`CpuiPreferencesDialog`:** preferences pages in a dialog, with search; the natural home for `CpuiAppearanceSettings`.
+- **`CpuiBreakpointBin`:** breakpoints based on the container's size (ResizeObserver or container
+  queries). Also apply / unapply outputs on `cpuiBreakpoint` (`src/lib/breakpoint.ts`).
+- **App-wide keyboard shortcuts:** turn `CpuiShortcutRegistry` into a key-binding and dispatch service,
   and open the shortcuts dialog with Ctrl+? (adw-application.c).
-- **`AdwWrapBox`:** justify, last-line justify, natural line length, wrap-reverse.
-- **`AdwMultiLayoutView` / `AdwLayout` / `AdwLayoutSlot`:** move children between layouts with
+- **`CpuiWrapBox`:** justify, last-line justify, natural line length, wrap-reverse.
+- **`CpuiMultiLayoutView` / `CpuiLayout` / `CpuiLayoutSlot`:** move children between layouts with
   `ViewContainerRef` moves (no re-creation). Skip with a decision if it fights Angular's view model.
-- **`AdwLinkRow`:** done by D1.
+- **`CpuiLinkRow`:** done by D1.
 - **`GtkEditableLabel`:** a click / Enter to edit inline label with CVA. F needs it.
-- **Animation API:** `AdwTimedAnimation`, `AdwSpringAnimation` and the easing set in TypeScript,
+- **Animation API:** `CpuiTimedAnimation`, `CpuiSpringAnimation` and the easing set in TypeScript,
   built on the Web Animations API. Prefer CSS transitions and animations everywhere; use the API only
   where CSS can't follow the motion (swipes, drags, interrupted springs). Keep `_spring.scss` as the
   CSS path. *Changed by decision 0032: the easing set is Sass (`easing()`), and there are no
   TypeScript animation classes; swipe-driven springs are decided with the swipe tracker.*
-- **`AdwCarousel`** with indicator dots / lines and a **shared swipe tracker**: generalise the
+- **`CpuiCarousel`** with indicator dots / lines and a **shared swipe tracker**: generalise the
   bottom sheet's `__SheetSwipe`, then reuse it for carousel and swipe-back in the navigation and
   split views.
-- **Tab overview + `AdwTabButton`:** remove `_tab-view.scss` overview / thumbnails / grid from the
+- **Tab overview + `CpuiTabButton`:** remove `_tab-view.scss` overview / thumbnails / grid from the
   inventory's Excluded list; thumbnails need a decision on how to snapshot DOM content (or use a
   live scaled clone).
-- **`AdwFadingLabel`:** a mask-image fade, offered alongside the current ellipsis (the tab title
+- **`CpuiFadingLabel`:** a mask-image fade, offered alongside the current ellipsis (the tab title
   "Differs" note may switch back to the fade). *Done: tab titles use the fading label (decision 0038).*
-- **`AdwBin`:** check that it is meaningful in Angular (`ng-content` already covers it); record a
+- **`CpuiBin`:** check that it is meaningful in Angular (`ng-content` already covers it); record a
   skip if not.
-- **`AdwAdaptivePreview`:** a dev tool, probably a Storybook addon or decorator (device frames and
+- **`CpuiAdaptivePreview`:** a dev tool, probably a Storybook addon or decorator (device frames and
   sizes) rather than a library export.
 
 ## Domain F: Drag and drop and data views (one agent, after E's editable label)
@@ -156,7 +156,7 @@ Dropped at review:
 - **Column view:**
   - Undershoot under the sticky header (with C's scroll hook).
   - Column resizing and reordering.
-  - Editable cells (`_column-view.scss` L117–125, with `AdwEditableLabel`).
+  - Editable cells (`_column-view.scss` L117–125, with `CpuiEditableLabel`).
 - **Grid view:** virtual scrolling with CDK `scrolling`.
 - **Colour chooser:** the checkerboard behind translucent swatches and the "Customize" context menu,
   from the M3 deferred list.

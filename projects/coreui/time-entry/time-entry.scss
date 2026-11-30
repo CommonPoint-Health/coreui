@@ -1,0 +1,138 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Not in libadwaita (decision 0064). The field is libadwaita's entry (widgets/_entries.scss via
+// the entry wrapper); a focused segment takes the text selection's colours (_common.scss
+// selection), the list rows popover.menu listview > row (_menus.scss) (LGPL-2.1-or-later),
+// used under LGPL-3.0-or-later.
+
+@use '../styles/mixins' as *;
+@use '../styles/tokens/colors.generated' as c;
+@use '../styles/tokens/shape.generated' as s;
+
+@layer cpui.components {
+  .cpui-time-entry {
+    display: inline-flex;
+    vertical-align: middle;
+    min-inline-size: 0;
+
+    > .time-field {
+      flex: 1 1 auto;
+      cursor: text;
+    }
+
+    .segments {
+      display: inline-flex;
+      align-items: center;
+      flex: 1 1 auto;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+
+      &.empty {
+        color: color-mix(in srgb, currentColor var(--dim-opacity), transparent);
+      }
+    }
+
+    .literal {
+      unicode-bidi: isolate;
+    }
+
+    .segment {
+      // Each segment is a focus target: at least 24×24 px (WCAG 2.5.8) in both densities.
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
+      min-inline-size: max(2ch, 24px);
+      min-block-size: 24px;
+      padding-block: 1px;
+      padding-inline: 2px;
+      border-radius: 4px;
+      text-align: center;
+      outline: none;
+      caret-color: transparent;
+
+      // The focused segment looks selected, as a spin button's text when it takes focus.
+      &:focus {
+        background-color: var(--accent-bg-color);
+        color: var(--accent-fg-color);
+
+        @include forced-colors {
+          forced-color-adjust: none;
+          background-color: Highlight;
+          color: HighlightText;
+        }
+      }
+    }
+
+    &.disabled .segment {
+      cursor: default;
+    }
+  }
+
+  // adw: popover.menu contents > listview (_menus.scss L233–245)
+  .cpui-time-list {
+    box-sizing: border-box;
+    min-inline-size: 9rem;
+    max-block-size: 16rem;
+    padding-block: s.$menu_margin;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    outline: none;
+    font-variant-numeric: tabular-nums;
+
+    @include undershoot(top bottom, var(--popover-bg-color));
+  }
+
+  // adw: popover.menu listview > row (_menus.scss L185–245)
+  .cpui-time-option {
+    margin-inline: s.$menu_margin;
+    padding-block: var(--cpui-list-row-padding-block);
+    padding-inline: s.$menu_padding;
+    border-radius: s.$menu_radius;
+    cursor: default;
+
+    // The keyboard's row; unavailable rows show it too, since arrows reach them (decision 0051).
+    &.active {
+      background-color: c.$selected_color;
+    }
+
+    &:not([aria-disabled='true']):active {
+      background-color: c.$selected_active_color;
+    }
+
+    &[aria-selected='true'] {
+      font-weight: 700;
+      color: var(--accent-color);
+    }
+
+    &.unavailable {
+      color: color-mix(in srgb, currentColor c.$dimmer_opacity, transparent);
+      text-decoration: line-through;
+
+      // Overridable (allowOverride, decision 0070): choosable, so dimmed only to --dim-opacity (AA).
+      &:not([aria-disabled='true']) {
+        color: color-mix(in srgb, currentColor var(--dim-opacity), transparent);
+      }
+    }
+
+    @include high-contrast {
+      &.active {
+        box-shadow: inset 0 0 0 1px c.$border_color;
+      }
+    }
+
+    @include forced-colors {
+      forced-color-adjust: none;
+      color: CanvasText;
+      background-color: Canvas;
+
+      &.active {
+        color: HighlightText;
+        background-color: Highlight;
+      }
+
+      &.unavailable {
+        color: GrayText;
+      }
+    }
+  }
+}

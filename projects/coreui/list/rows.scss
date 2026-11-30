@@ -1,0 +1,466 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Derived from libadwaita src/stylesheet/widgets/_lists.scss and widgets/_buttons.scss (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
+//
+// The specialised rows: CpuiButtonRow (`row.button`), CpuiEntryRow /
+// CpuiPasswordEntryRow (`row.entry`), CpuiSpinRow (`row.spin`) and
+// CpuiExpanderRow (`row.expander`). Action-row parts are in action-row.scss.
+
+@use '../styles/easing' as e;
+@use '../styles/mixins' as *;
+@use '../styles/tokens/colors.generated' as c;
+@use '../styles/tokens/shape.generated' as s;
+@use '../button/button-states' as b;
+@use 'list-mixins' as *;
+
+// adw: CPUI_EASE (adw-easing.c), the entry row's empty-title animation (150ms).
+$ease: e.easing('ease');
+
+@layer cpui.components {
+  // button row
+
+  // adw: _lists.scss  row.button (L478–538)
+  .cpui-button-row {
+    > .content {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--cpui-spacing);
+      margin-inline: var(--cpui-row-padding-inline);
+      // GTK's 40px is 10px under the row height; it follows the density.
+      min-block-size: calc(var(--cpui-row-min-height) - 10px);
+
+      > .icon {
+        flex: none;
+      }
+
+      // adw: .title { @extend .heading }; GtkLabel ellipsize end.
+      > .title {
+        min-inline-size: 0;
+        font-weight: 700;
+        text-align: center;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        unicode-bidi: plaintext; // as GtkLabel (action-row.scss)
+      }
+    }
+
+    &.destructive-action {
+      color: var(--accent-color);
+      --accent-bg-color: var(--destructive-bg-color);
+      --accent-fg-color: var(--destructive-fg-color);
+      --accent-color: var(--destructive-color);
+    }
+  }
+
+  // Specificity: above the boxed list's row fills (.cpui-list.boxed-list > .cpui-row …).
+  .cpui-list > .cpui-button-row.button.suggested-action {
+    background-color: var(--accent-bg-color);
+    color: var(--accent-fg-color);
+    border-block-end: none;
+
+    @include focus-ring($outer: true, $offset: 1px, $transition: $row-transition, $focus-state: $row-focus);
+
+    &#{$not-selected}.activatable {
+      @media (hover: hover) {
+        &:hover {
+          background-color: var(--accent-bg-color);
+          background-image: overlay(color-mix(in srgb, currentColor 10%, transparent));
+        }
+      }
+
+      &:active {
+        background-color: var(--accent-bg-color);
+        background-image: overlay($button-row-active-shade);
+      }
+    }
+
+    &.disabled {
+      opacity: var(--disabled-opacity);
+
+      > :not(.cpui-row-activator) {
+        filter: none;
+      }
+    }
+  }
+
+  // entry row
+
+  // adw: _lists.scss  row.entry (L194–251)
+  .cpui-entry-row {
+    > .content {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      margin-inline: 6px;
+      min-block-size: var(--cpui-row-min-height);
+
+      > .prefixes,
+      > .suffixes {
+        display: flex;
+        align-items: center;
+        gap: var(--cpui-spacing);
+        flex: none;
+
+        &:empty {
+          display: none;
+        }
+      }
+
+      > .prefixes {
+        margin-inline-start: 6px;
+      }
+
+      > .suffixes {
+        margin-inline-end: 6px;
+      }
+
+      // The title and text stacked, the icons beside them (adw-entry-row.c allocate_editable_area).
+      > .editable-area {
+        position: relative;
+        flex: 1 1 auto;
+        min-inline-size: 0;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-content: center;
+        row-gap: 3px; // TITLE_SPACING
+        padding-inline: 6px;
+        cursor: text;
+
+        > .title {
+          grid-column: 1;
+          opacity: var(--dim-opacity);
+          unicode-bidi: plaintext; // as GtkLabel (action-row.scss)
+          justify-self: start;
+          overflow-wrap: anywhere;
+          cursor: inherit;
+
+          @include motion {
+            transition: font-size 150ms $ease;
+          }
+
+          // Not empty: the small title above the text (`row label.subtitle`).
+          &.subtitle {
+            font-size: smaller;
+          }
+        }
+
+        > .text {
+          grid-column: 1;
+          appearance: none;
+          box-sizing: border-box;
+          inline-size: 100%;
+          min-inline-size: 0;
+          margin: 0;
+          padding: 0;
+          border: none;
+          outline: none; // the row draws the focus ring (.focused)
+          color: inherit;
+          background: none;
+          font: inherit;
+          caret-color: currentColor;
+        }
+
+        // Empty: only the large title shows; the text field stays in place,
+        // invisible, so it can take focus and input.
+        &.empty > .text {
+          position: absolute;
+          inset: 0;
+          opacity: 0;
+        }
+
+        // …and the title is centred across both rows.
+        &.empty > .title {
+          grid-row: 1 / span 2;
+          align-self: center;
+        }
+
+        // CSS first: autofilled values exist before Angular or the user updates
+        // the text signal, so :autofill keeps the entry title in its compact state.
+        &.empty:has(> .text:autofill) > .text {
+          position: static;
+          opacity: 1;
+        }
+
+        &.empty:has(> .text:autofill) > .title {
+          grid-row: 1;
+          align-self: end;
+        }
+
+        > .edit-icon,
+        > .indicator,
+        > .apply-button {
+          grid-column: 2;
+          grid-row: 1 / span 2;
+          align-self: center;
+          margin-inline-start: 6px;
+        }
+
+        > .edit-icon,
+        > .indicator {
+          box-sizing: content-box;
+          min-inline-size: 24px;
+          min-block-size: 24px;
+          padding: 5px;
+          display: grid;
+          place-items: center;
+        }
+
+        > .edit-icon.disabled {
+          opacity: c.$strong_disabled_opacity;
+        }
+
+        > .indicator {
+          opacity: c.$dimmer_opacity;
+
+          @include high-contrast {
+            opacity: c.$dimmer_opacity_hc;
+          }
+        }
+      }
+    }
+
+    // adw: row.entry:disabled (L195–203): only the text fades.
+    &.disabled {
+      > :not(.cpui-row-activator) {
+        filter: none;
+      }
+
+      .text {
+        opacity: var(--disabled-opacity);
+      }
+
+      // adw: > .edit-icon:disabled (L223–225): insensitive with the row.
+      .edit-icon {
+        opacity: c.$strong_disabled_opacity;
+      }
+    }
+
+    // adw: row.entry.monospace (L249–257): the row keeps its font, the text is
+    // monospace. The global `.monospace` utility (a later layer) sets the row's
+    // font, so the content restores the document font.
+    &.monospace > .content {
+      font-family: var(--document-font-family);
+      font-size: var(--document-font-size);
+
+      .text {
+        font-family: var(--monospace-font-family);
+        font-size: var(--monospace-font-size);
+      }
+    }
+
+    // adw: row.entry.error (L307–315): the title is not dimmed; the other statuses alike.
+    &#{$any-status} .editable-area > .title {
+      opacity: 1;
+    }
+  }
+
+  // spin row
+
+  // adw: _lists.scss  row.spin (L260–293)
+  .cpui-spin-row .suffixes > .cpui-spin-button {
+    background: none;
+    box-shadow: none;
+    gap: var(--cpui-spacing);
+
+    &,
+    &:focus-within {
+      outline: none;
+    }
+
+    > .cpui-spin-button-text {
+      text-align: end;
+    }
+
+    // %button_basic + %circular_button, 30px, margin 10px 2px.
+    > .cpui-spin-button-button {
+      min-inline-size: 30px;
+      min-block-size: 30px;
+      padding: 0;
+      margin-block: 10px;
+      margin-inline: 2px;
+      border: none;
+      background: b.$button-color;
+
+      // :last-child too: the standalone spin button rounds its last button's
+      // outer corners (spin-button.scss), which would otherwise win here.
+      &,
+      &:last-child {
+        border-radius: 50%;
+      }
+
+      @media (hover: hover) {
+        &:not(:disabled):hover {
+          background: b.$button-hover-color;
+        }
+      }
+
+      &:not(:disabled):active {
+        background: b.$button-active-color;
+      }
+
+      &:disabled {
+        filter: opacity(var(--disabled-opacity));
+
+        > .cpui-icon {
+          opacity: 1;
+        }
+      }
+
+      @include forced-colors {
+        border: 1px solid ButtonText;
+      }
+    }
+
+    &.disabled {
+      filter: none;
+    }
+  }
+
+  // adw: row.entry, row.spin (L295–317): the ring shows while the control has
+  // focus; no hover fill then.
+  // Doubled class: above the boxed list's resting ring (.cpui-list.boxed-list > .cpui-row).
+  .adw-row.cpui-row:is(.entry, .spin) {
+    @include focus-ring($focus-state: '.focused', $offset: -1px, $transition: $row-transition);
+  }
+
+  .cpui-list > .cpui-row:is(.entry, .spin)#{$not-selected}.activatable.focused {
+    &:hover,
+    &:active {
+      background-color: transparent;
+    }
+  }
+
+  // expander row
+
+  // adw: _lists.scss  row.expander (L387–444), list > row.expander (L22–23)
+  .cpui-list > .cpui-expander-row.expander {
+    padding: 0;
+    border: none;
+  }
+
+  // No fill of its own, so the header and nested rows draw theirs; a
+  // separate boxed list keeps the card (its rule outranks row.expander in GTK).
+  .cpui-list:not(.boxed-list-separate) > .cpui-expander-row.expander {
+    background: none;
+  }
+
+  .cpui-expander-row {
+    > .header {
+      padding: 2px;
+    }
+
+    > .revealer {
+      @include revealer;
+    }
+
+    .nested {
+      background-color: color-mix(in srgb, var(--card-shade-color) 50%, transparent);
+      color: inherit;
+
+      > .cpui-row {
+        @include boxed-list-row;
+      }
+    }
+
+    // The arrow points up (cpui-expander-arrow-symbolic); collapsed it is turned around.
+    .expander-row-arrow {
+      flex: none;
+      opacity: var(--dim-opacity);
+      margin-inline-start: 3px;
+      transform: rotate(0.5turn);
+
+      @include rtl {
+        transform: rotate(-0.5turn);
+      }
+
+      @include motion {
+        transition: transform 200ms s.$ease-out-quad;
+      }
+    }
+
+    &.expanded .expander-row-arrow {
+      transform: rotate(0turn);
+      opacity: 1;
+    }
+
+    &.expanded:not(.disabled) .expander-row-arrow {
+      color: var(--accent-color);
+    }
+
+    .osd &.expanded .expander-row-arrow {
+      color: inherit;
+    }
+  }
+
+  // adw: _lists.scss  list.boxed-list > row.expander (L540–575): the header
+  // is a boxed row; the corners go to the header or the nested list.
+  // Both boxed styles share the header's row look, emitted once (Phase 2a C3: stylesheet size).
+  :is(.cpui-list.boxed-list, .cpui-list.boxed-list-separate) > .cpui-expander-row > .header {
+    @include boxed-list-row;
+  }
+
+  .cpui-list.boxed-list > .cpui-expander-row {
+    &:first-child > .header {
+      border-start-start-radius: s.$card_radius;
+      border-start-end-radius: s.$card_radius;
+    }
+
+    &:last-child {
+      &:not(.expanded) > .header {
+        border-end-start-radius: s.$card_radius;
+        border-end-end-radius: s.$card_radius;
+        border-block-end-width: 0;
+      }
+
+      &.expanded .nested,
+      &.expanded .nested > .cpui-row:last-child {
+        border-end-start-radius: s.$card_radius;
+        border-end-end-radius: s.$card_radius;
+        border-block-end-width: 0;
+      }
+    }
+  }
+
+  // adw: list.boxed-list-separate > row.expander (L640–654)
+  .cpui-list.boxed-list-separate > .cpui-expander-row {
+    > .header {
+      border-start-start-radius: s.$card_radius;
+      border-start-end-radius: s.$card_radius;
+    }
+
+    &:not(.expanded) > .header,
+    &.expanded .nested,
+    &.expanded .nested > .cpui-row:last-child {
+      border-end-start-radius: s.$card_radius;
+      border-end-end-radius: s.$card_radius;
+      border-block-end: none;
+    }
+  }
+
+  @include forced-colors {
+    // Icons keep their own colour in forced colors unless `color` is set (CLAUDE.md §8).
+    .cpui-button-row {
+      color: CanvasText;
+
+      &.disabled {
+        color: GrayText;
+      }
+    }
+
+    .cpui-list > .cpui-button-row.button.suggested-action {
+      forced-color-adjust: none;
+      background: ButtonText;
+      color: ButtonFace;
+    }
+
+    .cpui-expander-row .nested > .cpui-row,
+    .cpui-list.boxed-list > .cpui-expander-row > .header {
+      border-block-end-color: CanvasText;
+    }
+
+    .cpui-expander-row.expanded .expander-row-arrow {
+      color: CanvasText;
+    }
+  }
+}

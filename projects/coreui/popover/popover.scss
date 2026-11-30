@@ -1,0 +1,160 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Derived from libadwaita src/stylesheet/widgets/_popovers.scss (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
+// Arrow geometry from GTK gtk/gtkpopover.c (TAIL_HEIGHT, TAIL_GAP_WIDTH).
+
+@use '../styles/mixins' as *;
+@use '../styles/tokens/colors.generated' as c;
+@use '../styles/tokens/shape.generated' as s;
+
+// gtkpopover.c TAIL_HEIGHT / TAIL_GAP_WIDTH. The SVG is 1px taller than the
+// tail so it covers the contents' edge under it.
+$tail-height: 12px;
+$tail-gap-width: 24px;
+
+@layer cpui.components {
+  // The element where the popover is declared holds nothing: the box is in
+  // the overlay container while open.
+  .cpui-popover-host {
+    display: none;
+  }
+
+  // adw: widgets/_popovers.scss  popover, popover.background (L7–11, L81)
+  .cpui-popover {
+    --shade-color: var(--popover-shade-color);
+
+    position: relative;
+    box-sizing: border-box;
+    color: var(--popover-fg-color);
+    font-family: var(--document-font-family);
+    font-size: var(--document-font-size);
+    font-weight: normal;
+    line-height: normal;
+    outline: none;
+
+    // Room for the tail on the side facing the anchor. Below / above and
+    // start / end share the size, so flipping does not move the box.
+    &.has-arrow {
+      &[data-cpui-side='below'] { padding-block-start: $tail-height; }
+      &[data-cpui-side='above'] { padding-block-end: $tail-height; }
+      &[data-cpui-side='end'] { padding-inline-start: $tail-height; }
+      &[data-cpui-side='start'] { padding-inline-end: $tail-height; }
+    }
+
+    // adw: popover > contents (L13–35)
+    > .contents {
+      box-sizing: border-box;
+      max-block-size: calc(100vh - 2 * #{$tail-height});
+      padding: 8px;
+      overflow: auto;
+      border-radius: s.$popover_radius;
+      background-color: var(--popover-bg-color);
+      color: var(--popover-fg-color);
+      box-shadow: 0 0 0 1px $popover-outline-color, $popover-shadow;
+      overscroll-behavior: contain;
+
+      // adw: > list, > .view, > toolbar (L29–34); CpuiToolbar carries .toolbar.
+      > .boxed-list,
+      > .cpui-list-box,
+      > .view,
+      > .toolbar {
+        border-style: none;
+        background-color: transparent;
+      }
+    }
+
+    // adw: popover > arrow (L37–46)
+    > .cpui-popover-arrow {
+      position: absolute;
+      z-index: 1;
+      inline-size: $tail-gap-width;
+      block-size: $tail-height + 1px;
+      overflow: visible;
+      pointer-events: none;
+
+      > .fill {
+        fill: var(--popover-bg-color);
+      }
+
+      > .edge {
+        fill: none;
+        stroke: none;
+        stroke-width: 1px;
+        vector-effect: non-scaling-stroke;
+      }
+    }
+
+    &[data-cpui-side='below'] > .cpui-popover-arrow {
+      inset-block-start: 0;
+      inset-inline-start: calc(var(--cpui-popover-arrow, 50%) - #{$tail-gap-width * 0.5});
+    }
+
+    &[data-cpui-side='above'] > .cpui-popover-arrow {
+      inset-block-end: 0;
+      inset-inline-start: calc(var(--cpui-popover-arrow, 50%) - #{$tail-gap-width * 0.5});
+      rotate: 180deg;
+    }
+
+    // Turned a quarter: centre it on the tail's band along the edge.
+    &[data-cpui-side='end'] > .cpui-popover-arrow,
+    &[data-cpui-side='start'] > .cpui-popover-arrow {
+      inset-block-start: calc(var(--cpui-popover-arrow, 50%) - #{($tail-height + 1px) * 0.5});
+    }
+
+    &[data-cpui-side='end'] > .cpui-popover-arrow {
+      inset-inline-start: ($tail-height + 1px) * 0.5 - $tail-gap-width * 0.5;
+      rotate: -90deg;
+    }
+
+    &[data-cpui-side='start'] > .cpui-popover-arrow {
+      inset-inline-end: ($tail-height + 1px) * 0.5 - $tail-gap-width * 0.5;
+      rotate: 90deg;
+    }
+
+    // The quarter turn points the tail at the anchor, which is on the other
+    // physical side in RTL.
+    @include rtl {
+      &[data-cpui-side='end'] > .cpui-popover-arrow { rotate: 90deg; }
+      &[data-cpui-side='start'] > .cpui-popover-arrow { rotate: -90deg; }
+    }
+
+    // adw: popover > contents / > arrow, prefers-contrast: more (L23–27, L43–45)
+    @include high-contrast {
+      > .contents {
+        box-shadow: 0 0 0 1px c.$border_color, $popover-shadow;
+      }
+
+      > .cpui-popover-arrow > .edge {
+        stroke: c.$border_color;
+      }
+    }
+
+    // adw: .osd popover (L62–79)
+    &.osd {
+      color: c.$osd_fg_color;
+
+      > .contents {
+        @include osd;
+
+        box-shadow: 0 0 1px $osd-popover-outline-color;
+      }
+
+      > .cpui-popover-arrow {
+        > .fill { fill: c.$osd_bg_color; }
+        > .edge { stroke: $osd-popover-outline-color; }
+      }
+    }
+
+    @include forced-colors {
+      > .contents {
+        border: 1px solid CanvasText;
+        background-color: Canvas;
+        color: CanvasText;
+      }
+
+      > .cpui-popover-arrow {
+        > .fill { fill: Canvas; }
+        > .edge { stroke: CanvasText; }
+      }
+    }
+  }
+}

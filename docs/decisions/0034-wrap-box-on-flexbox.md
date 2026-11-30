@@ -4,11 +4,11 @@ Date: 2026-11-22 · Status: proposed (M6 Domain E)
 
 ## Context
 
-AdwWrapBox (adw-wrap-layout.c) wraps children into lines with child and line spacing, justify
+CpuiWrapBox (adw-wrap-layout.c) wraps children into lines with child and line spacing, justify
 (none / fill / spread, last line optional), a float `align`, pack direction, wrap reverse, a wrap
 policy, homogeneous lines and a natural line length. Flexbox with `flex-wrap` does the same line
 breaking: a child wraps once it no longer fits at its natural (flex-basis `auto`) size, which is
-ADW_WRAP_NATURAL. Per decision 0041 the browser's layout is used and our code fills only the gaps.
+CPUI_WRAP_NATURAL. Per decision 0041 the browser's layout is used and our code fills only the gaps.
 
 ## Decision
 

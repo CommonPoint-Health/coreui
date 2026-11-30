@@ -9,11 +9,11 @@
 //   node tools/i18n.mjs extract   (npm run i18n)        update the catalogue from the source
 //   node tools/i18n.mjs check     (npm run i18n:check)  fail if the catalogue is out of date
 //
-// Source:    every `$localize` tagged template in projects/adwaita-clinical
+// Source:    every `$localize` tagged template in projects/coreui
 //            (specs, stories and harnesses excluded). Each needs a stable
-//            `@@adw.*` ID. `i18n` attributes in templates are not allowed: a
+//            `@@cpui.*` ID. `i18n` attributes in templates are not allowed: a
 //            library cannot run `ng extract-i18n`, so only `$localize` is read.
-// Catalogue: projects/adwaita-clinical/i18n/
+// Catalogue: projects/coreui/i18n/
 //              messages.xlf            source messages (en-US), no targets
 //              messages.<locale>.xlf   one per Terra locale, XLIFF 2.0
 // States:    `initial`     needs translation; no <target>, so the English source
@@ -40,11 +40,11 @@ import { parsePo, poKey, printfToPlaceholders, stripMnemonic } from './i18n-po.m
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-export const LIBRARY_DIR = path.join(ROOT, 'projects/adwaita-clinical');
+export const LIBRARY_DIR = path.join(ROOT, 'projects/coreui');
 export const CATALOGUE_DIR = path.join(LIBRARY_DIR, 'i18n');
 export const SEEDS_FILE = path.join(ROOT, 'tools/i18n-terra-seeds.json');
 export const GNOME_SEEDS_FILE = path.join(ROOT, 'tools/i18n-gnome-seeds.json');
-/** Upstream sources (Terra's translations), from AC_REFERENCE_DIR; seeds are skipped without it. */
+/** Upstream sources (Terra's translations), from CPUI_REFERENCE_DIR; seeds are skipped without it. */
 export const REFERENCE_DIR = optionalReferenceDir();
 
 /** Terra's locales (CLAUDE.md §9). */
@@ -56,7 +56,7 @@ export const SOURCE_LANG = 'en-US';
 /** Locales whose text is the source text itself. */
 export const SOURCE_LOCALES = ['en', 'en-US'];
 const STATES = ['initial', 'translated', 'reviewed', 'final'];
-const ID_PREFIX = 'adw.';
+const ID_PREFIX = 'cpui.';
 
 // ---------------------------------------------------------------------------
 // Messages in the source
@@ -283,7 +283,7 @@ export function serializeCatalogue(cat) {
   const lines = [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<!-- SPDX-License-Identifier: LGPL-3.0-or-later -->',
-    '<!-- Adwaita Clinical translation catalogue (decision 0009). Update with `npm run i18n`. -->',
+    '<!-- CommonPoint Health CoreUI translation catalogue (decision 0009). Update with `npm run i18n`. -->',
     `<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="${cat.srcLang}"` +
       (cat.trgLang ? ` trgLang="${cat.trgLang}"` : '') +
       '>',
@@ -315,7 +315,7 @@ export const cataloguePath = (locale, dir = CATALOGUE_DIR) =>
 // ---------------------------------------------------------------------------
 
 /**
- * Reads the seed map (`{ "adw.id": { "package": "<tree>/packages/<pkg>", "key": "Terra.…" } }`)
+ * Reads the seed map (`{ "cpui.id": { "package": "<tree>/packages/<pkg>", "key": "Terra.…" } }`)
  * and returns, per locale, the Terra text for each seeded ID. Empty when the
  * reference tree is absent.
  * @returns {{ available: boolean, map: Record<string, {package: string, key: string}>,
@@ -370,7 +370,7 @@ const placeholderNames = (text) => [...text.matchAll(/\{\$([^}]+)\}/g)].map((m) 
 
 /**
  * Reads the GNOME seed map
- * (`{ "adw.id": { "project": "gtk-main", "msgctxt"?: "…", "msgid": "…" } }`) and
+ * (`{ "cpui.id": { "project": "gtk-main", "msgctxt"?: "…", "msgid": "…" } }`) and
  * returns, per locale, GNOME's translation of each seeded ID in our form:
  * mnemonics removed, printf conversions turned into our placeholders in order
  * (positional `%2$s` honoured). Fuzzy and empty entries are not used.
@@ -708,7 +708,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
       console.error(problems.join('\n'));
       process.exit(1);
     }
-    if (!seedsAvailable) console.warn('AC_REFERENCE_DIR not set or missing: Terra and GNOME seeds were not applied.');
+    if (!seedsAvailable) console.warn('CPUI_REFERENCE_DIR not set or missing: Terra and GNOME seeds were not applied.');
     console.log(written.length ? `Updated:\n  ${written.join('\n  ')}` : 'Catalogue already up to date.');
     const seeds = loadTerraSeeds();
     const unseeded = suggestSeeds(messages.filter((m) => !seeds.map[m.id] && !loadGnomeSeeds().map[m.id]));

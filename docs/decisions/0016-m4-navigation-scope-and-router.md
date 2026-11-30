@@ -17,20 +17,20 @@ Date: 2026-11-15 · Status: accepted (maintainer)
 
 2. **Idiomatic Router Integration:**
    - **Native Directives & Outlets:** Support standard Angular routing patterns first—allow pages/tabs to compose with `routerLink` / `routerLinkActive` and `<router-outlet>` where the app manages the route tree directly.
-   - **Declarative `link` Binding:** For convenience, `adw-view-stack-page` and `adw-navigation-page` accept an optional `link` input (`string | any[]` matching `Router.createUrlTree` commands).
+   - **Declarative `link` Binding:** For convenience, `cpui-view-stack-page` and `cpui-navigation-page` accept an optional `link` input (`string | any[]` matching `Router.createUrlTree` commands).
    - **View Stack Synchronization:** When `link` is provided, the view stack derives the active page from router state using `isActive()` (Angular 21.1+ signal/function API—never the deprecated `Router.isActive` method). Activating a tab/page triggers `router.navigate()`.
    - **Navigation View Stack Synchronization:** The active stack is computed as the ordered subset of pages whose `link` matches the current URL (`isActive()`). Pushing or popping navigates via `Router`, ensuring native browser Back/Forward buttons automatically pop/push the stack.
 
 3. **Signal-First State & Content Queries (`contentChildren`, `model()`):**
    - **Content Queries:** Read child items and pages exclusively via signal-based `contentChildren()` queries rather than legacy `@ContentChildren` / `QueryList` or `ngAfterContentInit` hooks. Derive switcher tabs, sidebar rows, and active views via `computed()`.
    - **Two-Way State Models:** Use Angular `model()` inputs (e.g., `activePage = model<string>()`, `navigationStack = model<string[]>([])`) so apps can bind state idiomatically (`[(activePage)]`) while retaining single-source-of-truth ownership.
-   - **Sidebar Items:** `adw-sidebar-item` and `adw-sidebar-section` act as declarative configuration directives/components; `adw-sidebar` queries them via `contentChildren()` and renders the row DOM.
-   - **App-Owned Tab Lifecycle:** `adw-tab-view` never mutates the app's tab array. Closing a tab emits `closePage` (and `closeRequest` on the page); the app removes the item from its data source. When the active tab is removed, the view automatically selects an adjacent neighbor.
-   - **Lazy Navigation Pool:** `adw-navigation-page` elements form the view's declarative pool. Page bodies wrapped in `ng-template[adwNavigationPageContent]` are instantiated lazily via `NgTemplateOutlet` / `ViewContainerRef` on push and destroyed on pop.
+   - **Sidebar Items:** `cpui-sidebar-item` and `cpui-sidebar-section` act as declarative configuration directives/components; `cpui-sidebar` queries them via `contentChildren()` and renders the row DOM.
+   - **App-Owned Tab Lifecycle:** `cpui-tab-view` never mutates the app's tab array. Closing a tab emits `closePage` (and `closeRequest` on the page); the app removes the item from its data source. When the active tab is removed, the view automatically selects an adjacent neighbor.
+   - **Lazy Navigation Pool:** `cpui-navigation-page` elements form the view's declarative pool. Page bodies wrapped in `ng-template[cpuiNavigationPageContent]` are instantiated lazily via `NgTemplateOutlet` / `ViewContainerRef` on push and destroyed on pop.
    - **Safe Input Timing:** Page `name` and `tag` inputs use standard `input<string>()` (never `input.required()`). Switchers or tab bars placed before the view in template order must safely handle `undefined` identifiers during initial render passes until signals settle.
 
 4. **Split View Structural Directives:**
-   - Mark split view panes with attribute directives `adwSplitSidebar` and `adwSplitContent`.
+   - Mark split view panes with attribute directives `cpuiSplitSidebar` and `cpuiSplitContent`.
    - These directives bind host classes (`.sidebar-pane`, `.content-pane`, `.overlay-pane`, `.end`) and toggle the native HTML `inert` attribute on covered content when in overlay mode.
 
 5. **Tab Accessibility & Truncation (APG / Axe Compliance):**
@@ -41,14 +41,14 @@ Date: 2026-11-15 · Status: accepted (maintainer)
 6. **Explicitly Out of Scope (Not Ported):**
    - Sidebar context menus and drag-and-drop targets.
    - View switcher / tab drag-to-switch, tab overview, thumbnails, tab grid, drag-and-drop, keyboard tab reordering, and indicator icons.
-   - `AdwViewSwitcherTitle` (deprecated upstream).
+   - `CpuiViewSwitcherTitle` (deprecated upstream).
    - Swipe gestures on navigation and split views.
-   - `AdwIndicatorBin` masks.
+   - `CpuiIndicatorBin` masks.
 
 ## Consequences
 
 - **Unidirectional & Reactive Data Flow:** Applications own all collections and routing trees. Components communicate state changes strictly through `model()` updates, signal outputs, and router navigation.
-- **Zero-Overhead Non-Router Usage:** Apps using `adw-view-stack` or `adw-navigation-view` purely with local signal state (`[(activePage)]` / `[(navigationStack)]`) incur zero router coupling.
+- **Zero-Overhead Non-Router Usage:** Apps using `cpui-view-stack` or `cpui-navigation-view` purely with local signal state (`[(activePage)]` / `[(navigationStack)]`) incur zero router coupling.
 - **Header Bar Integration:** `M4a` header bars will integrate with navigation state via internal DI tokens (`status.md`, `M4b › Convergence hooks`) rather than tight component coupling.
 
 ## Implementation notes

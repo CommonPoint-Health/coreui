@@ -4,9 +4,9 @@ Date: 2026-11-22 · Status: proposed (M6 Domain E)
 
 ## Context
 
-`AdwShortcutRegistry` (M4) only collected sections for the shortcuts dialog; apps bound keys
+`CpuiShortcutRegistry` (M4) only collected sections for the shortcuts dialog; apps bound keys
 themselves, and nothing opened the dialog with Ctrl+?. In GTK, accelerators are set on actions
-(gtk_application_set_accels_for_action), shortcut controllers scope them to widgets, and AdwApplication
+(gtk_application_set_accels_for_action), shortcut controllers scope them to widgets, and CpuiApplication
 binds `<Control>question` (`<Meta>question` on macOS) to `app.shortcuts` when the app ships a
 shortcuts dialog (adw-application.c, init_shortcuts_dialog). The web has no action map, and the root
 entry point cannot import `shortcuts` (which depends on dialogs) without a cycle.
@@ -20,7 +20,7 @@ entry point cannot import `shortcuts` (which depends on dialogs) without a cycle
   key (`code`) counts only when the typed key is not a Latin letter or digit, so a Cyrillic layout or
   an Option-typed character still matches while a remapped Latin layout (Dvorak) never matches two
   shortcuts. Sequences, ranges and `&` combinations are display-only and never match.
-- **`AdwShortcutRegistry.bind(accelerator, handler, {scope, allowInEditable})`** returns an unbind
+- **`CpuiShortcutRegistry.bind(accelerator, handler, {scope, allowInEditable})`** returns an unbind
   function. One `keydown` listener on the document (browser only) dispatches: events already
   `defaultPrevented` or composing are skipped; text fields are skipped unless `allowInEditable`;
   among matching bindings, scoped ones whose element contains focus go first (innermost first), then
@@ -28,9 +28,9 @@ entry point cannot import `shortcuts` (which depends on dialogs) without a cycle
   default is prevented. `ShortcutsItem.action` binds an item while its section is registered, so one
   declaration lists and binds a shortcut.
 - **`provideShortcutsDialog()`** (environment initializer) or
-  `AdwShortcutsDialogService.bindAccelerator()` binds `<Primary>question` to `open()`, also in text
+  `CpuiShortcutsDialogService.bindAccelerator()` binds `<Primary>question` to `open()`, also in text
   fields (the combination types nothing). `open()` returns the open dialog instead of stacking a
-  second one. It is a separate provider rather than an option of `provideAdwaitaClinical()`, because
+  second one. It is a separate provider rather than an option of `provideCommonPointHealthCoreUI()`, because
   the root entry point cannot depend on `shortcuts`.
 
 ## Consequences

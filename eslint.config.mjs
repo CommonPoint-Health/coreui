@@ -11,7 +11,7 @@ export default tseslint.config(
     ignores: ['**/*.generated.ts', 'dist/**', 'reference/**', 'worktrees/**', 'node_modules/**'],
   },
   {
-    files: ['projects/adwaita-clinical/**/*.ts'],
+    files: ['projects/coreui/**/*.ts'],
     extends: [
       eslint.configs.recommended,
       ...tseslint.configs.recommended,
@@ -19,7 +19,7 @@ export default tseslint.config(
       comments.recommended,
     ],
     rules: {
-      // Selectors follow CLAUDE.md §5.3 (`adw-<name>`, `[adw-<name>]`), not the CLI prefix rule.
+      // Selectors follow CLAUDE.md §5.3 (`cpui-<name>`, `[cpui-<name>]`), not the CLI prefix rule.
       '@angular-eslint/directive-selector': 'off',
       '@angular-eslint/component-selector': 'off',
       // §6.3: components use ViewEncapsulation.None.
@@ -52,12 +52,12 @@ export default tseslint.config(
     },
   },
   {
-    files: ['projects/adwaita-clinical/**/*.ts'],
+    files: ['projects/coreui/**/*.ts'],
     // Also lints templates that interpolate shared fragments (`${ROW_ACTIVATOR}`), and the fragments.
     processor: processTemplateFragments,
   },
   {
-    files: ['projects/adwaita-clinical/**/*.html'],
+    files: ['projects/coreui/**/*.html'],
     extends: [...angular.configs.templateRecommended, ...angular.configs.templateAccessibility],
     rules: {
       '@angular-eslint/template/interactive-supports-focus': 'error',
@@ -65,8 +65,8 @@ export default tseslint.config(
       // (docs/cleanup/report-2026-11-29.md).
       '@angular-eslint/template/click-events-have-key-events': 'warn',
       // aria-labelledby names an element as well as aria-label does; the rule's defaults omit it.
-      // Accepted warnings: buttons whose component renders their content (adw-switch,
-      // adw-menu-button, adw-tab-button) or that a <label for> names; the rule sees neither.
+      // Accepted warnings: buttons whose component renders their content (cpui-switch,
+      // cpui-menu-button, cpui-tab-button) or that a <label for> names; the rule sees neither.
       '@angular-eslint/template/elements-content': ['warn', { allowList: ['aria-labelledby'] }],
     },
   },

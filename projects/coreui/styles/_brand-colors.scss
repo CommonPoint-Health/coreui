@@ -1,0 +1,110 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+//
+// Output for the brand and contextual colours configured in _brand.scss
+// (decision 0052): custom properties and libadwaita semantic overrides in
+// cpui.tokens, the .brand-<name>-bg / -fg-light / -fg-dark classes in
+// cpui.utilities. Internal; _index.scss includes the mixins from `core`.
+// (Separate from _brand.scss because the generated colours load _accent.scss,
+// which reads the brand configuration.)
+
+@use 'sass:list';
+@use 'sass:map';
+@use 'sass:math';
+@use 'brand';
+@use 'accent';
+@use 'color-math' as cm;
+@use 'contrast';
+
+// Surfaces brand text is drawn on, per scheme (opaque, from the generated values).
+$text-surfaces: ('window', 'view', 'card', 'dialog', 'popover', 'sidebar') !default;
+
+@function surfaces($scheme) {
+  $list: ();
+  @each $name in $text-surfaces {
+    $s: contrast.surface($scheme, $name);
+    @if $s { $list: list.append($list, $s, comma); }
+  }
+  @return $list;
+}
+
+// (fill, text colour on the fill, text colour on light, text colour on dark).
+@function resolve($c) {
+  $fill: cm.least-change-fill($c);
+  @return (
+    list.nth($fill, 1),
+    list.nth($fill, 2),
+    cm.least-change-text($c, surfaces('light')),
+    cm.least-change-text($c, surfaces('dark'))
+  );
+}
+
+// Brand and contextual colours by configured name.
+$resolved: ();
+@each $name, $c in map.merge(brand.$brand-colors, brand.$brand-contextual) {
+  $resolved: map.set($resolved, $name, resolve($c));
+}
+
+@function _round($n) { @return math.div(math.round($n * 100), 100); }
+
+@mixin _report($msg) {
+  @if accent.$accent-contrast-strict { @error $msg; } @else { @warn $msg; }
+}
+
+// Guards the searches: report anything below AA (an unreachable target, or a
+// surface list too varied for one colour).
+@mixin brand-contrast-check {
+  @each $name, $r in $resolved {
+    $fill: list.nth($r, 1);
+    $c: cm.contrast(list.nth($r, 2), $fill);
+    @if $c < cm.$aa { @include _report('Brand colour "#{$name}": text on fill #{_round($c)}:1, below WCAG AA 4.5:1'); }
+    @each $scheme, $i in ('light': 3, 'dark': 4) {
+      $fg: list.nth($r, $i);
+      @if $fg == null {
+        @include _report('Brand colour "#{$name}": no #{$scheme}-background text colour reaches WCAG AA 4.5:1');
+      } @else {
+        $c: cm.min-contrast($fg, surfaces($scheme));
+        @if $c < cm.$aa { @include _report('Brand colour "#{$name}" on #{$scheme} backgrounds: #{_round($c)}:1, below WCAG AA 4.5:1'); }
+      }
+    }
+  }
+}
+
+@mixin brand-tokens {
+  @include brand-contrast-check;
+  @if list.length($resolved) > 0 {
+    :root {
+      @each $name, $r in $resolved {
+        --cpui-brand-#{$name}-bg-color: #{list.nth($r, 1)};
+        @if list.nth($r, 3) { --cpui-brand-#{$name}-fg-light: #{list.nth($r, 3)}; }
+        @if list.nth($r, 4) { --cpui-brand-#{$name}-fg-dark: #{list.nth($r, 4)}; }
+      }
+      // libadwaita's semantic colours, replaced by the contextual ones. One
+      // light-dark() pair covers both schemes (color-scheme is set on :root);
+      // _contrast.scss leaves these names alone so nothing restates them.
+      @each $name, $c in brand.$brand-contextual {
+        $r: map.get($resolved, $name);
+        $target: brand.semantic-target($name);
+        --#{$target}-bg-color: #{list.nth($r, 1)};
+        --#{$target}-fg-color: #{list.nth($r, 2)};
+        @if list.nth($r, 3) and list.nth($r, 4) {
+          --#{$target}-color: light-dark(#{list.nth($r, 3)}, #{list.nth($r, 4)});
+        }
+      }
+    }
+  }
+}
+
+@mixin brand-utilities {
+  @each $name, $r in $resolved {
+    .brand-#{$name}-bg {
+      background-color: var(--cpui-brand-#{$name}-bg-color);
+      color: #{list.nth($r, 2)};
+    }
+    .brand-#{$name}-fg-light {
+      color: var(--cpui-brand-#{$name}-fg-light);
+    }
+    .brand-#{$name}-fg-dark {
+      color: var(--cpui-brand-#{$name}-fg-dark);
+    }
+  }
+}

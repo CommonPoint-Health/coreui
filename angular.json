@@ -7,20 +7,20 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "adwaita-clinical": {
+    "commonpoint-health-coreui": {
       "projectType": "library",
-      "root": "projects/adwaita-clinical",
-      "sourceRoot": "projects/adwaita-clinical",
-      "prefix": "adw",
+      "root": "projects/coreui",
+      "sourceRoot": "projects/coreui",
+      "prefix": "cpui",
       "architect": {
         "build": {
           "builder": "@angular/build:ng-packagr",
           "configurations": {
             "production": {
-              "tsConfig": "projects/adwaita-clinical/tsconfig.lib.prod.json"
+              "tsConfig": "projects/coreui/tsconfig.lib.prod.json"
             },
             "development": {
-              "tsConfig": "projects/adwaita-clinical/tsconfig.lib.json"
+              "tsConfig": "projects/coreui/tsconfig.lib.json"
             }
           },
           "defaultConfiguration": "production"
@@ -28,22 +28,22 @@
         "test": {
           "builder": "@angular/build:unit-test",
           "options": {
-            "tsConfig": "projects/adwaita-clinical/tsconfig.spec.json",
+            "tsConfig": "projects/coreui/tsconfig.spec.json",
             "include": ["**/*.spec.ts"],
-            "setupFiles": ["projects/adwaita-clinical/test-setup.ts"]
+            "setupFiles": ["projects/coreui/test-setup.ts"]
           }
         },
         "lint": {
           "builder": "@angular-eslint/builder:lint",
           "options": {
-            "lintFilePatterns": ["projects/adwaita-clinical/**/*.ts"]
+            "lintFilePatterns": ["projects/coreui/**/*.ts"]
           }
         },
         "storybook": {
           "builder": "@storybook/angular-vite:start-storybook",
           "options": {
             "configDir": ".storybook",
-            "browserTarget": "adwaita-clinical:build",
+            "browserTarget": "commonpoint-health-coreui:build",
             "port": 6006,
             "tsConfig": ".storybook/tsconfig.json",
             "compodoc": false
@@ -53,7 +53,7 @@
           "builder": "@storybook/angular-vite:build-storybook",
           "options": {
             "configDir": ".storybook",
-            "browserTarget": "adwaita-clinical:build",
+            "browserTarget": "commonpoint-health-coreui:build",
             "outputDir": "dist/storybook",
             "tsConfig": ".storybook/tsconfig.json",
             "compodoc": false
@@ -85,12 +85,12 @@
             "assets": [
               {
                 "glob": "**/*.woff2",
-                "input": "projects/adwaita-clinical/fonts",
-                "output": "assets/adwaita-clinical/fonts"
+                "input": "projects/coreui/fonts",
+                "output": "assets/commonpoint-health-coreui/fonts"
               },
               {
                 "glob": "messages.*.xlf",
-                "input": "projects/adwaita-clinical/i18n",
+                "input": "projects/coreui/i18n",
                 "output": "i18n"
               }
             ]
@@ -142,20 +142,20 @@
         }
       }
     },
-    "ac-tauri-bridge": {
+    "cpui-tauri-bridge": {
       "projectType": "library",
-      "root": "projects/ac-tauri-bridge",
-      "sourceRoot": "projects/ac-tauri-bridge/src",
+      "root": "projects/cpui-tauri-bridge",
+      "sourceRoot": "projects/cpui-tauri-bridge/src",
       "prefix": "lib",
       "architect": {
         "build": {
           "builder": "@angular/build:ng-packagr",
           "configurations": {
             "production": {
-              "tsConfig": "projects/ac-tauri-bridge/tsconfig.lib.prod.json"
+              "tsConfig": "projects/cpui-tauri-bridge/tsconfig.lib.prod.json"
             },
             "development": {
-              "tsConfig": "projects/ac-tauri-bridge/tsconfig.lib.json"
+              "tsConfig": "projects/cpui-tauri-bridge/tsconfig.lib.json"
             }
           },
           "defaultConfiguration": "production"
@@ -163,7 +163,7 @@
         "test": {
           "builder": "@angular/build:unit-test",
           "options": {
-            "tsConfig": "projects/ac-tauri-bridge/tsconfig.spec.json"
+            "tsConfig": "projects/cpui-tauri-bridge/tsconfig.spec.json"
           }
         }
       }

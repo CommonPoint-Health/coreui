@@ -8,7 +8,7 @@ Date: 2026-11-22 · Status: accepted
 It remains paired with `beforematch` to expand the parent disclosure. Where a container's reveal
 animation or nested list wrapper would obscure the native hidden state, keep the existing reveal and
 record that as a component-specific exception rather than disabling find-in-page globally.
-Both `AdwExpander` and `AdwExpanderRow` use `hidden="until-found"` and expand from `beforematch`.
+Both `CpuiExpander` and `CpuiExpanderRow` use `hidden="until-found"` and expand from `beforematch`.
 
 ## Autofill
 

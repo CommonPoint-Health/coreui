@@ -11,10 +11,10 @@ libadwaita draws no focus ring for it outside a column view; it also has a conte
 
 ## Decision
 
-- **Entry point `entry`**, beside the other text fields (`AdwEditableLabel`, harness
-  `AdwEditableLabelHarness` in `entry/testing`). The column view (Domain F) imports it from there.
+- **Entry point `entry`**, beside the other text fields (`CpuiEditableLabel`, harness
+  `CpuiEditableLabelHarness` in `entry/testing`). The column view (Domain F) imports it from there.
 - **Roles.** Not editing, the host is a `button` (APG Button) named "label: text" (`label` input,
-  `@@adw.editable-label.name`) with the hint "Press Enter to edit" as `aria-description`; editing, the
+  `@@cpui.editable-label.name`) with the hint "Press Enter to edit" as `aria-description`; editing, the
   host has no role and the text field carries the name, since a button cannot contain a text field.
   Space starts editing as well as Enter (APG button keys), click does too.
 - **Focus ring** from the column view rules (`_column-view.scss` L116–126) used everywhere: the

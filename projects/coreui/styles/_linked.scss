@@ -1,0 +1,63 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Derived from libadwaita src/stylesheet/widgets/_linked.scss (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
+//
+// `.linked` groups (the cpuiLinked directive sets the classes). Children are
+// joined by removing the inner radii and overlapping their borders.
+//
+// adw: widgets/_linked.scss  (L1–46)
+// Logical properties replace GTK's :dir(ltr)/:dir(rtl) pairs: "not first"
+// joins the inline-start side and "not last" the inline-end side, which is
+// exactly what the GTK rules do in each direction.
+
+// Linkable widgets: the element itself, or its inner <button> for composites.
+// adw: %button, button, %entry, entry  → the element (an entry wrapper draws the entry box)
+// adw: menubutton, dropdown, colorbutton, fontbutton, tabbutton → "> button"
+// (CpuiMenuButton is a button[cpui-menu-button], so it carries .cpui-button.)
+$_self: '.cpui-button, .cpui-entry, .cpui-entry-wrapper, .cpui-spin-button';
+$_composite: '.cpui-dropdown, .cpui-color-button';
+
+// Applies @content to linked child $state (e.g. ':not(:first-child)') of the
+// current .linked rule, on the widget or on a composite's inner button.
+@mixin _child($state) {
+  > :is(#{$_self})#{$state},
+  > :is(#{$_composite})#{$state} > button {
+    @content;
+  }
+}
+
+@mixin linked {
+  .linked {
+    display: inline-flex;
+    flex-direction: row;
+
+    &.vertical {
+      flex-direction: column;
+    }
+  }
+
+  .linked:not(.vertical) {
+    @include _child(':not(:first-child)') {
+      border-start-start-radius: 0;
+      border-end-start-radius: 0;
+      margin-inline-start: -1px;
+    }
+
+    @include _child(':not(:last-child)') {
+      border-start-end-radius: 0;
+      border-end-end-radius: 0;
+    }
+  }
+
+  .linked.vertical {
+    @include _child(':not(:first-child)') {
+      border-start-start-radius: 0;
+      border-start-end-radius: 0;
+      margin-block-start: -1px;
+    }
+
+    @include _child(':not(:last-child)') {
+      border-end-start-radius: 0;
+      border-end-end-radius: 0;
+    }
+  }
+}

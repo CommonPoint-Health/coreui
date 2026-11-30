@@ -4,7 +4,7 @@ Date: 2026-11-26 · Status: proposed
 
 ## Context
 
-Decision 0051 accepted `AdwIconLink` as `a[adw-icon-link]`; GTK's link button has no icon,
+Decision 0051 accepted `CpuiIconLink` as `a[cpui-icon-link]`; GTK's link button has no icon,
 so the layout has no GNOME source. Design: the Phase 2a `icon-link` mockup (decision 0053).
 
 ## Decision
@@ -16,6 +16,6 @@ so the layout has no GNOME source. Design: the Phase 2a `icon-link` mockup (deci
 - `icon` with `iconPosition` (`start` default, `end`), decorative.
 - `external` opens a new tab (`target="_blank"`, `rel="noopener noreferrer"`), adds
   `external-link-symbolic` (14 px) after the label and a visually hidden "(opens in a new
-  tab)" (`$localize`, `@@adw.icon-link.new-tab`), as WCAG 3.2.5 advises.
-- It is not folded into `a[adw-link]`: the layout differs (inline flex) and `button[adw-link]`
+  tab)" (`$localize`, `@@cpui.icon-link.new-tab`), as WCAG 3.2.5 advises.
+- It is not folded into `a[cpui-link]`: the layout differs (inline flex) and `button[cpui-link]`
   has no icon use in the mockups.

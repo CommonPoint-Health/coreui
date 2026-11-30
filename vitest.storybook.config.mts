@@ -26,12 +26,12 @@ function bareImports(): string[] {
       else if (entry.name.endsWith('.ts') && !entry.name.endsWith('.spec.ts')) {
         for (const [, spec] of readFileSync(file, 'utf8').matchAll(/(?:from|import)\s+'((?:@[\w.-]+\/)?[\w.-]+(?:\/[\w.-]+)*)'/g)) {
           // Packages only: not relative paths, not the library's own entry points.
-          if (spec && !spec.startsWith('.') && !spec.startsWith('adwaita-clinical') && !spec.startsWith('node:')) found.add(spec);
+          if (spec && !spec.startsWith('.') && !spec.startsWith('commonpoint-health-coreui') && !spec.startsWith('node:')) found.add(spec);
         }
       }
     }
   };
-  walk(path.join(dirname, 'projects/adwaita-clinical'));
+  walk(path.join(dirname, 'projects/coreui'));
   walk(path.join(dirname, '.storybook'));
   // Type-only and test-only packages have nothing to bundle.
   return [...found].filter((s) => !/^(@storybook\/|storybook|vitest|@vitest\/|@types\/)/.test(s)).sort();

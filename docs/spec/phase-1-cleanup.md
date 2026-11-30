@@ -37,7 +37,7 @@ audit table, and a decision if it is a pattern) and keeps the current code.
 These are custom on purpose and documented. List them in the audit table with their reason.
 - Popover menu and menu bar not on CdkMenu (`status.md`, M3 popover menu): sliding submenus and
   the moved menu element. They already use `FocusKeyManager`.
-- `AdwBreakpointBin` measuring with a ResizeObserver (decision 0029): container queries cannot
+- `CpuiBreakpointBin` measuring with a ResizeObserver (decision 0029): container queries cannot
   evaluate libadwaita's conditions or switch templates.
 - The swipe tracker on touch events (decision 0033).
 - Motion in CSS, no animation classes (decision 0032).

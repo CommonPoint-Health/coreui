@@ -1,10 +1,10 @@
-Adwaita Clinical
-Copyright (C) 2026 The Adwaita Clinical contributors
+CommonPoint Health CoreUI
+Copyright (C) 2026 The CommonPoint Health CoreUI contributors
 
 Licensed under the GNU Lesser General Public License, version 3 or (at your
 option) any later version. See LICENSE (LGPL-3.0).
 
-Adwaita Clinical is an Adwaita-styled toolkit. It is not an official GNOME or
+CommonPoint Health CoreUI is an Adwaita-styled toolkit. It is not an official GNOME or
 Adwaita product, and it is not a Cerner product.
 
 This product includes or is derived from the following third-party works.
@@ -16,7 +16,7 @@ License: LGPL-2.1-or-later (used under LGPL-3.0-or-later)
 
 The stylesheet, design values and widget behaviour are ported from
 libadwaita. Files derived from it say so in their headers. Translations in
-projects/adwaita-clinical/i18n/ are seeded from its po/ catalogues, by the
+projects/coreui/i18n/ are seeded from its po/ catalogues, by the
 GNOME translation teams (decision 0050).
 
 -------------------------------------------------------------------------------
@@ -25,11 +25,11 @@ https://gitlab.gnome.org/GNOME/gtk
 License: LGPL-2.1-or-later (used under LGPL-3.0-or-later)
 
 Widget behaviour is ported from GTK 4. Translations in
-projects/adwaita-clinical/i18n/ are seeded from its po/ catalogues, by the
+projects/coreui/i18n/ are seeded from its po/ catalogues, by the
 GNOME translation teams (decision 0050).
 
 -------------------------------------------------------------------------------
-Adwaita Clinical icon set (icons/)
+CommonPoint Health CoreUI icon set (icons/)
 
 License: Creative Commons Attribution-ShareAlike 3.0 Unported (CC BY-SA 3.0)
 https://creativecommons.org/licenses/by-sa/3.0/
@@ -50,17 +50,17 @@ Adwaita-style icons (1,104 of the set's 1,228 icons)
   Icon names are unchanged.
 
 Clinical and additional icons (the other 124 icons), including the Terra icons
-  Drawn for Adwaita Clinical in the Adwaita style. The Cerner icons among them
+  Drawn for CommonPoint Health CoreUI in the Adwaita style. The Cerner icons among them
   (for example beds, discharge, medications, results and pager) are redrawn,
   not copied, from Terra's icon set (terra-icon); no Terra icon file is
   included. Terra is credited below as their design source.
   License: CC-BY-SA-3.0, the same as every other icon in the set, the redrawn
   Terra icons included.
 
-The icon font (fonts/AdwaitaClinicalIcons.woff2) is built from these SVGs by
+The icon font (fonts/CommonPointHealthCoreUIIcons.woff2) is built from these SVGs by
 tools/build-icon-font.mjs and is distributed under CC-BY-SA-3.0 as well. The
-code that builds and displays it (the build script, AdwIcon and the generated
-name and codepoint tables) is part of Adwaita Clinical and stays under
+code that builds and displays it (the build script, CpuiIcon and the generated
+name and codepoint tables) is part of CommonPoint Health CoreUI and stays under
 LGPL-3.0-or-later.
 
 -------------------------------------------------------------------------------

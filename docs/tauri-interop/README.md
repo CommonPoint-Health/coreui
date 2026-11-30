@@ -3,7 +3,7 @@
 Drafted 2026-11-27; revised the same day with the maintainer's answers (section 7, 8).
 Status: **planning**. Decisions D1–D11 are settled; the only open question is CI runners (Q7, section 8).
 
-This track makes Adwaita Clinical apps feel native when they run as Tauri 2 desktop apps: window
+This track makes CommonPoint Health CoreUI apps feel native when they run as Tauri 2 desktop apps: window
 chrome and window controls, window management, system appearance that the webview cannot read,
 and the menu bar moved into the system's global menu where there is one.
 
@@ -16,9 +16,9 @@ listed under [Core library hooks](#core-library-hooks).
 |---|---|
 | this file | scope, architecture, packages, milestones, decisions, open questions, risks |
 | [`window-management.md`](window-management.md) | the window backend: state, actions, titlebar gestures, close and quit, title, persistence |
-| [`window-chrome.md`](window-chrome.md) | `AdwWindowControls`, `AdwWindowHandle`, `AdwWindow` frame and resize edges; per-OS chrome |
+| [`window-chrome.md`](window-chrome.md) | `CpuiWindowControls`, `CpuiWindowHandle`, `CpuiWindow` frame and resize edges; per-OS chrome |
 | [`appearance.md`](appearance.md) | native appearance readers (portal, GSettings, macOS, Windows) feeding `ThemeService` / `AccentService` |
-| [`global-menu.md`](global-menu.md) | exporting `AdwMenuBar` to the macOS menu bar and KDE Plasma's global menu (DBusMenu), hiding the in-window bar |
+| [`global-menu.md`](global-menu.md) | exporting `CpuiMenuBar` to the macOS menu bar and KDE Plasma's global menu (DBusMenu), hiding the in-window bar |
 | [`testing.md`](testing.md) | unit, Rust, Storybook and manual platform testing |
 
 ---
@@ -28,7 +28,7 @@ listed under [Core library hooks](#core-library-hooks).
 1. **Window chrome.** Native window decorations are turned off and reimplemented by the webview
    and the Rust plugin: title bar, window controls, frame, shadow and resize edges. The one
    exception is macOS, which keeps its native close / minimize / zoom buttons (D6). Controls are
-   placed in `AdwHeaderBar` the way GTK's `GtkWindowControls` places them, following the OS's
+   placed in `CpuiHeaderBar` the way GTK's `GtkWindowControls` places them, following the OS's
    button layout.
 2. **Window management.** Everything a user expects of a desktop window: move by dragging the
    header bar, resize from the edges and corners, the OS's double-, middle- and right-click
@@ -42,7 +42,7 @@ listed under [Core library hooks](#core-library-hooks).
 4. **Global menu.** Where the desktop has a global menu (macOS always; KDE Plasma on Wayland and
    X11 when the Global Menu applet is present; any desktop running a
    `com.canonical.AppMenu.Registrar` host, such as Unity and the Xfce / MATE / Budgie AppMenu
-   plugins; processes where `appmenu-gtk-module` is loaded), export the app's `AdwMenuBar` to it
+   plugins; processes where `appmenu-gtk-module` is loaded), export the app's `CpuiMenuBar` to it
    over the platform's own protocol (`NSMenu`; DBusMenu with the KDE Wayland protocol, KDE X11
    window properties or the AppMenu registrar), keep it in sync, route activations back, and hide
    the in-window bar. Elsewhere the in-window bar stays.
@@ -74,7 +74,7 @@ that does the job; build on it rather than replacing it.
    `menu` (`Menu`, `Submenu`, `PredefinedMenuItem`, `setAsAppMenu`).
 4. **Official Tauri plugins** – `tauri-plugin-window-state` for size / position persistence,
    `tauri-plugin-os` only if `navigator` cannot tell the platform reliably.
-5. **Our Rust plugin** (`crates/tauri-plugin-ac-tauri-bridge`) – only what layers 1–4 leave:
+5. **Our Rust plugin** (`crates/tauri-plugin-cpui-tauri-bridge`) – only what layers 1–4 leave:
    portal / GSettings reads, macOS and Windows preference reads, DBusMenu export and its
    registration (KDE, AppMenu registrar), the Linux input shape and tiled state, Windows snap-layout hit testing, the
    window menu.
@@ -85,22 +85,22 @@ Every Rust command says in a doc comment which lower layer was tried and why it 
 
 ```
 ┌──────────────────────────── Angular app (webview) ─────────────────────────────┐
-│ adwaita-clinical (core)                                                        │
-│   AdwHeaderBar ◄── ADW_HEADER_BAR_CONTEXT ──────────────┐                      │
-│   ThemeService / AccentService ◄── ADW_SYSTEM_APPEARANCE │◄─────────┐          │
-│   AdwMenuBar ── ADW_MENU_BAR_PRESENTER ─────────────────┼────┐     │          │
+│ commonpoint-health-coreui (core)                                                        │
+│   CpuiHeaderBar ◄── CPUI_HEADER_BAR_CONTEXT ──────────────┐                      │
+│   ThemeService / AccentService ◄── CPUI_SYSTEM_APPEARANCE │◄─────────┐          │
+│   CpuiMenuBar ── CPUI_MENU_BAR_PRESENTER ─────────────────┼────┐     │          │
 │                                                         │    │     │          │
-│ ac-tauri-bridge/ui                                      │    │     │          │
-│   AdwWindow (provides title buttons) ───────────────────┘    │     │          │
-│   AdwWindowControls   AdwWindowHandle                        │     │          │
+│ cpui-tauri-bridge/ui                                      │    │     │          │
+│   CpuiWindow (provides title buttons) ───────────────────┘    │     │          │
+│   CpuiWindowControls   CpuiWindowHandle                        │     │          │
 │          │                                                   │     │          │
-│ ac-tauri-bridge (src)                                        ▼     │          │
+│ cpui-tauri-bridge (src)                                        ▼     │          │
 │   WINDOW_BACKEND ◄─ TauriWindowBackend   NativeMenuPresenter  TauriSystemAppearance
 │          └────────── @tauri-apps/api (core window/menu) + typed invoke ────────┤
 └──────────────────────────────────────┬─────────────────────────────────────────┘
                                        │ IPC (permissioned commands, events)
 ┌──────────────────────────────────────▼─────────────────────────────────────────┐
-│ tauri-plugin-ac-tauri-bridge (Rust)                                            │
+│ tauri-plugin-cpui-tauri-bridge (Rust)                                            │
 │   appearance/{portal,gsettings,kde,macos,windows}.rs                           │
 │   window/{titlebar_actions,window_menu,input_shape,tiling,snap_layouts}.rs     │
 │   menu/{dbusmenu,kde_wayland,kde_x11,registrar,gtk_module}.rs (macOS: Tauri API) │
@@ -109,41 +109,41 @@ Every Rust command says in a doc comment which lower layer was tried and why it 
 
 ### Packages
 
-One TypeScript package, `ac-tauri-bridge`, with two entry points (D1, D2):
+One TypeScript package, `cpui-tauri-bridge`, with two entry points (D1, D2):
 
 | Path | Import | Contents |
 |---|---|---|
-| `projects/ac-tauri-bridge/ui/src/` | `ac-tauri-bridge/ui` | the new Adwaita-styled components: `AdwWindow`, `AdwWindowControls`, `AdwWindowHandle`, their styles, stories |
-| `projects/ac-tauri-bridge/ui/testing/` | `ac-tauri-bridge/ui/testing` | CDK harnesses for the components, a fake window backend for tests and stories |
-| `projects/ac-tauri-bridge/src/` | `ac-tauri-bridge` | everything else: `provideTauriBridge()`, `isTauri()`, platform detection, typed `invoke` wrappers for the plugin's commands (the plugin's guest bindings), `WINDOW_BACKEND` and `TauriWindowBackend`, `TauriSystemAppearance`, `NativeMenuPresenter`, the menu serializer and accelerator conversion |
-| `crates/tauri-plugin-ac-tauri-bridge/` | Rust crate | the plugin (section 3, layer 5) |
+| `projects/cpui-tauri-bridge/ui/src/` | `cpui-tauri-bridge/ui` | the new Adwaita-styled components: `CpuiWindow`, `CpuiWindowControls`, `CpuiWindowHandle`, their styles, stories |
+| `projects/cpui-tauri-bridge/ui/testing/` | `cpui-tauri-bridge/ui/testing` | CDK harnesses for the components, a fake window backend for tests and stories |
+| `projects/cpui-tauri-bridge/src/` | `cpui-tauri-bridge` | everything else: `provideTauriBridge()`, `isTauri()`, platform detection, typed `invoke` wrappers for the plugin's commands (the plugin's guest bindings), `WINDOW_BACKEND` and `TauriWindowBackend`, `TauriSystemAppearance`, `NativeMenuPresenter`, the menu serializer and accelerator conversion |
+| `crates/tauri-plugin-cpui-tauri-bridge/` | Rust crate | the plugin (section 3, layer 5) |
 | `demo-tauri-app/` | – | a Tauri shell around `demo-base-app` for manual testing |
 
 Inside `src/`, code is grouped by area: `src/lib/{core,window,appearance,menu}/`. Inside `ui/`,
 one folder per component under `ui/src/lib/`, as the core library lays out its entry points.
 
 The `ui` components follow every core-library convention (CLAUDE.md §5, §6, §9, §10): Adwaita
-names (`adw-window-controls`, `AdwWindowControls`), ported styles with traceability comments,
-`$localize`, harnesses, stories, the definition of done. They import `adwaita-clinical` and
-`adwaita-clinical/styles`; the core library never imports the bridge.
+names (`cpui-window-controls`, `CpuiWindowControls`), ported styles with traceability comments,
+`$localize`, harnesses, stories, the definition of done. They import `commonpoint-health-coreui` and
+`commonpoint-health-coreui/styles`; the core library never imports the bridge.
 
 ### Core library hooks
 
-Small, backwards-compatible changes in `adwaita-clinical`, each with its own decision record:
+Small, backwards-compatible changes in `commonpoint-health-coreui`, each with its own decision record:
 
 | Hook | Change | Why |
 |---|---|---|
-| `ADW_SYSTEM_APPEARANCE` | optional token read by `ThemeService` and `AccentService` | WebKitGTK does not follow the portal's colour scheme, accent or contrast |
-| `data-ac-reduced-motion` | attribute alongside the `motion` mixin's media query, set by `ThemeService` when a source supplies it | the webview's `prefers-reduced-motion` may not follow GNOME's `enable-animations` |
-| text scale | `ADW_SYSTEM_APPEARANCE.textScale`; `ThemeService` sets `--ac-text-scale` and the root `font-size` from it (Q5, `appearance.md`) | the library's text sizes are in `rem`, so the system text-scaling factor reaches every component without touching font families |
-| system font fallback | `_typography.scss` appends `--ac-system-document-font` / `--ac-system-monospace-font` to the family stacks, after the bundled fonts and before the generic OS fallbacks (Q5) | glyphs the bundled fonts lack (Arabic, CJK) come from the user's chosen system font instead of an arbitrary one |
+| `CPUI_SYSTEM_APPEARANCE` | optional token read by `ThemeService` and `AccentService` | WebKitGTK does not follow the portal's colour scheme, accent or contrast |
+| `data-cpui-reduced-motion` | attribute alongside the `motion` mixin's media query, set by `ThemeService` when a source supplies it | the webview's `prefers-reduced-motion` may not follow GNOME's `enable-animations` |
+| text scale | `CPUI_SYSTEM_APPEARANCE.textScale`; `ThemeService` sets `--cpui-text-scale` and the root `font-size` from it (Q5, `appearance.md`) | the library's text sizes are in `rem`, so the system text-scaling factor reaches every component without touching font families |
+| system font fallback | `_typography.scss` appends `--cpui-system-document-font` / `--cpui-system-monospace-font` to the family stacks, after the bundled fonts and before the generic OS fallbacks (Q5) | glyphs the bundled fonts lack (Arabic, CJK) come from the user's chosen system font instead of an arbitrary one |
 | system accent policy | `AccentService` adjusts a system accent lighter or darker, whichever is the smaller change, to reach AA (D9, `appearance.md`) | the maintainer's rule for system accents; today's `darken-fill` only darkens |
-| `data-ac-backdrop` | `[data-ac-backdrop]` versions of libadwaita's `:backdrop` rules for header bars (D5) | a desktop window has a backdrop state; CLAUDE.md §6.2 deletes those rules for the web |
-| `ADW_MENU_BAR_PRESENTER` | optional token read by `AdwMenuBar`; a public read-only model of its items | hide the in-window bar and export it |
-| `AdwMenuItem.activate()` | public method (today activation is internal to the click handler) | native menu activations must run the same path |
-| split views narrow title buttons | `AdwNavigationSplitView` / `AdwOverlaySplitView` give the sidebar only start buttons and the content only end buttons, as `adw-header-bar.c` does | a two-pane window must not show controls twice |
+| `data-cpui-backdrop` | `[data-cpui-backdrop]` versions of libadwaita's `:backdrop` rules for header bars (D5) | a desktop window has a backdrop state; CLAUDE.md §6.2 deletes those rules for the web |
+| `CPUI_MENU_BAR_PRESENTER` | optional token read by `CpuiMenuBar`; a public read-only model of its items | hide the in-window bar and export it |
+| `CpuiMenuItem.activate()` | public method (today activation is internal to the click handler) | native menu activations must run the same path |
+| split views narrow title buttons | `CpuiNavigationSplitView` / `CpuiOverlaySplitView` give the sidebar only start buttons and the content only end buttons, as `adw-header-bar.c` does | a two-pane window must not show controls twice |
 
-`ADW_HEADER_BAR_CONTEXT` already has `startTitleButtons` / `endTitleButtons`, and navigation
+`CPUI_HEADER_BAR_CONTEXT` already has `startTitleButtons` / `endTitleButtons`, and navigation
 pages already pass them through, so the window controls need no header-bar change.
 
 ---
@@ -166,21 +166,21 @@ T2–T4 can run in parallel once T1 is done; T3 does not need T1.
   - [ ] S5 Linux transparent-window performance with WebKitGTK (Option A is decided, D7; this
         finds the costs early: resize smoothness, compositing, X11 without a compositor).
 - [ ] Scaffolding cleanup:
-  - [ ] Remove the stale `ngx-ac-tauri-bridge` project from `angular.json` and its reference in
+  - [ ] Remove the stale `ngx-cpui-tauri-bridge` project from `angular.json` and its reference in
         `tsconfig.json` (the folder does not exist).
-  - [ ] Point the `ac-tauri-bridge` paths in `tsconfig.json` at sources
-        (`./projects/ac-tauri-bridge/src/public-api.ts`; `ac-tauri-bridge/ui` →
-        `./projects/ac-tauri-bridge/ui/src/public-api.ts`), not at `dist/`.
+  - [ ] Point the `cpui-tauri-bridge` paths in `tsconfig.json` at sources
+        (`./projects/cpui-tauri-bridge/src/public-api.ts`; `cpui-tauri-bridge/ui` →
+        `./projects/cpui-tauri-bridge/ui/src/public-api.ts`), not at `dist/`.
   - [ ] Fix `ui/ng-package.json`: its `entryFile` is `public-api.ts` but the file is
         `ui/src/public-api.ts`. Remove the empty `ui/lib/` folder.
   - [ ] Replace the CLI boilerplate README (it describes `npm publish`, which CLAUDE.md forbids);
-        remove the `lib-ac-tauri-bridge` placeholder component and the `AcTauriBridgeUi` stub.
+        remove the `lib-cpui-tauri-bridge` placeholder component and the `CpuiTauriBridgeUi` stub.
   - [ ] Remove all mobile code from the crate: `mobile.rs`, `cfg(mobile)` / `cfg(desktop)`
         branches in `lib.rs`, the iOS / Android plugin bindings and the `links` key if only
         mobile needs it.
   - [ ] SPDX lines on every TS and Rust file; `license = "LGPL-3.0-or-later"`, real `authors`
         and `description` in `Cargo.toml`; `"license"` in the package's `package.json`.
-  - [ ] `@tauri-apps/api` as a peer dependency of `ac-tauri-bridge` (D3); a test setup file with
+  - [ ] `@tauri-apps/api` as a peer dependency of `cpui-tauri-bridge` (D3); a test setup file with
         `@tauri-apps/api/mocks`.
   - [ ] Remove `ping`; define the permission set (one permission per command, `default` grants
         the read-only ones).
@@ -190,31 +190,31 @@ T2–T4 can run in parallel once T1 is done; T3 does not need T1.
         CI wiring waits for the runner decision (Q7).
 
 ### T1 – Window backend and management (`window-management.md`)
-- [ ] `WindowBackend` interface and `WINDOW_BACKEND` token in `ac-tauri-bridge`; fake backend in
-      `ac-tauri-bridge/ui/testing`.
+- [ ] `WindowBackend` interface and `WINDOW_BACKEND` token in `cpui-tauri-bridge`; fake backend in
+      `cpui-tauri-bridge/ui/testing`.
 - [ ] `TauriWindowBackend`: state signals, actions, close request, quit request, title sync.
 - [ ] Titlebar actions (double / middle / right click) read from the OS (needs T3's settings
       reader; until then, the OS defaults table in `window-management.md`).
-- [ ] Window menu: native on Windows and Linux where it works, `AdwPopoverMenu` fallback.
+- [ ] Window menu: native on Windows and Linux where it works, `CpuiPopoverMenu` fallback.
 - [ ] Persistence through `tauri-plugin-window-state`, corrected for the Linux shadow margins.
 - [ ] Linux tiled-edge state (shim), for frame styling.
 
 ### T2 – Window chrome (`window-chrome.md`)
 - [x] Icons: `window-minimize-symbolic`, `window-maximize-symbolic`, `window-restore-symbolic`
       (added to `icons/` by the maintainer, Q4; icon font rebuilt 2026-11-27). No longer blocks
-      `AdwWindowControls`.
-- [ ] `AdwWindowControls` (decoration-layout parsing ported from `gtkwindowcontrols.c`, styles
+      `CpuiWindowControls`.
+- [ ] `CpuiWindowControls` (decoration-layout parsing ported from `gtkwindowcontrols.c`, styles
       from `_header-bar.scss` `windowcontrols`).
-- [ ] `AdwWindowHandle` (gesture handling ported from `gtkwindowhandle.c`).
-- [ ] `AdwWindow`: title buttons through `ADW_HEADER_BAR_CONTEXT`; `data-ac-window-state` /
-      `data-ac-backdrop`; the frame (radius, shadow), resize zones and input shape on Linux and
+- [ ] `CpuiWindowHandle` (gesture handling ported from `gtkwindowhandle.c`).
+- [ ] `CpuiWindow`: title buttons through `CPUI_HEADER_BAR_CONTEXT`; `data-cpui-window-state` /
+      `data-cpui-backdrop`; the frame (radius, shadow), resize zones and input shape on Linux and
       Windows; header-bar inset for the traffic lights on macOS.
 - [ ] Split views narrow title buttons per pane (core hook).
 - [ ] Windows snap layouts (if S2 succeeds).
 - [ ] Definition of done (section 6) for each component.
 
 ### T3 – Appearance (`appearance.md`)
-- [ ] `ADW_SYSTEM_APPEARANCE`, `data-ac-reduced-motion`, text scale, system font fallback and
+- [ ] `CPUI_SYSTEM_APPEARANCE`, `data-cpui-reduced-motion`, text scale, system font fallback and
       the system accent policy in the core library.
 - [ ] Rust readers: XDG portal `org.freedesktop.appearance` → GSettings fallback (order and keys
       from `adw-settings-impl-portal.c` / `-gsettings.c`), KDE, macOS, Windows; change events.
@@ -223,8 +223,8 @@ T2–T4 can run in parallel once T1 is done; T3 does not need T1.
 - [ ] `TauriSystemAppearance` wired into `provideTauriBridge()`.
 
 ### T4 – Global menu (`global-menu.md`)
-- [ ] `ADW_MENU_BAR_PRESENTER`, `AdwMenuBar` model and `AdwMenuItem.activate()` in the core library.
-- [ ] Serializer: `AdwMenuBar` → plain menu model (ids, labels, mnemonics, accelerators, kinds,
+- [ ] `CPUI_MENU_BAR_PRESENTER`, `CpuiMenuBar` model and `CpuiMenuItem.activate()` in the core library.
+- [ ] Serializer: `CpuiMenuBar` → plain menu model (ids, labels, mnemonics, accelerators, kinds,
       check state, enabled, sections, submenus); live diff on signal changes.
 - [ ] GTK accelerator → Tauri accelerator conversion (`<Primary>` → `CmdOrCtrl`).
 - [ ] macOS presenter on `@tauri-apps/api/menu`: app menu, Edit menu with predefined items,
@@ -233,13 +233,13 @@ T2–T4 can run in parallel once T1 is done; T3 does not need T1.
       (`org_kde_kwin_appmenu` on Wayland, `_KDE_NET_WM_APPMENU_*` on X11) and with
       `com.canonical.AppMenu.Registrar`; `appmenu-gtk-module` handling; host detection; fallback
       to the in-window bar when the host goes away.
-- [ ] Shortcut de-duplication between native accelerators and `AdwShortcutRegistry`.
+- [ ] Shortcut de-duplication between native accelerators and `CpuiShortcutRegistry`.
 
 ### T5 – Hardening and documentation
 - [ ] Manual platform matrix (`testing.md`) passed and recorded.
 - [ ] Storybook pages for the `ui` components with the fake backend (platform, decoration
       layout, maximized, backdrop, RTL).
-- [ ] `ac-tauri-bridge` README: setup (Cargo, capabilities, window config per OS, plugin
+- [ ] `cpui-tauri-bridge` README: setup (Cargo, capabilities, window config per OS, plugin
       registration), the providers, browser fallback.
 - [ ] NOTICE updated for new Rust and npm dependencies.
 
@@ -253,20 +253,20 @@ CLAUDE.md §11 applies to the `ui` components unchanged. For `src` services and 
 - [ ] Ported code carries the derived-from notice (CLAUDE.md §3); no GLib / GObject *design* is
       reimplemented (CLAUDE.md §13's intent): Rust reads settings and returns plain data.
 - [ ] No mobile code.
-- [ ] Strings localised with `$localize` (`@@adw.window.*`).
+- [ ] Strings localised with `$localize` (`@@cpui.window.*`).
 - [ ] SSR-safe (CLAUDE.md §7): no IPC or window access outside `afterNextRender` / browser checks.
 
 ## 7. Decisions
 
 | # | Decision | Status |
 |---|---|---|
-| D1 | A second package, `ac-tauri-bridge`, beside `adwaita-clinical` (CLAUDE.md §2 "one library package"); the core library stays Tauri-free | accepted (maintainer, 2026-11-27) |
-| D2 | Bridge entry points: `ac-tauri-bridge/ui` holds the new Adwaita-styled components, `ac-tauri-bridge` (`src/`) everything else. Supersedes the first draft's core `adwaita-clinical/window` entry point | accepted (maintainer, 2026-11-27) |
+| D1 | A second package, `cpui-tauri-bridge`, beside `commonpoint-health-coreui` (CLAUDE.md §2 "one library package"); the core library stays Tauri-free | accepted (maintainer, 2026-11-27) |
+| D2 | Bridge entry points: `cpui-tauri-bridge/ui` holds the new Adwaita-styled components, `cpui-tauri-bridge` (`src/`) everything else. Supersedes the first draft's core `commonpoint-health-coreui/window` entry point | accepted (maintainer, 2026-11-27) |
 | D3 | Runtime dependencies: `@tauri-apps/api` (peer, bridge only); `tauri-plugin-window-state`; Rust crates `zbus`, `wayland-client` + `wayland-protocols-plasma`, `x11rb`, `objc2`/`objc2-app-kit`, `windows` (each scoped by `cfg(target_os)`), licences checked for NOTICE | accepted (maintainer, 2026-11-27) |
 | D4 | Native (non-Wasm) Rust in `crates/` for the Tauri plugin (CLAUDE.md §13 covers only Wasm) | accepted (maintainer, 2026-11-27) |
-| D5 | Backdrop state: libadwaita's `:backdrop` rules come back as `[data-ac-backdrop]` rules for header bars and window controls | accepted (maintainer, 2026-11-27) |
+| D5 | Backdrop state: libadwaita's `:backdrop` rules come back as `[data-cpui-backdrop]` rules for header bars and window controls | accepted (maintainer, 2026-11-27) |
 | D6 | Native decorations off everywhere, reimplemented in the webview and the plugin; macOS keeps its native close / minimize / zoom buttons | accepted (maintainer, 2026-11-27) |
-| D7 | Linux chrome: undecorated, transparent window; `AdwWindow` draws shadow, rounded corners and resize zones; the plugin sets the input shape (spike S1, Option A) | accepted (maintainer, 2026-11-27) |
+| D7 | Linux chrome: undecorated, transparent window; `CpuiWindow` draws shadow, rounded corners and resize zones; the plugin sets the input shape (spike S1, Option A) | accepted (maintainer, 2026-11-27) |
 | D8 | Linux global menu: own DBusMenu exporter registered with KDE Plasma (`org_kde_kwin_appmenu` on Wayland, window properties on X11) (spike S3, Option A), and with `com.canonical.AppMenu.Registrar`; `appmenu-gtk-module` supported (Q8, `global-menu.md`) | accepted (maintainer, 2026-11-27) |
 | D9 | System accent: the exact system colour, moved lighter or darker in OKLab lightness, whichever is the smaller change that reaches AA | accepted (maintainer, 2026-11-27); details in `appearance.md` |
 | D10 | Window controls on Windows and Linux are Adwaita-styled (round image buttons), not Windows-style caption buttons (Q2) | accepted (maintainer, 2026-11-27) |

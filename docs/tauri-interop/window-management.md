@@ -1,12 +1,12 @@
 # Window management
 
 Part of the [Tauri interop plan](README.md), milestone T1. Defines `WINDOW_BACKEND` and
-`TauriWindowBackend` (both in `ac-tauri-bridge`, `src/lib/window/`): what a user can do to the
+`TauriWindowBackend` (both in `cpui-tauri-bridge`, `src/lib/window/`): what a user can do to the
 window, and what the `ui` components need to know about it.
 
 ## Upstream sources
 
-Under `AC_REFERENCE_DIR`, read-only:
+Under `CPUI_REFERENCE_DIR`, read-only:
 
 | File | Use it for |
 |---|---|
@@ -17,8 +17,8 @@ Under `AC_REFERENCE_DIR`, read-only:
 
 ## The backend interface
 
-In `ac-tauri-bridge`. The `ui` components talk only to this interface, so stories and unit tests
-run them against a fake (`ac-tauri-bridge/ui/testing`) without Tauri.
+In `cpui-tauri-bridge`. The `ui` components talk only to this interface, so stories and unit tests
+run them against a fake (`cpui-tauri-bridge/ui/testing`) without Tauri.
 
 ```ts
 export interface WindowBackend {
@@ -61,13 +61,13 @@ Lower layers first (README, section 3). "Shim" means a command in our Rust plugi
 | Minimize, maximize, restore, toggle | Tauri core | `getCurrentWindow().minimize()`, `toggleMaximize()` |
 | Fullscreen | Tauri core | `setFullscreen()`; macOS also has the native green-button fullscreen |
 | Close | Tauri core | `close()` → `onCloseRequested` (see below) |
-| Move by drag | Tauri core | `startDragging()` from `AdwWindowHandle` after GTK's drag threshold. Not `data-tauri-drag-region`: it hard-codes double-click = maximize and ignores the OS setting |
-| Resize from edges | OS / Tauri core | macOS native; Windows Tauri's undecorated resize borders; Linux `startResizeDragging(direction)` from `AdwWindow`'s edge zones (`window-chrome.md`) |
+| Move by drag | Tauri core | `startDragging()` from `CpuiWindowHandle` after GTK's drag threshold. Not `data-tauri-drag-region`: it hard-codes double-click = maximize and ignores the OS setting |
+| Resize from edges | OS / Tauri core | macOS native; Windows Tauri's undecorated resize borders; Linux `startResizeDragging(direction)` from `CpuiWindow`'s edge zones (`window-chrome.md`) |
 | Input shape, frame extents | shim (Linux) | `gdk_window_input_shape_combine_region` to the content plus resize zones; `_GTK_FRAME_EXTENTS` on X11, window geometry on Wayland, so the compositor tiles to the content and not the shadow (D7) |
 | State events | Tauri core | `onResized` + `isMaximized()` / `isFullscreen()` / `isMinimized()`, `onFocusChanged`, `onScaleChanged` |
 | Tiled edges | shim (Linux) | GDK window state `GDK_WINDOW_STATE_*_TILED` from the GTK window; event on change |
 | Titlebar actions | shim | read from the OS (below) |
-| Window menu | shim / ours | Windows: system menu (`GetSystemMenu` + `TrackPopupMenu`, result as `WM_SYSCOMMAND`). Linux: `gdk_window_show_window_menu` with a synthesized button event (review item 2). macOS: none (no window menu on macOS). Fallback: an `AdwPopoverMenu` with Minimize, Maximize / Restore, Always on Top, Close |
+| Window menu | shim / ours | Windows: system menu (`GetSystemMenu` + `TrackPopupMenu`, result as `WM_SYSCOMMAND`). Linux: `gdk_window_show_window_menu` with a synthesized button event (review item 2). macOS: none (no window menu on macOS). Fallback: an `CpuiPopoverMenu` with Minimize, Maximize / Restore, Always on Top, Close |
 | Always on top | Tauri core | `setAlwaysOnTop()`, offered in the fallback window menu |
 | Title | Tauri core | `setTitle()` kept in sync with `document.title` (Angular `Title` service) so the taskbar, Alt-Tab and the Window menu show it |
 | Persistence | official plugin | `tauri-plugin-window-state` (size, position, maximized, monitor). The bridge documents it; on Linux the saved size includes the shadow margin, so the bridge corrects for it (review item 4) |
@@ -92,7 +92,7 @@ keeps that vocabulary on every platform:
 
 ### Close and quit
 
-- `AdwWindow` exposes `canClose` (input, like `AdwDialog`'s, decision 0021) and a
+- `CpuiWindow` exposes `canClose` (input, like `CpuiDialog`'s, decision 0021) and a
   `closeAttempt` output. The backend subscribes to `onCloseRequested`; when `canClose` is false
   it calls `preventDefault()` and emits `closeAttempt` so the app can show an alert dialog, then
   call `close()` again with a force flag (`destroy()`).
@@ -103,7 +103,7 @@ keeps that vocabulary on every platform:
 ### Keyboard
 
 Window-manager shortcuts (Super+Up, Alt+F7, Win+Arrow, Ctrl+Cmd+F) stay with the OS. The bridge
-adds only the app-level ones users expect, registered through `AdwShortcutRegistry`
+adds only the app-level ones users expect, registered through `CpuiShortcutRegistry`
 (decision 0030) so they show in the shortcuts dialog and respect text-field rules:
 
 | Action | Linux / Windows | macOS |
