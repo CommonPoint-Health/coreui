@@ -6,9 +6,9 @@ Date: 2026-11-26 · Status: accepted (maintainer)
 
 The maintainer supplied design mockups for every Phase 2a widget (Domains A, B and D), one
 page per component in light and dark, kept with the reference sources under
-`AC_REFERENCE_DIR` (`2a-component-mockups/`). They name some entry points differently from
+`CPUI_REFERENCE_DIR` (`2a-component-mockups/`). They name some entry points differently from
 the inventory's proposals in `widget-inventory.md`, and they show autocomplete as a
-directive on `adw-entry` (decision 0051).
+directive on `cpui-entry` (decision 0051).
 
 ## Decision
 
@@ -23,13 +23,13 @@ directive on `adw-entry` (decision 0051).
   progress bar, menu button and about dialog extend `column-view`, `progress-bar`, `menu`
   and `dialog`.
 - **Autocomplete is a mode of the existing combo box**, not a separate directive (amends
-  0051). `AdwDropdownBase` gains an `autocomplete` input, so `adw-dropdown` and
-  `adw-combo-row` both get it: the trigger becomes an editable `role="combobox"` input with
+  0051). `CpuiDropdownBase` gains an `autocomplete` input, so `cpui-dropdown` and
+  `cpui-combo-row` both get it: the trigger becomes an editable `role="combobox"` input with
   `aria-autocomplete="list"`, typed text filters the options through the existing search
   logic, focus stays in the field (`aria-activedescendant`). The select-only behaviour is
   unchanged when the input is off. There is no `autocomplete` entry point.
-- The multi-select combobox, `AdwMultiCombo`, lives in the `dropdown` entry point and is
-  built on the same base, with `AdwChip`s for the chosen values.
+- The multi-select combobox, `CpuiMultiCombo`, lives in the `dropdown` entry point and is
+  built on the same base, with `CpuiChip`s for the chosen values.
 
 ## Consequences
 

@@ -23,23 +23,23 @@ test('the library catalogue matches the $localize strings in the source', async 
 
 test('scanSource reads IDs, meaning, description and placeholders', () => {
   const code = [
-    'const a = $localize`:@@adw.a:Plain`;',
-    'const b = $localize`:Field label|Shown under the field@@adw.b:Hello ${name}:NAME:, ${n} items ${m}`;',
-    'const c = $localize`:Only a description@@adw.c:Text with \\: colon`;',
+    'const a = $localize`:@@cpui.a:Plain`;',
+    'const b = $localize`:Field label|Shown under the field@@cpui.b:Hello ${name}:NAME:, ${n} items ${m}`;',
+    'const c = $localize`:Only a description@@cpui.c:Text with \\: colon`;',
   ].join('\n');
   const { messages, problems } = scanSource('x.ts', code);
   assert.deepEqual(problems, []);
   assert.deepEqual(
     messages.map(({ id, text, meaning, description, line }) => ({ id, text, meaning, description, line })),
     [
-      { id: 'adw.a', text: 'Plain', meaning: undefined, description: undefined, line: 1 },
-      { id: 'adw.b', text: 'Hello {$NAME}, {$PH_1} items {$PH_2}', meaning: 'Field label', description: 'Shown under the field', line: 2 },
-      { id: 'adw.c', text: 'Text with : colon', meaning: undefined, description: 'Only a description', line: 3 },
+      { id: 'cpui.a', text: 'Plain', meaning: undefined, description: undefined, line: 1 },
+      { id: 'cpui.b', text: 'Hello {$NAME}, {$PH_1} items {$PH_2}', meaning: 'Field label', description: 'Shown under the field', line: 2 },
+      { id: 'cpui.c', text: 'Text with : colon', meaning: undefined, description: 'Only a description', line: 3 },
     ],
   );
 });
 
-test('scanSource rejects messages without a stable adw.* ID and i18n attributes', () => {
+test('scanSource rejects messages without a stable cpui.* ID and i18n attributes', () => {
   const code = [
     'const a = $localize`Untagged`;',
     'const b = $localize`:@@other.b:Wrong prefix`;',
@@ -49,7 +49,7 @@ test('scanSource rejects messages without a stable adw.* ID and i18n attributes'
   assert.equal(messages.length, 0);
   assert.equal(problems.length, 3);
   assert.match(problems[0], /x\.ts:1: .*no @@ID/);
-  assert.match(problems[1], /must start with "adw\."/);
+  assert.match(problems[1], /must start with "cpui\."/);
   assert.match(problems[2], /i18n template attribute/);
 });
 
@@ -57,7 +57,7 @@ test('XLIFF placeholders and escaping round-trip, and Angular reads them', async
   const cat = {
     srcLang: 'en-US',
     trgLang: 'de',
-    units: [{ id: 'adw.x', source: 'A < B & {$NAME}', target: '{$NAME}: A < B & C', state: 'translated', notes: [{ category: 'location', text: 'x.ts' }] }],
+    units: [{ id: 'cpui.x', source: 'A < B & {$NAME}', target: '{$NAME}: A < B & C', state: 'translated', notes: [{ category: 'location', text: 'x.ts' }] }],
   };
   const xml = serializeCatalogue(cat);
   assert.deepEqual(parseCatalogue(xml), cat);
@@ -65,12 +65,12 @@ test('XLIFF placeholders and escaping round-trip, and Angular reads them', async
   const p = new Xliff2TranslationParser();
   const parsed = p.parse('x.xlf', xml, p.analyze('x.xlf', xml).hint);
   assert.deepEqual(parsed.diagnostics.messages.filter((d) => d.type === 'error'), []);
-  assert.deepEqual(parsed.translations['adw.x'].placeholderNames, ['NAME']);
+  assert.deepEqual(parsed.translations['cpui.x'].placeholderNames, ['NAME']);
 });
 
 /** A tiny library + catalogue in a temporary directory. */
 function fixture(files) {
-  const root = mkdtempSync(path.join(tmpdir(), 'adw-i18n-'));
+  const root = mkdtempSync(path.join(tmpdir(), 'cpui-i18n-'));
   const libraryDir = path.join(root, 'lib');
   const dir = path.join(root, 'i18n');
   mkdirSync(libraryDir);
@@ -88,23 +88,23 @@ function fixture(files) {
 }
 
 test('check fails for a message missing from the catalogue and for an orphaned entry', async (t) => {
-  const fx = fixture({ 'a.ts': 'const a = $localize`:@@adw.a:Apple`;' });
+  const fx = fixture({ 'a.ts': 'const a = $localize`:@@cpui.a:Apple`;' });
   t.after(fx.cleanup);
   assert.deepEqual(extract(fx.opts).problems, []);
   assert.deepEqual(await checkCatalogue(fx.opts), []);
 
-  fx.write({ 'a.ts': 'const b = $localize`:@@adw.b:Banana`;' });
+  fx.write({ 'a.ts': 'const b = $localize`:@@cpui.b:Banana`;' });
   const problems = await checkCatalogue(fx.opts);
   // Every file (source + each locale) reports both.
-  assert.equal(problems.filter((p) => p.includes('"adw.b" is missing')).length, LOCALES.length + 1);
-  assert.equal(problems.filter((p) => p.includes('orphaned entry "adw.a"')).length, LOCALES.length + 1);
+  assert.equal(problems.filter((p) => p.includes('"cpui.b" is missing')).length, LOCALES.length + 1);
+  assert.equal(problems.filter((p) => p.includes('orphaned entry "cpui.a"')).length, LOCALES.length + 1);
 });
 
 test('check fails when the English text changed, a locale file is missing, or a target has no state', async (t) => {
-  const fx = fixture({ 'a.ts': 'const a = $localize`:@@adw.a:Apple`;' });
+  const fx = fixture({ 'a.ts': 'const a = $localize`:@@cpui.a:Apple`;' });
   t.after(fx.cleanup);
   extract(fx.opts);
-  fx.write({ 'a.ts': 'const a = $localize`:@@adw.a:Apples`;' });
+  fx.write({ 'a.ts': 'const a = $localize`:@@cpui.a:Apples`;' });
   assert.ok((await checkCatalogue(fx.opts)).some((p) => p.includes('source is "Apple" but the code says "Apples"')));
   extract(fx.opts);
 
@@ -113,11 +113,11 @@ test('check fails when the English text changed, a locale file is missing, or a 
   writeFileSync(de, readFileSync(de, 'utf8').replace('</source>', '</source>\n        <target>Äpfel</target>'));
   const problems = await checkCatalogue(fx.opts);
   assert.ok(problems.some((p) => p.endsWith('messages.sv.xlf: missing (run `npm run i18n`)')));
-  assert.ok(problems.some((p) => p.includes('"adw.a" has a target but state "initial"')));
+  assert.ok(problems.some((p) => p.includes('"cpui.a" has a target but state "initial"')));
 });
 
 test('extract keeps translations, resets changed messages and fills the source locales', async (t) => {
-  const fx = fixture({ 'a.ts': 'const a = $localize`:@@adw.a:Apple`; const b = $localize`:@@adw.b:Pear`;' });
+  const fx = fixture({ 'a.ts': 'const a = $localize`:@@cpui.a:Apple`; const b = $localize`:@@cpui.b:Pear`;' });
   t.after(fx.cleanup);
   extract(fx.opts);
   const de = cataloguePath('de', fx.opts.dir);
@@ -127,12 +127,12 @@ test('extract keeps translations, resets changed messages and fills the source l
   writeFileSync(de, translated);
   assert.deepEqual(await checkCatalogue(fx.opts), []);
 
-  fx.write({ 'a.ts': 'const a = $localize`:@@adw.a:Apple`; const b = $localize`:@@adw.b:Pears`;' });
+  fx.write({ 'a.ts': 'const a = $localize`:@@cpui.a:Apple`; const b = $localize`:@@cpui.b:Pears`;' });
   extract(fx.opts);
   const units = parseCatalogue(readFileSync(de, 'utf8')).units;
   assert.deepEqual(units.map(({ id, state, target }) => ({ id, state, target })), [
-    { id: 'adw.a', state: 'translated', target: 'Apfel' },
-    { id: 'adw.b', state: 'initial', target: undefined },
+    { id: 'cpui.a', state: 'translated', target: 'Apfel' },
+    { id: 'cpui.b', state: 'initial', target: undefined },
   ]);
   const en = parseCatalogue(readFileSync(cataloguePath('en-US', fx.opts.dir), 'utf8')).units;
   assert.deepEqual(en.map(({ state, target }) => ({ state, target })), [
@@ -143,14 +143,14 @@ test('extract keeps translations, resets changed messages and fills the source l
 });
 
 test('Terra seeds are applied when the reference tree has them, and checked', async (t) => {
-  const fx = fixture({ 'a.ts': 'const a = $localize`:@@adw.a:Clear`;' });
+  const fx = fixture({ 'a.ts': 'const a = $localize`:@@cpui.a:Clear`;' });
   t.after(fx.cleanup);
   const ref = path.join(fx.root, 'upstream');
   const pkg = path.join(ref, 'terra-core-main/packages/terra-x/translations');
   mkdirSync(pkg, { recursive: true });
   writeFileSync(path.join(pkg, 'de.json'), JSON.stringify({ 'Terra.x.clear': 'Entfernen' }));
   writeFileSync(path.join(pkg, 'fr.json'), JSON.stringify({ 'Terra.x.clear': 'Effacer {name}' }));
-  writeFileSync(fx.opts.seedsFile, JSON.stringify({ 'adw.a': { package: 'terra-core-main/packages/terra-x', key: 'Terra.x.clear' } }));
+  writeFileSync(fx.opts.seedsFile, JSON.stringify({ 'cpui.a': { package: 'terra-core-main/packages/terra-x', key: 'Terra.x.clear' } }));
   const opts = { ...fx.opts, referenceDir: ref };
   extract(opts);
   const unit = (l) => parseCatalogue(readFileSync(cataloguePath(l, opts.dir), 'utf8')).units[0];
@@ -214,9 +214,9 @@ test('printf conversions and mnemonics become our form', () => {
 test('GNOME seeds fill what Terra does not, map placeholders and are checked', async (t) => {
   const fx = fixture({
     'a.ts': [
-      'const a = $localize`:@@adw.a:Clear`;',
-      'const b = $localize`:@@adw.b:Avatar of ${name}:name:`;',
-      'const c = $localize`:@@adw.c:Show Text`;',
+      'const a = $localize`:@@cpui.a:Clear`;',
+      'const b = $localize`:@@cpui.b:Avatar of ${name}:name:`;',
+      'const c = $localize`:@@cpui.c:Show Text`;',
     ].join('\n'),
   });
   t.after(fx.cleanup);
@@ -224,7 +224,7 @@ test('GNOME seeds fill what Terra does not, map placeholders and are checked', a
   const pkg = path.join(ref, 'terra-core-main/packages/terra-x/translations');
   mkdirSync(pkg, { recursive: true });
   writeFileSync(path.join(pkg, 'de.json'), JSON.stringify({ 'Terra.x.clear': 'Entfernen' }));
-  writeFileSync(fx.opts.seedsFile, JSON.stringify({ 'adw.a': { package: 'terra-core-main/packages/terra-x', key: 'Terra.x.clear' } }));
+  writeFileSync(fx.opts.seedsFile, JSON.stringify({ 'cpui.a': { package: 'terra-core-main/packages/terra-x', key: 'Terra.x.clear' } }));
   for (const project of ['libadwaita-main', 'gtk-main']) mkdirSync(path.join(ref, project, 'po'), { recursive: true });
   writeFileSync(
     path.join(ref, 'libadwaita-main/po/de.po'),
@@ -235,26 +235,26 @@ test('GNOME seeds fill what Terra does not, map placeholders and are checked', a
   writeFileSync(
     fx.opts.gnomeSeedsFile,
     JSON.stringify({
-      'adw.a': { project: 'libadwaita-main', msgid: 'Clear' },
-      'adw.b': { project: 'libadwaita-main', msgid: 'Avatar of %s' },
-      'adw.c': { project: 'gtk-main', msgid: '_Show Text' },
+      'cpui.a': { project: 'libadwaita-main', msgid: 'Clear' },
+      'cpui.b': { project: 'libadwaita-main', msgid: 'Avatar of %s' },
+      'cpui.c': { project: 'gtk-main', msgid: '_Show Text' },
     }),
   );
   const opts = { ...fx.opts, referenceDir: ref };
   extract(opts);
   const unit = (l, id) => parseCatalogue(readFileSync(cataloguePath(l, opts.dir), 'utf8')).units.find((u) => u.id === id);
-  assert.equal(unit('de', 'adw.a').target, 'Entfernen', 'Terra wins');
-  assert.equal(unit('de', 'adw.b').target, 'Benutzerbild von {$name}');
-  assert.equal(unit('de', 'adw.c').target, 'Text anzeigen', 'mnemonic removed');
-  assert.equal(unit('pt-BR', 'adw.c').target, 'Mostrar texto');
-  assert.equal(unit('pt', 'adw.c').state, 'initial', 'pt does not borrow pt_BR');
+  assert.equal(unit('de', 'cpui.a').target, 'Entfernen', 'Terra wins');
+  assert.equal(unit('de', 'cpui.b').target, 'Benutzerbild von {$name}');
+  assert.equal(unit('de', 'cpui.c').target, 'Text anzeigen', 'mnemonic removed');
+  assert.equal(unit('pt-BR', 'cpui.c').target, 'Mostrar texto');
+  assert.equal(unit('pt', 'cpui.c').state, 'initial', 'pt does not borrow pt_BR');
   assert.deepEqual(await checkCatalogue(opts), []);
 
   const de = cataloguePath('de', opts.dir);
   writeFileSync(de, readFileSync(de, 'utf8').replace('Text anzeigen', 'Text zeigen'));
   assert.ok((await checkCatalogue(opts)).some((p) => p.includes('but GNOME has "Text anzeigen"')));
 
-  writeFileSync(fx.opts.gnomeSeedsFile, JSON.stringify({ 'adw.c': { project: 'gtk-main', msgid: 'Hide Text' } }));
+  writeFileSync(fx.opts.gnomeSeedsFile, JSON.stringify({ 'cpui.c': { project: 'gtk-main', msgid: 'Hide Text' } }));
   assert.ok((await checkCatalogue(opts)).some((p) => p.includes('which is not the English text "Show Text"')));
 });
 

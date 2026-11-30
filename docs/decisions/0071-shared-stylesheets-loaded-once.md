@@ -12,7 +12,7 @@ stylesheet to the page only once, but every copy is in the JavaScript an app dow
 
 ## Decision
 
-- Each such stylesheet is attached to one style-only component, `__Adw<Name>Styles`
+- Each such stylesheet is attached to one style-only component, `__Cpui<Name>Styles`
   (`<entry>/<name>-styles.ts`: empty template, `ViewEncapsulation.None`), exported from its entry
   point as internal API.
 - Components load them with `__loadStyles(…)` (root entry), which hands each to CDK's

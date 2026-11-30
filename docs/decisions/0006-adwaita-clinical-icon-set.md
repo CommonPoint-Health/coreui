@@ -1,18 +1,18 @@
-# 0006 – Adwaita Clinical icon set replaces the upstream icon sources
+# 0006 – CommonPoint Health CoreUI icon set replaces the upstream icon sources
 
 Date: 2026-11-14 · Status: accepted (maintainer) · Supersedes the source and
 rendering-rule parts of [0004](0004-icon-font.md)
 
 ## Decision
 
-The icon font is built from one source: the maintainer's **Adwaita Clinical
+The icon font is built from one source: the maintainer's **CommonPoint Health CoreUI
 icon set** in `icons/` (1,189 symbolic SVGs). It holds a normalised set of
 Adwaita-style icons and the Cerner/Terra icons redrawn in that style (fax,
 outside records, medications, vial, results, timers, beds…). It replaces the
 Adwaita icon theme and GTK's and libadwaita's internal widget icons as inputs.
 `adwaita-icon-theme-master/` is no longer needed.
 
-- Delivery stays an icon font (`tools/build-icon-font.mjs`). AdwIcon's API, the
+- Delivery stays an icon font (`tools/build-icon-font.mjs`). CpuiIcon's API, the
   layered glyphs, forced-colors handling and RTL switching are unchanged
   (0004). Inline SVG was considered and rejected.
 - `icons/*.svg` holds the 16×16 icons. `icons/32x32/` holds icons drawn only for
@@ -35,9 +35,9 @@ real icon.
 How the table was seeded: every icon name referenced in
 `libadwaita-main/src` and `gtk-main/gtk` that the set lacks,
 limited to widgets in the inventory. Each mapping was checked by eye against
-the upstream SVG where one exists. Examples: `adw-expander-arrow-symbolic` →
+the upstream SVG where one exists. Examples: `cpui-expander-arrow-symbolic` →
 `pan-up-symbolic` (upstream draws an up chevron and rotates it in CSS);
-`adw-entry-edit-symbolic` → `pencil-symbolic`; `view-conceal-symbolic` →
+`cpui-entry-edit-symbolic` → `pencil-symbolic`; `view-conceal-symbolic` →
 `eye-crossed-symbolic`.
 
 RTL: the set has no RTL glyphs for `go-previous`/`go-next`/`pan-start`/`pan-end`
@@ -49,7 +49,7 @@ inventory: window controls (`window-minimize`/`maximize`/`restore`), the file
 chooser and places sidebar (`folder-*`, `user-home`, `user-desktop`), the emoji
 chooser (`emoji-*`), the shortcuts window (`gesture-*`), the volume and lock
 buttons, the font chooser, and the inspector and adaptive preview
-(`adw-adaptive-preview`, `adw-rotate-*`, `adw-screenshot`, `adw-sidebar`). Add
+(`adw-adaptive-preview`, `cpui-rotate-*`, `cpui-screenshot`, `cpui-sidebar`). Add
 an alias when a widget that needs one is ported.
 
 ## Rendering rules (changed from 0004)

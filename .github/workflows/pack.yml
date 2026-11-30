@@ -25,10 +25,10 @@ jobs:
       - name: Build
         run: npm run build
       - name: Pack
-        run: npm pack ./dist/adwaita-clinical --pack-destination dist
+        run: npm pack ./dist/commonpoint-health-coreui --pack-destination dist
       - name: Upload Artifact
         uses: actions/upload-artifact@v7
         with:
-          name: adwaita-clinical-tar
+          name: commonpoint-health-coreui-tar
           path: dist/*.tgz
           if-no-files-found: error

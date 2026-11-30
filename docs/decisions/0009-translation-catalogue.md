@@ -4,7 +4,7 @@ Date: 2026-11-14 · Status: accepted
 
 ## Context
 
-CLAUDE.md §9: library strings use `$localize` with stable `@@adw.*` IDs,
+CLAUDE.md §9: library strings use `$localize` with stable `@@cpui.*` IDs,
 in Terra's 19 locales, seeded from Terra's `translations/*.json` where a
 string matches and marked for translation otherwise.
 
@@ -17,7 +17,7 @@ a full `ng build` first and loses the link to source files.
 ## Decision
 
 **Format.** XLIFF 2.0, the format Angular reads natively, in
-`projects/adwaita-clinical/i18n/`:
+`projects/coreui/i18n/`:
 
 - `messages.xlf` – the source messages (en-US), no targets.
 - `messages.<locale>.xlf` – one per Terra locale.
@@ -38,7 +38,7 @@ are not copied from the source; they stay `initial` unless Terra has them.
 TypeScript compiler API and collects every `$localize` tagged template
 (specs, stories and harnesses excluded), parsing the
 `:meaning|description@@id:` block and `${…}:NAME:` placeholders the way
-`$localize` does. Every message must have an `@@adw.` ID. Angular `i18n`
+`$localize` does. Every message must have an `@@cpui.` ID. Angular `i18n`
 template attributes are rejected: the script cannot read them, so library
 templates take their strings from `$localize` in the component class.
 
@@ -61,7 +61,7 @@ the search field is a verb on a button; elsewhere it could be an adjective).
 `npm run i18n` lists Terra strings with the same English text for messages
 that have no seed, as candidates. Terra strings with ICU placeholders
 (`{name}`) are not seeded yet. When the upstream trees are absent
-(`AC_REFERENCE_DIR` unset; they are not committed) seeding and the seed comparison are skipped; everything else is
+(`CPUI_REFERENCE_DIR` unset; they are not committed) seeding and the seed comparison are skipped; everything else is
 still checked.
 
 **GNOME seeds** (added 2026-11-24, decision 0050): after Terra, messages are
@@ -85,7 +85,7 @@ preview iframe with the new locale in its URL.
 
 ## Consequences
 
-- Adding a string: write it with `$localize` and an `@@adw.*` ID, run
+- Adding a string: write it with `$localize` and an `@@cpui.*` ID, run
   `npm run i18n`, commit the catalogue. If Terra has the same string, add it
   to the seed map first.
 - Translators work on the `initial` units in each `messages.<locale>.xlf`.

@@ -1,15 +1,15 @@
 # Testing
 
 Part of the [Tauri interop plan](README.md). CLAUDE.md §10 applies to the components in
-`ac-tauri-bridge/ui`; this adds what the bridge and the Rust plugin need.
+`cpui-tauri-bridge/ui`; this adds what the bridge and the Rust plugin need.
 
 ## Automated (CI)
 
 | Layer | Tool | What |
 |---|---|---|
-| `ac-tauri-bridge/ui` components | Vitest + harnesses | `AdwWindowControls` layout parsing (every GTK layout string form, RTL), button visibility per state, labels; `AdwWindowHandle` threshold, ignored targets, click counts → actions; `AdwWindow` context, state attributes, resize zones, frame extents. All against the fake backend |
-| `ac-tauri-bridge` services | Vitest + `@tauri-apps/api/mocks` (`mockIPC`, `mockWindows`) | backend maps events to signals; close / quit veto; appearance source → `ThemeService` attributes; menu serializer and diff; accelerator conversion; browser fallback when `isTauri()` is false |
-| Core hooks | Vitest (core library) | `ADW_SYSTEM_APPEARANCE`, `data-ac-reduced-motion`, the D9 accent search (both directions, ties, one-sided cases, every scheme), `ADW_MENU_BAR_PRESENTER`, `AdwMenuItem.activate()`, split-view title buttons |
+| `cpui-tauri-bridge/ui` components | Vitest + harnesses | `CpuiWindowControls` layout parsing (every GTK layout string form, RTL), button visibility per state, labels; `CpuiWindowHandle` threshold, ignored targets, click counts → actions; `CpuiWindow` context, state attributes, resize zones, frame extents. All against the fake backend |
+| `cpui-tauri-bridge` services | Vitest + `@tauri-apps/api/mocks` (`mockIPC`, `mockWindows`) | backend maps events to signals; close / quit veto; appearance source → `ThemeService` attributes; menu serializer and diff; accelerator conversion; browser fallback when `isTauri()` is false |
+| Core hooks | Vitest (core library) | `CPUI_SYSTEM_APPEARANCE`, `data-cpui-reduced-motion`, the D9 accent search (both directions, ties, one-sided cases, every scheme), `CPUI_MENU_BAR_PRESENTER`, `CpuiMenuItem.activate()`, split-view title buttons |
 | Rust plugin | `cargo test` | pure functions only, kept separate from FFI: portal / GSettings value decoding, `kwinrc` / `kdeglobals` parsing, titlebar-action mapping, frame-extent and input-shape geometry, DBusMenu layout serialization and patches, accelerator conversion (shared vectors with the TS tests) |
 | Rust hygiene | `cargo fmt --check`, `cargo clippy -- -D warnings` | – |
 | Stories | Storybook test runner | window widget stories in every mode (CLAUDE.md §10) |
@@ -19,9 +19,9 @@ Rust side are to be decided (Q7); until then these run locally through `npm run`
 
 ## Storybook
 
-`ac-tauri-bridge/ui` stories use the fake backend with toolbar-free args: platform,
+`cpui-tauri-bridge/ui` stories use the fake backend with toolbar-free args: platform,
 decoration layout, maximized, fullscreen, backdrop, tiled edges, deletable / resizable. A story
-shows a full window (`adw-window` > toolbar view > header bar) and a split-view window to check
+shows a full window (`cpui-window` > toolbar view > header bar) and a split-view window to check
 title-button placement. Visual baselines, text-spacing and axe runs as for every component.
 
 ## Manual platform matrix (T5)

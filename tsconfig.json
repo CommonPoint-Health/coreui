@@ -2,9 +2,9 @@
   "compileOnSave": false,
   "compilerOptions": {
     "paths": {
-      "ac-tauri-bridge": ["./dist/ac-tauri-bridge"],
-      "adwaita-clinical": ["./projects/adwaita-clinical/src/public-api.ts"],
-      "adwaita-clinical/*": ["./projects/adwaita-clinical/*/public-api.ts"],
+      "cpui-tauri-bridge": ["./dist/cpui-tauri-bridge"],
+      "commonpoint-health-coreui": ["./projects/coreui/src/public-api.ts"],
+      "commonpoint-health-coreui/*": ["./projects/coreui/*/public-api.ts"],
     },
     "noImplicitOverride": true,
     "noPropertyAccessFromIndexSignature": true,
@@ -33,19 +33,19 @@
   "files": [],
   "references": [
     {
-      "path": "./projects/adwaita-clinical/tsconfig.lib.json"
+      "path": "./projects/coreui/tsconfig.lib.json"
     },
     {
-      "path": "./projects/adwaita-clinical/tsconfig.spec.json"
+      "path": "./projects/coreui/tsconfig.spec.json"
     },
     {
       "path": "./demo-base-app/tsconfig.app.json"
     },
     {
-      "path": "./projects/ac-tauri-bridge/tsconfig.lib.json"
+      "path": "./projects/cpui-tauri-bridge/tsconfig.lib.json"
     },
     {
-      "path": "./projects/ac-tauri-bridge/tsconfig.spec.json"
+      "path": "./projects/cpui-tauri-bridge/tsconfig.spec.json"
     }
   ]
 }

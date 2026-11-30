@@ -27,12 +27,12 @@ reordering); tabs move within a bar and between tab bars on the page, not into a
 - **Transferring content: native HTML drag and drop.** Colours, files and text dropped on swatches,
   sidebar items, list rows and tabs use `draggable`, `dragover` / `drop` and `DataTransfer`, because CDK
   cannot take drops from other apps or windows and GTK's GdkDrop is typed content, like a MIME type.
-  One directive does the bookkeeping: `AdwDropTarget` (`[adwDropTarget]`, root entry point) accepts
+  One directive does the bookkeeping: `CpuiDropTarget` (`[cpuiDropTarget]`, root entry point) accepts
   listed MIME types, sets `dropEffect`, counts enter / leave across children and emits `dropped`; it can
   also activate the hovered item after a delay (GTK's 500 ms `drag-motion-activate` / `DROP_SWITCH_TIMEOUT`).
 - **`[data-drop-active]` replaces `:drop(active)`** (inventory, Excluded). The generic rule from
-  `_common.scss` (border and 1px inset ring in `$drop_target_color`) is in the `adw.base` layer, so the
-  widget exceptions upstream has (in `adw.components`) override it; forced colours use a `Highlight` outline.
+  `_common.scss` (border and 1px inset ring in `$drop_target_color`) is in the `cpui.base` layer, so the
+  widget exceptions upstream has (in `cpui.components`) override it; forced colours use a `Highlight` outline.
 - **Every drag has a keyboard and a single-pointer alternative**, calling the same method:
 
   | Drag | Keyboard | Without dragging |
@@ -45,8 +45,8 @@ reordering); tabs move within a bar and between tab bars on the page, not into a
   | Colour onto a custom swatch | "Customize" (Enter / Space on the selected swatch, Shift+F10) and the editor | the "Customize" context menu |
   | Content onto sidebar / list rows | content-specific; the app offers paste or a button | the same |
 
-- **Context menus share `[adwContextMenu]`** (menu entry point): right click (also the long press that
-  touch browsers turn into `contextmenu`), Shift+F10 and the Menu key open an `AdwPopoverMenu` under
+- **Context menus share `[cpuiContextMenu]`** (menu entry point): right click (also the long press that
+  touch browsers turn into `contextmenu`), Shift+F10 and the Menu key open an `CpuiPopoverMenu` under
   the host. The tab bar keeps its own wiring (decision 0025): it imports the menu type only, so
   `tab-view` has no runtime dependency on `menu`.
 - **Not ported:** detaching a tab into a new window (`adw_tab_view_create_window`), drag and drop between

@@ -6,8 +6,8 @@ Date: 2026-11-14 · Status: accepted (maintainer)
 
 Two M2 inventory rows did not fit the milestone as written:
 
-- **Combo row** (`AdwComboRow`) opens a popover list, exactly like
-  `AdwDropdown`, which already waits for the M3 popover.
+- **Combo row** (`CpuiComboRow`) opens a popover list, exactly like
+  `CpuiDropdown`, which already waits for the M3 popover.
 - **Flow box / grid view** is marked "only if Phase 2 needs it", and
   `docs/spec/terra-mapping.md` does not reference it.
 

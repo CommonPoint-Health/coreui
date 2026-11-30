@@ -9,12 +9,12 @@ Phase 2a Domain A asks for a skeleton loader; libadwaita has none. Design: the P
 
 ## Decision
 
-- **Platform first.** `.skeleton` is a utility class in `adw.utilities` (with `.circle`,
+- **Platform first.** `.skeleton` is a utility class in `cpui.utilities` (with `.circle`,
   `.card` for the card radius and `.button` for a control's height and radius), so a plain
   element is enough for avatars, media and cards.
 - **Look.** The current colour at 10 %, pulsing to `--dim-opacity` over 1.6 s; no animation
   under reduced motion; `GrayText` under forced colours. No new colours.
-- **`adw-skeleton`** exists only for what the class cannot do: text `lines`, each one
+- **`cpui-skeleton`** exists only for what the class cannot do: text `lines`, each one
   line-height (`1lh`) tall in the surrounding font so nothing shifts when the text arrives,
   with a bar 0.62 em high, widths 92–100 % and the last line of a paragraph at 55 %; `width`
   for a single line; `shape` for circles and rectangles; and `delay` (default 300 ms), during

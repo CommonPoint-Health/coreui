@@ -4,7 +4,7 @@ Date: 2026-11-24 · Status: accepted (maintainer)
 
 ## Context
 
-Organisations using Adwaita Clinical need their brand identity on top of it: their own
+Organisations using CommonPoint Health CoreUI need their brand identity on top of it: their own
 colours and a typeface in place of Adwaita Sans. The accent (§6.5) already takes any
 colour, but it is one colour and its AA rule only ever darkens the fill for white text.
 
@@ -15,9 +15,9 @@ with its output in `styles/_brand-colors.scss` and `styles/_typography.scss`:
 
 - `$brand-colors: (name: colour, …)`. Each colour gets three classes and three properties:
   `.brand-<name>-bg` (background and its text colour), `.brand-<name>-fg-light` and
-  `.brand-<name>-fg-dark` (`color`), `--ac-brand-<name>-bg-color`,
-  `--ac-brand-<name>-fg-light` (text on the light scheme's window, view, card, dialog,
-  popover and sidebar) and `--ac-brand-<name>-fg-dark` (the same in the dark scheme).
+  `.brand-<name>-fg-dark` (`color`), `--cpui-brand-<name>-bg-color`,
+  `--cpui-brand-<name>-fg-light` (text on the light scheme's window, view, card, dialog,
+  popover and sidebar) and `--cpui-brand-<name>-fg-dark` (the same in the dark scheme).
 - **Least change.** Each value reaches WCAG AA 4.5:1 (searching to 4.55 so 8-bit rounding
   keeps it). Two candidates are found by moving OKLab lightness only: darker until the
   target passes, and lighter until it passes. The one closer to the brand colour in ΔE_OK
@@ -43,7 +43,7 @@ with its output in `styles/_brand-colors.scss` and `styles/_typography.scss`:
 - OpenDyslexic cannot be swapped: `$dyslexic-font-family` is no longer `!default`, and a
   brand family named OpenDyslexic or Adwaita Mono is a build error. With a brand font, it is
   OpenDyslexic's fallback in place of Adwaita Sans. Adwaita Mono is unchanged.
-- `FontService`'s `adwaita` value means "the document font"; `AdwAppearanceSettings` takes
+- `FontService`'s `adwaita` value means "the document font"; `CpuiAppearanceSettings` takes
   `documentFontName` for the label.
 
 Shared colour maths (contrast, OKLab lightness, ΔE_OK, the search) moved from

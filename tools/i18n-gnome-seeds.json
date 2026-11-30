@@ -1,660 +1,660 @@
 {
   "$comment": "Library message ID → the libadwaita / GTK gettext entry whose translations seed it (decision 0050). Only map an entry GNOME uses for the same thing; Terra seeds win. `npm run i18n` lists candidates.",
-  "adw.about-dialog.acknowledgements": {
+  "cpui.about-dialog.acknowledgements": {
     "project": "libadwaita-main",
     "msgid": "Acknowledgements"
   },
-  "adw.about-dialog.copied": {
+  "cpui.about-dialog.copied": {
     "project": "libadwaita-main",
     "msgid": "Copied to clipboard"
   },
-  "adw.about-dialog.credits": {
+  "cpui.about-dialog.credits": {
     "project": "libadwaita-main",
     "msgid": "Credits"
   },
-  "adw.about-dialog.issue": {
+  "cpui.about-dialog.issue": {
     "project": "libadwaita-main",
     "msgid": "_Report an Issue"
   },
-  "adw.about-dialog.legal": {
+  "cpui.about-dialog.legal": {
     "project": "libadwaita-main",
     "msgid": "Legal"
   },
-  "adw.about-dialog.license.0bsd": {
+  "cpui.about-dialog.license.0bsd": {
     "project": "libadwaita-main",
     "msgid": "BSD Zero-Clause License"
   },
-  "adw.about-dialog.license.agpl-3.0-only": {
+  "cpui.about-dialog.license.agpl-3.0-only": {
     "project": "libadwaita-main",
     "msgid": "GNU Affero General Public License, version 3 only"
   },
-  "adw.about-dialog.license.agpl-3.0-or-later": {
+  "cpui.about-dialog.license.agpl-3.0-or-later": {
     "project": "libadwaita-main",
     "msgid": "GNU Affero General Public License, version 3 or later"
   },
-  "adw.about-dialog.license.apache-2.0": {
+  "cpui.about-dialog.license.apache-2.0": {
     "project": "libadwaita-main",
     "msgid": "Apache License, Version 2.0"
   },
-  "adw.about-dialog.license.artistic-2.0": {
+  "cpui.about-dialog.license.artistic-2.0": {
     "project": "libadwaita-main",
     "msgid": "Artistic License 2.0"
   },
-  "adw.about-dialog.license.bsd-2-clause": {
+  "cpui.about-dialog.license.bsd-2-clause": {
     "project": "libadwaita-main",
     "msgid": "BSD 2-Clause License"
   },
-  "adw.about-dialog.license.bsd-3-clause": {
+  "cpui.about-dialog.license.bsd-3-clause": {
     "project": "libadwaita-main",
     "msgid": "BSD 3-Clause License"
   },
-  "adw.about-dialog.license.gpl-2.0-only": {
+  "cpui.about-dialog.license.gpl-2.0-only": {
     "project": "libadwaita-main",
     "msgid": "GNU General Public License, version 2 only"
   },
-  "adw.about-dialog.license.gpl-2.0-or-later": {
+  "cpui.about-dialog.license.gpl-2.0-or-later": {
     "project": "libadwaita-main",
     "msgid": "GNU General Public License, version 2 or later"
   },
-  "adw.about-dialog.license.gpl-3.0-only": {
+  "cpui.about-dialog.license.gpl-3.0-only": {
     "project": "libadwaita-main",
     "msgid": "GNU General Public License, version 3 only"
   },
-  "adw.about-dialog.license.gpl-3.0-or-later": {
+  "cpui.about-dialog.license.gpl-3.0-or-later": {
     "project": "libadwaita-main",
     "msgid": "GNU General Public License, version 3 or later"
   },
-  "adw.about-dialog.license.lgpl-2.1-only": {
+  "cpui.about-dialog.license.lgpl-2.1-only": {
     "project": "libadwaita-main",
     "msgid": "GNU Lesser General Public License, version 2.1 only"
   },
-  "adw.about-dialog.license.lgpl-2.1-or-later": {
+  "cpui.about-dialog.license.lgpl-2.1-or-later": {
     "project": "libadwaita-main",
     "msgid": "GNU Lesser General Public License, version 2.1 or later"
   },
-  "adw.about-dialog.license.lgpl-3.0-only": {
+  "cpui.about-dialog.license.lgpl-3.0-only": {
     "project": "libadwaita-main",
     "msgid": "GNU Lesser General Public License, version 3 only"
   },
-  "adw.about-dialog.license.lgpl-3.0-or-later": {
+  "cpui.about-dialog.license.lgpl-3.0-or-later": {
     "project": "libadwaita-main",
     "msgid": "GNU Lesser General Public License, version 3 or later"
   },
-  "adw.about-dialog.license.mit": {
+  "cpui.about-dialog.license.mit": {
     "project": "libadwaita-main",
     "msgid": "The MIT License (MIT)"
   },
-  "adw.about-dialog.license.mpl-2.0": {
+  "cpui.about-dialog.license.mpl-2.0": {
     "project": "libadwaita-main",
     "msgid": "Mozilla Public License 2.0"
   },
-  "adw.about-dialog.support": {
+  "cpui.about-dialog.support": {
     "project": "libadwaita-main",
     "msgid": "_Support Questions"
   },
-  "adw.about-dialog.this-application": {
+  "cpui.about-dialog.this-application": {
     "project": "libadwaita-main",
     "msgid": "This Application"
   },
-  "adw.about-dialog.title": {
+  "cpui.about-dialog.title": {
     "project": "libadwaita-main",
     "msgid": "About"
   },
-  "adw.about-dialog.website": {
+  "cpui.about-dialog.website": {
     "project": "libadwaita-main",
     "msgid": "_Website"
   },
-  "adw.appearance.accent": {
+  "cpui.appearance.accent": {
     "project": "libadwaita-main",
     "msgid": "Accent Color"
   },
-  "adw.appearance.accent.blue": {
+  "cpui.appearance.accent.blue": {
     "project": "libadwaita-main",
     "msgid": "Blue"
   },
-  "adw.appearance.accent.green": {
+  "cpui.appearance.accent.green": {
     "project": "libadwaita-main",
     "msgid": "Green"
   },
-  "adw.appearance.accent.orange": {
+  "cpui.appearance.accent.orange": {
     "project": "libadwaita-main",
     "msgid": "Orange"
   },
-  "adw.appearance.accent.pink": {
+  "cpui.appearance.accent.pink": {
     "project": "libadwaita-main",
     "msgid": "Pink"
   },
-  "adw.appearance.accent.purple": {
+  "cpui.appearance.accent.purple": {
     "project": "libadwaita-main",
     "msgid": "Purple"
   },
-  "adw.appearance.accent.red": {
+  "cpui.appearance.accent.red": {
     "project": "libadwaita-main",
     "msgid": "Red"
   },
-  "adw.appearance.accent.slate": {
+  "cpui.appearance.accent.slate": {
     "project": "libadwaita-main",
     "msgid": "Slate"
   },
-  "adw.appearance.accent.teal": {
+  "cpui.appearance.accent.teal": {
     "project": "libadwaita-main",
     "msgid": "Teal"
   },
-  "adw.appearance.accent.yellow": {
+  "cpui.appearance.accent.yellow": {
     "project": "libadwaita-main",
     "msgid": "Yellow"
   },
-  "adw.appearance.font": {
+  "cpui.appearance.font": {
     "project": "gtk-main",
     "msgid": "Font"
   },
-  "adw.appearance.high-contrast": {
+  "cpui.appearance.high-contrast": {
     "project": "libadwaita-main",
     "msgid": "High Contrast"
   },
-  "adw.appearance.style.dark": {
+  "cpui.appearance.style.dark": {
     "project": "gtk-main",
     "msgid": "Dark"
   },
-  "adw.appearance.style.light": {
+  "cpui.appearance.style.light": {
     "project": "gtk-main",
     "msgid": "Light"
   },
-  "adw.avatar.label": {
+  "cpui.avatar.label": {
     "project": "libadwaita-main",
     "msgid": "Avatar of %s"
   },
-  "adw.calendar.next-month": {
+  "cpui.calendar.next-month": {
     "project": "gtk-main",
     "msgid": "Next Month"
   },
-  "adw.calendar.next-year": {
+  "cpui.calendar.next-year": {
     "project": "gtk-main",
     "msgid": "Next Year"
   },
-  "adw.calendar.previous-month": {
+  "cpui.calendar.previous-month": {
     "project": "gtk-main",
     "msgid": "Previous Month"
   },
-  "adw.calendar.previous-year": {
+  "cpui.calendar.previous-year": {
     "project": "gtk-main",
     "msgid": "Previous Year"
   },
-  "adw.color-chooser.add": {
+  "cpui.color-chooser.add": {
     "project": "gtk-main",
     "msgid": "Add Color"
   },
-  "adw.color-chooser.color": {
+  "cpui.color-chooser.color": {
     "project": "gtk-main",
     "msgid": "Color: %s"
   },
-  "adw.color-chooser.custom": {
+  "cpui.color-chooser.custom": {
     "project": "gtk-main",
     "msgid": "Custom"
   },
-  "adw.color-chooser.custom-color": {
+  "cpui.color-chooser.custom-color": {
     "project": "gtk-main",
     "msgid": "Custom color %d: %s"
   },
-  "adw.color-chooser.customize": {
+  "cpui.color-chooser.customize": {
     "project": "gtk-main",
     "msgid": "Customize"
   },
-  "adw.color-chooser.swatch-menu": {
+  "cpui.color-chooser.swatch-menu": {
     "project": "gtk-main",
     "msgid": "Color"
   },
-  "adw.color-dialog.cancel": {
+  "cpui.color-dialog.cancel": {
     "project": "gtk-main",
     "msgid": "_Cancel"
   },
-  "adw.color-dialog.select": {
+  "cpui.color-dialog.select": {
     "project": "gtk-main",
     "msgid": "_Select"
   },
-  "adw.color-dialog.title": {
+  "cpui.color-dialog.title": {
     "project": "gtk-main",
     "msgid": "Pick a Color"
   },
-  "adw.color-editor.hue": {
+  "cpui.color-editor.hue": {
     "project": "gtk-main",
     "msgid": "Hue"
   },
-  "adw.color-editor.plane": {
+  "cpui.color-editor.plane": {
     "project": "gtk-main",
     "msgid": "Saturation and value"
   },
-  "adw.color.black": {
+  "cpui.color.black": {
     "project": "gtk-main",
     "msgctxt": "Color name",
     "msgid": "Black"
   },
-  "adw.color.blue": {
+  "cpui.color.blue": {
     "project": "gtk-main",
     "msgctxt": "Color name",
     "msgid": "Blue"
   },
-  "adw.color.brown": {
+  "cpui.color.brown": {
     "project": "gtk-main",
     "msgctxt": "Color name",
     "msgid": "Brown"
   },
-  "adw.color.dark-blue": {
+  "cpui.color.dark-blue": {
     "project": "gtk-main",
     "msgctxt": "Color name",
     "msgid": "Dark Blue"
   },
-  "adw.color.dark-brown": {
+  "cpui.color.dark-brown": {
     "project": "gtk-main",
     "msgctxt": "Color name",
     "msgid": "Dark Brown"
   },
-  "adw.color.dark-gray-1": {
+  "cpui.color.dark-gray-1": {
     "project": "gtk-main",
     "msgctxt": "Color name",
     "msgid": "Dark Gray 1"
   },
-  "adw.color.dark-gray-2": {
+  "cpui.color.dark-gray-2": {
     "project": "gtk-main",
     "msgctxt": "Color name",
     "msgid": "Dark Gray 2"
   },
-  "adw.color.dark-gray-3": {
+  "cpui.color.dark-gray-3": {
     "project": "gtk-main",
     "msgctxt": "Color name",
     "msgid": "Dark Gray 3"
   },
-  "adw.color.dark-gray-4": {
+  "cpui.color.dark-gray-4": {
     "project": "gtk-main",
     "msgctxt": "Color name",
     "msgid": "Dark Gray 4"
   },
-  "adw.color.dark-green": {
+  "cpui.color.dark-green": {
     "project": "gtk-main",
     "msgctxt": "Color name",
     "msgid": "Dark Green"
   },
-  "adw.color.dark-orange": {
+  "cpui.color.dark-orange": {
     "project": "gtk-main",
     "msgctxt": "Color name",
     "msgid": "Dark Orange"
   },
-  "adw.color.dark-purple": {
+  "cpui.color.dark-purple": {
     "project": "gtk-main",
     "msgctxt": "Color name",
     "msgid": "Dark Purple"
   },
-  "adw.color.dark-red": {
+  "cpui.color.dark-red": {
     "project": "gtk-main",
     "msgctxt": "Color name",
     "msgid": "Dark Red"
   },
-  "adw.color.dark-yellow": {
+  "cpui.color.dark-yellow": {
     "project": "gtk-main",
     "msgctxt": "Color name",
     "msgid": "Dark Yellow"
   },
-  "adw.color.green": {
+  "cpui.color.green": {
     "project": "gtk-main",
     "msgctxt": "Color name",
     "msgid": "Green"
   },
-  "adw.color.light-blue": {
+  "cpui.color.light-blue": {
     "project": "gtk-main",
     "msgctxt": "Color name",
     "msgid": "Light Blue"
   },
-  "adw.color.light-brown": {
+  "cpui.color.light-brown": {
     "project": "gtk-main",
     "msgctxt": "Color name",
     "msgid": "Light Brown"
   },
-  "adw.color.light-gray-1": {
+  "cpui.color.light-gray-1": {
     "project": "gtk-main",
     "msgctxt": "Color name",
     "msgid": "Light Gray 1"
   },
-  "adw.color.light-gray-2": {
+  "cpui.color.light-gray-2": {
     "project": "gtk-main",
     "msgctxt": "Color name",
     "msgid": "Light Gray 2"
   },
-  "adw.color.light-gray-3": {
+  "cpui.color.light-gray-3": {
     "project": "gtk-main",
     "msgctxt": "Color name",
     "msgid": "Light Gray 3"
   },
-  "adw.color.light-gray-4": {
+  "cpui.color.light-gray-4": {
     "project": "gtk-main",
     "msgctxt": "Color name",
     "msgid": "Light Gray 4"
   },
-  "adw.color.light-green": {
+  "cpui.color.light-green": {
     "project": "gtk-main",
     "msgctxt": "Color name",
     "msgid": "Light Green"
   },
-  "adw.color.light-orange": {
+  "cpui.color.light-orange": {
     "project": "gtk-main",
     "msgctxt": "Color name",
     "msgid": "Light Orange"
   },
-  "adw.color.light-purple": {
+  "cpui.color.light-purple": {
     "project": "gtk-main",
     "msgctxt": "Color name",
     "msgid": "Light Purple"
   },
-  "adw.color.light-red": {
+  "cpui.color.light-red": {
     "project": "gtk-main",
     "msgctxt": "Color name",
     "msgid": "Light Red"
   },
-  "adw.color.light-yellow": {
+  "cpui.color.light-yellow": {
     "project": "gtk-main",
     "msgctxt": "Color name",
     "msgid": "Light Yellow"
   },
-  "adw.color.orange": {
+  "cpui.color.orange": {
     "project": "gtk-main",
     "msgctxt": "Color name",
     "msgid": "Orange"
   },
-  "adw.color.purple": {
+  "cpui.color.purple": {
     "project": "gtk-main",
     "msgctxt": "Color name",
     "msgid": "Purple"
   },
-  "adw.color.red": {
+  "cpui.color.red": {
     "project": "gtk-main",
     "msgctxt": "Color name",
     "msgid": "Red"
   },
-  "adw.color.rgb": {
+  "cpui.color.rgb": {
     "project": "gtk-main",
     "msgid": "Red %d%%, Green %d%%, Blue %d%%"
   },
-  "adw.color.rgba": {
+  "cpui.color.rgba": {
     "project": "gtk-main",
     "msgid": "Red %d%%, Green %d%%, Blue %d%%, Alpha %d%%"
   },
-  "adw.color.very-dark-blue": {
+  "cpui.color.very-dark-blue": {
     "project": "gtk-main",
     "msgctxt": "Color name",
     "msgid": "Very Dark Blue"
   },
-  "adw.color.very-dark-brown": {
+  "cpui.color.very-dark-brown": {
     "project": "gtk-main",
     "msgctxt": "Color name",
     "msgid": "Very Dark Brown"
   },
-  "adw.color.very-dark-green": {
+  "cpui.color.very-dark-green": {
     "project": "gtk-main",
     "msgctxt": "Color name",
     "msgid": "Very Dark Green"
   },
-  "adw.color.very-dark-orange": {
+  "cpui.color.very-dark-orange": {
     "project": "gtk-main",
     "msgctxt": "Color name",
     "msgid": "Very Dark Orange"
   },
-  "adw.color.very-dark-purple": {
+  "cpui.color.very-dark-purple": {
     "project": "gtk-main",
     "msgctxt": "Color name",
     "msgid": "Very Dark Purple"
   },
-  "adw.color.very-dark-red": {
+  "cpui.color.very-dark-red": {
     "project": "gtk-main",
     "msgctxt": "Color name",
     "msgid": "Very Dark Red"
   },
-  "adw.color.very-dark-yellow": {
+  "cpui.color.very-dark-yellow": {
     "project": "gtk-main",
     "msgctxt": "Color name",
     "msgid": "Very Dark Yellow"
   },
-  "adw.color.very-light-blue": {
+  "cpui.color.very-light-blue": {
     "project": "gtk-main",
     "msgctxt": "Color name",
     "msgid": "Very Light Blue"
   },
-  "adw.color.very-light-brown": {
+  "cpui.color.very-light-brown": {
     "project": "gtk-main",
     "msgctxt": "Color name",
     "msgid": "Very Light Brown"
   },
-  "adw.color.very-light-green": {
+  "cpui.color.very-light-green": {
     "project": "gtk-main",
     "msgctxt": "Color name",
     "msgid": "Very Light Green"
   },
-  "adw.color.very-light-orange": {
+  "cpui.color.very-light-orange": {
     "project": "gtk-main",
     "msgctxt": "Color name",
     "msgid": "Very Light Orange"
   },
-  "adw.color.very-light-purple": {
+  "cpui.color.very-light-purple": {
     "project": "gtk-main",
     "msgctxt": "Color name",
     "msgid": "Very Light Purple"
   },
-  "adw.color.very-light-red": {
+  "cpui.color.very-light-red": {
     "project": "gtk-main",
     "msgctxt": "Color name",
     "msgid": "Very Light Red"
   },
-  "adw.color.very-light-yellow": {
+  "cpui.color.very-light-yellow": {
     "project": "gtk-main",
     "msgctxt": "Color name",
     "msgid": "Very Light Yellow"
   },
-  "adw.color.white": {
+  "cpui.color.white": {
     "project": "gtk-main",
     "msgctxt": "Color name",
     "msgid": "White"
   },
-  "adw.color.yellow": {
+  "cpui.color.yellow": {
     "project": "gtk-main",
     "msgctxt": "Color name",
     "msgid": "Yellow"
   },
-  "adw.dialog.close": {
+  "cpui.dialog.close": {
     "project": "libadwaita-main",
     "msgid": "Close"
   },
-  "adw.dropdown.none": {
+  "cpui.dropdown.none": {
     "project": "gtk-main",
     "msgid": "(None)"
   },
-  "adw.dropdown.search": {
+  "cpui.dropdown.search": {
     "project": "gtk-main",
     "msgid": "Search…"
   },
-  "adw.entry-row.apply": {
+  "cpui.entry-row.apply": {
     "project": "libadwaita-main",
     "msgid": "Apply"
   },
-  "adw.key.alt": {
+  "cpui.key.alt": {
     "project": "gtk-main",
     "msgctxt": "keyboard label",
     "msgid": "Alt"
   },
-  "adw.key.backslash": {
+  "cpui.key.backslash": {
     "project": "gtk-main",
     "msgctxt": "keyboard label",
     "msgid": "Backslash"
   },
-  "adw.key.ctrl": {
+  "cpui.key.ctrl": {
     "project": "gtk-main",
     "msgctxt": "keyboard label",
     "msgid": "Ctrl"
   },
-  "adw.key.delete": {
+  "cpui.key.delete": {
     "project": "gtk-main",
     "msgctxt": "keyboard label",
     "msgid": "Delete"
   },
-  "adw.key.end": {
+  "cpui.key.end": {
     "project": "gtk-main",
     "msgctxt": "keyboard label",
     "msgid": "End"
   },
-  "adw.key.home": {
+  "cpui.key.home": {
     "project": "gtk-main",
     "msgctxt": "keyboard label",
     "msgid": "Home"
   },
-  "adw.key.hyper": {
+  "cpui.key.hyper": {
     "project": "gtk-main",
     "msgctxt": "keyboard label",
     "msgid": "Hyper"
   },
-  "adw.key.insert": {
+  "cpui.key.insert": {
     "project": "gtk-main",
     "msgctxt": "keyboard label",
     "msgid": "Insert"
   },
-  "adw.key.meta": {
+  "cpui.key.meta": {
     "project": "gtk-main",
     "msgctxt": "keyboard label",
     "msgid": "Meta"
   },
-  "adw.key.shift": {
+  "cpui.key.shift": {
     "project": "gtk-main",
     "msgctxt": "keyboard label",
     "msgid": "Shift"
   },
-  "adw.key.space": {
+  "cpui.key.space": {
     "project": "gtk-main",
     "msgctxt": "keyboard label",
     "msgid": "Space"
   },
-  "adw.key.super": {
+  "cpui.key.super": {
     "project": "gtk-main",
     "msgctxt": "keyboard label",
     "msgid": "Super"
   },
-  "adw.key.tab": {
+  "cpui.key.tab": {
     "project": "gtk-main",
     "msgctxt": "keyboard label",
     "msgid": "Tab"
   },
-  "adw.navigation.back": {
+  "cpui.navigation.back": {
     "project": "libadwaita-main",
     "msgid": "Back"
   },
-  "adw.password-entry.caps-lock": {
+  "cpui.password-entry.caps-lock": {
     "project": "libadwaita-main",
     "msgid": "Caps Lock is on"
   },
-  "adw.password-entry.show": {
+  "cpui.password-entry.show": {
     "project": "gtk-main",
     "msgid": "Show Text"
   },
-  "adw.preferences-dialog.empty-description": {
+  "cpui.preferences-dialog.empty-description": {
     "project": "libadwaita-main",
     "msgid": "Try a different search"
   },
-  "adw.preferences-dialog.empty-title": {
+  "cpui.preferences-dialog.empty-title": {
     "project": "libadwaita-main",
     "msgid": "No Results Found"
   },
-  "adw.preferences-dialog.search": {
+  "cpui.preferences-dialog.search": {
     "project": "libadwaita-main",
     "msgid": "Search"
   },
-  "adw.preferences-dialog.search-placeholder": {
+  "cpui.preferences-dialog.search-placeholder": {
     "project": "libadwaita-main",
     "msgid": "Search preferences"
   },
-  "adw.preferences-dialog.title": {
+  "cpui.preferences-dialog.title": {
     "project": "libadwaita-main",
     "msgid": "Preferences"
   },
-  "adw.preferences-dialog.untitled-page": {
+  "cpui.preferences-dialog.untitled-page": {
     "project": "libadwaita-main",
     "msgid": "Untitled page"
   },
-  "adw.search-entry.clear": {
+  "cpui.search-entry.clear": {
     "project": "gtk-main",
     "msgctxt": "accessibility",
     "msgid": "Clear"
   },
-  "adw.shortcut-label.disabled": {
+  "cpui.shortcut-label.disabled": {
     "project": "gtk-main",
     "msgctxt": "Accelerator",
     "msgid": "Disabled"
   },
-  "adw.shortcuts-dialog.search": {
+  "cpui.shortcuts-dialog.search": {
     "project": "libadwaita-main",
     "msgid": "Search shortcuts"
   },
-  "adw.shortcuts-dialog.title": {
+  "cpui.shortcuts-dialog.title": {
     "project": "libadwaita-main",
     "msgid": "Keyboard Shortcuts"
   },
-  "adw.split-button.more-options": {
+  "cpui.split-button.more-options": {
     "project": "libadwaita-main",
     "msgid": "More Options"
   },
-  "adw.tab-button.tooltip": {
+  "cpui.tab-button.tooltip": {
     "project": "libadwaita-main",
     "msgid": "View Open Tabs"
   },
-  "adw.tab-overview.empty": {
+  "cpui.tab-overview.empty": {
     "project": "libadwaita-main",
     "msgid": "No Open Tabs"
   },
-  "adw.tab-overview.new-tab": {
+  "cpui.tab-overview.new-tab": {
     "project": "libadwaita-main",
     "msgid": "New _Tab"
   },
-  "adw.tab-overview.no-results": {
+  "cpui.tab-overview.no-results": {
     "project": "libadwaita-main",
     "msgid": "No Tabs Found"
   },
-  "adw.tab-overview.search": {
+  "cpui.tab-overview.search": {
     "project": "libadwaita-main",
     "msgid": "Search Tabs"
   },
-  "adw.tab-overview.search-placeholder": {
+  "cpui.tab-overview.search-placeholder": {
     "project": "libadwaita-main",
     "msgid": "Search tabs"
   },
-  "adw.tab.close": {
+  "cpui.tab.close": {
     "project": "libadwaita-main",
     "msgid": "Close Tab"
   },
-  "adw.toast.appeared": {
+  "cpui.toast.appeared": {
     "project": "libadwaita-main",
     "msgid": "A toast appeared"
   },
-  "adw.toast.appeared-button": {
+  "cpui.toast.appeared-button": {
     "project": "libadwaita-main",
     "msgid": "A toast appeared, has a button: %s"
   },
-  "adw.toast.appeared-title": {
+  "cpui.toast.appeared-title": {
     "project": "libadwaita-main",
     "msgid": "A toast appeared: %s"
   },
-  "adw.toast.appeared-title-button": {
+  "cpui.toast.appeared-title-button": {
     "project": "libadwaita-main",
     "msgid": "A toast appeared: %s, has a button: %s"
   },
-  "adw.toast.dismiss": {
+  "cpui.toast.dismiss": {
     "project": "libadwaita-main",
     "msgid": "Dismiss"
   },
-  "adw.view-switcher.badge": {
+  "cpui.view-switcher.badge": {
     "project": "libadwaita-main",
     "msgctxt": "view switcher button badge",
     "msgid": "Has a badge: %u."
   },
-  "adw.view-switcher.badge-many": {
+  "cpui.view-switcher.badge-many": {
     "project": "libadwaita-main",
     "msgctxt": "view switcher button badge",
     "msgid": "Has a badge: more than 999."
   },
-  "adw.view-switcher.needs-attention": {
+  "cpui.view-switcher.needs-attention": {
     "project": "libadwaita-main",
     "msgctxt": "view switcher button badge",
     "msgid": "Attention requested."

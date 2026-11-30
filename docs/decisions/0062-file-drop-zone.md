@@ -6,16 +6,16 @@ Date: 2026-11-26 · Status: proposed
 
 Phase 2a Domain B asks for a file drop zone (decision 0051). GNOME has no equivalent: the
 file chooser is excluded and GTK apps take drops through `GtkDropTarget`, which the library
-already ports as `AdwDropTarget` (decision 0040). Design: the Phase 2a `file-drop-zone` mockup
+already ports as `CpuiDropTarget` (decision 0040). Design: the Phase 2a `file-drop-zone` mockup
 (decision 0053).
 
 ## Decision
 
-- **Entry point `file-drop`**, with `AdwFileDropZone` (`adw-file-drop-zone`) and the helpers
+- **Entry point `file-drop`**, with `CpuiFileDropZone` (`cpui-file-drop-zone`) and the helpers
   `fileMatchesAccept()` and `formatFileSize()`.
 - **Platform first.** A native `input type="file"` does the choosing; it is hidden
-  (`tabindex="-1"`, `aria-hidden`) and opened by a visible "Choose files…" `adw-button`, which
-  is the keyboard and screen reader path. Drops go through `AdwDropTarget` with the `Files`
+  (`tabindex="-1"`, `aria-hidden`) and opened by a visible "Choose files…" `cpui-button`, which
+  is the keyboard and screen reader path. Drops go through `CpuiDropTarget` with the `Files`
   type, so the drag state is `[data-drop-active]`, as for every other drop target.
 - **Value** `File[]`, through `[(value)]` or Angular forms (CVA). `accept` is read as a file
   input reads it (extensions, `type/*`, exact MIME types); `multiple` (default true; off, a new

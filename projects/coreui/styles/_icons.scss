@@ -1,0 +1,36 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Derived from libadwaita src/stylesheet/_common.scss (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
+//
+// The icon font (tools/build-icon-font.mjs) and icon size utilities.
+// CpuiIcon's own layout is in icon/icon.scss.
+
+@use 'sass:map';
+@use 'typography';
+@use '../fonts/icon-font.generated' as generated;
+
+@mixin icon-font-face {
+  @font-face {
+    font-family: map.get(generated.$icon-font, 'family');
+    src: url('#{typography.$font-path}/#{map.get(generated.$icon-font, "file")}') format('woff2');
+    font-weight: 400;
+    font-style: normal;
+    // Icons must never show a fallback glyph (Private Use Area codepoints).
+    font-display: block;
+  }
+
+  :root {
+    --cpui-icon-font-family: '#{map.get(generated.$icon-font, "family")}';
+    --cpui-icon-size: 16px;
+  }
+}
+
+@mixin icon-utilities {
+  // adw: _common.scss  .normal-icons, .large-icons (L34–41)
+  .normal-icons {
+    --cpui-icon-size: 16px;
+  }
+
+  .large-icons {
+    --cpui-icon-size: 32px;
+  }
+}

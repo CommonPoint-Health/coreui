@@ -1,18 +1,18 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 //
 // Global stylesheet of the demo, set up as the README tells an app to:
-// the library's Sass entry with its defaults, then `adw.core`. Like the
+// the library's Sass entry with its defaults, then `cpui.core`. Like the
 // library's Storybook it builds with $accent-contrast-strict, so a preset
 // below WCAG AA fails the build. The demo's own layout helpers below are
 // unlayered (they win over the library's layers) and use only library
 // custom properties: no literal colours.
-// Fonts are served from the default $font-path, /assets/adwaita-clinical/fonts
+// Fonts are served from the default $font-path, /assets/commonpoint-health-coreui/fonts
 // (the `assets` entry in angular.json copies them there).
-@use '../../projects/adwaita-clinical/styles' as adw with (
+@use '../../projects/coreui/styles' as cpui with (
   $accent-contrast-strict: true
 );
 
-@include adw.core;
+@include cpui.core;
 
 html,
 body {
@@ -79,7 +79,7 @@ body {
 .demo-state {
   margin: 0;
   padding: 12px;
-  border-radius: var(--ac-card-radius, 12px);
+  border-radius: var(--cpui-card-radius, 12px);
   background: var(--view-bg-color);
   color: var(--view-fg-color);
   box-shadow: 0 0 0 1px var(--border-color);

@@ -1,0 +1,136 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Not in libadwaita (decision 0062). The active drag reuses the drop highlight idea of
+// widgets/_sidebar.scss / _tab-view.scss :drop(active) as a border and glow; radii, the heading
+// and the dimmed icon from libadwaita's card, .heading and .dim-label (LGPL-2.1-or-later),
+// used under LGPL-3.0-or-later.
+
+@use '../styles/mixins' as *;
+@use '../styles/tokens/shape.generated' as s;
+
+@layer cpui.components {
+  .cpui-file-drop-zone {
+    display: block;
+    min-inline-size: 0;
+
+    > .zone {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px;
+      border: 2px dashed color-mix(in srgb, currentColor 30%, transparent);
+      border-radius: s.$card_radius;
+      text-align: center;
+
+      @include motion {
+        transition:
+          border-color 200ms s.$ease-out-quad,
+          box-shadow 250ms s.$ease-out-quad;
+      }
+
+      > .zone-icon {
+        --cpui-icon-size: 32px;
+        opacity: var(--dim-opacity);
+      }
+
+      > .zone-title {
+        margin: 8px 0 2px;
+        overflow-wrap: anywhere;
+      }
+
+      > .zone-description {
+        margin: 0;
+        font-size: 82%; // libadwaita .caption size
+        opacity: var(--dim-opacity);
+        overflow-wrap: anywhere;
+      }
+
+      > .choose {
+        margin-block-start: 12px;
+      }
+
+      // A drag over the zone: only the border and a soft glow change.
+      &[data-cpui-drop-active] {
+        border-color: var(--accent-bg-color);
+        box-shadow: 0 0 10px 1px color-mix(in srgb, var(--accent-bg-color) 22%, transparent);
+      }
+
+      &[data-cpui-drop-reject] {
+        border-color: var(--error-bg-color);
+        box-shadow: 0 0 10px 1px color-mix(in srgb, var(--error-bg-color) 22%, transparent);
+
+        > .zone-icon {
+          color: var(--error-color);
+          opacity: 1;
+        }
+      }
+
+      @include high-contrast {
+        border-color: color-mix(in srgb, currentColor 60%, transparent);
+      }
+
+      @include forced-colors {
+        border-color: CanvasText;
+        box-shadow: none;
+
+        &[data-cpui-drop-active] {
+          border-color: Highlight;
+        }
+
+        &[data-cpui-drop-reject] {
+          border-color: Mark;
+          border-style: solid;
+        }
+      }
+    }
+
+    &.disabled > .zone {
+      filter: opacity(var(--disabled-opacity));
+    }
+
+    // Compact: an inline zone for a row; the whole zone chooses.
+    &.compact {
+      display: inline-block;
+
+      > .zone {
+        position: relative;
+        flex-direction: row;
+        gap: 8px;
+        padding-block: 6px;
+        padding-inline: 12px;
+        border-width: 1.5px;
+        border-radius: s.$button_radius;
+        font-size: 82%; // libadwaita .caption size
+
+        @include focus-ring($focus-state: ':has(> .choose:focus-visible)');
+
+        > .choose {
+          margin: 0;
+          padding: 0;
+          border: none;
+          background: none;
+          color: inherit;
+          font: inherit;
+          cursor: pointer;
+          outline: none;
+
+          // Stretches the button's hit area over the zone.
+          &::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+          }
+
+          &:disabled {
+            cursor: default;
+          }
+        }
+
+        @media (hover: hover) {
+          &:has(> .choose:enabled):hover {
+            background-color: color-mix(in srgb, currentColor 7%, transparent);
+          }
+        }
+      }
+    }
+  }
+}

@@ -4,8 +4,8 @@ Date: 2026-11-23 · Status: accepted (maintainer)
 
 ## Context
 
-AdwCarousel has `allow-long-swipes` (default FALSE): when TRUE, one swipe may pass several pages.
-`AdwCarousel` ported it as the `allowLongSwipes` input; the demo turned it on.
+CpuiCarousel has `allow-long-swipes` (default FALSE): when TRUE, one swipe may pass several pages.
+`CpuiCarousel` ported it as the `allowLongSwipes` input; the demo turned it on.
 
 Trackpad events captured in the demo (Chromium 156) showed what that does with native scrolling:
 a slow swipe moved one page, while a fast flick went from page 0 to page 2 (or back) in about
@@ -35,11 +35,11 @@ The carousel always moves at most one page per swipe, flick, mouse drag or wheel
 - The wheel already turns one page per step; keys already move one page (Home / End jump, as GTK).
 
 This is a deliberate difference from libadwaita, which offers the property. The swipe tracker keeps
-its own `allowLongSwipes` option (AdwSwipeTracker:allow-long-swipes) for other swipeable widgets.
+its own `allowLongSwipes` option (CpuiSwipeTracker:allow-long-swipes) for other swipeable widgets.
 
 ## Consequences
 
-- Breaking: templates that set `allowLongSwipes` on `adw-carousel` fail to compile (strict
+- Breaking: templates that set `allowLongSwipes` on `cpui-carousel` fail to compile (strict
   templates); remove the attribute.
 - `scrollTo(index)`, Home / End and the indicators still reach any page directly.
 - Decision 0036 is amended accordingly.

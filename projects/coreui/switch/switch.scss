@@ -1,0 +1,240 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Derived from libadwaita src/stylesheet/widgets/_switch.scss (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
+//
+// GtkSwitch: a trough with the on and off images in its two halves and a
+// slider over one of them (gtkswitch.c measure/size_allocate). The geometry
+// is GTK's fixed size (2 × 20px slider + 3px padding = 46 × 26), the same in
+// both densities: it already meets the 24px target size.
+
+@use '../styles/easing' as e;
+@use '../styles/mixins' as *;
+@use '../styles/tokens/colors.generated' as c;
+@use '../styles/tokens/shape.generated' as s;
+@use '../styles/states' as st;
+
+// GTK draws :checked from GtkSwitch:state (the trough and slider colour) and
+// places the slider from :active (gtkswitch.c handle_pos); they differ only
+// during a delayed state change.
+$on: '[data-cpui-state="on"]';
+$checked: st.$checked-aria;
+$enabled: st.$enabled-native;
+$slider-size: 20px;
+$padding: 3px;
+// gtkswitch.c ANIMATION_DURATION, gtk_progress_tracker_get_ease_out_cubic.
+$handle-transition: inset-inline-start 100ms e.easing('ease-out-cubic');
+
+@layer cpui.components {
+  .cpui-switch {
+    // Native <button> reset.
+    appearance: none;
+    box-sizing: content-box;
+    position: relative;
+    display: inline-grid;
+    grid-template-columns: 1fr 1fr;
+    flex: none;
+    vertical-align: middle;
+    margin: 0;
+    border: none;
+    color: inherit;
+    font: inherit;
+    -webkit-tap-highlight-color: transparent;
+
+    inline-size: 2 * $slider-size;
+    block-size: $slider-size;
+
+    // adw: _switch.scss  switch (L1–22)
+    border-radius: 14px;
+    padding: $padding;
+    background-color: c.$trough_color;
+
+    @media (hover: hover) {
+      &#{$enabled}:hover {
+        background-color: c.$trough_hover_color;
+      }
+    }
+
+    &#{$enabled}:active {
+      background-color: c.$trough_active_color;
+    }
+
+    @include high-contrast {
+      background-color: c.$trough_color_hc;
+
+      @media (hover: hover) {
+        &#{$enabled}:hover {
+          background-color: c.$trough_hover_color_hc;
+        }
+      }
+
+      &#{$enabled}:active {
+        background-color: c.$trough_active_color_hc;
+      }
+    }
+
+    @include focus-ring($offset: 1px, $outer: true, $transition: s.$button_transition);
+
+    &:disabled {
+      filter: opacity(var(--disabled-opacity));
+    }
+
+    // The on image sits in the start half, the off image in the end half
+    // (gtkswitch.c size_allocate; mirrored in RTL like GTK's is_right_side).
+    > .cpui-switch-image {
+      display: none;
+      place-items: center;
+      grid-row: 1;
+
+      &[data-cpui-state='on'] {
+        grid-column: 1;
+      }
+
+      &[data-cpui-state='off'] {
+        grid-column: 2;
+      }
+    }
+
+    // GTK's status shapes (gtk-show-status-shapes): shown where colour alone
+    // must not carry the state.
+    @include high-contrast {
+      > .cpui-switch-image {
+        display: grid;
+      }
+    }
+
+    // adw: _switch.scss  > slider (L24–39)
+    > .cpui-switch-slider {
+      position: absolute;
+      inset-block-start: $padding;
+      inset-inline-start: $padding;
+      inline-size: $slider-size;
+      block-size: $slider-size;
+      border-radius: 50%;
+      background-color: c.$slider_color;
+      box-shadow: 0 2px 4px rgb(from $opaque-button-shade r g b / 20%);
+
+      @include motion {
+        transition: $handle-transition;
+      }
+    }
+
+    &:disabled > .cpui-switch-slider {
+      box-shadow: 0 2px 4px transparent;
+    }
+
+    @media (hover: hover) {
+      &#{$enabled}:hover > .cpui-switch-slider {
+        background: c.$slider_hover_color;
+      }
+    }
+
+    &#{$enabled}:active > .cpui-switch-slider {
+      background: c.$slider_hover_color;
+    }
+
+    &#{$checked} > .cpui-switch-slider {
+      inset-inline-start: calc(100% - #{$slider-size + $padding});
+    }
+
+    // adw: _switch.scss  switch:checked (L41–55)
+    &#{$on} {
+      color: var(--accent-fg-color);
+      background-color: var(--accent-bg-color);
+
+      // The high-contrast trough rules above carry :root specificity; keep the
+      // accent fill on a checked switch in every state, as libadwaita does.
+      @include high-contrast {
+        &,
+        &:hover,
+        &:active {
+          background-color: var(--accent-bg-color);
+        }
+      }
+
+      @media (hover: hover) {
+        &#{$enabled}:hover {
+          background-color: var(--accent-bg-color);
+          background-image: linear-gradient(
+            color-mix(in srgb, currentColor 10%, transparent),
+            color-mix(in srgb, currentColor 10%, transparent)
+          );
+        }
+      }
+
+      &#{$enabled}:active {
+        background-color: var(--accent-bg-color);
+        background-image: linear-gradient(
+          rgb(from $opaque-button-shade r g b / 20%),
+          rgb(from $opaque-button-shade r g b / 20%)
+        );
+      }
+
+      > .cpui-switch-slider {
+        background-color: c.$slider_hover_color;
+      }
+    }
+
+    // adw: _switch.scss  .osd switch:checked (L57–61)
+    .osd &#{$on} {
+      background-color: $osd-switch-checked-color;
+    }
+
+    // Forced colors: draw everything in system colours ourselves; the
+    // browser would drop the slider's fill.
+    @include forced-colors {
+      forced-color-adjust: none;
+      box-sizing: border-box;
+      inline-size: 2 * $slider-size + 2 * $padding;
+      block-size: $slider-size + 2 * $padding;
+      padding: $padding - 1px;
+      border: 1px solid ButtonText;
+      color: ButtonText;
+      background: Canvas;
+
+      > .cpui-switch-image {
+        display: grid;
+      }
+
+      > .cpui-switch-slider {
+        inset-block-start: $padding - 1px;
+        inset-inline-start: $padding - 1px;
+        box-shadow: none;
+        background: ButtonText;
+      }
+
+      &#{$checked} > .cpui-switch-slider {
+        inset-inline-start: calc(100% - #{$slider-size + $padding - 1px});
+      }
+
+      // .osd: its checked fill rule is more specific than this one.
+      &#{$on},
+      .osd &#{$on} {
+        border-color: Highlight;
+        color: HighlightText;
+        background: Highlight;
+
+        > .cpui-switch-slider {
+          background: HighlightText;
+        }
+      }
+
+      &:disabled {
+        filter: none;
+        border-color: GrayText;
+        color: GrayText;
+
+        > .cpui-switch-slider {
+          background: GrayText;
+        }
+      }
+
+      &#{$on}:disabled {
+        color: Canvas;
+        background: GrayText;
+
+        > .cpui-switch-slider {
+          background: Canvas;
+        }
+      }
+    }
+  }
+}

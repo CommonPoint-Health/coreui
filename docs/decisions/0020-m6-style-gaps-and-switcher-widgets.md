@@ -10,31 +10,31 @@ for each widget the inventory had skipped, whether to add it or record a skip.
 ## Decision
 
 **Added**
-- `AdwStackSwitcher` (`view-stack`): GtkStackSwitcher as linked `button[adw-button]` tabs (APG Tabs,
+- `CpuiStackSwitcher` (`view-stack`): GtkStackSwitcher as linked `button[cpui-button]` tabs (APG Tabs,
   shared with the view switchers), icon or title, the `%needs_attention` dot. A selected tab counts as
   checked in the button styles (`[role=tab][aria-selected=true]` joins `$checked`).
-- `[adwScrolledWindow]` (`layout`): sets libadwaita's `.undershoot-*` classes; the shades are the existing
+- `[cpuiScrolledWindow]` (`layout`): sets libadwaita's `.undershoot-*` classes; the shades are the existing
   CSS-only `undershoot` mixin (local / scroll background attachment), so no scroll listeners. The rules
-  are global utilities (a directive cannot carry styles); `--ac-undershoot-bg` sets the fill. GTK's
+  are global utilities (a directive cannot carry styles); `--cpui-undershoot-bg` sets the fill. GTK's
   touch overshoot glow is left to the browser's native overscroll.
 - Scale `.fine-tune`: Shift-press starts a pointer-captured drag at a quarter of the pointer's speed
   (GtkRange's zoom for scales), dispatching native `input` / `change`. GTK starts it only on the slider;
   a native range input cannot hit-test its thumb, so Shift-press anywhere on the scale starts it.
-- Toggle cards (`AdwCard [(active)]`, `aria-pressed`) and menu button cards (`.card` on
-  `adw-menu-button`) for `button.card:checked` and `menubutton.card`.
+- Toggle cards (`CpuiCard [(active)]`, `aria-pressed`) and menu button cards (`.card` on
+  `cpui-menu-button`) for `button.card:checked` and `menubutton.card`.
 - The empty sidebar's status page is compact through DI (`__STATUS_PAGE_COMPACT`, provided by
-  `AdwSidebar`), because the title's `.title-1` / `.title-2` are utilities in a later cascade layer that
+  `CpuiSidebar`), because the title's `.title-1` / `.title-2` are utilities in a later cascade layer that
   component CSS cannot override.
 
 **Skipped**
-- `GtkStackSidebar`: `AdwViewSwitcherSidebar` (M4) is libadwaita's sidebar for a view stack and covers
+- `GtkStackSidebar`: `CpuiViewSwitcherSidebar` (M4) is libadwaita's sidebar for a view stack and covers
   it (titles, sections, needs-attention, selection); a second sidebar would duplicate it.
-- `AdwViewSwitcherTitle`: deprecated upstream since 1.4; a view switcher in the header bar title with
+- `CpuiViewSwitcherTitle`: deprecated upstream since 1.4; a view switcher in the header bar title with
   a view switcher bar below covers it (libadwaita's migration guide).
 - `button.font` / GtkFontDialogButton: the web cannot list installed fonts without the Local Font Access
   permission, and the bundled families are already chosen through `FontService` and
-  `AdwAppearanceSettings`.
-- `AdwTabButton` moves to Domain E with the tab overview, as the gap-closure plan pairs them.
+  `CpuiAppearanceSettings`.
+- `CpuiTabButton` moves to Domain E with the tab overview, as the gap-closure plan pairs them.
 
 ## Consequences
 

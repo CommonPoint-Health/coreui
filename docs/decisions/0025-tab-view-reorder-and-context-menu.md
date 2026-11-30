@@ -6,8 +6,8 @@ Date: 2026-11-15 · Status: accepted
 
 M6 (D2) adds libadwaita's `adw_tab_view_reorder_page` (and backward / forward / first / last) with
 `::page-reordered`, `close_other_pages` / `close_pages_before` / `close_pages_after`, and the tab context menu
-(`AdwTabView:menu-model`, `::setup-menu`; adw-tab-view.c L2782, L3906, L4447–4610, adw-tab-box.c L2835–2896).
-Decision 0016 makes the app own the pages: `adw-tab-view` never changes the app's list.
+(`CpuiTabView:menu-model`, `::setup-menu`; adw-tab-view.c L2782, L3906, L4447–4610, adw-tab-box.c L2835–2896).
+Decision 0016 makes the app own the pages: `cpui-tab-view` never changes the app's list.
 
 ## Decision
 
@@ -20,8 +20,8 @@ Decision 0016 makes the app own the pages: `adw-tab-view` never changes the app'
    call before that works from the old order.
 2. **Closing several pages** asks for each page in turn through `close()`, from the end as libadwaita does,
    so `closePage` / `closeRequest` fire once per page and pinned pages are skipped (as user closing skips them).
-3. **Context menu: an `AdwPopoverMenu` as `menuModel`.** The tab view takes the menu entry point's
-   `adw-popover-menu` (a type-only import: no runtime dependency, and `menu` does not depend on `tab-view`).
+3. **Context menu: an `CpuiPopoverMenu` as `menuModel`.** The tab view takes the menu entry point's
+   `cpui-popover-menu` (a type-only import: no runtime dependency, and `menu` does not depend on `tab-view`).
    A right click on a tab (`contextmenu`), Shift+F10 or the Menu key open it under the tab, without an arrow
    and start-aligned (adw-tab-box.c). `setupMenu` emits the page before the menu opens and null after it
    closed; `menuPage()` holds the page meanwhile, so items act on it. Without a menu the browser's own context

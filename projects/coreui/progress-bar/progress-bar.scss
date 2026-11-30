@@ -1,0 +1,211 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Derived from libadwaita src/stylesheet/widgets/_progress-bar.scss and _scale.scss (%scale_trough,
+// %scale_highlight) (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
+
+@use '../styles/mixins' as *;
+@use '../styles/tokens/colors.generated' as c;
+@use '../styles/tokens/shape.generated' as s;
+
+$size: 8px;
+$radius: 99px;
+// gtkprogressbar.c: activity_blocks = 5, i.e. the pulse block is a fifth of the trough.
+$pulse-size: 20%;
+
+@layer cpui.components {
+  .cpui-progress-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+
+    // adw: > text (L17–21)
+    > .cpui-progress-bar-text {
+      opacity: var(--dim-opacity);
+      font-variant-numeric: tabular-nums;
+      font-size: smaller;
+      text-align: center;
+    }
+
+    // adw: > trough (L27–28) → %scale_trough
+    > .cpui-progress-bar-trough {
+      position: relative;
+      overflow: hidden;
+      border-radius: $radius;
+      background-color: c.$trough_color;
+
+      @include high-contrast {
+        background-color: c.$trough_color_hc;
+        box-shadow: inset 0 0 0 1px c.$border_color;
+      }
+
+      @include motion {
+        transition: s.$button_transition;
+      }
+    }
+
+    // adw: > trough > progress (L30–56) → %scale_highlight
+    .cpui-progress-bar-progress {
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: 0;
+      inline-size: calc(var(--cpui-progress-fill) * 100%);
+      border-radius: $radius;
+      background-color: var(--accent-bg-color);
+      color: var(--accent-fg-color);
+
+      // Not in libadwaita (decision 0068): a status class on the fill only, so the trough and the
+      // text keep their colours (the class's utility would tint everything from currentColor).
+      @include status-accent;
+    }
+
+    &.inverted .cpui-progress-bar-progress {
+      inset-inline-start: auto;
+      inset-inline-end: 0;
+    }
+
+    // adw: > trough.empty > progress { all: unset } (L85)
+    > .cpui-progress-bar-trough.empty > .cpui-progress-bar-progress {
+      display: none;
+    }
+
+    // Activity mode: a block bouncing between the ends (gtk_progress_bar_act_mode_enter).
+    .cpui-progress-bar-progress.pulse {
+      inline-size: $pulse-size;
+      inset-inline-start: (100% - $pulse-size) * 0.5;
+
+      @include motion {
+        animation: cpui-progress-pulse 1.5s ease-in-out infinite alternate;
+      }
+    }
+
+    // Stepped activity mode (gtk_progress_bar_pulse): the block sits at --cpui-pulse-pos along
+    // the free track and glides there over the time between two pulses, linearly as GTK's
+    // tick_cb moves it. Under reduced motion it steps without easing.
+    .cpui-progress-bar-progress.pulse.stepped {
+      animation: none;
+      inset-inline-start: calc(var(--cpui-pulse-pos) * (100% - #{$pulse-size}));
+
+      @include motion {
+        transition: inset-inline-start calc(var(--cpui-pulse-duration, 0ms)) linear;
+      }
+    }
+
+    // adw: .horizontal sizing (L3–8)
+    &.horizontal {
+      min-inline-size: 150px;
+
+      > .cpui-progress-bar-trough {
+        min-block-size: $size;
+      }
+    }
+
+    // adw: .vertical sizing (L10–15): filled from the top.
+    &.vertical {
+      display: inline-flex;
+      flex-direction: row;
+      align-items: stretch;
+      min-block-size: 80px;
+
+      > .cpui-progress-bar-trough {
+        min-inline-size: $size;
+      }
+
+      > .cpui-progress-bar-text {
+        align-self: center;
+      }
+
+      .cpui-progress-bar-progress {
+        inset-inline: 0;
+        inset-block: 0 auto;
+        inline-size: auto;
+        block-size: calc(var(--cpui-progress-fill) * 100%);
+      }
+
+      &.inverted .cpui-progress-bar-progress {
+        inset-block: auto 0;
+      }
+
+      .cpui-progress-bar-progress.pulse {
+        block-size: $pulse-size;
+        inset-block-start: (100% - $pulse-size) * 0.5;
+        animation-name: cpui-progress-pulse-vertical;
+      }
+
+      .cpui-progress-bar-progress.pulse.stepped {
+        inset-inline-start: 0;
+        inset-block-start: calc(var(--cpui-pulse-pos) * (100% - #{$pulse-size}));
+
+        @include motion {
+          transition: inset-block-start calc(var(--cpui-pulse-duration, 0ms)) linear;
+        }
+      }
+    }
+
+    // adw: .osd (L59–83): thin, no trough, square ends.
+    &.osd {
+      > .cpui-progress-bar-trough {
+        border-radius: 0;
+        background-color: transparent;
+        box-shadow: none;
+      }
+
+      .cpui-progress-bar-progress {
+        border-radius: 0;
+      }
+
+      &.horizontal {
+        min-inline-size: 2px;
+
+        > .cpui-progress-bar-trough {
+          min-block-size: 2px;
+        }
+      }
+
+      &.vertical {
+        min-block-size: 2px;
+
+        > .cpui-progress-bar-trough {
+          min-inline-size: 2px;
+        }
+      }
+    }
+
+    @include forced-colors {
+      > .cpui-progress-bar-trough {
+        forced-color-adjust: none;
+        background-color: Canvas;
+        box-shadow: inset 0 0 0 1px CanvasText;
+      }
+
+      &.osd > .cpui-progress-bar-trough {
+        box-shadow: none;
+      }
+
+      .cpui-progress-bar-progress {
+        background-color: Highlight;
+      }
+
+      > .cpui-progress-bar-text {
+        opacity: 1;
+        color: CanvasText;
+      }
+    }
+  }
+
+  @keyframes cpui-progress-pulse {
+    from {
+      inset-inline-start: 0;
+    }
+    to {
+      inset-inline-start: 100% - $pulse-size;
+    }
+  }
+
+  @keyframes cpui-progress-pulse-vertical {
+    from {
+      inset-block-start: 0;
+    }
+    to {
+      inset-block-start: 100% - $pulse-size;
+    }
+  }
+}

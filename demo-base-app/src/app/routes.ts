@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 import type { Type } from '@angular/core';
 import type { Routes } from '@angular/router';
-import type { IconName } from 'adwaita-clinical/icon';
+import type { IconName } from 'commonpoint-health-coreui/icon';
 
 export interface DemoPage {
   path: string;
@@ -112,6 +112,6 @@ export const PAGES: readonly DemoPage[] = [
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'overview' },
-  ...PAGES.map((p) => ({ path: p.path, title: `${p.title} – Adwaita Clinical Demo`, loadComponent: p.load })),
+  ...PAGES.map((p) => ({ path: p.path, title: `${p.title} – CommonPoint Health CoreUI Demo`, loadComponent: p.load })),
   { path: '**', redirectTo: 'overview' },
 ];

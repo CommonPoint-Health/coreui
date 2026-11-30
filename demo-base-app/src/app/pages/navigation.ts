@@ -1,64 +1,64 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
-import { AdwBreadcrumbs, type AdwBreadcrumb } from 'adwaita-clinical/breadcrumbs';
-import { AdwButton, AdwToggleButton } from 'adwaita-clinical/button';
-import { AdwEntry, AdwSearchEntry } from 'adwaita-clinical/entry';
-import { AdwHeaderBar, AdwHeaderBarEnd, AdwHeaderBarStart, AdwHeaderBarTitle } from 'adwaita-clinical/header-bar';
-import { AdwIcon } from 'adwaita-clinical/icon';
-import { AdwActionRow, AdwBoxedList, AdwRowSuffix } from 'adwaita-clinical/list';
-import { AdwMenuItem, AdwPopoverMenu } from 'adwaita-clinical/menu';
+import { CpuiBreadcrumbs, type CpuiBreadcrumb } from 'commonpoint-health-coreui/breadcrumbs';
+import { CpuiButton, CpuiToggleButton } from 'commonpoint-health-coreui/button';
+import { CpuiEntry, CpuiSearchEntry } from 'commonpoint-health-coreui/entry';
+import { CpuiHeaderBar, CpuiHeaderBarEnd, CpuiHeaderBarStart, CpuiHeaderBarTitle } from 'commonpoint-health-coreui/header-bar';
+import { CpuiIcon } from 'commonpoint-health-coreui/icon';
+import { CpuiActionRow, CpuiBoxedList, CpuiRowSuffix } from 'commonpoint-health-coreui/list';
+import { CpuiMenuItem, CpuiPopoverMenu } from 'commonpoint-health-coreui/menu';
 import {
-  AdwNavigationPage,
-  AdwNavigationPageContent,
-  AdwNavigationSplitView,
-  AdwNavigationView,
-  AdwOverlaySplitView,
-  AdwSplitContent,
-  AdwSplitSidebar,
-} from 'adwaita-clinical/navigation';
+  CpuiNavigationPage,
+  CpuiNavigationPageContent,
+  CpuiNavigationSplitView,
+  CpuiNavigationView,
+  CpuiOverlaySplitView,
+  CpuiSplitContent,
+  CpuiSplitSidebar,
+} from 'commonpoint-health-coreui/navigation';
 import {
-  AdwSidebar,
-  AdwSidebarItem,
-  AdwSidebarItemPrefix,
-  AdwSidebarItemSuffix,
-  AdwSidebarPlaceholder,
-  AdwSidebarPrefix,
-  AdwSidebarSection,
-  AdwSidebarSuffix,
-} from 'adwaita-clinical/sidebar';
-import { AdwPaginator } from 'adwaita-clinical/paginator';
-import { AdwStatusPage } from 'adwaita-clinical/status-page';
+  CpuiSidebar,
+  CpuiSidebarItem,
+  CpuiSidebarItemPrefix,
+  CpuiSidebarItemSuffix,
+  CpuiSidebarPlaceholder,
+  CpuiSidebarPrefix,
+  CpuiSidebarSection,
+  CpuiSidebarSuffix,
+} from 'commonpoint-health-coreui/sidebar';
+import { CpuiPaginator } from 'commonpoint-health-coreui/paginator';
+import { CpuiStatusPage } from 'commonpoint-health-coreui/status-page';
 import {
-  AdwTabBar,
-  AdwTabBarEnd,
-  AdwTabBarStart,
-  AdwTabButton,
-  AdwTabOverview,
-  AdwTabPage,
-  AdwTabView,
+  CpuiTabBar,
+  CpuiTabBarEnd,
+  CpuiTabBarStart,
+  CpuiTabButton,
+  CpuiTabOverview,
+  CpuiTabPage,
+  CpuiTabView,
   type TabPageReorder,
-} from 'adwaita-clinical/tab-view';
+} from 'commonpoint-health-coreui/tab-view';
 import {
-  AdwActionBar,
-  AdwActionBarEnd,
-  AdwActionBarStart,
-  AdwBottomBar,
-  AdwSearchBar,
-  AdwToolbar,
-  AdwToolbarView,
-  AdwTopBar,
-} from 'adwaita-clinical/toolbar-view';
-import { AdwTooltip } from 'adwaita-clinical/tooltip';
+  CpuiActionBar,
+  CpuiActionBarEnd,
+  CpuiActionBarStart,
+  CpuiBottomBar,
+  CpuiSearchBar,
+  CpuiToolbar,
+  CpuiToolbarView,
+  CpuiTopBar,
+} from 'commonpoint-health-coreui/toolbar-view';
+import { CpuiTooltip } from 'commonpoint-health-coreui/tooltip';
 import {
-  AdwInlineViewSwitcher,
-  AdwStackSwitcher,
-  AdwViewStack,
-  AdwViewStackPage,
-  AdwViewStackPageContent,
-  AdwViewSwitcher,
-  AdwViewSwitcherBar,
-  AdwViewSwitcherSidebar,
-} from 'adwaita-clinical/view-stack';
+  CpuiInlineViewSwitcher,
+  CpuiStackSwitcher,
+  CpuiViewStack,
+  CpuiViewStackPage,
+  CpuiViewStackPageContent,
+  CpuiViewSwitcher,
+  CpuiViewSwitcherBar,
+  CpuiViewSwitcherSidebar,
+} from 'commonpoint-health-coreui/view-stack';
 
 interface Chart {
   id: string;
@@ -72,62 +72,62 @@ const NAMES = ['Carmen Ruiz', 'Dmitri Volkov', 'Emeka Obi', 'Fatima Khan', 'Grac
 @Component({
   selector: 'demo-navigation-page',
   imports: [
-    AdwActionBar,
-    AdwActionBarEnd,
-    AdwActionBarStart,
-    AdwBreadcrumbs,
-    AdwActionRow,
-    AdwBottomBar,
-    AdwBoxedList,
-    AdwButton,
-    AdwEntry,
-    AdwHeaderBar,
-    AdwHeaderBarEnd,
-    AdwHeaderBarStart,
-    AdwHeaderBarTitle,
-    AdwIcon,
-    AdwInlineViewSwitcher,
-    AdwMenuItem,
-    AdwNavigationPage,
-    AdwNavigationPageContent,
-    AdwNavigationSplitView,
-    AdwNavigationView,
-    AdwOverlaySplitView,
-    AdwPaginator,
-    AdwPopoverMenu,
-    AdwRowSuffix,
-    AdwSearchBar,
-    AdwSearchEntry,
-    AdwSidebar,
-    AdwSidebarItem,
-    AdwSidebarItemPrefix,
-    AdwSidebarItemSuffix,
-    AdwSidebarPlaceholder,
-    AdwSidebarPrefix,
-    AdwSidebarSection,
-    AdwSidebarSuffix,
-    AdwSplitContent,
-    AdwSplitSidebar,
-    AdwStackSwitcher,
-    AdwStatusPage,
-    AdwTabBar,
-    AdwTabBarEnd,
-    AdwTabBarStart,
-    AdwTabButton,
-    AdwTabOverview,
-    AdwTabPage,
-    AdwTabView,
-    AdwToggleButton,
-    AdwToolbar,
-    AdwToolbarView,
-    AdwTooltip,
-    AdwTopBar,
-    AdwViewStack,
-    AdwViewStackPage,
-    AdwViewStackPageContent,
-    AdwViewSwitcher,
-    AdwViewSwitcherBar,
-    AdwViewSwitcherSidebar,
+    CpuiActionBar,
+    CpuiActionBarEnd,
+    CpuiActionBarStart,
+    CpuiBreadcrumbs,
+    CpuiActionRow,
+    CpuiBottomBar,
+    CpuiBoxedList,
+    CpuiButton,
+    CpuiEntry,
+    CpuiHeaderBar,
+    CpuiHeaderBarEnd,
+    CpuiHeaderBarStart,
+    CpuiHeaderBarTitle,
+    CpuiIcon,
+    CpuiInlineViewSwitcher,
+    CpuiMenuItem,
+    CpuiNavigationPage,
+    CpuiNavigationPageContent,
+    CpuiNavigationSplitView,
+    CpuiNavigationView,
+    CpuiOverlaySplitView,
+    CpuiPaginator,
+    CpuiPopoverMenu,
+    CpuiRowSuffix,
+    CpuiSearchBar,
+    CpuiSearchEntry,
+    CpuiSidebar,
+    CpuiSidebarItem,
+    CpuiSidebarItemPrefix,
+    CpuiSidebarItemSuffix,
+    CpuiSidebarPlaceholder,
+    CpuiSidebarPrefix,
+    CpuiSidebarSection,
+    CpuiSidebarSuffix,
+    CpuiSplitContent,
+    CpuiSplitSidebar,
+    CpuiStackSwitcher,
+    CpuiStatusPage,
+    CpuiTabBar,
+    CpuiTabBarEnd,
+    CpuiTabBarStart,
+    CpuiTabButton,
+    CpuiTabOverview,
+    CpuiTabPage,
+    CpuiTabView,
+    CpuiToggleButton,
+    CpuiToolbar,
+    CpuiToolbarView,
+    CpuiTooltip,
+    CpuiTopBar,
+    CpuiViewStack,
+    CpuiViewStackPage,
+    CpuiViewStackPageContent,
+    CpuiViewSwitcher,
+    CpuiViewSwitcherBar,
+    CpuiViewSwitcherSidebar,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -136,43 +136,43 @@ const NAMES = ['Carmen Ruiz', 'Dmitri Volkov', 'Emeka Obi', 'Fatima Khan', 'Grac
         <h2 class="title-4" id="nv-nav">Navigation view</h2>
         <p class="dimmed">Push pages by activating rows. Escape, Alt+Left and the back button pop. Stack: {{ stack().join(' › ') }}</p>
         <div class="demo-stage demo-tall">
-          <adw-navigation-view #nav class="demo-grow" [(navigationStack)]="stack">
-            <adw-navigation-page title="Patients" tag="list">
-              <adw-toolbar-view class="demo-grow">
-                <adw-header-bar adwTopBar />
+          <cpui-navigation-view #nav class="demo-grow" [(navigationStack)]="stack">
+            <cpui-navigation-page title="Patients" tag="list">
+              <cpui-toolbar-view class="demo-grow">
+                <cpui-header-bar cpuiTopBar />
                 <div class="demo-pad">
-                  <adw-boxed-list>
-                    <adw-action-row title="Ada Lovelace" subtitle="MRN 1001" activatable (activated)="nav.push('chart')">
-                      <adw-icon adwRowSuffix name="go-next-symbolic" />
-                    </adw-action-row>
-                    <adw-action-row title="Ben Franklin" subtitle="MRN 1002" activatable (activated)="nav.push('chart')">
-                      <adw-icon adwRowSuffix name="go-next-symbolic" />
-                    </adw-action-row>
-                  </adw-boxed-list>
+                  <cpui-boxed-list>
+                    <cpui-action-row title="Ada Lovelace" subtitle="MRN 1001" activatable (activated)="nav.push('chart')">
+                      <cpui-icon cpuiRowSuffix name="go-next-symbolic" />
+                    </cpui-action-row>
+                    <cpui-action-row title="Ben Franklin" subtitle="MRN 1002" activatable (activated)="nav.push('chart')">
+                      <cpui-icon cpuiRowSuffix name="go-next-symbolic" />
+                    </cpui-action-row>
+                  </cpui-boxed-list>
                 </div>
-              </adw-toolbar-view>
-            </adw-navigation-page>
-            <adw-navigation-page title="Chart" tag="chart">
-              <adw-toolbar-view class="demo-grow">
-                <adw-header-bar adwTopBar />
+              </cpui-toolbar-view>
+            </cpui-navigation-page>
+            <cpui-navigation-page title="Chart" tag="chart">
+              <cpui-toolbar-view class="demo-grow">
+                <cpui-header-bar cpuiTopBar />
                 <div class="demo-pad">
-                  <adw-boxed-list>
-                    <adw-action-row title="Results" activatable (activated)="nav.push('results')">
-                      <adw-icon adwRowSuffix name="go-next-symbolic" />
-                    </adw-action-row>
-                  </adw-boxed-list>
+                  <cpui-boxed-list>
+                    <cpui-action-row title="Results" activatable (activated)="nav.push('results')">
+                      <cpui-icon cpuiRowSuffix name="go-next-symbolic" />
+                    </cpui-action-row>
+                  </cpui-boxed-list>
                 </div>
-              </adw-toolbar-view>
-            </adw-navigation-page>
-            <adw-navigation-page title="Results" tag="results">
-              <ng-template adwNavigationPageContent>
-                <adw-toolbar-view class="demo-grow">
-                  <adw-header-bar adwTopBar />
-                  <adw-status-page iconName="beaker-symbolic" title="Results" description="Created when pushed, destroyed when popped" compact />
-                </adw-toolbar-view>
+              </cpui-toolbar-view>
+            </cpui-navigation-page>
+            <cpui-navigation-page title="Results" tag="results">
+              <ng-template cpuiNavigationPageContent>
+                <cpui-toolbar-view class="demo-grow">
+                  <cpui-header-bar cpuiTopBar />
+                  <cpui-status-page iconName="beaker-symbolic" title="Results" description="Created when pushed, destroyed when popped" compact />
+                </cpui-toolbar-view>
               </ng-template>
-            </adw-navigation-page>
-          </adw-navigation-view>
+            </cpui-navigation-page>
+          </cpui-navigation-view>
         </div>
       </section>
 
@@ -180,32 +180,32 @@ const NAMES = ['Carmen Ruiz', 'Dmitri Volkov', 'Emeka Obi', 'Fatima Khan', 'Grac
         <h2 class="title-4" id="nv-stack">View stack and switchers</h2>
         <p class="dimmed">Four switchers drive one stack. Active page: {{ activePage() }}</p>
         <div class="demo-row">
-          <adw-inline-view-switcher [stack]="stack1" aria-label="Chart, inline" />
-          <adw-stack-switcher [stack]="stack1" aria-label="Chart, stack switcher" />
+          <cpui-inline-view-switcher [stack]="stack1" aria-label="Chart, inline" />
+          <cpui-stack-switcher [stack]="stack1" aria-label="Chart, stack switcher" />
         </div>
         <div class="demo-stage demo-tall">
-          <adw-toolbar-view class="demo-grow" topBarStyle="raised" bottomBarStyle="raised">
-            <adw-header-bar adwTopBar centeringPolicy="strict">
-              <adw-view-switcher adwHeaderBarTitle [stack]="stack1" policy="wide" aria-label="Chart" />
-            </adw-header-bar>
-            <adw-view-stack #stack1 enableTransitions [(activePage)]="activePage">
-              <adw-view-stack-page name="summary" title="Summary" iconName="go-home-symbolic">
-                <adw-status-page iconName="go-home-symbolic" title="Summary" compact />
-              </adw-view-stack-page>
-              <adw-view-stack-page name="results" title="Results" iconName="beaker-symbolic" [badgeNumber]="3">
-                <adw-status-page iconName="beaker-symbolic" title="Results" description="3 new results" compact />
-              </adw-view-stack-page>
-              <adw-view-stack-page name="orders" title="Orders" iconName="pill-symbolic" needsAttention>
-                <adw-status-page iconName="pill-symbolic" title="Orders" description="Awaiting signature" compact />
-              </adw-view-stack-page>
-              <adw-view-stack-page name="notes" title="Notes" iconName="document-edit-symbolic">
-                <ng-template adwViewStackPageContent>
-                  <adw-status-page iconName="document-edit-symbolic" title="Notes" description="Created when first shown" compact />
+          <cpui-toolbar-view class="demo-grow" topBarStyle="raised" bottomBarStyle="raised">
+            <cpui-header-bar cpuiTopBar centeringPolicy="strict">
+              <cpui-view-switcher cpuiHeaderBarTitle [stack]="stack1" policy="wide" aria-label="Chart" />
+            </cpui-header-bar>
+            <cpui-view-stack #stack1 enableTransitions [(activePage)]="activePage">
+              <cpui-view-stack-page name="summary" title="Summary" iconName="go-home-symbolic">
+                <cpui-status-page iconName="go-home-symbolic" title="Summary" compact />
+              </cpui-view-stack-page>
+              <cpui-view-stack-page name="results" title="Results" iconName="beaker-symbolic" [badgeNumber]="3">
+                <cpui-status-page iconName="beaker-symbolic" title="Results" description="3 new results" compact />
+              </cpui-view-stack-page>
+              <cpui-view-stack-page name="orders" title="Orders" iconName="pill-symbolic" needsAttention>
+                <cpui-status-page iconName="pill-symbolic" title="Orders" description="Awaiting signature" compact />
+              </cpui-view-stack-page>
+              <cpui-view-stack-page name="notes" title="Notes" iconName="document-edit-symbolic">
+                <ng-template cpuiViewStackPageContent>
+                  <cpui-status-page iconName="document-edit-symbolic" title="Notes" description="Created when first shown" compact />
                 </ng-template>
-              </adw-view-stack-page>
-            </adw-view-stack>
-            <adw-view-switcher-bar adwBottomBar [stack]="stack1" revealed aria-label="Chart, bottom bar" />
-          </adw-toolbar-view>
+              </cpui-view-stack-page>
+            </cpui-view-stack>
+            <cpui-view-switcher-bar cpuiBottomBar [stack]="stack1" revealed aria-label="Chart, bottom bar" />
+          </cpui-toolbar-view>
         </div>
       </section>
 
@@ -216,38 +216,38 @@ const NAMES = ['Carmen Ruiz', 'Dmitri Volkov', 'Emeka Obi', 'Fatima Khan', 'Grac
           limits, Escape to undo). Sidebar width: {{ splitWidth() === null ? 'default' : splitWidth() + 'sp' }}
         </p>
         <div class="demo-row">
-          <button adw-button flat [disabled]="splitWidth() === null" (click)="splitWidth.set(null)">Reset Width</button>
+          <button cpui-button flat [disabled]="splitWidth() === null" (click)="splitWidth.set(null)">Reset Width</button>
         </div>
         <div class="demo-stage demo-tall">
-          <adw-navigation-split-view class="demo-grow" resizable [(sidebarWidth)]="splitWidth"
+          <cpui-navigation-split-view class="demo-grow" resizable [(sidebarWidth)]="splitWidth"
                                      [minSidebarWidth]="160" [maxSidebarWidth]="400">
-            <adw-navigation-page adwSplitSidebar title="Chart">
-              <adw-toolbar-view class="demo-grow">
-                <adw-header-bar adwTopBar />
-                <adw-view-switcher-sidebar class="demo-grow" [stack]="stack2" aria-label="Chart sections" />
-              </adw-toolbar-view>
-            </adw-navigation-page>
-            <adw-navigation-page adwSplitContent [title]="sectionTitles[section() ?? ''] ?? 'Chart'">
-              <adw-toolbar-view class="demo-grow">
-                <adw-header-bar adwTopBar />
-                <adw-view-stack #stack2 [(activePage)]="section">
-                  <adw-view-stack-page name="summary" title="Summary" iconName="go-home-symbolic">
-                    <adw-status-page iconName="go-home-symbolic" title="Summary" compact />
-                  </adw-view-stack-page>
-                  <adw-view-stack-page name="results" title="Results" iconName="beaker-symbolic" [badgeNumber]="2"
+            <cpui-navigation-page cpuiSplitSidebar title="Chart">
+              <cpui-toolbar-view class="demo-grow">
+                <cpui-header-bar cpuiTopBar />
+                <cpui-view-switcher-sidebar class="demo-grow" [stack]="stack2" aria-label="Chart sections" />
+              </cpui-toolbar-view>
+            </cpui-navigation-page>
+            <cpui-navigation-page cpuiSplitContent [title]="sectionTitles[section() ?? ''] ?? 'Chart'">
+              <cpui-toolbar-view class="demo-grow">
+                <cpui-header-bar cpuiTopBar />
+                <cpui-view-stack #stack2 [(activePage)]="section">
+                  <cpui-view-stack-page name="summary" title="Summary" iconName="go-home-symbolic">
+                    <cpui-status-page iconName="go-home-symbolic" title="Summary" compact />
+                  </cpui-view-stack-page>
+                  <cpui-view-stack-page name="results" title="Results" iconName="beaker-symbolic" [badgeNumber]="2"
                                        startsSection sectionTitle="Clinical">
-                    <adw-status-page iconName="beaker-symbolic" title="Results" description="2 unread" compact />
-                  </adw-view-stack-page>
-                  <adw-view-stack-page name="orders" title="Orders" iconName="pill-symbolic" needsAttention>
-                    <adw-status-page iconName="pill-symbolic" title="Orders" description="Awaiting signature" compact />
-                  </adw-view-stack-page>
-                  <adw-view-stack-page name="notes" title="Notes" iconName="document-edit-symbolic">
-                    <adw-status-page iconName="document-edit-symbolic" title="Notes" compact />
-                  </adw-view-stack-page>
-                </adw-view-stack>
-              </adw-toolbar-view>
-            </adw-navigation-page>
-          </adw-navigation-split-view>
+                    <cpui-status-page iconName="beaker-symbolic" title="Results" description="2 unread" compact />
+                  </cpui-view-stack-page>
+                  <cpui-view-stack-page name="orders" title="Orders" iconName="pill-symbolic" needsAttention>
+                    <cpui-status-page iconName="pill-symbolic" title="Orders" description="Awaiting signature" compact />
+                  </cpui-view-stack-page>
+                  <cpui-view-stack-page name="notes" title="Notes" iconName="document-edit-symbolic">
+                    <cpui-status-page iconName="document-edit-symbolic" title="Notes" compact />
+                  </cpui-view-stack-page>
+                </cpui-view-stack>
+              </cpui-toolbar-view>
+            </cpui-navigation-page>
+          </cpui-navigation-split-view>
         </div>
       </section>
 
@@ -258,106 +258,106 @@ const NAMES = ['Carmen Ruiz', 'Dmitri Volkov', 'Emeka Obi', 'Fatima Khan', 'Grac
           menu. The tab button at the start opens the tab overview.
         </p>
         <div class="demo-stage demo-tall">
-          <adw-tab-overview #overview="adwTabOverview" class="demo-grow" [view]="tabs" title="Open Charts" enableNewTab
+          <cpui-tab-overview #overview="cpuiTabOverview" class="demo-grow" [view]="tabs" title="Open Charts" enableNewTab
                             (createTab)="addChart()">
           <div class="demo-column demo-grow">
-          <adw-tab-bar [view]="tabs" aria-label="Open charts">
-            <button adw-tab-button flat adwTabBarStart [view]="tabs" [overview]="overview"></button>
-            <button adw-button flat adwTabBarEnd aria-label="New Tab" adwTooltip="New Tab" (click)="addChart()">
-              <adw-icon name="list-add-symbolic" />
+          <cpui-tab-bar [view]="tabs" aria-label="Open charts">
+            <button cpui-tab-button flat cpuiTabBarStart [view]="tabs" [overview]="overview"></button>
+            <button cpui-button flat cpuiTabBarEnd aria-label="New Tab" cpuiTooltip="New Tab" (click)="addChart()">
+              <cpui-icon name="list-add-symbolic" />
             </button>
-          </adw-tab-bar>
-          <adw-tab-view #tabs class="demo-grow" [(selected)]="selectedChart" [menu]="tabMenu"
+          </cpui-tab-bar>
+          <cpui-tab-view #tabs class="demo-grow" [(selected)]="selectedChart" [menu]="tabMenu"
                         (closePage)="closeChart($event.name())" (pageReordered)="reorder($event)">
             @for (chart of charts(); track chart.id) {
-              <adw-tab-page [name]="chart.id" [title]="chart.title" [pinned]="!!chart.pinned" [needsAttention]="!!chart.attention"
+              <cpui-tab-page [name]="chart.id" [title]="chart.title" [pinned]="!!chart.pinned" [needsAttention]="!!chart.attention"
                             [iconName]="chart.pinned ? 'view-pin-symbolic' : 'person-symbolic'">
-                <adw-status-page iconName="person-symbolic" [title]="chart.title" description="Patient chart" compact />
-              </adw-tab-page>
+                <cpui-status-page iconName="person-symbolic" [title]="chart.title" description="Patient chart" compact />
+              </cpui-tab-page>
             }
-          </adw-tab-view>
+          </cpui-tab-view>
           </div>
-          </adw-tab-overview>
+          </cpui-tab-overview>
         </div>
-        <adw-popover-menu #tabMenu aria-label="Tab">
-          <button adw-menu-item (activated)="togglePin(tabs.menuPage()?.name())">Pin or Unpin</button>
-          <button adw-menu-item (activated)="tabs.closeOtherPages(tabs.menuPage()!)">Close Other Tabs</button>
-        </adw-popover-menu>
+        <cpui-popover-menu #tabMenu aria-label="Tab">
+          <button cpui-menu-item (activated)="togglePin(tabs.menuPage()?.name())">Pin or Unpin</button>
+          <button cpui-menu-item (activated)="tabs.closeOtherPages(tabs.menuPage()!)">Close Other Tabs</button>
+        </cpui-popover-menu>
       </section>
 
       <section class="demo-section" aria-labelledby="nv-overlay">
         <h2 class="title-4" id="nv-overlay">Overlay split view, sidebar search, toolbar, search bar and action bar</h2>
         <div class="demo-stage demo-tall">
-          <adw-overlay-split-view #ov="adwOverlaySplitView" class="demo-grow" [(showSidebar)]="showOutline">
-            <nav adwSplitSidebar aria-label="Outline" class="demo-column">
-              <adw-sidebar aria-label="Outline" [(selected)]="outline" [filter]="outlineFilter()"
+          <cpui-overlay-split-view #ov="cpuiOverlaySplitView" class="demo-grow" [(showSidebar)]="showOutline">
+            <nav cpuiSplitSidebar aria-label="Outline" class="demo-column">
+              <cpui-sidebar aria-label="Outline" [(selected)]="outline" [filter]="outlineFilter()"
                            (activated)="showOutline.set(ov.isCollapsed() ? false : showOutline())">
-                <adw-search-entry adwSidebarPrefix class="demo-sidebar-search">
-                  <input adw-entry type="search" aria-label="Filter sections" placeholder="Filter sections"
+                <cpui-search-entry cpuiSidebarPrefix class="demo-sidebar-search">
+                  <input cpui-entry type="search" aria-label="Filter sections" placeholder="Filter sections"
                          [value]="outlineQuery()" (input)="outlineQuery.set($any($event.target).value)" />
-                </adw-search-entry>
-                <adw-sidebar-section>
-                  <adw-sidebar-item title="History">
-                    <ng-template adwSidebarItemPrefix><adw-icon name="object-select-symbolic" class="success" /></ng-template>
-                  </adw-sidebar-item>
-                  <adw-sidebar-item title="Examination">
-                    <ng-template adwSidebarItemSuffix><span class="dimmed numeric">2</span></ng-template>
-                  </adw-sidebar-item>
-                  <adw-sidebar-item title="Plan" />
-                </adw-sidebar-section>
-                <adw-status-page adwSidebarPlaceholder compact iconName="edit-find-symbolic" title="No Sections" />
-                <div adwSidebarSuffix class="demo-sidebar-suffix">
-                  <button adw-button flat>
-                    <adw-icon name="list-add-symbolic" /> Add Section
+                </cpui-search-entry>
+                <cpui-sidebar-section>
+                  <cpui-sidebar-item title="History">
+                    <ng-template cpuiSidebarItemPrefix><cpui-icon name="object-select-symbolic" class="success" /></ng-template>
+                  </cpui-sidebar-item>
+                  <cpui-sidebar-item title="Examination">
+                    <ng-template cpuiSidebarItemSuffix><span class="dimmed numeric">2</span></ng-template>
+                  </cpui-sidebar-item>
+                  <cpui-sidebar-item title="Plan" />
+                </cpui-sidebar-section>
+                <cpui-status-page cpuiSidebarPlaceholder compact iconName="edit-find-symbolic" title="No Sections" />
+                <div cpuiSidebarSuffix class="demo-sidebar-suffix">
+                  <button cpui-button flat>
+                    <cpui-icon name="list-add-symbolic" /> Add Section
                   </button>
                 </div>
-              </adw-sidebar>
+              </cpui-sidebar>
             </nav>
-            <adw-toolbar-view adwSplitContent class="demo-grow">
-              <adw-header-bar adwTopBar title="Progress Note">
-                <button adw-button adwHeaderBarStart aria-label="Show Outline" adwTooltip="Show Outline"
+            <cpui-toolbar-view cpuiSplitContent class="demo-grow">
+              <cpui-header-bar cpuiTopBar title="Progress Note">
+                <button cpui-button cpuiHeaderBarStart aria-label="Show Outline" cpuiTooltip="Show Outline"
                         [attr.aria-pressed]="showOutline()" (click)="showOutline.set(!showOutline())">
-                  <adw-icon name="sidebar-left-symbolic" />
+                  <cpui-icon name="sidebar-left-symbolic" />
                 </button>
-                <button adw-button adwHeaderBarEnd aria-label="Search" adwTooltip="Search"
+                <button cpui-button cpuiHeaderBarEnd aria-label="Search" cpuiTooltip="Search"
                         [attr.aria-pressed]="searching()" (click)="searching.set(!searching())">
-                  <adw-icon name="edit-find-symbolic" />
+                  <cpui-icon name="edit-find-symbolic" />
                 </button>
-              </adw-header-bar>
-              <adw-toolbar adwTopBar aria-label="Editing">
-                <button adw-button aria-label="Cut" adwTooltip="Cut"><adw-icon name="edit-cut-symbolic" /></button>
-                <button adw-button aria-label="Copy" adwTooltip="Copy"><adw-icon name="edit-copy-symbolic" /></button>
-                <button adw-button aria-label="Paste" adwTooltip="Paste"><adw-icon name="edit-paste-symbolic" /></button>
-                <button adw-toggle-button aria-label="Bulleted List" adwTooltip="Bulleted List" [(active)]="bullets">
-                  <adw-icon name="view-list-bullet-symbolic" />
+              </cpui-header-bar>
+              <cpui-toolbar cpuiTopBar aria-label="Editing">
+                <button cpui-button aria-label="Cut" cpuiTooltip="Cut"><cpui-icon name="edit-cut-symbolic" /></button>
+                <button cpui-button aria-label="Copy" cpuiTooltip="Copy"><cpui-icon name="edit-copy-symbolic" /></button>
+                <button cpui-button aria-label="Paste" cpuiTooltip="Paste"><cpui-icon name="edit-paste-symbolic" /></button>
+                <button cpui-toggle-button aria-label="Bulleted List" cpuiTooltip="Bulleted List" [(active)]="bullets">
+                  <cpui-icon name="view-list-bullet-symbolic" />
                 </button>
-              </adw-toolbar>
-              <adw-search-bar adwTopBar [(searchModeEnabled)]="searching" showCloseButton>
-                <adw-search-entry>
-                  <input adw-entry type="search" aria-label="Search note" placeholder="Search note" />
-                </adw-search-entry>
-              </adw-search-bar>
-              <adw-status-page iconName="text-symbolic" [title]="outlineTitles[outline()] ?? 'Note'" compact />
-              <adw-action-bar adwBottomBar>
-                <button adw-button adwActionBarStart>Discard</button>
-                <button adw-button adwActionBarEnd variant="suggested">Sign</button>
-              </adw-action-bar>
-            </adw-toolbar-view>
-          </adw-overlay-split-view>
+              </cpui-toolbar>
+              <cpui-search-bar cpuiTopBar [(searchModeEnabled)]="searching" showCloseButton>
+                <cpui-search-entry>
+                  <input cpui-entry type="search" aria-label="Search note" placeholder="Search note" />
+                </cpui-search-entry>
+              </cpui-search-bar>
+              <cpui-status-page iconName="text-symbolic" [title]="outlineTitles[outline()] ?? 'Note'" compact />
+              <cpui-action-bar cpuiBottomBar>
+                <button cpui-button cpuiActionBarStart>Discard</button>
+                <button cpui-button cpuiActionBarEnd variant="suggested">Sign</button>
+              </cpui-action-bar>
+            </cpui-toolbar-view>
+          </cpui-overlay-split-view>
         </div>
       </section>
 
       <section class="demo-section" aria-labelledby="nv-crumbs">
         <h2 class="title-4" id="nv-crumbs">Breadcrumbs</h2>
         <p class="dimmed">Links use the router. In narrow space the middle locations fold into a menu.</p>
-        <nav adw-breadcrumbs [items]="crumbs"></nav>
-        <div class="demo-narrow"><nav adw-breadcrumbs aria-label="Breadcrumb (narrow)" [items]="crumbs"></nav></div>
+        <nav cpui-breadcrumbs [items]="crumbs"></nav>
+        <div class="demo-narrow"><nav cpui-breadcrumbs aria-label="Breadcrumb (narrow)" [items]="crumbs"></nav></div>
       </section>
 
       <section class="demo-section" aria-labelledby="nv-pages">
         <h2 class="title-4" id="nv-pages">Paginator</h2>
-        <div class="card demo-pad"><adw-paginator [length]="results" [(page)]="page" [(pageSize)]="pageSize" /></div>
-        <div class="card demo-pad demo-narrow"><adw-paginator compact aria-label="Results, compact" [length]="results" [(page)]="page" /></div>
+        <div class="card demo-pad"><cpui-paginator [length]="results" [(page)]="page" [(pageSize)]="pageSize" /></div>
+        <div class="card demo-pad demo-narrow"><cpui-paginator compact aria-label="Results, compact" [length]="results" [(page)]="page" /></div>
         <p class="dimmed">Showing {{ firstResult() }}–{{ lastResult() }} of {{ results }} · page {{ page() }}, {{ pageSize() }} per page</p>
       </section>
     </div>
@@ -373,7 +373,7 @@ const NAMES = ['Carmen Ruiz', 'Dmitri Volkov', 'Emeka Obi', 'Fatima Khan', 'Grac
   `,
 })
 export class NavigationPage {
-  protected readonly crumbs: AdwBreadcrumb[] = [
+  protected readonly crumbs: CpuiBreadcrumb[] = [
     { label: 'Overview', link: ['/overview'], icon: 'go-home-symbolic' },
     { label: 'Patients', link: ['/data'] },
     { label: 'Alvarez, Rosa', link: ['/lists'] },
@@ -395,7 +395,7 @@ export class NavigationPage {
   protected readonly outlineQuery = signal('');
   protected readonly outlineFilter = computed(() => {
     const query = this.outlineQuery().trim().toLowerCase();
-    return query ? (item: AdwSidebarItem) => item.title().toLowerCase().includes(query) : null;
+    return query ? (item: CpuiSidebarItem) => item.title().toLowerCase().includes(query) : null;
   });
   protected readonly bullets = signal(false);
   protected readonly splitWidth = signal<number | null>(null);

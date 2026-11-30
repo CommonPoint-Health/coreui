@@ -7,51 +7,51 @@ import { JsonPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { AdwButton } from 'adwaita-clinical/button';
-import { AdwCalendar, type AdwDateRange } from 'adwaita-clinical/calendar';
-import { AdwCheck } from 'adwaita-clinical/check';
-import { AdwColorButton, AdwColorChooser } from 'adwaita-clinical/color-chooser';
-import { AdwDropdown, AdwOption, AdwOptionSection } from 'adwaita-clinical/dropdown';
+import { CpuiButton } from 'commonpoint-health-coreui/button';
+import { CpuiCalendar, type CpuiDateRange } from 'commonpoint-health-coreui/calendar';
+import { CpuiCheck } from 'commonpoint-health-coreui/check';
+import { CpuiColorButton, CpuiColorChooser } from 'commonpoint-health-coreui/color-chooser';
+import { CpuiDropdown, CpuiOption, CpuiOptionSection } from 'commonpoint-health-coreui/dropdown';
 import {
-  AdwEditableLabel,
-  AdwEntry,
-  AdwEntryIcon,
-  AdwEntryWrapper,
-  AdwPasswordEntry,
-  AdwSearchEntry,
-  AdwTextArea,
-} from 'adwaita-clinical/entry';
-import { AdwIcon } from 'adwaita-clinical/icon';
-import { AdwScale, AdwScaleWrapper, type ScaleMark } from 'adwaita-clinical/scale';
-import { AdwSpinButton } from 'adwaita-clinical/spin-button';
-import { AdwSwitch } from 'adwaita-clinical/switch';
-import { AdwToggle, AdwToggleGroup } from 'adwaita-clinical/toggle-group';
+  CpuiEditableLabel,
+  CpuiEntry,
+  CpuiEntryIcon,
+  CpuiEntryWrapper,
+  CpuiPasswordEntry,
+  CpuiSearchEntry,
+  CpuiTextArea,
+} from 'commonpoint-health-coreui/entry';
+import { CpuiIcon } from 'commonpoint-health-coreui/icon';
+import { CpuiScale, CpuiScaleWrapper, type ScaleMark } from 'commonpoint-health-coreui/scale';
+import { CpuiSpinButton } from 'commonpoint-health-coreui/spin-button';
+import { CpuiSwitch } from 'commonpoint-health-coreui/switch';
+import { CpuiToggle, CpuiToggleGroup } from 'commonpoint-health-coreui/toggle-group';
 
 @Component({
   selector: 'demo-inputs-page',
   imports: [
-    AdwButton,
-    AdwCalendar,
-    AdwCheck,
-    AdwColorButton,
-    AdwColorChooser,
-    AdwDropdown,
-    AdwEditableLabel,
-    AdwEntry,
-    AdwEntryIcon,
-    AdwEntryWrapper,
-    AdwIcon,
-    AdwOption,
-    AdwOptionSection,
-    AdwPasswordEntry,
-    AdwScale,
-    AdwScaleWrapper,
-    AdwSearchEntry,
-    AdwSpinButton,
-    AdwSwitch,
-    AdwTextArea,
-    AdwToggle,
-    AdwToggleGroup,
+    CpuiButton,
+    CpuiCalendar,
+    CpuiCheck,
+    CpuiColorButton,
+    CpuiColorChooser,
+    CpuiDropdown,
+    CpuiEditableLabel,
+    CpuiEntry,
+    CpuiEntryIcon,
+    CpuiEntryWrapper,
+    CpuiIcon,
+    CpuiOption,
+    CpuiOptionSection,
+    CpuiPasswordEntry,
+    CpuiScale,
+    CpuiScaleWrapper,
+    CpuiSearchEntry,
+    CpuiSpinButton,
+    CpuiSwitch,
+    CpuiTextArea,
+    CpuiToggle,
+    CpuiToggleGroup,
     JsonPipe,
     ReactiveFormsModule,
   ],
@@ -63,41 +63,41 @@ import { AdwToggle, AdwToggleGroup } from 'adwaita-clinical/toggle-group';
         <div class="demo-columns">
           <label class="demo-field">
             <span>Plain entry</span>
-            <input adw-entry [value]="text()" (input)="text.set(value($event))" placeholder="Type here" />
+            <input cpui-entry [value]="text()" (input)="text.set(value($event))" placeholder="Type here" />
           </label>
           <label class="demo-field">
             <span>Flat entry</span>
-            <input adw-entry flat placeholder="No box" />
+            <input cpui-entry flat placeholder="No box" />
           </label>
           <div class="demo-field">
             <label for="in-wrapped">Entry with icons and progress</label>
-            <adw-entry-wrapper [progress]="progress()">
-              <adw-icon adwEntryStart name="person-symbolic" />
-              <input adw-entry id="in-wrapped" placeholder="Patient name" [value]="text()" (input)="text.set(value($event))" />
-              <button adwEntryIcon adwEntryEnd aria-label="Clear" (click)="text.set('')"><adw-icon name="edit-clear-symbolic" /></button>
-            </adw-entry-wrapper>
-            <button adw-button type="button" (click)="simulateUpload()" [disabled]="uploading()">Simulate upload</button>
+            <cpui-entry-wrapper [progress]="progress()">
+              <cpui-icon cpuiEntryStart name="person-symbolic" />
+              <input cpui-entry id="in-wrapped" placeholder="Patient name" [value]="text()" (input)="text.set(value($event))" />
+              <button cpuiEntryIcon cpuiEntryEnd aria-label="Clear" (click)="text.set('')"><cpui-icon name="edit-clear-symbolic" /></button>
+            </cpui-entry-wrapper>
+            <button cpui-button type="button" (click)="simulateUpload()" [disabled]="uploading()">Simulate upload</button>
           </div>
           <div class="demo-field">
             <label for="in-password">Password entry</label>
-            <adw-password-entry>
-              <input adw-entry id="in-password" type="password" autocomplete="new-password" />
-            </adw-password-entry>
+            <cpui-password-entry>
+              <input cpui-entry id="in-password" type="password" autocomplete="new-password" />
+            </cpui-password-entry>
           </div>
           <div class="demo-field">
             <span id="in-search-label">Search entry (debounced)</span>
-            <adw-search-entry (searchChanged)="searched($event)">
-              <input adw-entry type="search" aria-labelledby="in-search-label" placeholder="Search orders" />
-            </adw-search-entry>
+            <cpui-search-entry (searchChanged)="searched($event)">
+              <input cpui-entry type="search" aria-labelledby="in-search-label" placeholder="Search orders" />
+            </cpui-search-entry>
             <span class="caption dimmed">Last search: {{ search() || '–' }}</span>
           </div>
           <div class="demo-field">
             <span>Editable label</span>
-            <adw-editable-label label="Room" [(text)]="room" />
+            <cpui-editable-label label="Room" [(text)]="room" />
           </div>
           <label class="demo-field demo-wide">
             <span>Text area</span>
-            <textarea adw-text-area rows="3" placeholder="Clinical note"></textarea>
+            <textarea cpui-text-area rows="3" placeholder="Clinical note"></textarea>
           </label>
         </div>
       </section>
@@ -107,16 +107,16 @@ import { AdwToggle, AdwToggleGroup } from 'adwaita-clinical/toggle-group';
         <div class="demo-columns">
           <div class="demo-field">
             <span>Check boxes</span>
-            <label class="demo-row"><input type="checkbox" adw-check [checked]="true" /> Allergies reviewed</label>
-            <label class="demo-row"><input type="checkbox" adw-check [indeterminate]="true" /> Some orders signed</label>
-            <label class="demo-row"><input type="checkbox" adw-check disabled /> Disabled</label>
-            <label class="demo-row"><input type="checkbox" adw-check selectionMode /> Selection mode</label>
+            <label class="demo-row"><input type="checkbox" cpui-check [checked]="true" /> Allergies reviewed</label>
+            <label class="demo-row"><input type="checkbox" cpui-check [indeterminate]="true" /> Some orders signed</label>
+            <label class="demo-row"><input type="checkbox" cpui-check disabled /> Disabled</label>
+            <label class="demo-row"><input type="checkbox" cpui-check selectionMode /> Selection mode</label>
           </div>
           <div class="demo-field" role="radiogroup" aria-labelledby="in-radio-label">
             <span id="in-radio-label">Radio buttons</span>
             @for (option of ['Oral', 'Intravenous', 'Subcutaneous']; track option) {
               <label class="demo-row">
-                <input type="radio" adw-check name="route" [value]="option" [checked]="route() === option" (change)="pick(option)" />
+                <input type="radio" cpui-check name="route" [value]="option" [checked]="route() === option" (change)="pick(option)" />
                 {{ option }}
               </label>
             }
@@ -124,39 +124,39 @@ import { AdwToggle, AdwToggleGroup } from 'adwaita-clinical/toggle-group';
           <div class="demo-field">
             <span id="in-switch-label">Switches</span>
             <div class="demo-row">
-              <button adw-switch aria-labelledby="in-switch-label" [(active)]="switchOn"></button>
+              <button cpui-switch aria-labelledby="in-switch-label" [(active)]="switchOn"></button>
               <span>{{ switchOn() ? 'On' : 'Off' }}</span>
-              <button adw-switch aria-label="Disabled switch" disabled [active]="true"></button>
+              <button cpui-switch aria-label="Disabled switch" disabled [active]="true"></button>
             </div>
           </div>
           <div class="demo-field">
             <label for="in-dropdown">Dropdown</label>
-            <adw-dropdown buttonId="in-dropdown" [(value)]="ward">
-              <adw-option-section title="Cardiology">
-                <adw-option value="4a">Ward 4A</adw-option>
-                <adw-option value="4b">Ward 4B</adw-option>
-              </adw-option-section>
-              <adw-option-section title="Oncology">
-                <adw-option value="2b">Ward 2B</adw-option>
-                <adw-option value="2c" disabled>Ward 2C (closed)</adw-option>
-              </adw-option-section>
-            </adw-dropdown>
+            <cpui-dropdown buttonId="in-dropdown" [(value)]="ward">
+              <cpui-option-section title="Cardiology">
+                <cpui-option value="4a">Ward 4A</cpui-option>
+                <cpui-option value="4b">Ward 4B</cpui-option>
+              </cpui-option-section>
+              <cpui-option-section title="Oncology">
+                <cpui-option value="2b">Ward 2B</cpui-option>
+                <cpui-option value="2c" disabled>Ward 2C (closed)</cpui-option>
+              </cpui-option-section>
+            </cpui-dropdown>
           </div>
           <div class="demo-field">
             <label for="in-dropdown-search">Dropdown with search</label>
-            <adw-dropdown buttonId="in-dropdown-search" searchEnabled searchMatchMode="substring" [(value)]="drug">
+            <cpui-dropdown buttonId="in-dropdown-search" searchEnabled searchMatchMode="substring" [(value)]="drug">
               @for (d of drugs; track d) {
-                <adw-option [value]="d">{{ d }}</adw-option>
+                <cpui-option [value]="d">{{ d }}</cpui-option>
               }
-            </adw-dropdown>
+            </cpui-dropdown>
           </div>
           <div class="demo-field">
             <span id="in-toggle-label">Toggle group</span>
-            <adw-toggle-group aria-labelledby="in-toggle-label" homogeneous [(active)]="priority">
-              <button adw-toggle name="routine">Routine</button>
-              <button adw-toggle name="urgent">Urgent</button>
-              <button adw-toggle name="stat">STAT</button>
-            </adw-toggle-group>
+            <cpui-toggle-group aria-labelledby="in-toggle-label" homogeneous [(active)]="priority">
+              <button cpui-toggle name="routine">Routine</button>
+              <button cpui-toggle name="urgent">Urgent</button>
+              <button cpui-toggle name="stat">STAT</button>
+            </cpui-toggle-group>
           </div>
         </div>
       </section>
@@ -166,26 +166,26 @@ import { AdwToggle, AdwToggleGroup } from 'adwaita-clinical/toggle-group';
         <div class="demo-columns">
           <div class="demo-field">
             <label for="in-spin">Spin button (mg, step 50)</label>
-            <adw-spin-button inputId="in-spin" [min]="0" [max]="1000" [step]="50" [(value)]="dose" />
+            <cpui-spin-button inputId="in-spin" [min]="0" [max]="1000" [step]="50" [(value)]="dose" />
           </div>
           <div class="demo-field">
             <label for="in-spin-temp">Spin button, 1 decimal (°C)</label>
-            <adw-spin-button inputId="in-spin-temp" [min]="34" [max]="42" [step]="0.1" [digits]="1" [(value)]="temperature" />
+            <cpui-spin-button inputId="in-spin-temp" [min]="34" [max]="42" [step]="0.1" [digits]="1" [(value)]="temperature" />
           </div>
           <div class="demo-field">
             <label for="in-spin-time">Spin button, formatted (minutes as h:mm)</label>
-            <adw-spin-button inputId="in-spin-time" [min]="0" [max]="1440" [step]="15" wrap [(value)]="minutes" [format]="formatTime" [parse]="parseTime" />
+            <cpui-spin-button inputId="in-spin-time" [min]="0" [max]="1440" [step]="15" wrap [(value)]="minutes" [format]="formatTime" [parse]="parseTime" />
           </div>
           <div class="demo-field">
             <label for="in-scale">Native scale</label>
-            <input id="in-scale" type="range" adw-scale [min]="0" [max]="10" [step]="1" [(value)]="pain" />
+            <input id="in-scale" type="range" cpui-scale [min]="0" [max]="10" [step]="1" [(value)]="pain" />
             <span class="caption dimmed">Pain score {{ pain() }}</span>
           </div>
           <div class="demo-field demo-wide">
             <span id="in-scale-marks">Scale with marks and value</span>
-            <adw-scale-wrapper [marks]="marks" drawValue [digits]="0">
-              <input type="range" adw-scale aria-labelledby="in-scale-marks" [min]="0" [max]="100" [step]="5" [(value)]="volume" />
-            </adw-scale-wrapper>
+            <cpui-scale-wrapper [marks]="marks" drawValue [digits]="0">
+              <input type="range" cpui-scale aria-labelledby="in-scale-marks" [min]="0" [max]="100" [step]="5" [(value)]="volume" />
+            </cpui-scale-wrapper>
           </div>
         </div>
       </section>
@@ -195,24 +195,24 @@ import { AdwToggle, AdwToggleGroup } from 'adwaita-clinical/toggle-group';
         <div class="demo-columns">
           <div class="demo-field">
             <span>Calendar</span>
-            <adw-calendar showWeekNumbers [(value)]="date" [markedDays]="marked" />
+            <cpui-calendar showWeekNumbers [(value)]="date" [markedDays]="marked" />
             <span class="caption dimmed">Selected: {{ date()?.toLocaleDateString() ?? '–' }}</span>
           </div>
           <div class="demo-field demo-wide">
             <span>Range calendar (two months, weekends unavailable)</span>
-            <adw-calendar selectionMode="range" [months]="2" [unavailable]="weekends" [(range)]="stay" />
+            <cpui-calendar selectionMode="range" [months]="2" [unavailable]="weekends" [(range)]="stay" />
             <span class="caption dimmed">Range: {{ stay() ? stay()!.start.toLocaleDateString() + ' – ' + stay()!.end.toLocaleDateString() : '–' }}</span>
           </div>
           <div class="demo-field">
             <span>Colour button</span>
             <div class="demo-row">
-              <button adw-color-button aria-label="Label colour" [(value)]="color"></button>
+              <button cpui-color-button aria-label="Label colour" [(value)]="color"></button>
               <span class="numeric">{{ color() }}</span>
             </div>
           </div>
           <div class="demo-field demo-wide">
             <span>Colour chooser (bound to the same value)</span>
-            <adw-color-chooser [(value)]="color" />
+            <cpui-color-chooser [(value)]="color" />
           </div>
         </div>
       </section>
@@ -226,50 +226,50 @@ import { AdwToggle, AdwToggleGroup } from 'adwaita-clinical/toggle-group';
         <form class="demo-columns" [formGroup]="form" (ngSubmit)="submit()">
           <label class="demo-field">
             <span>Name (required)</span>
-            <input adw-entry formControlName="name" />
+            <input cpui-entry formControlName="name" />
           </label>
           <div class="demo-field">
             <label for="f-dose">Dose (required, 1–500)</label>
-            <adw-spin-button inputId="f-dose" formControlName="dose" [min]="0" [max]="1000" />
+            <cpui-spin-button inputId="f-dose" formControlName="dose" [min]="0" [max]="1000" />
           </div>
           <div class="demo-field">
             <label for="f-ward">Ward (required)</label>
-            <adw-dropdown buttonId="f-ward" formControlName="ward">
-              <adw-option value="4a">Ward 4A</adw-option>
-              <adw-option value="4b">Ward 4B</adw-option>
-            </adw-dropdown>
+            <cpui-dropdown buttonId="f-ward" formControlName="ward">
+              <cpui-option value="4a">Ward 4A</cpui-option>
+              <cpui-option value="4b">Ward 4B</cpui-option>
+            </cpui-dropdown>
           </div>
           <div class="demo-field">
             <span id="f-priority">Priority</span>
-            <adw-toggle-group aria-labelledby="f-priority" formControlName="priority">
-              <button adw-toggle name="routine">Routine</button>
-              <button adw-toggle name="urgent">Urgent</button>
-            </adw-toggle-group>
+            <cpui-toggle-group aria-labelledby="f-priority" formControlName="priority">
+              <button cpui-toggle name="routine">Routine</button>
+              <button cpui-toggle name="urgent">Urgent</button>
+            </cpui-toggle-group>
           </div>
           <div class="demo-field">
             <span id="f-consent">Consent (required)</span>
-            <button adw-switch aria-labelledby="f-consent" formControlName="consent"></button>
+            <button cpui-switch aria-labelledby="f-consent" formControlName="consent"></button>
           </div>
           <label class="demo-row">
-            <input type="checkbox" adw-check formControlName="reviewed" /> Reviewed
+            <input type="checkbox" cpui-check formControlName="reviewed" /> Reviewed
           </label>
           <div class="demo-field">
             <span>Date (required)</span>
-            <adw-calendar formControlName="date" />
+            <cpui-calendar formControlName="date" />
           </div>
           <div class="demo-field">
             <span>Room (editable label)</span>
-            <adw-editable-label label="Room" formControlName="room" />
+            <cpui-editable-label label="Room" formControlName="room" />
             <span>Colour</span>
             <div class="demo-row">
-              <button adw-color-button aria-label="Form colour" formControlName="color"></button>
+              <button cpui-color-button aria-label="Form colour" formControlName="color"></button>
             </div>
           </div>
           <div class="demo-row demo-wide">
-            <button adw-button variant="suggested" type="submit">Submit</button>
-            <button adw-button type="button" (click)="form.markAllAsTouched()">Mark All Touched</button>
-            <button adw-button type="button" (click)="toggleDisabled()">{{ form.disabled ? 'Enable All' : 'Disable All' }}</button>
-            <button adw-button flat type="button" (click)="form.reset()">Reset</button>
+            <button cpui-button variant="suggested" type="submit">Submit</button>
+            <button cpui-button type="button" (click)="form.markAllAsTouched()">Mark All Touched</button>
+            <button cpui-button type="button" (click)="toggleDisabled()">{{ form.disabled ? 'Enable All' : 'Disable All' }}</button>
+            <button cpui-button flat type="button" (click)="form.reset()">Reset</button>
           </div>
         </form>
         <pre class="demo-state" aria-label="Form state">status: {{ status() }}
@@ -335,9 +335,9 @@ export class InputsPage {
     { value: 50, label: '50', position: 'after' },
     { value: 100, label: '100', position: 'after' },
   ];
-  protected readonly stay = signal<AdwDateRange | null>(null);
+  protected readonly stay = signal<CpuiDateRange | null>(null);
   /** Every weekend from four weeks ago to six months ahead. */
-  protected readonly weekends: AdwDateRange[] = (() => {
+  protected readonly weekends: CpuiDateRange[] = (() => {
     const now = new Date();
     const first = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 28 + ((6 - now.getDay() + 7) % 7));
     return Array.from({ length: 30 }, (_, i) => {

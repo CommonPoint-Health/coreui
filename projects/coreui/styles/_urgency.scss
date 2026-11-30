@@ -1,0 +1,72 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+//
+// Clinical urgency colours (decision 0068). Not in libadwaita, which has only
+// success, warning and error. Two more levels, built like libadwaita's
+// semantic colours (a fill, the text on it, and a standalone text colour):
+//
+//   urgent   — GNOME orange: needs attention soon.
+//   critical — pink (#cd2aa1, maintainer's choice): needs attention now. Kept
+//              apart from error red, which stays for system errors.
+//
+// Both fills get the same AA treatment as libadwaita's white-text fills
+// (_contrast.scss): their OKLab lightness is lowered until white text reaches
+// 4.5:1 (the critical pink already does, 4.7:1). The standalone colours are derived the way libadwaita derives
+// --error-color, so they reach AA as text on every surface.
+//
+// --cpui-urgent-color and --cpui-critical-color resolve where they are declared:
+// a component that restates --standalone-color-oklab (the toast, the osd
+// mixin, the OSD toggle group) restates these too.
+
+@use 'sass:map';
+@use 'accent';
+@use 'tokens/palette.generated' as p;
+
+// The fill per scheme before the AA adjustment: orange-3 / orange-4, as
+// libadwaita picks red-3 / red-4 for error.
+$urgent-fill: (
+  'light': map.get(p.$palette, 'orange-3'),
+  'dark': map.get(p.$palette, 'orange-4'),
+) !default;
+
+// Not a GNOME palette colour: a design value of this library (decision 0068).
+$critical-fill: (
+  'light': #cd2aa1,
+  'dark': #cd2aa1,
+) !default;
+
+@mixin _scheme($scheme) {
+  --cpui-urgent-bg-color: #{accent.aa-fill(map.get($urgent-fill, $scheme))};
+  --cpui-critical-bg-color: #{accent.aa-fill(map.get($critical-fill, $scheme))};
+}
+
+@mixin urgency-tokens {
+  :root {
+    @include _scheme('light');
+    --cpui-urgent-fg-color: white;
+    --cpui-urgent-color: oklab(from var(--cpui-urgent-bg-color) var(--standalone-color-oklab));
+    --cpui-critical-fg-color: white;
+    --cpui-critical-color: oklab(from var(--cpui-critical-bg-color) var(--standalone-color-oklab));
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-cpui-color-scheme='light']) {
+      @include _scheme('dark');
+    }
+  }
+
+  :root[data-cpui-color-scheme='dark'] {
+    @include _scheme('dark');
+  }
+}
+
+// adw: widgets/_labels.scss  .error/.warning/.success (L17–29), for the two new levels.
+@mixin urgency-utilities {
+  @each $type in urgent, critical {
+    .#{$type} {
+      color: var(--accent-color);
+      --accent-bg-color: var(--cpui-#{$type}-bg-color);
+      --accent-fg-color: var(--cpui-#{$type}-fg-color);
+      --accent-color: var(--cpui-#{$type}-color);
+    }
+  }
+}

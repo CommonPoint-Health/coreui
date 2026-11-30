@@ -1,5 +1,5 @@
 {
-  "extends": "../projects/adwaita-clinical/tsconfig.lib.json",
+  "extends": "../projects/coreui/tsconfig.lib.json",
   "compilerOptions": {
     "types": [
       "node",
@@ -11,12 +11,12 @@
     "rootDir": ".."
   },
   "include": [
-    "../projects/adwaita-clinical/**/*.ts",
+    "../projects/coreui/**/*.ts",
     "./*.ts"
   ],
   "exclude": [
-    "../projects/adwaita-clinical/**/*.spec.ts",
-    "../projects/adwaita-clinical/test-setup.ts"
+    "../projects/coreui/**/*.spec.ts",
+    "../projects/coreui/test-setup.ts"
   ],
   "files": [
     "./typings.d.ts"

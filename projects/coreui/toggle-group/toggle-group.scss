@@ -1,0 +1,357 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Derived from libadwaita src/stylesheet/widgets/_toggle-group.scss (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
+//
+// GTK's separators are widgets between the toggles, hidden next to a
+// hovered, checked or focused toggle (adw-toggle-group.c update_separator).
+// Here each toggle after the first draws its leading separator as ::before,
+// and the hiding rule is a sibling selector.
+
+@use '../styles/mixins' as *;
+@use '../styles/tokens/colors.generated' as c;
+@use '../styles/tokens/shape.generated' as s;
+@use '../button/button-states' as b;
+@use '../styles/states' as st;
+
+// adw: _toggle-group.scss  $toggle_transition (L5–7)
+$toggle-transition: color 200ms s.$ease-out-quad, background 200ms s.$ease-out-quad, box-shadow 200ms s.$ease-out-quad;
+
+$checked: st.$checked-aria;
+$enabled: st.$enabled-native;
+// Separators hide next to a toggle in one of these states.
+$busy: ':is(#{$checked}, :focus-visible)';
+
+@layer cpui.components {
+  // adw: toggle-group (L9–26)
+  .cpui-toggle-group {
+    ---group-padding: 3px;
+    --cpui-separator-gap: 6px;
+
+    display: inline-flex;
+    box-sizing: border-box;
+    vertical-align: middle;
+    gap: 3px; // a separator: 1px + 1px margin on each side
+    background: b.$button-color;
+    border-radius: s.$button_radius;
+    padding: var(---group-padding);
+
+    // CpuiToggleGroup:homogeneous gives every toggle the widest toggle's size.
+    // Equal grid tracks do that; flex: 1 1 0 split the space evenly instead
+    // and could squeeze the widest label below its text (OpenDyslexic).
+    &.homogeneous {
+      display: inline-grid;
+      grid-auto-flow: column;
+      grid-auto-columns: 1fr;
+
+      &.vertical {
+        grid-auto-flow: row;
+        grid-auto-columns: auto;
+        grid-auto-rows: 1fr;
+      }
+    }
+
+    &.disabled {
+      background-color: color-mix(in srgb, b.$button-color var(--disabled-opacity), transparent);
+    }
+
+    @include high-contrast {
+      box-shadow: inset 0 0 0 1px c.$border_color;
+
+      &.disabled {
+        box-shadow: inset 0 0 0 1px color-mix(in srgb, c.$border_color var(--disabled-opacity), transparent);
+      }
+    }
+
+    // adw: > toggle (L28–100)
+    > .cpui-toggle {
+      appearance: none;
+      position: relative;
+      box-sizing: border-box;
+      display: inline-flex;
+      flex: 1 1 auto;
+      align-items: center;
+      justify-content: center;
+      margin: 0;
+      border: none;
+      color: inherit;
+      background: none;
+      font: inherit;
+      font-weight: 700;
+      text-align: center;
+      -webkit-tap-highlight-color: transparent;
+      border-radius: calc(#{s.$button_radius} - var(---group-padding));
+      min-inline-size: var(--cpui-control-min-height);
+      min-block-size: calc(var(--cpui-control-min-height) - var(---group-padding) * 2);
+      padding-block: 0;
+      padding-inline: 0;
+
+      // 11px - padding at regular density (GTK's text toggle padding).
+      &.text-button,
+      &.image-text-button {
+        padding-inline: calc(var(--cpui-control-padding-inline) + 1px - var(---group-padding));
+      }
+
+      &.text-button {
+        min-inline-size: calc(18px + var(---group-padding) * 2);
+      }
+
+      &.image-text-button {
+        min-inline-size: calc(10px + var(---group-padding) * 2);
+
+        > .cpui-button-content > .cpui-button-content-label {
+          padding: 0;
+        }
+      }
+
+      // adw: label:disabled / image:disabled (L34–60): only the content fades.
+      &:disabled {
+        color: color-mix(in srgb, currentColor c.$strong_disabled_opacity, transparent);
+      }
+
+      @include focus-ring($transition: $toggle-transition, $outer: true, $offset: 0);
+
+      @media (hover: hover) {
+        &#{$enabled}:hover {
+          background-color: c.$hover_color;
+        }
+      }
+
+      &#{$enabled}:active {
+        background-color: c.$active_color;
+      }
+
+      @include high-contrast {
+        @media (hover: hover) {
+          &#{$enabled}:hover {
+            box-shadow: inset 0 0 0 1px c.$border_color;
+          }
+        }
+
+        &#{$enabled}:active {
+          box-shadow: inset 0 0 0 1px c.$border_color;
+        }
+      }
+
+      &#{$checked} {
+        background-color: var(--active-toggle-bg-color);
+        color: var(--active-toggle-fg-color);
+        box-shadow: $toggle-active-shadow;
+
+        &:disabled {
+          background-color: color-mix(in srgb, var(--active-toggle-bg-color) var(--disabled-opacity), transparent);
+          box-shadow: none;
+        }
+
+        @include high-contrast {
+          &,
+          &:hover,
+          &:active {
+            box-shadow: inset 0 0 0 1px c.$border_color, $toggle-active-shadow;
+          }
+
+          &:disabled {
+            box-shadow: inset 0 0 0 1px color-mix(in srgb, c.$border_color var(--disabled-opacity), transparent);
+          }
+        }
+      }
+
+      // adw: > separator (L141–159), drawn before every toggle but the first.
+      & + .cpui-toggle::before {
+        content: '';
+        position: absolute;
+        inset-inline-start: -2px;
+        inset-block: calc(var(--cpui-separator-gap) - var(---group-padding));
+        inline-size: 1px;
+        background: c.$border_color;
+        pointer-events: none;
+
+        @include motion {
+          transition: opacity 200ms s.$ease-out-quad;
+        }
+      }
+
+      &:disabled + .cpui-toggle::before,
+      &:disabled::before {
+        filter: opacity(var(--disabled-opacity));
+      }
+
+      // adw-toggle-group.c should_hide_separators
+      &#{$busy}::before,
+      &#{$busy} + .cpui-toggle::before {
+        opacity: 0;
+      }
+
+      @media (hover: hover) {
+        &#{$enabled}:hover::before,
+        &#{$enabled}:hover + .cpui-toggle::before {
+          opacity: 0;
+        }
+      }
+    }
+
+    // adw: .osd (L102–135)
+    &.osd,
+    .osd & {
+      --active-toggle-bg-color: #{$osd-active-toggle-bg-color};
+      --active-toggle-fg-color: #{$osd-active-toggle-fg-color};
+
+      &:not(.flat) > .cpui-toggle#{$checked} {
+        --accent-bg-color: #{$osd-active-toggle-accent-bg-color};
+        --accent-fg-color: #{$osd-active-toggle-accent-fg-color};
+        --standalone-color-oklab: #{c.$standalone-color-oklab-light};
+        --accent-color: oklab(from var(--accent-bg-color) var(--standalone-color-oklab));
+        --destructive-color: oklab(from var(--destructive-bg-color) var(--standalone-color-oklab));
+        --success-color: oklab(from var(--success-bg-color) var(--standalone-color-oklab));
+        --warning-color: oklab(from var(--warning-bg-color) var(--standalone-color-oklab));
+        --error-color: oklab(from var(--error-bg-color) var(--standalone-color-oklab));
+        --cpui-urgent-color: oklab(from var(--cpui-urgent-bg-color) var(--standalone-color-oklab));
+        --cpui-critical-color: oklab(from var(--cpui-critical-bg-color) var(--standalone-color-oklab));
+
+        @include focus-ring($transition: $toggle-transition, $outer: true, $offset: 1px);
+
+        &:focus-visible {
+          outline-color: color-mix(in srgb, $osd-active-toggle-focus-color c.$focus_border_opacity, transparent);
+        }
+
+        @include high-contrast {
+          &:focus-visible {
+            outline-color: color-mix(in srgb, $osd-active-toggle-focus-color c.$focus_border_opacity_hc, transparent);
+          }
+        }
+
+        box-shadow: $toggle-active-shadow;
+
+        &:disabled {
+          box-shadow: none;
+        }
+      }
+    }
+
+    // adw: .vertical (L137–139); the separators turn horizontal (L148–150).
+    &.vertical {
+      flex-direction: column;
+
+      > .cpui-toggle:not(.text-button, .image-text-button) {
+        min-inline-size: calc(var(--cpui-control-min-height) - var(---group-padding) * 2);
+      }
+
+      > .cpui-toggle + .cpui-toggle::before {
+        inset-block-start: -2px;
+        inset-block-end: auto;
+        inset-inline: calc(var(--cpui-separator-gap) - var(---group-padding));
+        inline-size: auto;
+        block-size: 1px;
+      }
+    }
+
+    // adw: .round (L161–183)
+    &.round {
+      --cpui-separator-gap: 9px;
+
+      border-radius: 17px;
+
+      > .cpui-toggle {
+        border-radius: calc(17px - var(---group-padding));
+
+        &.text-button,
+        &.image-text-button {
+          padding-inline: calc(var(--cpui-control-padding-inline) + 5px - var(---group-padding));
+        }
+      }
+    }
+
+    // adw: .flat (L185–220)
+    &.flat {
+      ---group-padding: 0px;
+
+      background: none;
+      color: inherit;
+      box-shadow: none;
+
+      @include high-contrast {
+        box-shadow: none;
+      }
+
+      > .cpui-toggle {
+        @include focus-ring($transition: s.$button_transition);
+
+        &::before {
+          background: none;
+        }
+
+        &#{$checked} {
+          background-color: c.$selected_color;
+          color: inherit;
+          box-shadow: none;
+
+          @include high-contrast {
+            &,
+            &:hover,
+            &:active {
+              box-shadow: inset 0 0 0 1px c.$border_color;
+            }
+          }
+
+          @media (hover: hover) {
+            &#{$enabled}:hover {
+              background-color: c.$selected_hover_color;
+            }
+          }
+
+          &#{$enabled}:active {
+            background-color: c.$selected_active_color;
+          }
+
+          &:disabled {
+            background-color: color-mix(in srgb, c.$selected_color var(--disabled-opacity), transparent);
+          }
+        }
+      }
+    }
+
+    // Forced colors: system colours throughout; the active toggle is Highlight.
+    @include forced-colors {
+      forced-color-adjust: none;
+      border: 1px solid ButtonText;
+      color: ButtonText;
+      background: ButtonFace;
+
+      &.flat {
+        border-color: transparent;
+      }
+
+      // !important: must beat the variant rules above (.flat > [aria-checked] …).
+      > .cpui-toggle {
+        forced-color-adjust: none;
+        color: ButtonText !important;
+        background: none !important;
+        box-shadow: none !important;
+
+        &::before {
+          background: ButtonText !important;
+        }
+
+        &:disabled {
+          color: GrayText !important;
+        }
+
+        &#{$checked} {
+          color: HighlightText !important;
+          background: Highlight !important;
+        }
+
+        &#{$checked}:disabled {
+          color: Canvas !important;
+          background: GrayText !important;
+        }
+      }
+
+      &.flat > .cpui-toggle::before {
+        background: none !important;
+      }
+
+      &.disabled {
+        border-color: GrayText;
+      }
+    }
+  }
+}

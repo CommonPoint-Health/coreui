@@ -4,7 +4,7 @@ Date: 2026-11-22 · Status: accepted
 
 ## Dropdown
 
-`CdkListbox` / `CdkOption` were evaluated for `AdwDropdown` and `AdwComboRow`. The trial retains
+`CdkListbox` / `CdkOption` were evaluated for `CpuiDropdown` and `CpuiComboRow`. The trial retains
 the existing `ActiveDescendantKeyManager` because the popup trigger is an external combobox:
 search focus, option filtering, rich option labels, popup placement and list/trigger ARIA relationships
 must move together. CdkListbox can own the list and selection, but would make the existing search

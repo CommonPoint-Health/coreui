@@ -2,22 +2,22 @@
 import { CdkTableModule } from '@angular/cdk/table';
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import {
-  AdwColumnHeader,
-  AdwColumnView,
-  AdwColumnViewColumns,
-  AdwColumnViewRow,
-  AdwSortHeader,
-  AdwTreeExpander,
+  CpuiColumnHeader,
+  CpuiColumnView,
+  CpuiColumnViewColumns,
+  CpuiColumnViewRow,
+  CpuiSortHeader,
+  CpuiTreeExpander,
   type ColumnViewColumnOption,
   type ColumnViewRowReorder,
   type SortDirection,
-} from 'adwaita-clinical/column-view';
-import { AdwEditableLabel } from 'adwaita-clinical/entry';
-import { AdwIcon } from 'adwaita-clinical/icon';
-import { AdwGridView, AdwGridViewItem } from 'adwaita-clinical/layout';
-import { AdwPaginator } from 'adwaita-clinical/paginator';
-import { AdwSwitch } from 'adwaita-clinical/switch';
-import { AdwToggle, AdwToggleGroup } from 'adwaita-clinical/toggle-group';
+} from 'commonpoint-health-coreui/column-view';
+import { CpuiEditableLabel } from 'commonpoint-health-coreui/entry';
+import { CpuiIcon } from 'commonpoint-health-coreui/icon';
+import { CpuiGridView, CpuiGridViewItem } from 'commonpoint-health-coreui/layout';
+import { CpuiPaginator } from 'commonpoint-health-coreui/paginator';
+import { CpuiSwitch } from 'commonpoint-health-coreui/switch';
+import { CpuiToggle, CpuiToggleGroup } from 'commonpoint-health-coreui/toggle-group';
 
 interface Patient {
   name: string;
@@ -73,20 +73,20 @@ const BEDS: Bed[] = Array.from({ length: 600 }, (_, i) => ({
 @Component({
   selector: 'demo-data-page',
   imports: [
-    AdwColumnHeader,
-    AdwColumnView,
-    AdwColumnViewColumns,
-    AdwColumnViewRow,
-    AdwEditableLabel,
-    AdwGridView,
-    AdwGridViewItem,
-    AdwIcon,
-    AdwPaginator,
-    AdwSortHeader,
-    AdwSwitch,
-    AdwToggle,
-    AdwToggleGroup,
-    AdwTreeExpander,
+    CpuiColumnHeader,
+    CpuiColumnView,
+    CpuiColumnViewColumns,
+    CpuiColumnViewRow,
+    CpuiEditableLabel,
+    CpuiGridView,
+    CpuiGridViewItem,
+    CpuiIcon,
+    CpuiPaginator,
+    CpuiSortHeader,
+    CpuiSwitch,
+    CpuiToggle,
+    CpuiToggleGroup,
+    CpuiTreeExpander,
     CdkTableModule,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -100,16 +100,16 @@ const BEDS: Bed[] = Array.from({ length: 600 }, (_, i) => ({
         </p>
         <div class="demo-row">
           <span id="dt-mode">Selection</span>
-          <adw-toggle-group aria-labelledby="dt-mode" [(active)]="mode">
-            <button adw-toggle name="single">Single</button>
-            <button adw-toggle name="multiple">Multiple</button>
-          </adw-toggle-group>
+          <cpui-toggle-group aria-labelledby="dt-mode" [(active)]="mode">
+            <button cpui-toggle name="single">Single</button>
+            <button cpui-toggle name="multiple">Multiple</button>
+          </cpui-toggle-group>
           <span id="dt-loading">Loading</span>
-          <button adw-switch aria-labelledby="dt-loading" [(active)]="loading"></button>
-          <adw-column-view-columns class="demo-push" [for]="sortView" [columns]="columnOptions" />
+          <button cpui-switch aria-labelledby="dt-loading" [(active)]="loading"></button>
+          <cpui-column-view-columns class="demo-push" [for]="sortView" [columns]="columnOptions" />
         </div>
         <div class="demo-scroll">
-          <table adw-column-view #sortView="adwColumnView" showColumnSeparators showRowSeparators reorderableRows activatableRows
+          <table cpui-column-view #sortView="cpuiColumnView" showColumnSeparators showRowSeparators reorderableRows activatableRows
                  [loading]="loading()" [loadingRows]="4" [(hiddenColumns)]="hidden"
                  [selectionMode]="mode() === 'multiple' ? 'multiple' : 'single'"
                  [dataSource]="sorted()" [(selection)]="selection"
@@ -117,25 +117,25 @@ const BEDS: Bed[] = Array.from({ length: 600 }, (_, i) => ({
                  (rowReordered)="reorder($event)"
                  aria-label="Patients">
             <ng-container cdkColumnDef="name">
-              <th cdk-header-cell *cdkHeaderCellDef adwSortHeader="name" adwColumnHeader resizable>Name</th>
+              <th cdk-header-cell *cdkHeaderCellDef cpuiSortHeader="name" cpuiColumnHeader resizable>Name</th>
               <td cdk-cell *cdkCellDef="let p">
-                <adw-editable-label label="Name" [text]="p.name" (changed)="rename(p, $event)" />
+                <cpui-editable-label label="Name" [text]="p.name" (changed)="rename(p, $event)" />
               </td>
             </ng-container>
             <ng-container cdkColumnDef="mrn">
-              <th cdk-header-cell *cdkHeaderCellDef adwColumnHeader>MRN</th>
+              <th cdk-header-cell *cdkHeaderCellDef cpuiColumnHeader>MRN</th>
               <td cdk-cell *cdkCellDef="let p" class="numeric">{{ p.mrn }}</td>
             </ng-container>
             <ng-container cdkColumnDef="ward">
-              <th cdk-header-cell *cdkHeaderCellDef adwSortHeader="ward">Ward</th>
+              <th cdk-header-cell *cdkHeaderCellDef cpuiSortHeader="ward">Ward</th>
               <td cdk-cell *cdkCellDef="let p">{{ p.ward }}</td>
             </ng-container>
             <ng-container cdkColumnDef="age">
-              <th cdk-header-cell *cdkHeaderCellDef adwSortHeader="age">Age</th>
+              <th cdk-header-cell *cdkHeaderCellDef cpuiSortHeader="age">Age</th>
               <td cdk-cell *cdkCellDef="let p" class="numeric">{{ p.age }}</td>
             </ng-container>
             <tr cdk-header-row *cdkHeaderRowDef="sortView.visibleColumns(columns); sticky: true"></tr>
-            <tr cdk-row *cdkRowDef="let p; columns: sortView.visibleColumns(columns)" [adwRow]="p"></tr>
+            <tr cdk-row *cdkRowDef="let p; columns: sortView.visibleColumns(columns)" [cpuiRow]="p"></tr>
           </table>
         </div>
         <p class="dimmed">Selected: {{ selectedNames() || '–' }} · sorted by {{ sortColumn() ?? 'none' }} {{ sortDirection() }} · hidden: {{ hidden().join(', ') || 'none' }}</p>
@@ -145,12 +145,12 @@ const BEDS: Bed[] = Array.from({ length: 600 }, (_, i) => ({
         <h2 class="title-4" id="dt-cols">Reorderable, resizable columns</h2>
         <p class="dimmed">Drag a header, or focus it and press Ctrl+Shift+Left/Right. Order: {{ columnOrder().join(', ') }}</p>
         <div class="demo-scroll">
-          <table adw-column-view showColumnSeparators reorderableColumns dataTable [dataSource]="pagedPatients()"
+          <table cpui-column-view showColumnSeparators reorderableColumns dataTable [dataSource]="pagedPatients()"
                  (columnsReordered)="columnOrder.set([...$event.order])"
                  aria-label="Patients, reorderable columns">
             @for (column of allColumns; track column) {
               <ng-container [cdkColumnDef]="column">
-                <th cdk-header-cell *cdkHeaderCellDef adwColumnHeader resizable>{{ headers[column] }}</th>
+                <th cdk-header-cell *cdkHeaderCellDef cpuiColumnHeader resizable>{{ headers[column] }}</th>
                 <td cdk-cell *cdkCellDef="let p" [class.numeric]="column === 'mrn' || column === 'age'">{{ cell(p, column) }}</td>
               </ng-container>
             }
@@ -158,43 +158,43 @@ const BEDS: Bed[] = Array.from({ length: 600 }, (_, i) => ({
             <tr cdk-row *cdkRowDef="let p; columns: columnOrder()"></tr>
           </table>
         </div>
-        <adw-paginator aria-label="Patients pages" [length]="patients().length" [(page)]="patientPage"
+        <cpui-paginator aria-label="Patients pages" [length]="patients().length" [(page)]="patientPage"
                        [(pageSize)]="patientPageSize" [pageSizeOptions]="[2, 4, 6]" />
       </section>
 
       <section class="demo-section" aria-labelledby="dt-tree">
         <h2 class="title-4" id="dt-tree">Tree</h2>
         <p class="dimmed">Right expands, Left collapses (mirrored in RTL).</p>
-        <table adw-column-view tree selectionMode="single" [dataSource]="treeRows()" aria-label="Orders">
+        <table cpui-column-view tree selectionMode="single" [dataSource]="treeRows()" aria-label="Orders">
           <ng-container cdkColumnDef="name">
             <th cdk-header-cell *cdkHeaderCellDef>Order</th>
-            <td cdk-cell *cdkCellDef="let n"><adw-tree-expander>{{ n.name }}</adw-tree-expander></td>
+            <td cdk-cell *cdkCellDef="let n"><cpui-tree-expander>{{ n.name }}</cpui-tree-expander></td>
           </ng-container>
           <ng-container cdkColumnDef="status">
             <th cdk-header-cell *cdkHeaderCellDef>Status</th>
             <td cdk-cell *cdkCellDef="let n">{{ n.status }}</td>
           </ng-container>
           <tr cdk-header-row *cdkHeaderRowDef="['name', 'status']"></tr>
-          <tr cdk-row *cdkRowDef="let n; columns: ['name', 'status']" [adwRow]="n" [adwRowLevel]="n.level"
-              [adwRowExpandable]="!!n.children" [adwRowExpanded]="isOpen(n)"
-              (adwRowExpandedChange)="setOpen(n, $event)"></tr>
+          <tr cdk-row *cdkRowDef="let n; columns: ['name', 'status']" [cpuiRow]="n" [cpuiRowLevel]="n.level"
+              [cpuiRowExpandable]="!!n.children" [cpuiRowExpanded]="isOpen(n)"
+              (cpuiRowExpandedChange)="setOpen(n, $event)"></tr>
         </table>
       </section>
 
       <section class="demo-section" aria-labelledby="dt-grid">
         <h2 class="title-4" id="dt-grid">Grid view (600 items, virtual scrolling)</h2>
         <p class="dimmed">One tab stop; arrows, Page Up/Down, Ctrl+Home/End. Selected: {{ bedSelection()[0]?.label ?? '–' }}</p>
-        <adw-grid-view class="card demo-grid" [items]="beds" [minColumnWidth]="140" selectionMode="single"
+        <cpui-grid-view class="card demo-grid" [items]="beds" [minColumnWidth]="140" selectionMode="single"
                        [(selection)]="bedSelection"
                        aria-label="Beds">
-          <ng-template adwGridViewItem let-bed [adwGridViewItemOf]="beds">
+          <ng-template cpuiGridViewItem let-bed [cpuiGridViewItemOf]="beds">
             <div class="demo-bed">
-              <adw-icon [name]="bed.patient ? 'bed-assigned-symbolic' : 'bed-symbolic'" />
+              <cpui-icon [name]="bed.patient ? 'bed-assigned-symbolic' : 'bed-symbolic'" />
               <span class="heading">{{ bed.label }}</span>
               <span class="caption">{{ bed.patient ?? 'Free' }}</span>
             </div>
           </ng-template>
-        </adw-grid-view>
+        </cpui-grid-view>
       </section>
     </div>
   `,
@@ -202,7 +202,7 @@ const BEDS: Bed[] = Array.from({ length: 600 }, (_, i) => ({
     .demo-scroll { overflow: auto; max-block-size: 360px; }
     .demo-push { margin-inline-start: auto; }
     .demo-grid { block-size: 360px; }
-    .demo-bed { display: grid; justify-items: center; gap: 4px; padding-block: 12px; text-align: center; --ac-icon-size: 32px; }
+    .demo-bed { display: grid; justify-items: center; gap: 4px; padding-block: 12px; text-align: center; --cpui-icon-size: 32px; }
   `,
 })
 export class DataPage {

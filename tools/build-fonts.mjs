@@ -8,7 +8,7 @@
 //
 // Usage:
 //   node tools/build-fonts.mjs [<reference-dir>] [<library-dir>]
-//   defaults: $AC_REFERENCE_DIR (tools/reference-dir.mjs)  projects/adwaita-clinical
+//   defaults: $CPUI_REFERENCE_DIR (tools/reference-dir.mjs)  projects/coreui
 //
 // Outputs:   <library>/fonts/*.woff2
 //            <library>/fonts/_fonts.generated.scss  ($font-faces)
@@ -35,7 +35,7 @@ import { pathToFileURL } from 'node:url';
 import { referenceDir } from './reference-dir.mjs';
 import { brotliCompressSync, brotliDecompressSync, constants as zlib } from 'node:zlib';
 
-const [, , refArg, libArg = 'projects/adwaita-clinical'] = process.argv;
+const [, , refArg, libArg = 'projects/coreui'] = process.argv;
 const OUT = resolve(libArg, 'fonts');
 
 // Family names are fixed by CLAUDE.md §8a and checked against each font.

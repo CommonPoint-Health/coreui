@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { compareTables, decodeWoff2Tables, encodeWoff2, parseSfnt } from './build-fonts.mjs';
 import { optionalReferenceDir } from './reference-dir.mjs';
 
-// The source fonts are upstream files (AC_REFERENCE_DIR); these tests skip without them.
+// The source fonts are upstream files (CPUI_REFERENCE_DIR); these tests skip without them.
 const REF = optionalReferenceDir() ?? '';
 const SRC = join(REF, 'opendyslexic-0/OpenDyslexic-Regular.otf');
 const TTF = join(REF, 'adwaita-fonts-main/mono/AdwaitaMono-Regular.ttf');

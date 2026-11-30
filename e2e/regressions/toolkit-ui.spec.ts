@@ -50,7 +50,7 @@ test.describe('popover', () => {
       root.append(spacer);
     });
     const trigger = page.getByRole('button', { name: 'Details' });
-    const popover = page.locator('.adw-popover-pane .adw-popover');
+    const popover = page.locator('.cpui-popover-pane .cpui-popover');
     await trigger.click();
     await expect(popover).toBeVisible();
     // WebKit does not focus a pressed button: focus went to the page, the popover closed on
@@ -64,7 +64,7 @@ test.describe('popover', () => {
   test('Tab and Shift+Tab stay inside an open autohide popover', async ({ page }) => {
     await open(page, 'overlays-popover--interactive');
     await page.getByRole('button', { name: 'Details' }).click();
-    const popover = page.locator('.adw-popover-pane .adw-popover');
+    const popover = page.locator('.cpui-popover-pane .cpui-popover');
     await expect(popover).toBeVisible();
     const focusInside = () => popover.evaluate((box) => box.contains(document.activeElement));
     for (let i = 0; i < 4; i++) {
@@ -125,7 +125,7 @@ test('the scale track animates only its colour, not the fill gradient', async ({
 
 test.describe('carousel', () => {
   const output = (page: Page) => page.locator('output');
-  const viewport = (page: Page) => page.locator('.adw-carousel > .viewport');
+  const viewport = (page: Page) => page.locator('.cpui-carousel > .viewport');
   const settled = (page: Page) =>
     viewport(page).evaluate((v) => {
       const page = v.clientWidth;
@@ -178,7 +178,7 @@ test.describe('carousel', () => {
   test('every page stops a swipe: one page per swipe, however fast (decision 0048)', async ({ page }) => {
     await open(page, 'containers-carousel--lines');
     const stops = await page
-      .locator('.adw-carousel > .viewport > *')
+      .locator('.cpui-carousel > .viewport > *')
       .evaluateAll((pages) => pages.map((p) => getComputedStyle(p).scrollSnapStop));
     expect(stops.length).toBeGreaterThan(1);
     for (const stop of stops) expect(stop).toBe('always');
@@ -198,7 +198,7 @@ test.describe('carousel', () => {
 
 test.describe('column view', () => {
   const headers = (page: Page) =>
-    page.locator('table.adw-column-view > thead > tr:first-child > th:not(.cdk-drag-preview, .cdk-drag-placeholder)');
+    page.locator('table.cpui-column-view > thead > tr:first-child > th:not(.cdk-drag-preview, .cdk-drag-placeholder)');
 
   test('columns reorder by dragging; neighbours slide, the dragged header follows the pointer', async ({ page }) => {
     await open(page, 'lists-column-view--reorder-and-resize-columns', light, true);
@@ -209,7 +209,7 @@ test.describe('column view', () => {
     let mid: { neighbourTransition: string; previewTransition: string; lag: number } | null = null;
     await drag(page, from, to, async () => {
       mid = await page.evaluate((pointerX) => {
-        const row = document.querySelector('table.adw-column-view > thead > tr:first-child')!;
+        const row = document.querySelector('table.cpui-column-view > thead > tr:first-child')!;
         const preview = row.querySelector<HTMLElement>('.cdk-drag-preview')!;
         const neighbour = row.querySelector<HTMLElement>('th:not(.cdk-drag-preview, .cdk-drag-placeholder)')!;
         const box = preview.getBoundingClientRect();
@@ -231,7 +231,7 @@ test.describe('column view', () => {
 
   test('rows reorder by dragging', async ({ page }) => {
     await open(page, 'lists-column-view--reorder-rows', light, true);
-    const rows = page.locator('table.adw-column-view > tbody > tr:not(.cdk-drag-preview, .cdk-drag-placeholder)');
+    const rows = page.locator('table.cpui-column-view > tbody > tr:not(.cdk-drag-preview, .cdk-drag-placeholder)');
     const first = await rows.first().locator('td').first().textContent();
     const from = await centre(rows.first());
     const third = (await rows.nth(2).boundingBox())!;
@@ -271,11 +271,11 @@ test('a dragged tab follows the pointer without lag and stays in the tab bar', a
 
 test('the alert dialog box is no wider than its content (no trailing space)', async ({ page }) => {
   await open(page, 'overlays-alert-dialog--default');
-  const sheet = page.locator('.adw-dialog-sheet.alert');
+  const sheet = page.locator('.cpui-dialog-sheet.alert');
   await expect(sheet).toBeVisible();
   const { sheetWidth, contentWidth, max } = await sheet.evaluate((el) => ({
     sheetWidth: el.getBoundingClientRect().width,
-    contentWidth: el.querySelector('.adw-alert-dialog')!.getBoundingClientRect().width,
+    contentWidth: el.querySelector('.cpui-alert-dialog')!.getBoundingClientRect().width,
     max: 23.25 * parseFloat(getComputedStyle(document.documentElement).fontSize),
   }));
   expect(sheetWidth).toBeLessThanOrEqual(max + 0.5);
@@ -285,7 +285,7 @@ test('the alert dialog box is no wider than its content (no trailing space)', as
 test('spin row buttons are circular, the last one too', async ({ page }) => {
   await open(page, 'lists-boxed-list--value-rows');
   const radii = await page
-    .locator('.adw-spin-row .suffixes > .adw-spin-button > .adw-spin-button-button')
+    .locator('.cpui-spin-row .suffixes > .cpui-spin-button > .cpui-spin-button-button')
     .evaluateAll((buttons) => buttons.map((b) => getComputedStyle(b).borderRadius));
   expect(radii.length).toBeGreaterThan(1);
   for (const radius of radii) expect(radius).toBe('50%');
@@ -294,9 +294,9 @@ test('spin row buttons are circular, the last one too', async ({ page }) => {
 test.describe('OpenDyslexic', () => {
   test('homogeneous toggles are as wide as the widest and no label is cut', async ({ page }) => {
     await open(page, 'controls-toggle-group--content', dyslexic);
-    const groups = await page.locator('.adw-toggle-group.homogeneous').evaluateAll((all) =>
+    const groups = await page.locator('.cpui-toggle-group.homogeneous').evaluateAll((all) =>
       all.map((g) =>
-        Array.from(g.querySelectorAll<HTMLElement>(':scope > .adw-toggle')).map((t) => ({
+        Array.from(g.querySelectorAll<HTMLElement>(':scope > .cpui-toggle')).map((t) => ({
           width: Math.round(t.getBoundingClientRect().width),
           clipped: t.scrollWidth > t.clientWidth + 1,
         })),
@@ -328,14 +328,14 @@ test.describe('OpenDyslexic', () => {
 
 test('a view stack page keeps its width while hidden, so switching back does not flash narrow text', async ({ page }) => {
   await open(page, 'dialogs-preferences-dialog--pages');
-  const tabs = page.locator('.adw-preferences-dialog [role=tab]:visible');
+  const tabs = page.locator('.cpui-preferences-dialog [role=tab]:visible');
   await expect(tabs.first()).toBeVisible();
   // Show another page, then look at the first (now hidden) page's clamp.
   await tabs.nth(1).click();
-  const sizes = await page.locator('.adw-preferences-dialog .adw-view-stack > .adw-view-stack-page').evaluateAll((pages) =>
+  const sizes = await page.locator('.cpui-preferences-dialog .cpui-view-stack > .cpui-view-stack-page').evaluateAll((pages) =>
     pages.map((p) => ({
       hidden: (p as HTMLElement).hidden,
-      clamps: Array.from(p.querySelectorAll<HTMLElement>('.adw-clamp')).map((c) => c.style.getPropertyValue('--ac-clamp-size')),
+      clamps: Array.from(p.querySelectorAll<HTMLElement>('.cpui-clamp')).map((c) => c.style.getPropertyValue('--cpui-clamp-size')),
     })),
   );
   const hidden = sizes.filter((p) => p.hidden).flatMap((p) => p.clamps);

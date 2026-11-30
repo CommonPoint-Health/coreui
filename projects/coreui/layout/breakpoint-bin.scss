@@ -1,0 +1,16 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// CpuiBreakpointBin (`.cpui-breakpoint-bin`). libadwaita has no style rules for it; like a GtkWidget bin it lays
+// out one child at its full size, and has no minimum size of its own (adw-breakpoint-bin.c).
+
+@layer cpui.components {
+  .cpui-breakpoint-bin {
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    min-inline-size: 0;
+    min-block-size: 0;
+    // A named container, so styles inside follow the bin too: `cpui.breakpoint(…, $in: bin)` (decision 0039).
+    // Inline size only: size containment would collapse a bin without a set height. Its natural width
+    // becomes 0 as well, which the bin's own rule (size it from its container) already asks for.
+    container: cpui-breakpoint-bin / inline-size;
+  }
+}

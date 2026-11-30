@@ -1,0 +1,44 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Derived from libadwaita src/stylesheet/widgets/_lists.scss (row.combo) and src/adw-combo-row.ui
+// (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
+
+@use '../styles/mixins' as *;
+
+@layer cpui.components {
+  .cpui-combo-row {
+    // adw-combo-row.ui "current": the selected item at the end, ellipsized at
+    // 20 characters (setup_item max-width-chars), in the row's colour (listview.inline).
+    .suffixes > .current {
+      max-inline-size: 20ch;
+      overflow-x: clip;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      unicode-bidi: plaintext;
+    }
+
+    .suffixes > .arrow-box {
+      display: flex;
+      align-items: center;
+
+      &[hidden] {
+        display: none;
+      }
+    }
+
+    // adw: row.combo image.dropdown-arrow:disabled (L320–322)
+    &.disabled .dropdown-arrow {
+      filter: opacity(var(--disabled-opacity));
+    }
+
+    // The row's focus ring is drawn for its activator (list.scss); the error ring as the entry row's.
+    &:has(> .cpui-row-activator[aria-invalid='true']) .suffixes > .current {
+      color: var(--error-color);
+    }
+  }
+
+  // adw: row.combo popover > contents (L337–346): at least 120px; the search bar has a 6px margin
+  // (the dropdown's search bar padding, dropdown.scss).
+  .adw-dropdown-popup.combo {
+    min-inline-size: 120px;
+  }
+}

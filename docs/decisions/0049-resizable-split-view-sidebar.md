@@ -4,21 +4,21 @@ Date: 2026-11-23 · Status: accepted (maintainer, 2026-11-27)
 
 ## Context
 
-libadwaita's split views (AdwNavigationSplitView, AdwOverlaySplitView) are not
+libadwaita's split views (CpuiNavigationSplitView, CpuiOverlaySplitView) are not
 user-resizable: the sidebar takes `sidebar-width-fraction` of the view, between
 `min-sidebar-width` and `max-sidebar-width`. On the desktop web, users expect to
 widen a sidebar with long labels (patient names, order names) or narrow it for
 more content, and apps such as the demo want that without rebuilding their shell
-on `adw-paned`.
+on `cpui-paned`.
 
-Nesting the split view's panes in an `AdwPaned` was rejected: the split views'
+Nesting the split view's panes in an `CpuiPaned` was rejected: the split views'
 grid layout drives the collapse transitions, swipes, the overlay sidebar and the
 pane classes, and the paned's minimum-size measuring and position model do not
 know the min / max sidebar widths in sp.
 
 Platform-First (0041): HTML has no splitter element; CSS `resize` only works on
 an element's own bottom-end corner, has no keyboard support and no ARIA; the CDK
-has no splitter. So the handle is our own code, built like AdwPaned's divider.
+has no splitter. So the handle is our own code, built like CpuiPaned's divider.
 
 ## Decision
 
@@ -29,11 +29,11 @@ has no splitter. So the handle is our own code, built like AdwPaned's divider.
   and sp keep following the text size. Apps bind `sidebarWidth` to save it.
 - The handle shows only while the panes are side by side and the sidebar is
   shown; collapsed (navigation view or overlay) there is nothing to resize.
-- It reuses AdwPaned's divider pattern (0015): `role=separator`, a tab stop,
+- It reuses CpuiPaned's divider pattern (0015): `role=separator`, a tab stop,
   `aria-orientation=vertical`, `aria-valuenow` the sidebar's share of the view
   in percent, `aria-valuemin` / `aria-valuemax` the shares of the min / max
   widths, `aria-valuetext` with the percentage and the pixels, `aria-controls`
-  the sidebar. Name "Resize Sidebar" (`adw.split-view.resize-sidebar`).
+  the sidebar. Name "Resize Sidebar" (`cpui.split-view.resize-sidebar`).
 - Pointer area 24px across the sidebar's inner edge (WCAG 2.5.8). No line of its
   own: the sidebar pane's border is the visual divider; the focus ring is drawn
   on a 2px line at the edge, which forced colours keep. The browser's own outline around

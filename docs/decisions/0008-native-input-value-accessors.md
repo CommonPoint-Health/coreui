@@ -5,7 +5,7 @@ Date: 2026-11-14 · Status: accepted
 ## Context
 
 CLAUDE.md §5 says every form control implements `ControlValueAccessor`.
-`AdwCheck` styles a native `<input type="checkbox">` / `<input type="radio">`.
+`CpuiCheck` styles a native `<input type="checkbox">` / `<input type="radio">`.
 Angular already binds these with `CheckboxControlValueAccessor` and
 `RadioControlValueAccessor`. The radio accessor keeps a registry of radios
 that share a `name` and a form control. A custom accessor would take
@@ -25,7 +25,7 @@ element (`{ self: true, optional: true }`) and set `aria-invalid="true"`
 while the control is invalid and touched or dirty. Each such component's
 harness drives the native input.
 
-Components that are not native inputs (`AdwToggleButton`, `AdwSwitch`,
+Components that are not native inputs (`CpuiToggleButton`, `CpuiSwitch`,
 later dropdowns and spin buttons) implement `ControlValueAccessor`
 themselves.
 

@@ -6,13 +6,13 @@ Date: 2026-11-15 · Status: accepted (M6 Domain D)
 
 Two M3 deferred items: GMenu sections with the `inline-buttons` /
 `circular-buttons` display hints (gtkmenusectionbox.c, `_menus.scss`
-L10–56), and AdwToast:custom-title. Neither GMenu models nor GtkWidgets exist
+L10–56), and CpuiToast:custom-title. Neither GMenu models nor GtkWidgets exist
 here, and APG Menu is a single vertical list of items.
 
 ## Decision
 
-- **Sections.** `adw-menu-section` gets `displayHint` (`inline-buttons` |
-  `circular-buttons`). Its items stay `adw-menu-item` elements with their roles
+- **Sections.** `cpui-menu-section` gets `displayHint` (`inline-buttons` |
+  `circular-buttons`). Its items stay `cpui-menu-item` elements with their roles
   (menuitem, menuitemcheckbox, menuitemradio) and gain `iconName` (GMenu
   `verb-icon`). In such a section an item with an icon shows only the icon
   (gtkmodelbutton.c "iconic"): the label stays in the DOM, visually hidden, as
@@ -24,7 +24,7 @@ here, and APG Menu is a single vertical list of items.
   indicator spacer, and the label names the group (`aria-labelledby`).
 - **Tooltips.** gtkmodelbutton.c uses an iconic button's label as its
   tooltip. Here it is the native `title` (the label's text, kept in step with
-  a MutationObserver). `AdwTooltip`'s text is an input that only a template can
+  a MutationObserver). `CpuiTooltip`'s text is an input that only a template can
   set, so a menu item cannot drive it from its own label. The `title` equals the
   accessible name, so screen readers do not repeat it.
 - **Keys.** A row counts as one line of the menu: Up / Down (and Home / End)
@@ -39,7 +39,7 @@ here, and APG Menu is a single vertical list of items.
   no web equivalent and a template already covers bold text, icons and links.
   libadwaita announces a custom-titled toast as just "A toast appeared"; here
   the template's rendered text is read once it is drawn and announced with the
-  same `adw.toast.appeared-*` strings, so the announcement says what the toast says.
+  same `cpui.toast.appeared-*` strings, so the announcement says what the toast says.
 
 ## Consequences
 

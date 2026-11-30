@@ -1,0 +1,63 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Derived from libadwaita src/adw-fading-label.c (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
+//
+// libadwaita's stylesheet has no fading label rules: the C code places the label
+// (size_allocate) and masks it (snapshot). FADE_WIDTH is 18px.
+
+@use '../styles/mixins' as *;
+
+$fade-width: 18px;
+
+@layer cpui.components {
+  .cpui-fading-label {
+    // Flex, so the line is as tall as the label (an inline-block's content area can be taller than its line).
+    display: flex;
+    // adw_fading_label_measure: no minimum width.
+    min-inline-size: 0;
+    // Clipped along the line only: tall glyphs (OpenDyslexic) may reach past the line box.
+    // `overflow-inline` is not in Chrome; labels are horizontal text, so x is the inline axis.
+    overflow-x: clip;
+    overflow-y: visible;
+    // The mask repeats down over that overflow instead of cutting it.
+    mask-clip: no-clip;
+    white-space: nowrap;
+    --cpui-fading-label-to-end: 90deg;
+
+    > .label {
+      flex: none;
+      position: relative;
+      // adw_fading_label_size_allocate: offset = (width - label width) × align. `inset` takes
+      // the line's width, `translate` the label's.
+      inset-inline-start: calc(100% * var(--cpui-fading-label-align, 0));
+      translate: calc(-100% * var(--cpui-fading-label-align, 0));
+    }
+
+    &:dir(rtl) > .label {
+      translate: calc(100% * var(--cpui-fading-label-align, 0));
+    }
+
+    // adw_fading_label_snapshot: an inverted-alpha mask with a gradient over each cut edge.
+    // Gradients have no logical directions: the angle points to the inline end (90deg, -90deg in RTL).
+    &:dir(rtl) {
+      --cpui-fading-label-to-end: -90deg;
+    }
+
+    &.fade-start {
+      mask-image: linear-gradient(var(--cpui-fading-label-to-end), transparent, black $fade-width);
+    }
+
+    &.fade-end {
+      mask-image: linear-gradient(calc(var(--cpui-fading-label-to-end) + 180deg), transparent, black $fade-width);
+    }
+
+    &.fade-start.fade-end {
+      mask-image: linear-gradient(
+        var(--cpui-fading-label-to-end),
+        transparent,
+        black $fade-width,
+        black calc(100% - #{$fade-width}),
+        transparent
+      );
+    }
+  }
+}

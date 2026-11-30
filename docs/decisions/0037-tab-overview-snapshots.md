@@ -4,7 +4,7 @@ Date: 2026-11-22 · Status: proposed (M6 Domain E)
 
 ## Context
 
-AdwTabOverview (adw-tab-overview.c, adw-tab-grid.c, adw-tab-thumbnail.c) shows a tab view's pages as a
+CpuiTabOverview (adw-tab-overview.c, adw-tab-grid.c, adw-tab-thumbnail.c) shows a tab view's pages as a
 grid of live thumbnails: GTK paints each page's widget tree into a texture (`GtkWidgetPaintable`),
 refreshed while the overview is open. The web has no way to paint an element into an image without
 re-rendering it (`element()` in CSS is Firefox-only; canvas rendering of DOM needs a library and loses
@@ -31,18 +31,18 @@ listeners, or duplicates side effects (requests, timers) in a second instance.
   in RTL), Home / End, Enter shows the page, Delete / Backspace closes it (not pinned ones). Escape
   closes the search, then the overview; Ctrl / ⌘+F or typing (the search bar's key capture) searches.
   Focus returns to where it was when the overview closes.
-- **Search** matches the title, tooltip and a new `AdwTabPage` input, `keyword` (AdwTabPage:keyword),
+- **Search** matches the title, tooltip and a new `CpuiTabPage` input, `keyword` (CpuiTabPage:keyword),
   case-insensitively.
 - **Grid**: a CSS grid with columns between 100px and 360px (adw-tab-grid.c), pinned pages in their
   own grid above. The open animation is a 250 ms fade and scale (reduced motion: none); GTK's
   thumbnail-to-page zoom transition is not ported.
-- **`AdwTabButton`** (`button[adw-tab-button]`) extends the shared button base: tab counter icon with
+- **`CpuiTabButton`** (`button[cpui-tab-button]`) extends the shared button base: tab counter icon with
   the number (`.small` from 10, the overflow icon from 100), the internal indicator bin's dot when a
   page other than the selected one needs attention, and opens `[overview]`.
-- Icons the set lacks are aliases: `adw-tab-new-symbolic` → `plus-framed-symbolic`,
-  `adw-tab-unpin-symbolic` → `view-pin-symbolic`, both identical to the upstream drawings.
+- Icons the set lacks are aliases: `cpui-tab-new-symbolic` → `plus-framed-symbolic`,
+  `cpui-tab-unpin-symbolic` → `view-pin-symbolic`, both identical to the upstream drawings.
 - **Not ported:** drag and drop between thumbnails (Domain F), `extra-drag-*`, `show-start/end-title-buttons`
-  (the overview has no window controls on the web), `AdwTabOverview::extra-drag-drop`.
+  (the overview has no window controls on the web), `CpuiTabOverview::extra-drag-drop`.
 
 ## Consequences
 

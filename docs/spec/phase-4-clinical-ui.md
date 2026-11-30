@@ -8,14 +8,14 @@ Angular"). Starts when Phase 3 is done. Status: **draft**, review first.
 Give CommonPoint apps the clinical, form and data components they need, using as little new
 code as possible. Terra supplies API shape, behaviour, accessibility and translation strings;
 it never supplies styles (CLAUDE.md §1, §12). Clinical components live under the
-`adwaita-clinical/clinical/…` entry points with the `adw-` prefix.
+`commonpoint-health-coreui/clinical/…` entry points with the `cpui-` prefix.
 
 ## Starting point
 
 `terra-mapping.md` was drafted on 2026-11-14, before Phase 1 was finished. Re-review every row
 against the library as it stands after Phases 2a and 3, then answer three questions in order.
 
-### 1. Which Terra components can Adwaita Clinical replace completely?
+### 1. Which Terra components can CommonPoint Health CoreUI replace completely?
 
 Disposition **Adwaita**: an existing widget (or a recipe from Phase 3) covers what the Terra
 package is for. Nothing is ported; the mapping row points to the widget and the docs page.
@@ -50,11 +50,11 @@ Adapt during the review.
 ### Carried over from Phase 1
 
 - **Date picker: disabling single days.** Terra's date picker has `excludeDates`, `includeDates`
-  and `filterDate`; `AdwCalendar` only limits a range (`min` / `max`) and marks days
-  (`markedDays`). Decide whether per-day disabling is folded into `AdwCalendar` (e.g. a
+  and `filterDate`; `CpuiCalendar` only limits a range (`min` / `max`) and marks days
+  (`markedDays`). Decide whether per-day disabling is folded into `CpuiCalendar` (e.g. a
   `disabledDays` list or function, like `markedDays`). Phase 1's "calendar day details" item
   was closed: GTK 4 has no day details to port (`status.md`, M3 deferred items).
-- **Dialog-style date picker.** Whether a date picker built from AdwDialog + AdwCalendar is
+- **Dialog-style date picker.** Whether a date picker built from CpuiDialog + CpuiCalendar is
   needed beside the planned popover one (`terra-mapping.md`, terra-date-picker), or is a recipe.
 
 ## Rules

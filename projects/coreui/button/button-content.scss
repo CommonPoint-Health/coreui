@@ -1,0 +1,32 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Derived from libadwaita src/stylesheet/widgets/_buttons.scss (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
+
+@layer cpui.components {
+  // adw: _buttons.scss  buttoncontent (L626–645). GTK's inner box is the host.
+  .cpui-button-content {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--cpui-spacing);
+    min-inline-size: 0;
+
+    > .cpui-button-content-label {
+      font-weight: 700;
+      padding-inline-end: 2px;
+    }
+
+    // adw: CpuiButtonContent:can-shrink → the label ellipsizes.
+    &.can-shrink > .cpui-button-content-label {
+      min-inline-size: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  // The button may shrink below its content only when the content can.
+  .cpui-button:has(> .adw-button-content.can-shrink) {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+}

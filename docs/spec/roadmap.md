@@ -30,7 +30,7 @@ definition of done (§11) and the "Don't" list (§12).
 
 ## Reference sources added for these phases
 
-All under `AC_REFERENCE_DIR`, read-only (CLAUDE.md §1):
+All under `CPUI_REFERENCE_DIR`, read-only (CLAUDE.md §1):
 
 | Folder | Phase | Use it for |
 |---|---|---|

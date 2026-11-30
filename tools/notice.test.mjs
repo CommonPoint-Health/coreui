@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-// The about dialog's library credits (ADW_LIBRARY_CREDITS, decision 0067) must say what NOTICE says:
+// The about dialog's library credits (CPUI_LIBRARY_CREDITS, decision 0067) must say what NOTICE says:
 // one `works` entry per NOTICE section, with the same name and licence, and the library's own licence.
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 
 const notice = readFileSync(new URL('../NOTICE', import.meta.url), 'utf8');
 const credits = readFileSync(
-  new URL('../projects/adwaita-clinical/dialog/library-credits.ts', import.meta.url),
+  new URL('../projects/coreui/dialog/library-credits.ts', import.meta.url),
   'utf8',
 );
 
@@ -51,5 +51,5 @@ test('every NOTICE section is credited with the same licence, and nothing else i
 test("the library's own licence matches NOTICE", () => {
   assert.match(notice, /GNU Lesser General Public License, version 3 or \(at your\s+option\) any later version/);
   assert.match(credits, /license:\s*'LGPL-3\.0-or-later'/);
-  assert.match(credits, /name:\s*'Adwaita Clinical'/);
+  assert.match(credits, /name:\s*'CommonPoint Health CoreUI'/);
 });

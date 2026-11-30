@@ -15,7 +15,7 @@ targets (2.5.8) and a single-pointer alternative to dragging (2.5.7).
 - The divider is `role=separator`, focusable, with `aria-valuenow` the start
   pane's share in percent (0–100), `aria-valuetext` with the percentage and the
   pixels, and `aria-controls` the start pane. Its name is `label`, default
-  "Resize Panes" (`adw.paned.handle`).
+  "Resize Panes" (`cpui.paned.handle`).
 - The pointer area is 24px across the divider (GTK: 13px for a 1px handle).
 - Keys follow gtk_paned_move_handle: 1px per arrow, 75px with Ctrl or Page Up /
   Down, Home / End to the limits, Escape back to the position at focus, F8 from

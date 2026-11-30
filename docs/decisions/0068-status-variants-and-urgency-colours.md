@@ -12,10 +12,10 @@ level between *warning* and *critical*: libadwaita has success, warning and erro
 ## Decision
 
 - **Urgency colours.** Two levels are added beside libadwaita's semantic colours, built the same
-  way (fill, text on the fill, standalone text colour): `--ac-urgent-bg-color` /
+  way (fill, text on the fill, standalone text colour): `--cpui-urgent-bg-color` /
   `-fg-color` / `-color` (GNOME orange: orange-3 light, orange-4 dark; the fill darkened in OKLab
   until white text reaches 4.5:1, as `_contrast.scss` does for libadwaita's white-text fills)
-  and `--ac-critical-*` (pink #cd2aa1, the maintainer's choice, 4.7:1 with white; same AA
+  and `--cpui-critical-*` (pink #cd2aa1, the maintainer's choice, 4.7:1 with white; same AA
   treatment). Error stays libadwaita's red, for system errors: orange = urgent, red = error,
   pink = critical. `.urgent` and `.critical` utility
   classes work like libadwaita's `.error` (`_urgency.scss`).
@@ -33,8 +33,8 @@ level between *warning* and *critical*: libadwaita has success, warning and erro
 - **One status type for every contextual variant.** `StatusVariant` (`success`, `warning`,
   `error`, `urgent`, `critical`) is exported from the root entry point; badges, toasts and
   banners add their own neutral value to it. The same `variant` input is on:
-  - chips (`adw-chip`, toggle chips: a selected one takes the status fill) and the tag entry;
-  - entries and fields: `input[adw-entry]` / `textarea` and their wrappers, spin button, dropdown
+  - chips (`cpui-chip`, toggle chips: a selected one takes the status fill) and the tag entry;
+  - entries and fields: `input[cpui-entry]` / `textarea` and their wrappers, spin button, dropdown
     (button and autocomplete), multi combo, date, date-range, date-time and time entries,
     editable label, entry row, combo row (its shown value) and spin row;
   - level bars and progress bars (the fill only).
@@ -48,13 +48,13 @@ level between *warning* and *critical*: libadwaita has success, warning and erro
 - Colour alone never carries the status (WCAG 1.4.1): the field's hint, the chip's or bar's
   label, or an icon says it.
 - Every place that restates the standalone status colours on another surface (the toast, the
-  `osd` mixin, the OSD toggle group) restates `--ac-urgent-color` and `--ac-critical-color` too.
+  `osd` mixin, the OSD toggle group) restates `--cpui-urgent-color` and `--cpui-critical-color` too.
 - Icons: success `circle-check-symbolic`, warning `dialog-warning-symbolic`, error and critical
   `dialog-error-symbolic`, urgent `alarm-clock-symbolic`.
 - Forced colours: toasts and banners keep their system colours; the icon carries the status.
 
 ## Consequences
 
-- New strings `adw.status.*` and `adw.toast.status-title`.
+- New strings `cpui.status.*` and `cpui.toast.status-title`.
 - Apps that want urgent / critical colours elsewhere (rows, text) use the utility classes or
-  the `--ac-urgent-*` / `--ac-critical-*` properties.
+  the `--cpui-urgent-*` / `--cpui-critical-*` properties.

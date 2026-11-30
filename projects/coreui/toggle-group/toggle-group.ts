@@ -1,0 +1,227 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Behaviour modelled on libadwaita src/adw-toggle-group.c (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ElementRef,
+  Injector,
+  OnInit,
+  ViewEncapsulation,
+  booleanAttribute,
+  computed,
+  contentChildren,
+  forwardRef,
+  inject,
+  input,
+  model,
+  signal,
+} from '@angular/core';
+import { Directionality } from '@angular/cdk/bidi';
+import { FocusKeyManager } from '@angular/cdk/a11y';
+import { NG_VALUE_ACCESSOR } from '@angular/forms';
+import { CpuiButtonContent } from 'commonpoint-health-coreui/button';
+import { CpuiIcon } from 'commonpoint-health-coreui/icon';
+import { __trackInvalid, __CpuiValueAccessor } from 'commonpoint-health-coreui';
+
+/**
+ * One option of an `cpui-toggle-group` (CpuiToggle): a native `<button>` with
+ * `role="radio"`. Its `name` is the group's value when it is active.
+ *
+ * Content is text, an `<cpui-icon>` (give it an `aria-label`) or an
+ * `<cpui-button-content>`.
+ */
+@Component({
+  selector: 'button[cpui-toggle]',
+  exportAs: 'cpuiToggle',
+  template: '<ng-content />',
+  encapsulation: ViewEncapsulation.None,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    class: 'cpui-toggle',
+    type: 'button',
+    role: 'radio',
+    '[attr.aria-checked]': 'checked() ? "true" : "false"',
+    '[attr.tabindex]': 'group.tabStop() === this ? 0 : -1',
+    '[attr.disabled]': 'isDisabled() ? "" : null',
+    '[class.text-button]': 'kind() === "text"',
+    '[class.image-button]': 'kind() === "image"',
+    '[class.image-text-button]': 'kind() === "image-text"',
+    '(click)': 'group.select(this)',
+  },
+})
+export class CpuiToggle {
+  protected readonly group = inject(CpuiToggleGroup);
+  /** @internal */
+  readonly el = inject<ElementRef<HTMLButtonElement>>(ElementRef).nativeElement;
+
+  /** The value this toggle stands for (CpuiToggle:name). */
+  readonly name = input.required<string>();
+  /** Disables this toggle only (CpuiToggle:enabled = false). */
+  readonly disabled = input(false, { transform: booleanAttribute });
+
+  /** Whether this toggle is the active one. */
+  readonly checked = computed(() => this.group.active() === this.name());
+  /** Disabled by its own input or by the group. */
+  readonly isDisabled = computed(() => this.disabled() || this.group.isDisabled());
+
+  private readonly contents = contentChildren(CpuiButtonContent);
+  private readonly icons = contentChildren(CpuiIcon);
+  protected readonly kind = computed<'text' | 'image' | 'image-text'>(() => {
+    if (this.contents().length > 0) return 'image-text';
+    if (this.icons().length > 0) return 'image';
+    return 'text';
+  });
+
+  /** @internal */
+  getLabel(): string {
+    return this.el.textContent?.trim() ?? '';
+  }
+
+  /** @internal */
+  focus(): void {
+    this.el.focus();
+  }
+}
+
+class ToggleKeyOption {
+  constructor(readonly toggle: CpuiToggle) {}
+  get disabled(): boolean {
+    return this.toggle.isDisabled();
+  }
+  getLabel(): string {
+    return this.toggle.getLabel();
+  }
+  focus(): void {
+    this.toggle.focus();
+  }
+}
+
+/**
+ * A set of mutually exclusive toggles (CpuiToggleGroup), exposed as a radio
+ * group (APG Radio Group). Its value is the `name` of the active toggle, or
+ * null; bind it with `[(active)]` or Angular forms.
+ *
+ * ```html
+ * <cpui-toggle-group [(active)]="view" aria-label="View">
+ *   <button cpui-toggle name="grid" aria-label="Grid"><cpui-icon name="view-grid-symbolic" /></button>
+ *   <button cpui-toggle name="list" aria-label="List"><cpui-icon name="view-list-symbolic" /></button>
+ * </cpui-toggle-group>
+ * ```
+ *
+ * Keyboard: Tab reaches the active toggle (or the first enabled one); the
+ * arrow keys move to the previous / next enabled toggle and activate it,
+ * mirrored in right-to-left text; Space activates the focused toggle.
+ * libadwaita's arrows only move focus; this follows the APG pattern and
+ * native radio buttons instead.
+ *
+ * Give the group a label (`aria-label` / `aria-labelledby`).
+ */
+@Component({
+  selector: 'cpui-toggle-group',
+  exportAs: 'cpuiToggleGroup',
+  template: '<ng-content />',
+  styleUrl: './toggle-group.scss',
+  encapsulation: ViewEncapsulation.None,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => CpuiToggleGroup), multi: true }],
+  host: {
+    class: 'cpui-toggle-group',
+    role: 'radiogroup',
+    '[class.vertical]': 'vertical()',
+    '[class.homogeneous]': 'homogeneous()',
+    '[class.flat]': 'flat()',
+    '[class.round]': 'round()',
+    '[class.osd]': 'osd()',
+    '[class.disabled]': 'isDisabled()',
+    '[attr.aria-orientation]': 'vertical() ? "vertical" : null',
+    '[attr.aria-disabled]': 'isDisabled() ? "true" : null',
+    '[attr.aria-invalid]': 'invalid() ? "true" : null',
+    '(keydown)': 'onKeydown($event)',
+    '(focusout)': 'onFocusout($event)',
+  },
+})
+export class CpuiToggleGroup extends __CpuiValueAccessor<string | null> implements OnInit {
+  private readonly injector = inject(Injector);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly dir = inject(Directionality);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+
+  /** Name of the active toggle, or null (CpuiToggleGroup:active-name). */
+  readonly active = model<string | null>(null);
+  /** How the toggles are laid out (GtkOrientable). */
+  readonly orientation = input<'horizontal' | 'vertical'>('horizontal');
+  protected readonly vertical = computed(() => this.orientation() === 'vertical');
+  /** Give every toggle the same size (CpuiToggleGroup:homogeneous). */
+  readonly homogeneous = input(false, { transform: booleanAttribute });
+  /** No background; the active toggle uses the selection colour (`.flat`). */
+  readonly flat = input(false, { transform: booleanAttribute });
+  /** Fully rounded (`.round`). */
+  readonly round = input(false, { transform: booleanAttribute });
+  /** For use over content such as images (`.osd`). */
+  readonly osd = input(false, { transform: booleanAttribute });
+  /** Disables every toggle. */
+  readonly disabled = input(false, { transform: booleanAttribute });
+
+  /** @internal */
+  readonly isDisabled = computed(() => this.disabled() || this.formDisabled());
+  protected readonly invalid = signal(false);
+
+  private readonly toggles = contentChildren(CpuiToggle, { descendants: true });
+  private keyManager: FocusKeyManager<ToggleKeyOption> | null = null;
+  private keyOptions: ToggleKeyOption[] = [];
+
+  /** @internal The toggle that is in the tab order: the active one, else the first enabled. */
+  readonly tabStop = computed<CpuiToggle | undefined>(() => {
+    const enabled = this.toggles().filter((t) => !t.isDisabled());
+    return enabled.find((t) => t.checked()) ?? enabled[0];
+  });
+
+
+  ngOnInit(): void {
+    this.keyOptions = [...this.toggles()].map((toggle) => new ToggleKeyOption(toggle));
+    this.keyManager = new FocusKeyManager<ToggleKeyOption>(this.keyOptions)
+      .withWrap()
+      .withHomeAndEnd()
+      .withTypeAhead()
+      .skipPredicate((option) => option.disabled);
+    __trackInvalid(this.injector, this.destroyRef, this.invalid);
+  }
+
+  /** @internal Makes `toggle` active, as a click does. */
+  select(toggle: CpuiToggle): void {
+    if (toggle.isDisabled() || toggle.checked()) return;
+    this.active.set(toggle.name());
+    this.onChange(toggle.name());
+  }
+
+  protected onKeydown(event: KeyboardEvent): void {
+    const manager = this.keyManager;
+    if (!manager) return;
+    const rtl = this.dir.value === 'rtl';
+    manager
+      .withVerticalOrientation(true)
+      .withHorizontalOrientation(rtl ? 'rtl' : 'ltr');
+    const currentToggle = this.toggles().find((toggle) => toggle.el === event.target);
+    if (!currentToggle) return;
+    const current = this.keyOptions.find((option) => option.toggle === currentToggle);
+    if (!current) return;
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      this.select(current.toggle);
+      return;
+    }
+    manager.setActiveItem(current);
+    manager.onKeydown(event);
+    const next = manager.activeItem;
+    if (next) this.select(next.toggle);
+  }
+
+  protected onFocusout(event: FocusEvent): void {
+    if (!this.host.contains(event.relatedTarget as Node | null)) this.onTouched();
+  }
+
+  writeValue(value: string | null): void {
+    this.active.set(value ?? null);
+  }
+}

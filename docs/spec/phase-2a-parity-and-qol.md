@@ -18,7 +18,7 @@ comment in `status.md`.
 
 ## Domain A: Skeleton loader (accepted)
 
-`AdwSkeleton`, entry point `skeleton`. libadwaita has no skeleton, so there is no upstream source;
+`CpuiSkeleton`, entry point `skeleton`. libadwaita has no skeleton, so there is no upstream source;
 record the design in a decision.
 
 - **Shapes:** text lines (count, last line shorter), circle (avatar), rectangle (media, card).
@@ -31,7 +31,7 @@ record the design in a decision.
 - **Accessibility:** the skeleton is hidden from assistive technology; the region that is
   loading carries `aria-busy="true"` and announces once ("Loading…", `$localize`). Document the
   pattern rather than hiding it inside the component.
-- **Composition:** recipes for skeleton rows in `adw-list-box`, a skeleton card, and placeholder
+- **Composition:** recipes for skeleton rows in `cpui-list-box`, a skeleton card, and placeholder
   rows in the column view. Check whether the column view and grid view should accept a
   `loading` state directly.
 - **Platform first:** a plain element with a class should be enough for most uses; a component
@@ -50,7 +50,7 @@ record the design in a decision.
 
    | Class | Meaning | Outcome |
    |---|---|---|
-   | Covered | an Adwaita Clinical component does it | nothing; note the mapping for Phase 3 |
+   | Covered | an CommonPoint Health CoreUI component does it | nothing; note the mapping for Phase 3 |
    | Composed | covered by combining existing components or a pattern | a recipe in Phase 3; no new component |
    | Platform | HTML, CSS or Angular already does it well | a short guide in Phase 3; no component |
    | Gap | needs a new component, directive or service | proposed for this phase |
@@ -62,7 +62,7 @@ record the design in a decision.
      the inventory row's source column. If there is none, say so and record the design in a
      decision.
    - Use only existing design values, mixins and widgets; no new colours or radii unless a
-     decision adds them under an `--ac-` name.
+     decision adds them under an `--cpui-` name.
    - Follow the Platform-First Order and the Angular API style of the existing widgets
      (signal inputs, outputs, CVA, harness).
 
@@ -97,7 +97,7 @@ from the port? Review first; each finding gets a severity and an owner widget.
 **C3 – Fluid UX**
 Bar to meet: input feedback within 100 ms, no layout shift when content loads or overlays open,
 smooth frames during gestures, and motion that matches libadwaita.
-- Check every transition's duration and easing against libadwaita (`adw-timed-animation`,
+- Check every transition's duration and easing against libadwaita (`cpui-timed-animation`,
   `adw-spring-animation`, the stylesheet's transitions). Enter and leave motion should be
   consistent across overlays.
 - Where it fits, use the View Transitions API (for example navigation view pages) on top of
@@ -134,7 +134,7 @@ place to show credits and licences.
 - Source: libadwaita's `adw-about-dialog.c` / `.ui` and `_misc.scss` `dialog.about`. Keep its
   sections (app details, credits, legal, acknowledgements) and drop what does not fit the web
   (debug info, troubleshooting, release notes unless an app asks).
-- Decide in the plan between a component (`AdwAboutDialog` on `AdwDialog` with navigation
+- Decide in the plan between a component (`CpuiAboutDialog` on `CpuiDialog` with navigation
   pages) and a Phase 3 recipe built from the dialog, preferences page and action rows.
 - The library's own legal text (LGPL-3.0-or-later, CC BY-SA 3.0 icons, Terra, fonts, GNOME
   translations) is available as data, so every app shows the same credits without copying
@@ -149,7 +149,7 @@ its own.
 - Under reduced motion the block steps without easing. Keep `aria-busy`, no value.
 
 **D4 – Menu button `active` as a two-way model**
-Phase 1 skipped it as rarely needed. Make `active` a `model()` on `adw-menu-button`, so an app
+Phase 1 skipped it as rarely needed. Make `active` a `model()` on `cpui-menu-button`, so an app
 can open or close the popover from code and bind it with `[(active)]`, as GtkMenuButton's
 `active` property allows. Keep focus return and the existing keyboard behaviour.
 
@@ -160,7 +160,7 @@ can open or close the popover from code and bind it with `[(active)]`, as GtkMen
 Sources: `reference/docs/angular-material/` (Material + CDK), `reference/docs/bootstrap/`,
 `reference/docs/yeti/`. Each capability appears once, under the first framework that has it.
 
-**Covered** (mapping for Phase 3): button, button group (`adwLinked`), button toggle (toggle
+**Covered** (mapping for Phase 3): button, button group (`cpuiLinked`), button toggle (toggle
 group), checkbox / radio (check), slide toggle / switch, input and form control (entry, text
 area), floating labels (entry row), select (dropdown, combo row), slider / range (scale), spin
 button, progress bar, spinner, meter (level bar), avatar, tooltip, popover, menu and context
@@ -169,7 +169,7 @@ menu, dialog, alert dialog, bottom sheet, snack bar / toast, banner, card, list 
 view switchers, stack switcher), sidenav / drawer / offcanvas (split views), toolbar / navbar
 (header bar, toolbar view), table and sort (column view), tree table (column view `tree`),
 carousel, calendar, colour picker, grid list (flow box, grid view), icon, divider and vertical
-rule (separator), placeholder / skeleton (Domain A), drag and drop (`AdwDropTarget`, CDK
+rule (separator), placeholder / skeleton (Domain A), drag and drop (`CpuiDropTarget`, CDK
 drag-drop), breakpoints and container queries (`BreakpointService`, breakpoint bin), clamp /
 center, wrap box / cluster, paned, keyboard shortcuts, focus ring and visually hidden
 utilities, live announcer, bidi (CDK).
@@ -179,21 +179,21 @@ utilities, live announcer, bidi (CDK).
 | Capability | Recipe |
 |---|---|
 | Stepper / wizard | navigation view, carousel or view stack with Back / Next in the header bar; gives apps more layout freedom than a fixed stepper |
-| Standalone tree | `AdwColumnView` with `tree` and one column (add a "hide headers" option if the recipe needs it) |
+| Standalone tree | `CpuiColumnView` with `tree` and one column (add a "hide headers" option if the recipe needs it) |
 | Close button | circular flat button with `window-close-symbolic` |
-| Input group / form adornments / affix | `adwLinked`, entry wrapper icons, buttons |
+| Input group / form adornments / affix | `cpuiLinked`, entry wrapper icons, buttons |
 | Password strength | password entry + level bar offsets |
-| Inline alert | `AdwBanner`; inside content, a card with a status icon and `.warning` / `.error` |
-| Empty and error states | `AdwStatusPage` (and its compact form) |
+| Inline alert | `CpuiBanner`; inside content, a card with a status icon and `.warning` / `.error` |
+| Empty and error states | `CpuiStatusPage` (and its compact form) |
 | Navbar collapse, nav overflow (Priority+) | header bar + view switcher (bar) + breakpoint; overflow into a menu button |
 | Stretched link / clickable card | activatable card or action row |
-| Avatar stack / status dot | avatars in a row; `AdwIndicatorBin` once public |
+| Avatar stack / status dot | avatars in a row; `CpuiIndicatorBin` once public |
 | Labelled divider ("or") | separator + `.caption` |
 | App shell | toolbar view + navigation split view |
 
 **Platform** (short guide, no component): layout primitives (grid, columns, stack, cover,
 frame, layer, overlay, scroller, sidebar / media, masonry); collapse via `details` /
-`hidden="until-found"`; text truncation (or `AdwFadingLabel`); `@media print`; one-time-code
+`hidden="until-found"`; text truncation (or `CpuiFadingLabel`); `@media print`; one-time-code
 input (`autocomplete="one-time-code"`); CDK clipboard, observers, portal, listbox; Bootstrap's
 toggler (Angular bindings).
 
@@ -208,18 +208,18 @@ bars: Phase 5 charts.
 
 | Capability | Component | GNOME source |
 |---|---|---|
-| Breadcrumbs | `AdwBreadcrumbs` | Nautilus path bar |
-| Paginator | `AdwPaginator` | none; decision when planned |
-| Chips / tag entry | `AdwChip`, `AdwChipSet`, `AdwTagEntry` | Nautilus search filter tags |
-| Autocomplete entry | `adwAutocomplete` | `GtkEntryCompletion` (behaviour); APG Combobox |
-| Multi-select combobox | `AdwMultiCombo` | built from chips + autocomplete |
-| Date entry, date range entry | `AdwDateEntry`, `AdwDateRangeEntry`; calendar range mode | GNOME Calendar date selector |
-| Time entry | `AdwTimeEntry` | GNOME Clocks / Calendar time fields |
-| Date and time entry | `AdwDateTimeEntry` | HTML `datetime-local`; built from the date and time entries |
-| Form field and validation | `AdwFormField`, `AdwFieldset`, `AdwValidationSummary` | none (rows carry titles); decision when planned |
-| Badge | `AdwBadge`; public `AdwIndicatorBin` | `AdwIndicatorBin` |
-| Icon link | `AdwIconLink` | `GtkLinkButton` + icon; decision when planned |
-| File drop zone | `AdwFileDropZone` | none (file chooser excluded); decision when planned |
+| Breadcrumbs | `CpuiBreadcrumbs` | Nautilus path bar |
+| Paginator | `CpuiPaginator` | none; decision when planned |
+| Chips / tag entry | `CpuiChip`, `CpuiChipSet`, `CpuiTagEntry` | Nautilus search filter tags |
+| Autocomplete entry | `cpuiAutocomplete` | `GtkEntryCompletion` (behaviour); APG Combobox |
+| Multi-select combobox | `CpuiMultiCombo` | built from chips + autocomplete |
+| Date entry, date range entry | `CpuiDateEntry`, `CpuiDateRangeEntry`; calendar range mode | GNOME Calendar date selector |
+| Time entry | `CpuiTimeEntry` | GNOME Clocks / Calendar time fields |
+| Date and time entry | `CpuiDateTimeEntry` | HTML `datetime-local`; built from the date and time entries |
+| Form field and validation | `CpuiFormField`, `CpuiFieldset`, `CpuiValidationSummary` | none (rows carry titles); decision when planned |
+| Badge | `CpuiBadge`; public `CpuiIndicatorBin` | `CpuiIndicatorBin` |
+| Icon link | `CpuiIconLink` | `GtkLinkButton` + icon; decision when planned |
+| File drop zone | `CpuiFileDropZone` | none (file chooser excluded); decision when planned |
 | Column view | sticky header and columns, hidden columns, virtual scrolling | `GtkColumnViewColumn:visible`, `GtkColumnView` |
 
 Date and time entries take a minimum, a maximum and `unavailable`, a list of ranges that apps

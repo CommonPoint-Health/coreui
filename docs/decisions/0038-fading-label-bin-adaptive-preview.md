@@ -1,16 +1,16 @@
-# 0038 – Fading label with a CSS mask; no AdwBin; adaptive preview as a Storybook decorator
+# 0038 – Fading label with a CSS mask; no CpuiBin; adaptive preview as a Storybook decorator
 
 Date: 2026-11-22 · Status: proposed (M6 Domain E)
 
 ## Context
 
-The last Domain E rows: AdwFadingLabel (adw-fading-label.c, libadwaita's tab titles), AdwBin
-(adw-bin.c) and AdwAdaptivePreview (adw-adaptive-preview.c, an inspector page that shows a window
+The last Domain E rows: CpuiFadingLabel (adw-fading-label.c, libadwaita's tab titles), CpuiBin
+(adw-bin.c) and CpuiAdaptivePreview (adw-adaptive-preview.c, an inspector page that shows a window
 on a phone or tablet).
 
 ## Decision
 
-**AdwFadingLabel** (`adw-fading-label [label] [align]`, `layout` entry point):
+**CpuiFadingLabel** (`cpui-fading-label [label] [align]`, `layout` entry point):
 - One line, `overflow: clip`, no minimum width (adw_fading_label_measure). The label is placed by
   `align` with `inset-inline-start: calc(100% × align)` and `translate: -100% × align`, which is
   size_allocate's `(width − label width) × align` without measuring.
@@ -27,9 +27,9 @@ on a phone or tablet).
   the label's own tooltip.
 - The text-spacing check accepts a fading label with a `title`, as it accepts an ellipsis with one.
 
-**AdwBin: not ported.** AdwBin is a widget with one child, used in GTK as a base class and to swap a
+**CpuiBin: not ported.** CpuiBin is a widget with one child, used in GTK as a base class and to swap a
 child at runtime. In Angular a component's `<ng-content>`, `@if` / `@switch` and
-`ngComponentOutlet` / `ngTemplateOutlet` do both, so an `adw-bin` would be an element with no
+`ngComponentOutlet` / `ngTemplateOutlet` do both, so an `cpui-bin` would be an element with no
 behaviour or style. The inventory row is closed as a skip.
 
 **Adaptive preview: a Storybook decorator** (`.storybook/adaptive-preview.ts`, not a library export):
@@ -47,5 +47,5 @@ behaviour or style. The inventory row is closed as a skip.
 ## Consequences
 
 The fade needs a ResizeObserver per label: fine for titles and rows, not for thousands of cells.
-Breakpoints written as media queries see the browser window, not the preview's screen; AdwBreakpointBin
+Breakpoints written as media queries see the browser window, not the preview's screen; CpuiBreakpointBin
 and container queries see the screen.

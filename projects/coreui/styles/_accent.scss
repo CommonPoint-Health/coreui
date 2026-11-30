@@ -1,0 +1,170 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+//
+// Accent configuration.
+//
+// Apps (or an organisation's shared theme) configure the accent with:
+//
+//   @use 'commonpoint-health-coreui/styles' as cpui with (
+//     $accent: 'teal',                         // preset name or any colour
+//     $accent-presets: ('org-navy': #1f3a5f),  // added to / overriding GNOME's
+//   );
+//
+// The organisation's $brand-colors (_brand.scss) are presets too, between
+// GNOME's and $accent-presets.
+//
+// $accent sets the default --accent-bg-color. Apps can still change it at
+// runtime (AccentService sets --accent-bg-color / --accent-fg-color on <html>
+// from the --accent-<name> / --accent-<name>-fg presets emitted here).
+//
+// WCAG 2.2 AA. libadwaita draws white text on the accent fill. With GNOME's
+// stock accents that is only 3.0–4.4:1 for 8 of the 9 colours, below the
+// 4.5:1 that button labels need. $accent-aa-policy decides what to do:
+//
+//   'darken-fill' (default) - lower the fill's OKLab lightness just until white
+//                             text reaches 4.5:1. Hue and chroma are kept, so the
+//                             change is small (blue #3584e4 -> about #2677d5).
+//   'dark-text'             - keep the fill, use dark text where white fails.
+//   'none'                  - exact libadwaita colours; failures are reported.
+//
+// Every preset is checked at build time in light and dark schemes; anything
+// still below 4.5:1 is reported with @warn (@error if $accent-contrast-strict).
+
+@use 'sass:color';
+@use 'sass:list';
+@use 'sass:map';
+@use 'sass:math';
+@use 'sass:meta';
+@use 'color-math' as cm;
+@use 'brand';
+
+// GNOME's named accents (libadwaita _colors.scss, --accent-*).
+$gnome-accents: (
+  'blue': #3584e4,
+  'teal': #2190a4,
+  'green': #3a944a,
+  'yellow': #c88800,
+  'orange': #ed5b00,
+  'red': #e62d42,
+  'pink': #d56199,
+  'purple': #9141ac,
+  'slate': #6f8396,
+);
+
+// configuration
+$accent-presets: () !default;       // org additions or overrides, merged over GNOME's
+$include-gnome-accents: true !default;
+$accent: 'blue' !default;           // a preset name or a colour
+$accent-fg: auto !default;          // auto, or a fixed text colour for the accent fill
+$accent-aa-policy: 'darken-fill' !default;
+$accent-contrast-strict: false !default;
+
+// Surfaces the standalone accent colour is drawn on (libadwaita values).
+$_light-surfaces: (window: #fafafb, view: #ffffff);
+$_dark-surfaces: (window: #222226, view: #1d1d20);
+$_white: cm.$white;
+$_dark-text: cm.$dark-text;
+$_aa: cm.$aa;
+
+// colour maths
+
+@function contrast($fg, $bg) { @return cm.contrast($fg, $bg); }
+
+@function _with-lightness($c, $l) { @return cm.with-lightness($c, $l); }
+
+// libadwaita's "standalone" accent: the fill colour with OKLab lightness
+// clamped to <= 0.5 (light) or >= 0.85 (dark), used for text and icons.
+// Sass expresses OKLab lightness as a percentage, hence 50% / 85%.
+@function standalone($c, $scheme) {
+  $l: color.channel($c, 'lightness', $space: oklab);
+  @if $scheme == dark { $l: math.max($l, 85%); } @else { $l: math.min($l, 50%); }
+  @return _with-lightness($c, $l);
+}
+
+// Darken a fill (OKLab lightness only) until white text reaches 4.5:1
+// (aiming at 4.55 so rounding to 8-bit channels cannot drop it below).
+@function aa-fill($c) {
+  @if contrast($_white, $c) >= $_aa { @return $c; }
+  $lo: 0%;
+  $hi: color.channel($c, 'lightness', $space: oklab);
+  @for $i from 1 through 24 {
+    $mid: math.div($lo + $hi, 2);
+    @if contrast($_white, _with-lightness($c, $mid)) >= $_aa + 0.05 { $lo: $mid; } @else { $hi: $mid; }
+  }
+  @return cm.hex(_with-lightness($c, $lo));
+}
+
+@function fill-for($c) {
+  @if $accent-aa-policy == 'darken-fill' and $accent-fg == auto { @return aa-fill($c); }
+  @return $c;
+}
+
+@function fg-for($fill) {
+  @if $accent-fg != auto { @return $accent-fg; }
+  @if $accent-aa-policy == 'dark-text' and contrast($_white, $fill) < $_aa
+      and contrast($_dark-text, $fill) > contrast($_white, $fill) {
+    @return $_dark-text;
+  }
+  @return $_white;
+}
+
+@function _round($n) { @return math.div(math.round($n * 100), 100); }
+
+// resolution
+
+// Order: GNOME's, then the brand colours (_brand.scss), then $accent-presets.
+$all-accents: map.merge(brand.$brand-colors, $accent-presets);
+@if $include-gnome-accents { $all-accents: map.merge($gnome-accents, $all-accents); }
+
+$_source: map.get($all-accents, $accent);
+@if meta.type-of($accent) == 'color' { $_source: $accent; }
+@if $_source == null {
+  @error 'Unknown accent "#{$accent}". Known: #{map.keys($all-accents)}';
+}
+
+// Consumed by tokens/_colors.generated.scss.
+$accent-bg-color: fill-for($_source);
+$accent-fg-color: fg-for($accent-bg-color);
+
+// contrast check
+
+@function check-accent($source) {
+  $problems: ();
+  $fill: fill-for($source);
+  $fg: fg-for($fill);
+  $c: contrast($fg, $fill);
+  @if $c < $_aa { $problems: list.append($problems, 'text on accent fill #{_round($c)}:1', comma); }
+  @each $surface, $sbg in $_light-surfaces {
+    $c: contrast(standalone($fill, light), $sbg);
+    @if $c < $_aa { $problems: list.append($problems, 'light #{$surface} #{_round($c)}:1', comma); }
+  }
+  @each $surface, $sbg in $_dark-surfaces {
+    $c: contrast(standalone($fill, dark), $sbg);
+    @if $c < $_aa { $problems: list.append($problems, 'dark #{$surface} #{_round($c)}:1', comma); }
+  }
+  @return $problems;
+}
+
+@mixin accent-contrast-check {
+  $checked: $all-accents;
+  @if meta.type-of($accent) == 'color' { $checked: map.merge($checked, ('custom': $accent)); }
+  @each $name, $source in $checked {
+    $p: check-accent($source);
+    @if list.length($p) > 0 {
+      $msg: 'Accent "#{$name}" (#{$source}) is below WCAG AA 4.5:1: #{$p}';
+      @if $accent-contrast-strict { @error $msg; } @else { @warn $msg; }
+    }
+  }
+}
+
+// Emits --accent-<name> (fill after the AA policy) and --accent-<name>-fg for
+// every preset, so a runtime accent picker can switch both together.
+@mixin accent-tokens {
+  @include accent-contrast-check;
+  :root {
+    @each $name, $source in $all-accents {
+      $fill: fill-for($source);
+      --accent-#{$name}: #{$fill};
+      --accent-#{$name}-fg: #{fg-for($fill)};
+    }
+  }
+}

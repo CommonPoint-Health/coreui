@@ -4,7 +4,7 @@ Date: 2026-11-23 · Status: accepted (maintainer)
 
 ## Context
 
-With OpenDyslexic selected (`data-ac-font='opendyslexic'`), every control and row grew
+With OpenDyslexic selected (`data-cpui-font='opendyslexic'`), every control and row grew
 by half in height. The cause is the font's vertical metrics, not its glyphs:
 
 | | Adwaita Sans | OpenDyslexic |

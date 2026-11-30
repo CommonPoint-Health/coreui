@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 //
-// Reads an XLIFF 2.0 catalogue from projects/adwaita-clinical/i18n into the
+// Reads an XLIFF 2.0 catalogue from projects/coreui/i18n into the
 // shape loadTranslations() wants (`{$NAME}` placeholders). The same reading
 // as the library's Storybook preview (.storybook/preview.ts).
 

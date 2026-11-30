@@ -47,7 +47,7 @@ not a translation.
 **Order.** A reviewed or final target is kept. Otherwise the Terra seed wins, then the
 GNOME seed. A `translated` target always follows its seed; to change one on purpose,
 mark it `reviewed`. `npm run i18n:check` fails when a seed is missing or changed, and
-when a GNOME seed's English differs from our message. Without `AC_REFERENCE_DIR`, the
+when a GNOME seed's English differs from our message. Without `CPUI_REFERENCE_DIR`, the
 seeds cannot be read and the catalogue is kept as it is, as before.
 
 ## Consequences

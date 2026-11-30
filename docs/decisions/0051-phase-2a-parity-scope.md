@@ -17,38 +17,38 @@ The maintainer accepted these new components and features for Phase 2a on 2026-1
 
 | Capability | Component |
 |---|---|
-| Breadcrumbs | `AdwBreadcrumbs` |
-| Paginator | `AdwPaginator` |
-| Chips / tag entry | `AdwChip`, `AdwChipSet`, `AdwTagEntry` |
-| Autocomplete entry | `adwAutocomplete` on `input[adw-entry]` |
-| Multi-select combobox | `AdwMultiCombo` (chips + autocomplete) |
-| Date entry and date range entry | `AdwDateEntry`, `AdwDateRangeEntry`; range mode on `AdwCalendar` |
-| Time entry | `AdwTimeEntry` |
-| Date and time entry | `AdwDateTimeEntry` (HTML's `datetime-local`) |
-| Form field and validation | `AdwFormField`, `AdwFieldset`, `AdwValidationSummary` |
-| Badge | `AdwBadge`; `AdwIndicatorBin` made public |
-| Icon link | `AdwIconLink` |
-| File drop zone | `AdwFileDropZone` |
+| Breadcrumbs | `CpuiBreadcrumbs` |
+| Paginator | `CpuiPaginator` |
+| Chips / tag entry | `CpuiChip`, `CpuiChipSet`, `CpuiTagEntry` |
+| Autocomplete entry | `cpuiAutocomplete` on `input[cpui-entry]` |
+| Multi-select combobox | `CpuiMultiCombo` (chips + autocomplete) |
+| Date entry and date range entry | `CpuiDateEntry`, `CpuiDateRangeEntry`; range mode on `CpuiCalendar` |
+| Time entry | `CpuiTimeEntry` |
+| Date and time entry | `CpuiDateTimeEntry` (HTML's `datetime-local`) |
+| Form field and validation | `CpuiFormField`, `CpuiFieldset`, `CpuiValidationSummary` |
+| Badge | `CpuiBadge`; `CpuiIndicatorBin` made public |
+| Icon link | `CpuiIconLink` |
+| File drop zone | `CpuiFileDropZone` |
 | Column view | sticky header and columns, hidden columns, virtual scrolling |
 
 **Unavailable dates and times.** Date and time entries accept a minimum, a maximum and an
 `unavailable` input: a list of ranges, so values that do not form one consecutive block can be
 set from code (and changed at runtime, since it is a signal input).
-- Dates: `readonly AdwDateRange[]`, `{ start, end }` as calendar days, both ends inclusive; a
+- Dates: `readonly CpuiDateRange[]`, `{ start, end }` as calendar days, both ends inclusive; a
   single day is a range whose start and end are the same day. Days carry no time of day, so the
   browser's time zone never shifts a range.
-- Times: `readonly AdwTimeRange[]`, `{ start, end }` as times of day, start inclusive and end
+- Times: `readonly CpuiTimeRange[]`, `{ start, end }` as times of day, start inclusive and end
   exclusive, so a 12:00–13:00 block leaves 13:00 free. A range whose end is earlier than its
   start wraps past midnight (22:00–02:00).
 - The component sorts and merges overlapping or touching ranges once when the input changes,
   so checking a value is a binary search, and the order apps pass ranges in does not matter.
-- The date range entry's own value uses the same `AdwDateRange` type.
-- Date and time: `readonly AdwDateTimeRange[]`, `{ start, end }` as date-times, start inclusive
+- The date range entry's own value uses the same `CpuiDateRange` type.
+- Date and time: `readonly CpuiDateTimeRange[]`, `{ start, end }` as date-times, start inclusive
   and end exclusive. A day the ranges cover completely is disabled in the calendar; on a
   partly covered day only the covered times are disabled.
 
 **Date and time entry.** HTML defines `<input type="datetime-local">`, so the toolkit offers the
-same control: `AdwDateTimeEntry`, built from `AdwDateEntry` and `AdwTimeEntry` and sharing their
+same control: `CpuiDateTimeEntry`, built from `CpuiDateEntry` and `CpuiTimeEntry` and sharing their
 parsing, locale and availability rules. Like `datetime-local`, its value is a wall-clock date and
 time with no time zone. An optional `timeZone` input (an IANA name, through `@date-fns/tz`)
 converts it to and from an instant, because the browser's zone is not necessarily the patient's
@@ -64,17 +64,17 @@ cannot be selected. A typed value that is unavailable makes the control invalid
 **Not added:**
 - Stepper / wizard: compose it from navigation view, carousel, view stack and header-bar
   buttons. That gives apps more freedom over layout than a fixed stepper. Phase 3 gets a recipe.
-- Standalone tree: use `AdwColumnView` with `tree` and a single column. Phase 3 gets a recipe.
+- Standalone tree: use `CpuiColumnView` with `tree` and a single column. Phase 3 gets a recipe.
   If the recipe needs the column headers hidden, that option is added to the column view.
 - Grouped (stacked) progress bars: the Phase 5 charts cover them.
 
 **Names.** The maintainer accepted the component names above on 2026-11-24. They follow
-`terra-mapping.md` where it already named one (`AdwBadge`, `AdwPaginator`, `AdwFormField`,
-`AdwFieldset`). Entry points are still proposals, confirmed in each widget's plan comment in
+`terra-mapping.md` where it already named one (`CpuiBadge`, `CpuiPaginator`, `CpuiFormField`,
+`CpuiFieldset`). Entry points are still proposals, confirmed in each widget's plan comment in
 `status.md`.
 
-**Icon link.** `AdwIconLink` is the attribute component `a[adw-icon-link]`
-(`<a adw-icon-link icon="…" href="…">`), not a standalone element, so the native link keeps its
+**Icon link.** `CpuiIconLink` is the attribute component `a[cpui-icon-link]`
+(`<a cpui-icon-link icon="…" href="…">`), not a standalone element, so the native link keeps its
 behaviour (CLAUDE.md §5.2). Accepted by the maintainer on 2026-11-24.
 
 **Phase 4.** The pulled-forward rows in `terra-mapping.md` become "Adwaita": Phase 4 folds in

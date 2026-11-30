@@ -1,0 +1,146 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Derived from libadwaita src/stylesheet/widgets/_header-bar.scss (LGPL-2.1-or-later), used under LGPL-3.0-or-later.
+//
+// CpuiHeaderBar (`.cpui-header-bar`): headerbar > windowhandle > box > (box.start,
+// center, box.end) is host > .box > (.start, .center, .end). CpuiWindowTitle
+// (`.cpui-window-title`): windowtitle > box > (.title, .subtitle).
+// Not ported: windowcontrols, .titlebar, .default-decoration, window.devel and
+// :backdrop (no window chrome in a browser).
+
+@use '../styles/mixins' as *;
+@use '../styles/tokens/colors.generated' as c;
+
+// The bar's own padding (adw: > windowhandle > box, L20–21: 6px 7px 7px 7px). The block
+// padding follows the density (6px regular, 4px dense; the bottom one 1px more).
+$pad-block-start: var(--cpui-spacing);
+$pad-block-end: calc(var(--cpui-spacing) + 1px);
+
+@layer cpui.components {
+  // adw: headerbar (L1–18)
+  .cpui-header-bar {
+    display: block;
+    box-sizing: border-box;
+    // Its content does not widen a grid or flex parent; it overflows instead
+    // (GTK raises the window's minimum width).
+    min-inline-size: 0;
+    min-block-size: var(--cpui-headerbar-min-height);
+    background-color: var(--headerbar-bg-color);
+    color: var(--headerbar-fg-color);
+    // GTK also draws 1px side borders and pulls the bar 1px past the window's
+    // edges (margin: 0 -1px); in a page that would overflow, so only the bottom shade.
+    box-shadow: inset 0 -1px var(--headerbar-shade-color);
+
+    @include high-contrast {
+      box-shadow: inset 0 -1px c.$headerbar_border_color;
+    }
+
+    @include forced-colors {
+      border-block-end: 1px solid CanvasText;
+    }
+
+    // %toolbar: toolbars.scss (shared with the toolbar-view bars).
+
+    // adw: > windowhandle > box (L20–39)
+    > .box {
+      display: flex;
+      align-items: center;
+      box-sizing: border-box;
+      min-block-size: inherit;
+      padding-block: $pad-block-start $pad-block-end;
+      padding-inline: 7px;
+
+      > .start,
+      > .end {
+        display: flex;
+        align-items: center;
+        gap: var(--cpui-spacing); // border-spacing: 6px
+        // Loose centring: both sides grow from 0 alike, so the title stays
+        // centred until one side needs more than half the room, then shifts.
+        flex: 1 1 0;
+        min-inline-size: max-content;
+      }
+
+      > .start {
+        justify-content: flex-start;
+      }
+
+      > .end {
+        justify-content: flex-end;
+      }
+
+      // An empty side keeps no spacing (GTK hides empty boxes).
+      > .start:has(> *) {
+        margin-inline-end: 6px;
+      }
+
+      > .end:has(> *) {
+        margin-inline-start: 6px;
+      }
+
+      > .center {
+        flex: 0 1 auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-inline-size: 0;
+      }
+    }
+
+    // Strict centring: both sides in a size group, as wide as the wider one
+    // (measured by CpuiHeaderBar); the title gives way first.
+    &.strict > .box {
+      > .start,
+      > .end {
+        flex: 1 0 var(--cpui-header-bar-side-size, 0px);
+      }
+    }
+  }
+
+  // adw: headerbar .title, windowtitle .title (L213–219)
+  .cpui-header-bar > .box > .center > .title,
+  .cpui-window-title > .box > .title {
+    padding-inline: 12px;
+    font-weight: 700;
+  }
+
+  // adw: headerbar .subtitle, windowtitle .subtitle (L221–226)
+  .cpui-window-title > .box > .subtitle {
+    font-size: smaller;
+    padding-inline: 12px;
+    opacity: var(--dim-opacity);
+  }
+
+  // GtkLabel single-line-mode + ellipsize end; width-chars 5 (MIN_TITLE_CHARS) as the minimum.
+  .cpui-header-bar > .box > .center > .title,
+  .cpui-window-title > .box > .title,
+  .cpui-window-title > .box > .subtitle {
+    display: block;
+    min-inline-size: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .cpui-header-bar > .box > .center > .title,
+  .cpui-window-title > .box > .title {
+    min-inline-size: min(calc(5ch + 24px), 100%);
+  }
+
+  // adw: windowtitle (L229–233). The box is centred vertically (valign center).
+  .cpui-window-title {
+    display: flex;
+    align-items: center;
+    min-inline-size: 0;
+    min-block-size: 12px;
+    margin-block: -6px;
+
+    > .box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-inline-size: 0;
+      max-inline-size: 100%;
+      text-align: center;
+    }
+  }
+}

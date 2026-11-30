@@ -1,0 +1,174 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Derived from libadwaita src/stylesheet/widgets/_misc.scss (toast) (LGPL-2.1-or-later), used under
+// LGPL-3.0-or-later. Placement and motion from src/adw-toast-overlay.c.
+
+@use '../styles/easing' as e;
+@use '../styles/mixins' as *;
+@use '../styles/tokens/colors.generated' as c;
+
+// adw-toast-overlay.c SHOW_DURATION / HIDE_DURATION / REPLACE_DURATION, NATURAL_WIDTH, SCALE_AMOUNT;
+// CPUI_EASE (adw-easing.c).
+$show: 300ms;
+$hide: 300ms;
+$replace: 500ms;
+$cpui-ease: e.easing('ease');
+$natural-width: 450px;
+
+@layer cpui.components {
+  .cpui-toast-overlay {
+    position: relative;
+    display: block;
+
+    > .toasts {
+      position: absolute;
+      inset-inline: 0;
+      inset-block-end: 0;
+      display: grid;
+      // One column as wide as the overlay: an auto column grew to a long toast's text, so the
+      // toast passed the overlay's edge (WCAG 1.4.10 at 320 px) instead of ellipsizing its title.
+      grid-template-columns: minmax(0, 1fr);
+      justify-items: center;
+      align-items: end;
+      pointer-events: none;
+      z-index: 1;
+
+      // The shown toast and the one hiding share the place (allocate_toast).
+      > .cpui-toast {
+        grid-area: 1 / 1;
+        pointer-events: auto;
+      }
+    }
+  }
+
+  // The page-wide overlay (CpuiToastService without an cpui-toast-overlay).
+  .cpui-toast-page {
+    position: fixed;
+    inset-inline: 0;
+    inset-block-end: 0;
+    z-index: 1100;
+    pointer-events: none;
+  }
+
+  // adw: toast (L38–70)
+  .cpui-toast {
+    --standalone-color-oklab: #{c.$standalone-color-oklab-dark};
+    --accent-color: oklab(from var(--accent-bg-color) var(--standalone-color-oklab));
+    --destructive-color: oklab(from var(--destructive-bg-color) var(--standalone-color-oklab));
+    --success-color: oklab(from var(--success-bg-color) var(--standalone-color-oklab));
+    --warning-color: oklab(from var(--warning-bg-color) var(--standalone-color-oklab));
+    --error-color: oklab(from var(--error-bg-color) var(--standalone-color-oklab));
+    // The urgency colours (decision 0068) resolve where declared: restate them on the dark toast.
+    --cpui-urgent-color: oklab(from var(--cpui-urgent-bg-color) var(--standalone-color-oklab));
+    --cpui-critical-color: oklab(from var(--cpui-critical-bg-color) var(--standalone-color-oklab));
+
+    display: flex;
+    align-items: center;
+    gap: var(--cpui-spacing);
+    box-sizing: border-box;
+    max-inline-size: calc(100% - 24px);
+    margin: 12px 12px 24px;
+    padding: 6px;
+    padding-inline-start: 12px;
+    border-radius: 150px;
+    background: c.$toast_bg_color;
+    color: c.$toast_fg_color;
+    box-shadow: $toast-shadow;
+    font-family: var(--document-font-family);
+    font-size: var(--document-font-size);
+
+    @include high-contrast {
+      box-shadow: 0 0 0 1px c.$border_color;
+    }
+
+    // adw-toast-overlay.c: toasts with a button are at least NATURAL_WIDTH wide.
+    &.has-button {
+      min-inline-size: min($natural-width, calc(100% - 24px));
+    }
+
+    // adw: > widget (the title) margin (L65–67); adw-toast-widget.c: one line, ellipsized.
+    > .title {
+      flex: 1 1 auto;
+      min-inline-size: 0;
+      margin-inline: 6px;
+      overflow-x: clip;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      unicode-bidi: plaintext;
+      text-align: start;
+    }
+
+    // adw-toast-widget.c: a custom title takes the label's place, without
+    // the .heading style; it stays on one line like the label.
+    > .title.custom > * {
+      vertical-align: middle;
+    }
+
+    > .cpui-button {
+      flex: none;
+    }
+
+    // Not in libadwaita (decision 0068): status variants. The toast takes the
+    // status fill and its text colour (AA-checked pairs), with an icon before
+    // the title; the focus ring and the buttons follow the text colour.
+    > .status-icon {
+      flex: none;
+      margin-inline-start: 2px;
+    }
+
+    @each $variant, $prefix in (success: '', warning: '', error: '', urgent: 'ac-', critical: 'ac-') {
+      &[data-cpui-variant='#{$variant}'] {
+        background: var(--#{$prefix}#{$variant}-bg-color);
+        color: var(--#{$prefix}#{$variant}-fg-color);
+        --accent-color: currentColor;
+      }
+    }
+
+    // Buttons on a status fill darken it rather than lighten it (a current-colour tint): white
+    // text on red with a white tint fell to 4.4:1. The shade is the OSD button shade. Dark text on the warning fill keeps its contrast too.
+    &[data-cpui-variant] > .cpui-button {
+      background-color: color-mix(in srgb, $osd-button-shade 12%, transparent);
+
+      &.flat {
+        background-color: transparent;
+      }
+
+      @media (hover: hover) {
+        &:hover {
+          background-color: color-mix(in srgb, $osd-button-shade 18%, transparent);
+        }
+      }
+
+      &:active {
+        background-color: color-mix(in srgb, $osd-button-shade 24%, transparent);
+      }
+    }
+
+    @include forced-colors {
+      border: 1px solid CanvasText;
+      background: Canvas;
+      color: CanvasText;
+    }
+
+    // Show: slides up by its height (allocate_toast offset); a replacement slides more slowly.
+    @include motion {
+      &.showing { animation: cpui-toast-show $show $cpui-ease both; }
+      &.replacing { animation: cpui-toast-show $replace $cpui-ease both; }
+      &.hiding { animation: cpui-toast-hide $hide $cpui-ease both; }
+    }
+
+    &.hiding {
+      pointer-events: none;
+    }
+  }
+}
+
+@keyframes cpui-toast-show {
+  from { translate: 0 calc(100% + 24px); }
+  to { translate: 0 0; }
+}
+
+// Hide: scale to 1 − SCALE_AMOUNT and fade (adw-toast-overlay.c).
+@keyframes cpui-toast-hide {
+  from { scale: 1; opacity: 1; }
+  to { scale: 0.95; opacity: 0; }
+}

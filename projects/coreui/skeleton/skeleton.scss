@@ -1,0 +1,25 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Not in libadwaita (decision 0058). The `.skeleton` fill and pulse are in styles/_utilities.scss.
+
+@layer cpui.components {
+  .cpui-skeleton {
+    display: block;
+
+    // One line box per line, the bar centred in it at about the height of lowercase text.
+    > .cpui-skeleton-line {
+      display: flex;
+      align-items: center;
+      block-size: 1lh;
+
+      > .skeleton {
+        block-size: 0.62em;
+        flex: none;
+      }
+    }
+
+    // Waiting out the delay: the space is kept, nothing is drawn.
+    &.waiting {
+      visibility: hidden;
+    }
+  }
+}

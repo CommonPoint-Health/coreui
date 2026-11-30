@@ -34,7 +34,7 @@ Destructive, error and warning fills pass, and so does high contrast.
    titles) is drawn at full opacity; its smaller size keeps the hierarchy.
 5. **Dimmed text inside entries** (added 2026-11-27, Phase 2a). An entry adds
    its own 10 % `currentColor` fill, so a dimmed unit suffix on a dark card was
-   4.1:1. `--ac-field-dim-opacity` is computed like `--dim-opacity` but over
+   4.1:1. `--cpui-field-dim-opacity` is computed like `--dim-opacity` but over
    that fill on every surface (light 71 %, dark 62 %, high contrast 90 %,
    forced colours 100 %), and the entry box uses it as its `--dim-opacity`.
    Dimmed text elsewhere is unchanged.
@@ -44,5 +44,5 @@ Destructive, error and warning fills pass, and so does high contrast.
 `tools/extract-adw-tokens.mjs` now also emits `$scheme-values`: the per-scheme
 values resolved to plain colours, for build-time use only. The hand-written
 `styles/_contrast.scss` reads it and emits overrides after the generated colour
-tokens in the `adw.tokens` layer. The generated files are not edited.
+tokens in the `cpui.tokens` layer. The generated files are not edited.
 `AccentService` (runtime accents) uses the same rule for the accent.

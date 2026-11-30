@@ -4,7 +4,7 @@ Date: 2026-11-22 · Status: proposed (M6 Domain E)
 
 ## Context
 
-The gap-closure spec planned `AdwTimedAnimation`, `AdwSpringAnimation` and the easing set in
+The gap-closure spec planned `CpuiTimedAnimation`, `CpuiSpringAnimation` and the easing set in
 TypeScript, on the Web Animations API, with CSS as the default. The maintainer asked for HTML and CSS to
 be used before any JavaScript. The library animates nothing from script today: every widget's motion
 is a CSS transition or keyframe animation, and springs are already sampled into `linear()` easings
@@ -13,21 +13,21 @@ own `cubic-bezier()` (three copies of an approximate ease-out-cubic, a different
 
 ## Decision
 
-- **Easings in Sass.** `styles/_easing.scss` provides every AdwEasing (35 names, `adw-easing.h` in
+- **Easings in Sass.** `styles/_easing.scss` provides every CpuiEasing (35 names, `adw-easing.h` in
   kebab case) through `easing($name)`. Curves that are exactly a cubic Bézier are emitted as
   `cubic-bezier()`: ease-in/out quad, cubic and back. With x control points at ⅓ and ⅔ the
   polynomial's coefficients give the y control points, so these are exact, not the usual
   approximations. Linear and CSS's `ease` family map to their keywords. Every other curve is the C
   formula sampled into `linear()` (41 points, or 81 for elastic and bounce).
-- **Public Sass API.** `adwaita-clinical/styles` forwards `easing()`, `$easing-names` and `spring()`;
+- **Public Sass API.** `commonpoint-health-coreui/styles` forwards `easing()`, `$easing-names` and `spring()`;
   the library's components use them instead of their own Béziers.
-- **No `AdwAnimation` classes.** Each feature has a platform equivalent:
+- **No `CpuiAnimation` classes.** Each feature has a platform equivalent:
 
   | libadwaita | Web platform |
   |---|---|
-  | AdwTimedAnimation duration, easing | `transition` / `animation` duration and timing function |
+  | CpuiTimedAnimation duration, easing | `transition` / `animation` duration and timing function |
   | repeat-count, reverse, alternate | `animation-iteration-count`, `animation-direction` |
-  | AdwSpringAnimation | `spring()`: a `linear()` easing and its settle time |
+  | CpuiSpringAnimation | `spring()`: a `linear()` easing and its settle time |
   | play / pause / resume | adding the class or state; `animation-play-state` |
   | skip, follow-enable-animations | `prefers-reduced-motion` through the `motion` mixin |
   | `done` signal, value per frame | `transitionend` / `animationend`; `@property` custom properties |

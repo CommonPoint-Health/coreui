@@ -4,7 +4,7 @@ Date: 2026-11-15 · Status: accepted (maintainer)
 
 ## Context
 
-libadwaita draws view switcher badges (AdwIndicatorBin, and the view switcher sidebar's indicator) at 40 % of
+libadwaita draws view switcher badges (CpuiIndicatorBin, and the view switcher sidebar's indicator) at 40 % of
 the text colour with white numbers. In the light scheme that is white on about #adadad (2.2:1), below AA for
 text (1.4.3); the dot without a number is below 3:1 against the background (1.4.11).
 

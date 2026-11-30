@@ -42,7 +42,7 @@ widgets that were open only for a GTK capture are done.
 
 ## Consequences
 
-- The local Podman image `localhost/adw-gtk-reference` and the volume `adw-gtk-reference-build` are
+- The local Podman image `localhost/cpui-gtk-reference` and the volume `cpui-gtk-reference-build` are
   no longer used; they can be deleted by hand.
 - History keeps the old screens (`git log -- e2e/gtk-reference`) if a comparison is ever wanted
   again.
